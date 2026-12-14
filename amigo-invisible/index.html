@@ -273,7 +273,7 @@
       }
       @media (prefers-color-scheme: dark) { .error { color: #f0a3ab; } }
 
-      .couples-zone, .draw-zone { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 22px; }
+      .couples-zone, .wishes-zone, .draw-zone { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 22px; }
       .step-label .optional { color: var(--muted); font-weight: 700; font-size: 0.92rem; }
       .hint .fmt {
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -285,6 +285,7 @@
         white-space: nowrap;
       }
       #couples-input { min-height: 96px; }
+      #wishes-input { min-height: 96px; }
       .error ul { margin: 0; padding-left: 1.2rem; }
       .error li { margin: 3px 0; }
       .couple-chips {
@@ -308,6 +309,27 @@
       .couple-chip .heart { color: var(--red); font-size: 0.95rem; }
       .couples-summary { color: var(--muted); margin: 14px 0 0; font-weight: 700; }
       .couples-summary strong { color: var(--ink); }
+      .wish-chips {
+        list-style: none;
+        margin: 16px 0 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      .wish-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--surface-2);
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 15px;
+        font-weight: 700;
+      }
+      .wish-chip .wish-count { color: var(--muted); font-weight: 700; font-size: 0.9rem; }
+      .wishes-summary { color: var(--muted); margin: 14px 0 0; font-weight: 700; }
+      .wishes-summary strong { color: var(--ink); }
       .btn-draw {
         width: 100%;
         font-size: 1.12rem;
@@ -483,6 +505,62 @@
         z-index: 1;
       }
       .btn-reveal:hover { background: var(--red-dark); }
+      .wishlist {
+        text-align: left;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1.5px dashed rgba(240, 195, 92, 0.55);
+        border-radius: 14px;
+        padding: 16px 18px 14px;
+        margin: 4px auto 18px;
+        max-width: 26rem;
+        position: relative;
+        z-index: 1;
+      }
+      .wishlist h3 {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-weight: 400;
+        font-size: 1.3rem;
+        color: #f0c35c;
+        margin: 0 0 4px;
+      }
+      .wishlist .wishlist-note { color: #cfe3d4; margin: 0 0 10px; font-size: 0.95rem; overflow-wrap: anywhere; }
+      .wishlist ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+      .wishlist li {
+        padding-left: 1.35rem;
+        position: relative;
+        overflow-wrap: anywhere;
+      }
+      .wishlist li::before {
+        content: "✦";
+        color: #f0c35c;
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      .wishlist a { color: #f0c35c; overflow-wrap: anywhere; }
+      .budget-reminder {
+        background: #f0c35c;
+        color: #2a1f05;
+        border-radius: 999px;
+        padding: 11px 20px;
+        margin: 2px auto 18px;
+        max-width: 26rem;
+        font-weight: 800;
+        font-size: 1.05rem;
+        line-height: 1.3;
+        position: relative;
+        z-index: 1;
+      }
+      .budget-reminder strong { font-size: 1.22rem; white-space: nowrap; }
+      .budget-note {
+        background: var(--gold-soft);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 13px 16px;
+        margin: 0 0 16px;
+        font-weight: 700;
+      }
+      .budget-note strong { white-space: nowrap; }
       .btn-hide {
         background: transparent;
         color: #cfe3d4;
@@ -555,6 +633,10 @@
       #view-organize.list-hidden #couple-chips,
       #view-organize.list-hidden #couples-summary,
       #view-organize.list-hidden #couples-error,
+      #view-organize.list-hidden #wishes-input,
+      #view-organize.list-hidden #wish-chips,
+      #view-organize.list-hidden #wishes-summary,
+      #view-organize.list-hidden #wishes-error,
       #view-organize.list-hidden #sent-progress,
       #view-organize.list-hidden #link-list { display: none !important; }
       .list-hidden-note {
@@ -620,9 +702,11 @@
         <div>
           <h1 id="hero-title">¿A quién te toca <span class="accent">regalar</span> este año?</h1>
           <p id="hero-text">
-            Añade a los participantes, indica quién es pareja de quién, haz el sorteo
-            y envía a cada amigo su enlace individual y secreto. Nadie se toca a sí
-            mismo ni a su pareja, y ningún nombre se repite.
+            Añade a los participantes, indica quién es pareja de quién y, si quieres,
+            la lista de deseos de cada uno. Haz el sorteo y envía a cada amigo su
+            enlace individual y secreto: al revelar a quién regala verá también su
+            lista de deseos y el recordatorio del presupuesto: <strong>50&nbsp;€</strong>.
+            Nadie se toca a sí mismo ni a su pareja, y ningún nombre se repite.
           </p>
         </div>
         <!-- Lightweight inline illustration: no image file to download or
@@ -734,13 +818,32 @@
             <p class="couples-summary" id="couples-summary"></p>
           </div>
 
+          <div class="wishes-zone">
+            <h2 class="step-label"><span class="step-num">3</span> Listas de deseos <span class="optional">(opcional)</span></h2>
+            <p class="hint">
+              Escribe <strong>una persona por línea</strong> con el formato
+              <span class="fmt">Nombre: deseo, deseo, deseo</span> — también vale
+              con guion (<span class="fmt">Nombre - deseo, deseo</span>). Quien no
+              tenga lista, simplemente no lo escribas aquí. Al revelar a quién le
+              toca regalar, cada amigo verá únicamente la lista de deseos de su
+              destinatario, nunca las de los demás. Recuerda pedir ideas que
+              encajen en el presupuesto de <strong>50&nbsp;€</strong>.
+            </p>
+            <textarea id="wishes-input" placeholder="Robert: libro de cocina, calcetines de colores&#10;Ana: una planta, chocolate" aria-label="Listas de deseos, una persona por línea, con el formato Nombre, dos puntos y sus deseos separados por comas"></textarea>
+            <div class="error hidden" id="wishes-error" role="alert"></div>
+            <ul class="wish-chips" id="wish-chips"></ul>
+            <p class="wishes-summary" id="wishes-summary"></p>
+          </div>
+
           <div class="draw-zone">
-            <h2 class="step-label"><span class="step-num">3</span> Sorteo</h2>
+            <h2 class="step-label"><span class="step-num">4</span> Sorteo</h2>
             <p class="hint">
               Al sortear se crea un enlace individual para cada participante.
               Tú no verás a quién le toca a cada uno: el resultado solo se abre
-              con el enlace o código de esa persona.
+              con el enlace o código de esa persona, y cada enlace solo lleva la
+              lista de deseos de su destinatario.
             </p>
+            <p class="budget-note">Presupuesto del regalo: <strong>50&nbsp;€</strong>. Cada amigo verá este recordatorio en su tarjeta privada, junto a la persona a la que regala y su lista de deseos.</p>
             <button class="btn btn-primary btn-draw" type="button" id="draw-btn" disabled>
               Sortear y crear los enlaces
             </button>
@@ -750,6 +853,8 @@
               <li>Nadie regala a su pareja</li>
               <li>Ningún nombre se repite</li>
               <li>Cada enlace es único y secreto</li>
+              <li>Cada uno solo ve la lista de deseos de su destinatario</li>
+              <li>Presupuesto del regalo: 50&nbsp;€</li>
             </ul>
           </div>
         </div>
@@ -767,15 +872,16 @@
             <ol>
               <li>En la tarjeta de cada amigo, pulsa «Copiar enlace individual» (o «Compartir enlace» si aparece): se copia la dirección completa, lista para enviar. Si tu móvil bloquea la copia automática, se abrirá una caja con el enlace seleccionado para copiarlo a mano: nunca se dará por copiado si no lo está.</li>
               <li>Pégala en WhatsApp (o donde quieras) y envíasela solo a esa persona. Al tocarla llegará directamente a su tarjeta privada, sin copiar ni pegar códigos.</li>
-              <li>«Copiar mensaje listo» copia un texto de presentación con su enlace y, de respaldo, su código suelto: si al tocar el enlace solo se abriera la app, podrá pegar ese código en «Abrir mi código».</li>
-              <li>Cada enlace solo contiene la asignación de su dueño: quien lo abra verá únicamente a quién le toca regalar, sin la lista de participantes ni las parejas.</li>
+              <li>«Copiar mensaje listo» copia un texto de presentación con el recordatorio del presupuesto de 50&nbsp;€, su enlace y, de respaldo, su código suelto: si al tocar el enlace solo se abriera la app, podrá pegar ese código en «Abrir mi código».</li>
+              <li>Cada enlace solo contiene la asignación de su dueño y, si su destinatario dejó una, su lista de deseos: quien lo abra verá únicamente a quién le toca regalar y qué desea esa persona, sin la lista de participantes, sin las parejas y sin las listas de los demás.</li>
               <li>No abras un enlace individual en esta misma pestaña hasta haber enviado o guardado todos los enlaces: al abrirlo, la vista del organizador se cierra para proteger la lista.</li>
             </ol>
           </div>
 
           <p class="list-hidden-note hidden" id="list-hidden-note">
-            La lista está oculta: no se ven los participantes, las parejas ni las
-            tarjetas de enlaces. Pulsa «Mostrar la lista» cuando quieras volver a verla.
+            La lista está oculta: no se ven los participantes, las parejas, las
+            listas de deseos ni las tarjetas de enlaces. Pulsa «Mostrar la lista»
+            cuando quieras volver a verla.
           </p>
           <ul class="link-list" id="link-list"></ul>
 
@@ -792,8 +898,9 @@
           <div class="confirm-box hidden" id="reset-confirm">
             <p>
               Se borrarán las asignaciones y los enlaces actuales y se sorteará todo
-              de nuevo desde cero, conservando los participantes y las parejas, con
-              enlaces individuales nuevos para cada participante. Los enlaces
+              de nuevo desde cero, conservando los participantes, las parejas y las
+              listas de deseos, con enlaces individuales nuevos para cada
+              participante. Los enlaces
               anteriores dejarán de ser los válidos: avisa a tus amigos de que usen
               solo los nuevos.
             </p>
@@ -806,10 +913,10 @@
 
         <div class="panel hidden" id="clear-panel">
           <h2 class="step-label">Empezar de cero</h2>
-          <p class="hint">Borra los participantes, las parejas, las asignaciones y los enlaces para preparar un sorteo distinto.</p>
+          <p class="hint">Borra los participantes, las parejas, las listas de deseos, las asignaciones y los enlaces para preparar un sorteo distinto.</p>
           <button class="btn btn-ghost" type="button" id="clear-btn">Borrar todo</button>
           <div class="confirm-box hidden" id="clear-confirm">
-            <p>Se borrarán los participantes y cualquier sorteo hecho. ¿Seguro?</p>
+            <p>Se borrarán los participantes, las parejas, las listas de deseos y cualquier sorteo hecho. ¿Seguro?</p>
             <div class="row">
               <button class="btn btn-reset" type="button" id="clear-yes">Sí, borrar todo</button>
               <button class="btn btn-ghost" type="button" id="clear-no">Cancelar</button>
@@ -849,11 +956,18 @@
             <div id="sealed-closed">
               <h2>Tu amigo invisible está aquí dentro</h2>
               <p class="sub">Ábrelo cuando nadie esté mirando… y guarda el secreto hasta el día del intercambio.</p>
+              <p class="budget-reminder">Presupuesto del regalo: <strong>50&nbsp;€</strong></p>
               <button class="btn btn-reveal" type="button" id="reveal-btn">Revelar a quién regalo</button>
             </div>
             <div id="sealed-open" class="hidden">
               <h2 style="margin-bottom:2px">Te toca regalar a…</h2>
               <p class="big-name" id="revealed-name"></p>
+              <p class="budget-reminder">Presupuesto del regalo: <strong>50&nbsp;€</strong></p>
+              <div class="wishlist hidden" id="wishlist-box">
+                <h3>Su lista de deseos</h3>
+                <p class="wishlist-note" id="wishlist-note"></p>
+                <ul id="wishlist-items"></ul>
+              </div>
               <p class="sub" style="margin-bottom:20px">¡A pensar en el regalo perfecto!</p>
               <button class="btn btn-hide" type="button" id="hide-btn">Ocultar</button>
             </div>
@@ -868,9 +982,10 @@
     </main>
 
     <footer id="page-footer">
-      Cada enlace solo contiene, de forma oculta, la asignación de su dueño — nunca
-      la lista de participantes ni las parejas —: envía cada uno solo a su persona
-      y no los compartas en grupo.
+      Cada enlace solo contiene, de forma oculta, la asignación de su dueño y la
+      lista de deseos de su destinatario — nunca la lista de participantes, las
+      parejas ni las listas de los demás —: envía cada uno solo a su persona y no
+      los compartas en grupo.
     </footer>
 
     <div class="manual-copy hidden" id="manual-copy" role="dialog" aria-modal="true" aria-labelledby="manual-copy-title">
@@ -910,6 +1025,8 @@
         var countLine = $("count-line"), namesError = $("names-error"), drawBtn = $("draw-btn");
         var couplesInput = $("couples-input"), couplesError = $("couples-error");
         var coupleChips = $("couple-chips"), couplesSummary = $("couples-summary");
+        var wishesInput = $("wishes-input"), wishesError = $("wishes-error");
+        var wishChips = $("wish-chips"), wishesSummary = $("wishes-summary");
         var drawError = $("draw-error");
         var resultsPanel = $("results-panel"), linkList = $("link-list");
         var drawMeta = $("draw-meta"), sentProgress = $("sent-progress");
@@ -1078,6 +1195,90 @@
           });
           return { couples: couples, errors: errors, partnerOf: partnerOf };
         }
+        /* ================= Wishlists =================
+           One person per line: "Nombre: deseo, deseo" (a spaced hyphen also
+           works as the separator: "Nombre - deseo, deseo"). Anyone not listed
+           simply has no wishlist. Only the recipient's own list ever travels
+           inside a giver's individual link/code. */
+        var MAX_WISH_LENGTH = 500;
+        function splitWishItems(text) {
+          return String(text || "")
+            .split(/\s*[,;]\s+|\s*[•·]\s*/)
+            .map(function (item) { return item.trim(); })
+            .filter(Boolean);
+        }
+        function parseWishlists() {
+          var wishlists = {}, errors = [], entries = [];
+          var lines = wishesInput.value.split(/\n/);
+          lines.forEach(function (rawLine, idx) {
+            var line = rawLine.trim();
+            if (!line) return;
+            var lineNo = idx + 1;
+            var namePart = null, wishPart = null;
+            var colon = line.indexOf(":");
+            if (colon > 0) {
+              namePart = line.slice(0, colon);
+              wishPart = line.slice(colon + 1);
+            } else {
+              var hyphen = line.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+              if (hyphen) {
+                namePart = hyphen[1];
+                wishPart = hyphen[2];
+              }
+            }
+            if (namePart === null) {
+              errors.push("Línea " + lineNo + " («" + line + "»): escribe una sola persona " +
+                "por línea, con el formato «Nombre: deseo, deseo».");
+              return;
+            }
+            var wish = normalize(wishPart || "");
+            var person = findParticipant(normalize(namePart));
+            if (!person) {
+              errors.push("Línea " + lineNo + ": «" + normalize(namePart) + "» no está en la " +
+                "lista de participantes. Añádelo arriba o corrige el nombre.");
+              return;
+            }
+            if (!wish) {
+              errors.push("Línea " + lineNo + ": escribe al menos un deseo para «" + person +
+                "», o borra la línea si no tiene lista.");
+              return;
+            }
+            if (wishlists[person]) {
+              errors.push("Línea " + lineNo + ": «" + person + "» ya tiene una lista de " +
+                "deseos más arriba. Junta todos sus deseos en una sola línea.");
+              return;
+            }
+            if (wish.length > MAX_WISH_LENGTH) {
+              errors.push("Línea " + lineNo + ": la lista de «" + person + "» es demasiado " +
+                "larga (" + wish.length + " caracteres; máximo " + MAX_WISH_LENGTH + "). " +
+                "Acórtala para que el enlace no sea enorme.");
+              return;
+            }
+            wishlists[person] = wish;
+            entries.push({ name: person, wish: wish, items: splitWishItems(wish) });
+          });
+          return { wishlists: wishlists, errors: errors, entries: entries };
+        }
+        function renderErrorBox(el, errors) {
+          el.innerHTML = "";
+          if (!errors.length) {
+            el.classList.add("hidden");
+            return;
+          }
+          if (errors.length === 1) {
+            el.textContent = errors[0];
+          } else {
+            var ul = document.createElement("ul");
+            errors.forEach(function (msg) {
+              var li = document.createElement("li");
+              li.textContent = msg;
+              ul.appendChild(li);
+            });
+            el.appendChild(ul);
+          }
+          el.classList.remove("hidden");
+        }
+
         // With self + partner exclusions, a valid draw is impossible only
         // with 3 participants and a couple (both partners could only give
         // to the third person). The draw itself double-checks regardless.
@@ -1086,6 +1287,7 @@
         }
         function validateCouplesUI() {
           var parsed = parseCouples();
+          var wishParsed = parseWishlists();
           var errors = parsed.errors.slice();
           var impossible = !errors.length && drawImpossible(parsed.couples);
           if (impossible) {
@@ -1094,23 +1296,8 @@
               "Añade al menos un participante más o revisa las parejas.");
           }
 
-          couplesError.innerHTML = "";
-          if (errors.length) {
-            if (errors.length === 1) {
-              couplesError.textContent = errors[0];
-            } else {
-              var ul = document.createElement("ul");
-              errors.forEach(function (msg) {
-                var li = document.createElement("li");
-                li.textContent = msg;
-                ul.appendChild(li);
-              });
-              couplesError.appendChild(ul);
-            }
-            couplesError.classList.remove("hidden");
-          } else {
-            couplesError.classList.add("hidden");
-          }
+          renderErrorBox(couplesError, errors);
+          renderErrorBox(wishesError, wishParsed.errors);
 
           coupleChips.innerHTML = "";
           parsed.couples.forEach(function (couple) {
@@ -1143,6 +1330,30 @@
               (singles > 0 ? " · " + singles + " sin pareja" : "");
           }
 
+          wishChips.innerHTML = "";
+          wishParsed.entries.forEach(function (entry) {
+            var li = document.createElement("li");
+            li.className = "wish-chip";
+            var who = document.createElement("span");
+            who.textContent = entry.name;
+            var count = document.createElement("span");
+            count.className = "wish-count";
+            count.textContent = entry.items.length + (entry.items.length === 1 ? " deseo" : " deseos");
+            li.appendChild(who);
+            li.appendChild(count);
+            wishChips.appendChild(li);
+          });
+          if (wishParsed.entries.length === 0) {
+            wishesSummary.textContent = wishParsed.errors.length
+              ? ""
+              : "Ninguna lista indicada. Si nadie quiere dejar deseos, déjalo así.";
+          } else {
+            var withoutList = participants.length - wishParsed.entries.length;
+            wishesSummary.innerHTML = "<strong>" + wishParsed.entries.length + "</strong> " +
+              (wishParsed.entries.length === 1 ? "persona" : "personas") + " con lista de deseos" +
+              (withoutList > 0 ? " · " + withoutList + " sin lista" : "");
+          }
+
           if (participants.length === 0) {
             countLine.textContent = "";
           } else if (participants.length < 3) {
@@ -1152,16 +1363,27 @@
           } else if (parsed.errors.length) {
             countLine.innerHTML = "<strong>" + participants.length +
               "</strong> participantes · revisa las parejas para poder sortear";
+          } else if (wishParsed.errors.length) {
+            countLine.innerHTML = "<strong>" + participants.length +
+              "</strong> participantes · revisa las listas de deseos para poder sortear";
           } else if (impossible) {
             countLine.innerHTML = "<strong>" + participants.length +
               "</strong> participantes · añade al menos 1 persona más o revisa las parejas";
           } else {
             countLine.innerHTML = "<strong>" + participants.length + "</strong> participantes · listo para sortear";
           }
-          drawBtn.disabled = participants.length < 3 || errors.length > 0;
+          drawBtn.disabled = participants.length < 3 || errors.length > 0 ||
+            wishParsed.errors.length > 0;
+          parsed.wishlists = wishParsed.wishlists;
+          parsed.wishlistEntries = wishParsed.entries;
+          parsed.wishlistErrors = wishParsed.errors;
           return parsed;
         }
         couplesInput.addEventListener("input", function () {
+          drawError.classList.add("hidden");
+          validateCouplesUI();
+        });
+        wishesInput.addEventListener("input", function () {
           drawError.classList.add("hidden");
           validateCouplesUI();
         });
@@ -1240,11 +1462,14 @@
 
         /* ================= Token encode / decode =================
            Each person's link/code carries ONLY what is needed to reveal their
-           own assignment: who they are, who they give to, and the draw id/time
-           so they can check it is the current draw. It never contains or
-           encodes the participant list, the couples, or anyone else's
-           assignment. The payload is scrambled with a random salt so the
-           names are not readable at a glance. */
+           own assignment: who they are, who they give to, that recipient's
+           wishlist if they left one, and the draw id/time so they can check
+           it is the current draw. It never contains or encodes the participant
+           list, the couples, anyone else's assignment, or anyone else's
+           wishlist. Tokens from draws made before wishlists existed simply
+           have no "wish" field and still open exactly as before. The payload
+           is scrambled with a random salt so the names are not readable at a
+           glance. */
         var KEY_SEED = "amigo-invisible-v1";
 
         function crc16(bytes) {
@@ -1319,6 +1544,9 @@
           if (!payload || payload.v !== 1 || !payload.from || !payload.to || payload.from === payload.to ||
               typeof payload.from !== "string" || typeof payload.to !== "string" ||
               payload.from.length > 60 || payload.to.length > 60 ||
+              (payload.wish !== undefined &&
+                (typeof payload.wish !== "string" || !payload.wish.trim() ||
+                 payload.wish.length > MAX_WISH_LENGTH)) ||
               !/^[A-Z0-9]{6}$/.test(payload.draw || "")) {
             throw new Error("contenido");
           }
@@ -1346,8 +1574,11 @@
         // no invalid links are ever produced.
         function runDraw() {
           var parsed = validateCouplesUI();
-          if (parsed.errors.length || drawImpossible(parsed.couples)) {
-            couplesError.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (parsed.errors.length || parsed.wishlistErrors.length ||
+              drawImpossible(parsed.couples)) {
+            var target = (parsed.errors.length || drawImpossible(parsed.couples))
+              ? couplesError : wishesError;
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
             return false;
           }
           var receivers = assignReceivers(participants, parsed.partnerOf);
@@ -1366,14 +1597,21 @@
             id: drawId,
             when: when,
             couples: parsed.couples,
+            wishlists: parsed.wishlists,
+            wishlistEntries: parsed.wishlistEntries,
             links: participants.map(function (name, i) {
-              var token = encodeToken({
+              var payload = {
                 v: 1,
                 draw: drawId,
                 ts: when.getTime(),
                 from: name,
                 to: receivers[i]
-              });
+              };
+              // Only the recipient's own wishlist travels in this link.
+              if (parsed.wishlists[receivers[i]]) {
+                payload.wish = parsed.wishlists[receivers[i]];
+              }
+              var token = encodeToken(payload);
               return { name: name, token: token, fragment: "#r=" + token, sent: false };
             })
           };
@@ -1445,8 +1683,10 @@
             "(sorteo " + draw.id + ").\n\n" +
             "Toca tu enlace individual para descubrir a quién te toca regalar:\n\n" +
             individualLink(link) + "\n\n" +
-            "Es solo para ti: verás únicamente a quién te toca regalar tú; la lista " +
-            "de participantes no se muestra. ¡Guarda el secreto!\n\n" +
+            "Presupuesto del regalo: 50 €.\n\n" +
+            "Es solo para ti: verás únicamente a quién te toca regalar tú y, si " +
+            "dejó una, su lista de deseos; la lista de participantes no se " +
+            "muestra. ¡Guarda el secreto!\n\n" +
             "Si al tocar el enlace solo se abriera la app sin tu tarjeta, entra en " +
             "«Abrir mi código» y pega este código de respaldo:\n\n" + link.token;
         }
@@ -1553,6 +1793,9 @@
           drawMeta.appendChild(document.createTextNode(" · " + formatWhen(draw.when) +
             (draw.couples && draw.couples.length
               ? " · " + draw.couples.length + " pareja" + (draw.couples.length === 1 ? "" : "s") + " excluida" + (draw.couples.length === 1 ? "" : "s")
+              : "") +
+            (draw.wishlistEntries && draw.wishlistEntries.length
+              ? " · " + draw.wishlistEntries.length + " lista" + (draw.wishlistEntries.length === 1 ? "" : "s") + " de deseos"
               : "")));
           var baseNote = $("link-base-note");
           if (baseNote) {
@@ -1628,7 +1871,8 @@
                 navigator.share({
                   title: "Tu amigo invisible",
                   text: "¡Hola, " + link.name + "! Toca tu enlace individual para " +
-                    "descubrir a quién te toca regalar. Es solo para ti: guarda el secreto.",
+                    "descubrir a quién te toca regalar. Presupuesto del regalo: 50 €. " +
+                    "Es solo para ti: guarda el secreto.",
                   url: individualLink(link)
                 }).then(function () {
                   toast("Enlace de " + link.name + " compartido.");
@@ -1700,7 +1944,7 @@
           $("reset-confirm").classList.add("hidden");
         });
         $("reset-yes").addEventListener("click", function () {
-          // Participants and couples are kept; only assignments and links are
+          // Participants, couples and wishlists are kept; only assignments and links are
           // redrawn from scratch. If the current couples make a valid draw
           // impossible, runDraw warns and the previous links stay untouched.
           $("reset-confirm").classList.add("hidden");
@@ -1723,6 +1967,7 @@
           participants = [];
           draw = null;
           couplesInput.value = "";
+          wishesInput.value = "";
           drawError.classList.add("hidden");
           linkList.innerHTML = "";
           resultsPanel.classList.add("hidden");
@@ -1735,7 +1980,7 @@
         });
 
         /* Hide / show the list (organizer, after the draw): hides every
-           name-bearing area — participants, couples and link cards — so the
+           name-bearing area — participants, couples, wishlists and link cards — so the
            list is not on screen while sending links or if someone looks. */
         function setListHidden(hidden) {
           listHidden = hidden;
@@ -1757,12 +2002,21 @@
             "",
             "Envía a cada persona solo su enlace individual completo: al tocarlo verá",
             "directamente a quién le toca regalar, sin copiar ni pegar códigos.",
+            "",
+            "Presupuesto del regalo: 50 € (cada amigo lo verá en su tarjeta privada).",
             ""
           ];
           if (draw.couples && draw.couples.length) {
             lines.push("Parejas excluidas (nadie regala a su pareja):");
             draw.couples.forEach(function (couple) {
               lines.push("  " + couple[0] + " + " + couple[1]);
+            });
+            lines.push("");
+          }
+          if (draw.wishlistEntries && draw.wishlistEntries.length) {
+            lines.push("Listas de deseos (cada enlace solo lleva la de su destinatario):");
+            draw.wishlistEntries.forEach(function (entry) {
+              lines.push("  " + entry.name + ": " + entry.wish);
             });
             lines.push("");
           }
@@ -1788,7 +2042,7 @@
         var codeError = $("code-error");
 
         // Opening an individual link or code locks the page into a private
-        // view: the organizer section (participant list, couples, link cards),
+        // view: the organizer section (participant list, couples, wishlists, link cards),
         // the tabs and every other organizer control are removed from the
         // document and the in-memory list is wiped, so there is no way to
         // navigate from here to the list or to anyone else's name. Only the
@@ -1811,15 +2065,18 @@
           document.body.classList.add("private-mode");
           $("hero-title").textContent = "Tu amigo invisible te espera";
           $("hero-text").textContent =
-            "Este enlace es solo para ti: revela a quién te toca regalar " +
-            "y guarda el secreto hasta el día del intercambio.";
+            "Este enlace es solo para ti: revela a quién te toca regalar, " +
+            "recuerda que el presupuesto del regalo son 50 € y guarda el " +
+            "secreto hasta el día del intercambio.";
           participants = [];
           draw = null;
           nameInput.value = "";
           $("bulk-input").value = "";
           couplesInput.value = "";
+          wishesInput.value = "";
           chipsEl.innerHTML = "";
           coupleChips.innerHTML = "";
+          wishChips.innerHTML = "";
           linkList.innerHTML = "";
           closeManualCopy();
           ["tabs", "view-organize", "another-code-wrap", "page-footer", "manual-copy"].forEach(function (id) {
@@ -1832,6 +2089,42 @@
           }
         }
 
+        // A wish may be (or contain) a link: render URLs as tappable links,
+        // everything else as plain text. Built with DOM nodes only, so wish
+        // text can never inject markup into the card.
+        function appendWishText(li, text) {
+          text.split(/(https?:\/\/[^\s]+)/g).forEach(function (part) {
+            if (!part) return;
+            if (/^https?:\/\//.test(part)) {
+              var a = document.createElement("a");
+              a.href = part;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.textContent = part;
+              li.appendChild(a);
+            } else {
+              li.appendChild(document.createTextNode(part));
+            }
+          });
+        }
+        function renderWishlist(payload) {
+          var items = payload.wish ? splitWishItems(payload.wish) : [];
+          var box = $("wishlist-box");
+          var list = $("wishlist-items");
+          list.innerHTML = "";
+          // No wishlist (or an old link from before wishlists): no empty
+          // section, the card looks exactly as it always did.
+          box.classList.toggle("hidden", items.length === 0);
+          if (!items.length) return;
+          $("wishlist-note").textContent =
+            "Ideas que dejó " + payload.to + " para acertar con el regalo:";
+          items.forEach(function (item) {
+            var li = document.createElement("li");
+            appendWishText(li, item);
+            list.appendChild(li);
+          });
+        }
+
         function openPayload(payload) {
           currentReveal = payload;
           enterPrivateMode(false);
@@ -1841,6 +2134,7 @@
           $("sealed-open").classList.add("hidden");
           $("sealed-hello").textContent = "Hola, " + payload.from;
           $("revealed-name").textContent = payload.to;
+          renderWishlist(payload);
           var when = payload.ts ? formatWhen(new Date(payload.ts)) : "";
           var drawRef = $("draw-ref");
           drawRef.textContent = "";
