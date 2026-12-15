@@ -140,12 +140,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .guide .msg b{font-family:var(--display);font-size:clamp(15.5px,4.4vw,20px);line-height:1.12;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   text-wrap:balance}
-.guide .msg span{font-size:12.5px;font-weight:800;opacity:.82;display:block;margin-top:1px;
+.guide .msg #guideSub{font-size:12.5px;font-weight:800;opacity:.82;display:block;margin-top:1px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pips{display:flex;gap:5px;margin-top:6px;align-items:center}
 .pips i{width:26px;height:8px;border-radius:99px;background:rgba(92,61,0,.22);display:block;transition:background .25s ease}
 .pips i.on{background:var(--accent)}
-.pips span{font-size:11.5px;font-weight:900;margin-left:3px}
+.pips span{font-size:11.5px;font-weight:900;margin-left:3px;white-space:nowrap}
 .endbtn{flex:none;background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff;border:0;
   border-radius:15px;padding:11px 14px;font-family:var(--display);font-size:16px;font-weight:800;
   line-height:1.12;box-shadow:0 6px 15px rgba(120,40,10,.4),inset 0 1px 0 rgba(255,255,255,.4);
@@ -155,6 +155,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 
 /* Opponents */
 .opps{flex:none;height:140px;display:grid;gap:7px}
+@media(min-width:761px) and (min-height:760px){ .opps{height:154px} }
 .opps[data-n="1"]{grid-template-columns:minmax(0,430px);justify-content:center}
 .opps[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 .opps[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -197,11 +198,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 /* Mesas: mini-cartas reales agrupadas por barrio, en abanico.
    El tamaño (--miniW) lo calcula layoutMesas() para que todo quepa
    dentro de su zona sin cortarse nunca. */
-.mesa{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:5px 7px;margin-top:6px;
+.mesa{--mw:34px;flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:5px 7px;margin-top:6px;
   align-content:flex-start;overflow:hidden}
+.mesa.micro{gap:3px 5px}
 .setgroup{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
 .setgroup .fanrow{display:flex;align-items:flex-end;padding:2px 2px 0}
-.minicard{--mw:34px;width:var(--mw);height:calc(var(--mw)*1.42);flex:none;position:relative;
+.minicard{width:var(--mw,34px);height:calc(var(--mw,34px)*1.42);flex:none;position:relative;
   background:linear-gradient(180deg,#fffef9,#fff8ea);color:#1d2a24;border-radius:calc(var(--mw)*.14);
   border:1.5px solid rgba(20,40,30,.35);box-shadow:0 2px 5px rgba(2,32,24,.3);
   overflow:hidden;display:flex;flex-direction:column}
@@ -209,9 +211,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .minicard .mband{height:26%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;
   box-shadow:inset 0 -2px 3px rgba(0,0,0,.22)}
 .minicard .mband svg{width:62%;height:88%}
-.minicard .mname{flex:1;display:flex;align-items:flex-start;justify-content:center;text-align:center;
-  font-weight:800;line-height:1.08;padding:8% 5% 0;overflow:hidden;
-  font-size:calc(var(--mw)*.21);overflow-wrap:anywhere}
+.minicard .mname{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;
+  text-align:center;font-weight:800;line-height:1.08;column-gap:.28em;row-gap:.08em;
+  padding:7% 4% calc(var(--mw)*.24);overflow:hidden;font-size:calc(var(--mw)*.2)}
+.minicard .mword{display:inline-block;white-space:nowrap}
 .minicard .minitial{display:none;flex:1;align-items:center;justify-content:center;
   font-family:var(--display);font-weight:800;font-size:calc(var(--mw)*.62);line-height:1}
 .minicard .mval{position:absolute;right:2px;bottom:1px;font-size:calc(var(--mw)*.24);
@@ -219,16 +222,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .mesa.tiny .minicard .mname{display:none}
 .mesa.tiny .minicard .minitial{display:flex}
 .mesa.tiny .minicard .mval{display:none}
-.grouplabel{font-size:11px;font-weight:900;line-height:1.1;white-space:nowrap;color:var(--ink);
-  display:inline-flex;align-items:center;gap:3px}
+.grouplabel{font-size:clamp(8.5px,calc(var(--mw)*.32),11.5px);font-weight:900;line-height:1.1;
+  white-space:nowrap;color:var(--ink);display:inline-flex;align-items:center;gap:3px}
 .grouplabel .gdot{width:9px;height:9px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.25)}
 .setgroup.full .minicard{border-color:#b97e06;box-shadow:0 0 0 2px rgba(244,185,66,.75),0 3px 7px rgba(2,32,24,.35)}
 .setgroup.full .grouplabel{background:linear-gradient(180deg,var(--gold2),var(--gold));
   color:var(--goldink);border-radius:999px;padding:1px 7px}
-.mesa.tiny .grouplabel{font-size:10.5px;gap:3px}
-.mesa.micro .grouplabel{font-size:9.5px;gap:0}
-.mesa.micro .grouplabel .gdot,.mesa.micro .grouplabel .gname{display:none}
-.mesa.micro .setgroup.full .grouplabel{padding:0 3px}
+.mesa.tiny .grouplabel{gap:3px}
+/* En el tamaño más compacto se retira solo el punto de color: el nombre
+   corto del barrio y la fracción se quedan siempre visibles. */
+.mesa.micro .grouplabel{gap:2px}
+.mesa.micro .grouplabel .gdot{display:none}
+.mesa.micro .setgroup.full .grouplabel{padding:0 4px}
 .empty-note{font-size:12.5px;color:var(--muted);font-weight:700}
 @media(max-width:640px){
   .opps{height:150px}
@@ -248,7 +253,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   .home-btn small{font-size:12px}
   .home-btn .ic{width:38px;height:38px;border-radius:12px}
   .guide{height:78px;padding:8px 10px 8px 13px}
-  .guide .msg span{display:none}
+  .guide .msg #guideSub{display:none}
   .pips{margin-top:4px}
   .endbtn{min-height:46px;padding:8px 12px;font-size:15px}
   .opp .meta{margin-top:3px}
@@ -306,7 +311,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 @keyframes bankPulse{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
 .bankcards{font-size:12px;color:var(--muted);font-weight:700}
 .you .mesa{margin-top:8px;position:relative;z-index:1;gap:7px 14px}
-.you .grouplabel{font-size:12.5px}
+.you .grouplabel{font-size:clamp(9.5px,calc(var(--mw)*.3),13px)}
 .piles{flex:none;display:flex;gap:16px;align-items:center;margin-top:7px;padding-top:8px;
   border-top:1.5px dashed var(--line);position:relative;z-index:1}
 .pile{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--muted)}
@@ -321,7 +326,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   border-color:var(--line);font-size:8px;font-weight:900;line-height:1.12;padding:2px;text-align:center;
   overflow:hidden;text-shadow:none}
 @media(min-width:900px){
-  .you .grouplabel{font-size:13.5px}
+  .you .grouplabel{font-size:clamp(10px,calc(var(--mw)*.3),13.5px)}
   .you .head .nm{font-size:21px}
   .opp .nm{font-size:16.5px}
   .guide .msg b{font-size:21px}
@@ -372,17 +377,25 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .pcard .band .val{background:rgba(255,255,255,.95);color:#2c3a32;border-radius:999px;padding:.08em .45em;
   font-size:.88em;letter-spacing:0;white-space:nowrap;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .pcard .body{padding:.55em .65em .6em;flex:1;display:flex;flex-direction:column;min-height:0}
-.pcard .scene{height:1.85em;border-radius:.7em;flex:none;display:grid;place-items:center;color:#fff;
+.pcard .scene{height:1.85em;min-height:.85em;border-radius:.7em;flex:0 1 auto;display:grid;place-items:center;color:#fff;
   position:relative;overflow:hidden;margin-bottom:.5em;
   box-shadow:inset 0 -8px 14px rgba(0,0,0,.22),inset 0 2px 4px rgba(255,255,255,.35)}
 .pcard .scene svg{width:1.85em;height:1.85em;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));position:relative;z-index:1}
 .pcard .scene .skyline{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:1.5em;opacity:.32}
-.pcard .cname{font-family:var(--display);font-weight:800;font-size:1.08em;line-height:1.08}
+.pcard .cname{font-family:var(--display);font-weight:800;font-size:1.08em;line-height:1.08;flex:none}
+.pcard.longname .cname{font-size:.98em;letter-spacing:-.01em}
+.pcard.rents4 .scene{height:1.42em;margin-bottom:.36em}
+.pcard.rents4 .cname{font-size:.98em}
 .pcard .cdesc{font-size:.76em;line-height:1.24;color:#4c5a52;font-weight:600;margin-top:.25em}
-.pcard .rents{margin-top:auto;padding-top:.35em;font-size:.76em;font-weight:850;color:#33413a;
-  display:flex;flex-wrap:wrap;gap:.3em}
-.pcard .rents span{background:#edf2ee;border:1px solid #dde7df;border-radius:.5em;padding:.18em .45em}
-.pcard .needdots{display:flex;gap:.32em;margin-top:.3em}
+/* Alquileres en rejilla fija de 2 columnas: como mucho 2 filas y ninguna
+   depende de cómo envuelva el texto, así la última fila nunca se recorta. */
+.pcard .rents{margin-top:auto;padding-top:.32em;font-size:.74em;font-weight:850;color:#33413a;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.26em;flex:none}
+.pcard .rents span{background:#edf2ee;border:1px solid #dde7df;border-radius:.5em;
+  padding:.2em .28em;white-space:nowrap;text-align:center;line-height:1.15;overflow:hidden}
+.pcard .needdots{display:flex;gap:.32em;margin-top:.3em;flex:none}
+.pcard.rents4 .needdots{margin-top:.22em}
+.pcard.rents4 .needdots i{width:.62em;height:.62em}
 .pcard .needdots i{width:.72em;height:.72em;border-radius:50%;border:.16em solid currentColor;opacity:.55}
 .pcard.money{background:
   radial-gradient(circle at 50% 46%, rgba(255,255,255,.75) 0 26%, transparent 27%),
@@ -504,7 +517,7 @@ button.pcard{cursor:pointer}
   #gameView{gap:5px}
   .topbar{min-height:32px}.ghostbtn{min-height:32px;padding:5px 10px}
   .guide{height:60px;padding:6px 10px 6px 13px;border-radius:14px}
-  .guide .msg b{font-size:15.5px}.guide .msg span{display:none}
+  .guide .msg b{font-size:15.5px}.guide .msg #guideSub{display:none}
   .pips{margin-top:3px}.endbtn{min-height:42px;padding:7px 13px;font-size:15px}
   .opps{height:82px}
   .opp{padding:6px 8px}.opp .meta{display:none}
@@ -530,9 +543,18 @@ button.pcard{cursor:pointer}
 }
 .detailgroup{margin:0 0 14px;text-align:left}
 .sheet>.bigbtn:last-child{position:sticky;bottom:0;box-shadow:0 -8px 20px rgba(0,0,0,.25)}
+/* Detalle del rival: cabecera y botón Cerrar en flujo, siempre visibles;
+   solo la zona central desplaza, sin que nada se superponga a las cartas. */
+.sheet.detail-sheet{display:flex;flex-direction:column;overflow:hidden;max-height:92dvh}
+.sheet.detail-sheet::before{flex:none}
+.detail-head{flex:none}
+.detail-head .lead{margin-bottom:9px}
+.detail-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:2px 3px 4px;margin:0 -3px;scrollbar-width:thin}
+.detail-foot{flex:none;padding-top:11px}
 .detailgroup h3{font-family:var(--display);font-size:17px;margin:0 0 7px;display:flex;align-items:center;gap:8px}
 .detailgrid{display:flex;flex-wrap:wrap;gap:8px}
-.detailgrid .pcard{--cw:102px;cursor:default}
+.detailgrid .pcard{--cw:min(102px,calc((100vw - 78px)/4));cursor:default}
 .bankchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 .bankchips span{background:linear-gradient(180deg,#e9f6ec,#cdeeda);color:#17603e;border:1.5px solid #9fd3ae;
   border-radius:10px;padding:5px 11px;font-weight:900;font-size:14px}
@@ -972,9 +994,9 @@ function guideMessage(waitingValue, state){
     if(resolving)
       return {title:"Resolviendo tu jugada…", sub:"Un momento"};
     if(plays>0)
-      return {title:"Tu turno: juega hasta "+plays+" carta"+(plays===1?"":"s"),
+      return {title:"Tu turno: te "+(plays===1?"queda 1 jugada":"quedan "+plays+" jugadas"),
               sub:"Toca una carta de tu mano"};
-    return {title:"Tu turno: sin jugadas", sub:"Pulsa «Terminar turno»"};
+    return {title:"Tu turno: sin jugadas", sub:"El turno pasa solo"};
   }
   let complete = 0;
   if(waitPlayer && Array.isArray(waitPlayer.props)){
@@ -1104,6 +1126,7 @@ function showView(name){
    vistazo qué tiene cada uno y qué se le podría robar o intercambiar.
    data-cards guarda cuántas cartas lleva cada grupo para que
    layoutMesas() escale las mini-cartas hasta que todo quepa. */
+const SET_SHORT = {estacion:"Estac.", servicios:"Servic."};
 function miniCardHTML(c, setKey){
   const s = SETS[setKey];
   const wild = c.type === "wild";
@@ -1111,9 +1134,15 @@ function miniCardHTML(c, setKey){
     ? "linear-gradient(90deg,#c93a2e,#e07b24,#d9a400,#1d7a4f,#3d8bfd,#7b4fd0)"
     : "linear-gradient(180deg,"+s.color+"e6,"+s.color+")";
   const name = wild ? "Comodín" : safeText(c.name, s.name);
+  /* Cada palabra va en su propio bloque y el tamaño se adapta a la palabra
+     más larga: el nombre salta de línea entre palabras, nunca por dentro. */
+  const words = name.split(/\s+/).filter(Boolean);
+  const longest = Math.max.apply(null, words.map(w=>w.length).concat(1));
+  const factor = Math.min(.2, 1.4 / longest).toFixed(3);
+  const nameHTML = words.map(w=>'<span class="mword">'+esc(w)+'</span>').join(" ");
   return '<span class="minicard" title="'+esc(cardLabel(c))+'">'
     + '<span class="mband" style="background:'+band+'">'+icon(wild?"star":SET_ICONS[setKey])+'</span>'
-    + '<span class="mname">'+esc(name)+'</span>'
+    + '<span class="mname" style="font-size:calc(var(--mw)*'+factor+')">'+nameHTML+'</span>'
     + '<span class="minitial" style="color:'+s.color+'">'+esc((name[0]||"?").toUpperCase())+'</span>'
     + '<span class="mval">'+(Number(c.value)||0)+'M</span></span>';
 }
@@ -1125,12 +1154,13 @@ function mesaHTML(p, short){
   return groups.map(k=>{
     const s = SETS[k], cards = propsOf(p,k), n = cards.length, full = isComplete(p,k);
     const house = p.improvements[k] ? " ⌂+3" : "";
-    return '<span class="setgroup'+(full?" full":"")+'" data-cards="'+n+'"'
+    return '<span class="setgroup'+(full?" full":"")+'" data-cards="'+n+'" data-set="'+k+'"'
       + ' title="'+esc(s.name+" "+n+"/"+s.need+(full?" ★ completo":"")+" · alquiler "+rentFor(p,k)+" M: "
         + cards.map(cardLabel).join(", "))+'">'
       + '<span class="fanrow">'+cards.map(c=>miniCardHTML(c,k)).join("")+'</span>'
       + '<span class="grouplabel"><span class="gdot" style="background:'+s.color+'"></span>'
-      + '<span class="gname">'+esc(s.name)+'</span> '+n+"/"+s.need+(full?" ★":"")+house+'</span></span>';
+      + '<span class="gname">'+esc(short ? (SET_SHORT[k] || s.name) : s.name)+'</span> '
+      + n+"/"+s.need+(full?" ★":"")+house+'</span></span>';
   }).join("");
 }
 /* Escala las mini-cartas de cada mesa para que todos los grupos quepan
@@ -1142,22 +1172,24 @@ function layoutMesa(el, maxW){
   if(!groups.length){ el.classList.remove("tiny","micro"); return; }
   const W = el.clientWidth, H = el.clientHeight;
   if(!W || !H) return;
-  const sig = W+"x"+H+"|"+maxW+"|"+Array.from(groups).map(g=>g.dataset.cards).join(",");
+  /* La firma incluye el barrio de cada grupo: la etiqueta («Estac. 3/4»)
+     también ocupa, y cambiar de barrio con las mismas cartas reescala. */
+  const sig = W+"x"+H+"|"+maxW+"|"
+    + Array.from(groups).map(g=>g.dataset.set+":"+g.dataset.cards).join(",");
   if(mesaCache.get(el) === sig) return;
   mesaCache.set(el, sig);
-  const minis = el.querySelectorAll(".minicard");
-  let chosen = 9;
-  for(let mw = maxW; mw >= 9; mw -= 1){
+  let chosen = 7;
+  for(let mw = maxW; mw >= 7; mw -= 1){
     el.classList.toggle("tiny", mw < 34);
-    el.classList.toggle("micro", mw < 20);
-    minis.forEach(c=>c.style.setProperty("--mw", mw + "px"));
+    el.classList.toggle("micro", mw < 21);
+    el.style.setProperty("--mw", mw + "px");
     if(el.scrollHeight <= H && el.scrollWidth <= W){ chosen = mw; break; }
     chosen = mw;
   }
   el.style.setProperty("--miniW", chosen + "px");
+  el.style.setProperty("--mw", chosen + "px");
   el.classList.toggle("tiny", chosen < 34);
-  el.classList.toggle("micro", chosen < 20);
-  minis.forEach(c=>c.style.setProperty("--mw", chosen + "px"));
+  el.classList.toggle("micro", chosen < 21);
 }
 function layoutMesas(){
   layoutMesa($("youProps"), window.innerWidth >= 900 ? 58 : 50);
@@ -1192,6 +1224,7 @@ function cardHTML(c, opts){
   let band, body, cls = "pcard";
   if(c.type==="prop"){
     const s = SETS[c.color];
+    cls += " prop rents"+s.need+(safeText(c.name).length>=13 ? " longname" : "");
     band = '<div class="band" style="background:linear-gradient(180deg,'+s.color+'e6,'+s.color+')">'
       + '<span class="bname">'+icon(SET_ICONS[c.color])+'<span>'+esc(c.color==="estacion"?"Estac.":c.color==="servicios"?"Servic.":s.name)+'</span></span>'
       + '<span class="val">'+c.value+' M</span></div>';
@@ -1459,9 +1492,14 @@ function render(){
   const guide = guideMessage(waitingFor);
   setText($("guideTitle"), guide.title);
   setText($("guideSub"), guide.sub);
+  /* Segmentos encendidos = jugadas que quedan, y el texto lo dice igual
+     que el banner: «Te quedan 2 jugadas» → «Te queda 1 jugada». */
+  const playsLabel = playsLeft<=0 ? "Sin jugadas"
+    : (current===myId ? "Te " : "Le ")
+      + (playsLeft===1 ? "queda 1 jugada" : "quedan "+playsLeft+" jugadas");
   setHTML($("pips"), phase==="playing"
     ? [0,1,2].map(i=>'<i class="'+(i<playsLeft?"on":"")+'"></i>').join("")
-      +"<span>"+playsLeft+" jugada"+(playsLeft===1?"":"s")+"</span>"
+      +"<span>"+playsLabel+"</span>"
     : "");
   const endDisabled = !myTurnNow();
   if($("endBtn").disabled !== endDisabled) $("endBtn").disabled = endDisabled;
@@ -1569,13 +1607,15 @@ function onHandCard(card){
 
 /* ================= Modal / hojas ================= */
 let modalResolve = null;
-function openModal(html){
+function openModal(html, sheetClass){
   const ov = $("overlay"), sh = $("sheet");
+  sh.className = "sheet" + (sheetClass ? " " + sheetClass : "");
   sh.innerHTML = html; ov.hidden = false; sh.scrollTop = 0;
   return new Promise(res => { modalResolve = res; });
 }
 function closeModal(val){
-  $("overlay").hidden = true; $("sheet").innerHTML = "";
+  $("overlay").hidden = true;
+  $("sheet").innerHTML = ""; $("sheet").className = "sheet";
   if(modalResolve){ const r = modalResolve; modalResolve = null; r(val); }
 }
 $("sheet").addEventListener("click", e=>{
@@ -2339,12 +2379,15 @@ async function showPlayerDetail(p){
   const bank = p.bank.length
     ? '<div class="bankchips">'+p.bank.map(c=>"<span>"+c.value+" M</span>").join("")+"</div>"
     : '<p class="lead">Banco vacío.</p>';
-  await openModal("<h2>"+esc(pname(p))+(p.isBot?" (bot)":"")+"</h2>"
+  await openModal('<div class="detail-head"><h2>'+esc(pname(p))+(p.isBot?" (bot)":"")+"</h2>"
     + '<p class="lead">'+p.hand.length+" cartas en mano · "
-    + completeSets(p).length+"/3 barrios completos</p>"
+    + completeSets(p).length+"/3 barrios completos</p></div>"
+    + '<div class="detail-scroll">'
     + "<h3 style=\"font-family:var(--display);margin:0 0 6px\">Su mesa</h3>" + mesa
     + "<h3 style=\"font-family:var(--display);margin:4px 0 6px\">Banco · "+bankTotal(p)+" M</h3>" + bank
-    + '<button type="button" class="bigbtn" data-choice="close">Cerrar</button>');
+    + "</div>"
+    + '<div class="detail-foot"><button type="button" class="bigbtn" data-choice="close">Cerrar</button></div>',
+    "detail-sheet");
 }
 async function showLog(){
   await openModal("<h2>Registro de la partida</h2>"
