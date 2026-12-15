@@ -445,23 +445,167 @@ let guestBusy = false;       // invitado: el anfitrión está resolviendo algo
 
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Nunca conviertas un objeto en texto visible: los nombres y mensajes que
+   llegan por la red solo se pintan si son cadenas (o números) saneadas. */
+function safeText(value, fallback){
+  if(typeof value==="string"){
+    const text = value.trim();
+    return text && text!=="[object Object]" ? text : (fallback || "");
+  }
+  if(typeof value==="number" && Number.isFinite(value)) return String(value);
+  return fallback || "";
+}
+function safePlayerName(value, fallback){
+  return safeText(value, fallback===undefined ? "otro jugador" : fallback).slice(0,24);
+}
+const esc = s => safeText(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function me(){ return players[myId]; }
-function isMine(p){ return p && p.id === myId; }
-function pname(p){ return p.name; }
-function verb(p, tu, el){ return p.name === "Tú" ? tu : el; }
+function isMine(p){ return !!p && Number(p.id) === Number(myId); }
+function pname(p){
+  const fallback = p && Number.isInteger(Number(p.id)) ? "Jugador "+(Number(p.id)+1) : "otro jugador";
+  return safePlayerName(p && p.name, fallback);
+}
+function verb(p, tu, el){ return pname(p) === "Tú" ? tu : el; }
+
+/* waitingFor tiene una sola forma interna: {playerId, kind}. Esta
+   normalización acepta también lo que pudieron enviar versiones
+   anteriores (un nombre, un asiento como cadena/número o un objeto con
+   id/seat/name) y jamás deja pasar el objeto crudo a la interfaz. */
+function seatIndex(value, roster){
+  const list = Array.isArray(roster) ? roster : players;
+  if(typeof value==="number" && Number.isInteger(value)) return value;
+  if(typeof value==="string"){
+    const text = value.trim();
+    if(/^-?\d+$/.test(text)) return Number(text);
+    const byName = list.findIndex(p=>p && pname(p)===text);
+    return byName>=0 ? byName : null;
+  }
+  if(value && typeof value==="object"){
+    const keys = ["playerId","id","seat","seatId","player","name","label"];
+    for(const key of keys){
+      if(value[key]==null) continue;
+      const seat = seatIndex(value[key], list);
+      if(seat!=null) return seat;
+    }
+  }
+  return null;
+}
+function normalizeWaitingFor(value, roster){
+  const list = Array.isArray(roster) ? roster : players;
+  if(value==null || value===false || value==="") return null;
+  let raw = value;
+  let rawKind = null;
+  if(typeof raw==="string"){
+    const text = raw.trim();
+    const prefixed = text.match(/^(turn|turno|response|respuesta|prompt|pay|block|discard)\s*[:|]\s*(.+)$/i);
+    if(prefixed){ rawKind = prefixed[1]; raw = prefixed[2].trim(); }
+    else if(text.startsWith("{")){
+      try{ raw = JSON.parse(text); }catch(e){ raw = text; }
+    }
+  }
+  if(raw && typeof raw==="object") rawKind = raw.kind || raw.type || raw.mode || rawKind;
+  const kindText = safeText(rawKind).toLowerCase();
+  const kind = (kindText==="turn" || kindText==="turno") ? "turn" : "response";
+  const playerId = seatIndex(raw, list);
+  if(playerId!=null){
+    if(playerId<0 || (list.length && playerId>=list.length)) return null;
+    return {playerId:playerId, kind:kind};
+  }
+  const label = safePlayerName(
+    typeof raw==="string" ? raw : (raw && (raw.name || raw.label)), "");
+  return label ? {playerId:null, kind:kind, label:label} : null;
+}
+function waitingKindWasExplicit(value){
+  if(typeof value==="string")
+    return /^(turn|turno|response|respuesta|prompt|pay|block|discard)\s*[:|]/i.test(value.trim());
+  return !!(value && typeof value==="object" && (value.kind || value.type || value.mode));
+}
 function setWaitingFor(player, kind){
-  waitingFor = player ? {playerId:player.id, kind:kind==="turn" ? "turn" : "response"} : null;
+  if(!player){ waitingFor = null; return; }
+  const seat = seatIndex(player, players);
+  waitingFor = normalizeWaitingFor(
+    seat==null ? {name:player && player.name, kind:kind} : {playerId:seat, kind:kind},
+    players);
 }
 function clearWaitingFor(player){
-  if(!player || (waitingFor && waitingFor.playerId===player.id)) waitingFor = null;
+  if(!player){ waitingFor = null; return; }
+  const waiting = normalizeWaitingFor(waitingFor, players);
+  const seat = seatIndex(player, players);
+  if(!waiting || (seat!=null && waiting.playerId===seat)
+     || (waiting.label && waiting.label===pname(player))) waitingFor = null;
+  else waitingFor = waiting;
 }
 async function awaitResponse(player, task){
   setWaitingFor(player, "response");
   render();
   try{ return await task(); }
-  finally{ clearWaitingFor(player); }
+  finally{ clearWaitingFor(player); render(); }
+}
+
+/* Única ruta que produce el mensaje guía, en solo, anfitrión e invitado:
+   turno normal, pago, bloqueo y descarte pasan por aquí. Recibe el
+   waitingFor crudo, lo sanea, resuelve el nombre desde el asiento y
+   compara ese asiento con el mío antes de decidir el texto. */
+function guideMessage(waitingValue, state){
+  const s = state || {};
+  const roster = Array.isArray(s.players) ? s.players : players;
+  const mySeat = seatIndex(s.myId==null ? myId : s.myId, roster);
+  const phaseNow = safeText(s.phase || phase);
+  const plays = Math.max(0, Math.min(3, Number(s.playsLeft==null ? playsLeft : s.playsLeft)||0));
+  const resolving = s.busy==null ? (busy || guestBusy) : !!s.busy;
+  if(phaseNow==="over"){
+    const winnerSeat = seatIndex(s.winnerId==null ? winnerId : s.winnerId, roster);
+    const winner = winnerSeat==null ? null : roster[winnerSeat];
+    return {
+      title:(winnerSeat!=null && winnerSeat===mySeat)
+        ? "¡Has ganado!"
+        : "Gana "+(winner ? pname(winner) : "otro jugador"),
+      sub:"Partida terminada"
+    };
+  }
+  let waiting = normalizeWaitingFor(waitingValue, roster);
+  const currentSeat = seatIndex(s.current==null ? current : s.current, roster);
+  if(!waiting){
+    if(currentSeat==null || (roster.length && !roster[currentSeat]))
+      return {title:"Preparando partida…", sub:"Un momento"};
+    waiting = {playerId:currentSeat, kind:"turn"};
+  } else if(waiting.playerId!=null && waiting.playerId===currentSeat){
+    /* Versiones anteriores podían mandar solo el nombre/asiento, sin
+       kind. Si es el jugador actual y no se está resolviendo una
+       respuesta (pago/bloqueo/descarte), es su turno normal. */
+    const explicitKind = waitingKindWasExplicit(waitingValue);
+    const currentPlayer = roster[currentSeat];
+    if(!explicitKind && (!resolving || (currentPlayer && currentPlayer.isBot)))
+      waiting = {playerId:waiting.playerId, kind:"turn"};
+  }
+  const waitPlayer = waiting.playerId==null ? null : roster[waiting.playerId];
+  const waitingLabel = waitPlayer ? pname(waitPlayer) : safePlayerName(waiting.label, "otro jugador");
+  const mine = mySeat!=null && (
+    waiting.playerId===mySeat
+    || (waiting.playerId==null && roster[mySeat] && waitingLabel===pname(roster[mySeat])));
+  if(mine){
+    if(waiting.kind==="response")
+      return {title:"Te toca responder", sub:"Elige una opción para seguir"};
+    if(resolving)
+      return {title:"Resolviendo tu jugada…", sub:"Un momento"};
+    if(plays>0)
+      return {title:"Tu turno: juega hasta "+plays+" carta"+(plays===1?"":"s"),
+              sub:"Toca una carta de tu mano"};
+    return {title:"Tu turno: sin jugadas", sub:"Pulsa «Terminar turno»"};
+  }
+  let complete = 0;
+  if(waitPlayer && Array.isArray(waitPlayer.props)){
+    try{ complete = completeSets(waitPlayer).length; }catch(e){ complete = 0; }
+  }
+  return {
+    title:"Esperando a "+waitingLabel+"…",
+    sub:waiting.kind==="response"
+      ? "Tiene que responder para seguir"
+      : (complete>=2
+        ? "¡Ojo! Lleva "+complete+" barrios completos"
+        : "Es su turno")
+  };
 }
 
 function buildDeck(){
@@ -498,10 +642,11 @@ function bankTotal(p){ return p.bank.reduce((s,c)=>s+c.value,0); }
 function assetsTotal(p){ return bankTotal(p) + p.props.reduce((s,c)=>s+c.value,0); }
 function looseProps(p){ return p.props.filter(c => !isComplete(p, c.assigned)); }
 function cardLabel(c){
-  if(c.type==="prop") return c.name+" ("+SETS[c.color].name+")";
-  if(c.type==="wild") return "Comodín"+(c.assigned ? " de "+SETS[c.assigned].name : "");
-  if(c.type==="money") return c.value+" M";
-  return c.name;
+  if(!c || typeof c!=="object") return "Carta";
+  if(c.type==="prop" && SETS[c.color]) return safeText(c.name,"Propiedad")+" ("+SETS[c.color].name+")";
+  if(c.type==="wild") return "Comodín"+(SETS[c.assigned] ? " de "+SETS[c.assigned].name : "");
+  if(c.type==="money") return (Number(c.value)||0)+" M";
+  return safeText(c.name,"Carta");
 }
 function drawCards(p, n){
   let drawn = 0;
@@ -520,7 +665,7 @@ function drawCards(p, n){
    convierte en texto visible. */
 function sanitizeLogHTML(html){
   const tpl = document.createElement("template");
-  tpl.innerHTML = String(html);
+  tpl.innerHTML = safeText(html).split("[object Object]").join("otro jugador");
   const walk = node => {
     Array.from(node.childNodes).forEach(child=>{
       if(child.nodeType===3) return;
@@ -547,13 +692,16 @@ function renderLog(){
   $("log").innerHTML = logLines.map(l=>sanitizeLogHTML(l)).join("");
 }
 function addLog(html, cls){
-  logLines.unshift('<div'+(cls==='sys'?' class="sys"':'')+'>'+html+'</div>');
+  const clean = safeText(html).split("[object Object]").join("otro jugador");
+  logLines.unshift('<div'+(cls==='sys'?' class="sys"':'')+'>'+clean+'</div>');
   if(logLines.length > 60) logLines.length = 60;
   renderLog();
 }
 let toastTimer = null;
 function toast(msg){
-  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  const t = $("toast");
+  t.textContent = safeText(msg).split("[object Object]").join("otro jugador");
+  t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 2800);
 }
 
@@ -629,9 +777,9 @@ function render(){
   const rivals = players.filter(p => p.id !== myId);
   $("opps").dataset.n = rivals.length;
   $("opps").innerHTML = rivals.map(p =>
-    '<button type="button" class="opp'+(phase==="playing"&&current===p.id?" active":"")+'" data-opp="'+p.id+'" aria-label="Ver detalle de '+esc(p.name)+'">'
-    + '<span class="row1"><span class="avatar" style="background:'+p.color+'">'+esc(p.name[0]||"?")+'</span>'
-    + '<span><span class="nm">'+esc(p.name)+'</span><br><span class="kind">'+(p.isBot?"Bot":"Persona")+'</span></span></span>'
+    '<button type="button" class="opp'+(phase==="playing"&&current===p.id?" active":"")+'" data-opp="'+p.id+'" aria-label="Ver detalle de '+esc(pname(p))+'">'
+    + '<span class="row1"><span class="avatar" style="background:'+p.color+'">'+esc(pname(p)[0]||"?")+'</span>'
+    + '<span><span class="nm">'+esc(pname(p))+'</span><br><span class="kind">'+(p.isBot?"Bot":"Persona")+'</span></span></span>'
     + '<span class="meta">'+p.hand.length+' cartas · '+bankTotal(p)+' M</span>'
     + '<span class="setsdots">'+dotsHTML(p)+'</span>'
     + '<span class="propchips">'+propChipsHTML(p)+'</span></button>'
@@ -644,46 +792,10 @@ function render(){
   $("modeLabel").textContent = mode==="solo" ? "Contra bots"
     : mode==="host" ? "Sala "+roomCode+" · anfitrión" : "Sala "+roomCode;
 
-  // Guía: un solo mensaje grande, calculado desde mi perspectiva.
-  const cur = players[current];
-  const waitP = waitingFor ? players[waitingFor.playerId] : null;
-  let title = "", sub = "";
-  if(phase==="over"){
-    title = winnerId===myId ? "¡Has ganado!" : "Gana "+(players[winnerId]?players[winnerId].name:"");
-    sub = "Partida terminada";
-  } else if(waitP){
-    if(waitP.id===myId){
-      if(waitingFor.kind==="response"){
-        title = "Te toca responder";
-        sub = "Elige una opción para seguir";
-      } else if(guestBusy || busy){
-        title = "Resolviendo tu jugada…";
-        sub = "Un momento";
-      } else if(playsLeft>0){
-        title = "Tu turno: juega hasta "+playsLeft+" carta"+(playsLeft===1?"":"s");
-        sub = "Toca una carta de tu mano";
-      } else {
-        title = "Tu turno: sin jugadas";
-        sub = "Pulsa «Terminar turno»";
-      }
-    } else {
-      title = "Esperando a "+waitP.name+"…";
-      sub = waitingFor.kind==="response"
-        ? "Tiene que responder para seguir"
-        : (completeSets(waitP).length>=2
-          ? "¡Ojo! Lleva "+completeSets(waitP).length+" barrios completos"
-          : "Es su turno");
-    }
-  } else if(cur && cur.id===myId){
-    if(guestBusy || busy){ title = "Resolviendo tu jugada…"; sub = "Un momento"; }
-    else if(playsLeft>0){ title = "Tu turno: juega hasta "+playsLeft+" carta"+(playsLeft===1?"":"s"); sub = "Toca una carta de tu mano"; }
-    else { title = "Tu turno: sin jugadas"; sub = "Pulsa «Terminar turno»"; }
-  } else if(cur){
-    title = "Esperando a "+cur.name+"…";
-    sub = completeSets(cur).length>=2 ? "¡Ojo! Lleva "+completeSets(cur).length+" barrios completos" : "Es su turno";
-  }
-  $("guideTitle").textContent = title;
-  $("guideSub").textContent = sub;
+  // Guía: un solo mensaje grande, siempre desde guideMessage().
+  const guide = guideMessage(waitingFor);
+  $("guideTitle").textContent = guide.title;
+  $("guideSub").textContent = guide.sub;
   $("pips").innerHTML = phase==="playing"
     ? [0,1,2].map(i=>'<i class="'+(i<playsLeft?"on":"")+'"></i>').join("")
       +"<span>"+playsLeft+" jugada"+(playsLeft===1?"":"s")+"</span>"
@@ -692,7 +804,7 @@ function render(){
 
   // Tu mesa
   $("youPanel").classList.toggle("active", phase==="playing" && current===myId);
-  $("youName").textContent = mode==="solo" ? "Tu mesa" : "Tu mesa · "+mine.name;
+  $("youName").textContent = mode==="solo" ? "Tu mesa" : "Tu mesa · "+pname(mine);
   $("youDots").innerHTML = dotsHTML(mine);
   $("youBank").textContent = "Banco "+bankTotal(mine)+" M";
   $("youBankCards").textContent = mine.bank.length ? "("+mine.bank.map(c=>c.value+" M").join(" + ")+")" : "sin dinero aún";
@@ -780,7 +892,7 @@ async function onActionBar(card, act){
 }
 function onHandCard(card){
   if(phase!=="playing") return;
-  if(current!==myId){ toast("Espera: es el turno de "+players[current].name); return; }
+  if(current!==myId){ toast("Espera: es el turno de "+pname(players[current])); return; }
   if(busy || guestBusy){ toast("Un momento, se está resolviendo la jugada"); return; }
   if(playsLeft<=0){ toast("Ya has jugado 3 cartas: termina el turno"); return; }
   selectedUid = selectedUid===card.uid ? null : card.uid;
@@ -855,7 +967,7 @@ async function showVictory(p){
   if(p.id===myId) confetti();
   const standings = players.slice().sort((a,b)=>completeSets(b).length-completeSets(a).length || assetsTotal(b)-assetsTotal(a));
   const rows = standings.map(q=>({
-    id:"x"+q.id, label:q.name+" — "+completeSets(q).length+" barrio"+(completeSets(q).length===1?"":"s"),
+    id:"x"+q.id, label:pname(q)+" — "+completeSets(q).length+" barrio"+(completeSets(q).length===1?"":"s"),
     sub:completeSets(q).map(k=>SETS[k].name).join(", ")||"sin conjunto completo",
     price:assetsTotal(q)+" M"
   }));
@@ -863,7 +975,7 @@ async function showVictory(p){
   const v = await openModal(
     '<div style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:var(--gold);color:var(--goldink);display:grid;place-items:center;margin:4px auto 10px">'
     + '<span style="width:34px;height:34px;display:block">'+icon("star")+"</span></div>"
-    + "<h2>"+(p.id===myId ? "¡Has ganado!" : "Gana "+esc(p.name))+"</h2>"
+    + "<h2>"+(p.id===myId ? "¡Has ganado!" : "Gana "+esc(pname(p)))+"</h2>"
     + '<p class="lead">Tres barrios completos: '+esc(completeSets(p).map(k=>SETS[k].name).join(", "))+".</p></div>"
     + optionsHTML(rows)
     + '<div style="height:12px"></div>'
@@ -990,12 +1102,12 @@ async function pay(attacker, target, amount, reason){
     });
   } else if(target.id===myId){
     const uids = await awaitResponse(target, ()=>
-      localPayChoice(target.bank.concat(target.props), amount, attacker.name, reason));
+      localPayChoice(target.bank.concat(target.props), amount, pname(attacker), reason));
     if(!uids) return;
     chosen = target.bank.concat(target.props).filter(c=>uids.includes(c.uid));
   } else {
     const uids = await awaitResponse(target, ()=>askRemote(target, "pay",
-      {assets:target.bank.concat(target.props), due:amount, toName:attacker.name, reason:reason},
+      {assets:target.bank.concat(target.props), due:amount, toName:pname(attacker), reason:reason},
       botPaymentChoice(target, amount).map(c=>c.uid)));
     chosen = target.bank.concat(target.props).filter(c=>uids && uids.includes(c.uid));
     if(chosen.reduce((s,c)=>s+c.value,0) < due) chosen = botPaymentChoice(target, amount);
@@ -1094,17 +1206,17 @@ async function applyPlay(p, card, choice){
     render(); await sleep(600);
     for(const t of others){
       if(phase!=="playing") return;
-      if(await maybeBlock(p,t,p.name+" organiza una Fiesta sorpresa: pagas 2 M.",2)){
+      if(await maybeBlock(p,t,pname(p)+" organiza una Fiesta sorpresa: pagas 2 M.",2)){
         addLog(esc(pname(t))+" "+verb(t,"te libras","se libra")+" de la fiesta."); render(); continue;
       }
-      await pay(p,t,2,"Fiesta sorpresa de "+p.name+".");
+      await pay(p,t,2,"Fiesta sorpresa de "+pname(p)+".");
     }
   }
   else if(card.action==="cobrador"){
     const t = players[choice.targetId];
     addLog(esc(pname(p))+" "+verb(p,"mandas","manda")+" <b>El cobrador</b> a "+esc(pname(t))+": 5 M.");
     render(); await sleep(600);
-    if(await maybeBlock(p,t,p.name+" te manda El cobrador: pagas 5 M.",5)){
+    if(await maybeBlock(p,t,pname(p)+" te manda El cobrador: pagas 5 M.",5)){
       addLog(esc(pname(t))+" "+verb(t,"te libras","se libra")+" del cobrador."); render(); return;
     }
     await pay(p,t,5,"El cobrador te reclama 5 M.");
@@ -1117,7 +1229,7 @@ async function applyPlay(p, card, choice){
     render(); await sleep(650);
     for(const t of targets){
       if(phase!=="playing") return;
-      if(await maybeBlock(p,t,p.name+" te cobra "+amount+" M de alquiler de "+SETS[color].name+".",amount)){
+      if(await maybeBlock(p,t,pname(p)+" te cobra "+amount+" M de alquiler de "+SETS[color].name+".",amount)){
         addLog(esc(pname(t))+" "+verb(t,"no pagas","no paga")+" el alquiler."); render(); continue;
       }
       await pay(p,t,amount,"Alquiler de "+SETS[color].name+".");
@@ -1128,7 +1240,7 @@ async function applyPlay(p, card, choice){
     const stolen = t.props.find(c=>c.uid===choice.uid);
     addLog(esc(pname(p))+" "+verb(p,"intentas","intenta")+" robar <b>"+esc(cardLabel(stolen))+"</b> a "+esc(pname(t))+".");
     render(); await sleep(650);
-    if(await maybeBlock(p,t,p.name+" te roba "+cardLabel(stolen)+".", 4+stolen.value)){
+    if(await maybeBlock(p,t,pname(p)+" te roba "+cardLabel(stolen)+".", 4+stolen.value)){
       addLog("El robo queda cancelado."); render(); return;
     }
     t.props.splice(t.props.indexOf(stolen),1); p.props.push(stolen);
@@ -1141,7 +1253,7 @@ async function applyPlay(p, card, choice){
     const theirs = t.props.find(c=>c.uid===choice.uid);
     addLog(esc(pname(p))+" "+verb(p,"propones","propone")+" cambiar <b>"+esc(cardLabel(mineCard))+"</b> por <b>"+esc(cardLabel(theirs))+"</b> de "+esc(pname(t))+".");
     render(); await sleep(650);
-    if(await maybeBlock(p,t,p.name+" te cambia "+cardLabel(mineCard)+" por tu "+cardLabel(theirs)+".", 4+theirs.value)){
+    if(await maybeBlock(p,t,pname(p)+" te cambia "+cardLabel(mineCard)+" por tu "+cardLabel(theirs)+".", 4+theirs.value)){
       addLog("El intercambio queda cancelado."); render(); return;
     }
     p.props.splice(p.props.indexOf(mineCard),1); t.props.splice(t.props.indexOf(theirs),1);
@@ -1154,7 +1266,7 @@ async function applyPlay(p, card, choice){
     const setCards = propsOf(t,color);
     addLog(esc(pname(p))+" "+verb(p,"das","da")+" un <b>Golpe de barrio</b>: "+verb(p,"quieres","quiere")+" el conjunto de <b>"+SETS[color].name+"</b> de "+esc(pname(t))+".");
     render(); await sleep(700);
-    if(await maybeBlock(p,t,p.name+" te roba el conjunto completo de "+SETS[color].name+".", 10)){
+    if(await maybeBlock(p,t,pname(p)+" te roba el conjunto completo de "+SETS[color].name+".", 10)){
       addLog("El golpe queda cancelado."); render(); return;
     }
     for(const c of setCards){ t.props.splice(t.props.indexOf(c),1); p.props.push(c); }
@@ -1217,17 +1329,17 @@ async function chooseTargetsAndPlay(card){
       colorOptions(mine,keys).concat([cancel]));
     if(!c || c==="cancel") return;
     const t = await askChoice("¿A quién se lo cobras?","Te pagará "+rentFor(mine,c)+" M.",
-      others.map(q=>({id:String(q.id),label:q.name,sub:"Banco "+bankTotal(q)+" M · "+completeSets(q).length+" conjuntos",price:assetsTotal(q)+" M"}))
+      others.map(q=>({id:String(q.id),label:pname(q),sub:"Banco "+bankTotal(q)+" M · "+completeSets(q).length+" conjuntos",price:assetsTotal(q)+" M"}))
         .concat([cancel]));
     if(t && t!=="cancel") await commitPlay(card,{color:c,targetId:+t});
     return;
   }
   if(card.action==="cobrador"){
     const t = await askChoice("¿A quién mandas El cobrador?","Te pagará 5 M.",
-      others.filter(q=>assetsTotal(q)>0).map(q=>({id:String(q.id),label:q.name,sub:"Banco "+bankTotal(q)+" M · "+completeSets(q).length+" conjuntos",price:assetsTotal(q)+" M"}))
+      others.filter(q=>assetsTotal(q)>0).map(q=>({id:String(q.id),label:pname(q),sub:"Banco "+bankTotal(q)+" M · "+completeSets(q).length+" conjuntos",price:assetsTotal(q)+" M"}))
         .concat([cancel]));
     if(!t || t==="cancel") return;
-    if(await confirmAction("Mandarás <b>El cobrador</b> a <b>"+esc(players[+t].name)+"</b> y te pagará 5 M."))
+    if(await confirmAction("Mandarás <b>El cobrador</b> a <b>"+esc(pname(players[+t]))+"</b> y te pagará 5 M."))
       await commitPlay(card,{targetId:+t});
     return;
   }
@@ -1243,7 +1355,7 @@ async function chooseTargetsAndPlay(card){
     const targets = [];
     for(const t of others) for(const c of looseProps(t))
       targets.push({id:t.id+":"+c.uid, label:cardLabel(c),
-        sub:"De "+t.name+(countOf(mine,c.assigned)===SETS[c.assigned].need-1?" · ¡te completa el conjunto! ★":""),
+        sub:"De "+pname(t)+(countOf(mine,c.assigned)===SETS[c.assigned].need-1?" · ¡te completa el conjunto! ★":""),
         dot:SETS[c.assigned].color, price:c.value+" M"});
     const pick = await askChoice(card.action==="robo"?"¿Qué propiedad robas?":"¿Por cuál la cambias?",
       "Solo se pueden coger propiedades sueltas, no de conjuntos completos.",
@@ -1252,20 +1364,20 @@ async function chooseTargetsAndPlay(card){
     const parts = pick.split(":").map(Number);
     const targetCard = players[parts[0]].props.find(c=>c.uid===parts[1]);
     const ok = card.action==="robo"
-      ? await confirmAction("Robarás <b>"+esc(cardLabel(targetCard))+"</b> a <b>"+esc(players[parts[0]].name)+"</b>. Podrá defenderse con un ¡Ni hablar!")
-      : await confirmAction("Cambiarás tu propiedad por <b>"+esc(cardLabel(targetCard))+"</b> de <b>"+esc(players[parts[0]].name)+"</b>. Podrá defenderse con un ¡Ni hablar!");
+      ? await confirmAction("Robarás <b>"+esc(cardLabel(targetCard))+"</b> a <b>"+esc(pname(players[parts[0]]))+"</b>. Podrá defenderse con un ¡Ni hablar!")
+      : await confirmAction("Cambiarás tu propiedad por <b>"+esc(cardLabel(targetCard))+"</b> de <b>"+esc(pname(players[parts[0]]))+"</b>. Podrá defenderse con un ¡Ni hablar!");
     if(ok) await commitPlay(card,{targetId:parts[0], uid:parts[1], ownUid:ownUid});
     return;
   }
   if(card.action==="golpe"){
     const targets = [];
     for(const t of others) for(const k of completeSets(t))
-      targets.push({id:t.id+":"+k, label:"Conjunto de "+SETS[k].name, sub:"De "+t.name+" · alquiler "+rentFor(t,k)+" M", dot:SETS[k].color});
+      targets.push({id:t.id+":"+k, label:"Conjunto de "+SETS[k].name, sub:"De "+pname(t)+" · alquiler "+rentFor(t,k)+" M", dot:SETS[k].color});
     const pick = await askChoice("¿Qué conjunto robas?","Te llevas todas sus propiedades de ese barrio.",
       targets.concat([cancel]));
     if(!pick || pick==="cancel") return;
     const parts = pick.split(":");
-    if(await confirmAction("Robarás el conjunto completo de <b>"+SETS[parts[1]].name+"</b> a <b>"+esc(players[+parts[0]].name)+"</b>. Podrá defenderse con un ¡Ni hablar!"))
+    if(await confirmAction("Robarás el conjunto completo de <b>"+SETS[parts[1]].name+"</b> a <b>"+esc(pname(players[+parts[0]]))+"</b>. Podrá defenderse con un ¡Ni hablar!"))
       await commitPlay(card,{targetId:+parts[0], color:parts[1]});
     return;
   }
@@ -1486,7 +1598,7 @@ async function showPlayerDetail(p){
         +" · alquiler "+rentFor(p,k)+" M<br><span style='color:var(--muted)'>"
         +esc(propsOf(p,k).map(cardLabel).join(", "))+"</span>").join("<br>")
     : "Sin propiedades todavía.";
-  await askChoice(p.name+(p.isBot?" (bot)":""),
+  await askChoice(pname(p)+(p.isBot?" (bot)":""),
     p.hand.length+" cartas en mano · Banco: "+bankTotal(p)+" M ("+bankList+")<br><br>"+propList,
     [{id:"close",label:"Cerrar",primary:true}]);
 }
@@ -1534,13 +1646,15 @@ function dealGame(seatDefs){
   uidSeq = 1;
   deck = buildDeck(); discardPile = []; logLines = [];
   winnerId = null; waitingFor = null; selectedUid = null; victoryShownFor = -1;
-  players = seatDefs.map((s,i)=>({id:i, name:s.name, isBot:s.isBot, color:s.color,
+  players = seatDefs.map((s,i)=>({id:i,
+    name:safePlayerName(s && s.name, "Jugador "+(i+1)),
+    isBot:!!(s && s.isBot), color:(s && s.color) || HUMAN_COLORS[i % HUMAN_COLORS.length],
     hand:[], bank:[], props:[], improvements:{}}));
   totalPlayers = players.length;
   for(const p of players) drawCards(p,5);
   current = 0; phase = "playing"; busy = false; guestBusy = false;
   showView("game");
-  addLog("Partida de Duelo de propiedades con "+players.length+" jugadores. Empieza "+esc(players[0].name)+".","sys");
+  addLog("Partida de Duelo de propiedades con "+players.length+" jugadores. Empieza "+esc(pname(players[0]))+".","sys");
   render();
   runTurn(seq);
 }
@@ -1618,7 +1732,9 @@ function makeCode(){
 function peerIdForCode(code){ return "duelo-de-propiedades-"+code.toLowerCase(); }
 function peerAvailable(){ return typeof Peer !== "undefined"; }
 async function showError(title, msg){
-  await askChoice(title, msg, [{id:"ok",label:"Entendido",primary:true}]);
+  await askChoice(safeText(title,"Algo ha fallado"),
+    safeText(msg,"Vuelve a intentarlo.").split("[object Object]").join("otro jugador"),
+    [{id:"ok",label:"Entendido",primary:true}]);
 }
 function mpUnavailable(){
   showError("No se pudo iniciar la conexión",
@@ -1717,9 +1833,9 @@ function renderLobby(seats, total, isHost){
   $("lobbyStartBtn").hidden = !isHost;
   const rows = [];
   for(let i=0;i<total;i++){
-    const s = seats[i];
-    if(s) rows.push('<div class="lobbyrow"><span class="avatar" style="background:'+HUMAN_COLORS[i]+'">'+esc(s[0]||"?")+'</span>'
-      + esc(s) + '<span class="tag">'+(i===0?"Anfitrión":"En la sala")+"</span></div>");
+    const seatName = safePlayerName(seats && seats[i], "");
+    if(seatName) rows.push('<div class="lobbyrow"><span class="avatar" style="background:'+HUMAN_COLORS[i]+'">'+esc(seatName[0]||"?")+'</span>'
+      + esc(seatName) + '<span class="tag">'+(i===0?"Anfitrión":"En la sala")+"</span></div>");
     else rows.push('<div class="lobbyrow waiting"><span class="avatar" style="background:#8a9a91">?</span>'
       + "Hueco libre" + '<span class="tag">Será un bot</span></div>');
   }
@@ -1739,14 +1855,14 @@ $("lobbyStartBtn").addEventListener("click", ()=>{ if(mode==="host") startHostGa
 /* ---------- Anfitrión ---------- */
 function createRoom(name, total, auto, attempt){
   teardownPeer();
-  mode = "host"; myId = 0; myName = name;
+  mode = "host"; myId = 0; myName = safePlayerName(name, "Anfitrión"); name = myName;
   lobbyTotal = total; autoFillSecs = auto;
   roomCode = makeCode();
   phase = "lobby";
   lobbySeats = new Array(total).fill(null);
   lobbySeats[0] = {name:name, conn:null};
   showView("lobby");
-  renderLobby(lobbySeats.map(s=>s?s.name:null), total, true);
+  renderLobby(lobbySeats.map(s=>s?safePlayerName(s.name,""):null), total, true);
   $("lobbyCountdown").textContent = "Creando la sala…";
   peer = new Peer(peerIdForCode(roomCode));
   let opened = false;
@@ -1795,7 +1911,7 @@ function startCountdown(secs){
   countdownTimer = setInterval(tick, 1000);
 }
 function broadcastLobby(){
-  const seats = lobbySeats.map(s=>s?s.name:null);
+  const seats = lobbySeats.map(s=>s?safePlayerName(s.name,""):null);
   guestConns.forEach(c=>{ try{c.send({t:"lobby", code:roomCode, total:lobbyTotal, seats:seats});}catch(e){} });
   renderLobby(seats, lobbyTotal, true);
 }
@@ -1813,7 +1929,7 @@ function handleGuestMessage(conn, msg){
       setTimeout(()=>{ try{conn.close();}catch(e){} }, 400);
       return;
     }
-    const name = String(msg.name||"Invitado").slice(0,16) || "Invitado";
+    const name = safePlayerName(msg.name, "Invitado").slice(0,16);
     lobbySeats[slot] = {name:name, conn:conn};
     guestConns.set(slot, conn);
     conn._slot = slot;
@@ -1844,7 +1960,7 @@ function handleGuestDisconnect(conn){
   if(slot==null) return;
   guestConns.delete(slot);
   if(phase==="lobby"){
-    if(lobbySeats[slot]) toast(lobbySeats[slot].name+" ha salido de la sala");
+    if(lobbySeats[slot]) toast(safePlayerName(lobbySeats[slot].name,"Alguien")+" ha salido de la sala");
     lobbySeats[slot] = null;
     broadcastLobby();
     return;
@@ -1853,8 +1969,8 @@ function handleGuestDisconnect(conn){
     const p = players[slot];
     if(p && !p.isBot){
       p.isBot = true;
-      addLog("<b>"+esc(p.name)+"</b> se ha desconectado: un bot ocupa su sitio.","sys");
-      toast(p.name+" se ha desconectado: un bot ocupa su sitio");
+      addLog("<b>"+esc(pname(p))+"</b> se ha desconectado: un bot ocupa su sitio.","sys");
+      toast(pname(p)+" se ha desconectado: un bot ocupa su sitio");
     }
     for(const [id,pr] of Array.from(pendingPrompts)){
       if(pr.playerId===slot){ pendingPrompts.delete(id); clearWaitingFor(p); pr.resolve(pr.defaultValue); }
@@ -1864,29 +1980,29 @@ function handleGuestDisconnect(conn){
 }
 function startHostGame(){
   if(countdownTimer){ clearInterval(countdownTimer); countdownTimer = null; }
-  const usedNames = lobbySeats.filter(Boolean).map(s=>s.name);
+  const usedNames = lobbySeats.filter(Boolean).map(s=>safePlayerName(s.name,""));
   const botPool = BOT_DEFS.filter(b=>!usedNames.includes(b.name));
   let bi = 0;
   const seats = lobbySeats.map((s,i)=>{
-    if(s) return {name:s.name, isBot:false, color:HUMAN_COLORS[i]};
+    if(s) return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:false, color:HUMAN_COLORS[i]};
     const b = botPool[bi++] || BOT_DEFS[bi % BOT_DEFS.length];
     return {name:b.name, isBot:true, color:b.color};
   });
   dealGame(seats);
 }
 function restartHostGame(){
-  const seats = players.map(p=>({name:p.name, isBot:p.isBot, color:p.color}));
+  const seats = players.map(p=>({name:pname(p), isBot:p.isBot, color:p.color}));
   dealGame(seats);
 }
 function snapshotFor(slot){
   return {
     t:"state", gameSeq:gameSeq, myId:slot, phase:phase, current:current,
-    playsLeft:playsLeft, winnerId:winnerId, waitingFor:waitingFor, busy:busy,
+    playsLeft:playsLeft, winnerId:winnerId, waitingFor:normalizeWaitingFor(waitingFor, players), busy:busy,
     deckCount:deck.length,
     discardTop:discardPile[discardPile.length-1] || null,
     log:logLines.slice(0,30),
     players:players.map(p=>({
-      id:p.id, name:p.name, isBot:p.isBot, color:p.color,
+      id:p.id, name:pname(p), isBot:p.isBot, color:p.color,
       bank:p.bank, props:p.props, improvements:p.improvements,
       handCount:p.hand.length,
       hand:p.id===slot ? p.hand : null
@@ -1967,7 +2083,7 @@ function sendToHost(msg){
 }
 function joinRoom(name, code){
   teardownPeer();
-  mode = "guest"; myName = name; roomCode = code; phase = "lobby";
+  mode = "guest"; myName = safePlayerName(name, "Invitado"); name = myName; roomCode = safeText(code).toUpperCase(); code = roomCode; phase = "lobby";
   showView("lobby");
   renderLobby([null], 4, false);
   $("lobbyCountdown").textContent = "Conectando con la sala "+code+"…";
@@ -1987,13 +2103,15 @@ function joinRoom(name, code){
       if(!msg || !msg.t) return;
       if(msg.t==="welcome"){
         welcomed = true; clearTimeout(failTimer);
-        myId = msg.slot; roomCode = msg.code;
+        const slot = seatIndex(msg.slot, []);
+        if(slot!=null) myId = slot;
+        roomCode = safeText(msg.code, roomCode).slice(0,8);
         $("lobbyCountdown").textContent = "";
         toast("Has entrado en la sala "+roomCode);
       } else if(msg.t==="lobby"){
-        guestLobby = msg; roomCode = String(msg.code||"").slice(0,8);
+        guestLobby = msg; roomCode = safeText(msg.code, roomCode).slice(0,8);
         if(phase==="lobby") renderLobby(
-          (Array.isArray(msg.seats)?msg.seats:[]).map(s=>s?String(s).slice(0,24):null),
+          (Array.isArray(msg.seats)?msg.seats:[]).map(s=>safePlayerName(s,"") || null),
           Math.max(2, Math.min(5, Number(msg.total)||4)), false);
       } else if(msg.t==="error"){
         welcomed = true; clearTimeout(failTimer);
@@ -2033,7 +2151,7 @@ function joinRoom(name, code){
 function sanitizeCard(c){
   if(!c || typeof c!=="object") return null;
   const out = {uid:Number(c.uid)||0, type:c.type,
-    name:String(c.name||"Carta").slice(0,60),
+    name:safeText(c.name,"Carta").slice(0,60),
     value:Math.max(0, Math.min(99, Number(c.value)||0))};
   if(c.type==="prop"){
     if(!SETS[c.color]) return null;
@@ -2053,38 +2171,53 @@ function sanitizeCards(list){
   return Array.isArray(list) ? list.map(sanitizeCard).filter(Boolean) : [];
 }
 function sanitizeColor(col, fallback){
-  return /^#[0-9a-fA-F]{6}$/.test(String(col||"")) ? col : fallback;
+  return /^#[0-9a-fA-F]{6}$/.test(safeText(col)) ? col : fallback;
 }
-function sanitizeWaitingFor(value, playerCount){
-  if(!value || typeof value!=="object") return null;
-  const playerId = Number(value.playerId);
-  if(!Number.isInteger(playerId) || playerId<0 || playerId>=playerCount) return null;
-  return {playerId:playerId, kind:value.kind==="turn" ? "turn" : "response"};
+function sanitizeWaitingFor(value, roster, currentSeat, resolving){
+  const list = Array.isArray(roster) ? roster : [];
+  const waiting = normalizeWaitingFor(value, list);
+  if(waiting && waiting.playerId!=null && waiting.playerId===currentSeat
+     && !waitingKindWasExplicit(value)
+     && (!resolving || (list[waiting.playerId] && list[waiting.playerId].isBot))){
+    return {playerId:waiting.playerId, kind:"turn"};
+  }
+  return waiting;
 }
 function applySnapshot(snap){
-  const newGame = snap.gameSeq !== gameSeq;
-  gameSeq = snap.gameSeq;
-  myId = snap.myId;
-  phase = snap.phase; current = snap.current; playsLeft = snap.playsLeft;
-  winnerId = snap.winnerId;
-  waitingFor = sanitizeWaitingFor(snap.waitingFor, Array.isArray(snap.players) ? snap.players.length : 0);
-  guestBusy = !!snap.busy;
-  guestDeckCount = Math.max(0, Number(snap.deckCount)||0);
-  guestDiscardTop = sanitizeCard(snap.discardTop);
-  totalPlayers = snap.players.length;
-  players = snap.players.map((p,i)=>{
+  if(!snap || typeof snap!=="object" || !Array.isArray(snap.players)) return;
+  const nextPlayers = snap.players.map((raw,i)=>{
+    const p = raw && typeof raw==="object" ? raw : {};
     const improvements = {};
     if(p.improvements && typeof p.improvements==="object")
       for(const k of SET_KEYS) if(Number(p.improvements[k])>0) improvements[k] = Math.min(3, Number(p.improvements[k]));
     return {
-      id:i, name:String(p.name||"Jugador").slice(0,24), isBot:!!p.isBot,
+      id:i, name:safePlayerName(p.name, "Jugador "+(i+1)), isBot:!!p.isBot,
       color:sanitizeColor(p.color, HUMAN_COLORS[i % HUMAN_COLORS.length]),
       bank:sanitizeCards(p.bank), props:sanitizeCards(p.props), improvements:improvements,
-      hand:p.hand ? sanitizeCards(p.hand)
+      hand:Array.isArray(p.hand) ? sanitizeCards(p.hand)
         : new Array(Math.max(0, Math.min(30, Number(p.handCount)||0))).fill({})
     };
   });
-  logLines = Array.isArray(snap.log) ? snap.log.slice(0,30).map(String) : [];
+  const nextGameSeq = Number(snap.gameSeq);
+  const newGame = Number.isFinite(nextGameSeq) && nextGameSeq !== gameSeq;
+  if(Number.isFinite(nextGameSeq)) gameSeq = nextGameSeq;
+  const nextMyId = seatIndex(snap.myId, nextPlayers);
+  if(nextMyId!=null && nextPlayers[nextMyId]) myId = nextMyId;
+  phase = ["playing","over","lobby"].includes(snap.phase) ? snap.phase : "playing";
+  const nextCurrent = seatIndex(snap.current, nextPlayers);
+  current = nextCurrent!=null && nextPlayers[nextCurrent] ? nextCurrent : 0;
+  playsLeft = Math.max(0, Math.min(3, Number(snap.playsLeft)||0));
+  const nextWinner = seatIndex(snap.winnerId, nextPlayers);
+  winnerId = nextWinner!=null && nextPlayers[nextWinner] ? nextWinner : null;
+  players = nextPlayers;
+  guestBusy = !!snap.busy;
+  waitingFor = sanitizeWaitingFor(snap.waitingFor, players, current, guestBusy);
+  guestDeckCount = Math.max(0, Number(snap.deckCount)||0);
+  guestDiscardTop = sanitizeCard(snap.discardTop);
+  totalPlayers = players.length;
+  logLines = Array.isArray(snap.log)
+    ? snap.log.slice(0,30).map(line=>safeText(line)).filter(Boolean)
+    : [];
   renderLog();
   if(selectedUid!=null && me() && !me().hand.some(c=>c.uid===selectedUid)) selectedUid = null;
   if(newGame && phase==="playing"){ victoryShownFor = -1; closeModal(null); toast("¡Empieza la partida!"); }
@@ -2093,17 +2226,22 @@ function applySnapshot(snap){
   if(phase==="over" && winnerId!=null && players[winnerId]) showVictory(players[winnerId]);
 }
 async function handleHostPrompt(msg){
-  const payload = msg.payload || {};
+  const payload = msg && msg.payload && typeof msg.payload==="object" ? msg.payload : {};
   let value = null;
   setWaitingFor(me(), "response");
   render();
   try{
     if(msg.kind==="pay") value = await localPayChoice(sanitizeCards(payload.assets),
-      Math.max(0, Number(payload.due)||0), String(payload.toName||"").slice(0,24), String(payload.reason||"").slice(0,160));
-    else if(msg.kind==="block") value = await localBlockChoice(String(payload.description||"").slice(0,200), !!payload.counter);
+      Math.max(0, Number(payload.due)||0),
+      safePlayerName(payload.toName, "otro jugador"),
+      safeText(payload.reason).slice(0,160));
+    else if(msg.kind==="block") value = await localBlockChoice(
+      safeText(payload.description).slice(0,200), !!payload.counter);
     else if(msg.kind==="discard") value = await localDiscardChoice(sanitizeCards(payload.hand),
       Math.max(0, Math.min(20, Number(payload.excess)||0)));
   }catch(e){ value = null; }
+  clearWaitingFor(me());
+  render();
   sendToHost({t:"promptReply", promptId:msg.promptId, value:value});
 }
 
