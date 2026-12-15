@@ -236,7 +236,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .mesa.micro .setgroup.full .grouplabel{padding:0 4px}
 .empty-note{font-size:12.5px;color:var(--muted);font-weight:700}
 @media(max-width:640px){
-  .opps{height:150px}
+  /* Rivales un poco más bajos en móvil: el espacio ganado va a «Tu mesa»,
+     donde tus propiedades se veían demasiado pequeñas. */
+  .opps{height:136px}
   .opp{padding:7px 8px;border-radius:14px}
   .avatar{width:24px;height:24px;font-size:13px}
   .opp .nm{font-size:12.5px}
@@ -282,7 +284,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 @media(max-height:700px){
   .guide{height:76px}
   .opps{height:112px}
-  .you .piles{display:none}
 }
 @media(max-height:700px) and (max-width:640px){
   .opps{height:118px}
@@ -310,21 +311,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .banktag.pulse{animation:bankPulse .65s ease}
 @keyframes bankPulse{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
 .bankcards{font-size:12px;color:var(--muted);font-weight:700}
-.you .mesa{margin-top:8px;position:relative;z-index:1;gap:7px 14px}
+.you .mesa{margin-top:8px;position:relative;z-index:1;gap:6px 12px;cursor:pointer}
 .you .grouplabel{font-size:clamp(9.5px,calc(var(--mw)*.3),13px)}
-.piles{flex:none;display:flex;gap:16px;align-items:center;margin-top:7px;padding-top:8px;
-  border-top:1.5px dashed var(--line);position:relative;z-index:1}
-.pile{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--muted)}
-.pile .stack{width:29px;height:39px;border-radius:6px;flex:none;position:relative;
-  background:
-    radial-gradient(circle at 50% 42%, rgba(255,255,255,.9) 0 5px, transparent 6px),
-    repeating-linear-gradient(45deg,#2c529e 0 6px,#1d3a70 6px 12px);
-  border:2px solid #fff;box-shadow:2px 2px 0 rgba(0,0,0,.22),4px 4px 0 rgba(0,0,0,.14);
-  display:grid;place-items:center;color:#fff;font-family:var(--display);font-weight:800;font-size:12.5px;
-  text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.pile.discard .stack{background:linear-gradient(180deg,#fff,var(--card));color:var(--cardink);
-  border-color:var(--line);font-size:8px;font-weight:900;line-height:1.12;padding:2px;text-align:center;
-  overflow:hidden;text-shadow:none}
 @media(min-width:900px){
   .you .grouplabel{font-size:clamp(10px,calc(var(--mw)*.3),13.5px)}
   .you .head .nm{font-size:21px}
@@ -333,9 +321,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 }
 
 /* Hand */
-.handlabel{flex:none;display:flex;align-items:baseline;gap:8px;margin:1px 2px 0;color:#fff;min-height:23px}
-.handlabel b{font-family:var(--display);font-size:17.5px;text-shadow:0 2px 5px rgba(0,0,0,.35)}
-.handlabel span{font-size:12.5px;font-weight:700;opacity:.92}
+.handlabel{flex:none;display:flex;align-items:center;gap:8px;margin:1px 2px 0;color:#fff;min-height:36px}
+.handlabel>b{font-family:var(--display);font-size:17.5px;text-shadow:0 2px 5px rgba(0,0,0,.35);flex:none}
+.handlabel #handHint{font-size:12.5px;font-weight:700;opacity:.92;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Mazo y descartes como pastillas compactas junto a la mano: la cuenta
+   siempre visible sin robar una fila entera a «Tu mesa». Descartes es
+   un botón: al tocarlo se ve la pila en grande. */
+.pilechips{margin-left:auto;flex:none;display:flex;gap:6px;align-items:center}
+.pilechip{display:inline-flex;align-items:center;gap:5px;background:rgba(3,32,24,.42);
+  border:1.5px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;
+  padding:6px 11px;font-size:12.5px;font-weight:800;line-height:1;white-space:nowrap;
+  min-height:34px;backdrop-filter:blur(4px)}
+.pilechip b{font-family:var(--display);font-size:15px}
+.pilechip .chipicon{display:inline-flex}
+.pilechip .chipicon svg{width:15px;height:15px}
+button.pilechip:active{background:rgba(255,255,255,.3)}
+@media(max-width:430px){
+  .handlabel{gap:6px}
+  .handlabel>b{font-size:16px}
+  .pilechip{padding:6px 9px;font-size:12px}
+}
 .hand{flex:none;position:relative;height:var(--handH)}
 .hand .pcard{position:absolute;left:0;top:0;margin:0;
   transition:transform .22s ease,box-shadow .22s ease}
@@ -346,7 +352,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 
 /* Action dock: flota sobre la mesa, nunca desplaza la mano */
 .actionbar{position:absolute;left:0;right:0;z-index:40;display:flex;gap:8px;flex-wrap:wrap;
-  bottom:calc(var(--handH) + 34px);pointer-events:none}
+  bottom:calc(var(--handH) + 52px);pointer-events:none}
 .actionbar:empty{display:none}
 .actionbar>*{pointer-events:auto}
 .actionbar .why{flex:1 1 100%;color:#fff;font-weight:750;font-size:13.5px;line-height:1.35;
@@ -538,7 +544,7 @@ button.pcard{cursor:pointer}
   .opp .avatar{width:24px;height:24px;font-size:13px}
   .opp .kind{display:none}
   .opp .mesa{margin-top:3px}
-  .you{padding:7px 11px;flex-direction:row;align-items:center;gap:14px}.piles{display:none}
+  .you{padding:7px 11px;flex-direction:row;align-items:center;gap:14px}
   .you .head{flex:none}
   .you .head .nm{font-size:15px}
   .you .mesa{margin-top:0}
@@ -728,14 +734,17 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
         <span class="banktag" id="youBank">Banco 0 M</span>
         <span class="bankcards" id="youBankCards"></span>
       </div>
-      <div class="mesa" id="youProps"></div>
-      <div class="piles">
-        <div class="pile"><div class="stack" id="deckCount">–</div><span>Mazo</span></div>
-        <div class="pile discard"><div class="stack" id="discardTop">—</div><span>Descartes</span></div>
-      </div>
+      <div class="mesa" id="youProps" role="button" tabindex="0"
+        title="Toca para ver tu mesa en grande" aria-label="Ver tu mesa en grande"></div>
     </section>
 
-    <div class="handlabel"><b>Tu mano</b><span id="handHint"></span></div>
+    <div class="handlabel"><b>Tu mano</b><span id="handHint"></span>
+      <span class="pilechips">
+        <span class="pilechip" title="Cartas que quedan en el mazo"><span class="chipicon" data-icon="cards"></span>Mazo <b id="deckCount">–</b></span>
+        <button type="button" class="pilechip" id="discardBtn"
+          title="Toca para ver las cartas descartadas" aria-label="Ver la pila de descartes">Descartes <b id="discardCount">0</b><span aria-hidden="true">›</span></button>
+      </span>
+    </div>
     <div class="hand" id="hand"></div>
     <div class="actionbar" id="actionBar"></div>
     <div class="log" id="log" aria-live="polite" hidden></div>
@@ -888,6 +897,21 @@ function pname(p){
   return safePlayerName(p && p.name, fallback);
 }
 function verb(p, tu, el){ return pname(p) === "Tú" ? tu : el; }
+/* Aviso de fin de turno automático, redactado desde la pantalla de
+   quien lo lee: siempre nombra a quien le toca después. El aviso viaja
+   como asientos (fromId/nextId), nunca como texto ya redactado por el
+   anfitrión, porque un «turno de ti» del anfitrión se leía en el móvil
+   de otro jugador refiriéndose a la persona equivocada. */
+function turnNoticeText(fromPlayer, nextPlayer, viewerSeat){
+  const fromName = pname(fromPlayer), nextName = pname(nextPlayer);
+  const nextIsViewer = nextPlayer && Number(nextPlayer.id) === Number(viewerSeat);
+  const nextPart = nextIsViewer && nextName === "Tú"
+    ? "¡tu turno!"
+    : "turno de "+nextName+(nextIsViewer ? " (¡tú!)" : "");
+  if(fromPlayer && Number(fromPlayer.id) === Number(viewerSeat))
+    return "Has usado tus 3 jugadas: "+nextPart;
+  return fromName+" ha usado sus 3 jugadas: "+nextPart;
+}
 
 /* waitingFor tiene una sola forma interna: {playerId, kind}. Esta
    normalización acepta también lo que pudieron enviar versiones
@@ -1209,7 +1233,9 @@ function layoutMesa(el, maxW){
   el.classList.toggle("micro", chosen < 21);
 }
 function layoutMesas(){
-  layoutMesa($("youProps"), window.innerWidth >= 900 ? 58 : 50);
+  /* Tu mesa manda: mini-cartas más grandes que las de los rivales
+     (layoutMesa solo usa el máximo si de verdad cabe todo). */
+  layoutMesa($("youProps"), window.innerWidth >= 900 ? 72 : 66);
   document.querySelectorAll("#opps .mesa").forEach(el=>layoutMesa(el, 40));
 }
 function dotsHTML(p){
@@ -1360,7 +1386,10 @@ function layoutHand(){
     if(child !== handEl && child.id !== "youPanel") othersH += child.offsetHeight;
   }
   const gapsH = 7 * Math.max(0, flowKids - 1);
-  const youMin = window.innerHeight <= 520 ? 58 : window.innerHeight <= 700 ? 90 : 88;
+  /* En móvil se reserva más alto para «Tu mesa» (tus propiedades se
+     veían pequeñas): la mano cede un poco antes que la mesa. */
+  const youMin = window.innerHeight <= 520 ? 58
+    : window.innerWidth < 640 ? 140 : 112;
   const availH = Math.max(84, gv.clientHeight - othersH - gapsH - youMin);
   /* Columnas candidatas para 7 cartas: una fila o dos filas
      equilibradas; gana la que dé cartas más grandes cabiendo. */
@@ -1501,8 +1530,7 @@ function render(){
   renderOpps(players.filter(p => p.id !== myId));
 
   setText($("deckCount"), mode==="guest" ? guestDeckCount : deck.length);
-  const top = mode==="guest" ? guestDiscardTop : discardPile[discardPile.length-1];
-  setText($("discardTop"), top ? cardLabel(top) : "—");
+  setText($("discardCount"), currentDiscardPile().length);
   setText($("modeLabel"), mode==="solo" ? "Contra bots"
     : mode==="host" ? "Sala "+roomCode+" · anfitrión" : "Sala "+roomCode);
 
@@ -1530,8 +1558,9 @@ function render(){
   setHTML($("youProps"), mesaHTML(mine));
   trackPlayerChanges(mine, $("youPanel"));
 
-  setText($("handHint"), mine.hand.length+" cartas"
-    + (myTurnNow() && playsLeft>0 ? " · toca una para jugarla" : ""));
+  /* Corto: al lado van las pastillas de mazo y descartes, y la guía
+     ya dice que toques una carta. */
+  setText($("handHint"), mine.hand.length+" cartas");
   renderHand(mine);
   layoutMesas();
   renderActionBar();
@@ -2003,7 +2032,7 @@ function flyCard(card, choice){
   const el = handNodes.get(card.uid);
   if(!el || !animationsOn) return Promise.resolve();
   const target = (choice && choice.mode==="bank") || card.type==="money" ? $("youBank")
-    : card.type==="prop" || card.type==="wild" ? $("youProps") : $("discardTop");
+    : card.type==="prop" || card.type==="wild" ? $("youProps") : $("discardBtn");
   const from = el.getBoundingClientRect();
   let to = target ? target.getBoundingClientRect() : null;
   if(!to || (!to.width && !to.height)) to = $("youPanel").getBoundingClientRect();
@@ -2323,11 +2352,8 @@ async function endTurnFor(p, seq, auto){
   busy = true; waitingFor = null; render();
   if(auto && phase==="playing"){
     const next = players[(current+1) % players.length];
-    const text = p.id===myId
-      ? "Has usado tus 3 jugadas: turno de "+pname(next)
-      : pname(p)+" ha usado sus 3 jugadas: turno de "
-        +(next.id===myId ? "ti" : pname(next));
-    turnNotice = {id:turnNotice.id+1, text:text};
+    const text = turnNoticeText(p, next, myId);
+    turnNotice = {id:turnNotice.id+1, fromId:p.id, nextId:next.id};
     addLog("<b>"+esc(pname(p))+" "+verb(p,"has usado tus","ha usado sus")
       +" 3 jugadas.</b> Turno de "+esc(pname(next))+".");
     if(p.id===myId || next.id===myId) toast(text);
@@ -2374,7 +2400,7 @@ async function showHelp(){
     + "<li><b>Fiesta sorpresa y El cobrador</b>: los demás te pagan.</li>"
     + "<li><b>Café y a seguir</b>: roba 2 cartas. <b>Mejora de barrio</b>: +3 M de alquiler a un conjunto completo.</li></ul>"
     + "<h3>Pagar</h3><p>Se paga con el banco y, si no llega, con propiedades. No se da cambio: si pagas de más, se pierde.</p>"
-    + "<h3>Ver las mesas</h3><p>Cada jugador muestra sus propiedades en mini-cartas agrupadas por barrio. Toca a un rival para ver su mesa en grande.</p>"
+    + "<h3>Ver las mesas</h3><p>Cada jugador muestra sus propiedades en mini-cartas agrupadas por barrio. Toca tu mesa o la de un rival para verla en grande. Junto a tu mano tienes la cuenta del mazo y la de descartes: toca «Descartes» para ver esa pila.</p>"
     + "<h3>Multijugador</h3><p>Crea una sala y comparte el código con tus amigos, o únete con el código que te den. Los huecos libres se rellenan con bots. Si alguien pierde la conexión, el juego intenta reconectarlo automáticamente a su sitio; mientras tanto, un bot ocupa su lugar. El anfitrión debe mantener el juego abierto en su pantalla: si se va, la partida termina.</p>"
     + "</div>"
     + '<div style="height:10px"></div>'
@@ -2396,16 +2422,53 @@ async function showPlayerDetail(p){
   const bank = p.bank.length
     ? '<div class="bankchips">'+p.bank.map(c=>"<span>"+c.value+" M</span>").join("")+"</div>"
     : '<p class="lead">Banco vacío.</p>';
-  await openModal('<div class="detail-head"><h2>'+esc(pname(p))+(p.isBot?" (bot)":"")+"</h2>"
+  const mineDetail = p.id===myId;
+  await openModal('<div class="detail-head"><h2>'
+    + (mineDetail ? "Tu mesa" : esc(pname(p))+(p.isBot?" (bot)":"")) +"</h2>"
     + '<p class="lead">'+p.hand.length+" cartas en mano · "
     + completeSets(p).length+"/3 barrios completos</p></div>"
     + '<div class="detail-scroll">'
-    + "<h3 style=\"font-family:var(--display);margin:0 0 6px\">Su mesa</h3>" + mesa
+    + "<h3 style=\"font-family:var(--display);margin:0 0 6px\">"
+    + (mineDetail ? "Tus propiedades" : "Su mesa") +"</h3>" + mesa
     + "<h3 style=\"font-family:var(--display);margin:4px 0 6px\">Banco · "+bankTotal(p)+" M</h3>" + bank
     + "</div>"
     + '<div class="detail-foot"><button type="button" class="bigbtn" data-choice="close">Cerrar</button></div>',
     "detail-sheet");
 }
+/* La pila de descartes, visible: última carta en grande y el resto
+   debajo, de la más reciente a la más antigua. */
+function currentDiscardPile(){
+  return mode==="guest" ? guestDiscardPile : discardPile;
+}
+async function showDiscard(){
+  if(!$("overlay").hidden) return;
+  const pile = currentDiscardPile();
+  if(!pile.length){
+    await openModal("<h2>Descartes</h2>"
+      + '<p class="lead">Todavía no se ha descartado ninguna carta.</p>'
+      + '<button type="button" class="bigbtn" data-choice="close">Cerrar</button>');
+    return;
+  }
+  const recent = pile.slice().reverse();
+  const rest = recent.slice(1);
+  await openModal('<div class="detail-head"><h2>Descartes · '+pile.length
+    + (pile.length===1 ? " carta" : " cartas") +"</h2>"
+    + '<p class="lead">La última carta descartada:</p></div>'
+    + '<div class="detail-scroll">'
+    + '<div class="sheetcard">'+cardHTML(recent[0],{})+"</div>"
+    + (rest.length
+      ? "<h3 style=\"font-family:var(--display);margin:4px 0 7px\">Debajo, de la más reciente a la más antigua</h3>"
+        + '<div class="detailgrid">'+rest.map(c=>cardHTML(c,{})).join("")+"</div>"
+      : "")
+    + "</div>"
+    + '<div class="detail-foot"><button type="button" class="bigbtn" data-choice="close">Cerrar</button></div>',
+    "detail-sheet");
+}
+$("discardBtn").addEventListener("click", showDiscard);
+$("youProps").addEventListener("click", ()=>{ if(me()) showPlayerDetail(me()); });
+$("youProps").addEventListener("keydown", e=>{
+  if((e.key==="Enter" || e.key===" ") && me()){ e.preventDefault(); showPlayerDetail(me()); }
+});
 async function showLog(){
   await openModal("<h2>Registro de la partida</h2>"
     + '<div class="log">' + ($("log").innerHTML || '<div class="sys">Todavía no ha pasado nada.</div>') + "</div>"
@@ -2507,7 +2570,7 @@ let autoFillSecs = 0;
 let countdownTimer = null, countdownLeft = 0;
 let pendingPrompts = new Map();
 let promptSeq = 0;
-let guestDeckCount = 0, guestDiscardTop = null;
+let guestDeckCount = 0, guestDiscardPile = [];
 let leavingVoluntarily = false;
 /* Robustez de conexión: el broker de PeerJS desconecta a quien pasa a
    segundo plano (compartir el código por WhatsApp), cambia de red o se
@@ -3090,7 +3153,9 @@ function snapshotFor(slot){
     t:"state", gameSeq:gameSeq, myId:slot, phase:phase, current:current,
     playsLeft:playsLeft, winnerId:winnerId, waitingFor:normalizeWaitingFor(waitingFor, players), busy:busy,
     deckCount:deck.length, notice:turnNotice,
-    discardTop:discardPile[discardPile.length-1] || null,
+    /* La pila de descartes es pública (boca arriba en la mesa):
+       viaja entera para poder verla tocando «Descartes». */
+    discardPile:discardPile,
     log:logLines.slice(0,30),
     players:players.map(p=>({
       id:p.id, name:pname(p), isBot:p.isBot, color:p.color,
@@ -3432,7 +3497,9 @@ function applySnapshot(snap){
   guestBusy = !!snap.busy;
   waitingFor = sanitizeWaitingFor(snap.waitingFor, players, current, guestBusy);
   guestDeckCount = Math.max(0, Number(snap.deckCount)||0);
-  guestDiscardTop = sanitizeCard(snap.discardTop);
+  guestDiscardPile = sanitizeCards(
+    Array.isArray(snap.discardPile) ? snap.discardPile.slice(-120)
+    : snap.discardTop ? [snap.discardTop] : []);
   totalPlayers = players.length;
   logLines = Array.isArray(snap.log)
     ? snap.log.slice(0,30).map(line=>safeText(line)).filter(Boolean)
@@ -3441,7 +3508,14 @@ function applySnapshot(snap){
   const notice = snap.notice && typeof snap.notice==="object" ? snap.notice : null;
   if(notice && Number(notice.id) > lastNoticeId){
     lastNoticeId = Number(notice.id);
-    const text = safeText(notice.text).slice(0,120);
+    /* Redactar aquí, con mi asiento: así el aviso nombra a quien le
+       toca después tal como se ve desde este móvil. */
+    const fromSeat = seatIndex(notice.fromId, players);
+    const nextSeat = seatIndex(notice.nextId, players);
+    const text = (fromSeat!=null && nextSeat!=null
+        && players[fromSeat] && players[nextSeat])
+      ? turnNoticeText(players[fromSeat], players[nextSeat], myId)
+      : safeText(notice.text).slice(0,120);
     if(text && !newGame) toast(text);
   }
   if(selectedUid!=null && me() && !me().hand.some(c=>c.uid===selectedUid)) selectedUid = null;
