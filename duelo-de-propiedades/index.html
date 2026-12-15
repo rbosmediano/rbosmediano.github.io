@@ -58,9 +58,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 @media(min-width:760px){ .app{padding-left:20px;padding-right:20px} }
 
 /* ================= HOME ================= */
+/* Centrado con márgenes automáticos, no con justify-content:center:
+   si el contenido es más alto que la ventana (ordenador con poca
+   altura), con center la parte de arriba quedaba cortada y fuera del
+   alcance del desplazamiento; con márgenes auto se puede desplazar
+   hasta el principio y las cartas del menú se ven enteras. */
 .home{height:100%;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;text-align:center;color:#fff;padding:6px 2px 10px;
+  align-items:center;justify-content:flex-start;text-align:center;color:#fff;padding:6px 2px 10px;
   scrollbar-width:none}
+.home>*:first-child{margin-top:auto}
+.home>*:last-child{margin-bottom:auto}
 .home::-webkit-scrollbar{display:none}
 .home .skyline{width:min(430px,88vw);height:auto;opacity:.95;margin-bottom:-6px;
   filter:drop-shadow(0 6px 12px rgba(0,0,0,.3))}
@@ -113,6 +120,28 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   .home-btn .ic{width:40px;height:40px}
   .home .howto{padding:6px 12px;margin-top:4px}
 }
+/* Ordenador con ventana baja (portátil con la barra del navegador):
+   el menú entero se encoge para que las cartas de arriba no se corten
+   ni haga falta desplazar. A altura completa no cambia nada. */
+@media(min-width:761px) and (max-height:900px){
+  .home .skyline{width:min(360px,88vw)}
+  .home .fan .pcard{--cw:min(92px,27vw,14dvh)}
+  .home h1{font-size:min(56px,9dvh);margin:10px 0 4px}
+  .home .tagline{margin-bottom:12px}
+  .home-btn{min-height:64px;padding:11px 16px}
+  .home-btn .ic{width:42px;height:42px}
+  .home .howto{padding:6px 14px;margin-top:4px}
+}
+@media(min-width:761px) and (max-height:780px){
+  .home .skyline{width:min(300px,88vw)}
+  .home .fan .pcard{--cw:min(80px,27vw,13dvh)}
+  .home h1{font-size:min(48px,8.5dvh);margin:8px 0 4px}
+  .home .tagline{font-size:15px;margin-bottom:10px}
+  .home-btn{min-height:58px;padding:9px 16px}
+  .home-btn .ic{width:38px;height:38px;border-radius:12px}
+  .home .howto{padding:5px 14px;margin-top:2px}
+  .home .goal{display:none}
+}
 
 /* ================= GAME LAYOUT ================= */
 #gameView{position:relative;height:100%;display:flex;flex-direction:column;gap:7px;
@@ -154,7 +183,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .endbtn:disabled{background:rgba(92,61,0,.16);color:#6b4d00;box-shadow:none}
 
 /* Opponents */
-.opps{flex:none;height:140px;display:grid;gap:7px}
+/* margin-top: deja sitio a la insignia «Su turno», que sobresale por
+   encima de la tarjeta del rival activo sin tapar la guía. */
+.opps{flex:none;height:140px;display:grid;gap:7px;margin-top:4px}
 @media(min-width:761px) and (min-height:760px){ .opps{height:154px} }
 .opps[data-n="1"]{grid-template-columns:minmax(0,430px);justify-content:center}
 .opps[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -162,13 +193,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .opps[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
 .opp{background:linear-gradient(180deg,var(--panel),var(--panel));border-radius:16px;padding:8px 10px;
   box-shadow:var(--shadow-sm);position:relative;border:2.5px solid transparent;text-align:left;
-  width:100%;height:100%;color:var(--ink);min-height:0;overflow:hidden;
+  width:100%;height:100%;color:var(--ink);min-height:0;overflow:visible;
   display:flex;flex-direction:column;
   transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease}
 .opp.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,185,66,.35),0 8px 20px rgba(2,32,24,.35);
   animation:halo 2.2s ease-in-out infinite}
 @keyframes halo{0%,100%{box-shadow:0 0 0 3px rgba(244,185,66,.3),0 8px 20px rgba(2,32,24,.35)}
   50%{box-shadow:0 0 0 6px rgba(244,185,66,.16),0 8px 22px rgba(2,32,24,.4)}}
+/* La insignia sobresale 9px por arriba: por eso .opp lleva
+   overflow:visible (la mesa interior ya se recorta a sí misma);
+   con overflow:hidden la insignia se cortaba. */
 .opp.active::after{content:"Su turno";position:absolute;top:-9px;right:9px;background:var(--gold);
   color:var(--goldink);font-size:10px;font-weight:900;border-radius:999px;padding:2px 8px;z-index:2;
   box-shadow:0 3px 8px rgba(0,0,0,.25)}
@@ -229,6 +263,22 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .setgroup.full .grouplabel{background:linear-gradient(180deg,var(--gold2),var(--gold));
   color:var(--goldink);border-radius:999px;padding:1px 7px}
 .mesa.tiny .grouplabel{gap:3px}
+/* Comodín ya bajado, en tu turno: se puede tocar para moverlo de
+   barrio sin gastar jugada. Contorno dorado y pastilla «Mover». */
+.minicard.movable{cursor:pointer;outline:2.5px solid var(--gold);outline-offset:-2px}
+.minicard.movable .mval{display:none}
+.minicard.movable .mname{padding-bottom:calc(var(--mw)*.36)}
+.minicard.movable::after{content:"\21C4  Mover";position:absolute;left:50%;bottom:3px;
+  transform:translateX(-50%);background:linear-gradient(180deg,var(--gold2),var(--gold));
+  color:var(--goldink);font-size:max(8px,calc(var(--mw)*.19));font-weight:900;line-height:1.25;
+  border-radius:999px;padding:1px 7px;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.3);z-index:2}
+.mesa.tiny .minicard.movable::after{content:"\21C4";padding:0 4px}
+.detailcardwrap{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.movewildbtn{border:0;border-radius:12px;padding:9px 10px;min-height:42px;
+  background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff;
+  font-family:var(--display);font-size:14.5px;font-weight:800;
+  box-shadow:0 5px 13px rgba(140,50,15,.35)}
+.movewildbtn:active{transform:translateY(1px) scale(.98)}
 /* En el tamaño más compacto se retira solo el punto de color: el nombre
    corto del barrio y la fracción se quedan siempre visibles. */
 .mesa.micro .grouplabel{gap:2px}
@@ -1034,10 +1084,20 @@ function guideMessage(waitingValue, state){
       return {title:"Te toca responder", sub:"Elige una opción para seguir"};
     if(resolving)
       return {title:"Resolviendo tu jugada…", sub:"Un momento"};
+    const myProps = roster[mySeat] && Array.isArray(roster[mySeat].props)
+      ? roster[mySeat].props : [];
+    const myWilds = myProps.filter(c=>c && c.type==="wild");
+    const redundant = myWilds.some(c=>SETS[c.assigned]
+      && myProps.filter(x=>x.assigned===c.assigned).length > SETS[c.assigned].need);
     if(plays>0)
       return {title:"Tu turno: te "+(plays===1?"queda 1 jugada":"quedan "+plays+" jugadas"),
-              sub:"Toca una carta de tu mano"};
-    return {title:"Tu turno: sin jugadas", sub:"El turno pasa solo"};
+              sub:myWilds.length
+                ? "Toca una carta o un comodín de tu mesa para moverlo"
+                : "Toca una carta de tu mano"};
+    return {title:"Tu turno: sin jugadas",
+            sub:redundant
+              ? "Mueve el comodín que sobra o termina tu turno"
+              : "El turno pasa solo"};
   }
   let complete = 0;
   if(waitPlayer && Array.isArray(waitPlayer.props)){
@@ -1168,7 +1228,7 @@ function showView(name){
    data-cards guarda cuántas cartas lleva cada grupo para que
    layoutMesas() escale las mini-cartas hasta que todo quepa. */
 const SET_SHORT = {estacion:"Estac.", servicios:"Servic."};
-function miniCardHTML(c, setKey){
+function miniCardHTML(c, setKey, movable){
   const s = SETS[setKey];
   const wild = c.type === "wild";
   const band = wild
@@ -1181,24 +1241,33 @@ function miniCardHTML(c, setKey){
   const longest = Math.max.apply(null, words.map(w=>w.length).concat(1));
   const factor = Math.min(.2, 1.4 / longest).toFixed(3);
   const nameHTML = words.map(w=>'<span class="mword">'+esc(w)+'</span>').join(" ");
-  return '<span class="minicard" title="'+esc(cardLabel(c))+'">'
+  return '<span class="minicard'+(movable?' movable':'')+'"'
+    + (movable ? ' data-move-wild="'+c.uid+'" title="Comodín de '+esc(s.name)
+        +' · toca para moverlo a otro barrio (no gasta jugada)"'
+      : ' title="'+esc(cardLabel(c))+'"') + '>'
     + '<span class="mband" style="background:'+band+'">'+icon(wild?"star":SET_ICONS[setKey])+'</span>'
     + '<span class="mname" style="font-size:calc(var(--mw)*'+factor+')">'+nameHTML+'</span>'
     + '<span class="minitial" style="color:'+s.color+'">'+esc((name[0]||"?").toUpperCase())+'</span>'
     + '<span class="mval">'+(Number(c.value)||0)+'M</span></span>';
 }
-function mesaHTML(p, short){
+function mesaHTML(p, short, movableWilds){
   const groups = SET_KEYS.filter(k => countOf(p,k) > 0)
     .sort((a,b)=>(isComplete(p,b)?1:0)-(isComplete(p,a)?1:0));
   if(!groups.length)
     return '<span class="empty-note">'+(short?"Sin propiedades aún":"Sin propiedades todavía: baja una carta de barrio de tu mano.")+'</span>';
   return groups.map(k=>{
-    const s = SETS[k], cards = propsOf(p,k), n = cards.length, full = isComplete(p,k);
+    const s = SETS[k], n = countOf(p,k), full = isComplete(p,k);
+    /* Comodines al final del abanico: quedan enteros a la vista y,
+       en tu turno, se pueden tocar para moverlos de barrio. */
+    const cards = propsOf(p,k).slice()
+      .sort((a,b)=>(a.type==="wild"?1:0)-(b.type==="wild"?1:0));
     const house = p.improvements[k] ? " ⌂+3" : "";
     return '<span class="setgroup'+(full?" full":"")+'" data-cards="'+n+'" data-set="'+k+'"'
       + ' title="'+esc(s.name+" "+n+"/"+s.need+(full?" ★ completo":"")+" · alquiler "+rentFor(p,k)+" M: "
         + cards.map(cardLabel).join(", "))+'">'
-      + '<span class="fanrow">'+cards.map(c=>miniCardHTML(c,k)).join("")+'</span>'
+      + '<span class="fanrow">'
+      + cards.map(c=>miniCardHTML(c,k,!!movableWilds && c.type==="wild")).join("")
+      + '</span>'
       + '<span class="grouplabel"><span class="gdot" style="background:'+s.color+'"></span>'
       + '<span class="gname">'+esc(short ? (SET_SHORT[k] || s.name) : s.name)+'</span> '
       + n+"/"+s.need+(full?" ★":"")+house+'</span></span>';
@@ -1284,7 +1353,7 @@ function cardHTML(c, opts){
     body = '<div class="scene" style="background:linear-gradient(135deg,#c93a2e,#e07b24 25%,#d9a400 45%,#1d7a4f 65%,#3d8bfd 85%,#7b4fd0)">'
       + icon("star") + skylineSVG() + '</div>'
       + '<div class="cname" style="text-align:center">Comodín de barrio</div>'
-      + '<div class="cdesc" style="text-align:center">Vale como propiedad del barrio que elijas al jugarla.</div>';
+      + '<div class="cdesc" style="text-align:center">Vale por el barrio que elijas y puedes moverlo en tu turno.</div>';
   } else if(c.type==="money"){
     cls += " money";
     band = '<div class="band" style="background:linear-gradient(180deg,#23895c,#17603e)">'
@@ -1555,7 +1624,14 @@ function render(){
   setHTML($("youDots"), dotsHTML(mine));
   setText($("youBank"), "Banco "+bankTotal(mine)+" M");
   setText($("youBankCards"), mine.bank.length ? "("+mine.bank.map(c=>c.value+" M").join(" + ")+")" : "sin dinero aún");
-  setHTML($("youProps"), mesaHTML(mine));
+  const canMoveWild = phase==="playing" && current===myId
+    && mine.props.some(c=>c.type==="wild");
+  setHTML($("youProps"), mesaHTML(mine, false, canMoveWild));
+  const mesaLabel = canMoveWild
+    ? "Tu mesa. Toca un comodín para moverlo de barrio, o el resto para verla en grande"
+    : "Ver tu mesa en grande";
+  if($("youProps").getAttribute("aria-label") !== mesaLabel)
+    $("youProps").setAttribute("aria-label", mesaLabel);
   trackPlayerChanges(mine, $("youPanel"));
 
   /* Corto: al lado van las pastillas de mazo y descartes, y la guía
@@ -1574,14 +1650,21 @@ function actionInvalidReason(card){
     return "No tienes ninguna propiedad de "+card.colors.map(k=>SETS[k].name).join(" ni de ")+", así que no puedes cobrar este alquiler. Puedes guardarla en el banco por "+card.value+" M.";
   if(card.action==="rentLibre" && !mine.props.length)
     return "No tienes propiedades, así que no hay alquiler que cobrar. Puedes guardarla en el banco por "+card.value+" M.";
-  if(card.action==="robo" && !others.some(t=>looseProps(t).length))
-    return "Nadie tiene una propiedad suelta que robar (las de conjuntos completos no se pueden robar con esta carta).";
+  if(card.action==="robo" && !others.some(t=>looseProps(t).some(c=>!isComplete(mine,c.assigned))))
+    return others.some(t=>looseProps(t).length)
+      ? "Las propiedades sueltas que hay son de barrios que ya tienes completos, y a un conjunto completo no se le puede añadir otra carta. Mueve antes un comodín fuera si quieres robar una de ese barrio."
+      : "Nadie tiene una propiedad suelta que robar (las de conjuntos completos no se pueden robar con esta carta).";
   if(card.action==="intercambio" && !mine.props.length)
     return "No tienes ninguna propiedad para ofrecer en el intercambio.";
-  if(card.action==="intercambio" && mine.props.length && !others.some(t=>looseProps(t).length))
-    return "Nadie tiene una propiedad suelta para intercambiar.";
-  if(card.action==="golpe" && !others.some(t=>completeSets(t).length))
-    return "Nadie tiene todavía un conjunto completo que robar.";
+  if(card.action==="intercambio" && mine.props.length
+     && !others.some(t=>looseProps(t).some(c=>!isComplete(mine,c.assigned))))
+    return others.some(t=>looseProps(t).length)
+      ? "Las propiedades sueltas que hay son de barrios que ya tienes completos, y a un conjunto completo no se le puede añadir otra carta."
+      : "Nadie tiene una propiedad suelta para intercambiar.";
+  if(card.action==="golpe" && !others.some(t=>completeSets(t).some(k=>!isComplete(mine,k))))
+    return others.some(t=>completeSets(t).length)
+      ? "Los conjuntos completos que hay son de barrios que ya tienes completos, y a un conjunto completo no se le pueden añadir más cartas."
+      : "Nadie tiene todavía un conjunto completo que robar.";
   if(card.action==="mejora" && !completeSets(mine).some(k=>k!=="estacion"&&k!=="servicios"&&!mine.improvements[k]))
     return "Necesitas un conjunto completo sin mejora (y que no sea Estaciones ni Servicios).";
   if((card.action==="cobrador"||card.action==="fiesta") && !others.some(t=>assetsTotal(t)>0))
@@ -1597,16 +1680,31 @@ function renderActionBar(){
   const card = mine && selectedUid!=null ? mine.hand.find(c=>c.uid===selectedUid) : null;
   const sig = (!card || !myTurnNow() || playsLeft<=0) ? "none"
     : [card.uid, playsLeft, mine.props.length, bankTotal(mine),
+       SET_KEYS.map(k=>countOf(mine,k)).join(","),
        players.map(p=>p.props.length+":"+bankTotal(p)+":"+completeSets(p).length).join("|")].join("#");
   if(sig === actionBarSig) return;
   actionBarSig = sig;
   if(sig === "none"){ bar.innerHTML = ""; return; }
   let html = "";
   if(card.type==="prop"){
-    const s = SETS[card.color];
-    html = '<div class="why"><b>'+esc(card.name)+'</b> · '+esc(s.name)+" "+countOf(mine,card.color)+"/"+s.need
-      + (countOf(mine,card.color)===s.need-1 ? " · ¡te completa el conjunto! ★" : "") + "</div>"
-      + '<button type="button" class="abtn primary" data-act="play">Bajar propiedad</button>';
+    const s = SETS[card.color], n = countOf(mine,card.color);
+    if(n >= s.need){
+      /* Conjunto ya completo: no se le puede añadir otra propiedad.
+         Primero hay que mover fuera el comodín que lo completa. */
+      const wildInSet = mine.props.some(c=>c.type==="wild" && c.assigned===card.color);
+      html = '<div class="why"><b>'+esc(card.name)+'</b> · '+esc(s.name)+" "+n+"/"+s.need
+        + " ★ completo<br>No puedes añadir otra propiedad a un conjunto completo."
+        + (wildInSet
+          ? " Mueve antes el comodín a otro barrio y luego baja esta carta."
+          : "") + "</div>"
+        + (wildInSet
+          ? '<button type="button" class="abtn primary" data-act="movewild">Mover el comodín fuera</button>'
+          : "");
+    } else {
+      html = '<div class="why"><b>'+esc(card.name)+'</b> · '+esc(s.name)+" "+n+"/"+s.need
+        + (n===s.need-1 ? " · ¡te completa el conjunto! ★" : "") + "</div>"
+        + '<button type="button" class="abtn primary" data-act="play">Bajar propiedad</button>';
+    }
   } else if(card.type==="wild"){
     html = '<div class="why"><b>Comodín de barrio</b> · vale como la propiedad que elijas</div>'
       + '<button type="button" class="abtn primary" data-act="wild">Elegir barrio</button>';
@@ -1625,6 +1723,12 @@ function renderActionBar(){
 }
 async function onActionBar(card, act){
   if(act==="cancel"){ selectedUid = null; render(); return; }
+  if(act==="movewild"){
+    /* La carta de la mano sigue elegida: al volver, ya se podrá bajar. */
+    const w = me() && me().props.filter(c=>c.type==="wild" && c.assigned===card.color).pop();
+    if(w) await chooseWildMove(w.uid);
+    return;
+  }
   if(busy || guestBusy) return;
   busy = true; render();
   try{
@@ -1646,7 +1750,12 @@ function onHandCard(card){
   if(phase!=="playing") return;
   if(current!==myId){ toast("Espera: es el turno de "+pname(players[current])); return; }
   if(busy || guestBusy){ toast("Un momento, se está resolviendo la jugada"); return; }
-  if(playsLeft<=0){ toast("Ya has usado tus 3 jugadas: el turno pasa solo"); return; }
+  if(playsLeft<=0){
+    toast(redundantWild(me())
+      ? "Sin jugadas: mueve el comodín que sobra o termina tu turno"
+      : "Ya has usado tus 3 jugadas: el turno pasa solo");
+    return;
+  }
   selectedUid = selectedUid===card.uid ? null : card.uid;
   render();
 }
@@ -1913,6 +2022,34 @@ async function maybeBlock(attacker, target, description, stake){
   }
 }
 
+/* ================= Comodines ya bajados =================
+   Un comodín de tu mesa se puede mover a otro barrio cuando quieras
+   durante tu turno, sin gastar jugada. Lo que no se puede es añadir
+   cartas (propiedad, comodín, robo, intercambio o golpe) a un
+   conjunto ya completo: primero hay que mover el comodín fuera,
+   el conjunto queda incompleto y entonces sí cabe la carta nueva. */
+function redundantWild(p){
+  return p && p.props.find(c=>c.type==="wild" && SETS[c.assigned]
+    && countOf(p,c.assigned) > SETS[c.assigned].need) || null;
+}
+function canMoveWild(p, card, color){
+  return phase==="playing" && !!p && !!card && card.type==="wild"
+    && p.props.includes(card) && !!SETS[color]
+    && color !== card.assigned && !isComplete(p, color);
+}
+function applyWildMove(p, card, color){
+  if(!canMoveWild(p, card, color)) return false;
+  const from = card.assigned;
+  card.assigned = color;
+  addLog(esc(pname(p))+" "+verb(p,"mueves","mueve")+" "
+    +(pname(p)==="Tú" ? "tu" : "su")+" comodín de <b>"+SETS[from].name
+    +"</b> a <b>"+SETS[color].name+"</b> ("
+    +countOf(p,color)+"/"+SETS[color].need+").");
+  render();
+  checkWin(p);
+  return true;
+}
+
 /* ================= Aplicar una jugada (solo anfitrión / solo) ================= */
 function removeFromHand(p, card){
   const i = p.hand.indexOf(card);
@@ -1920,6 +2057,19 @@ function removeFromHand(p, card){
 }
 async function applyPlay(p, card, choice){
   choice = choice || {};
+  /* Guardia de la regla: nada entra en un conjunto ya completo.
+     La interfaz, los bots y la validación del anfitrión ya lo impiden;
+     si algo llegara hasta aquí, la jugada no se consume. */
+  if(card.type==="prop" && isComplete(p, card.color)) return;
+  if(card.type==="wild" && (!SETS[choice.color] || isComplete(p, choice.color))) return;
+  if(card.type==="action" && choice.mode!=="bank"){
+    if(card.action==="golpe" && SETS[choice.color] && isComplete(p, choice.color)) return;
+    if(card.action==="robo" || card.action==="intercambio"){
+      const t = players[choice.targetId];
+      const target = t && t.props.find(c=>c.uid===choice.uid);
+      if(target && isComplete(p, target.assigned)) return;
+    }
+  }
   removeFromHand(p, card);
   playsLeft--;
   if(card.type==="prop"){
@@ -2084,8 +2234,11 @@ async function chooseTargetsAndPlay(card){
   const cancel = {id:"cancel",label:"Cancelar (no gastas la jugada)"};
   if(card.type==="wild"){
     const v = await askChoice("Comodín de barrio",
-      "Elige de qué barrio hará esta carta. Quedará fijo en ese barrio.",
-      colorOptions(mine, SET_KEYS, k=>isComplete(mine,k)?"Ya lo tienes completo":(countOf(mine,k)===SETS[k].need-1?"¡Te completa el conjunto! ★":""))
+      "Elige de qué barrio hará esta carta. Durante tu turno podrás moverlo a otro barrio sin gastar jugada.",
+      colorOptions(mine, SET_KEYS, k=>isComplete(mine,k)
+          ? "Ya está completo: no se le puede añadir el comodín"
+          : (countOf(mine,k)===SETS[k].need-1?"¡Te completa el conjunto! ★":""))
+        .map(o=>isComplete(mine,o.id) ? Object.assign({},o,{disabled:true}) : o)
         .concat([cancel]),
       '<div class="sheetcard">'+cardHTML(card)+"</div>");
     if(v && v!=="cancel") await commitPlay(card,{color:v});
@@ -2137,10 +2290,12 @@ async function chooseTargetsAndPlay(card){
       ownUid = +own;
     }
     const targets = [];
-    for(const t of others) for(const c of looseProps(t))
+    for(const t of others) for(const c of looseProps(t)){
+      if(isComplete(mine,c.assigned)) continue;
       targets.push({id:t.id+":"+c.uid, label:cardLabel(c),
         sub:"De "+pname(t)+(countOf(mine,c.assigned)===SETS[c.assigned].need-1?" · ¡te completa el conjunto! ★":""),
         dot:SETS[c.assigned].color, price:c.value+" M"});
+    }
     const pick = await askChoice(card.action==="robo"?"¿Qué propiedad robas?":"¿Por cuál la cambias?",
       "Solo se pueden coger propiedades sueltas, no de conjuntos completos.",
       targets.concat([cancel]));
@@ -2155,8 +2310,10 @@ async function chooseTargetsAndPlay(card){
   }
   if(card.action==="golpe"){
     const targets = [];
-    for(const t of others) for(const k of completeSets(t))
+    for(const t of others) for(const k of completeSets(t)){
+      if(isComplete(mine,k)) continue;
       targets.push({id:t.id+":"+k, label:"Conjunto de "+SETS[k].name, sub:"De "+pname(t)+" · alquiler "+rentFor(t,k)+" M", dot:SETS[k].color});
+    }
     const pick = await askChoice("¿Qué conjunto robas?","Te llevas todas sus propiedades de ese barrio.",
       targets.concat([cancel]));
     if(!pick || pick==="cancel") return;
@@ -2166,6 +2323,55 @@ async function chooseTargetsAndPlay(card){
     return;
   }
 }
+/* Mover un comodín de tu mesa: gratis, en cualquier momento de tu
+   turno (también sin jugadas si te sobra uno en un barrio completo,
+   antes de que el turno pase). Como invitado lo valida el anfitrión. */
+async function commitWildMove(card, color){
+  if(mode==="guest"){
+    guestBusy = true;
+    render();
+    sendToHost({t:"moveWild", cardUid:card.uid, color:color});
+    return;
+  }
+  applyWildMove(me(), card, color);
+}
+async function chooseWildMove(uid){
+  if(phase!=="playing") return;
+  if(current!==myId){ toast("Espera: es el turno de "+pname(players[current])); return; }
+  if(busy || guestBusy){ toast("Un momento, se está resolviendo la jugada"); return; }
+  const mine = me();
+  const card = mine && mine.props.find(c=>c.uid===uid && c.type==="wild");
+  if(!card) return;
+  const from = card.assigned;
+  const cancel = {id:"cancel",label:"Cancelar (se queda en "+SETS[from].name+")"};
+  const opts = colorOptions(mine, SET_KEYS.filter(k=>k!==from), k=>
+      isComplete(mine,k)
+        ? "Ya está completo: no se le puede añadir el comodín"
+        : (countOf(mine,k)===SETS[k].need-1
+            ? "¡Te completa el conjunto! ★"
+            : "Al moverlo, "+SETS[from].name+" queda "
+              +(countOf(mine,from)-1)+"/"+SETS[from].need))
+    .map(o=>isComplete(mine,o.id) ? Object.assign({},o,{disabled:true}) : o)
+    .concat([cancel]);
+  busy = true; render();
+  let moved = false;
+  try{
+    const v = await askChoice("Mover comodín",
+      "Ahora está en <b>"+esc(SETS[from].name)+" "+countOf(mine,from)+"/"+SETS[from].need
+      +"</b>. Elige a qué barrio lo mueves: no gasta jugada.",
+      opts,
+      '<div class="sheetcard">'+cardHTML(card)+"</div>");
+    if(v && v!=="cancel"){ await commitWildMove(card, v); moved = true; }
+  } finally {
+    busy = false;
+    if(phase==="playing" && current===myId) setWaitingFor(me(), "turn");
+    render();
+  }
+  /* Sin jugadas y ya sin comodín de sobra: el turno pasa solo. */
+  if(moved && mode!=="guest" && playsLeft<=0)
+    await maybeAutoEndTurn(me(), gameSeq);
+}
+
 /* ================= Inteligencia de los bots ================= */
 function bestWildColor(p){
   let best = null, bestScore = -1;
@@ -2176,6 +2382,36 @@ function bestWildColor(p){
     if(score>bestScore){ bestScore=score; best=k; }
   }
   return best || "brisa";
+}
+/* Los bots también mueven sus comodines gratis en su turno: si uno
+   sobra en un barrio completo (4/3) lo pasan a otro grupo, y si
+   moverlo completa un barrio sin romper otro completo, lo hacen. */
+function botRearrangeWilds(p){
+  let guard = 0;
+  while(phase==="playing" && guard++ < 8){
+    const wilds = p.props.filter(c=>c.type==="wild");
+    if(!wilds.length) return;
+    let did = false;
+    for(const dest of SET_KEYS){
+      if(isComplete(p,dest) || countOf(p,dest)!==SETS[dest].need-1) continue;
+      const cand = wilds
+        .filter(w=>w.assigned!==dest
+          && !(isComplete(p,w.assigned)
+               && countOf(p,w.assigned)<=SETS[w.assigned].need))
+        .sort((a,b)=>{
+          const cost = w => countOf(p,w.assigned)>SETS[w.assigned].need
+            ? 0 : countOf(p,w.assigned);
+          return cost(a)-cost(b);
+        })[0];
+      if(cand && applyWildMove(p, cand, dest)){ did = true; break; }
+    }
+    if(did) continue;
+    const red = redundantWild(p);
+    if(!red) return;
+    const dest = bestWildColor(p);
+    if(!dest || dest===red.assigned || isComplete(p,dest)) return;
+    if(!applyWildMove(p, red, dest)) return;
+  }
 }
 function botChooseMove(p){
   const others = players.filter(q=>q!==p);
@@ -2193,7 +2429,8 @@ function botChooseMove(p){
   if(golpe){
     let best=null;
     for(const t of others) for(const k of completeSets(t)){
-      const score = (isComplete(p,k)?0:100) + rentFor(t,k)*4 + completeSets(t).length*25;
+      if(isComplete(p,k)) continue;
+      const score = 100 + rentFor(t,k)*4 + completeSets(t).length*25;
       if(!best||score>best.score) best={score,targetId:t.id,color:k};
     }
     if(best && completeSets(p).length<3) return {card:golpe, choice:best};
@@ -2258,7 +2495,7 @@ function botChooseMove(p){
   }
   const fiesta = find(c=>c.type==="action"&&c.action==="fiesta");
   if(fiesta && others.some(t=>assetsTotal(t)>0)) return {card:fiesta, choice:{}};
-  const propsInHand = hand.filter(c=>c.type==="prop").sort((a,b)=>
+  const propsInHand = hand.filter(c=>c.type==="prop" && !isComplete(p,c.color)).sort((a,b)=>
     (countOf(p,b.color)-countOf(p,a.color)) || (b.value-a.value));
   if(propsInHand.length) return {card:propsInHand[0], choice:{}};
   const wild = find(c=>c.type==="wild");
@@ -2267,8 +2504,10 @@ function botChooseMove(p){
   if(roba2) return {card:roba2, choice:{}};
   if(robo){
     let best=null;
-    for(const t of others) for(const c of looseProps(t))
+    for(const t of others) for(const c of looseProps(t)){
+      if(isComplete(p,c.assigned)) continue;
       if(!best||c.value>best.value) best={targetId:t.id,uid:c.uid,value:c.value};
+    }
     if(best) return {card:robo, choice:best};
   }
   const money = hand.filter(c=>c.type==="money").sort((a,b)=>b.value-a.value)[0];
@@ -2321,13 +2560,19 @@ async function discardDownTo7(p){
 async function playBotTurn(p, seq){
   busy = true; setWaitingFor(p, "turn"); render();
   await sleep(850);
+  if(seq===gameSeq && phase==="playing") botRearrangeWilds(p);
   while(seq===gameSeq && phase==="playing" && playsLeft>0 && p.isBot){
     const move = botChooseMove(p);
     if(!move) break;
     await applyPlay(p, move.card, move.choice);
-    if(seq===gameSeq && phase==="playing"){ setWaitingFor(p, "turn"); render(); }
+    if(seq===gameSeq && phase==="playing"){
+      botRearrangeWilds(p);
+      if(phase==="playing"){ setWaitingFor(p, "turn"); render(); }
+    }
     await sleep(380);
   }
+  if(seq!==gameSeq || phase!=="playing"){ busy=false; render(); return; }
+  botRearrangeWilds(p);
   if(seq!==gameSeq || phase!=="playing"){ busy=false; render(); return; }
   await endTurnFor(p, seq, playsLeft<=0);
 }
@@ -2336,6 +2581,7 @@ async function runTurn(seq){
   const p = players[current];
   playsLeft = 3;
   selectedUid = null;
+  p._wildDelayLogged = false;
   const n = p.hand.length===0 ? 5 : 2;
   drawCards(p,n);
   addLog("<b>Turno de "+esc(pname(p))+"</b> — "+verb(p,"robas","roba")+" "+n+" carta"+(n===1?"":"s")+".");
@@ -2372,6 +2618,20 @@ async function endTurnFor(p, seq, auto){
 async function maybeAutoEndTurn(p, seq){
   if(seq!==gameSeq || phase!=="playing" || !p) return false;
   if(current!==p.id || playsLeft>0) return false;
+  /* Si te sobra un comodín en un barrio completo (4/3), el turno no
+     pasa solo: puedes moverlo gratis o terminar con el botón. */
+  if(!p.isBot && redundantWild(p)){
+    if(!p._wildDelayLogged){
+      p._wildDelayLogged = true;
+      addLog("<b>"+esc(pname(p))+"</b> "+verb(p,"tienes","tiene")
+        +" un comodín de sobra en un barrio completo: "
+        +verb(p,"puedes","puede")+" moverlo antes de terminar su turno.","sys");
+      if(p.id===myId) toast("Te sobra un comodín: muévelo o termina tu turno");
+    }
+    setWaitingFor(p, "turn");
+    render();
+    return false;
+  }
   await endTurnFor(p, seq, true);
   return true;
 }
@@ -2392,6 +2652,7 @@ async function showHelp(){
     + '<div class="helpbody">'
     + "<h3>Objetivo</h3><p>Completa <b>3 barrios</b> (conjuntos de propiedades del mismo color) antes que los demás.</p>"
     + "<h3>Tu turno</h3><p>Robas <b>2 cartas</b> (5 si tu mano está vacía) y puedes jugar hasta <b>3 cartas</b>: bajar propiedades a tu mesa, guardar dinero o acciones en el banco, o usar una acción. Al usar tus 3 jugadas el turno pasa solo al siguiente jugador (también puedes terminar antes con el botón). Si te quedan más de 7 cartas, descartas el exceso antes de pasar.</p>"
+    + "<h3>Comodines</h3><p>Un comodín vale como propiedad del barrio que elijas y, <b>durante tu turno, puedes moverlo a otro barrio cuando quieras sin gastar jugada</b>: toca el comodín en tu mesa (lleva la pastilla «Mover») o abre tu mesa en grande y pulsa «Mover comodín». A un conjunto ya completo no se le puede añadir ninguna carta más: si lo completa un comodín y luego consigues la propiedad normal, primero mueve el comodín a otro grupo; el conjunto quedará incompleto y entonces sí podrás bajar la propiedad.</p>"
     + "<h3>Acciones</h3><ul>"
     + "<li><b>Alquiler</b>: los demás te pagan según las propiedades que tengas de ese barrio.</li>"
     + "<li><b>Robo sigiloso / Intercambio</b>: quita o cambia una propiedad suelta (no de un conjunto completo).</li>"
@@ -2409,31 +2670,47 @@ async function showHelp(){
 $("helpBtn").addEventListener("click", ()=>{ if($("overlay").hidden) showHelp(); });
 async function showPlayerDetail(p){
   if(!$("overlay").hidden) return;
+  const mineDetail = p.id===myId;
+  const canMove = mineDetail && myTurnNow();
   const groups = SET_KEYS.filter(k=>countOf(p,k)>0)
     .sort((a,b)=>(isComplete(p,b)?1:0)-(isComplete(p,a)?1:0));
   const mesa = groups.length ? groups.map(k=>{
     const st = SETS[k], full = isComplete(p,k);
+    const cards = propsOf(p,k).slice()
+      .sort((a,b)=>(a.type==="wild"?1:0)-(b.type==="wild"?1:0));
     return '<div class="detailgroup"><h3><span class="gdot" style="display:inline-block;width:14px;height:14px;border-radius:4px;background:'
       + st.color+'"></span>'+esc(st.name)+" "+countOf(p,k)+"/"+st.need
       + (full?" ★ completo":"")+" · alquiler "+rentFor(p,k)+" M"
       + (p.improvements[k]?" · mejora ⌂+3":"")+"</h3>"
-      + '<div class="detailgrid">'+propsOf(p,k).map(c=>cardHTML(c,{})).join("")+"</div></div>";
+      + '<div class="detailgrid">'+cards.map(c=>
+          canMove && c.type==="wild"
+            ? '<div class="detailcardwrap">'+cardHTML(c,{})
+              + '<button type="button" class="movewildbtn" data-choice="moveWild:'
+              + c.uid+'">Mover comodín</button></div>'
+            : cardHTML(c,{})).join("")+"</div></div>";
   }).join("") : '<p class="lead">Sin propiedades todavía.</p>';
   const bank = p.bank.length
     ? '<div class="bankchips">'+p.bank.map(c=>"<span>"+c.value+" M</span>").join("")+"</div>"
     : '<p class="lead">Banco vacío.</p>';
-  const mineDetail = p.id===myId;
-  await openModal('<div class="detail-head"><h2>'
+  const hasWild = p.props.some(c=>c.type==="wild");
+  const wildNote = mineDetail && hasWild
+    ? '<p class="lead">'+(canMove
+        ? "Es tu turno: puedes mover tus comodines a otro barrio sin gastar jugada."
+        : "Podrás mover tus comodines a otro barrio cuando sea tu turno.")+"</p>"
+    : "";
+  const detailChoice = await openModal('<div class="detail-head"><h2>'
     + (mineDetail ? "Tu mesa" : esc(pname(p))+(p.isBot?" (bot)":"")) +"</h2>"
     + '<p class="lead">'+p.hand.length+" cartas en mano · "
     + completeSets(p).length+"/3 barrios completos</p></div>"
-    + '<div class="detail-scroll">'
+    + '<div class="detail-scroll">' + wildNote
     + "<h3 style=\"font-family:var(--display);margin:0 0 6px\">"
     + (mineDetail ? "Tus propiedades" : "Su mesa") +"</h3>" + mesa
     + "<h3 style=\"font-family:var(--display);margin:4px 0 6px\">Banco · "+bankTotal(p)+" M</h3>" + bank
     + "</div>"
     + '<div class="detail-foot"><button type="button" class="bigbtn" data-choice="close">Cerrar</button></div>',
     "detail-sheet");
+  if(typeof detailChoice==="string" && detailChoice.startsWith("moveWild:"))
+    await chooseWildMove(Number(detailChoice.slice("moveWild:".length)));
 }
 /* La pila de descartes, visible: última carta en grande y el resto
    debajo, de la más reciente a la más antigua. */
@@ -2465,7 +2742,15 @@ async function showDiscard(){
     "detail-sheet");
 }
 $("discardBtn").addEventListener("click", showDiscard);
-$("youProps").addEventListener("click", ()=>{ if(me()) showPlayerDetail(me()); });
+$("youProps").addEventListener("click", e=>{
+  const w = e.target.closest("[data-move-wild]");
+  if(w){
+    if(myTurnNow()) chooseWildMove(Number(w.dataset.moveWild));
+    else toast("Un momento, se está resolviendo la jugada");
+    return;
+  }
+  if(me()) showPlayerDetail(me());
+});
 $("youProps").addEventListener("keydown", e=>{
   if((e.key==="Enter" || e.key===" ") && me()){ e.preventDefault(); showPlayerDetail(me()); }
 });
@@ -3098,6 +3383,7 @@ function handleGuestMessage(conn, msg){
   const slot = conn._slot;
   if(slot==null || guestConns.get(slot)!==conn) return;
   if(msg.t==="move") handleGuestMove(slot, msg);
+  else if(msg.t==="moveWild") handleGuestMoveWild(slot, msg);
   else if(msg.t==="endTurn") handleGuestEndTurn(slot);
   else if(msg.t==="promptReply"){
     const p = pendingPrompts.get(msg.promptId);
@@ -3184,9 +3470,12 @@ function askRemote(player, kind, payload, defaultValue){
 }
 function validGuestChoice(p, card, choice){
   choice = choice || {};
-  if(card.type==="prop" || card.type==="money") return true;
+  if(card.type==="money") return true;
+  /* Nada entra en un conjunto ya completo, venga de quien venga. */
+  if(card.type==="prop") return !isComplete(p, card.color);
   if(choice.mode==="bank") return true;
-  if(card.type==="wild") return SET_KEYS.includes(choice.color);
+  if(card.type==="wild")
+    return SET_KEYS.includes(choice.color) && !isComplete(p, choice.color);
   const t = players[choice.targetId];
   switch(card.action){
     case "roba2": case "fiesta": return true;
@@ -3195,10 +3484,13 @@ function validGuestChoice(p, card, choice){
     case "rentColor": return card.colors.includes(choice.color) && countOf(p,choice.color)>0;
     case "rentLibre": return !!t && t!==p && countOf(p,choice.color)>0;
     case "cobrador": return !!t && t!==p;
-    case "robo": return !!t && looseProps(t).some(c=>c.uid===choice.uid);
-    case "intercambio": return !!t && looseProps(t).some(c=>c.uid===choice.uid)
+    case "robo": return !!t && looseProps(t).some(c=>c.uid===choice.uid
+      && !isComplete(p, c.assigned));
+    case "intercambio": return !!t && looseProps(t).some(c=>c.uid===choice.uid
+        && !isComplete(p, c.assigned))
       && p.props.some(c=>c.uid===choice.ownUid);
-    case "golpe": return !!t && completeSets(t).includes(choice.color);
+    case "golpe": return !!t && completeSets(t).includes(choice.color)
+      && !isComplete(p, choice.color);
     default: return false;
   }
 }
@@ -3218,6 +3510,25 @@ async function handleGuestMove(slot, msg){
     const cur = players[current];
     setWaitingFor(cur, "turn");
   }
+  render();
+}
+/* Mover un comodín no gasta jugada: vale en cualquier momento del
+   turno del invitado, incluso sin jugadas si le sobra uno en un
+   barrio completo (el fin automático espera a que lo mueva). */
+async function handleGuestMoveWild(slot, msg){
+  const p = players[slot];
+  if(phase!=="playing" || !p || p.isBot || current!==slot || busy){
+    broadcastState(); return;
+  }
+  const card = p.props.find(c=>c.uid===msg.cardUid && c.type==="wild");
+  if(!card || !canMoveWild(p, card, msg.color)){ broadcastState(); return; }
+  busy = true; waitingFor = null; render();
+  try{ applyWildMove(p, card, msg.color); }
+  catch(e){ /* estado resincronizado abajo */ }
+  busy = false;
+  if(phase!=="playing"){ render(); return; }
+  if(playsLeft<=0 && await maybeAutoEndTurn(p, gameSeq)) return;
+  setWaitingFor(p, "turn");
   render();
 }
 function handleGuestEndTurn(slot){
