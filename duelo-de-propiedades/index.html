@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="no-anim">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -31,9 +31,10 @@
     --ink:#eef6f1; --muted:#a9beb2; --line:#27453a; --chip:#1a362c;
     --shadow:0 12px 30px rgba(0,0,0,.55); --shadow-sm:0 5px 14px rgba(0,0,0,.5); }
 }
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;height:100%}
-body{margin:0;height:100dvh;overflow:hidden;font-family:var(--body);color:var(--ink);
+*{box-sizing:border-box;overflow-anchor:none}
+html{-webkit-text-size-adjust:100%;height:100%;overflow:clip;overscroll-behavior:none}
+body{margin:0;height:100vh;height:100dvh;overflow:clip;overscroll-behavior:none;
+  font-family:var(--body);color:var(--ink);
   background:
     radial-gradient(90% 46% at 18% -6%, rgba(244,185,66,.28), transparent 58%),
     radial-gradient(80% 50% at 88% 4%, rgba(61,139,253,.24), transparent 60%),
@@ -46,8 +47,11 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background:radial-gradient(115% 88% at 50% 44%, transparent 55%, rgba(0,0,0,.34) 100%);}
 button{font:inherit;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
 button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid var(--gold);outline-offset:2px}
 [hidden]{display:none !important}
-.app{position:relative;z-index:1;width:min(1180px,100%);height:100dvh;margin:0 auto;
+.app{position:relative;z-index:1;width:min(1180px,100%);height:100vh;height:100dvh;
+  margin:0 auto;overflow:clip;
   padding:calc(8px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px))
           calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))
           calc(10px + env(safe-area-inset-left,0px));}
@@ -75,17 +79,23 @@ button:disabled{cursor:default}
 .home-actions{display:flex;flex-direction:column;gap:10px;width:min(460px,100%)}
 .home-btn{display:flex;align-items:center;gap:14px;text-align:left;border:1px solid rgba(255,255,255,.5);
   border-radius:20px;padding:13px 16px;min-height:clamp(58px,10dvh,74px);
-  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(240,246,242,.94));color:var(--ink);
+  /* Fondo claro fijo: el texto también es fijo oscuro, nunca hereda el
+     color del tema (en modo oscuro sería blanco sobre blanco). */
+  background:linear-gradient(180deg,#ffffff,#eef4f0);color:#14231c;
   box-shadow:var(--shadow);transition:transform .14s ease,box-shadow .14s ease}
 .home-btn:hover{transform:translateY(-2px)}
 .home-btn:active{transform:scale(.98)}
 .home-btn .ic{width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 5px 12px rgba(0,0,0,.25)}
 .home-btn .ic svg{width:26px;height:26px}
-.home-btn b{font-family:var(--display);font-size:19.5px;display:block;line-height:1.12}
-.home-btn small{font-size:13px;font-weight:650;color:var(--muted);display:block;margin-top:2px;line-height:1.3}
-.home-btn.primary{background:linear-gradient(180deg,var(--accent2),var(--accent));color:#fff;border-color:rgba(255,255,255,.35)}
-.home-btn.primary small{color:rgba(255,255,255,.9)}
+.home-btn b{font-family:var(--display);font-size:19.5px;display:block;line-height:1.12;color:#14231c}
+.home-btn small{font-size:13px;font-weight:650;color:#43564c;display:block;margin-top:2px;line-height:1.3}
+.home-btn.primary{background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff;border-color:rgba(255,255,255,.35)}
+.home-btn.primary b{color:#fff}
+.home-btn.primary small{color:#ffe9df}
+.home-btn:disabled{background:#dfe7e1;color:#43564c}
+.home-btn:disabled b{color:#43564c}
+.home-btn:disabled small{color:#5a6d62}
 .home-btn.primary .ic{background:rgba(255,255,255,.24)}
 .home .howto{margin-top:8px;background:none;border:0;color:#fff;font-weight:800;font-size:15.5px;
   text-decoration:underline;text-underline-offset:4px;padding:10px 14px}
@@ -105,7 +115,8 @@ button:disabled{cursor:default}
 }
 
 /* ================= GAME LAYOUT ================= */
-#gameView{position:relative;height:100%;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+#gameView{position:relative;height:100%;display:flex;flex-direction:column;gap:7px;
+  overflow:clip;min-height:0}
 .topbar{display:flex;align-items:center;gap:7px;flex:none;min-height:38px}
 .brand{display:flex;align-items:center;gap:9px;color:#fff;min-width:0}
 .brand .mark{display:flex;align-items:flex-end;gap:2.5px;flex:none}
@@ -114,19 +125,20 @@ button:disabled{cursor:default}
 .brand h1{font-family:var(--display);font-size:16.5px;line-height:1.05;margin:0;white-space:nowrap;font-weight:800}
 .brand small{display:block;font-family:var(--body);font-size:11.5px;font-weight:750;opacity:.88}
 .topbar .spacer{flex:1}
-.ghostbtn{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.42);
+.ghostbtn{background:rgba(3,32,24,.34);color:#fff;border:1.5px solid rgba(255,255,255,.42);
   border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;white-space:nowrap;flex:none;
   min-height:38px;backdrop-filter:blur(4px);transition:background .15s ease}
 .ghostbtn:active{background:rgba(255,255,255,.3)}
 @media(max-width:560px){ .brand h1{display:none} .ghostbtn{padding:7px 10px;font-size:12.5px} }
 
 /* Guide */
-.guide{flex:none;display:flex;align-items:center;gap:12px;color:var(--goldink);
+.guide{flex:none;height:88px;display:flex;align-items:center;gap:12px;color:var(--goldink);
   background:linear-gradient(180deg,var(--gold2),var(--gold));
   border:1px solid rgba(255,255,255,.55);border-radius:18px;padding:9px 12px 9px 15px;
   box-shadow:var(--shadow-sm),inset 0 1px 0 rgba(255,255,255,.65)}
 .guide .msg{flex:1;min-width:0}
-.guide .msg b{font-family:var(--display);font-size:clamp(15.5px,4.4vw,20px);line-height:1.12;display:block;
+.guide .msg b{font-family:var(--display);font-size:clamp(15.5px,4.4vw,20px);line-height:1.12;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   text-wrap:balance}
 .guide .msg span{font-size:12.5px;font-weight:800;opacity:.82;display:block;margin-top:1px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -134,22 +146,23 @@ button:disabled{cursor:default}
 .pips i{width:26px;height:8px;border-radius:99px;background:rgba(92,61,0,.22);display:block;transition:background .25s ease}
 .pips i.on{background:var(--accent)}
 .pips span{font-size:11.5px;font-weight:900;margin-left:3px}
-.endbtn{flex:none;background:linear-gradient(180deg,var(--accent2),var(--accent));color:#fff;border:0;
+.endbtn{flex:none;background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff;border:0;
   border-radius:15px;padding:11px 14px;font-family:var(--display);font-size:16px;font-weight:800;
   line-height:1.12;box-shadow:0 6px 15px rgba(120,40,10,.4),inset 0 1px 0 rgba(255,255,255,.4);
   min-height:52px;transition:transform .13s ease,opacity .2s ease,filter .2s ease}
 .endbtn:not(:disabled):active{transform:translateY(1px) scale(.98)}
-.endbtn:disabled{opacity:.42;filter:saturate(.4)}
+.endbtn:disabled{background:rgba(92,61,0,.16);color:#6b4d00;box-shadow:none}
 
 /* Opponents */
-.opps{flex:none;display:grid;gap:7px}
+.opps{flex:none;height:140px;display:grid;gap:7px}
 .opps[data-n="1"]{grid-template-columns:minmax(0,430px);justify-content:center}
 .opps[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 .opps[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
 .opps[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
 .opp{background:linear-gradient(180deg,var(--panel),var(--panel));border-radius:16px;padding:8px 10px;
   box-shadow:var(--shadow-sm);position:relative;border:2.5px solid transparent;text-align:left;
-  width:100%;color:var(--ink);min-height:0;overflow:visible;
+  width:100%;height:100%;color:var(--ink);min-height:0;overflow:hidden;
+  display:flex;flex-direction:column;
   transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease}
 .opp.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,185,66,.35),0 8px 20px rgba(2,32,24,.35);
   animation:halo 2.2s ease-in-out infinite}
@@ -171,31 +184,61 @@ button:disabled{cursor:default}
 .opp .kind{font-size:9.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 .opp .meta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:800;
   margin-top:5px;white-space:nowrap;overflow:hidden}
-.opp .meta .bankmini{background:var(--green);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px}
+.opp .meta .bankmini{background:var(--green);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;flex:none}
+.opp .handcount{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:3px;
+  background:var(--chip);color:var(--ink);border-radius:999px;padding:2px 8px 2px 6px;
+  font-size:12px;font-weight:900;line-height:1}
+.opp .handcount svg{width:14px;height:14px}
+.opp .setcount{display:none;font-weight:900;color:var(--ink);white-space:nowrap}
 .setsdots{display:inline-flex;gap:4px;flex:none}
 .setsdots i{width:16px;height:16px;border-radius:50%;border:2px dashed var(--muted);display:grid;place-items:center;
   font-size:10px;color:#fff;opacity:.55;font-style:normal;transition:transform .3s ease,opacity .3s ease}
 .setsdots i.on{border-style:solid;border-color:rgba(0,0,0,.22);opacity:1;transform:scale(1.08)}
-.propchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-content:flex-start}
-.opp .propchips{max-height:50px;overflow:hidden}
-.pchip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border-radius:999px;
-  padding:3px 9px 3px 5px;font-size:11.5px;font-weight:800;white-space:nowrap}
-.pchip .dot{width:12px;height:12px;border-radius:4px;flex:none;border:1px solid rgba(0,0,0,.18);
-  box-shadow:inset 0 1px 2px rgba(255,255,255,.5)}
-.pchip.full{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--goldink);
-  box-shadow:0 3px 9px rgba(180,120,10,.35)}
+/* Mesas: mini-cartas reales agrupadas por barrio, en abanico.
+   El tamaño (--miniW) lo calcula layoutMesas() para que todo quepa
+   dentro de su zona sin cortarse nunca. */
+.mesa{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:5px 7px;margin-top:6px;
+  align-content:flex-start;overflow:hidden}
+.setgroup{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
+.setgroup .fanrow{display:flex;align-items:flex-end;padding:2px 2px 0}
+.minicard{--mw:34px;width:var(--mw);height:calc(var(--mw)*1.42);flex:none;position:relative;
+  background:linear-gradient(180deg,#fffef9,#fff8ea);color:#1d2a24;border-radius:calc(var(--mw)*.14);
+  border:1.5px solid rgba(20,40,30,.35);box-shadow:0 2px 5px rgba(2,32,24,.3);
+  overflow:hidden;display:flex;flex-direction:column}
+.minicard + .minicard{margin-left:calc(var(--mw)*-.58)}
+.minicard .mband{height:26%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;
+  box-shadow:inset 0 -2px 3px rgba(0,0,0,.22)}
+.minicard .mband svg{width:62%;height:88%}
+.minicard .mname{flex:1;display:flex;align-items:flex-start;justify-content:center;text-align:center;
+  font-weight:800;line-height:1.08;padding:8% 5% 0;overflow:hidden;
+  font-size:calc(var(--mw)*.21);overflow-wrap:anywhere}
+.minicard .minitial{display:none;flex:1;align-items:center;justify-content:center;
+  font-family:var(--display);font-weight:800;font-size:calc(var(--mw)*.62);line-height:1}
+.minicard .mval{position:absolute;right:2px;bottom:1px;font-size:calc(var(--mw)*.24);
+  font-weight:900;color:#43564c;line-height:1}
+.mesa.tiny .minicard .mname{display:none}
+.mesa.tiny .minicard .minitial{display:flex}
+.mesa.tiny .minicard .mval{display:none}
+.grouplabel{font-size:11px;font-weight:900;line-height:1.1;white-space:nowrap;color:var(--ink);
+  display:inline-flex;align-items:center;gap:3px}
+.grouplabel .gdot{width:9px;height:9px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.25)}
+.setgroup.full .minicard{border-color:#b97e06;box-shadow:0 0 0 2px rgba(244,185,66,.75),0 3px 7px rgba(2,32,24,.35)}
+.setgroup.full .grouplabel{background:linear-gradient(180deg,var(--gold2),var(--gold));
+  color:var(--goldink);border-radius:999px;padding:1px 7px}
+.mesa.tiny .grouplabel{font-size:10.5px;gap:3px}
+.mesa.micro .grouplabel{font-size:9.5px;gap:0}
+.mesa.micro .grouplabel .gdot,.mesa.micro .grouplabel .gname{display:none}
+.mesa.micro .setgroup.full .grouplabel{padding:0 3px}
 .empty-note{font-size:12.5px;color:var(--muted);font-weight:700}
 @media(max-width:640px){
+  .opps{height:150px}
   .opp{padding:7px 8px;border-radius:14px}
   .avatar{width:24px;height:24px;font-size:13px}
   .opp .nm{font-size:12.5px}
-  .opp{padding:7px 7px}
   .opp .kind{display:none}
   .opp .meta{font-size:10.5px;gap:4px}
   .setsdots i{width:13px;height:13px;font-size:8.5px}
-  .pchip{font-size:10.5px;padding:2px 7px 2px 4px}
-  .pchip .dot{width:10px;height:10px}
-  .opp .propchips{max-height:44px}
+  .you .bankcards{display:none}
 }
 @media(max-width:430px){
   .actionbar .why{font-size:13px;padding:8px 11px}
@@ -204,20 +247,50 @@ button:disabled{cursor:default}
   .home-btn b{font-size:17px}
   .home-btn small{font-size:12px}
   .home-btn .ic{width:38px;height:38px;border-radius:12px}
-  .guide{padding:8px 10px 8px 13px}
+  .guide{height:78px;padding:8px 10px 8px 13px}
   .guide .msg span{display:none}
   .pips{margin-top:4px}
   .endbtn{min-height:46px;padding:8px 12px;font-size:15px}
-  .opp .propchips{max-height:32px}
   .opp .meta{margin-top:3px}
+  .you{padding:8px 11px}
+  .you .head .nm{font-size:16px}
+  .banktag{padding:3px 10px;font-size:12.5px}
+}
+@media(max-width:640px){
+  .opps[data-n="4"] .avatar{display:none}
+  .opps[data-n="4"] .opp .nm{font-size:12px}
+  .opps[data-n="4"] .opp .row1{gap:4px}
 }
 @media(max-width:480px){
-  .opps[data-n="4"] .pchip .pname,.opps[data-n="3"] .pchip .pname{display:none}
-  .opps[data-n="4"] .opp .meta .handcount{display:none}
+  .opps[data-n="4"] .opp{padding:7px 5px}
+  .opps[data-n="4"] .meta{gap:3px;font-size:10px}
+  .opps[data-n="4"] .meta .bankmini{padding:1px 5px;font-size:10px}
+  .opps[data-n="4"] .setcount{font-size:10px}
+  .opps[data-n="4"] .opp .nm{font-size:13px}
+  .opps[data-n="4"] .setsdots{display:none}
+  .opps[data-n="4"] .setcount{display:inline}
+  .opp .handcount{padding:2px 6px 2px 5px;font-size:11px}
+  .opp .handcount svg{width:12px;height:12px}
+  .opp .meta .bankmini{padding:1px 6px}
+}
+/* Pantallas bajas: las zonas se comprimen antes que empujar la mano */
+@media(max-height:700px){
+  .guide{height:76px}
+  .opps{height:112px}
+  .you .piles{display:none}
+}
+@media(max-height:700px) and (max-width:640px){
+  .opps{height:118px}
+}
+@media(max-height:640px){
+  .guide{height:62px}
+  .opps{height:122px}
+  .guide .msg b{font-size:15px}
+  .endbtn{min-height:44px}
 }
 
 /* Your table */
-.you{flex:1 1 auto;min-height:72px;display:flex;flex-direction:column;overflow:hidden;position:relative;
+.you{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative;
   background:linear-gradient(180deg,var(--panel),var(--panel));border-radius:18px;
   box-shadow:var(--shadow-sm);padding:10px 13px;border:2.5px solid transparent;
   transition:border-color .25s ease,box-shadow .25s ease}
@@ -225,17 +298,15 @@ button:disabled{cursor:default}
 .you::after{content:"★ ★ ★";position:absolute;inset:0;display:grid;place-items:center;
   font-size:clamp(34px,8vw,58px);letter-spacing:.35em;color:var(--line);opacity:.5;pointer-events:none}
 .you.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,185,66,.3),var(--shadow-sm)}
-.you .head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;position:relative;z-index:1}
+.you .head{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;position:relative;z-index:1;min-height:32px}
 .you .head .nm{font-family:var(--display);font-size:18.5px;font-weight:800}
-.banktag{background:linear-gradient(180deg,#23895c,var(--green));color:#fff;border-radius:999px;
+.banktag{margin-left:auto;flex:none;background:linear-gradient(180deg,#23895c,var(--green));color:#fff;border-radius:999px;
   padding:4px 13px;font-weight:900;font-size:13.5px;box-shadow:0 4px 10px rgba(20,100,60,.35),inset 0 1px 0 rgba(255,255,255,.4)}
 .banktag.pulse{animation:bankPulse .65s ease}
 @keyframes bankPulse{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
 .bankcards{font-size:12px;color:var(--muted);font-weight:700}
-.you .propchips{margin-top:8px;flex:1;overflow-y:auto;position:relative;z-index:1;scrollbar-width:none}
-.you .propchips::-webkit-scrollbar{display:none}
-.you .pchip{font-size:12.5px;padding:4px 11px 4px 6px}
-.you .pchip .dot{width:14px;height:14px}
+.you .mesa{margin-top:8px;position:relative;z-index:1;gap:7px 14px}
+.you .grouplabel{font-size:12.5px}
 .piles{flex:none;display:flex;gap:16px;align-items:center;margin-top:7px;padding-top:8px;
   border-top:1.5px dashed var(--line);position:relative;z-index:1}
 .pile{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--muted)}
@@ -250,7 +321,7 @@ button:disabled{cursor:default}
   border-color:var(--line);font-size:8px;font-weight:900;line-height:1.12;padding:2px;text-align:center;
   overflow:hidden;text-shadow:none}
 @media(min-width:900px){
-  .you .pchip{font-size:14px;padding:6px 14px 6px 7px}
+  .you .grouplabel{font-size:13.5px}
   .you .head .nm{font-size:21px}
   .opp .nm{font-size:16.5px}
   .guide .msg b{font-size:21px}
@@ -260,9 +331,9 @@ button:disabled{cursor:default}
 .handlabel{flex:none;display:flex;align-items:baseline;gap:8px;margin:1px 2px 0;color:#fff;min-height:23px}
 .handlabel b{font-family:var(--display);font-size:17.5px;text-shadow:0 2px 5px rgba(0,0,0,.35)}
 .handlabel span{font-size:12.5px;font-weight:700;opacity:.92}
-.hand{flex:none;position:relative;height:var(--handH);transition:height .28s ease}
+.hand{flex:none;position:relative;height:var(--handH)}
 .hand .pcard{position:absolute;left:0;top:0;margin:0;
-  transition:left .28s ease,top .28s ease,transform .22s ease,box-shadow .22s ease,width .28s ease,height .28s ease}
+  transition:transform .22s ease,box-shadow .22s ease}
 .hand .pcard.enter{animation:dealIn .45s cubic-bezier(.2,.9,.3,1.2) backwards}
 @keyframes dealIn{from{opacity:0;transform:translateY(-34px) rotate(-5deg) scale(.82)}
   to{opacity:1;transform:rotate(var(--rot,0deg))}}
@@ -280,7 +351,7 @@ button:disabled{cursor:default}
 .actionbar .abtn{flex:1 1 0;min-width:0;border:0;border-radius:15px;padding:12px 15px;min-height:52px;
   font-family:var(--display);font-size:16.5px;font-weight:800;background:var(--panel);color:var(--ink);
   box-shadow:var(--shadow);animation:dockIn .22s ease both;transition:transform .12s ease}
-.actionbar .abtn.primary{background:linear-gradient(180deg,var(--accent2),var(--accent));color:#fff}
+.actionbar .abtn.primary{background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff}
 .actionbar .abtn.bank{background:linear-gradient(180deg,#23895c,var(--green));color:#fff}
 .actionbar .abtn:active{transform:translateY(1px) scale(.98)}
 @keyframes dockIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -301,13 +372,13 @@ button:disabled{cursor:default}
 .pcard .band .val{background:rgba(255,255,255,.95);color:#2c3a32;border-radius:999px;padding:.08em .45em;
   font-size:.88em;letter-spacing:0;white-space:nowrap;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .pcard .body{padding:.55em .65em .6em;flex:1;display:flex;flex-direction:column;min-height:0}
-.pcard .scene{height:2.3em;border-radius:.7em;flex:none;display:grid;place-items:center;color:#fff;
+.pcard .scene{height:1.85em;border-radius:.7em;flex:none;display:grid;place-items:center;color:#fff;
   position:relative;overflow:hidden;margin-bottom:.5em;
   box-shadow:inset 0 -8px 14px rgba(0,0,0,.22),inset 0 2px 4px rgba(255,255,255,.35)}
 .pcard .scene svg{width:1.85em;height:1.85em;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));position:relative;z-index:1}
 .pcard .scene .skyline{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:1.5em;opacity:.32}
-.pcard .cname{font-family:var(--display);font-weight:800;font-size:1.16em;line-height:1.1}
-.pcard .cdesc{font-size:.82em;line-height:1.3;color:#4c5a52;font-weight:600;margin-top:.25em}
+.pcard .cname{font-family:var(--display);font-weight:800;font-size:1.08em;line-height:1.08}
+.pcard .cdesc{font-size:.76em;line-height:1.24;color:#4c5a52;font-weight:600;margin-top:.25em}
 .pcard .rents{margin-top:auto;padding-top:.35em;font-size:.76em;font-weight:850;color:#33413a;
   display:flex;flex-wrap:wrap;gap:.3em}
 .pcard .rents span{background:#edf2ee;border:1px solid #dde7df;border-radius:.5em;padding:.18em .45em}
@@ -374,8 +445,9 @@ button.pcard{cursor:pointer}
   width:100%;min-height:54px;transition:border-color .15s ease,transform .12s ease}
 .opt small{display:block;font-weight:600;color:var(--muted);font-size:13px;margin-top:1px}
 .opt .grow{flex:1;min-width:0}
-.opt.primary{background:linear-gradient(180deg,var(--accent2),var(--accent));color:#fff}
-.opt.primary small{color:rgba(255,255,255,.88)}
+.opt.primary{background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff}
+.opt.primary small{color:#ffe9df}
+.opt:disabled{opacity:.62;color:var(--muted)}
 .opt:active{border-color:var(--gold);transform:scale(.99)}
 .opt .dot{width:19px;height:19px;border-radius:6px;flex:none;border:1px solid rgba(0,0,0,.2)}
 .opt .price{font-family:var(--display);font-size:18px;flex:none}
@@ -403,12 +475,12 @@ button.pcard{cursor:pointer}
 .seg button.on small{color:var(--goldink)}
 .seglabel{text-align:center;font-weight:900;font-size:12.5px;color:var(--muted);
   text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
-.bigbtn{display:block;width:100%;background:linear-gradient(180deg,var(--accent2),var(--accent));color:#fff;
+.bigbtn{display:block;width:100%;background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff;
   border:0;border-radius:17px;padding:16px;font-family:var(--display);font-size:20px;font-weight:800;
   box-shadow:0 7px 18px rgba(140,50,15,.38),inset 0 1px 0 rgba(255,255,255,.4);min-height:60px;
   transition:transform .12s ease,opacity .2s ease}
 .bigbtn:active{transform:translateY(1px) scale(.99)}
-.bigbtn:disabled{opacity:.45}
+.bigbtn:disabled{background:var(--chip);color:var(--muted);box-shadow:none}
 .linkbtn{display:block;width:100%;background:none;border:0;color:var(--muted);font-weight:800;font-size:15px;padding:12px}
 .helpbody{font-size:15px;line-height:1.55;font-weight:600}
 .helpbody h3{font-family:var(--display);font-size:18px;margin:16px 0 4px}
@@ -417,8 +489,8 @@ button.pcard{cursor:pointer}
 .log{font-size:14px;line-height:1.5;font-weight:600}
 .log div{padding:5px 2px;border-bottom:1px solid var(--line)}
 .log .sys{color:var(--muted)}
-.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);
-  bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(-16px);
+  top:42%;
   background:#10231c;color:#fff;font-weight:800;font-size:15px;padding:13px 19px;border-radius:999px;
   box-shadow:0 12px 28px rgba(0,0,0,.45);z-index:80;opacity:0;pointer-events:none;
   transition:.22s ease;max-width:92vw;text-align:center;border:1px solid rgba(255,255,255,.25)}
@@ -431,11 +503,19 @@ button.pcard{cursor:pointer}
 @media(max-height:520px){
   #gameView{gap:5px}
   .topbar{min-height:32px}.ghostbtn{min-height:32px;padding:5px 10px}
-  .guide{padding:6px 10px 6px 13px;border-radius:14px}
+  .guide{height:60px;padding:6px 10px 6px 13px;border-radius:14px}
   .guide .msg b{font-size:15.5px}.guide .msg span{display:none}
   .pips{margin-top:3px}.endbtn{min-height:42px;padding:7px 13px;font-size:15px}
-  .opp{padding:6px 8px}.opp .propchips{display:none}.opp .meta{margin-top:3px}
-  .you{min-height:56px;padding:7px 11px}.piles{display:none}
+  .opps{height:82px}
+  .opp{padding:6px 8px}.opp .meta{display:none}
+  .opp .avatar{width:24px;height:24px;font-size:13px}
+  .opp .kind{display:none}
+  .opp .mesa{margin-top:3px}
+  .you{padding:7px 11px;flex-direction:row;align-items:center;gap:14px}.piles{display:none}
+  .you .head{flex:none}
+  .you .head .nm{font-size:15px}
+  .you .mesa{margin-top:0}
+  .you .bankcards{display:none}
   .handlabel{display:none}
   .actionbar{bottom:calc(var(--handH) + 6px);flex-wrap:nowrap;align-items:stretch}
   .actionbar .why{flex:1 1 auto;display:flex;align-items:center}
@@ -448,6 +528,45 @@ button.pcard{cursor:pointer}
   .home-btn{flex:1;min-height:56px}
   .home .goal,.home .skyline{display:none}
 }
+.detailgroup{margin:0 0 14px;text-align:left}
+.sheet>.bigbtn:last-child{position:sticky;bottom:0;box-shadow:0 -8px 20px rgba(0,0,0,.25)}
+.detailgroup h3{font-family:var(--display);font-size:17px;margin:0 0 7px;display:flex;align-items:center;gap:8px}
+.detailgrid{display:flex;flex-wrap:wrap;gap:8px}
+.detailgrid .pcard{--cw:102px;cursor:default}
+.bankchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.bankchips span{background:linear-gradient(180deg,#e9f6ec,#cdeeda);color:#17603e;border:1.5px solid #9fd3ae;
+  border-radius:10px;padding:5px 11px;font-weight:900;font-size:14px}
+@media (prefers-color-scheme: dark){ .bankchips span{background:#173d2a;color:#a9e6c0;border-color:#2c6b4a} }
+/* Interruptor de animaciones */
+.animtoggle{display:inline-flex;align-items:center;gap:9px;background:rgba(3,32,24,.42);color:#fff;
+  border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:7px 13px 7px 15px;
+  font-weight:850;font-size:14px;min-height:42px;backdrop-filter:blur(4px)}
+.animtoggle .track{width:42px;height:24px;border-radius:999px;background:rgba(255,255,255,.32);
+  position:relative;flex:none;transition:background .18s ease}
+.animtoggle .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;
+  border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.35);transition:left .18s ease}
+.animtoggle[aria-checked="true"] .track{background:var(--green)}
+.animtoggle[aria-checked="true"] .track::after{left:21px}
+.animtoggle .state{font-weight:900;min-width:52px;text-align:left}
+.home .animrow{margin-top:10px;display:flex;justify-content:center}
+.topbar .animtoggle{padding:5px 10px 5px 12px;font-size:12.5px;min-height:38px}
+.topbar .animtoggle .track{width:36px;height:21px}
+.topbar .animtoggle .track::after{width:15px;height:15px}
+.topbar .animtoggle[aria-checked="true"] .track::after{left:18px}
+.topbar .animtoggle .state{min-width:44px}
+.animtoggle .short{display:none}
+@media(max-width:640px){
+  .topbar .animtoggle .state{display:none}
+  .topbar .animtoggle{gap:6px;padding:5px 8px}
+  .topbar .animtoggle .full{display:none}
+  .topbar .animtoggle .short{display:inline}
+  .topbar{gap:5px}
+}
+@media(max-width:430px){ .brand .mark{display:none} }
+/* Sin animaciones: todo instantáneo, nada se mueve ni parpadea */
+html.no-anim *,html.no-anim *::before,html.no-anim *::after{
+  animation:none !important;transition:none !important}
+html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
     transition-duration:.01ms !important}
@@ -502,6 +621,13 @@ button.pcard{cursor:pointer}
       </button>
     </div>
     <button type="button" class="howto" id="btnHow">Cómo se juega</button>
+    <div class="animrow">
+      <button type="button" class="animtoggle" data-anim-toggle role="switch" aria-checked="false"
+        aria-label="Animaciones">
+        <span class="full">Animaciones</span><span class="short">Anim.</span><span class="track" aria-hidden="true"></span>
+        <span class="state">Apagadas</span>
+      </button>
+    </div>
     <div class="goal" aria-hidden="true">
       <div><b>2</b>cartas robas por turno</div>
       <div><b>3</b>cartas juegas como máximo</div>
@@ -534,6 +660,11 @@ button.pcard{cursor:pointer}
         <h1>Duelo de propiedades<small id="modeLabel">Contra bots</small></h1>
       </div>
       <div class="spacer"></div>
+      <button type="button" class="animtoggle" data-anim-toggle role="switch" aria-checked="false"
+        aria-label="Animaciones">
+        <span class="full">Animaciones</span><span class="short">Anim.</span><span class="track" aria-hidden="true"></span>
+        <span class="state">Apagadas</span>
+      </button>
       <button class="ghostbtn" id="logBtn" type="button">Registro</button>
       <button class="ghostbtn" id="helpBtn" type="button">Ayuda</button>
       <button class="ghostbtn" id="newBtn" type="button">Salir</button>
@@ -558,7 +689,7 @@ button.pcard{cursor:pointer}
         <span class="banktag" id="youBank">Banco 0 M</span>
         <span class="bankcards" id="youBankCards"></span>
       </div>
-      <div class="propchips" id="youProps"></div>
+      <div class="mesa" id="youProps"></div>
       <div class="piles">
         <div class="pile"><div class="stack" id="deckCount">–</div><span>Mazo</span></div>
         <div class="pile discard"><div class="stack" id="discardTop">—</div><span>Descartes</span></div>
@@ -662,9 +793,40 @@ let winnerId = null;
 let waitingFor = null;       // {playerId, kind:"turn"|"response"}: la guía lo interpreta desde cada pantalla
 let selectedUid = null;      // carta seleccionada en mi mano
 let guestBusy = false;       // invitado: el anfitrión está resolviendo algo
+let turnNotice = {id:0, text:""};  // aviso de fin de turno automático (viaja a invitados)
+let lastNoticeId = 0;
 
 const $ = id => document.getElementById(id);
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* Animaciones: DESACTIVADAS por defecto. Solo se activan si Robert lo
+   enciende en el interruptor (se recuerda en este dispositivo) y el
+   sistema no pide movimiento reducido. Sin animaciones, ninguna espera
+   del juego depende de ellas: todo es instantáneo. */
+const ANIM_KEY = "duelo-propiedades-animaciones";
+let animationsOn = false;
+try{ animationsOn = localStorage.getItem(ANIM_KEY) === "1"; }catch(e){}
+if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) animationsOn = false;
+function applyAnimations(){
+  document.documentElement.classList.toggle("no-anim", !animationsOn);
+  document.querySelectorAll("[data-anim-toggle]").forEach(b=>{
+    b.setAttribute("aria-checked", animationsOn ? "true" : "false");
+    const st = b.querySelector(".state");
+    if(st) st.textContent = animationsOn ? "Encendidas" : "Apagadas";
+  });
+}
+function setAnimations(on){
+  animationsOn = !!on
+    && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try{ localStorage.setItem(ANIM_KEY, animationsOn ? "1" : "0"); }catch(e){}
+  applyAnimations();
+  if(!animationsOn) document.querySelectorAll(".confetti,.fly-clone").forEach(el=>el.remove());
+}
+document.querySelectorAll("[data-anim-toggle]").forEach(b=>
+  b.addEventListener("click", ()=>setAnimations(!animationsOn)));
+applyAnimations();
+/* Las pausas de ritmo (bots, respuestas) nunca bloquean: sin
+   animaciones se acortan a un instante para seguir el hilo. */
+const sleep = ms => new Promise(r =>
+  setTimeout(r, animationsOn ? ms : Math.min(ms, 20)));
 /* Nunca conviertas un objeto en texto visible: los nombres y mensajes que
    llegan por la red solo se pintan si son cadenas (o números) saneadas. */
 function safeText(value, fallback){
@@ -937,16 +1099,69 @@ function showView(name){
 }
 
 /* ================= Render ================= */
-function propChipsHTML(p, short){
-  const groups = SET_KEYS.filter(k => countOf(p,k) > 0);
-  if(!groups.length) return '<span class="empty-note">'+(short?"Nada aún":"Sin propiedades")+'</span>';
+/* Mesa de un jugador: sus propiedades reales en mini-cartas agrupadas
+   por barrio (conjuntos completos primero, con ★), para ver de un
+   vistazo qué tiene cada uno y qué se le podría robar o intercambiar.
+   data-cards guarda cuántas cartas lleva cada grupo para que
+   layoutMesas() escale las mini-cartas hasta que todo quepa. */
+function miniCardHTML(c, setKey){
+  const s = SETS[setKey];
+  const wild = c.type === "wild";
+  const band = wild
+    ? "linear-gradient(90deg,#c93a2e,#e07b24,#d9a400,#1d7a4f,#3d8bfd,#7b4fd0)"
+    : "linear-gradient(180deg,"+s.color+"e6,"+s.color+")";
+  const name = wild ? "Comodín" : safeText(c.name, s.name);
+  return '<span class="minicard" title="'+esc(cardLabel(c))+'">'
+    + '<span class="mband" style="background:'+band+'">'+icon(wild?"star":SET_ICONS[setKey])+'</span>'
+    + '<span class="mname">'+esc(name)+'</span>'
+    + '<span class="minitial" style="color:'+s.color+'">'+esc((name[0]||"?").toUpperCase())+'</span>'
+    + '<span class="mval">'+(Number(c.value)||0)+'M</span></span>';
+}
+function mesaHTML(p, short){
+  const groups = SET_KEYS.filter(k => countOf(p,k) > 0)
+    .sort((a,b)=>(isComplete(p,b)?1:0)-(isComplete(p,a)?1:0));
+  if(!groups.length)
+    return '<span class="empty-note">'+(short?"Sin propiedades aún":"Sin propiedades todavía: baja una carta de barrio de tu mano.")+'</span>';
   return groups.map(k=>{
-    const s = SETS[k], n = countOf(p,k), full = isComplete(p,k);
+    const s = SETS[k], cards = propsOf(p,k), n = cards.length, full = isComplete(p,k);
     const house = p.improvements[k] ? " ⌂+3" : "";
-    return '<span class="pchip'+(full?" full":"")+'" title="'+esc(propsOf(p,k).map(cardLabel).join(", "))+'">'
-      + '<span class="dot" style="background:'+s.color+'"></span><span class="pname">'+esc(s.name)+'</span> '+n+"/"+s.need
-      + (full ? " ★" : "") + house + "</span>";
+    return '<span class="setgroup'+(full?" full":"")+'" data-cards="'+n+'"'
+      + ' title="'+esc(s.name+" "+n+"/"+s.need+(full?" ★ completo":"")+" · alquiler "+rentFor(p,k)+" M: "
+        + cards.map(cardLabel).join(", "))+'">'
+      + '<span class="fanrow">'+cards.map(c=>miniCardHTML(c,k)).join("")+'</span>'
+      + '<span class="grouplabel"><span class="gdot" style="background:'+s.color+'"></span>'
+      + '<span class="gname">'+esc(s.name)+'</span> '+n+"/"+s.need+(full?" ★":"")+house+'</span></span>';
   }).join("");
+}
+/* Escala las mini-cartas de cada mesa para que todos los grupos quepan
+   dentro de su zona (ancho y alto medidos), sin cortarse jamás. */
+const mesaCache = new WeakMap();
+function layoutMesa(el, maxW){
+  if(!el) return;
+  const groups = el.querySelectorAll(".setgroup");
+  if(!groups.length){ el.classList.remove("tiny","micro"); return; }
+  const W = el.clientWidth, H = el.clientHeight;
+  if(!W || !H) return;
+  const sig = W+"x"+H+"|"+maxW+"|"+Array.from(groups).map(g=>g.dataset.cards).join(",");
+  if(mesaCache.get(el) === sig) return;
+  mesaCache.set(el, sig);
+  const minis = el.querySelectorAll(".minicard");
+  let chosen = 9;
+  for(let mw = maxW; mw >= 9; mw -= 1){
+    el.classList.toggle("tiny", mw < 34);
+    el.classList.toggle("micro", mw < 20);
+    minis.forEach(c=>c.style.setProperty("--mw", mw + "px"));
+    if(el.scrollHeight <= H && el.scrollWidth <= W){ chosen = mw; break; }
+    chosen = mw;
+  }
+  el.style.setProperty("--miniW", chosen + "px");
+  el.classList.toggle("tiny", chosen < 34);
+  el.classList.toggle("micro", chosen < 20);
+  minis.forEach(c=>c.style.setProperty("--mw", chosen + "px"));
+}
+function layoutMesas(){
+  layoutMesa($("youProps"), window.innerWidth >= 900 ? 58 : 50);
+  document.querySelectorAll("#opps .mesa").forEach(el=>layoutMesa(el, 40));
 }
 function dotsHTML(p){
   const done = completeSets(p);
@@ -1049,7 +1264,7 @@ function resetRenderCaches(){
   actionBarSig = null;
 }
 function pulseEl(el, cls){
-  if(!el) return;
+  if(!el || !animationsOn) return;
   el.classList.remove(cls);
   void el.offsetWidth;
   el.classList.add(cls);
@@ -1067,6 +1282,11 @@ function trackPlayerChanges(p, el){
   if(el && (newSet || prev.bank!==now.bank || prev.props!==now.props)) pulseEl(el, "changed");
   if(p.id===myId && prev.bank!==now.bank) pulseEl($("youBank"), "pulse");
 }
+/* Mano: altura reservada estable (la de una mano de 7 cartas) para que
+   seleccionar, jugar o robar nunca desplace la página ni la mano. El
+   tamaño de carta se limita por el ancho Y por el alto disponibles;
+   las zonas fijas (guía, rivales) ya vienen comprimidas por CSS en
+   pantallas bajas, y «Tu mesa» absorbe el resto. */
 function layoutHand(){
   const handEl = $("hand");
   if(!handEl || $("gameView").hidden) return;
@@ -1074,47 +1294,62 @@ function layoutHand(){
   const cards = mine ? mine.hand.map(c=>handNodes.get(c.uid)).filter(Boolean) : [];
   const W = handEl.clientWidth;
   if(!W) return;
-  if(!cards.length){
-    handEl.style.height = "86px";
-    $("gameView").style.setProperty("--handH", "86px");
-    return;
-  }
-  const gap = W < 430 ? 7 : 10;
-  const maxW = W >= 900 ? 152 : W >= 620 ? 132 : 112;
-  const n = cards.length;
-  const oneRowW = (W - gap * (n - 1)) / n;
-  const oneRowMin = W >= 900 ? 108 : W >= 560 ? 86 : 76;
-  const cols = (n <= 4 || oneRowW >= oneRowMin) ? n : Math.ceil(n / 2);
-  const rows = Math.ceil(n / cols);
-  let cardW = Math.min(maxW, (W - gap * (cols - 1)) / cols);
-  const rise = 18; // aire para que la carta elegida se levante sin recortarse
   const gv = $("gameView");
-  let othersH = 0;
+  const gap = W < 430 ? 7 : 10;
+  const maxW = W >= 900 ? 152 : W >= 620 ? 138 : 84;
+  const rise = 18;   // aire para que la carta elegida se levante en su hueco
+  const padB = 6;
+  const usableW = W - 12;  // margen para la rotación de las cartas extremas
+  /* Alto disponible para la mano: viewport menos zonas fijas y un
+     mínimo digno para «Tu mesa». */
+  let othersH = 0, flowKids = 0;
   for(const child of gv.children){
-    if(child === handEl || child.id === "youPanel" || child.id === "actionBar" || child.id === "log") continue;
-    othersH += child.offsetHeight;
+    const cs = getComputedStyle(child);
+    if(cs.display === "none" || cs.position === "absolute") continue;
+    flowKids++;
+    if(child !== handEl && child.id !== "youPanel") othersH += child.offsetHeight;
   }
-  const youMin = window.innerHeight <= 640 ? 56 : 70;
-  const availH = gv.clientHeight - othersH - 7 * 5 - youMin;
-  const maxHandH = Math.min(278, Math.max(104, Math.min(window.innerHeight * 0.46, availH)));
-  const arcMax = rows === 1 && n > 2 ? (n - 1) / 2 * 1.4 : 0;
-  let cardH = cardW * 1.42;
-  let handH = rows * cardH + (rows - 1) * gap + rise + arcMax;
-  if(handH > maxHandH){
-    cardW = Math.max(52, cardW * (maxHandH - rise - arcMax) / (handH - rise - arcMax));
-    cardH = cardW * 1.42;
-    handH = rows * cardH + (rows - 1) * gap + rise + arcMax;
+  const gapsH = 7 * Math.max(0, flowKids - 1);
+  const youMin = window.innerHeight <= 520 ? 58 : window.innerHeight <= 700 ? 90 : 88;
+  const availH = Math.max(84, gv.clientHeight - othersH - gapsH - youMin);
+  /* Columnas candidatas para 7 cartas: una fila o dos filas
+     equilibradas; gana la que dé cartas más grandes cabiendo. */
+  function fit(slots, cols, heightCap){
+    const rows = Math.ceil(slots / cols);
+    const byWidth = (usableW - gap * (cols - 1)) / cols;
+    const byHeight = (heightCap - rise - padB - (rows - 1) * gap) / (rows * 1.42);
+    return {cols:cols, rows:rows, cardW:Math.min(maxW, byWidth, byHeight)};
   }
+  const capH = Math.min(availH, Math.max(150, window.innerHeight * 0.46));
+  const oneRow = fit(7, 7, capH);
+  const twoRows = fit(7, 4, capH);
+  const ideal = twoRows.cardW > oneRow.cardW + 6 ? twoRows : oneRow;
+  let handH = ideal.rows * ideal.cardW * 1.42 + (ideal.rows - 1) * gap + rise + padB;
+  handH = Math.min(handH, availH);
   handEl.style.height = Math.round(handH) + "px";
-  $("gameView").style.setProperty("--handH", Math.round(handH) + "px");
+  gv.style.setProperty("--handH", Math.round(handH) + "px");
+  if(!cards.length) return;
+  /* Con la altura ya reservada, las cartas reales se escalan para
+     caber todas visibles a la vez, sean 3 o 12. */
+  const n = cards.length;
+  const options = [fit(n, n, handH), fit(n, Math.ceil(n/2), handH)];
+  if(n > 8) options.push(fit(n, Math.ceil(n/3), handH));
+  const best = options.reduce((a,b)=> b.cardW > a.cardW + 4 ? b : a);
+  const cols = best.cols, rows = best.rows;
+  const cardW = Math.max(30, best.cardW);
+  const cardH = cardW * 1.42;
+  const contentH = rows * cardH + (rows - 1) * gap;
+  const y0 = rise + Math.max(0, (handH - rise - padB - contentH) / 2);
+  const arcMax = rows === 1 && n > 2 ? (n - 1) / 2 * 1.4 : 0;
   cards.forEach((el, i)=>{
     const row = Math.floor(i / cols);
     const inRow = Math.min(cols, n - row * cols);
     const col = i - row * cols;
     const rowW = inRow * cardW + (inRow - 1) * gap;
-    const x = Math.round((W - rowW) / 2 + col * (cardW + gap));
+    const x = Math.round(6 + (usableW - rowW) / 2 + col * (cardW + gap));
     const arc = rows === 1 && n > 2 ? Math.abs(i - (n - 1) / 2) * 1.4 : 0;
-    const y = Math.round(rise + row * (cardH + gap) + arc);
+    const y = Math.round(Math.min(y0 + row * (cardH + gap) + arc,
+                                  handH - padB - cardH));
     const rot = rows === 1 && n > 2 ? ((i - (n - 1) / 2) * 1.1).toFixed(2) : "0";
     const pos = x + "," + y + "," + Math.round(cardW) + "," + rot;
     if(el.dataset.pos !== pos){
@@ -1127,8 +1362,12 @@ function layoutHand(){
     el.style.zIndex = i + 1;
   });
 }
-window.addEventListener("resize", layoutHand);
-window.addEventListener("orientationchange", ()=>setTimeout(layoutHand, 120));
+window.addEventListener("resize", ()=>{ layoutHand(); layoutMesas(); });
+window.addEventListener("orientationchange", ()=>setTimeout(()=>{ layoutHand(); layoutMesas(); }, 120));
+/* El contenedor de partida nunca debe desplazarse (foco, anclaje…). */
+$("gameView").addEventListener("scroll", e=>{
+  e.currentTarget.scrollTop = 0; e.currentTarget.scrollLeft = 0;
+}, {passive:true});
 
 function renderHand(mine){
   const handEl = $("hand");
@@ -1152,7 +1391,7 @@ function renderHand(mine){
       const tpl = document.createElement("template");
       tpl.innerHTML = cardHTML(c, {button:true});
       el = tpl.content.firstElementChild;
-      if(!knownHandUids.has(c.uid)){
+      if(animationsOn && !knownHandUids.has(c.uid)){
         el.classList.add("enter");
         el.style.animationDelay = Math.min(i * 55, 330) + "ms";
         el.addEventListener("animationend", ()=>{ el.classList.remove("enter"); el.style.animationDelay = ""; }, {once:true});
@@ -1191,12 +1430,14 @@ function renderOpps(rivals){
     el.setAttribute("aria-label", "Ver detalle de " + pname(p));
     setHTML(el,
       '<span class="row1">' + avatarHTML(p)
-      + '<span style="min-width:0"><span class="nm">'+esc(pname(p))+'</span>'
-      + '<span class="kind">'+(p.isBot?"Bot":"Persona")+'</span></span></span>'
+      + '<span style="min-width:0;flex:1"><span class="nm">'+esc(pname(p))+'</span>'
+      + '<span class="kind">'+(p.isBot?"Bot":"Persona")+'</span></span>'
+      + '<span class="handcount" title="'+p.hand.length+' cartas en mano">'
+      + icon("cards")+"<b>"+p.hand.length+"</b></span></span>"
       + '<span class="meta"><span class="bankmini">'+bankTotal(p)+' M</span>'
-      + '<span class="handcount">'+p.hand.length+' cartas</span>'
-      + '<span class="setsdots">'+dotsHTML(p)+'</span></span>'
-      + '<span class="propchips">'+propChipsHTML(p, true)+'</span>');
+      + '<span class="setsdots">'+dotsHTML(p)+'</span>'
+      + '<span class="setcount">★ '+completeSets(p).length+'/3</span></span>'
+      + '<span class="mesa">'+mesaHTML(p, true)+'</span>');
     el.classList.toggle("active", phase==="playing" && current===p.id);
     if(oppsEl.children[i] !== el) oppsEl.insertBefore(el, oppsEl.children[i] || null);
     trackPlayerChanges(p, el);
@@ -1231,12 +1472,13 @@ function render(){
   setHTML($("youDots"), dotsHTML(mine));
   setText($("youBank"), "Banco "+bankTotal(mine)+" M");
   setText($("youBankCards"), mine.bank.length ? "("+mine.bank.map(c=>c.value+" M").join(" + ")+")" : "sin dinero aún");
-  setHTML($("youProps"), propChipsHTML(mine));
+  setHTML($("youProps"), mesaHTML(mine));
   trackPlayerChanges(mine, $("youPanel"));
 
   setText($("handHint"), mine.hand.length+" cartas"
     + (myTurnNow() && playsLeft>0 ? " · toca una para jugarla" : ""));
   renderHand(mine);
+  layoutMesas();
   renderActionBar();
 }
 
@@ -1311,12 +1553,16 @@ async function onActionBar(card, act){
     if(selectedUid!=null && me() && !me().hand.some(c=>c.uid===selectedUid)) selectedUid = null;
     render();
   }
+  /* Tercera jugada consumida y resuelta (respuestas incluidas):
+     el turno pasa solo, sin pulsar «Terminar turno». En multijugador
+     como invitado lo decide el anfitrión al recibir la jugada. */
+  if(mode!=="guest") await maybeAutoEndTurn(me(), gameSeq);
 }
 function onHandCard(card){
   if(phase!=="playing") return;
   if(current!==myId){ toast("Espera: es el turno de "+pname(players[current])); return; }
   if(busy || guestBusy){ toast("Un momento, se está resolviendo la jugada"); return; }
-  if(playsLeft<=0){ toast("Ya has jugado 3 cartas: termina el turno"); return; }
+  if(playsLeft<=0){ toast("Ya has usado tus 3 jugadas: el turno pasa solo"); return; }
   selectedUid = selectedUid===card.uid ? null : card.uid;
   render();
 }
@@ -1364,7 +1610,7 @@ function checkWin(p){
   return true;
 }
 function confetti(count){
-  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if(!animationsOn) return;
   const wrap = document.createElement("div"); wrap.className = "confetti";
   const colors = SET_KEYS.map(k=>SETS[k].color);
   for(let i=0;i<(count||70);i++){
@@ -1698,8 +1944,7 @@ async function applyPlay(p, card, choice){
 /* ================= Confirmar jugada propia (local o enviar al anfitrión) ================= */
 function flyCard(card, choice){
   const el = handNodes.get(card.uid);
-  if(!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-    return Promise.resolve();
+  if(!el || !animationsOn) return Promise.resolve();
   const target = (choice && choice.mode==="bank") || card.type==="money" ? $("youBank")
     : card.type==="prop" || card.type==="wild" ? $("youProps") : $("discardTop");
   const from = el.getBoundingClientRect();
@@ -1998,10 +2243,7 @@ async function playBotTurn(p, seq){
     await sleep(380);
   }
   if(seq!==gameSeq || phase!=="playing"){ busy=false; render(); return; }
-  await discardDownTo7(p);
-  busy = false;
-  if(seq!==gameSeq || phase!=="playing") return;
-  nextTurn(seq);
+  await endTurnFor(p, seq, playsLeft<=0);
 }
 async function runTurn(seq){
   if(seq!==gameSeq || phase!=="playing") return;
@@ -2015,20 +2257,40 @@ async function runTurn(seq){
   busy = false;
   render();
   if(p.isBot) playBotTurn(p, seq);
-  else if(p.id===myId && p.hand.some(c=>c.type==="action"&&c.action==="bloqueo"))
-    toast("Tu turno: juega hasta 3 cartas");
 }
 function nextTurn(seq){
   current = (current+1) % players.length;
   runTurn(seq);
 }
-async function endTurnFor(p, seq){
+async function endTurnFor(p, seq, auto){
   busy = true; waitingFor = null; render();
+  if(auto && phase==="playing"){
+    const next = players[(current+1) % players.length];
+    const text = p.id===myId
+      ? "Has usado tus 3 jugadas: turno de "+pname(next)
+      : pname(p)+" ha usado sus 3 jugadas: turno de "
+        +(next.id===myId ? "ti" : pname(next));
+    turnNotice = {id:turnNotice.id+1, text:text};
+    addLog("<b>"+esc(pname(p))+" "+verb(p,"has usado tus","ha usado sus")
+      +" 3 jugadas.</b> Turno de "+esc(pname(next))+".");
+    if(p.id===myId || next.id===myId) toast(text);
+    render();
+  }
   await discardDownTo7(p);
+  if(auto && animationsOn) await sleep(650);
   busy = false;
   if(seq!==gameSeq || phase!=="playing") return;
-  addLog(esc(pname(p))+" "+verb(p,"terminas","termina")+" su turno.","sys");
+  if(!auto) addLog(esc(pname(p))+" "+verb(p,"terminas","termina")+" su turno.","sys");
   nextTurn(seq);
+}
+/* Fin automático: solo cuando la tercera jugada ya se resolvió del
+   todo (applyPlay espera pagos, bloqueos y elecciones) y no hay
+   victoria. El descarte hasta 7 va antes de pasar el turno. */
+async function maybeAutoEndTurn(p, seq){
+  if(seq!==gameSeq || phase!=="playing" || !p) return false;
+  if(current!==p.id || playsLeft>0) return false;
+  await endTurnFor(p, seq, true);
+  return true;
 }
 $("endBtn").addEventListener("click", async ()=>{
   if(!myTurnNow()) return;
@@ -2042,43 +2304,48 @@ $("endBtn").addEventListener("click", async ()=>{
 });
 
 /* ================= Detalle y ayuda ================= */
-async function showPlayerDetail(p){
-  if(!$("overlay").hidden) return;
-  const bankList = p.bank.length ? p.bank.map(c=>c.value+" M").join(" + ") : "vacío";
-  const propList = p.props.length
-    ? SET_KEYS.filter(k=>countOf(p,k)>0).map(k=>
-        "<b>"+SETS[k].name+"</b> "+countOf(p,k)+"/"+SETS[k].need+(isComplete(p,k)?" ★ completo":"")
-        +" · alquiler "+rentFor(p,k)+" M<br><span style='color:var(--muted)'>"
-        +esc(propsOf(p,k).map(cardLabel).join(", "))+"</span>").join("<br>")
-    : "Sin propiedades todavía.";
-  await askChoice(pname(p)+(p.isBot?" (bot)":""),
-    p.hand.length+" cartas en mano · Banco: "+bankTotal(p)+" M ("+bankList+")<br><br>"+propList,
-    [{id:"close",label:"Cerrar",primary:true}]);
-}
 async function showHelp(){
-  await openModal(
-    "<h2>Cómo se juega a Duelo de propiedades</h2>"
+  await openModal("<h2>Cómo se juega</h2>"
     + '<div class="helpbody">'
-    + "<p><b>Objetivo:</b> ser el primero en completar <b>3 conjuntos de barrios distintos</b> (★). Ganas en el momento en que lo consigues, también si es por un robo o un pago.</p>"
-    + "<h3>Tu turno</h3><ul>"
-    + "<li>Robas <b>2 cartas</b> (5 si no te quedaba ninguna).</li>"
-    + "<li>Toca una carta de tu mano y elige qué hacer con ella. Puedes jugar <b>hasta 3 cartas</b>: propiedades, dinero al banco o acciones.</li>"
-    + "<li>Al terminar, si tienes más de <b>7 cartas</b> en la mano, descartas hasta quedarte con 7.</li></ul>"
-    + "<h3>Las cartas</h3><ul>"
-    + "<li><b>Propiedades:</b> cada barrio necesita 2, 3 o 4 cartas. El alquiler que cobras crece con cuántas tengas.</li>"
-    + "<li><b>Comodín:</b> vale como propiedad del barrio que elijas al bajarla (queda fijo).</li>"
-    + "<li><b>Dinero:</b> va a tu banco. Las cartas de acción también pueden meterse en el banco por su valor.</li>"
-    + "<li><b>Acciones:</b> cobrar alquileres, robar una propiedad suelta, intercambiar, robar un conjunto entero, cobrar a todos en tu fiesta, mandar El cobrador, robar 2 cartas o mejorar un barrio completo (+3 M de alquiler).</li>"
-    + "<li><b>¡Ni hablar!:</b> cancela una acción contra ti. Se juega como respuesta, sin gastar jugada, y el otro puede responder con otro ¡Ni hablar!.</li></ul>"
-    + "<h3>Pagos</h3>"
-    + "<p>Se paga con dinero del banco y/o propiedades, <b>sin cambio</b>: si te pasas, pierdes el exceso. Si no tienes suficiente, entregas todo lo que tienes.</p>"
-    + "<h3>Multijugador</h3>"
-    + "<p>Crea una sala y comparte el código con tus amigos, o únete con el código que te den. Los huecos libres se rellenan con bots. Si alguien se desconecta, un bot ocupa su sitio; si se va el anfitrión, la partida termina.</p>"
+    + "<h3>Objetivo</h3><p>Completa <b>3 barrios</b> (conjuntos de propiedades del mismo color) antes que los demás.</p>"
+    + "<h3>Tu turno</h3><p>Robas <b>2 cartas</b> (5 si tu mano está vacía) y puedes jugar hasta <b>3 cartas</b>: bajar propiedades a tu mesa, guardar dinero o acciones en el banco, o usar una acción. Al usar tus 3 jugadas el turno pasa solo al siguiente jugador (también puedes terminar antes con el botón). Si te quedan más de 7 cartas, descartas el exceso antes de pasar.</p>"
+    + "<h3>Acciones</h3><ul>"
+    + "<li><b>Alquiler</b>: los demás te pagan según las propiedades que tengas de ese barrio.</li>"
+    + "<li><b>Robo sigiloso / Intercambio</b>: quita o cambia una propiedad suelta (no de un conjunto completo).</li>"
+    + "<li><b>Golpe de barrio</b>: roba un conjunto completo entero.</li>"
+    + "<li><b>¡Ni hablar!</b>: cancela una acción contra ti, sin gastar jugada.</li>"
+    + "<li><b>Fiesta sorpresa y El cobrador</b>: los demás te pagan.</li>"
+    + "<li><b>Café y a seguir</b>: roba 2 cartas. <b>Mejora de barrio</b>: +3 M de alquiler a un conjunto completo.</li></ul>"
+    + "<h3>Pagar</h3><p>Se paga con el banco y, si no llega, con propiedades. No se da cambio: si pagas de más, se pierde.</p>"
+    + "<h3>Ver las mesas</h3><p>Cada jugador muestra sus propiedades en mini-cartas agrupadas por barrio. Toca a un rival para ver su mesa en grande.</p>"
+    + "<h3>Multijugador</h3><p>Crea una sala y comparte el código con tus amigos, o únete con el código que te den. Los huecos libres se rellenan con bots. Si alguien se desconecta, un bot ocupa su sitio; si se va el anfitrión, la partida termina.</p>"
     + "</div>"
     + '<div style="height:10px"></div>'
     + '<button type="button" class="bigbtn" data-choice="close">Entendido</button>');
 }
 $("helpBtn").addEventListener("click", ()=>{ if($("overlay").hidden) showHelp(); });
+async function showPlayerDetail(p){
+  if(!$("overlay").hidden) return;
+  const groups = SET_KEYS.filter(k=>countOf(p,k)>0)
+    .sort((a,b)=>(isComplete(p,b)?1:0)-(isComplete(p,a)?1:0));
+  const mesa = groups.length ? groups.map(k=>{
+    const st = SETS[k], full = isComplete(p,k);
+    return '<div class="detailgroup"><h3><span class="gdot" style="display:inline-block;width:14px;height:14px;border-radius:4px;background:'
+      + st.color+'"></span>'+esc(st.name)+" "+countOf(p,k)+"/"+st.need
+      + (full?" ★ completo":"")+" · alquiler "+rentFor(p,k)+" M"
+      + (p.improvements[k]?" · mejora ⌂+3":"")+"</h3>"
+      + '<div class="detailgrid">'+propsOf(p,k).map(c=>cardHTML(c,{})).join("")+"</div></div>";
+  }).join("") : '<p class="lead">Sin propiedades todavía.</p>';
+  const bank = p.bank.length
+    ? '<div class="bankchips">'+p.bank.map(c=>"<span>"+c.value+" M</span>").join("")+"</div>"
+    : '<p class="lead">Banco vacío.</p>';
+  await openModal("<h2>"+esc(pname(p))+(p.isBot?" (bot)":"")+"</h2>"
+    + '<p class="lead">'+p.hand.length+" cartas en mano · "
+    + completeSets(p).length+"/3 barrios completos</p>"
+    + "<h3 style=\"font-family:var(--display);margin:0 0 6px\">Su mesa</h3>" + mesa
+    + "<h3 style=\"font-family:var(--display);margin:4px 0 6px\">Banco · "+bankTotal(p)+" M</h3>" + bank
+    + '<button type="button" class="bigbtn" data-choice="close">Cerrar</button>');
+}
 async function showLog(){
   await openModal("<h2>Registro de la partida</h2>"
     + '<div class="log">' + ($("log").innerHTML || '<div class="sys">Todavía no ha pasado nada.</div>') + "</div>"
@@ -2458,7 +2725,7 @@ function snapshotFor(slot){
   return {
     t:"state", gameSeq:gameSeq, myId:slot, phase:phase, current:current,
     playsLeft:playsLeft, winnerId:winnerId, waitingFor:normalizeWaitingFor(waitingFor, players), busy:busy,
-    deckCount:deck.length,
+    deckCount:deck.length, notice:turnNotice,
     discardTop:discardPile[discardPile.length-1] || null,
     log:logLines.slice(0,30),
     players:players.map(p=>({
@@ -2517,6 +2784,7 @@ async function handleGuestMove(slot, msg){
   try{ await applyPlay(p, card, msg.choice || {}); }
   catch(e){ /* jugada inválida a mitad: se resincroniza abajo */ }
   busy = false;
+  if(await maybeAutoEndTurn(p, gameSeq)) return;
   if(phase==="playing"){
     const cur = players[current];
     setWaitingFor(cur, "turn");
@@ -2679,6 +2947,12 @@ function applySnapshot(snap){
     ? snap.log.slice(0,30).map(line=>safeText(line)).filter(Boolean)
     : [];
   renderLog();
+  const notice = snap.notice && typeof snap.notice==="object" ? snap.notice : null;
+  if(notice && Number(notice.id) > lastNoticeId){
+    lastNoticeId = Number(notice.id);
+    const text = safeText(notice.text).slice(0,120);
+    if(text && !newGame) toast(text);
+  }
   if(selectedUid!=null && me() && !me().hand.some(c=>c.uid===selectedUid)) selectedUid = null;
   if(newGame && phase==="playing"){ victoryShownFor = -1; closeModal(null); toast("¡Empieza la partida!"); }
   showView("game");
