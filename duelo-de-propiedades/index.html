@@ -437,6 +437,20 @@ button.pcard{cursor:pointer}
 .lobbyrow.waiting{opacity:.6}
 .lobby .note{font-size:13px;color:var(--muted);font-weight:650;line-height:1.45;margin:14px 0 0}
 .countdown{font-weight:900;font-size:15px;color:var(--accent);min-height:22px;margin-bottom:8px}
+.connstatus{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px;
+  padding:7px 13px;border-radius:999px;margin:0 0 14px;background:var(--chip);color:var(--ink)}
+.connstatus[hidden]{display:none}
+.connstatus .dot{width:10px;height:10px;border-radius:50%;background:#8a9a91;flex:none}
+.connstatus.online .dot{background:#1d9e62;box-shadow:0 0 0 3px rgba(29,158,98,.22)}
+.connstatus.warn{background:#fdf0d3;color:#7a5200}
+.connstatus.warn .dot{background:#e0a100}
+.lobby .hint{font-size:13.5px;color:var(--muted);font-weight:700;line-height:1.45;margin:0 0 12px}
+.lobby .hint[hidden]{display:none}
+#connBanner{position:fixed;left:50%;transform:translateX(-50%);
+  top:calc(env(safe-area-inset-top,0px) + 10px);z-index:80;background:#7a5200;color:#fff;
+  font-weight:900;font-size:14px;line-height:1.3;padding:10px 16px;border-radius:999px;
+  box-shadow:var(--shadow);max-width:min(92vw,560px);text-align:center}
+#connBanner[hidden]{display:none}
 
 /* ================= SHEETS / FORMS ================= */
 .overlay{position:fixed;inset:0;background:rgba(3,24,18,.62);z-index:70;display:flex;
@@ -598,6 +612,7 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
 </head>
 <body>
 <div class="app">
+  <div id="connBanner" role="status" hidden></div>
 
   <!-- ============ HOME ============ -->
   <section class="home" id="homeView">
@@ -662,15 +677,17 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
     <div class="lobby">
       <h2 id="lobbyTitle">Sala de espera</h2>
       <p class="lead" id="lobbyLead"></p>
+      <div class="connstatus" id="connStatus" role="status" hidden><span class="dot" aria-hidden="true"></span><span id="connStatusText"></span></div>
       <div class="codebox" id="codeBox">
         <span class="bigcode" id="lobbyCode">·····</span>
         <button type="button" class="copybtn" id="copyCodeBtn">Copiar código</button>
       </div>
       <div class="lobbylist" id="lobbyList"></div>
       <div class="countdown" id="lobbyCountdown"></div>
+      <p class="hint" id="lobbyHint" hidden></p>
       <button type="button" class="bigbtn" id="lobbyStartBtn">Empezar ya</button>
       <button type="button" class="linkbtn" id="lobbyLeaveBtn">Salir de la sala</button>
-      <p class="note">De momento el multijugador es <b>por código entre amigos</b>: cada uno entra desde su móvil u ordenador. La partida rápida contra desconocidos llegará con el servidor del proyecto móvil. Si quedan huecos libres al empezar, los ocupan bots.</p>
+      <p class="note">De momento el multijugador es <b>por código entre amigos</b>: cada uno entra desde su móvil u ordenador. La partida rápida contra desconocidos llegará con el servidor del proyecto móvil. Si quedan huecos libres al empezar, los ocupan bots. El anfitrión debe mantener el juego abierto en su pantalla.</p>
     </div>
   </section>
 
@@ -2358,7 +2375,7 @@ async function showHelp(){
     + "<li><b>Café y a seguir</b>: roba 2 cartas. <b>Mejora de barrio</b>: +3 M de alquiler a un conjunto completo.</li></ul>"
     + "<h3>Pagar</h3><p>Se paga con el banco y, si no llega, con propiedades. No se da cambio: si pagas de más, se pierde.</p>"
     + "<h3>Ver las mesas</h3><p>Cada jugador muestra sus propiedades en mini-cartas agrupadas por barrio. Toca a un rival para ver su mesa en grande.</p>"
-    + "<h3>Multijugador</h3><p>Crea una sala y comparte el código con tus amigos, o únete con el código que te den. Los huecos libres se rellenan con bots. Si alguien se desconecta, un bot ocupa su sitio; si se va el anfitrión, la partida termina.</p>"
+    + "<h3>Multijugador</h3><p>Crea una sala y comparte el código con tus amigos, o únete con el código que te den. Los huecos libres se rellenan con bots. Si alguien pierde la conexión, el juego intenta reconectarlo automáticamente a su sitio; mientras tanto, un bot ocupa su lugar. El anfitrión debe mantener el juego abierto en su pantalla: si se va, la partida termina.</p>"
     + "</div>"
     + '<div style="height:10px"></div>'
     + '<button type="button" class="bigbtn" data-choice="close">Entendido</button>');
@@ -2492,6 +2509,38 @@ let pendingPrompts = new Map();
 let promptSeq = 0;
 let guestDeckCount = 0, guestDiscardTop = null;
 let leavingVoluntarily = false;
+/* Robustez de conexión: el broker de PeerJS desconecta a quien pasa a
+   segundo plano (compartir el código por WhatsApp), cambia de red o se
+   suspende en iOS. Sin reconexión, la sala deja de existir para los
+   invitados aunque la pantalla del anfitrión siga mostrándola creada.
+   Por eso: re-registro automático con el mismo código, reintentos del
+   invitado durante más de un minuto y estado de conexión siempre visible. */
+let peerOnline = false;        // registrado ahora mismo en el broker
+let peerOpenedOnce = false;    // llegó a registrarse al menos una vez
+let peerConnectingSince = 0;
+let reconnectTimer = null, reconnectAttempts = 0;
+let peerWatchTimer = null;
+let hostInfo = null;           // anfitrión: {name,total,auto,codeAttempts,countdownStarted}
+let joinState = null;          // invitado: estado de búsqueda/reconexión
+let connGen = 0;               // invalida callbacks de sesiones anteriores
+let hiddenAt = 0, lastForceAt = 0, intentionalCycle = false;
+
+/* ICE explícito para redes distintas (wifi/datos): varios STUN públicos
+   más los TURN de PeerJS que ya traía por defecto (al pasar config se
+   sustituyen, así que hay que incluirlos para no perderlos). */
+const ICE_SERVERS = [
+  {urls:"stun:stun.l.google.com:19302"},
+  {urls:"stun:stun1.l.google.com:19302"},
+  {urls:"stun:stun2.l.google.com:19302"},
+  {urls:"stun:stun3.l.google.com:19302"},
+  {urls:"stun:stun4.l.google.com:19302"},
+  {urls:"stun:stun.cloudflare.com:3478"},
+  {urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],
+   username:"peerjs", credential:"peerjsp"}
+];
+function peerOptions(){
+  return {config:{iceServers:ICE_SERVERS, sdpSemantics:"unified-plan"}};
+}
 
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sin I, L, O, 0, 1
 function makeCode(){
@@ -2528,9 +2577,229 @@ function peerErrorText(err){
     return "No hay ninguna sala abierta con ese código. Comprueba que esté bien escrito y que tu amigo tenga la sala creada y la página abierta.";
   return "La conexión entre dispositivos ha fallado"+(type?" ("+esc(type)+")":"")+". Revisa tu internet y vuelve a intentarlo; contra bots puedes jugar sin conexión."+detail;
 }
+/* ---------- Estado de conexión visible ---------- */
+function setConnStatus(kind, text){
+  const el = $("connStatus");
+  if(el){
+    el.hidden = !text;
+    el.className = "connstatus" + (kind ? " "+kind : "");
+    $("connStatusText").textContent = text || "";
+  }
+  const banner = $("connBanner");
+  if(banner){
+    const inGame = phase==="playing" || phase==="over";
+    const show = inGame && !!text && kind!=="online";
+    banner.hidden = !show;
+    if(show) banner.textContent = text;
+  }
+}
+function refreshConnStatus(){
+  if(mode==="host" && phase!=="home"){
+    if(peerOnline) setConnStatus("online",
+      phase==="lobby" ? "Sala en línea · tu código funciona" : "Sala en línea");
+    else setConnStatus("warn", peerOpenedOnce
+      ? "Reconectando… tu código volverá a funcionar en unos segundos"
+      : "Conectando con el servicio de salas…");
+  } else if(mode==="guest" && joinState){
+    if(joinState.searching && !joinState.welcomed) setConnStatus("warn", "Buscando la sala…");
+    else if(joinState.searching) setConnStatus("warn", "Reconectando con la sala…");
+    else if(peerOnline) setConnStatus("online", "Conectado a la sala");
+    else setConnStatus("warn", "Reconectando… sigues en la sala");
+  } else setConnStatus("", "");
+  /* Nunca presentar la sala como creada si no está registrada, y no
+     dejar empezar (ni que el inicio automático arranque) sin registro. */
+  const startBtn = $("lobbyStartBtn");
+  if(startBtn) startBtn.disabled = mode==="host" && phase==="lobby" && !peerOnline;
+  if(mode==="host" && phase==="lobby")
+    $("lobbyTitle").textContent = peerOnline ? "Tu sala está creada"
+      : peerOpenedOnce ? "Reconectando tu sala…" : "Creando tu sala…";
+  const hint = $("lobbyHint");
+  if(hint){
+    if(mode==="guest" && joinState && joinState.searching && !joinState.welcomed){
+      hint.hidden = false;
+      hint.textContent = "Si tu amigo creó la sala, pídele que vuelva a abrir el juego en su pantalla: al volver, su sala se reactiva y entrarás automáticamente, sin tocar nada.";
+    } else if(mode==="host" && phase==="lobby" && !peerOnline){
+      hint.hidden = false;
+      hint.textContent = "Tu código no cambia: en cuanto vuelva la conexión, la sala quedará en línea otra vez con el mismo código. Mantén esta pantalla abierta si puedes.";
+    } else hint.hidden = true;
+  }
+}
+function rerenderLobby(){
+  if(phase!=="lobby") return;
+  if(mode==="host") renderLobby(lobbySeats.map(s=>s?safePlayerName(s.name,""):null), lobbyTotal, true);
+  else if(guestLobby) renderLobby(
+    (Array.isArray(guestLobby.seats)?guestLobby.seats:[]).map(s=>safePlayerName(s,"") || null),
+    Math.max(2, Math.min(5, Number(guestLobby.total)||4)), false);
+  else renderLobby([null], 4, false);
+}
+
+/* ---------- Reconexión con el broker ---------- */
+function clearReconnectTimer(){
+  if(reconnectTimer){ clearTimeout(reconnectTimer); reconnectTimer = null; }
+}
+function schedulePeerReconnect(delay){
+  if(leavingVoluntarily || phase==="home" || mode==="solo") return;
+  if(reconnectTimer) return;
+  const wait = delay!=null ? delay
+    : Math.min(800*Math.pow(1.6, reconnectAttempts), 8000);
+  reconnectTimer = setTimeout(()=>{ reconnectTimer = null; ensurePeerConnected(); }, wait);
+  refreshConnStatus();
+}
+function hasLiveDataConn(){
+  if(mode==="host"){
+    let live = false;
+    guestConns.forEach(c=>{ if(c && c.open) live = true; });
+    return live;
+  }
+  return !!(hostConn && hostConn.open);
+}
+function ensurePeerConnected(){
+  if(leavingVoluntarily || phase==="home" || mode==="solo") return;
+  if(!peer || peer.destroyed){ recreatePeer(); return; }
+  if(peer.disconnected){
+    peerConnectingSince = Date.now();
+    reconnectAttempts++;
+    try{ peer.reconnect(); }
+    catch(e){ recreatePeer(); return; }
+    schedulePeerReconnect(4000); // si no llega «open», se vuelve a comprobar
+    return;
+  }
+  if(!peerOnline){
+    /* Conectando: si se queda atascado y no hay partida viva que perder,
+       se recrea el peer (el anfitrión, con el mismo código). */
+    if(Date.now()-peerConnectingSince > 12000 && !hasLiveDataConn()) recreatePeer();
+    else schedulePeerReconnect(3000);
+  }
+}
+function recreatePeer(){
+  const old = peer; peer = null; peerOnline = false;
+  if(old && !old.destroyed){ try{ old.destroy(); }catch(e){} }
+  if(mode==="host" && hostInfo) openHostPeer();
+  else if(mode==="guest" && joinState) openGuestPeer();
+  refreshConnStatus();
+}
+/* Al volver de segundo plano o recuperar la red, el socket con el broker
+   puede estar muerto sin que PeerJS lo haya notado. Se fuerza un ciclo de
+   re-registro: desconectar del broker NO corta las conexiones de datos de
+   la partida, y el anfitrión recupera el mismo código. */
+function forceReregister(){
+  if(leavingVoluntarily || phase==="home" || mode==="solo") return;
+  if(!peer || peer.destroyed || peer.disconnected){ ensurePeerConnected(); return; }
+  intentionalCycle = true;
+  peerOnline = false;
+  refreshConnStatus(); rerenderLobby();
+  try{ peer.disconnect(); }catch(e){}
+  setTimeout(()=>{ if(!leavingVoluntarily && phase!=="home") ensurePeerConnected(); }, 60);
+}
+function maybeForceReregister(){
+  const now = Date.now();
+  if(now-lastForceAt < 5000) return;
+  lastForceAt = now;
+  forceReregister();
+}
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  if(hiddenAt && Date.now()-hiddenAt > 3000) maybeForceReregister();
+  else ensurePeerConnected();
+  hiddenAt = 0;
+});
+window.addEventListener("pageshow", ()=>{
+  if(hiddenAt && Date.now()-hiddenAt > 3000) maybeForceReregister();
+  else ensurePeerConnected();
+});
+window.addEventListener("focus", ()=>ensurePeerConnected());
+window.addEventListener("online", ()=>{
+  maybeForceReregister();
+  if(joinState && joinState.searching) joinState.lastAttemptAt = 0;
+});
+function startPeerWatch(){
+  if(peerWatchTimer) return;
+  peerWatchTimer = setInterval(()=>{
+    if(mode!=="solo" && phase!=="home") ensurePeerConnected();
+  }, 10000);
+}
+function wirePeerEvents(p, gen){
+  p.on("open", ()=>{
+    if(gen!==connGen || peer!==p) return;
+    peerOnline = true; peerOpenedOnce = true;
+    reconnectAttempts = 0; intentionalCycle = false;
+    clearReconnectTimer();
+    refreshConnStatus(); rerenderLobby();
+    if(mode==="host") onHostPeerOpen();
+    else if(mode==="guest") onGuestPeerOpen();
+  });
+  p.on("disconnected", ()=>{
+    if(gen!==connGen || peer!==p) return;
+    peerOnline = false;
+    refreshConnStatus(); rerenderLobby();
+    if(!intentionalCycle && (phase==="playing" || phase==="over"))
+      toast(mode==="host"
+        ? "Se ha cortado la conexión con el servicio de salas. Reconectando… la partida sigue."
+        : "Reconectando…");
+    schedulePeerReconnect(intentionalCycle ? 60 : 700);
+  });
+  p.on("close", ()=>{
+    if(gen!==connGen || peer!==p) return;
+    peerOnline = false;
+    schedulePeerReconnect(1000);
+  });
+  p.on("error", err=>handlePeerError(err, gen, p));
+}
+function handlePeerError(err, gen, p){
+  if(gen!==connGen || peer!==p || leavingVoluntarily) return;
+  const type = err && err.type ? String(err.type) : "";
+  if(type==="peer-unavailable"){
+    /* La sala aún no está registrada (anfitrión en segundo plano, por
+       ejemplo): el invitado sigue reintentando, sin error inmediato. */
+    if(mode==="guest" && joinState && joinState.searching)
+      joinState.lastAttemptAt = Math.min(joinState.lastAttemptAt, Date.now()-1800);
+    return;
+  }
+  if(type==="unavailable-id"){
+    peerOnline = false;
+    if(mode==="host" && hostInfo && !peerOpenedOnce && hostInfo.codeAttempts<6){
+      /* Código recién generado que ya existía: se genera otro. */
+      hostInfo.codeAttempts++;
+      roomCode = makeCode();
+      rerenderLobby(); refreshConnStatus();
+      toast("Ese código estaba en uso; tu nuevo código es "+roomCode);
+      setTimeout(()=>{ if(gen===connGen) recreatePeer(); }, 300);
+    } else {
+      /* Re-registro con el mismo código: el registro anterior puede
+         estar expirando; se reintenta sin cambiar el código. */
+      refreshConnStatus(); rerenderLobby();
+      schedulePeerReconnect(2500);
+    }
+    return;
+  }
+  if(type==="network" || type==="socket-error" || type==="socket-closed"
+     || type==="server-error" || type==="disconnected"){
+    peerOnline = false;
+    refreshConnStatus(); rerenderLobby();
+    schedulePeerReconnect(900);
+    return;
+  }
+  if(type==="browser-incompatible" || type==="invalid-key"
+     || type==="invalid-id" || type==="ssl-unavailable"){
+    const title = mode==="host" ? "No se pudo crear la sala" : "No se pudo entrar en la sala";
+    leaveToHome();
+    showError(title, peerErrorText(err));
+    return;
+  }
+  if(mode==="guest" && joinState && joinState.searching)
+    joinState.lastAttemptAt = Math.min(joinState.lastAttemptAt, Date.now()-1500);
+  else schedulePeerReconnect(1500);
+}
 function teardownPeer(){
+  connGen++;
   leavingVoluntarily = true;
   if(countdownTimer){ clearInterval(countdownTimer); countdownTimer = null; }
+  clearReconnectTimer();
+  if(peerWatchTimer){ clearInterval(peerWatchTimer); peerWatchTimer = null; }
+  if(joinState && joinState.tickTimer) clearInterval(joinState.tickTimer);
+  joinState = null; hostInfo = null;
+  peerOnline = false; peerOpenedOnce = false; reconnectAttempts = 0;
+  intentionalCycle = false;
   for(const [,p] of pendingPrompts) p.resolve(p.defaultValue);
   pendingPrompts.clear();
   guestConns.forEach(c=>{ try{c.close();}catch(e){} });
@@ -2538,6 +2807,7 @@ function teardownPeer(){
   if(hostConn){ try{hostConn.close();}catch(e){} hostConn = null; }
   if(peer){ try{peer.destroy();}catch(e){} peer = null; }
   lobbySeats = []; guestLobby = null; roomCode = "";
+  setConnStatus("", "");
   setTimeout(()=>{ leavingVoluntarily = false; }, 300);
 }
 
@@ -2595,14 +2865,25 @@ $("btnJoin").addEventListener("click", formJoin);
 
 /* ---------- Sala de espera (render común) ---------- */
 function renderLobby(seats, total, isHost){
-  $("lobbyTitle").textContent = isHost ? "Tu sala está creada" : "Sala de espera";
+  const searching = !isHost && joinState && joinState.searching && !joinState.welcomed;
+  $("lobbyTitle").textContent = isHost
+    ? (peerOnline ? "Tu sala está creada" : peerOpenedOnce ? "Reconectando tu sala…" : "Creando tu sala…")
+    : searching ? "Buscando la sala" : "Sala de espera";
   $("lobbyLead").textContent = isHost
-    ? "Comparte el código con tus amigos. Cuando estéis, pulsa «Empezar ya»: los huecos libres los ocupan bots."
-    : "Ya estás dentro. Espera a que el anfitrión empiece la partida; los huecos libres los ocupan bots.";
+    ? peerOnline
+      ? "Comparte el código con tus amigos. Cuando estéis, pulsa «Empezar ya»: los huecos libres los ocupan bots."
+      : "Comparte el código con tus amigos: en cuanto la sala esté en línea podrán entrar con él."
+    : searching
+      ? "Estamos buscando la sala "+roomCode+". Puede tardar un poco si tu amigo ha salido un momento de la app; entrarás automáticamente en cuanto su sala vuelva a estar en línea."
+      : "Ya estás dentro. Espera a que el anfitrión empiece la partida; los huecos libres los ocupan bots.";
   $("lobbyCode").textContent = roomCode || "·····";
   $("lobbyStartBtn").hidden = !isHost;
+  $("lobbyLeaveBtn").textContent = searching ? "Cancelar búsqueda" : "Salir de la sala";
   const rows = [];
-  for(let i=0;i<total;i++){
+  if(searching){
+    rows.push('<div class="lobbyrow waiting"><span class="avatar" style="background:#8a9a91">…</span>'
+      + "Buscando la sala "+esc(roomCode) + '<span class="tag">Reintentando</span></div>');
+  } else for(let i=0;i<total;i++){
     const seatName = safePlayerName(seats && seats[i], "");
     if(seatName) rows.push('<div class="lobbyrow"><span class="avatar" style="background:'+HUMAN_COLORS[i]+'">'+esc(seatName[0]||"?")+'</span>'
       + esc(seatName) + '<span class="tag">'+(i===0?"Anfitrión":"En la sala")+"</span></div>");
@@ -2610,6 +2891,7 @@ function renderLobby(seats, total, isHost){
       + "Hueco libre" + '<span class="tag">Será un bot</span></div>');
   }
   $("lobbyList").innerHTML = rows.join("");
+  refreshConnStatus();
 }
 $("copyCodeBtn").addEventListener("click", async ()=>{
   try{
@@ -2620,57 +2902,69 @@ $("copyCodeBtn").addEventListener("click", async ()=>{
   }
 });
 $("lobbyLeaveBtn").addEventListener("click", leaveToHome);
-$("lobbyStartBtn").addEventListener("click", ()=>{ if(mode==="host") startHostGame(); });
+$("lobbyStartBtn").addEventListener("click", ()=>{
+  if(mode!=="host") return;
+  if(!peerOnline){ toast("La sala aún no está en línea. Espera a que reconecte para empezar."); return; }
+  startHostGame();
+});
 
 /* ---------- Anfitrión ---------- */
 function createRoom(name, total, auto, attempt){
   teardownPeer();
+  leavingVoluntarily = false;
   mode = "host"; myId = 0; myName = safePlayerName(name, "Anfitrión"); name = myName;
   lobbyTotal = total; autoFillSecs = auto;
+  hostInfo = {name:name, total:total, auto:auto,
+    codeAttempts:attempt||0, countdownStarted:false};
   roomCode = makeCode();
   phase = "lobby";
   lobbySeats = new Array(total).fill(null);
-  lobbySeats[0] = {name:name, conn:null};
+  lobbySeats[0] = {name:name, conn:null, clientId:""};
   showView("lobby");
   renderLobby(lobbySeats.map(s=>s?safePlayerName(s.name,""):null), total, true);
   $("lobbyCountdown").textContent = "Creando la sala…";
-  peer = new Peer(peerIdForCode(roomCode));
-  let opened = false;
-  const openTimer = setTimeout(()=>{
-    if(!opened && phase==="lobby" && mode==="host"){
-      leaveToHome();
-      showError("No se pudo crear la sala",
-        "En 12 segundos no se ha podido contactar con el servicio que presenta los dispositivos (broker de PeerJS), así que el código no llegaría a tus amigos. Revisa tu internet —un wifi con portal cautivo, una VPN o un cortafuegos pueden bloquearlo— y vuelve a intentarlo; contra bots puedes jugar sin conexión.");
-    }
-  }, 12000);
-  peer.on("open", ()=>{
-    opened = true; clearTimeout(openTimer);
-    $("lobbyCountdown").textContent = "";
-    toast("Sala creada: código "+roomCode);
-    if(autoFillSecs>0) startCountdown(autoFillSecs);
-  });
+  startPeerWatch();
+  openHostPeer();
+  refreshConnStatus();
+}
+function openHostPeer(){
+  const gen = connGen;
+  peer = new Peer(peerIdForCode(roomCode), peerOptions());
+  peerConnectingSince = Date.now();
+  peerOnline = false;
+  wirePeerEvents(peer, gen);
   peer.on("connection", conn=>{
+    if(gen!==connGen){ try{conn.close();}catch(e){} return; }
     conn.on("data", msg=>handleGuestMessage(conn, msg));
     conn.on("close", ()=>handleGuestDisconnect(conn));
     conn.on("error", ()=>handleGuestDisconnect(conn));
   });
-  peer.on("error", err=>{
-    clearTimeout(openTimer);
-    if(err && err.type==="unavailable-id" && attempt<5){
-      createRoom(name, total, auto, attempt+1);
-    } else if(phase==="lobby"){
-      leaveToHome();
-      showError("No se pudo crear la sala", peerErrorText(err));
-    } else if(phase==="playing"){
-      toast("Problema de conexión con la sala: "+(err && err.type ? err.type : "red"));
+}
+function onHostPeerOpen(){
+  if(phase==="lobby" && hostInfo){
+    if(!hostInfo.countdownStarted){
+      hostInfo.countdownStarted = true;
+      toast("Sala creada: código "+roomCode);
+      if(autoFillSecs>0) startCountdown(autoFillSecs);
+      else $("lobbyCountdown").textContent = "";
+    } else {
+      toast("Sala en línea otra vez: código "+roomCode);
+      if(autoFillSecs<=0) $("lobbyCountdown").textContent = "";
     }
-  });
+  }
+  refreshConnStatus();
 }
 function startCountdown(secs){
   countdownLeft = secs;
   if(countdownTimer) clearInterval(countdownTimer);
   const tick = ()=>{
     if(phase!=="lobby"){ clearInterval(countdownTimer); countdownTimer=null; return; }
+    if(!peerOnline){
+      /* Sin registro en el broker nadie puede entrar: el inicio
+         automático espera a que la sala vuelva a estar en línea. */
+      $("lobbyCountdown").textContent = "Reconectando… el inicio automático está en pausa";
+      return;
+    }
     $("lobbyCountdown").textContent = countdownLeft>0
       ? "La partida empezará sola en "+countdownLeft+" s (los huecos serán bots)"
       : "";
@@ -2688,19 +2982,45 @@ function broadcastLobby(){
 function handleGuestMessage(conn, msg){
   if(!msg || !msg.t) return;
   if(msg.t==="join"){
+    const clientId = safeText(msg.clientId).slice(0,48);
+    /* Reentrada del mismo dispositivo (reintentos del invitado o vuelta
+       tras perder la conexión): recupera su sitio, no ocupa otro. */
+    let slot = clientId ? lobbySeats.findIndex(s=>s && s.clientId===clientId) : -1;
+    if(slot>=0){
+      const old = guestConns.get(slot);
+      lobbySeats[slot].conn = conn;
+      guestConns.set(slot, conn);
+      conn._slot = slot;
+      if(old && old!==conn){ try{old.close();}catch(e){} }
+      try{conn.send({t:"welcome", code:roomCode, slot:slot});}catch(e){}
+      if(phase==="lobby"){
+        broadcastLobby();
+      } else {
+        const pl = players[slot];
+        if(pl && pl.isBot){
+          pl.isBot = false;
+          addLog("<b>"+esc(pname(pl))+"</b> ha vuelto a la partida.","sys");
+        }
+        try{conn.send(snapshotFor(slot));}catch(e){}
+        broadcastState();
+        render();
+      }
+      toast(safePlayerName(lobbySeats[slot].name,"Alguien")+" ha vuelto a la sala");
+      return;
+    }
     if(phase!=="lobby"){
       try{conn.send({t:"error", msg:"Esa partida ya ha empezado. Pide a tu amigo que cree una sala nueva."});}catch(e){}
       setTimeout(()=>{ try{conn.close();}catch(e){} }, 400);
       return;
     }
-    const slot = lobbySeats.findIndex(s=>!s);
+    slot = lobbySeats.findIndex(s=>!s);
     if(slot<0){
       try{conn.send({t:"error", msg:"La sala está llena. Pide que creen otra con más jugadores."});}catch(e){}
       setTimeout(()=>{ try{conn.close();}catch(e){} }, 400);
       return;
     }
     const name = safePlayerName(msg.name, "Invitado").slice(0,16);
-    lobbySeats[slot] = {name:name, conn:conn};
+    lobbySeats[slot] = {name:name, conn:conn, clientId:clientId};
     guestConns.set(slot, conn);
     conn._slot = slot;
     try{conn.send({t:"welcome", code:roomCode, slot:slot});}catch(e){}
@@ -2708,12 +3028,12 @@ function handleGuestMessage(conn, msg){
     toast(name+" ha entrado en la sala");
     if(lobbySeats.every(s=>s)){
       $("lobbyCountdown").textContent = "¡Sala completa! Empezando…";
-      setTimeout(()=>{ if(phase==="lobby") startHostGame(); }, 900);
+      setTimeout(()=>{ if(phase==="lobby" && peerOnline) startHostGame(); }, 900);
     }
     return;
   }
   const slot = conn._slot;
-  if(slot==null) return;
+  if(slot==null || guestConns.get(slot)!==conn) return;
   if(msg.t==="move") handleGuestMove(slot, msg);
   else if(msg.t==="endTurn") handleGuestEndTurn(slot);
   else if(msg.t==="promptReply"){
@@ -2728,6 +3048,7 @@ function handleGuestMessage(conn, msg){
 function handleGuestDisconnect(conn){
   const slot = conn._slot;
   if(slot==null) return;
+  if(guestConns.get(slot)!==conn) return; // conexión antigua ya sustituida
   guestConns.delete(slot);
   if(phase==="lobby"){
     if(lobbySeats[slot]) toast(safePlayerName(lobbySeats[slot].name,"Alguien")+" ha salido de la sala");
@@ -2739,8 +3060,8 @@ function handleGuestDisconnect(conn){
     const p = players[slot];
     if(p && !p.isBot){
       p.isBot = true;
-      addLog("<b>"+esc(pname(p))+"</b> se ha desconectado: un bot ocupa su sitio.","sys");
-      toast(pname(p)+" se ha desconectado: un bot ocupa su sitio");
+      addLog("<b>"+esc(pname(p))+"</b> se ha desconectado: un bot ocupa su sitio mientras intenta volver.","sys");
+      toast(pname(p)+" se ha desconectado: un bot ocupa su sitio mientras intenta volver");
     }
     for(const [id,pr] of Array.from(pendingPrompts)){
       if(pr.playerId===slot){ pendingPrompts.delete(id); clearWaitingFor(p); pr.resolve(pr.defaultValue); }
@@ -2852,70 +3173,197 @@ setInterval(()=>{
 function sendToHost(msg){
   if(hostConn){ try{ hostConn.send(msg); }catch(e){} }
 }
+function makeClientId(){
+  return "c"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+}
 function joinRoom(name, code){
   teardownPeer();
-  mode = "guest"; myName = safePlayerName(name, "Invitado"); name = myName; roomCode = safeText(code).toUpperCase(); code = roomCode; phase = "lobby";
+  leavingVoluntarily = false;
+  mode = "guest"; myName = safePlayerName(name, "Invitado"); name = myName;
+  roomCode = safeText(code).toUpperCase(); code = roomCode; phase = "lobby";
+  joinState = {
+    name:name, code:code, clientId:makeClientId(),
+    welcomed:false, searching:true, rejoining:false,
+    deadline:Date.now()+75000, lastAttemptAt:0, attempts:0,
+    activeConn:null, joinSentConn:null, pendingConns:[], tickTimer:null
+  };
   showView("lobby");
   renderLobby([null], 4, false);
-  $("lobbyCountdown").textContent = "Conectando con la sala "+code+"…";
-  peer = new Peer();
-  let welcomed = false;
-  const failTimer = setTimeout(()=>{
-    if(!welcomed){
-      leaveToHome();
-      showError("No se encontró esa sala",
-        "No hay ninguna sala abierta con el código "+code+". Comprueba que esté bien escrito y que tu amigo tenga la sala creada y la página abierta.");
+  $("lobbyCountdown").textContent = "Buscando la sala "+code+"…";
+  startPeerWatch();
+  openGuestPeer();
+  startJoinTicker();
+  refreshConnStatus();
+}
+function openGuestPeer(){
+  const gen = connGen;
+  peer = new Peer(peerOptions());
+  peerConnectingSince = Date.now();
+  peerOnline = false;
+  wirePeerEvents(peer, gen);
+}
+function onGuestPeerOpen(){
+  if(joinState && joinState.searching){
+    joinState.lastAttemptAt = 0;
+    attemptGuestConnect();
+  }
+  refreshConnStatus();
+}
+/* Búsqueda de la sala: reintentos cada ~3 s durante 75 s. Si el anfitrión
+   salió a compartir el código y su sala se desregistró, al volver a abrir
+   el juego su sala se reactiva y el invitado entra solo. */
+function startJoinTicker(){
+  if(!joinState) return;
+  if(joinState.tickTimer) clearInterval(joinState.tickTimer);
+  joinState.tickTimer = setInterval(()=>{
+    if(!joinState || !joinState.searching) return;
+    const left = Math.ceil((joinState.deadline-Date.now())/1000);
+    if(left<=0){ failJoin(); return; }
+    if(phase==="lobby")
+      $("lobbyCountdown").textContent = joinState.welcomed
+        ? "Reconectando con la sala "+joinState.code+"… quedan "+left+" s de intentos"
+        : "Buscando la sala "+joinState.code+"… seguiremos intentándolo "+left+" s";
+    if(Date.now()-joinState.lastAttemptAt >= 3000) attemptGuestConnect();
+  }, 500);
+}
+function attemptGuestConnect(){
+  if(!joinState || !joinState.searching || leavingVoluntarily) return;
+  if(Date.now() > joinState.deadline){ failJoin(); return; }
+  joinState.lastAttemptAt = Date.now();
+  if(!peer || peer.destroyed || peer.disconnected || !peerOnline){
+    ensurePeerConnected();
+    return;
+  }
+  /* Intentos solapados cada ~3 s sin cerrar los anteriores: en redes
+     móviles el handshake puede tardar más de 3 s y cerrarlo al lanzar el
+     siguiente intento impediría entrar siempre. El primer intento que
+     abra envía el «join»; los demás se cierran sin enviarlo, y el
+     anfitrión además deduplica por clientId. */
+  const now = Date.now();
+  joinState.pendingConns = joinState.pendingConns.filter(c=>{
+    if(c!==joinState.joinSentConn && now-(c._bornAt||now) > 20000){
+      try{c.close();}catch(e){}
+      return false;
     }
-  }, 10000);
-  peer.on("open", ()=>{
-    hostConn = peer.connect(peerIdForCode(code), {reliable:true});
-    hostConn.on("open", ()=>sendToHost({t:"join", name:name}));
-    hostConn.on("data", msg=>{
-      if(!msg || !msg.t) return;
-      if(msg.t==="welcome"){
-        welcomed = true; clearTimeout(failTimer);
-        const slot = seatIndex(msg.slot, []);
-        if(slot!=null) myId = slot;
-        roomCode = safeText(msg.code, roomCode).slice(0,8);
-        $("lobbyCountdown").textContent = "";
-        toast("Has entrado en la sala "+roomCode);
-      } else if(msg.t==="lobby"){
-        guestLobby = msg; roomCode = safeText(msg.code, roomCode).slice(0,8);
-        if(phase==="lobby") renderLobby(
-          (Array.isArray(msg.seats)?msg.seats:[]).map(s=>safePlayerName(s,"") || null),
-          Math.max(2, Math.min(5, Number(msg.total)||4)), false);
-      } else if(msg.t==="error"){
-        welcomed = true; clearTimeout(failTimer);
-        leaveToHome();
-        showError("No puedes entrar en esa sala", msg.msg);
-      } else if(msg.t==="state"){
-        welcomed = true; clearTimeout(failTimer);
-        applySnapshot(msg);
-      } else if(msg.t==="prompt"){
-        handleHostPrompt(msg);
+    return true;
+  });
+  joinState.attempts++;
+  const gen = connGen;
+  let conn;
+  try{ conn = peer.connect(peerIdForCode(joinState.code), {reliable:true}); }
+  catch(e){ return; }
+  conn._bornAt = now;
+  joinState.pendingConns.push(conn);
+  conn.on("open", ()=>{
+    if(gen!==connGen || !joinState || !joinState.searching
+       || joinState.joinSentConn){
+      if(!joinState || joinState.activeConn!==conn){
+        try{conn.close();}catch(e){}
       }
-    });
-    hostConn.on("close", ()=>{
-      if(leavingVoluntarily || phase==="home") return;
-      const wasPlaying = phase==="playing" || phase==="over";
-      leaveToHome();
-      showError("El anfitrión se ha desconectado",
-        wasPlaying
-          ? "La partida termina aquí: sin servidor, si el anfitrión se va no se puede seguir. Cread una sala nueva para la revancha."
-          : "La sala se ha cerrado antes de empezar. Pide un código nuevo.");
-    });
+      return;
+    }
+    joinState.joinSentConn = conn;
+    joinState.activeConn = conn;
+    hostConn = conn;
+    try{ conn.send({t:"join", name:joinState.name, clientId:joinState.clientId}); }catch(e){}
   });
-  peer.on("error", err=>{
-    if(welcomed) return;
-    clearTimeout(failTimer);
-    leaveToHome();
-    if(err && err.type==="peer-unavailable"){
-      showError("No se encontró esa sala",
-        "No hay ninguna sala abierta con el código "+code+". Comprueba que esté bien escrito y que tu amigo tenga la sala creada y la página abierta.");
-    } else {
-      showError("No se pudo entrar en la sala", peerErrorText(err));
+  conn.on("data", msg=>{
+    if(gen===connGen && joinState
+       && (joinState.activeConn===conn || joinState.joinSentConn===conn))
+      handleHostMessage(msg, conn);
+  });
+  conn.on("close", ()=>{ if(gen===connGen) handleHostConnClose(conn); });
+  conn.on("error", ()=>{
+    if(gen!==connGen || !joinState) return;
+    if(joinState.joinSentConn===conn && !joinState.welcomed){
+      joinState.joinSentConn = null;
+      joinState.lastAttemptAt = Math.min(joinState.lastAttemptAt, Date.now()-2000);
     }
   });
+}
+function failJoin(){
+  if(!joinState) return;
+  const wasWelcomed = joinState.welcomed;
+  const wasPlaying = phase==="playing" || phase==="over";
+  const code = joinState.code;
+  leaveToHome();
+  if(wasWelcomed)
+    showError("El anfitrión se ha desconectado",
+      wasPlaying
+        ? "No se ha podido volver a la sala: sin servidor, si el anfitrión se va no se puede seguir. Cread una sala nueva para la revancha."
+        : "La sala se ha cerrado antes de empezar. Pide un código nuevo.");
+  else
+    showError("No se encontró esa sala",
+      "No hay ninguna sala en línea con el código "+code+", tras intentarlo durante más de un minuto. Comprueba que el código esté bien escrito y pide a tu amigo que abra el juego en su pantalla; si su sala ya no está en línea, que cree una nueva y te pase el código nuevo.");
+}
+function handleHostConnClose(conn){
+  if(leavingVoluntarily || phase==="home" || !joinState) return;
+  joinState.pendingConns = joinState.pendingConns.filter(c=>c!==conn);
+  if(!joinState.welcomed){
+    if(joinState.joinSentConn===conn){
+      joinState.joinSentConn = null;
+      if(joinState.activeConn===conn){ joinState.activeConn = null; hostConn = null; }
+      joinState.lastAttemptAt = 0; // seguir buscando hasta agotar el plazo
+    }
+    return;
+  }
+  if(joinState.activeConn!==conn) return; // intento antiguo ya sustituido
+  hostConn = null;
+  joinState.activeConn = null;
+  joinState.joinSentConn = null;
+  /* Ya tenía sitio: intenta volver a la misma sala con el mismo
+     identificador, para recuperar su asiento si el anfitrión sigue. */
+  joinState.searching = true;
+  joinState.rejoining = true;
+  joinState.deadline = Date.now()+45000;
+  joinState.lastAttemptAt = 0;
+  toast("Se ha perdido la conexión con la sala. Intentando volver…");
+  refreshConnStatus(); rerenderLobby();
+  startJoinTicker();
+  attemptGuestConnect();
+}
+function guestWelcomed(){
+  if(!joinState) return;
+  const wasRejoining = joinState.rejoining;
+  joinState.welcomed = true;
+  joinState.searching = false;
+  joinState.rejoining = false;
+  for(const c of joinState.pendingConns)
+    if(c!==joinState.activeConn){ try{c.close();}catch(e){} }
+  joinState.pendingConns = joinState.activeConn ? [joinState.activeConn] : [];
+  if(joinState.tickTimer){ clearInterval(joinState.tickTimer); joinState.tickTimer = null; }
+  if(phase==="lobby") $("lobbyCountdown").textContent = "";
+  refreshConnStatus();
+  if(wasRejoining) toast("Has vuelto a la sala "+roomCode);
+}
+function handleHostMessage(msg, conn){
+  if(!msg || !msg.t) return;
+  if(msg.t==="welcome"){
+    if(conn && joinState){ joinState.activeConn = conn; hostConn = conn; }
+    const firstTime = !(joinState && joinState.welcomed);
+    const slot = seatIndex(msg.slot, []);
+    if(slot!=null) myId = slot;
+    roomCode = safeText(msg.code, roomCode).slice(0,8);
+    guestWelcomed();
+    if(firstTime) toast("Has entrado en la sala "+roomCode);
+    rerenderLobby();
+  } else if(msg.t==="lobby"){
+    guestLobby = msg; roomCode = safeText(msg.code, roomCode).slice(0,8);
+    guestWelcomed();
+    if(phase==="lobby") renderLobby(
+      (Array.isArray(msg.seats)?msg.seats:[]).map(s=>safePlayerName(s,"") || null),
+      Math.max(2, Math.min(5, Number(msg.total)||4)), false);
+  } else if(msg.t==="error"){
+    if(joinState) joinState.searching = false;
+    leaveToHome();
+    showError("No puedes entrar en esa sala", msg.msg);
+  } else if(msg.t==="state"){
+    guestWelcomed();
+    applySnapshot(msg);
+    refreshConnStatus();
+  } else if(msg.t==="prompt"){
+    handleHostPrompt(msg);
+  }
 }
 /* Todo lo que llega del anfitrión se valida antes de pintarlo: cartas con
    tipos/claves conocidos, colores hexadecimales y textos acotados. */
