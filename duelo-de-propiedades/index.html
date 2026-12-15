@@ -948,6 +948,7 @@ let logLines = [];
 let mode = "solo";           // solo | host | guest
 let myId = 0;                // mi asiento en la partida
 let myName = "Tú";
+let savedName = "";          // nombre guardado en este dispositivo (ver NAME_KEY)
 let winnerId = null;
 let waitingFor = null;       // {playerId, kind:"turn"|"response"}: la guía lo interpreta desde cada pantalla
 let selectedUid = null;      // carta seleccionada en mi mano
@@ -1033,6 +1034,25 @@ function safePlayerName(value, fallback){
   return safeText(value, fallback===undefined ? "otro jugador" : fallback).slice(0,24);
 }
 const esc = s => safeText(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Tu nombre se recuerda en este dispositivo (como las animaciones y la
+   velocidad de los bots): los formularios de crear sala, salas
+   públicas y unirse con código lo precargan editable, y el nombre que
+   escribas al entrar es el que se usa y el que queda guardado para la
+   próxima vez. Mismo saneado y límite (16) que el resto de entradas
+   de nombre. Si lo dejas en blanco se entra como «Invitado» o
+   «Anfitrión» sin guardar ese genérico. */
+const NAME_KEY = "duelo-propiedades-nombre";
+try{ savedName = safePlayerName(localStorage.getItem(NAME_KEY), "").slice(0,16); }catch(e){}
+if(savedName) myName = savedName;
+function rememberName(typed){
+  const clean = safePlayerName(typed, "").slice(0,16);
+  if(!clean) return;
+  savedName = clean;
+  try{ localStorage.setItem(NAME_KEY, clean); }catch(e){}
+}
+function nameFieldValue(){
+  return savedName || (myName!=="Tú" ? myName : "");
+}
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function me(){ return players[myId]; }
 function isMine(p){ return !!p && Number(p.id) === Number(myId); }
@@ -3711,7 +3731,7 @@ async function formCreate(){
     "<h2>Crear sala multijugador</h2>"
     + '<p class="lead">Tú serás el anfitrión: empieza cuando quieras y los huecos libres se rellenan con bots.</p>'
     + '<div class="field"><label for="createName">Tu nombre</label>'
-    + '<input id="createName" maxlength="16" autocomplete="off" value="'+esc(myName!=="Tú"?myName:"")+'" placeholder="Ej.: Robert"></div>'
+    + '<input id="createName" maxlength="16" autocomplete="off" value="'+esc(nameFieldValue())+'" placeholder="Ej.: Robert"></div>'
     + '<div class="seglabel">Tipo de sala</div>'
     + '<div class="visseg" id="visSeg" role="group" aria-label="Tipo de sala">'
     + '<button type="button" data-vis="public">Pública<small>Aparece en «Salas públicas»: entra cualquiera, sin código</small></button>'
@@ -3743,7 +3763,9 @@ async function formCreate(){
   paintVis();
   wireBotSpeedSeg();
   $("createGo").addEventListener("click",()=>{
-    const name = $("createName").value.trim() || "Anfitrión";
+    const typed = safePlayerName($("createName").value, "").slice(0,16);
+    rememberName(typed);
+    const name = typed || "Anfitrión";
     closeModal({name:name, total:chosen, auto:+$("autoFill").value, visibility:visibility});
   });
   const v = await promise;
@@ -3755,7 +3777,7 @@ async function formPublicRooms(){
     "<h2>Salas públicas</h2>"
     + '<p class="lead">Salas abiertas ahora mismo: entra con un toque, sin código. La lista se actualiza sola.</p>'
     + '<div class="field"><label for="pubName">Tu nombre</label>'
-    + '<input id="pubName" maxlength="16" autocomplete="off" value="'+esc(myName!=="Tú"?myName:"")+'" placeholder="Ej.: Robert"></div>'
+    + '<input id="pubName" maxlength="16" autocomplete="off" value="'+esc(nameFieldValue())+'" placeholder="Ej.: Robert"></div>'
     + '<div class="pubstatus" id="pubStatus" role="status"></div>'
     + '<div class="publist" id="pubList"></div>'
     + '<button type="button" class="linkbtn" id="pubClose">Volver</button>');
@@ -3786,7 +3808,9 @@ async function formPublicRooms(){
         + '<button type="button" class="pubjoin" data-code="'+esc(r.code)+'">Unirme</button></div>'
       ).join("");
       listEl.querySelectorAll(".pubjoin").forEach(b=>b.addEventListener("click", ()=>{
-        const name = $("pubName").value.trim() || "Invitado";
+        const typed = safePlayerName($("pubName").value, "").slice(0,16);
+        rememberName(typed);
+        const name = typed || "Invitado";
         const code = b.dataset.code;
         stopBoardList();
         closeModal({name:name, code:code});
@@ -3815,13 +3839,15 @@ async function formJoin(){
     "<h2>Unirme con un código</h2>"
     + '<p class="lead">Pide el código de la sala a quien la ha creado y entra desde tu dispositivo.</p>'
     + '<div class="field"><label for="joinName">Tu nombre</label>'
-    + '<input id="joinName" maxlength="16" autocomplete="off" value="'+esc(myName!=="Tú"?myName:"")+'" placeholder="Ej.: Maye"></div>'
+    + '<input id="joinName" maxlength="16" autocomplete="off" value="'+esc(nameFieldValue())+'" placeholder="Ej.: Maye"></div>'
     + '<div class="field"><label for="joinCode">Código de la sala</label>'
     + '<input id="joinCode" class="codeinput" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="ABCDE"></div>'
     + '<button type="button" class="bigbtn" id="joinGo">Entrar en la sala</button>'
     + '<button type="button" class="linkbtn" data-choice="cancel">Cancelar</button>');
   $("joinGo").addEventListener("click",()=>{
-    const name = $("joinName").value.trim() || "Invitado";
+    const typed = safePlayerName($("joinName").value, "").slice(0,16);
+    rememberName(typed);
+    const name = typed || "Invitado";
     const code = $("joinCode").value.trim().toUpperCase();
     closeModal({name:name, code:code});
   });
