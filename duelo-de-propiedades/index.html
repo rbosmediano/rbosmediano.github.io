@@ -1053,6 +1053,22 @@ function rememberName(typed){
 function nameFieldValue(){
   return savedName || (myName!=="Tú" ? myName : "");
 }
+/* Guarda el nombre también al escribirlo, no solo al pulsar
+   entrar/crear: si cierras el formulario sin entrar, al volver el
+   campo viene precargado con lo que escribiste. */
+function wireNameField(id){
+  const input = $(id);
+  if(!input) return;
+  let timer = null;
+  input.addEventListener("input", ()=>{
+    if(timer) clearTimeout(timer);
+    timer = setTimeout(()=>rememberName(input.value), 300);
+  });
+  input.addEventListener("change", ()=>{
+    if(timer) clearTimeout(timer);
+    rememberName(input.value);
+  });
+}
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function me(){ return players[myId]; }
 function isMine(p){ return !!p && Number(p.id) === Number(myId); }
@@ -3258,8 +3274,9 @@ document.addEventListener("visibilitychange", ()=>{
 window.addEventListener("pageshow", ()=>{
   if(hiddenAt && Date.now()-hiddenAt > 3000) maybeForceReregister();
   else ensurePeerConnected();
+  boardNudge();
 });
-window.addEventListener("focus", ()=>ensurePeerConnected());
+window.addEventListener("focus", ()=>{ ensurePeerConnected(); boardNudge(); });
 window.addEventListener("online", ()=>{
   maybeForceReregister();
   boardNudge();
@@ -3361,8 +3378,11 @@ const BOARD_BROKERS = [
   "wss://test.mosquitto.org:8081/mqtt"
 ];
 const BOARD_PREFIX = "duelo-propiedades/v1/public/";
-const BOARD_HEARTBEAT_MS = 10000;  // latido del anuncio
-const BOARD_STALE_MS = 30000;      // sin latido en 30 s, la sala caduca
+const BOARD_HEARTBEAT_MS = 5000;   // latido del anuncio
+/* Caducidad generosa: con la pestaña anfitriona en segundo plano el
+   navegador frena sus temporizadores (el latido puede tardar ~1 min),
+   y la sala debe seguir en la lista mientras tanto. */
+const BOARD_STALE_MS = 120000;     // sin latido en 120 s, la sala caduca
 const BOARD_CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/;
 let boardHost = null;  // anfitrión público: {code, clients, heartbeat, startedAt}
 let boardList = null;  // lista abierta: {clients, rooms:Map, prune, openedAt, onUpdate}
@@ -3385,7 +3405,10 @@ function mqttPacket(type, parts){
 }
 function mqttConnectPkt(clientId, willTopic){
   let flags = 0x02; // sesión limpia
-  const parts = [mqttStr("MQTT"), new Uint8Array([4,0,0,30]), mqttStr(clientId)];
+  /* Keepalive de 120 s: en segundo plano los temporizadores se frenan
+     y el PINGREQ puede tardar ~1 min; con 30 s el broker cortaba la
+     conexión, disparaba el LWT y la sala desaparecía de la lista. */
+  const parts = [mqttStr("MQTT"), new Uint8Array([4,0,0,120]), mqttStr(clientId)];
   if(willTopic){
     /* LWT: si el anfitrión se cae sin avisar, el broker publica el
        anuncio vacío retenido y la sala desaparece de la lista. */
@@ -3576,12 +3599,16 @@ function boardAnnounceNow(){
   const full = lobbySeats.length>0 && lobbySeats.every(Boolean);
   /* Sala llena o partida empezada: se retira el anuncio. Si alguien
      sale y vuelve a haber hueco, el siguiente aviso lo republica. */
+  /* QoS 1 siempre: verificado contra el broker real de EMQX, un
+     anuncio retenido publicado con QoS 0 NO se entrega a quien se
+     suscribe después (la lista salía vacía aunque la sala constara
+     anunciada); con QoS 1 el retenido llega al suscriptor tardío. */
   if(phase!=="lobby" || full || boardHost.code!==roomCode){
-    boardHost.clients.forEach(c=>c.publish(topic, "", true, 0));
+    boardHost.clients.forEach(c=>c.publish(topic, "", true, 1));
     return;
   }
   const payload = JSON.stringify(boardAnnouncement());
-  boardHost.clients.forEach(c=>c.publish(topic, payload, true, 0));
+  boardHost.clients.forEach(c=>c.publish(topic, payload, true, 1));
 }
 function startBoardAnnounce(){
   if(!hostInfo || hostInfo.visibility!=="public" || !roomCode) return;
@@ -3662,8 +3689,8 @@ function startBoardList(onUpdate){
          muerta o reloj del anfitrión mal): se muestra, pero caduca
          pronto si no llega el siguiente latido. La caducidad se mide
          desde que lo recibimos, no desde el reloj del anfitrión. */
-      if(room.ts && Date.now()-room.ts > 90000)
-        room.seenAt = Date.now()-(BOARD_STALE_MS-10000);
+      if(room.ts && Date.now()-room.ts > 180000)
+        room.seenAt = Date.now()-(BOARD_STALE_MS-15000);
       const prev = session.rooms.get(room.code);
       session.rooms.set(room.code, room); // duplicados entre brokers: uno solo
       if(!prev || prev.cur!==room.cur || prev.max!==room.max
@@ -3697,7 +3724,13 @@ function boardListStatus(){
   return "connecting";
 }
 function boardNudge(){
-  if(boardHost) boardHost.clients.forEach(c=>c.nudge());
+  if(boardHost){
+    boardHost.clients.forEach(c=>c.nudge());
+    /* Al recuperar visibilidad/foco/conexión, reanuncia al momento:
+       si el latido quedó frenado en segundo plano, la lista vuelve a
+       ver la sala sin esperar al siguiente latido. */
+    boardAnnounceNow();
+  }
   if(boardList) boardList.clients.forEach(c=>c.nudge());
 }
 
@@ -3749,6 +3782,7 @@ async function formCreate(){
     + '<div style="height:14px"></div>'
     + '<button type="button" class="bigbtn" id="createGo">Crear sala</button>'
     + '<button type="button" class="linkbtn" data-choice="cancel">Cancelar</button>');
+  wireNameField("createName");
   wireSeg("segCreate", n=>{ chosen=n; });
   const visNote = $("visNote");
   const paintVis = ()=>{
@@ -3781,6 +3815,7 @@ async function formPublicRooms(){
     + '<div class="pubstatus" id="pubStatus" role="status"></div>'
     + '<div class="publist" id="pubList"></div>'
     + '<button type="button" class="linkbtn" id="pubClose">Volver</button>');
+  wireNameField("pubName");
   const renderList = ()=>{
     const listEl = $("pubList"), statusEl = $("pubStatus");
     if(!listEl || !statusEl || !boardList) return;
@@ -3844,6 +3879,7 @@ async function formJoin(){
     + '<input id="joinCode" class="codeinput" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="ABCDE"></div>'
     + '<button type="button" class="bigbtn" id="joinGo">Entrar en la sala</button>'
     + '<button type="button" class="linkbtn" data-choice="cancel">Cancelar</button>');
+  wireNameField("joinName");
   $("joinGo").addEventListener("click",()=>{
     const typed = safePlayerName($("joinName").value, "").slice(0,16);
     rememberName(typed);
