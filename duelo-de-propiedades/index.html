@@ -439,7 +439,7 @@ let mode = "solo";           // solo | host | guest
 let myId = 0;                // mi asiento en la partida
 let myName = "Tú";
 let winnerId = null;
-let waitingFor = null;       // nombre de quien debe responder/jugar (para la guía)
+let waitingFor = null;       // {playerId, kind:"turn"|"response"}: la guía lo interpreta desde cada pantalla
 let selectedUid = null;      // carta seleccionada en mi mano
 let guestBusy = false;       // invitado: el anfitrión está resolviendo algo
 
@@ -451,6 +451,18 @@ function me(){ return players[myId]; }
 function isMine(p){ return p && p.id === myId; }
 function pname(p){ return p.name; }
 function verb(p, tu, el){ return p.name === "Tú" ? tu : el; }
+function setWaitingFor(player, kind){
+  waitingFor = player ? {playerId:player.id, kind:kind==="turn" ? "turn" : "response"} : null;
+}
+function clearWaitingFor(player){
+  if(!player || (waitingFor && waitingFor.playerId===player.id)) waitingFor = null;
+}
+async function awaitResponse(player, task){
+  setWaitingFor(player, "response");
+  render();
+  try{ return await task(); }
+  finally{ clearWaitingFor(player); }
+}
 
 function buildDeck(){
   const d = [];
@@ -632,22 +644,43 @@ function render(){
   $("modeLabel").textContent = mode==="solo" ? "Contra bots"
     : mode==="host" ? "Sala "+roomCode+" · anfitrión" : "Sala "+roomCode;
 
-  // Guía: un solo mensaje grande
+  // Guía: un solo mensaje grande, calculado desde mi perspectiva.
   const cur = players[current];
+  const waitP = waitingFor ? players[waitingFor.playerId] : null;
   let title = "", sub = "";
   if(phase==="over"){
     title = winnerId===myId ? "¡Has ganado!" : "Gana "+(players[winnerId]?players[winnerId].name:"");
     sub = "Partida terminada";
-  } else if(waitingFor){
-    title = "Esperando a "+waitingFor+"…";
-    sub = "Tiene que responder para seguir";
+  } else if(waitP){
+    if(waitP.id===myId){
+      if(waitingFor.kind==="response"){
+        title = "Te toca responder";
+        sub = "Elige una opción para seguir";
+      } else if(guestBusy || busy){
+        title = "Resolviendo tu jugada…";
+        sub = "Un momento";
+      } else if(playsLeft>0){
+        title = "Tu turno: juega hasta "+playsLeft+" carta"+(playsLeft===1?"":"s");
+        sub = "Toca una carta de tu mano";
+      } else {
+        title = "Tu turno: sin jugadas";
+        sub = "Pulsa «Terminar turno»";
+      }
+    } else {
+      title = "Esperando a "+waitP.name+"…";
+      sub = waitingFor.kind==="response"
+        ? "Tiene que responder para seguir"
+        : (completeSets(waitP).length>=2
+          ? "¡Ojo! Lleva "+completeSets(waitP).length+" barrios completos"
+          : "Es su turno");
+    }
   } else if(cur && cur.id===myId){
     if(guestBusy || busy){ title = "Resolviendo tu jugada…"; sub = "Un momento"; }
     else if(playsLeft>0){ title = "Tu turno: juega hasta "+playsLeft+" carta"+(playsLeft===1?"":"s"); sub = "Toca una carta de tu mano"; }
-    else { title = "Sin jugadas"; sub = "Pulsa «Terminar turno»"; }
+    else { title = "Tu turno: sin jugadas"; sub = "Pulsa «Terminar turno»"; }
   } else if(cur){
-    title = "Turno de "+cur.name+(cur.isBot?" (bot)":"")+"…";
-    sub = completeSets(cur).length>=2 ? "¡Ojo! Lleva "+completeSets(cur).length+" barrios completos" : "Mira su mesa tocando su tarjeta";
+    title = "Esperando a "+cur.name+"…";
+    sub = completeSets(cur).length>=2 ? "¡Ojo! Lleva "+completeSets(cur).length+" barrios completos" : "Es su turno";
   }
   $("guideTitle").textContent = title;
   $("guideSub").textContent = sub;
@@ -740,6 +773,7 @@ async function onActionBar(card, act){
     else if(act==="wild" || act==="use") await chooseTargetsAndPlay(card);
   } finally {
     busy = false;
+    if(phase==="playing" && current===myId) setWaitingFor(me(), "turn");
     if(selectedUid!=null && me() && !me().hand.some(c=>c.uid===selectedUid)) selectedUid = null;
     render();
   }
@@ -949,16 +983,20 @@ async function pay(attacker, target, amount, reason){
   }
   let chosen;
   if(target.isBot){
-    chosen = botPaymentChoice(target, amount);
-    await sleep(550);
+    chosen = await awaitResponse(target, async()=>{
+      const choice = botPaymentChoice(target, amount);
+      await sleep(550);
+      return choice;
+    });
   } else if(target.id===myId){
-    const uids = await localPayChoice(target.bank.concat(target.props), amount, attacker.name, reason);
+    const uids = await awaitResponse(target, ()=>
+      localPayChoice(target.bank.concat(target.props), amount, attacker.name, reason));
     if(!uids) return;
     chosen = target.bank.concat(target.props).filter(c=>uids.includes(c.uid));
   } else {
-    const uids = await askRemote(target, "pay",
+    const uids = await awaitResponse(target, ()=>askRemote(target, "pay",
       {assets:target.bank.concat(target.props), due:amount, toName:attacker.name, reason:reason},
-      botPaymentChoice(target, amount).map(c=>c.uid));
+      botPaymentChoice(target, amount).map(c=>c.uid)));
     chosen = target.bank.concat(target.props).filter(c=>uids && uids.includes(c.uid));
     if(chosen.reduce((s,c)=>s+c.value,0) < due) chosen = botPaymentChoice(target, amount);
   }
@@ -991,12 +1029,16 @@ async function maybeBlock(attacker, target, description, stake){
     if(idx<0) return counter;
     let use;
     if(defender.isBot){
-      use = botWantsBlock(defender, stake, counter);
-      if(use) await sleep(650);
+      use = await awaitResponse(defender, async()=>{
+        const choice = botWantsBlock(defender, stake, counter);
+        if(choice) await sleep(650);
+        return choice;
+      });
     } else if(defender.id===myId){
-      use = await localBlockChoice(description, counter);
+      use = await awaitResponse(defender, ()=>localBlockChoice(description, counter));
     } else {
-      use = await askRemote(defender, "block", {description:description, counter:counter}, false);
+      use = await awaitResponse(defender, ()=>
+        askRemote(defender, "block", {description:description, counter:counter}, false));
     }
     if(!use) return counter;
     const card = defender.hand.splice(idx,1)[0];
@@ -1359,9 +1401,19 @@ async function discardDownTo7(p){
   if(p.hand.length<=7) return;
   const excess = p.hand.length-7;
   let uids;
-  if(p.isBot){ uids = botDiscardUids(p); await sleep(400); }
-  else if(p.id===myId){ uids = await localDiscardChoice(p.hand, excess); if(!uids) return; }
-  else uids = await askRemote(p, "discard", {hand:p.hand, excess:excess}, botDiscardUids(p));
+  if(p.isBot){
+    uids = await awaitResponse(p, async()=>{
+      const choice = botDiscardUids(p);
+      await sleep(400);
+      return choice;
+    });
+  }
+  else if(p.id===myId){
+    uids = await awaitResponse(p, ()=>localDiscardChoice(p.hand, excess));
+    if(!uids) return;
+  }
+  else uids = await awaitResponse(p, ()=>
+    askRemote(p, "discard", {hand:p.hand, excess:excess}, botDiscardUids(p)));
   if(!uids || uids.length!==excess) uids = botDiscardUids(p);
   for(const u of uids){
     const i = p.hand.findIndex(c=>c.uid===u);
@@ -1371,12 +1423,13 @@ async function discardDownTo7(p){
   render();
 }
 async function playBotTurn(p, seq){
-  busy = true; render();
+  busy = true; setWaitingFor(p, "turn"); render();
   await sleep(850);
   while(seq===gameSeq && phase==="playing" && playsLeft>0 && p.isBot){
     const move = botChooseMove(p);
     if(!move) break;
     await applyPlay(p, move.card, move.choice);
+    if(seq===gameSeq && phase==="playing"){ setWaitingFor(p, "turn"); render(); }
     await sleep(380);
   }
   if(seq!==gameSeq || phase!=="playing"){ busy=false; render(); return; }
@@ -1393,7 +1446,7 @@ async function runTurn(seq){
   const n = p.hand.length===0 ? 5 : 2;
   drawCards(p,n);
   addLog("<b>Turno de "+esc(pname(p))+"</b> — "+verb(p,"robas","roba")+" "+n+" carta"+(n===1?"":"s")+".");
-  waitingFor = (!p.isBot && p.id!==myId) ? p.name : null;
+  setWaitingFor(p, "turn");
   busy = false;
   render();
   if(p.isBot) playBotTurn(p, seq);
@@ -1781,7 +1834,7 @@ function handleGuestMessage(conn, msg){
     const p = pendingPrompts.get(msg.promptId);
     if(p && p.playerId===slot){
       pendingPrompts.delete(msg.promptId);
-      waitingFor = null;
+      clearWaitingFor(players[slot]);
       p.resolve(msg.value);
     }
   }
@@ -1804,7 +1857,7 @@ function handleGuestDisconnect(conn){
       toast(p.name+" se ha desconectado: un bot ocupa su sitio");
     }
     for(const [id,pr] of Array.from(pendingPrompts)){
-      if(pr.playerId===slot){ pendingPrompts.delete(id); waitingFor = null; pr.resolve(pr.defaultValue); }
+      if(pr.playerId===slot){ pendingPrompts.delete(id); clearWaitingFor(p); pr.resolve(pr.defaultValue); }
     }
     render();
   }
@@ -1849,12 +1902,12 @@ function askRemote(player, kind, payload, defaultValue){
   const conn = guestConns.get(player.id);
   if(!conn) return Promise.resolve(defaultValue);
   const promptId = ++promptSeq;
-  waitingFor = player.name;
+  setWaitingFor(player, "response");
   render();
   return new Promise(resolve=>{
     pendingPrompts.set(promptId, {resolve:resolve, playerId:player.id, defaultValue:defaultValue});
     try{ conn.send({t:"prompt", promptId:promptId, kind:kind, payload:payload}); }
-    catch(e){ pendingPrompts.delete(promptId); waitingFor=null; resolve(defaultValue); }
+    catch(e){ pendingPrompts.delete(promptId); clearWaitingFor(player); resolve(defaultValue); }
   });
 }
 function validGuestChoice(p, card, choice){
@@ -1890,7 +1943,7 @@ async function handleGuestMove(slot, msg){
   busy = false;
   if(phase==="playing"){
     const cur = players[current];
-    waitingFor = (!cur.isBot && cur.id!==myId) ? cur.name : null;
+    setWaitingFor(cur, "turn");
   }
   render();
 }
@@ -2002,12 +2055,19 @@ function sanitizeCards(list){
 function sanitizeColor(col, fallback){
   return /^#[0-9a-fA-F]{6}$/.test(String(col||"")) ? col : fallback;
 }
+function sanitizeWaitingFor(value, playerCount){
+  if(!value || typeof value!=="object") return null;
+  const playerId = Number(value.playerId);
+  if(!Number.isInteger(playerId) || playerId<0 || playerId>=playerCount) return null;
+  return {playerId:playerId, kind:value.kind==="turn" ? "turn" : "response"};
+}
 function applySnapshot(snap){
   const newGame = snap.gameSeq !== gameSeq;
   gameSeq = snap.gameSeq;
   myId = snap.myId;
   phase = snap.phase; current = snap.current; playsLeft = snap.playsLeft;
-  winnerId = snap.winnerId; waitingFor = snap.waitingFor;
+  winnerId = snap.winnerId;
+  waitingFor = sanitizeWaitingFor(snap.waitingFor, Array.isArray(snap.players) ? snap.players.length : 0);
   guestBusy = !!snap.busy;
   guestDeckCount = Math.max(0, Number(snap.deckCount)||0);
   guestDiscardTop = sanitizeCard(snap.discardTop);
@@ -2035,6 +2095,8 @@ function applySnapshot(snap){
 async function handleHostPrompt(msg){
   const payload = msg.payload || {};
   let value = null;
+  setWaitingFor(me(), "response");
+  render();
   try{
     if(msg.kind==="pay") value = await localPayChoice(sanitizeCards(payload.assets),
       Math.max(0, Number(payload.due)||0), String(payload.toName||"").slice(0,24), String(payload.reason||"").slice(0,160));
