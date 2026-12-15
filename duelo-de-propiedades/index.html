@@ -233,6 +233,22 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   font-size:12px;font-weight:900;line-height:1}
 .opp .handcount svg{width:14px;height:14px}
 .opp .setcount{display:none;font-weight:900;color:var(--ink);white-space:nowrap}
+/* En móvil las tarjetas de rival son estrechas: avatar y contador de
+   mano más pequeños para que el nombre se lea entero (antes «Marco»
+   salía como «M…»). */
+@media(max-width:640px){
+  .opp{padding:7px 7px}
+  .opp .row1{gap:5px}
+  .opp .avatar{width:23px;height:23px;font-size:13px}
+  .opp .avatar .badge{width:12px;height:12px;right:-2px;bottom:-2px}
+  .opp .avatar .badge svg{width:8px;height:8px}
+  .opp .nm{font-size:13px}
+  .opp .kind{font-size:8.5px}
+  .opp .handcount{padding:2px 6px 2px 5px;font-size:11px;gap:2px}
+  .opp .handcount svg{width:11px;height:11px}
+  .opps[data-n="4"] .opp .kind{display:none}
+  .opps[data-n="4"] .opp .nm{font-size:12px}
+}
 .setsdots{display:inline-flex;gap:4px;flex:none}
 .setsdots i{width:16px;height:16px;border-radius:50%;border:2px dashed var(--muted);display:grid;place-items:center;
   font-size:10px;color:#fff;opacity:.55;font-style:normal;transition:transform .3s ease,opacity .3s ease}
@@ -1885,21 +1901,24 @@ async function onActionBar(card, act){
     return;
   }
   if(busy || guestBusy) return;
+  const seq = gameSeq;
   busy = true; render();
   try{
     if(act==="play") await commitPlay(card, {});
     else if(act==="bank") await commitPlay(card, {mode:"bank"});
     else if(act==="wild" || act==="use") await chooseTargetsAndPlay(card);
   } finally {
-    busy = false;
-    if(phase==="playing" && current===myId) setWaitingFor(me(), "turn");
-    if(selectedUid!=null && me() && !me().hand.some(c=>c.uid===selectedUid)) selectedUid = null;
-    render();
+    if(seq===gameSeq){
+      busy = false;
+      if(phase==="playing" && current===myId) setWaitingFor(me(), "turn");
+      if(selectedUid!=null && me() && !me().hand.some(c=>c.uid===selectedUid)) selectedUid = null;
+      render();
+    }
   }
   /* Tercera jugada consumida y resuelta (respuestas incluidas):
      el turno pasa solo, sin pulsar «Terminar turno». En multijugador
      como invitado lo decide el anfitrión al recibir la jugada. */
-  if(mode!=="guest") await maybeAutoEndTurn(me(), gameSeq);
+  if(mode!=="guest" && seq===gameSeq) await maybeAutoEndTurn(me(), seq);
 }
 function onHandCard(card){
   if(phase!=="playing") return;
@@ -1919,6 +1938,12 @@ function onHandCard(card){
 let modalResolve = null;
 function openModal(html, sheetClass){
   const ov = $("overlay"), sh = $("sheet");
+  /* Si una hoja sustituye a otra (p. ej. te toca pagar mientras mirabas
+     una mesa, o llega otro prompt tras agotar el tiempo del anterior),
+     la promesa anterior se resuelve con null en vez de quedar colgada
+     para siempre bloqueando la partida. Quien esperaba trata ese null
+     como «sin elección» y aplica su opción por defecto. */
+  if(modalResolve){ const r = modalResolve; modalResolve = null; r(null); }
   sh.className = "sheet" + (sheetClass ? " " + sheetClass : "");
   sh.innerHTML = html; ov.hidden = false; sh.scrollTop = 0;
   return new Promise(res => { modalResolve = res; });
@@ -2117,13 +2142,15 @@ async function pay(attacker, target, amount, reason){
   } else if(target.id===myId){
     const uids = await awaitResponse(target, ()=>
       localPayChoice(target.bank.concat(target.props), amount, pname(attacker), reason));
-    if(!uids) return;
-    chosen = target.bank.concat(target.props).filter(c=>uids.includes(c.uid));
+    chosen = Array.isArray(uids)
+      ? target.bank.concat(target.props).filter(c=>uids.includes(c.uid)) : [];
+    if(chosen.reduce((s,c)=>s+c.value,0) < due) chosen = botPaymentChoice(target, amount);
   } else {
     const uids = await awaitResponse(target, ()=>askRemote(target, "pay",
       {assets:target.bank.concat(target.props), due:amount, toName:pname(attacker), reason:reason},
       botPaymentChoice(target, amount).map(c=>c.uid)));
-    chosen = target.bank.concat(target.props).filter(c=>uids && uids.includes(c.uid));
+    chosen = Array.isArray(uids)
+      ? target.bank.concat(target.props).filter(c=>uids.includes(c.uid)) : [];
     if(chosen.reduce((s,c)=>s+c.value,0) < due) chosen = botPaymentChoice(target, amount);
   }
   const paidSum = chosen.reduce((s,c)=>s+c.value,0);
@@ -2211,20 +2238,14 @@ function removeFromHand(p, card){
   if(i>=0) p.hand.splice(i,1);
 }
 async function applyPlay(p, card, choice){
-  choice = choice || {};
-  /* Guardia de la regla: nada entra en un conjunto ya completo.
-     La interfaz, los bots y la validación del anfitrión ya lo impiden;
-     si algo llegara hasta aquí, la jugada no se consume. */
-  if(card.type==="prop" && isComplete(p, card.color)) return;
-  if(card.type==="wild" && (!SETS[choice.color] || isComplete(p, choice.color))) return;
-  if(card.type==="action" && choice.mode!=="bank"){
-    if(card.action==="golpe" && SETS[choice.color] && isComplete(p, choice.color)) return;
-    if(card.action==="robo" || card.action==="intercambio"){
-      const t = players[choice.targetId];
-      const target = t && t.props.find(c=>c.uid===choice.uid);
-      if(target && isComplete(p, target.assigned)) return;
-    }
-  }
+  choice = choice && typeof choice==="object" ? choice : {};
+  /* Guardia única de legalidad, la misma que valida las jugadas de los
+     invitados: nada entra en un conjunto ya completo, el objetivo
+     existe y no eres tú mismo, la carta robada/cambiada es suelta, la
+     mejora va a un conjunto completo mejorable, el alquiler es de un
+     barrio que tienes… Si algo ilegal llegara hasta aquí (interfaz,
+     bot o red), la jugada no se consume ni se descarta la carta. */
+  if(!validGuestChoice(p, card, choice)) return;
   removeFromHand(p, card);
   playsLeft--;
   if(card.type==="prop"){
@@ -2445,8 +2466,10 @@ async function chooseTargetsAndPlay(card){
       ownUid = +own;
     }
     const targets = [];
+    const ownCard = ownUid!=null ? mine.props.find(c=>c.uid===ownUid) : null;
     for(const t of others) for(const c of looseProps(t)){
       if(isComplete(mine,c.assigned)) continue;
+      if(ownCard && isComplete(t, ownCard.assigned)) continue;
       targets.push({id:t.id+":"+c.uid, label:cardLabel(c),
         sub:"De "+pname(t)+(countOf(mine,c.assigned)===SETS[c.assigned].need-1?" · ¡te completa el conjunto! ★":""),
         dot:SETS[c.assigned].color, price:c.value+" M"});
@@ -2508,6 +2531,7 @@ async function chooseWildMove(uid){
               +(countOf(mine,from)-1)+"/"+SETS[from].need))
     .map(o=>isComplete(mine,o.id) ? Object.assign({},o,{disabled:true}) : o)
     .concat([cancel]);
+  const seq = gameSeq;
   busy = true; render();
   let moved = false;
   try{
@@ -2516,15 +2540,17 @@ async function chooseWildMove(uid){
       +"</b>. Elige a qué barrio lo mueves: no gasta jugada.",
       opts,
       '<div class="sheetcard">'+cardHTML(card)+"</div>");
-    if(v && v!=="cancel"){ await commitWildMove(card, v); moved = true; }
+    if(v && v!=="cancel" && seq===gameSeq){ await commitWildMove(card, v); moved = true; }
   } finally {
-    busy = false;
-    if(phase==="playing" && current===myId) setWaitingFor(me(), "turn");
-    render();
+    if(seq===gameSeq){
+      busy = false;
+      if(phase==="playing" && current===myId) setWaitingFor(me(), "turn");
+      render();
+    }
   }
   /* Sin jugadas y ya sin comodín de sobra: el turno pasa solo. */
-  if(moved && mode!=="guest" && playsLeft<=0)
-    await maybeAutoEndTurn(me(), gameSeq);
+  if(moved && mode!=="guest" && playsLeft<=0 && seq===gameSeq)
+    await maybeAutoEndTurn(me(), seq);
 }
 
 /* ================= Inteligencia de los bots ================= */
@@ -2612,7 +2638,8 @@ function botChooseMove(p){
     })[0];
     let best=null;
     for(const t of others) for(const c of looseProps(t)){
-      if(isComplete(p,c.assigned) || c.assigned===give.assigned) continue;
+      if(isComplete(p,c.assigned) || c.assigned===give.assigned
+         || isComplete(t,give.assigned)) continue;
       let score = countOf(p,c.assigned)*22;
       if(countOf(p,c.assigned)===SETS[c.assigned].need-1) score+=90;
       if(!best||score>best.score) best={score,targetId:t.id,uid:c.uid,ownUid:give.uid};
@@ -2700,11 +2727,16 @@ async function discardDownTo7(p){
   }
   else if(p.id===myId){
     uids = await awaitResponse(p, ()=>localDiscardChoice(p.hand, excess));
-    if(!uids) return;
   }
   else uids = await awaitResponse(p, ()=>
     askRemote(p, "discard", {hand:p.hand, excess:excess}, botDiscardUids(p)));
-  if(!uids || uids.length!==excess) uids = botDiscardUids(p);
+  /* La respuesta debe ser exactamente `excess` cartas distintas de su
+     mano; cualquier otra cosa (incluido no responder) descarta como
+     un bot, para que nadie se quede con más de 7 cartas. */
+  if(!Array.isArray(uids) || uids.length!==excess
+     || new Set(uids).size!==excess
+     || !uids.every(u=>p.hand.some(c=>c.uid===u)))
+    uids = botDiscardUids(p);
   for(const u of uids){
     const i = p.hand.findIndex(c=>c.uid===u);
     if(i>=0){ discardPile.push(p.hand[i]); p.hand.splice(i,1); }
@@ -2773,8 +2805,12 @@ async function playBotTurn(p, seq){
     const move = botChooseMove(p);
     if(!move) break;
     const t0 = Date.now();
+    const playsBefore = playsLeft;
     showBotPlay(p, move.card, move.choice);
     await applyPlay(p, move.card, move.choice);
+    /* Si la jugada elegida resultara ilegal y no se consumiera, el bot
+       la repetiría en bucle para siempre: se corta y termina su turno. */
+    if(playsLeft===playsBefore && phase==="playing") break;
     if(seq===gameSeq && phase==="playing"){
       botRearrangeWilds(p);
       if(phase==="playing"){ setWaitingFor(p, "turn"); render(); }
@@ -2785,9 +2821,14 @@ async function playBotTurn(p, seq){
       await paceSleep(rest);
     }
   }
-  if(seq!==gameSeq || phase!=="playing"){ busy=false; render(); return; }
+  /* Si esta partida ya se abandonó y empezó otra, no tocar su estado
+     (poner busy=false aquí podría arrancar un segundo turno de bot
+     en la partida nueva). */
+  if(seq!==gameSeq) return;
+  if(phase!=="playing"){ busy=false; render(); return; }
   botRearrangeWilds(p);
-  if(seq!==gameSeq || phase!=="playing"){ busy=false; render(); return; }
+  if(seq!==gameSeq) return;
+  if(phase!=="playing"){ busy=false; render(); return; }
   await endTurnFor(p, seq, playsLeft<=0);
 }
 async function runTurn(seq){
@@ -2822,8 +2863,9 @@ async function endTurnFor(p, seq, auto){
   }
   await discardDownTo7(p);
   if(auto && animationsOn) await sleep(650);
+  if(seq!==gameSeq) return;
   busy = false;
-  if(seq!==gameSeq || phase!=="playing") return;
+  if(phase!=="playing") return;
   if(!auto) addLog(esc(pname(p))+" "+verb(p,"terminas","termina")+" su turno.","sys");
   nextTurn(seq);
 }
@@ -2979,6 +3021,9 @@ async function showLog(){
 $("logBtn").addEventListener("click", ()=>{ if($("overlay").hidden) showLog(); });
 $("btnHow").addEventListener("click", ()=>{ if($("overlay").hidden) showHelp(); });
 $("newBtn").addEventListener("click", async ()=>{
+  /* Con una hoja abierta (pago, bloqueo, descarte…) no se abre otra
+     encima: primero hay que responder a lo que te están pidiendo. */
+  if(!$("overlay").hidden) return;
   if(mode!=="solo" && phase==="playing"){
     const v = await askChoice("¿Salir de la partida?",
       mode==="host" ? "Eres el anfitrión: si sales, la partida termina para todos."
@@ -3240,6 +3285,27 @@ function ensurePeerConnected(){
 }
 function recreatePeer(){
   const old = peer; peer = null; peerOnline = false;
+  /* Destruir el peer cierra sus conexiones de datos. Se sueltan antes
+     de destruirlo para que sus eventos de cierre no liberen asientos
+     ni conviertan a nadie en bot: los invitados vuelven a entrar con
+     su clientId y recuperan su sitio. */
+  if(mode==="host") guestConns.clear();
+  if(mode==="guest" && joinState){
+    hostConn = null;
+    joinState.activeConn = null;
+    joinState.joinSentConn = null;
+    joinState.pendingConns = [];
+    if(joinState.welcomed && !joinState.searching){
+      /* Tenía sitio y la conexión murió sin avisar: a buscar la sala
+         otra vez en cuanto el peer nuevo esté registrado. */
+      joinState.searching = true;
+      joinState.rejoining = true;
+      joinState.deadline = Date.now()+45000;
+      joinState.lastAttemptAt = 0;
+      guestBusy = false;
+      startJoinTicker();
+    }
+  }
   if(old && !old.destroyed){ try{ old.destroy(); }catch(e){} }
   if(mode==="host" && hostInfo) openHostPeer();
   else if(mode==="guest" && joinState) openGuestPeer();
@@ -3306,7 +3372,15 @@ function wirePeerEvents(p, gen){
       toast(mode==="host"
         ? "Se ha cortado la conexión con el servicio de salas. Reconectando… la partida sigue."
         : "Reconectando…");
-    schedulePeerReconnect(intentionalCycle ? 60 : 700);
+    /* El ciclo intencional (volver de segundo plano) reconecta al
+       momento, pero solo una vez: si el re-registro choca con el
+       registro anterior aún vivo en el broker (unavailable-id), los
+       siguientes intentos esperan cada vez más en vez de martillar
+       el broker cada 60 ms. */
+    const wasIntentional = intentionalCycle;
+    intentionalCycle = false;
+    schedulePeerReconnect(wasIntentional ? 60
+      : Math.min(700*Math.pow(1.6, reconnectAttempts), 8000));
   });
   p.on("close", ()=>{
     if(gen!==connGen || peer!==p) return;
@@ -3327,19 +3401,23 @@ function handlePeerError(err, gen, p){
   }
   if(type==="unavailable-id"){
     peerOnline = false;
-    if(mode==="host" && hostInfo && !peerOpenedOnce && hostInfo.codeAttempts<6){
-      /* Código recién generado que ya existía: se genera otro. */
+    if(mode==="host" && hostInfo && !peerOpenedOnce){
+      /* Código recién generado que ya existía: se genera otro, sin
+         límite de intentos (con límite, al agotarlo se reintentaba el
+         mismo código ocupado en bucle para siempre). */
       hostInfo.codeAttempts++;
       roomCode = makeCode();
       if(hostInfo.visibility==="public") startBoardAnnounce(); // retira el código viejo y anuncia el nuevo
       rerenderLobby(); refreshConnStatus();
-      toast("Ese código estaba en uso; tu nuevo código es "+roomCode);
+      if(hostInfo.codeAttempts<=3)
+        toast("Ese código estaba en uso; tu nuevo código es "+roomCode);
       setTimeout(()=>{ if(gen===connGen) recreatePeer(); }, 300);
     } else {
       /* Re-registro con el mismo código: el registro anterior puede
-         estar expirando; se reintenta sin cambiar el código. */
+         estar expirando; se reintenta sin cambiar el código, con
+         espera creciente. */
       refreshConnStatus(); rerenderLobby();
-      schedulePeerReconnect(2500);
+      schedulePeerReconnect(Math.min(1200*Math.pow(1.6, reconnectAttempts), 8000));
     }
     return;
   }
@@ -3347,7 +3425,7 @@ function handlePeerError(err, gen, p){
      || type==="server-error" || type==="disconnected"){
     peerOnline = false;
     refreshConnStatus(); rerenderLobby();
-    schedulePeerReconnect(900);
+    schedulePeerReconnect(Math.min(900*Math.pow(1.6, reconnectAttempts), 8000));
     return;
   }
   if(type==="browser-incompatible" || type==="invalid-key"
@@ -3430,7 +3508,8 @@ function mqttPublishPkt(topic, payload, retain, qos, packetId){
 function boardClient(url, opts){
   const c = {url:url, ws:null, buf:new Uint8Array(0), connected:false, closed:false,
     attempts:0, reconnectTimer:null, pingTimer:null, connectTimer:null,
-    packetSeq:1, pubackWaiters:new Map(), everConnected:false, failedOnce:false};
+    packetSeq:1, pubackWaiters:new Map(), everConnected:false, failedOnce:false,
+    lastRxAt:0};
   function setState(){ if(opts.onState) opts.onState(c); }
   function nextId(){ c.packetSeq = (c.packetSeq%60000)+1; return c.packetSeq; }
   function sendRaw(bytes){
@@ -3468,6 +3547,7 @@ function boardClient(url, opts){
     ws.onclose = ()=>{ if(c.ws===ws) fail(); };
   }
   function onData(chunk){
+    c.lastRxAt = Date.now();
     const merged = new Uint8Array(c.buf.length+chunk.length);
     merged.set(c.buf); merged.set(chunk, c.buf.length); c.buf = merged;
     while(true){
@@ -3478,7 +3558,11 @@ function boardClient(url, opts){
         digit = c.buf[i++]; len += (digit&127)*mult; mult *= 128;
         if(i>5){ malformed = true; break; }
       }while(digit&128);
-      if(malformed || len>8192){ fail(); return; }
+      /* Un paquete enorme de un tercero no debe tumbar la conexión
+         (quien publica basura en el tablón no puede dejar a todos sin
+         lista): se descarta al procesarlo; solo un tamaño absurdo
+         corta la conexión. */
+      if(malformed || len>65536){ fail(); return; }
       if(c.buf.length < i+len) return;
       const type = c.buf[0], body = c.buf.slice(i, i+len);
       c.buf = c.buf.slice(i+len);
@@ -3491,9 +3575,18 @@ function boardClient(url, opts){
     if(kind===0x20){ // CONNACK
       if(body.length<2 || body[1]!==0){ fail(); return; }
       c.connected = true; c.everConnected = true; c.attempts = 0;
+      c.lastRxAt = Date.now();
       if(c.connectTimer){ clearTimeout(c.connectTimer); c.connectTimer = null; }
       if(c.pingTimer) clearInterval(c.pingTimer);
-      c.pingTimer = setInterval(()=>sendRaw(mqttPacket(0xc0, [])), 25000);
+      c.pingTimer = setInterval(()=>{
+        /* Conexión zombi: el socket parece abierto pero el broker ya
+           no responde ni al PINGREQ (red cambiada, app congelada en
+           segundo plano…). Sin esto, el anfitrión creía estar
+           anunciado y la lista creía estar conectada, sin estarlo.
+           Si no llega nada en 70 s, se reconecta y se reanuncia. */
+        if(c.connected && Date.now()-c.lastRxAt > 70000){ fail(); return; }
+        sendRaw(mqttPacket(0xc0, []));
+      }, 25000);
       if(opts.subscribeTopic){
         const id = nextId();
         sendRaw(mqttPacket(0x82, [new Uint8Array([id>>8, id&255]),
@@ -3512,8 +3605,9 @@ function boardClient(url, opts){
         if(body.length < off+2) return;
         pid = (body[off]<<8)|body[off+1]; off += 2;
       }
-      const payload = boardDec.decode(body.slice(off));
       if(qos===1) sendRaw(mqttPacket(0x40, [new Uint8Array([pid>>8, pid&255])]));
+      if(body.length-off > 4096) return; // anuncio imposible: se ignora
+      const payload = boardDec.decode(body.slice(off));
       if(opts.onMessage) opts.onMessage(topic, payload);
     } else if(kind===0x40){ // PUBACK
       if(body.length>=2){
@@ -3547,6 +3641,7 @@ function boardClient(url, opts){
     if(c.reconnectTimer){ clearTimeout(c.reconnectTimer); c.reconnectTimer = null; }
     if(c.pingTimer){ clearInterval(c.pingTimer); c.pingTimer = null; }
     if(c.connectTimer){ clearTimeout(c.connectTimer); c.connectTimer = null; }
+    c.pubackWaiters.forEach(w=>w(false)); c.pubackWaiters.clear();
     const ws = c.ws;
     const finish = ()=>{
       if(c.ws===ws) c.ws = null;
@@ -3563,7 +3658,7 @@ function boardClient(url, opts){
       let done = false;
       const fin = ()=>{ if(!done){ done = true; finish(); } };
       c.pubackWaiters.set(id, fin);
-      setTimeout(fin, 700);
+      setTimeout(fin, 1500);
       try{ ws.send(mqttPublishPkt(withdrawTopic, "", true, 1, id)); }
       catch(e){ fin(); }
     } else {
@@ -3816,12 +3911,19 @@ async function formPublicRooms(){
     + '<div class="publist" id="pubList"></div>'
     + '<button type="button" class="linkbtn" id="pubClose">Volver</button>');
   wireNameField("pubName");
+  let lastListSig = null;
   const renderList = ()=>{
     const listEl = $("pubList"), statusEl = $("pubStatus");
     if(!listEl || !statusEl || !boardList) return;
     const status = boardListStatus();
     const rooms = Array.from(boardList.rooms.values())
       .sort((a,b)=>b.cur-a.cur || a.host.localeCompare(b.host)).slice(0,50);
+    /* Sin cambios no se repinta: reconstruir la lista cada 2 s hacía
+       que el botón «Unirme» se sustituyera bajo el dedo al tocarlo. */
+    const sig = status+"|"+(Date.now()-boardList.openedAt<12000?"wait":"done")
+      +"|"+rooms.map(r=>r.code+":"+r.cur+"/"+r.max+":"+r.host+":"+(r.bots?1:0)).join(",");
+    if(sig===lastListSig) return;
+    lastListSig = sig;
     if(status==="online")
       statusEl.innerHTML = '<span class="dot on" aria-hidden="true"></span>Conectado al tablón público';
     else if(status==="connecting")
@@ -3889,7 +3991,7 @@ async function formJoin(){
   });
   const v = await promise;
   if(v && typeof v==="object"){
-    if(v.code.length!==5){ showError("Código incompleto","El código de la sala tiene 5 caracteres. Revísalo y vuelve a intentarlo."); return; }
+    if(!/^[A-Z0-9]{5}$/.test(v.code)){ showError("Código no válido","El código de la sala tiene 5 letras o números (sin I, L, O, 0 ni 1). Revísalo y vuelve a intentarlo."); return; }
     joinRoom(v.name, v.code);
   }
 }
@@ -3993,6 +4095,13 @@ function onHostPeerOpen(){
     } else {
       toast("Sala en línea otra vez: código "+roomCode);
       if(autoFillSecs<=0) $("lobbyCountdown").textContent = "";
+    }
+    /* Si la sala se llenó mientras estaba sin registro, el arranque
+       automático quedó en espera: ahora que vuelve a estar en línea,
+       empieza. */
+    if(lobbySeats.length && lobbySeats.every(s=>s)){
+      $("lobbyCountdown").textContent = "¡Sala completa! Empezando…";
+      setTimeout(()=>{ if(phase==="lobby" && peerOnline) startHostGame(); }, 900);
     }
   }
   refreshConnStatus();
@@ -4121,7 +4230,13 @@ function startHostGame(){
   const botPool = BOT_DEFS.filter(b=>!usedNames.includes(b.name));
   let bi = 0;
   const seats = lobbySeats.map((s,i)=>{
-    if(s) return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:false, color:HUMAN_COLORS[i]};
+    /* Un asiento cuyo invitado ya no tiene conexión abierta empieza
+       como bot (con su nombre): si vuelve a entrar, recupera su sitio
+       como persona. Sin esto, su turno bloquearía la partida. */
+    const conn = guestConns.get(i);
+    if(s && (i===0 || (conn && conn.open)))
+      return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:false, color:HUMAN_COLORS[i]};
+    if(s) return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:true, color:HUMAN_COLORS[i]};
     const b = botPool[bi++] || BOT_DEFS[bi % BOT_DEFS.length];
     return {name:b.name, isBot:true, color:b.color};
   });
@@ -4155,14 +4270,30 @@ function broadcastState(){
 }
 function askRemote(player, kind, payload, defaultValue){
   const conn = guestConns.get(player.id);
-  if(!conn) return Promise.resolve(defaultValue);
+  if(!conn || !conn.open) return Promise.resolve(defaultValue);
   const promptId = ++promptSeq;
   setWaitingFor(player, "response");
   render();
   return new Promise(resolve=>{
-    pendingPrompts.set(promptId, {resolve:resolve, playerId:player.id, defaultValue:defaultValue});
+    /* Si el invitado no responde en 90 s (app en segundo plano, móvil
+       bloqueado…) se aplica la opción por defecto en vez de dejar la
+       partida bloqueada para todos. Su respuesta tardía se ignora. */
+    const timer = setTimeout(()=>{
+      if(pendingPrompts.delete(promptId)){
+        clearWaitingFor(player);
+        addLog(esc(pname(player))+" no ha respondido a tiempo: se aplica la opción automática.","sys");
+        render();
+        resolve(defaultValue);
+      }
+    }, 90000);
+    pendingPrompts.set(promptId, {
+      resolve:value=>{ clearTimeout(timer); resolve(value); },
+      playerId:player.id, defaultValue:defaultValue});
     try{ conn.send({t:"prompt", promptId:promptId, kind:kind, payload:payload}); }
-    catch(e){ pendingPrompts.delete(promptId); clearWaitingFor(player); resolve(defaultValue); }
+    catch(e){
+      clearTimeout(timer);
+      pendingPrompts.delete(promptId); clearWaitingFor(player); resolve(defaultValue);
+    }
   });
 }
 function validGuestChoice(p, card, choice){
@@ -4181,12 +4312,17 @@ function validGuestChoice(p, card, choice){
     case "rentColor": return card.colors.includes(choice.color) && countOf(p,choice.color)>0;
     case "rentLibre": return !!t && t!==p && countOf(p,choice.color)>0;
     case "cobrador": return !!t && t!==p;
-    case "robo": return !!t && looseProps(t).some(c=>c.uid===choice.uid
+    case "robo": return !!t && t!==p && looseProps(t).some(c=>c.uid===choice.uid
       && !isComplete(p, c.assigned));
-    case "intercambio": return !!t && looseProps(t).some(c=>c.uid===choice.uid
-        && !isComplete(p, c.assigned))
-      && p.props.some(c=>c.uid===choice.ownUid);
-    case "golpe": return !!t && completeSets(t).includes(choice.color)
+    case "intercambio": {
+      if(!t || t===p) return false;
+      const own = p.props.find(c=>c.uid===choice.ownUid);
+      /* Tampoco puede entrar tu carta en un conjunto completo suyo. */
+      return !!own && !isComplete(t, own.assigned)
+        && looseProps(t).some(c=>c.uid===choice.uid
+          && !isComplete(p, c.assigned));
+    }
+    case "golpe": return !!t && t!==p && completeSets(t).includes(choice.color)
       && !isComplete(p, choice.color);
     default: return false;
   }
@@ -4198,11 +4334,13 @@ async function handleGuestMove(slot, msg){
   }
   const card = p.hand.find(c=>c.uid===msg.cardUid);
   if(!card || !validGuestChoice(p, card, msg.choice)){ broadcastState(); return; }
+  const seq = gameSeq;
   busy = true; waitingFor = null; render();
   try{ await applyPlay(p, card, msg.choice || {}); }
   catch(e){ /* jugada inválida a mitad: se resincroniza abajo */ }
+  if(seq!==gameSeq) return;
   busy = false;
-  if(await maybeAutoEndTurn(p, gameSeq)) return;
+  if(await maybeAutoEndTurn(p, seq)) return;
   if(phase==="playing"){
     const cur = players[current];
     setWaitingFor(cur, "turn");
@@ -4234,12 +4372,26 @@ function handleGuestEndTurn(slot){
   endTurnFor(p, gameSeq);
 }
 /* Si un humano se desconecta en su turno, el bot que lo sustituye
-   continúa en cuanto el motor queda libre. */
+   continúa en cuanto el motor queda libre. Y si su conexión murió sin
+   avisar (sin evento de cierre) y es su turno, a los 8 s sin conexión
+   abierta un bot ocupa su sitio hasta que vuelva a entrar. */
 setInterval(()=>{
-  if((mode==="host"||mode==="solo") && phase==="playing" && !busy
-     && players[current] && players[current].isBot){
-    playBotTurn(players[current], gameSeq);
+  if(mode!=="host" && mode!=="solo") return;
+  if(phase!=="playing") return;
+  const cur = players[current];
+  if(mode==="host" && cur && !cur.isBot && cur.id!==0){
+    const conn = guestConns.get(cur.id);
+    if(conn && conn.open){ cur._noConnSince = 0; }
+    else if(!cur._noConnSince){ cur._noConnSince = Date.now(); }
+    else if(Date.now()-cur._noConnSince > 8000 && !busy){
+      cur._noConnSince = 0;
+      cur.isBot = true;
+      addLog("<b>"+esc(pname(cur))+"</b> no responde: un bot ocupa su sitio mientras intenta volver.","sys");
+      toast(pname(cur)+" no responde: un bot ocupa su sitio mientras intenta volver");
+      render();
+    }
   }
+  if(!busy && cur && cur.isBot) playBotTurn(cur, gameSeq);
 }, 900);
 
 /* ---------- Invitado ---------- */
@@ -4296,6 +4448,21 @@ function startJoinTicker(){
       $("lobbyCountdown").textContent = joinState.welcomed
         ? "Reconectando con la sala "+joinState.code+"… quedan "+left+" s de intentos"
         : "Buscando la sala "+joinState.code+"… seguiremos intentándolo "+left+" s";
+    /* Conexión abierta y «join» enviado pero sin respuesta en 8 s
+       (anfitrión congelado en segundo plano, por ejemplo): esa
+       conexión está muerta aunque parezca abierta. Se cierra y se
+       reintenta con otra, en vez de esperar a ella hasta agotar el
+       plazo sin probar ninguna más. */
+    if(joinState.joinSentConn && joinState.joinSentAt
+       && Date.now()-joinState.joinSentAt > 8000){
+      const dead = joinState.joinSentConn;
+      joinState.joinSentConn = null;
+      joinState.joinSentAt = 0;
+      if(joinState.activeConn===dead){ joinState.activeConn = null; hostConn = null; }
+      joinState.pendingConns = joinState.pendingConns.filter(c=>c!==dead);
+      try{ dead.close(); }catch(e){}
+      joinState.lastAttemptAt = 0;
+    }
     if(Date.now()-joinState.lastAttemptAt >= 3000) attemptGuestConnect();
   }, 500);
 }
@@ -4336,6 +4503,7 @@ function attemptGuestConnect(){
       return;
     }
     joinState.joinSentConn = conn;
+    joinState.joinSentAt = Date.now();
     joinState.activeConn = conn;
     hostConn = conn;
     try{ conn.send({t:"join", name:joinState.name, clientId:joinState.clientId}); }catch(e){}
@@ -4384,6 +4552,8 @@ function handleHostConnClose(conn){
   hostConn = null;
   joinState.activeConn = null;
   joinState.joinSentConn = null;
+  joinState.joinSentAt = 0;
+  guestBusy = false; // la jugada en curso se resincroniza al volver
   /* Ya tenía sitio: intenta volver a la misma sala con el mismo
      identificador, para recuperar su asiento si el anfitrión sigue. */
   joinState.searching = true;
@@ -4401,6 +4571,7 @@ function guestWelcomed(){
   joinState.welcomed = true;
   joinState.searching = false;
   joinState.rejoining = false;
+  joinState.joinSentAt = 0;
   for(const c of joinState.pendingConns)
     if(c!==joinState.activeConn){ try{c.close();}catch(e){} }
   joinState.pendingConns = joinState.activeConn ? [joinState.activeConn] : [];
@@ -4415,7 +4586,7 @@ function handleHostMessage(msg, conn){
     if(conn && joinState){ joinState.activeConn = conn; hostConn = conn; }
     const firstTime = !(joinState && joinState.welcomed);
     const slot = seatIndex(msg.slot, []);
-    if(slot!=null) myId = slot;
+    if(slot!=null && slot>=0 && slot<5) myId = slot;
     roomCode = safeText(msg.code, roomCode).slice(0,8);
     guestWelcomed();
     if(firstTime) toast("Has entrado en la sala "+roomCode);
@@ -4476,7 +4647,8 @@ function sanitizeWaitingFor(value, roster, currentSeat, resolving){
   return waiting;
 }
 function applySnapshot(snap){
-  if(!snap || typeof snap!=="object" || !Array.isArray(snap.players)) return;
+  if(!snap || typeof snap!=="object" || !Array.isArray(snap.players)
+     || snap.players.length<2 || snap.players.length>5) return;
   const nextPlayers = snap.players.map((raw,i)=>{
     const p = raw && typeof raw==="object" ? raw : {};
     const improvements = {};
