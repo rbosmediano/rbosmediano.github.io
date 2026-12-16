@@ -108,13 +108,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .home-btn.primary .ic{background:rgba(255,255,255,.24)}
 .home .howto{margin-top:8px;background:none;border:0;color:#fff;font-weight:800;font-size:15.5px;
   text-decoration:underline;text-underline-offset:4px;padding:10px 14px}
-.home .goal{display:flex;gap:8px;justify-content:center;margin:8px auto 0;width:min(460px,100%)}
-.home .goal div{flex:1;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.28);
-  border-radius:15px;padding:8px 6px;font-size:12px;font-weight:750;line-height:1.3;backdrop-filter:blur(4px)}
-.home .goal b{display:block;font-family:var(--display);font-size:19px;color:var(--gold2)}
 @media(max-height:640px){
-  .home .goal{display:none}
-  .home .skyline{display:none}
+    .home .skyline{display:none}
   .home .fan .pcard{--cw:min(74px,23vw,13dvh)}
   .home h1{font-size:min(clamp(32px,9vw,44px),9dvh);margin:8px 0 4px}
   .home .tagline{font-size:13.5px;margin-bottom:11px}
@@ -142,8 +137,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   .home-btn{min-height:58px;padding:9px 16px}
   .home-btn .ic{width:38px;height:38px;border-radius:12px}
   .home .howto{padding:5px 14px;margin-top:2px}
-  .home .goal{display:none}
-}
+  }
 
 /* ================= GAME LAYOUT ================= */
 #gameView{position:relative;height:100%;display:flex;flex-direction:column;gap:7px;
@@ -288,8 +282,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{
    En la mesa rival el nombre largo se abrevia solo en este modo. */
 .mesa.stacklabel .grouplabel{flex-direction:column;gap:0;line-height:1.02;text-align:center}
 .mesa.stacklabel .grouplabel .gdot{display:none}
-.opp .mesa.stacklabel .gname-full{display:none}
-.opp .mesa.stacklabel .gname-short{display:inline}
+.opp .mesa.tiny .gname-full,.you .mesa.tiny .gname-full{display:none}
+.opp .mesa.tiny .gname-short,.you .mesa.tiny .gname-short{display:inline}
 /* Ficha de rival (4+ barrios): una carta por barrio con el símbolo
    grande arriba y, debajo de él dentro de la propia carta, el
    nombre y la fracción («Brisa / 1/3»). Así la etiqueta no roba
@@ -301,13 +295,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .mesa.ficha .fanrow{position:relative}
 .mesa.ficha .minicard .mband{align-items:flex-start}
 .mesa.ficha .minicard .mband svg{width:66%;height:54%;margin-top:5%}
-.opp .mesa.ficha{--mr:1.52}
+.opp .mesa.ficha{--mr:1.4}
 .opp .mesa.ficha.stacklabel{gap:4px 3px}
 .mesa.ficha .fanrow{padding:0}
 .opp .mesa.ficha.stacklabel .grouplabel{position:absolute;left:0;right:0;bottom:0;z-index:2;
   background:rgba(255,253,246,.96);color:#1d2a24;overflow:hidden;
   border-radius:0 0 calc(var(--mw)*.14) calc(var(--mw)*.14);
-  padding:1px 0 2px;font-size:clamp(8.2px,calc(var(--mw)*.29),13px);letter-spacing:-.03em}
+  padding:1px 0 2px;font-size:clamp(7.8px,calc(var(--mw)*.29),13px);letter-spacing:-.03em}
 .mesa.ficha .grouplabel .gname,.mesa.ficha .grouplabel .gfrac{max-width:100%}
 .mesa.ficha .setgroup[data-cards="2"] .minicard{
   box-shadow:2px 2px 0 rgba(20,40,30,.38),0 2px 5px rgba(2,32,24,.3)}
@@ -565,7 +559,7 @@ button.pilechip:active{background:rgba(255,255,255,.3)}
   .pilechip{padding:6px 9px;font-size:12px}
 }
 .hand{flex:none;position:relative;height:var(--handH)}
-.hand .pcard{position:absolute;left:0;top:0;margin:0;
+.hand .pcard{position:absolute;left:0;top:0;margin:0;font-size:calc(var(--cw)*.116);
   transition:transform .22s ease,box-shadow .22s ease}
 .hand .pcard.enter{animation:dealIn .45s cubic-bezier(.2,.9,.3,1.2) backwards}
 @keyframes dealIn{from{opacity:0;transform:translateY(-34px) rotate(-5deg) scale(.82)}
@@ -638,9 +632,16 @@ button.pilechip:active{background:rgba(255,255,255,.3)}
 .pcard .amount small{font-size:.5em}
 .pcard.money .cdesc{color:#2c6b4a;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.72em}
 button.pcard{cursor:pointer}
+.hand.fan .pcard .band .val{position:absolute;left:.45em;top:2.35em;z-index:2;
+  box-shadow:0 2px 5px rgba(2,32,24,.35)}
 .hand .pcard.sel{transform:translateY(-15px) scale(1.055) rotate(0deg);z-index:60 !important;
   outline:3.5px solid var(--gold);outline-offset:-1px;
   box-shadow:0 20px 34px rgba(2,32,24,.5),0 0 0 6px rgba(244,185,66,.28)}
+@media(max-width:760px){
+  /* En móvil la carta tocada se levanta y se amplía sobre las demás
+     sin desplazar el resto de la mano. */
+  .hand .pcard.sel{transform:translateY(-20px) scale(1.15) rotate(0deg)}
+}
 .pcard.sel{outline:3.5px solid var(--accent);outline-offset:-1px;
   box-shadow:0 14px 26px rgba(2,32,24,.42)}
 .fly-clone{position:fixed;z-index:65;pointer-events:none;margin:0;
@@ -779,10 +780,42 @@ button.pcard{cursor:pointer}
 .bigbtn:active{transform:translateY(1px) scale(.99)}
 .bigbtn:disabled{background:var(--chip);color:var(--muted);box-shadow:none}
 .linkbtn{display:block;width:100%;background:none;border:0;color:var(--muted);font-weight:800;font-size:15px;padding:12px}
-.helpbody{font-size:15px;line-height:1.55;font-weight:600}
-.helpbody h3{font-family:var(--display);font-size:18px;margin:16px 0 4px}
-.helpbody p,.helpbody li{margin:4px 0}
-.helpbody ul{margin:4px 0;padding-left:20px}
+.helpbody{font-size:15.5px;line-height:1.45;font-weight:600}
+.helpbody h3{font-family:var(--display);font-size:19px;margin:18px 0 6px}
+.helpbody h3:first-child{margin-top:2px}
+.helpbody p{margin:4px 0}
+.helpsteps{list-style:none;counter-reset:step;margin:6px 0;padding:0;
+  display:flex;flex-direction:column;gap:8px}
+.helpsteps li{counter-increment:step;display:flex;gap:11px;align-items:flex-start}
+.helpsteps li::before{content:counter(step);flex:none;width:27px;height:27px;
+  border-radius:50%;display:grid;place-items:center;margin-top:1px;
+  background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--goldink);
+  font-family:var(--display);font-weight:800;font-size:15px;
+  box-shadow:0 3px 7px rgba(92,61,0,.3)}
+/* Cuadrícula de barrios: símbolo y color reales de cada carta */
+.setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));
+  gap:8px;margin:8px 0 4px}
+.settile{display:flex;gap:10px;align-items:center;background:var(--chip);
+  border-radius:14px;padding:9px 11px;min-width:0}
+.settile .seticon{flex:none;width:42px;height:42px;border-radius:12px;color:#fff;
+  display:grid;place-items:center;
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.4)}
+.settile .seticon svg{width:26px;height:26px}
+.settile b{font-family:var(--display);font-size:16px;display:block;line-height:1.1}
+.settile .setmeta{font-size:12.5px;font-weight:750;color:var(--muted);
+  display:block;margin-top:2px;line-height:1.35}
+.settile .setmeta .dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+  margin-right:3px;vertical-align:-1px;border:1.5px solid rgba(0,0,0,.18)}
+/* Resumen breve de comodín y acciones */
+.actiongrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:7px;margin:8px 0 4px}
+.actionrow{display:flex;gap:10px;align-items:center;background:var(--chip);
+  border-radius:14px;padding:8px 11px;font-size:14px;line-height:1.35;min-width:0}
+.actionrow .seticon{flex:none;width:36px;height:36px;border-radius:11px;color:#fff;
+  display:grid;place-items:center;
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.4)}
+.actionrow .seticon svg{width:22px;height:22px}
+.actionrow b{font-family:var(--display)}
 .log{font-size:14px;line-height:1.5;font-weight:600}
 .log div{padding:5px 2px;border-bottom:1px solid var(--line)}
 .log .sys{color:var(--muted)}
@@ -827,7 +860,7 @@ button.pcard{cursor:pointer}
   .home .tagline{display:none}
   .home-actions{flex-direction:row;width:min(860px,100%)}
   .home-btn{flex:1;min-height:56px}
-  .home .goal,.home .skyline{display:none}
+  .home .skyline{display:none}
 }
 /* ===== Rebalanceo de mesas: todos los barrios visibles =====
    Móvil/tableta estrecha: con 3-4 rivales ya no van en una fila de
@@ -890,6 +923,37 @@ button.pcard{cursor:pointer}
   #gameView[data-density="crowded"]:has(#opps[data-n="3"]) .opps{height:clamp(190px,24.5dvh,224px)}
   #gameView[data-density="crowded"]:has(#opps[data-n="4"]) .opps{height:clamp(200px,26dvh,236px)}
 }
+@media(max-width:760px) and (min-height:521px){
+  /* Con 2+ rivales el panel es estrecho y en una fila el nombre se
+     truncaba («Lu…», «M…»): avatar+nombre+mano arriba y banco+
+     conjuntos debajo. El alto de cada panel lo pone layoutHand
+     según los barrios que haya; vacío o con pocos, es compacto. */
+  .opps[data-n="2"] .opp,.opps[data-n="3"] .opp,.opps[data-n="4"] .opp{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr);row-gap:2px}
+  .opps[data-n="2"] .opp .row1,.opps[data-n="3"] .opp .row1,
+  .opps[data-n="4"] .opp .row1{grid-column:1;grid-row:1}
+  .opps[data-n="2"] .opp .meta,.opps[data-n="3"] .opp .meta,
+  .opps[data-n="4"] .opp .meta{grid-column:1;grid-row:2;margin-top:0}
+  .opps[data-n="2"] .opp .mesa,.opps[data-n="3"] .opp .mesa,
+  .opps[data-n="4"] .opp .mesa{grid-column:1;grid-row:3}
+  .opps[data-n] .opp .avatar{display:grid;width:20px;height:20px;font-size:11.5px}
+  .opps[data-n] .opp .avatar .badge{width:11px;height:11px;right:-2px;bottom:-2px}
+  .opps[data-n] .opp .avatar .badge svg{width:7.5px;height:7.5px}
+  .opps[data-n] .opp .nm{font-size:13px}
+  .opp .empty-note{font-size:12px;white-space:nowrap}
+}
+@media(min-width:761px) and (max-width:1100px) and (min-height:521px){
+  .opps[data-n="3"] .opp,.opps[data-n="4"] .opp{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr);row-gap:2px}
+  .opps[data-n="3"] .opp .row1,.opps[data-n="4"] .opp .row1{grid-column:1;grid-row:1}
+  .opps[data-n="3"] .opp .meta,.opps[data-n="4"] .opp .meta{
+    grid-column:1;grid-row:2;margin-top:0}
+  .opps[data-n="3"] .opp .mesa,.opps[data-n="4"] .opp .mesa{grid-column:1;grid-row:3}
+  .opps[data-n="3"] .opp .avatar,.opps[data-n="4"] .opp .avatar{
+    width:24px;height:24px;font-size:13px}
+}
 .detailgroup{margin:0 0 14px;text-align:left}
 .sheet>.bigbtn:last-child{position:sticky;bottom:0;box-shadow:0 -8px 20px rgba(0,0,0,.25)}
 /* Detalle del rival: cabecera y botón Cerrar en flujo, siempre visibles;
@@ -934,6 +998,9 @@ button.pcard{cursor:pointer}
 .topbar .animtoggle[aria-checked="true"] .track::after{left:18px}
 .topbar .animtoggle .state{min-width:44px}
 .animtoggle .short{display:none}
+.animtoggle .ticon{display:inline-flex;flex:none}
+.animtoggle .ticon svg{width:18px;height:18px}
+.topbar .animtoggle .ticon svg{width:16px;height:16px}
 @media(max-width:640px){
   .topbar .animtoggle .state{display:none}
   .topbar .animtoggle{gap:5px;padding:5px 7px}
@@ -944,14 +1011,19 @@ button.pcard{cursor:pointer}
 }
 @media(max-width:480px){
   /* Cabecera de partida en móvil: código + dos interruptores +
-     Registro/Ayuda/Salir sin desbordar. Los interruptores se quedan
-     con su pista (el aria-label sigue diciendo qué son). */
+     Registro/Ayuda/Salir sin desbordar ni cortarse por la derecha.
+     Cada interruptor lleva su icono (destellos = animaciones,
+     altavoz = sonidos) junto a la pista; contra bots, sin código
+     de sala, cabe también la etiqueta corta. */
   .topbar .animtoggle .short{display:none}
-  .topbar .animtoggle{padding:5px 6px}
-  .topbar .animtoggle .track{width:32px}
-  .topbar .animtoggle[aria-checked="true"] .track::after{left:15px}
-  .topbar .ghostbtn{padding:6px 7px;font-size:11.5px}
-  #roomCodeChip{padding:6px 7px;font-size:11.5px}
+  .topbar:has(#roomCodeChip[hidden]) .animtoggle .short{display:inline}
+  .topbar .animtoggle{gap:3px;padding:5px 5px;font-size:12px}
+  .topbar .animtoggle .ticon svg{width:14px;height:14px}
+  .topbar .animtoggle .track{width:26px}
+  .topbar .animtoggle .track::after{width:13px;height:13px;top:4px}
+  .topbar .animtoggle[aria-checked="true"] .track::after{left:10px}
+  .topbar .ghostbtn{padding:6px 5px;font-size:11px}
+  #roomCodeChip{padding:6px 5px;font-size:11px;letter-spacing:0}
 }
 @media(max-width:430px){ .brand .mark{display:none} }
 /* Sin animaciones: todo instantáneo, nada se mueve ni parpadea */
@@ -1025,19 +1097,14 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
     <div class="animrow">
       <button type="button" class="animtoggle" data-anim-toggle role="switch" aria-checked="false"
         aria-label="Animaciones">
-        <span class="full">Animaciones</span><span class="short">Anim.</span><span class="track" aria-hidden="true"></span>
+        <span class="ticon" data-icon="sparkles" aria-hidden="true"></span><span class="full">Animaciones</span><span class="short">Anim.</span><span class="track" aria-hidden="true"></span>
         <span class="state">Apagadas</span>
       </button>
       <button type="button" class="animtoggle" data-sound-toggle role="switch" aria-checked="true"
         aria-label="Sonidos">
-        <span class="full">Sonidos</span><span class="short">Son.</span><span class="track" aria-hidden="true"></span>
+        <span class="ticon" data-icon="volume" aria-hidden="true"></span><span class="full">Sonidos</span><span class="short">Son.</span><span class="track" aria-hidden="true"></span>
         <span class="state">Encendidos</span>
       </button>
-    </div>
-    <div class="goal" aria-hidden="true">
-      <div><b>2</b>cartas robas por turno</div>
-      <div><b>3</b>cartas juegas como máximo</div>
-      <div><b>3 ★</b>barrios para ganar</div>
     </div>
   </section>
 
@@ -1060,12 +1127,12 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
       <div class="animrow">
         <button type="button" class="animtoggle" data-anim-toggle role="switch" aria-checked="false"
           aria-label="Animaciones">
-          <span class="full">Animaciones</span><span class="short">Anim.</span><span class="track" aria-hidden="true"></span>
+          <span class="ticon" data-icon="sparkles" aria-hidden="true"></span><span class="full">Animaciones</span><span class="short">Anim.</span><span class="track" aria-hidden="true"></span>
           <span class="state">Apagadas</span>
         </button>
         <button type="button" class="animtoggle" data-sound-toggle role="switch" aria-checked="true"
           aria-label="Sonidos">
-          <span class="full">Sonidos</span><span class="short">Son.</span><span class="track" aria-hidden="true"></span>
+          <span class="ticon" data-icon="volume" aria-hidden="true"></span><span class="full">Sonidos</span><span class="short">Son.</span><span class="track" aria-hidden="true"></span>
           <span class="state">Encendidos</span>
         </button>
       </div>
@@ -1086,12 +1153,12 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
         aria-label="Copiar el código de la sala"></button>
       <button type="button" class="animtoggle" data-anim-toggle role="switch" aria-checked="false"
         aria-label="Animaciones">
-        <span class="full">Animaciones</span><span class="short">Anim.</span><span class="track" aria-hidden="true"></span>
+        <span class="ticon" data-icon="sparkles" aria-hidden="true"></span><span class="full">Animaciones</span><span class="short">Anim.</span><span class="track" aria-hidden="true"></span>
         <span class="state">Apagadas</span>
       </button>
       <button type="button" class="animtoggle" data-sound-toggle role="switch" aria-checked="true"
         aria-label="Sonidos">
-        <span class="full">Sonidos</span><span class="short">Son.</span><span class="track" aria-hidden="true"></span>
+        <span class="ticon" data-icon="volume" aria-hidden="true"></span><span class="full">Sonidos</span><span class="short">Son.</span><span class="track" aria-hidden="true"></span>
         <span class="state">Encendidos</span>
       </button>
       <button class="ghostbtn" id="logBtn" type="button">Registro</button>
@@ -1201,7 +1268,9 @@ const ICONS = {
   bolt:'<path d="M13 2.5 4.5 13.5H11L9.8 21.5 18.5 10H12z"/>',
   moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
   cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 6V3M15 6V3M9 21v-3M15 21v-3M6 9H3M6 15H3M21 9h-3M21 15h-3"/>',
-  banknote:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M6 9.5h.01M18 14.5h.01"/>'
+  banknote:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M6 9.5h.01M18 14.5h.01"/>',
+  sparkles:'<path d="M11 3l1.7 5.3L18 10l-5.3 1.7L11 17l-1.7-5.3L4 10l5.3-1.7z"/><path d="M18.5 15.5v4M16.5 17.5h4M19 3.5v3M17.5 5h3"/>',
+  volume:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'
 
 };
 function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.star)+'</svg>';}
@@ -1781,7 +1850,9 @@ function showView(name){
    vistazo qué tiene cada uno y qué se le podría robar o intercambiar.
    data-cards guarda cuántas cartas lleva cada grupo para que
    layoutMesas() escale las mini-cartas hasta que todo quepa. */
-const SET_SHORT = {estacion:"Estac.", servicios:"Servic.", mercado:"Merc."};
+const SET_SHORT = {puerto:"Puer.", jardin:"Jard.", sol:"Sol", fuego:"Fueg.",
+  mercado:"Merc.", rosa:"Rosa", brisa:"Bris.", tierra:"Tier.",
+  estacion:"Estac.", servicios:"Servic."};
 /* Con 4+ barrios, la mesa rival pasa a fichas (una carta-símbolo
    por barrio): así la carta y su nombre se quedan grandes y TODOS
    los barrios se ven, sin ocultar ninguno. */
@@ -1867,7 +1938,8 @@ function layoutMesa(el, maxW, isOpp){
      abanico más cerrado cuanto más llena está la mesa. Todo esto
      devuelve ancho a la carta sin ocultar ningún barrio. */
   const ficha = isOpp && nGroups >= FICHA_GROUPS;
-  const stack = ficha || W < 230 || nGroups >= 6 || H < 80;
+  const stack = ficha || nGroups >= 6 || H < 80
+    || (W < 230 && nGroups >= 3);
   const overlay = !isOpp && ((W < 430 && nGroups >= 6) || H < 80);
   const ov = ficha ? -0.66
     : isOpp ? (nGroups >= 4 || W < 230 ? -0.8 : -0.66)
@@ -1888,7 +1960,7 @@ function layoutMesa(el, maxW, isOpp){
      que caben enteros. Nunca se oculta un barrio tras un «+N». */
   let chosen = 10;
   for(let mw = maxW; mw >= 10; mw -= 1){
-    el.classList.toggle("tiny", mw < 40);
+    el.classList.toggle("tiny", mw < 38);
     el.classList.toggle("micro", mw < 24);
     el.style.setProperty("--mw", mw + "px");
     /* scrollWidth/Height no siempre delatan el desborde cuando el
@@ -1908,18 +1980,19 @@ function layoutMesa(el, maxW, isOpp){
   }
   el.style.setProperty("--miniW", chosen + "px");
   el.style.setProperty("--mw", chosen + "px");
-  el.classList.toggle("tiny", chosen < 40);
+  el.classList.toggle("tiny", chosen < 38);
   el.classList.toggle("micro", chosen < 24);
 }
 function layoutMesas(){
-  /* Tu mesa manda: mini-cartas más grandes que las de los rivales
-     (layoutMesa solo usa el máximo si de verdad cabe todo). En
-     ordenador el máximo sube mucho: antes se quedaban diminutas
-     con medio panel vacío. */
+  /* La mano es la protagonista; tu mesa va moderada (algo menor que
+     la mano, no gigante) y la rival con su símbolo y «Brisa 1/3»
+     en un tamaño que ya gustaba. layoutMesa solo usa el máximo si
+     de verdad cabe todo: con mesas llenas escala a la baja sin
+     ocultar ningún barrio. */
   const w = window.innerWidth;
-  layoutMesa($("youProps"), w >= 1100 ? 140 : w >= 900 ? 128 : w >= 640 ? 96 : 88, false);
+  layoutMesa($("youProps"), w >= 1100 ? 104 : w >= 900 ? 96 : w >= 640 ? 84 : 78, false);
   document.querySelectorAll("#opps .mesa").forEach(el=>
-    layoutMesa(el, w >= 1100 ? 84 : w >= 900 ? 76 : w >= 640 ? 68 : 76, true));
+    layoutMesa(el, w >= 1100 ? 64 : w >= 900 ? 60 : w >= 640 ? 56 : 64, true));
 }
 function dotsHTML(p){
   const done = completeSets(p);
@@ -2054,11 +2127,16 @@ function trackPlayerChanges(p, el){
   if(el && (newSet || prev.bank!==now.bank || prev.props!==now.props)) pulseEl(el, "changed");
   if(p.id===myId && prev.bank!==now.bank) pulseEl($("youBank"), "pulse");
 }
-/* Mano: altura reservada estable (la de una mano de 7 cartas) para que
-   seleccionar, jugar o robar nunca desplace la página ni la mano. El
-   tamaño de carta se limita por el ancho Y por el alto disponibles;
-   las zonas fijas (guía, rivales) ya vienen comprimidas por CSS en
-   pantallas bajas, y «Tu mesa» absorbe el resto. */
+/* Reparto del alto de la partida según el contenido: la mano es la
+   protagonista (es lo que se juega y su texto debe leerse), tu mesa
+   va moderada y las mesas rivales ocupan según sus barrios: vacías
+   o con pocos, compactas; al llenarse crecen sin ocultar ninguno.
+   La altura de la mano se reserva para 7 cartas, así seleccionar,
+   jugar o robar nunca desplaza la página. En apaisado bajo se deja
+   el reparto compacto de CSS y la mano va en una fila. */
+function mesaGroups(p){
+  return p ? SET_KEYS.filter(k=>countOf(p,k) > 0).length : 0;
+}
 function layoutHand(){
   const handEl = $("hand");
   if(!handEl || $("gameView").hidden) return;
@@ -2066,79 +2144,166 @@ function layoutHand(){
   const cards = mine ? mine.hand.map(c=>handNodes.get(c.uid)).filter(Boolean) : [];
   const W = handEl.clientWidth;
   if(!W) return;
-  const gv = $("gameView");
+  const gv = $("gameView"), oppsEl = $("opps"), youEl = $("youPanel");
   const gap = W < 430 ? 7 : 10;
-  /* La mano cede tamaño a las mesas: en ventana baja de ordenador
-     (1920×799) sus cartas se quedan en ~122px para que tu mesa y
-     las de los rivales sean grandes; en móvil, algo menos con
-     muchos rivales, cuyo panel es más alto. */
-  const vh0 = window.innerHeight, vw0 = window.innerWidth;
-  const maxW = vw0 >= 761 && vh0 <= 860 ? (vh0 <= 680 ? 108 : vh0 <= 760 ? 116 : 122)
-    : W >= 1150 ? 144 : W >= 900 ? 142 : W >= 620 ? 138
-    : vh0 <= 760 ? (players.length >= 4 ? 48 : 52)
-    : players.length >= 5 ? 54 : players.length === 4 ? 56
-    : players.length === 3 ? 58 : 62;
   const rise = 18;   // aire para que la carta elegida se levante en su hueco
   const padB = 6;
   const usableW = W - 12;  // margen para la rotación de las cartas extremas
-  /* Alto disponible para la mano: viewport menos zonas fijas y un
-     mínimo digno para «Tu mesa». */
-  let othersH = 0, flowKids = 0;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const mobile = vw < 761;
+  /* Zonas fijas medidas (cabecera, guía, etiqueta de la mano). */
+  let fixedH = 0, flowKids = 0;
   for(const child of gv.children){
     const cs = getComputedStyle(child);
     if(cs.display === "none" || cs.position === "absolute") continue;
     flowKids++;
-    if(child !== handEl && child.id !== "youPanel") othersH += child.offsetHeight;
+    if(child !== handEl && child !== oppsEl && child !== youEl)
+      fixedH += child.offsetHeight;
   }
   const gapsH = (parseFloat(getComputedStyle(gv).rowGap) || 7)
     * Math.max(0, flowKids - 1);
-  /* En móvil se reserva más alto para «Tu mesa» (tus propiedades se
-     veían pequeñas): la mano cede un poco antes que la mesa. Si un
-     rival tiene muchos barrios (density crowded), su panel crece
-     y «Tu mesa» cede algo de reserva: con la mesa llena tus cartas
-     van limitadas por el ancho, no por ese alto. */
-  const vh = window.innerHeight;
-  const crowded = gv.dataset.density === "crowded";
-  const youMin = vh <= 520 ? 58
-    : window.innerWidth < 640 ? (vh <= 760 ? 132 : 165)
-    : crowded ? Math.round(vh * 0.25)
-    : vh <= 860 ? Math.round(vh * 0.35) : 260;
-  const availH = Math.max(84, gv.clientHeight - othersH - gapsH - youMin);
-  /* Columnas candidatas para 7 cartas: una fila o dos filas
-     equilibradas; gana la que dé cartas más grandes cabiendo. */
-  function fit(slots, cols, heightCap){
-    const rows = Math.ceil(slots / cols);
-    const byWidth = (usableW - gap * (cols - 1)) / cols;
-    const byHeight = (heightCap - rise - padB - (rows - 1) * gap) / (rows * 1.42);
-    return {cols:cols, rows:rows, cardW:Math.min(maxW, byWidth, byHeight)};
+  const budget = Math.max(240, gv.clientHeight - fixedH - gapsH);
+
+  let maxW, handH, fan = false;
+  if(vh <= 520){
+    /* Apaisado bajo: mesas compactas de CSS, mano en una fila. */
+    oppsEl.style.height = ""; youEl.style.height = ""; youEl.style.flex = "";
+    gv.style.justifyContent = "";
+    maxW = 86;
+    handH = Math.max(84, budget - oppsEl.offsetHeight - 58);
+  } else {
+    const nOpp = Math.max(1, players.length - 1);
+    const youG = mesaGroups(mine);
+    const oppG = players.reduce((m,p)=> p.id===myId ? m
+      : Math.max(m, mesaGroups(p)), 0);
+    let oppH, youH, minOppH, minYouH;
+    if(mobile){
+      /* Panel rival por fila (en móvil van en 2 columnas si hay 3+):
+         vacío compacto, crece con los barrios. */
+      const rows = nOpp >= 3 ? 2 : 1;
+      let panel = oppG === 0 ? 80 : oppG <= 2 ? 136 : oppG <= 5 ? 132
+        : oppG <= 8 ? 140 : 152;
+      if(nOpp === 1) panel = oppG === 0 ? 72 : oppG <= 3 ? 118
+        : oppG <= 6 ? 134 : 148;
+      oppH = rows * panel + (rows - 1) * 6;
+      minOppH = rows * (oppG === 0 ? 72 : 104) + (rows - 1) * 6;
+      youH = youG === 0 ? 96 : youG <= 2 ? 136 : youG <= 5 ? 162
+        : youG <= 8 ? 176 : 188;
+      minYouH = youG === 0 ? 84 : 118;
+      maxW = 86;
+    } else {
+      const vAdj = Math.max(-18, Math.min(18, (vh - 800) * 0.06));
+      oppH = (oppG <= 2 ? 142 : oppG <= 5 ? 160 : 196)
+        + (nOpp === 1 ? -12 : nOpp === 4 ? 10 : 0) + vAdj;
+      minOppH = 118;
+      youH = (youG === 0 ? 168 : youG <= 3 ? 204 : youG <= 6 ? 202 : 206)
+        + vAdj * 0.6;
+      minYouH = 166;
+      maxW = Math.min(150, Math.max(106, vh * 0.178));
+    }
+    /* Alto que le queda a la mano con las mesas en su tamaño. Si no
+       llega a una mano legible, las mesas ceden un poco (primero tu
+       mesa, luego las rivales) antes que achicar la mano. */
+    const handRowsH = cardW => 2 * cardW * 1.42 + gap + rise + padB;
+    const minHandH = mobile ? handRowsH(58)
+      : Math.min(118, Math.max(92, vh * 0.16)) * 1.42 + rise + padB;
+    let alloc = budget - oppH - youH;
+    if(alloc < minHandH){
+      const giveYou = Math.min(youH - Math.max(minYouH, youH - 30),
+                               minHandH - alloc);
+      youH -= Math.max(0, giveYou); alloc = budget - oppH - youH;
+    }
+    if(alloc < minHandH){
+      const giveOpp = Math.min(oppH - Math.max(minOppH, oppH - 28),
+                               minHandH - alloc);
+      oppH -= Math.max(0, giveOpp); alloc = budget - oppH - youH;
+    }
+    if(alloc < minHandH && mobile && vh <= 760){
+      /* Pantalla móvil baja con mesas llenas: la mano pasa a abanico
+         de una fila con cartas grandes y leve solape, y ese alto va
+         a las mesas en vez de a una segunda fila diminuta. */
+      fan = true;
+      handH = Math.min(alloc + 0, 68 * 1.42 + rise + padB);
+      handH = Math.max(64 * 1.42 + rise + padB,
+                       Math.min(handH, budget - minOppH - minYouH));
+      const rest = budget - handH;
+      const shrink = oppH + youH - rest;
+      if(shrink > 0){
+        const fromYou = Math.min(youH - minYouH, shrink * 0.35);
+        youH -= fromYou; oppH -= (shrink - fromYou);
+      }
+    } else {
+      if(alloc < minHandH){
+        youH = Math.max(96, youH - (minHandH - alloc) * 0.5);
+        oppH = Math.max(84, budget - youH - minHandH);
+        alloc = budget - oppH - youH;
+      }
+      /* Mano deseada: en móvil dos filas (4+3) con cartas anchas; en
+         ordenador una fila, o dos si la ventana es estrecha. */
+      const desiredH = mobile ? handRowsH(Math.min(maxW,
+          (usableW - gap * 3) / 4))
+        : maxW * 1.42 + rise + padB;
+      handH = Math.min(alloc, desiredH);
+    }
+    /* Si sobra alto (mesas vacías o con poco), las mesas con
+       contenido respiran un poco y el resto queda como aire entre
+       zonas, no como paneles vacíos gigantes. */
+    let slack = budget - oppH - youH - handH;
+    if(slack > 0){
+      const growYou = youG > 0 ? Math.min(slack * 0.55, mobile ? 50 : 36)
+        : Math.min(slack * 0.2, 10);
+      youH += growYou; slack -= growYou;
+      const growOpp = oppG > 0 ? Math.min(slack * 0.6, mobile ? 36 : 24)
+        : Math.min(slack * 0.3, 10);
+      oppH += growOpp; slack -= growOpp;
+    }
+    oppsEl.style.height = Math.round(oppH) + "px";
+    youEl.style.flex = "none";
+    youEl.style.height = Math.round(youH) + "px";
+    gv.style.justifyContent = slack > 14 ? "space-between" : "";
   }
-  const capH = Math.min(availH, Math.max(150, vh * (window.innerWidth >= 761 && vh <= 860 ? 0.32 : 0.37)));
-  const oneRow = fit(7, 7, capH);
-  const twoRows = fit(7, 4, capH);
-  const ideal = twoRows.cardW > oneRow.cardW + 6 ? twoRows : oneRow;
-  let handH = ideal.rows * ideal.cardW * 1.42 + (ideal.rows - 1) * gap + rise + padB;
-  handH = Math.min(handH, availH);
-  handEl.style.height = Math.round(handH) + "px";
-  gv.style.setProperty("--handH", Math.round(handH) + "px");
+  handH = Math.round(handH);
+  handEl.style.height = handH + "px";
+  gv.style.setProperty("--handH", handH + "px");
+  handEl.classList.toggle("fan", fan);
   if(!cards.length) return;
   /* Con la altura ya reservada, las cartas reales se escalan para
      caber todas visibles a la vez, sean 3 o 12. */
   const n = cards.length;
-  const options = [fit(n, n, handH), fit(n, Math.ceil(n/2), handH)];
-  if(n > 8) options.push(fit(n, Math.ceil(n/3), handH));
-  const best = options.reduce((a,b)=> b.cardW > a.cardW + 4 ? b : a);
-  const cols = best.cols, rows = best.rows;
-  const cardW = Math.max(30, best.cardW);
+  function fit(slots, cols){
+    const rows = Math.ceil(slots / cols);
+    const byWidth = (usableW - gap * (cols - 1)) / cols;
+    const byHeight = (handH - rise - padB - (rows - 1) * gap) / (rows * 1.42);
+    return {cols:cols, rows:rows, cardW:Math.min(maxW, byWidth, byHeight)};
+  }
+  let cols, rows, cardW;
+  if(fan){
+    cols = n; rows = 1;
+    cardW = Math.max(44, Math.min(68, (handH - rise - padB) / 1.42));
+  } else {
+    const options = [fit(n, n), fit(n, Math.ceil(n/2))];
+    if(n > 8) options.push(fit(n, Math.ceil(n/3)));
+    const best = options.reduce((a,b)=> b.cardW > a.cardW + 4 ? b : a);
+    cols = best.cols; rows = best.rows;
+    cardW = Math.max(30, best.cardW);
+  }
   const cardH = cardW * 1.42;
   const contentH = rows * cardH + (rows - 1) * gap;
   const y0 = rise + Math.max(0, (handH - rise - padB - contentH) / 2);
-  const arcMax = rows === 1 && n > 2 ? (n - 1) / 2 * 1.4 : 0;
   cards.forEach((el, i)=>{
     const row = Math.floor(i / cols);
     const inRow = Math.min(cols, n - row * cols);
     const col = i - row * cols;
-    const rowW = inRow * cardW + (inRow - 1) * gap;
-    const x = Math.round(6 + (usableW - rowW) / 2 + col * (cardW + gap));
+    let x;
+    if(fan && inRow > 1){
+      /* Abanico: paso uniforme con leve solape; la carta tocada se
+         levanta y se amplía encima de las demás. */
+      const step = (usableW - cardW) / (inRow - 1);
+      x = Math.round(6 + col * step);
+    } else {
+      const rowW = inRow * cardW + (inRow - 1) * gap;
+      x = Math.round(6 + (usableW - rowW) / 2 + col * (cardW + gap));
+    }
     const arc = rows === 1 && n > 2 ? Math.abs(i - (n - 1) / 2) * 1.4 : 0;
     const y = Math.round(Math.min(y0 + row * (cardH + gap) + arc,
                                   handH - padB - cardH));
@@ -3440,25 +3605,61 @@ $("endBtn").addEventListener("click", async ()=>{
 
 /* ================= Detalle y ayuda ================= */
 async function showHelp(){
+  /* Ayuda breve y visual: objetivo, turno en 3 pasos, la cuadrícula
+     de barrios con su símbolo/color/alquileres reales y un resumen
+     corto de comodín y acciones. Poco texto, frases cortas. */
+  const tiles = SET_KEYS.map(k=>{
+    const st = SETS[k];
+    const dots = Array.from({length:st.need},
+      ()=>'<span class="dot" style="background:'+st.color+'"></span>').join("");
+    const rents = st.rents.map((r,i)=>(i+1)+"→"+r+"M").join(" · ");
+    return '<div class="settile"><span class="seticon" style="background:'
+      + 'linear-gradient(160deg,'+st.color+'cc,'+st.color+')">'
+      + icon(SET_ICONS[k]) + '</span><span><b>'+esc(st.name)+'</b>'
+      + '<span class="setmeta">'+dots+st.need
+      + (st.need===1 ? " carta" : " cartas")+'<br>'+rents
+      + '</span></span></div>';
+  }).join("");
+  const actions = [
+    ["star","linear-gradient(135deg,#c93a2e,#e07b24,#d9a400,#1d7a4f,#3d8bfd)",
+      "Comodín","Vale por cualquier barrio. En tu turno puedes moverlo a otro barrio sin gastar jugada."],
+    ["tag","#3d8bfd","Alquiler","Los demás te pagan por tus propiedades de ese barrio."],
+    ["hand","#37474f","Robo sigiloso","Quita una propiedad suelta a otro jugador."],
+    ["swap","#00838f","Intercambio","Cambia una propiedad tuya por una suelta de otro."],
+    ["key","#b71c1c","Golpe de barrio","Roba un barrio completo entero."],
+    ["shield","#c2185b","¡Ni hablar!","Cancela una acción contra ti. No gasta jugada."],
+    ["gift","#e07b24","Fiesta y cobrador","Los demás te pagan dinero."],
+    ["cards","#1d7a4f","Café y a seguir","Roba 2 cartas."],
+    ["house","#8a5a33","Mejora de barrio","+3 M de alquiler a un barrio completo."]
+  ].map(a=>'<div class="actionrow"><span class="seticon" style="background:'
+    + a[1]+'">'+icon(a[0])+'</span><span><b>'+a[2]+'.</b> '+a[3]+'</span></div>'
+  ).join("");
   await openModal("<h2>Cómo se juega</h2>"
     + '<div class="helpbody">'
-    + "<h3>Objetivo</h3><p>Completa <b>3 barrios</b> (conjuntos de propiedades del mismo color) antes que los demás.</p>"
-    + "<h3>Tu turno</h3><p>Robas <b>2 cartas</b> (5 si tu mano está vacía) y puedes jugar hasta <b>3 cartas</b>: bajar propiedades a tu mesa, guardar dinero o acciones en el banco, o usar una acción. Al usar tus 3 jugadas el turno pasa solo al siguiente jugador (también puedes terminar antes con el botón). Si te quedan más de 7 cartas, descartas el exceso antes de pasar.</p>"
-    + "<h3>Comodines</h3><p>Un comodín vale como propiedad del barrio que elijas y, <b>durante tu turno, puedes moverlo a otro barrio cuando quieras sin gastar jugada</b>: toca el comodín en tu mesa (lleva la pastilla «Mover») o abre tu mesa en grande y pulsa «Mover comodín». A un conjunto ya completo no se le puede añadir ninguna carta más: si lo completa un comodín y luego consigues la propiedad normal, primero mueve el comodín a otro grupo; el conjunto quedará incompleto y entonces sí podrás bajar la propiedad.</p>"
-    + "<h3>Acciones</h3><ul>"
-    + "<li><b>Alquiler</b>: los demás te pagan según las propiedades que tengas de ese barrio.</li>"
-    + "<li><b>Robo sigiloso / Intercambio</b>: quita o cambia una propiedad suelta (no de un conjunto completo).</li>"
-    + "<li><b>Golpe de barrio</b>: roba un conjunto completo entero.</li>"
-    + "<li><b>¡Ni hablar!</b>: cancela una acción contra ti, sin gastar jugada.</li>"
-    + "<li><b>Fiesta sorpresa y El cobrador</b>: los demás te pagan.</li>"
-    + "<li><b>Café y a seguir</b>: roba 2 cartas. <b>Mejora de barrio</b>: +3 M de alquiler a un conjunto completo.</li></ul>"
-    + "<h3>Pagar</h3><p>Se paga con el banco y, si no llega, con propiedades. No se da cambio: si pagas de más, se pierde.</p>"
-    + "<h3>Ver las mesas</h3><p>Cada jugador muestra sus propiedades en mini-cartas agrupadas por barrio. Toca tu mesa o la de un rival para verla en grande. Junto a tu mano tienes la cuenta del mazo y la de descartes: toca «Descartes» para ver esa pila.</p>"
-    + "<h3>Ritmo de los bots</h3><p>Los bots juegan <b>pausados</b>: cada carta que tiran se enseña en la guía amarilla y queda resaltada en su mesa un momento, para que puedas leerla antes de la siguiente. Si te resulta lento, cambia la <b>velocidad de los bots</b> a Normal al empezar una partida contra bots o al crear una sala; se recuerda en tu dispositivo.</p>"
-    + "<h3>Multijugador</h3><p>Crea una sala <b>pública</b> y aparecerá en «Salas públicas» para que cualquiera entre con un toque, o una <b>privada</b> y comparte el código solo con tus amigos. También puedes unirte desde la lista de salas públicas o con el código que te den. Los huecos libres se rellenan con bots. Si alguien pierde la conexión, el juego intenta reconectarlo automáticamente a su sitio; mientras tanto, un bot ocupa su lugar. Si se te cierra la página sin querer, vuelve a abrir el juego y pulsa «Volver a tu partida» en el menú (o entra otra vez con el código de la sala, que se ve arriba durante la partida y se puede copiar tocándolo): recuperarás tu sitio, también si eras el anfitrión. La conexión va por un relevo público cifrado, así funciona también con datos móviles; por ese relevo solo viajan el código de la sala, los nombres y las jugadas. El anfitrión debe mantener el juego abierto en su pantalla: si se va, la partida termina.</p>"
-    + "<h3>Sonidos y animaciones</h3><p>Arriba, en el menú, en la sala de espera y durante la partida tienes dos interruptores: <b>Sonidos</b> (cartas, monedas al banco, cobros, ¡Ni hablar!, robos, tu turno…) y <b>Animaciones</b> (cartas que vuelan a la mesa, confeti, halos). Se recuerdan en tu dispositivo y hacen efecto al momento.</p>"
+    + "<h3>Objetivo</h3><p>Completa <b>3 barrios</b> antes que nadie. "
+    + "Un barrio son todas las cartas de un mismo color.</p>"
+    + "<h3>Tu turno, en 3 pasos</h3><ol class=\"helpsteps\">"
+    + "<li><span><b>Roba 2 cartas.</b> Si no tienes ninguna, roba 5.</span></li>"
+    + "<li><span><b>Juega hasta 3 cartas:</b> baja propiedades a tu mesa, "
+    + "guarda dinero en tu banco o usa una acción.</span></li>"
+    + "<li><span><b>Termina tu turno.</b> Si te quedan más de 7 cartas, "
+    + "descarta las que sobren.</span></li></ol>"
+    + "<h3>Los barrios</h3>"
+    + "<p>Cada barrio tiene su símbolo y su color. Debajo, cuántas cartas "
+    + "lo completan y cuánto alquiler cobra según las que tengas.</p>"
+    + '<div class="setgrid">' + tiles + "</div>"
+    + "<h3>Comodín y acciones</h3>"
+    + '<div class="actiongrid">' + actions + "</div>"
+    + "<p>También puedes guardar cualquier acción en tu banco como dinero.</p>"
+    + "<h3>Si tienes que pagar</h3>"
+    + "<p>Paga primero con tu banco. Si no llega, con propiedades. "
+    + "No hay cambio: si pagas de más, se pierde.</p>"
+    + "<h3>Para terminar</h3>"
+    + "<p>Toca tu mesa o la de un rival para verla en grande. "
+    + "Si se te cierra la página, vuelve a abrir el juego y pulsa "
+    + "«Volver a tu partida».</p>"
     + "</div>"
-    + '<div style="height:10px"></div>'
+    + '<div style="height:12px"></div>'
     + '<button type="button" class="bigbtn" data-choice="close">Entendido</button>');
 }
 $("helpBtn").addEventListener("click", ()=>{ if($("overlay").hidden) showHelp(); });
