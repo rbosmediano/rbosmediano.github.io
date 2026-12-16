@@ -110,6 +110,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   text-decoration:underline;text-underline-offset:4px;padding:10px 14px}
 @media(max-height:640px){
     .home .skyline{display:none}
+  .home .tagline{display:none}
   .home .fan .pcard{--cw:min(74px,23vw,13dvh)}
   .home h1{font-size:min(clamp(32px,9vw,44px),9dvh);margin:8px 0 4px}
   .home .tagline{font-size:13.5px;margin-bottom:11px}
@@ -152,7 +153,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .topbar .spacer{flex:1}
 .ghostbtn{background:rgba(3,32,24,.34);color:#fff;border:1.5px solid rgba(255,255,255,.42);
   border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;white-space:nowrap;flex:none;
-  min-height:38px;backdrop-filter:blur(4px);transition:background .15s ease}
+  min-height:42px;backdrop-filter:blur(4px);transition:background .15s ease}
 .ghostbtn:active{background:rgba(255,255,255,.3)}
 @media(max-width:900px){ .brand h1{display:none} }
 @media(max-width:560px){ .ghostbtn{padding:7px 10px;font-size:12.5px} }
@@ -171,8 +172,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .guide .msg b{font-family:var(--display);font-size:clamp(15.5px,4.4vw,20px);line-height:1.12;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   text-wrap:balance}
-.guide .msg #guideSub{font-size:12.5px;font-weight:800;opacity:.82;display:block;margin-top:1px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guide .msg #guideSub{font-size:12.5px;font-weight:800;opacity:.88;display:-webkit-box;margin-top:1px;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}
 .pips{display:flex;gap:5px;margin-top:6px;align-items:center}
 .pips i{width:26px;height:8px;border-radius:99px;background:rgba(92,61,0,.22);display:block;transition:background .25s ease}
 .pips i.on{background:var(--accent)}
@@ -182,7 +183,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   line-height:1.12;box-shadow:0 6px 15px rgba(120,40,10,.4),inset 0 1px 0 rgba(255,255,255,.4);
   min-height:52px;transition:transform .13s ease,opacity .2s ease,filter .2s ease}
 .endbtn:not(:disabled):active{transform:translateY(1px) scale(.98)}
-.endbtn:disabled{background:rgba(92,61,0,.16);color:#6b4d00;box-shadow:none}
+.endbtn:disabled{background:rgba(92,61,0,.28);color:#4a3400;box-shadow:none}
 
 /* Opponents */
 /* margin-top: deja sitio a la insignia «Su turno», que sobresale por
@@ -214,7 +215,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .avatar{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;
   color:#fff;font-family:var(--display);font-weight:800;font-size:16px;
   box-shadow:inset 0 -4px 8px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.45),0 3px 8px rgba(0,0,0,.28)}
-.avatar .badge{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;
+.avatar .badge{position:absolute;right:-4px;top:-4px;width:15px;height:15px;border-radius:50%;
   background:#fff;color:#33413a;display:grid;place-items:center;box-shadow:0 2px 5px rgba(0,0,0,.3)}
 .avatar .badge svg{width:10px;height:10px}
 .opp .nm{font-weight:900;font-size:15px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
@@ -234,7 +235,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   .opp{padding:7px 7px}
   .opp .row1{gap:5px}
   .opp .avatar{width:23px;height:23px;font-size:13px}
-  .opp .avatar .badge{width:12px;height:12px;right:-2px;bottom:-2px}
+  .opp .avatar .badge{width:12px;height:12px;right:-3px;top:-3px}
   .opp .avatar .badge svg{width:8px;height:8px}
   .opp .nm{font-size:13px}
   .opp .kind{font-size:8.5px}
@@ -301,7 +302,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .opp .mesa.ficha{--mr:1.05}
 .opp .mesa.ficha.stacklabel{gap:4px 3px}
 .opp .mesa.ficha .grouplabel{color:var(--ink);line-height:1.05;gap:1px 3px;
-  font-size:clamp(7.5px,calc(var(--mw)*.24),11.5px);letter-spacing:-.02em}
+  font-size:clamp(9px,calc(var(--mw)*.24),11.5px);letter-spacing:-.02em}
 .mesa.ficha .grouplabel .gname,.mesa.ficha .grouplabel .gfrac{max-width:100%}
 .mesa.ficha .setgroup[data-cards="2"] .minicard{
   box-shadow:2px 2px 0 rgba(20,40,30,.38),0 2px 5px rgba(2,32,24,.3)}
@@ -310,7 +311,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   box-shadow:2px 2px 0 rgba(20,40,30,.38),3px 3px 0 rgba(20,40,30,.2),0 2px 5px rgba(2,32,24,.3)}
 .mesa.ficha .setgroup.full .minicard{
   box-shadow:0 0 0 2px rgba(244,185,66,.75),2px 2px 0 rgba(20,40,30,.38),0 3px 7px rgba(2,32,24,.35)}
-.you .mesa.stacklabel .grouplabel{font-size:10px}
+.you .mesa.stacklabel .grouplabel{font-size:10.5px}
 /* Tu mesa llena: carta algo más baja para que, con la etiqueta
    siempre debajo, la carta siga siendo ancha y legible. */
 .you .mesa.shortcard{--mr:1.15}
@@ -359,8 +360,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .mesa.micro .grouplabel{gap:2px}
 .mesa.micro .grouplabel .gdot{display:none}
 .mesa.micro .setgroup.full .grouplabel{padding:0 4px}
-.opp .mesa.ficha.micro .grouplabel{font-size:6.5px}
-.you .mesa.stacklabel.micro .grouplabel{font-size:8px}
+.opp .mesa.ficha.micro .grouplabel{font-size:8.5px}
+.you .mesa.stacklabel.micro .grouplabel{font-size:9px}
 .empty-note{font-size:12.5px;color:var(--muted);font-weight:700}
 @media(max-width:640px){
   /* Rivales más altos en móvil y cabecera en una fila: sus cartas
@@ -469,7 +470,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
    etiqueta se apila y se queda en su mínimo legible (10px) y las
    cartas escalan; el nombre nunca desaparece. */
 .opp .mesa.tiny{gap:3px 6px}
-.opp .mesa.tiny .grouplabel{font-size:clamp(7.5px,calc(var(--mw)*.24),12.5px)}
+.opp .mesa.tiny .grouplabel{font-size:clamp(9px,calc(var(--mw)*.24),12.5px)}
 /* Cabecera del rival en una sola fila (avatar, nombre, mano, banco
    y conjuntos): el alto ahorrado va a su mesa, que es lo que se
    mira. Si el panel es estrecho, el banco baja a la segunda fila
@@ -480,7 +481,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .opp .meta{grid-column:2;margin-top:0;align-self:center}
 .opp .mesa{grid-column:1/-1;min-height:0}
 .opp .mesa.micro{gap:2px 5px}
-.opp .mesa.micro .grouplabel{font-size:clamp(7.5px,calc(var(--mw)*.24),12.5px);gap:2px}
+.opp .mesa.micro .grouplabel{font-size:clamp(9px,calc(var(--mw)*.24),12.5px);gap:2px}
 /* Tu mesa centrada: los grupos ya no se quedan pegados a la izquierda
    con medio panel vacío a la derecha. */
 .you .mesa{--ov:-.68;justify-content:center;align-content:center}
@@ -564,33 +565,33 @@ button.pilechip:active{background:rgba(255,255,255,.3)}
   .pilechip{padding:6px 9px;font-size:12px}
 }
 .hand{flex:none;position:relative;height:var(--handH)}
-.hand .pcard{position:absolute;left:0;top:0;margin:0;font-size:calc(var(--cw)*.116);
+.hand .pcard{position:absolute;left:0;top:0;margin:0;font-size:calc(var(--cw)*.121);
   transition:transform .22s ease,box-shadow .22s ease}
 .hand .pcard.enter{animation:dealIn .45s cubic-bezier(.2,.9,.3,1.2) backwards}
 @keyframes dealIn{from{opacity:0;transform:translateY(-34px) rotate(-5deg) scale(.82)}
   to{opacity:1;transform:rotate(var(--rot,0deg))}}
 .hand-empty{position:absolute;inset:14px 0 auto;text-align:center;color:#fff;font-weight:750;font-size:14px;opacity:.92}
 
-/* Action dock: flota sobre la mesa, nunca desplaza la mano */
-.actionbar{position:absolute;left:0;right:0;z-index:40;display:flex;gap:8px;flex-wrap:wrap;
-  bottom:calc(var(--handH) + 52px);pointer-events:none}
+/* Barra de acciones en flujo, entre tu mesa y la mano: al seleccionar
+   una carta las mesas ceden un poco de alto (layoutHand) y la barra
+   queda visible entera sin tapar «Tu mesa» ni la mano. */
+.actionbar{flex:none;display:flex;gap:7px;flex-wrap:wrap;align-items:stretch}
 .actionbar:empty{display:none}
-.actionbar>*{pointer-events:auto}
-.actionbar .why{flex:1 1 100%;color:#fff;font-weight:750;font-size:13.5px;line-height:1.35;
-  background:rgba(6,32,25,.88);border:1px solid rgba(255,255,255,.28);border-radius:14px;
-  padding:9px 13px;box-shadow:var(--shadow-sm);backdrop-filter:blur(6px);
+.actionbar .why{flex:1 1 100%;color:#fff;font-weight:750;font-size:13.5px;line-height:1.3;
+  background:rgba(6,32,25,.92);border:1px solid rgba(255,255,255,.28);border-radius:13px;
+  padding:7px 12px;box-shadow:var(--shadow-sm);
   animation:dockIn .22s ease both}
-.actionbar .abtn{flex:1 1 0;min-width:0;border:0;border-radius:15px;padding:12px 15px;min-height:52px;
-  font-family:var(--display);font-size:16.5px;font-weight:800;background:var(--panel);color:var(--ink);
+.actionbar .abtn{flex:1 1 0;min-width:0;border:0;border-radius:14px;padding:10px 13px;min-height:48px;
+  font-family:var(--display);font-size:16px;font-weight:800;background:var(--panel);color:var(--ink);
   box-shadow:var(--shadow);animation:dockIn .22s ease both;transition:transform .12s ease}
 .actionbar .abtn.primary{background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff}
 .actionbar .abtn.bank{background:linear-gradient(180deg,#23895c,var(--green));color:#fff}
 .actionbar .abtn:active{transform:translateY(1px) scale(.98)}
 @keyframes dockIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@media(min-width:760px){ .actionbar{left:50%;right:auto;width:min(680px,92%);transform:translateX(-50%)} }
+@media(min-width:760px){ .actionbar{width:min(760px,100%);margin:0 auto} .actionbar .why{flex:1 1 300px;display:flex;align-items:center} }
 
 /* ================= CARDS ================= */
-.pcard{--cw:110px;width:var(--cw);height:calc(var(--cw)*1.42);font-size:calc(var(--cw)*.115);
+.pcard{--cw:110px;width:var(--cw);height:calc(var(--cw)*1.42);font-size:calc(var(--cw)*.12);
   background:linear-gradient(180deg,#fffef9,var(--card));color:var(--cardink);
   border-radius:calc(var(--cw)*.095);border:1.5px solid rgba(20,40,30,.22);
   padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;position:relative;
@@ -656,8 +657,12 @@ button.pcard{cursor:pointer}
   box-shadow:0 20px 34px rgba(2,32,24,.5),0 0 0 6px rgba(244,185,66,.28)}
 @media(max-width:760px){
   /* En móvil la carta tocada se levanta y se amplía sobre las demás
-     sin desplazar el resto de la mano. */
+     sin desplazar el resto de la mano. En abanico (móvil bajo) se
+     amplía más: es la manera de leerla entera sin perder la fila. */
   .hand .pcard.sel{transform:translateY(-20px) scale(1.15) rotate(0deg)}
+  .hand.fan .pcard.sel{transform:translateY(-30px) scale(1.42) rotate(0deg)}
+  .hand.fan .pcard .cname{font-size:1.14em}
+  .hand.fan .pcard .scene{height:1.25em;margin-bottom:.34em}
 }
 .pcard.sel{outline:3.5px solid var(--accent);outline-offset:-1px;
   box-shadow:0 14px 26px rgba(2,32,24,.42)}
@@ -723,7 +728,8 @@ button.pcard{cursor:pointer}
 .opt .grow{flex:1;min-width:0}
 .opt.primary{background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff}
 .opt.primary small{color:#ffe9df}
-.opt:disabled{opacity:.62;color:var(--muted)}
+.opt:disabled{opacity:.88;color:var(--ink);background:var(--chip)}
+.opt:disabled small{color:var(--ink);opacity:.75}
 .opt:active{border-color:var(--gold);transform:scale(.99)}
 .opt .dot{width:19px;height:19px;border-radius:6px;flex:none;border:1px solid rgba(0,0,0,.2)}
 .opt .price{font-family:var(--display);font-size:18px;flex:none}
@@ -733,7 +739,7 @@ button.pcard{cursor:pointer}
 .sheetcard{margin:2px auto 14px;display:flex;justify-content:center}
 .sheetcard .pcard{--cw:128px;cursor:default}
 .paygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px;margin-bottom:12px}
-.paygrid .pcard{--cw:104px;width:100%;height:auto;aspect-ratio:.705;font-size:12px}
+.paygrid .pcard{--cw:104px;width:100%;height:auto;aspect-ratio:.705;font-size:12.5px}
 .paytotal{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15.5px;margin-bottom:12px;flex-wrap:wrap}
 .paytotal .amt{font-family:var(--display);font-size:22px}
 .paytotal .ok{color:var(--green)}.paytotal .ko{color:var(--accent)}
@@ -868,7 +874,7 @@ button.pcard{cursor:pointer}
   .you .mesa{margin-top:0}
   .you .bankcards{display:none}
   .handlabel{display:none}
-  .actionbar{bottom:calc(var(--handH) + 6px);flex-wrap:nowrap;align-items:stretch}
+  .actionbar{flex-wrap:nowrap;align-items:stretch}
   .actionbar .why{flex:1 1 auto;display:flex;align-items:center}
   .actionbar .abtn{flex:0 1 auto;min-height:46px;padding:9px 14px}
   .home .howto{padding:4px 12px}
@@ -955,7 +961,7 @@ button.pcard{cursor:pointer}
   .opps[data-n="2"] .opp .mesa,.opps[data-n="3"] .opp .mesa,
   .opps[data-n="4"] .opp .mesa{grid-column:1;grid-row:3}
   .opps[data-n] .opp .avatar{display:grid;width:20px;height:20px;font-size:11.5px}
-  .opps[data-n] .opp .avatar .badge{width:11px;height:11px;right:-2px;bottom:-2px}
+  .opps[data-n] .opp .avatar .badge{width:11px;height:11px;right:-3px;top:-3px}
   .opps[data-n] .opp .avatar .badge svg{width:7.5px;height:7.5px}
   .opps[data-n] .opp .nm{font-size:13px}
   .opp .empty-note{font-size:12px;white-space:nowrap}
@@ -1053,7 +1059,7 @@ button.pcard{cursor:pointer}
 @keyframes guidePop{0%{transform:scale(.6) rotate(-6deg)}100%{transform:scale(1) rotate(0)}}
 .minicard.justplayed{animation:justPlayedPop .5s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes justPlayedPop{0%{transform:translateY(-7px) scale(1.1)}100%{transform:translateY(-2px) scale(1)}}
-.topbar .animtoggle{padding:5px 10px 5px 12px;font-size:12.5px;min-height:38px}
+.topbar .animtoggle{padding:5px 10px 5px 12px;font-size:12.5px;min-height:42px}
 .topbar .animtoggle .track{width:36px;height:21px}
 .topbar .animtoggle .track::after{width:15px;height:15px}
 .topbar .animtoggle[aria-checked="true"] .track::after{left:18px}
@@ -1087,6 +1093,20 @@ button.pcard{cursor:pointer}
   #roomCodeChip{padding:6px 5px;font-size:11px;letter-spacing:0}
 }
 @media(max-width:430px){ .brand .mark{display:none} }
+@media(max-width:400px){
+  .topbar{flex-wrap:wrap;row-gap:5px}
+  .topbar .ghostbtn,.topbar .animtoggle{min-height:44px}
+  .guide{height:auto;min-height:64px;flex-wrap:wrap}
+  .guide .msg{flex:1 1 170px}
+  .endbtn{min-height:48px}
+  .opps[data-n="3"],.opps[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-btn{min-height:52px}
+}
+/* Indicador de que el menú sigue hacia abajo en pantallas bajas */
+.scrollhint{display:none}
+.home.has-scroll .scrollhint{display:block;position:sticky;bottom:2px;margin-top:8px;
+  background:rgba(3,32,24,.85);color:#fff;font-weight:850;font-size:13px;
+  border-radius:999px;padding:7px 14px;pointer-events:none;z-index:2}
 /* Sin animaciones: todo instantáneo, nada se mueve ni parpadea */
 html.no-anim *,html.no-anim *::before,html.no-anim *::after{
   animation:none !important;transition:none !important}
@@ -1167,6 +1187,7 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
         <span class="state">Encendidos</span>
       </button>
     </div>
+    <div class="scrollhint" aria-hidden="true">Desliza para ver más ↓</div>
   </section>
 
   <!-- ============ LOBBY ============ -->
@@ -1251,6 +1272,8 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
         title="Toca para ver tu mesa en grande" aria-label="Ver tu mesa en grande"></div>
     </section>
 
+    <div class="actionbar" id="actionBar"></div>
+
     <div class="handlabel"><b>Tu mano</b><span id="handHint"></span>
       <span class="pilechips">
         <span class="pilechip" title="Cartas que quedan en el mazo"><span class="chipicon" data-icon="cards"></span>Mazo <b id="deckCount">–</b></span>
@@ -1259,12 +1282,11 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
       </span>
     </div>
     <div class="hand" id="hand"></div>
-    <div class="actionbar" id="actionBar"></div>
     <div class="log" id="log" aria-live="polite" hidden></div>
   </section>
 </div>
 
-<div class="overlay" id="overlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="overlay" id="overlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -1354,6 +1376,8 @@ let myId = 0;                // mi asiento en la partida
 let myName = "Tú";
 let savedName = "";          // nombre guardado en este dispositivo (ver NAME_KEY)
 let winnerId = null;
+let drawGame = false;        // empate por estancamiento teórico
+let turnCount = 0, lastProgressTurn = 0, lastProgressSets = 0;
 let waitingFor = null;       // {playerId, kind:"turn"|"response"}: la guía lo interpreta desde cada pantalla
 let selectedUid = null;      // carta seleccionada en mi mano
 let guestBusy = false;       // invitado: el anfitrión está resolviendo algo
@@ -1737,7 +1761,8 @@ function guideMessage(waitingValue, state){
     const winnerSeat = seatIndex(s.winnerId==null ? winnerId : s.winnerId, roster);
     const winner = winnerSeat==null ? null : roster[winnerSeat];
     return {
-      title:(winnerSeat!=null && winnerSeat===mySeat)
+      title:drawGame ? "Empate"
+        : (winnerSeat!=null && winnerSeat===mySeat)
         ? "¡Has ganado!"
         : "Gana "+(winner ? pname(winner) : "otro jugador"),
       sub:"Partida terminada"
@@ -1824,12 +1849,36 @@ function rentFor(p, color){
   const n = countOf(p, color);
   if(!n) return 0;
   let r = SETS[color].rents[Math.min(n, SETS[color].need) - 1];
-  if(isComplete(p, color) && p.improvements[color]) r += 3 * p.improvements[color];
+  if(isComplete(p, color) && p.improvements[color]) r += 3;
   return r;
 }
 function bankTotal(p){ return p.bank.reduce((s,c)=>s+c.value,0); }
 function assetsTotal(p){ return bankTotal(p) + p.props.reduce((s,c)=>s+c.value,0); }
-function looseProps(p){ return p.props.filter(c => !isComplete(p, c.assigned)); }
+function looseProps(p){
+  const out = [];
+  for(const k of SET_KEYS){
+    const cards = propsOf(p,k);
+    if(cards.length <= SETS[k].need){ out.push.apply(out, cards); continue; }
+    /* Sobrecupo legado (4/3): el exceso no forma parte del conjunto
+       cerrado y se puede robar/intercambiar, empezando por comodines. */
+    const excess = cards.slice().sort((a,b)=>(a.type==="wild"?0:1)-(b.type==="wild"?0:1));
+    out.push.apply(out, excess.slice(0, cards.length-SETS[k].need));
+  }
+  return out;
+}
+/* Una mejora por barrio y solo mientras el conjunto siga completo:
+   si se rompe, la mejora se descarta (no resucita gratis al volver a
+   completarlo). En un Golpe de barrio se traslada con el conjunto. */
+function normalizeImprovements(p, quiet){
+  if(!p || !p.improvements) return;
+  for(const k of Object.keys(p.improvements)){
+    if(k==="estacion" || k==="servicios" || !SETS[k] || !isComplete(p,k)){
+      delete p.improvements[k];
+      if(!quiet && SETS[k]) addLog("La mejora de <b>"+SETS[k].name+"</b> se pierde: el conjunto ya no está completo.","sys");
+    } else p.improvements[k] = 1;
+  }
+}
+function totalCompleteSets(){ return players.reduce((n,p)=>n+completeSets(p).length,0); }
 function cardLabel(c){
   if(!c || typeof c!=="object") return "Carta";
   if(c.type==="prop" && SETS[c.color]) return safeText(c.name,"Propiedad")+" ("+SETS[c.color].name+")";
@@ -1837,45 +1886,42 @@ function cardLabel(c){
   if(c.type==="money") return (Number(c.value)||0)+" M";
   return safeText(c.name,"Carta");
 }
-function drawCards(p, n){
+function drawCards(p, n, excludeUid){
   let drawn = 0;
   for(let i=0;i<n;i++){
     if(!deck.length){
-      if(!discardPile.length) break;
-      deck = shuffle(discardPile); discardPile = [];
+      const pool = excludeUid==null ? discardPile
+        : discardPile.filter(c=>c.uid!==excludeUid);
+      if(!pool.length) break;
+      deck = shuffle(pool);
+      discardPile = excludeUid==null ? []
+        : discardPile.filter(c=>c.uid===excludeUid);
       addLog("Se acabó el mazo: se rebarajan los descartes.", "sys");
     }
     p.hand.push(deck.pop()); drawn++;
   }
   return drawn;
 }
+function drawableCount(){
+  return mode==="guest" ? guestDeckCount + currentDiscardPile().length
+    : deck.length + discardPile.length;
+}
 /* El registro viaja del anfitrión a los invitados: nunca se inserta tal
    cual. Solo se conserva texto y negrita; cualquier otra etiqueta se
    convierte en texto visible. */
 function sanitizeLogHTML(html){
-  const tpl = document.createElement("template");
-  tpl.innerHTML = safeText(html).split("[object Object]").join("otro jugador");
-  const walk = node => {
-    Array.from(node.childNodes).forEach(child=>{
-      if(child.nodeType===3) return;
-      if(child.nodeType===1 && child.tagName==="B"){
-        Array.from(child.attributes).forEach(a=>child.removeAttribute(a.name));
-        walk(child); return;
-      }
-      if(child.nodeType===1 && child.tagName==="DIV"){
-        const isSys = child.classList.contains("sys");
-        Array.from(child.attributes).forEach(a=>child.removeAttribute(a.name));
-        if(isSys) child.className = "sys";
-        walk(child); return;
-      }
-      const text = document.createTextNode(child.textContent||"");
-      node.replaceChild(text, child);
-    });
-  };
-  walk(tpl.content);
-  const out = document.createElement("div");
-  out.appendChild(tpl.content.cloneNode(true));
-  return out.innerHTML;
+  /* Tokenizador propio, sin innerHTML: del registro que llega por la
+     red solo sobreviven <b>, </b> y el envoltorio de sistema; todo lo
+     demás se escapa como texto visible. */
+  const raw = safeText(html).split("[object Object]").join("otro jugador");
+  const parts = raw.split(/(<\/?b>|<div class="sys">|<div>|<\/div>)/gi);
+  return parts.map(part=>{
+    const low = part.toLowerCase();
+    if(low==="<b>" || low==="</b>" || low==="</div>") return low;
+    if(low==='<div class="sys">') return '<div class="sys">';
+    if(low==="<div>") return "<div>";
+    return esc(part);
+  }).join("");
 }
 let lastLogHTML = null;
 function renderLog(){
@@ -1903,6 +1949,7 @@ function showView(name){
   $("homeView").hidden = name !== "home";
   $("lobbyView").hidden = name !== "lobby";
   $("gameView").hidden = name !== "game";
+  if(name==="home") setTimeout(updateHomeScroll, 30);
 }
 
 /* ================= Render ================= */
@@ -1931,12 +1978,12 @@ function miniCardHTML(c, setKey, movable, justPlayed){
   const factor = Math.min(.17, 1.4 / longest).toFixed(3);
   const nameHTML = words.map(w=>'<span class="mword">'+esc(w)+'</span>').join(" ");
   return '<span class="minicard'+(movable?' movable':'')+(justPlayed?' justplayed':'')+'"'
-    + (movable ? ' data-move-wild="'+c.uid+'" title="Comodín de '+esc(s.name)
+    + (movable ? ' data-move-wild="'+(Number(c.uid)||0)+'" title="Comodín de '+esc(s.name)
         +' · toca para moverlo a otro barrio (no gasta jugada)"'
       : ' title="'+esc(cardLabel(c))+'"') + '>'
     + '<span class="mband" style="background:'+band+'">'+icon(wild?"star":SET_ICONS[setKey])+'</span>'
     + '<span class="mname" style="font-size:calc(var(--mw)*'+factor+')">'+nameHTML+'</span>'
-    + '<span class="minitial" style="color:'+s.color+'">'+esc((name[0]||"?").toUpperCase())+'</span>'
+    + '<span class="minitial" style="color:'+s.color+'">'+esc((s.name[0]||"?").toUpperCase())+'</span>'
     + '<span class="mval">'+(Number(c.value)||0)+'M</span></span>';
 }
 function mesaHTML(p, short, movableWilds){
@@ -1951,7 +1998,7 @@ function mesaHTML(p, short, movableWilds){
        en tu turno, se pueden tocar para moverlos de barrio. */
     const cards = propsOf(p,k).slice()
       .sort((a,b)=>(a.type==="wild"?1:0)-(b.type==="wild"?1:0));
-    const house = p.improvements[k] ? " ⌂+3" : "";
+    const house = (full && p.improvements[k]) ? " ⌂+3" : "";
     /* Ficha: una sola carta con el símbolo del barrio (la fracción
        de debajo dice cuántas hay); si hay un comodín, estrella en
        la esquina. La carta que un bot acaba de bajar se resalta. */
@@ -2076,8 +2123,8 @@ function layoutMesa(el, maxW, isOpp, forceStack){
   if(forceStack != null) modes = modes.filter(m=>m.stack === forceStack);
   let best = null;
   for(const mode of modes){
-    let mw = 8;
-    for(let w = maxW; w >= 8; w -= 1){
+    let mw = 6;
+    for(let w = maxW; w >= 6; w -= 1){
       if(fitsAt(w, mode.stack, mode.short)){ mw = w; break; }
     }
     /* A igualdad casi, se prefiere el modo anterior en la lista:
@@ -2127,9 +2174,9 @@ function layoutMesas(){
   if(oppLayoutCache.sig === sig){
     shared = oppLayoutCache.mw; stack = oppLayoutCache.stack;
   } else {
-    shared = 8; stack = true;
+    shared = 6; stack = true;
     outer:
-    for(let mw = cap; mw >= 8; mw--){
+    for(let mw = cap; mw >= 6; mw--){
       for(const st of [false, true]){
         let ok = true;
         for(const el of mesas){
@@ -2172,13 +2219,14 @@ function skylineSVG(){
 function avatarHTML(p, size){
   const initial = esc((pname(p)[0]||"?").toUpperCase());
   const badge = p.isBot ? (BOT_ICONS[pname(p)] || "cpu") : "people";
-  return '<span class="avatar" style="background:linear-gradient(160deg,'+p.color+','+p.color+'cc)" aria-hidden="true">'
+  const col = sanitizeColor(p.color, "#274b8f");
+  return '<span class="avatar" style="background:linear-gradient(160deg,'+col+','+col+'cc)" aria-hidden="true">'
     + initial + '<span class="badge">'+icon(badge)+'</span></span>';
 }
 function cardHTML(c, opts){
   opts = opts || {};
   const tag = opts.button ? "button" : "div";
-  const attrs = (opts.button ? ' type="button" data-uid="'+c.uid+'"' : "")
+  const attrs = (opts.button ? ' type="button" data-uid="'+(Number(c.uid)||0)+'"' : "")
     + (opts.disabled ? " disabled" : "");
   let band, body, cls = "pcard";
   if(c.type==="prop"){
@@ -2394,8 +2442,8 @@ function layoutHand(){
          fila con cartas grandes y leve solape, y ese alto va a las
          mesas en vez de a una segunda fila diminuta. */
       fan = true;
-      maxW = 68;
-      handH = 68 * 1.42 + rise + padB;
+      maxW = 72;
+      handH = 72 * 1.42 + rise + padB;
     } else if(mobile){
       maxW = Math.min(86, (usableW - gap * 3) / 4,
                       Math.max(60, vh * 0.102))
@@ -2504,7 +2552,7 @@ function layoutHand(){
   let cols, rows, cardW;
   if(fan){
     cols = n; rows = 1;
-    cardW = Math.max(44, Math.min(68, (handH - rise - padB) / 1.42));
+    cardW = Math.max(46, Math.min(72, (handH - rise - padB) / 1.42));
   } else {
     const options = [fit(n, n), fit(n, Math.ceil(n/2))];
     if(n > 8) options.push(fit(n, Math.ceil(n/3)));
@@ -2741,14 +2789,19 @@ function actionInvalidReason(card){
     return others.some(t=>looseProps(t).length)
       ? "Las propiedades sueltas que hay son de barrios que ya tienes completos, y a un conjunto completo no se le puede añadir otra carta."
       : "Nadie tiene una propiedad suelta para intercambiar.";
-  if(card.action==="golpe" && !others.some(t=>completeSets(t).some(k=>!isComplete(mine,k))))
+  if(card.action==="golpe" && !others.some(t=>completeSets(t).some(k=>countOf(mine,k)===0)))
     return others.some(t=>completeSets(t).length)
-      ? "Los conjuntos completos que hay son de barrios que ya tienes completos, y a un conjunto completo no se le pueden añadir más cartas."
+      ? "De los conjuntos completos que hay ya tienes cartas sueltas o el barrio completo, y un conjunto cerrado no admite cartas extra."
       : "Nadie tiene todavía un conjunto completo que robar.";
   if(card.action==="mejora" && !completeSets(mine).some(k=>k!=="estacion"&&k!=="servicios"&&!mine.improvements[k]))
     return "Necesitas un conjunto completo sin mejora (y que no sea Estaciones ni Servicios).";
   if((card.action==="cobrador"||card.action==="fiesta") && !others.some(t=>assetsTotal(t)>0))
     return "Nadie tiene dinero ni propiedades con los que pagarte.";
+  if(card.action==="roba2" && drawableCount()<=0)
+    return "No quedan cartas que robar: el mazo y los descartes están vacíos. Puedes guardarla en el banco por "+card.value+" M.";
+  if(card.action==="golpe" && others.some(t=>completeSets(t).some(k=>countOf(mine,k)>0 && !isComplete(mine,k)))
+     && !others.some(t=>completeSets(t).some(k=>countOf(mine,k)===0)))
+    return "Ya tienes cartas sueltas de esos barrios: un conjunto completo cerrado no admite cartas extra. Primero deshazte de la suelta o roba otro barrio.";
   if(card.action==="bloqueo")
     return "El ¡Ni hablar! se juega como respuesta cuando te ataquen, sin gastar jugada. Ahora solo puedes guardarlo en el banco como dinero.";
   return null;
@@ -2764,7 +2817,7 @@ function renderActionBar(){
        players.map(p=>p.props.length+":"+bankTotal(p)+":"+completeSets(p).length).join("|")].join("#");
   if(sig === actionBarSig) return;
   actionBarSig = sig;
-  if(sig === "none"){ bar.innerHTML = ""; return; }
+  if(sig === "none"){ bar.innerHTML = ""; layoutHand(); layoutMesas(); return; }
   let html = "";
   if(card.type==="prop"){
     const s = SETS[card.color], n = countOf(mine,card.color);
@@ -2800,6 +2853,7 @@ function renderActionBar(){
   html += '<button type="button" class="abtn" data-act="cancel">Cancelar</button>';
   bar.innerHTML = html;
   bar.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>onActionBar(card, b.dataset.act)));
+  layoutHand(); layoutMesas();
 }
 async function onActionBar(card, act){
   if(act==="cancel"){ selectedUid = null; render(); return; }
@@ -2847,6 +2901,7 @@ function onHandCard(card){
 
 /* ================= Modal / hojas ================= */
 let modalResolve = null;
+let modalReturnFocus = null;
 function openModal(html, sheetClass){
   const ov = $("overlay"), sh = $("sheet");
   /* Si una hoja sustituye a otra (p. ej. te toca pagar mientras mirabas
@@ -2855,15 +2910,38 @@ function openModal(html, sheetClass){
      para siempre bloqueando la partida. Quien esperaba trata ese null
      como «sin elección» y aplica su opción por defecto. */
   if(modalResolve){ const r = modalResolve; modalResolve = null; r(null); }
+  if(ov.hidden) modalReturnFocus = document.activeElement;
   sh.className = "sheet" + (sheetClass ? " " + sheetClass : "");
   sh.innerHTML = html; ov.hidden = false; sh.scrollTop = 0;
+  const heading = sh.querySelector("h2");
+  if(heading){ heading.id = "sheetTitle"; sh.setAttribute("aria-labelledby","sheetTitle"); }
+  else sh.removeAttribute("aria-labelledby");
+  const first = sh.querySelector("input,select,button:not(:disabled)");
+  setTimeout(()=>{ try{ (first || sh).focus(); }catch(e){} }, 30);
   return new Promise(res => { modalResolve = res; });
 }
 function closeModal(val){
+  const wasOpen = !$("overlay").hidden;
   $("overlay").hidden = true;
   $("sheet").innerHTML = ""; $("sheet").className = "sheet";
   if(modalResolve){ const r = modalResolve; modalResolve = null; r(val); }
+  if(wasOpen && modalReturnFocus && document.contains(modalReturnFocus)){
+    try{ modalReturnFocus.focus(); }catch(e){}
+  }
+  modalReturnFocus = null;
 }
+document.addEventListener("keydown", e=>{
+  if($("overlay").hidden) return;
+  if(e.key==="Escape"){ e.preventDefault(); closeModal(null); return; }
+  if(e.key!=="Tab") return;
+  const focusables = Array.from($("sheet").querySelectorAll(
+    "button:not(:disabled),input,select,[tabindex]"))
+    .filter(el=>el.offsetParent!==null || el===document.activeElement);
+  if(!focusables.length) return;
+  const first = focusables[0], last = focusables[focusables.length-1];
+  if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+});
 $("sheet").addEventListener("click", e=>{
   const b = e.target.closest("[data-choice]");
   if(b && !b.disabled) closeModal(b.dataset.choice);
@@ -2871,7 +2949,7 @@ $("sheet").addEventListener("click", e=>{
 function optionsHTML(opts){
   return '<div class="opts">'+opts.map(o =>
     '<button type="button" class="opt'+(o.primary?" primary":"")+'" data-choice="'+esc(o.id)+'"'+(o.disabled?" disabled":"")+'>'
-    + (o.dot ? '<span class="dot" style="background:'+o.dot+'"></span>' : "")
+    + (o.dot ? '<span class="dot" style="background:'+sanitizeColor(o.dot,"#888888")+'"></span>' : "")
     + '<span class="grow">'+esc(o.label)+(o.sub?'<small>'+esc(o.sub)+'</small>':"")+"</span>"
     + (o.price ? '<span class="price">'+esc(o.price)+'</span>' : "")
     + "</button>").join("")+"</div>";
@@ -2887,8 +2965,10 @@ function colorOptions(p, keys, subFn){
     price:countOf(p,k)?rentFor(p,k)+" M":""}));
 }
 /* ================= Victoria ================= */
-function checkWin(p){
-  if(phase!=="playing" || completeSets(p).length < 3) return false;
+function checkWin(p, seq){
+  if(seq!=null && seq!==gameSeq) return false;
+  if(phase!=="playing" || !p || players.indexOf(p)<0
+     || completeSets(p).length < 3) return false;
   phase = "over"; winnerId = p.id; busy = false; waitingFor = null; selectedUid = null;
   addLog("<b>"+esc(pname(p))+" "+verb(p,"completas","completa")+" 3 barrios y "+verb(p,"ganas","gana")+" la partida de Duelo de propiedades.</b>");
   render();
@@ -2914,8 +2994,10 @@ let victoryShownFor = -1;
 async function showVictory(p){
   if(victoryShownFor===gameSeq) return;
   victoryShownFor = gameSeq;
-  playSound(p.id===myId ? "win" : "lose");
-  if(p.id===myId) confetti();
+  const seq = gameSeq;
+  const isDraw = !p;
+  playSound(isDraw ? "action" : p.id===myId ? "win" : "lose");
+  if(!isDraw && p.id===myId) confetti();
   const standings = players.slice().sort((a,b)=>completeSets(b).length-completeSets(a).length || assetsTotal(b)-assetsTotal(a));
   const rows = standings.map(q=>({
     id:"x"+q.id, label:pname(q)+" — "+completeSets(q).length+" barrio"+(completeSets(q).length===1?"":"s"),
@@ -2926,12 +3008,15 @@ async function showVictory(p){
   const v = await openModal(
     '<div style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:var(--gold);color:var(--goldink);display:grid;place-items:center;margin:4px auto 10px">'
     + '<span style="width:34px;height:34px;display:block">'+icon("star")+"</span></div>"
-    + "<h2>"+(p.id===myId ? "¡Has ganado!" : "Gana "+esc(pname(p)))+"</h2>"
-    + '<p class="lead">Tres barrios completos: '+esc(completeSets(p).map(k=>SETS[k].name).join(", "))+".</p></div>"
+    + "<h2>"+(isDraw ? "Empate" : p.id===myId ? "¡Has ganado!" : "Gana "+esc(pname(p)))+"</h2>"
+    + '<p class="lead">'+(isDraw
+        ? "La partida se ha estancado sin que nadie complete 3 barrios: se cierra en empate y manda la clasificación."
+        : "Tres barrios completos: "+esc(completeSets(p).map(k=>SETS[k].name).join(", "))+".")+"</p></div>"
     + optionsHTML(rows)
     + '<div style="height:12px"></div>'
     + '<button type="button" class="bigbtn" data-choice="again">'+againLabel+'</button>'
     + '<button type="button" class="linkbtn" data-choice="home">Volver al inicio</button>');
+  if(seq!==gameSeq) return;
   if(v==="again"){
     if(mode==="solo") startSolo(totalPlayers);
     else if(mode==="host") restartHostGame();
@@ -2944,60 +3029,101 @@ async function showVictory(p){
 /* Las tres decisiones reactivas (pagar, bloquear, descartar) se resuelven
    igual sea quien sea: bot en el anfitrión, modal local, o prompt remoto
    al invitado correspondiente, que responde con su elección. */
-function botPaymentChoice(p, due){
-  const bank = p.bank.slice();
-  if(bankTotal(p) >= due && bank.length <= 16){
-    let best = null;
-    const n = bank.length;
-    for(let mask=1; mask<(1<<n); mask++){
-      let sum=0; const sel=[];
-      for(let i=0;i<n;i++) if(mask>>i&1){ sum+=bank[i].value; sel.push(bank[i]); }
-      if(sum>=due && (!best || sum<best.sum || (sum===best.sum && sel.length<best.sel.length))) best={sum,sel};
-    }
-    return best.sel;
+/* Con qué se puede pagar: nunca con una propiedad de un barrio que el
+   cobrador ya tiene completo (conjunto cerrado: entraría como 4/3
+   atrapada). Si con lo permitido no llega, entrega todo lo permitido. */
+function payableAssets(p, attacker){
+  if(!attacker) return p.bank.concat(p.props);
+  const allowed = p.bank.slice();
+  for(const k of SET_KEYS){
+    /* Capacidad del barrio del cobrador: ni una carta más de las que
+       le faltan para completarlo (pagar con dos de golpe tampoco
+       puede crear un 4/3). */
+    const capacity = Math.max(0, SETS[k].need - countOf(attacker,k));
+    const cards = propsOf(p,k).slice().sort((a,b)=>
+      paymentCardCost(p,attacker,a)-paymentCardCost(p,attacker,b));
+    allowed.push.apply(allowed, cards.slice(0,capacity));
   }
-  if(bankTotal(p) >= due){
-    const sel=[]; let sum=0;
-    for(const c of bank.slice().sort((a,b)=>a.value-b.value)){ if(sum>=due) break; sel.push(c); sum+=c.value; }
-    return sel;
-  }
-  const sel = bank.slice();
-  let sum = bankTotal(p);
-  const props = p.props.slice().sort((a,b)=>{
-    const score = c => (isComplete(p,c.assigned)?100:0) + (countOf(p,c.assigned)>=SETS[c.assigned].need-1?40:0)
-      + (c.type==="wild"?25:0) + c.value*3 - Math.max(0,countOf(p,c.assigned)-SETS[c.assigned].need)*30;
-    return score(a)-score(b);
-  });
-  for(const c of props){ if(sum>=due) break; sel.push(c); sum+=c.value; }
-  return sel;
+  return allowed;
 }
-async function localPayChoice(assets, due, toName, reason){
-  const total = assets.reduce((s,c)=>s+c.value,0);
+function paymentCardCost(p, attacker, c){
+  if(p.bank.indexOf(c)>=0) return 2 + c.value;         // dinero: lo primero
+  let cost = 30 + c.value*4;
+  const n = countOf(p,c.assigned), need = SETS[c.assigned].need;
+  if(n>=need) cost += 260;                              // romper un completo
+  else if(n===need-1) cost += 130;                      // a una de completar
+  else cost += n*22;
+  if(c.type==="wild") cost += 110;                      // comodín: casi nunca
+  if(p.improvements[c.assigned]) cost += 90;
+  if(attacker){
+    const an = countOf(attacker,c.assigned), aneed = SETS[c.assigned].need;
+    if(an===aneed-1) cost += 240;                       // le completa el barrio
+    else if(an>0) cost += an*35;                        // le acerca
+    if(completeSets(attacker).length>=2 && an===aneed-1) cost += 400;
+  }
+  return cost;
+}
+function botPaymentChoice(p, due, attacker){
+  const assets = payableAssets(p, attacker);
+  const total = assets.reduce((sum,c)=>sum+c.value,0);
+  if(total<=due) return assets.slice();
+  /* DP por suma: mínimo coste estratégico para llegar a la deuda,
+     penalizando el exceso (sin cambio). Así no regala el comodín ni
+     la carta que da el tercer barrio si hay alternativa razonable. */
+  const cap = due + 10;
+  const dp = new Array(cap+1).fill(null);
+  dp[0] = {cost:0, sel:[]};
+  for(const c of assets){
+    const w = Math.max(0, c.value), cost = paymentCardCost(p, attacker, c);
+    for(let sum=cap-w; sum>=0; sum--){
+      if(!dp[sum]) continue;
+      const ns = Math.min(cap, sum+w);
+      const cand = {cost:dp[sum].cost+cost, sel:dp[sum].sel.concat([c])};
+      if(!dp[ns] || cand.cost<dp[ns].cost) dp[ns] = cand;
+    }
+  }
+  let best = null;
+  for(let sum=due; sum<=cap; sum++){
+    if(!dp[sum]) continue;
+    const score = dp[sum].cost + (sum-due)*6;
+    if(!best || score<best.score) best = {score:score, sel:dp[sum].sel};
+  }
+  return best ? best.sel : assets.slice();
+}
+async function localPayChoice(assets, due, toName, reason, forbiddenUids){
+  const forbidden = new Set(Array.isArray(forbiddenUids) ? forbiddenUids : []);
+  const allowed = assets.filter(c=>!forbidden.has(c.uid));
+  const total = allowed.reduce((s,c)=>s+c.value,0);
   const mustAll = total <= due;
-  const selected = new Set(mustAll ? assets.map(c=>c.uid) : []);
+  const selected = new Set(mustAll ? allowed.map(c=>c.uid) : []);
   const promise = openModal(
     "<h2>Te toca pagar "+due+" M</h2>"
-    + '<p class="lead">'+esc(reason)+' Paga a <b>'+esc(toName)+'</b> tocando dinero de tu banco y/o propiedades. '
-    + (mustAll ? "No tienes suficiente: entregas todo lo que tienes ("+total+" M)."
-               : "No hay cambio: si te pasas, el exceso se pierde.")+"</p>"
+    + '<p class="lead">'+esc(reason)+' Paga a <b>'+esc(toName)+'</b> mezclando dinero de tu banco y/o propiedades como quieras. '
+    + (mustAll ? "Con lo que puedes entregar no llega: entregas todo eso ("+total+" M)."
+               : "No hay cambio: si te pasas, el exceso se pierde.")
+    + (forbidden.size ? " Las cartas marcadas no se pueden entregar: son de un barrio que ya tiene completo." : "")
+    + "</p>"
     + '<div class="paytotal"><span>Seleccionado:</span><span class="amt" id="payAmt">0 M</span>'
     + '<span id="payState"></span></div>'
     + '<div class="paygrid" id="payGrid"></div>'
     + '<button type="button" class="bigbtn" id="payConfirm">Pagar</button>');
   const grid = $("payGrid"), amtEl = $("payAmt"), stateEl = $("payState"), btn = $("payConfirm");
   function refresh(){
-    const sum = assets.filter(c=>selected.has(c.uid)).reduce((s,c)=>s+c.value,0);
+    const sum = allowed.filter(c=>selected.has(c.uid)).reduce((s,c)=>s+c.value,0);
     amtEl.textContent = sum+" M";
-    const ok = sum>=due || selected.size===assets.length;
+    const ok = sum>=due || selected.size===allowed.length;
     stateEl.textContent = ok ? (sum>due ? "Te pasas por "+(sum-due)+" M (sin cambio)" : "Justo") : "Te faltan "+(due-sum)+" M";
     stateEl.className = ok ? "ok" : "ko";
     btn.disabled = !ok;
     grid.innerHTML = assets.map(c=>{
       const view = c.type==="wild" ? Object.assign({},c,{name:"Comodín de "+SETS[c.assigned].name}) : c;
-      return cardHTML(view,{button:true,sel:selected.has(c.uid)});
+      const no = forbidden.has(c.uid);
+      return cardHTML(view,{button:true,sel:selected.has(c.uid),disabled:no})
+        .replace('aria-label="', 'aria-label="'+(no?"No entregable: barrio completo del cobrador. ":""));
     }).join("");
     grid.querySelectorAll("[data-uid]").forEach(b=>b.addEventListener("click",()=>{
       const u = +b.dataset.uid;
+      if(forbidden.has(u)) return;
       if(selected.has(u)) selected.delete(u); else selected.add(u);
       refresh();
     }));
@@ -3037,34 +3163,46 @@ async function localDiscardChoice(hand, excess){
   btn.addEventListener("click",()=>closeModal(Array.from(selected)));
   return promise;
 }
-async function pay(attacker, target, amount, reason){
-  if(phase!=="playing") return;
-  const due = Math.min(amount, assetsTotal(target));
+async function pay(attacker, target, amount, reason, seq){
+  seq = seq==null ? gameSeq : seq;
+  if(seq!==gameSeq || phase!=="playing") return;
+  if(players.indexOf(attacker)<0 || players.indexOf(target)<0) return;
+  const allowed = payableAssets(target, attacker);
+  const allowedTotal = allowed.reduce((s,c)=>s+c.value,0);
+  const due = Math.min(amount, allowedTotal);
   if(due<=0){
-    addLog(esc(pname(target))+" "+verb(target,"no tienes","no tiene")+" nada con lo que pagar a "+esc(pname(attacker))+".");
+    addLog(esc(pname(target))+" "+verb(target,"no tienes","no tiene")+" nada entregable con lo que pagar a "+esc(pname(attacker))+".");
     render(); await sleep(500); return;
   }
+  const forbiddenUids = target.props
+    .filter(c=>allowed.indexOf(c)<0)
+    .map(c=>c.uid);
   let chosen;
   if(target.isBot){
     chosen = await awaitResponse(target, async()=>{
-      const choice = botPaymentChoice(target, amount);
+      const choice = botPaymentChoice(target, amount, attacker);
       await sleep(550);
       return choice;
     });
   } else if(target.id===myId){
     const uids = await awaitResponse(target, ()=>
-      localPayChoice(target.bank.concat(target.props), amount, pname(attacker), reason));
+      localPayChoice(target.bank.concat(target.props), amount, pname(attacker), reason, forbiddenUids));
     chosen = Array.isArray(uids)
-      ? target.bank.concat(target.props).filter(c=>uids.includes(c.uid)) : [];
-    if(chosen.reduce((s,c)=>s+c.value,0) < due) chosen = botPaymentChoice(target, amount);
+      ? allowed.filter(c=>uids.indexOf(c.uid)>=0) : [];
+    if(chosen.reduce((s,c)=>s+c.value,0) < due)
+      chosen = botPaymentChoice(target, amount, attacker);
   } else {
     const uids = await awaitResponse(target, ()=>askRemote(target, "pay",
-      {assets:target.bank.concat(target.props), due:amount, toName:pname(attacker), reason:reason},
-      botPaymentChoice(target, amount).map(c=>c.uid)));
+      {assets:target.bank.concat(target.props), due:amount, toName:pname(attacker),
+       reason:reason, forbiddenUids:forbiddenUids},
+      botPaymentChoice(target, amount, attacker).map(c=>c.uid)));
     chosen = Array.isArray(uids)
-      ? target.bank.concat(target.props).filter(c=>uids.includes(c.uid)) : [];
-    if(chosen.reduce((s,c)=>s+c.value,0) < due) chosen = botPaymentChoice(target, amount);
+      ? allowed.filter(c=>uids.indexOf(c.uid)>=0) : [];
+    if(chosen.reduce((s,c)=>s+c.value,0) < due)
+      chosen = botPaymentChoice(target, amount, attacker);
   }
+  if(seq!==gameSeq || phase!=="playing") return;
+  chosen = chosen.filter(c=>allowed.indexOf(c)>=0);
   const paidSum = chosen.reduce((s,c)=>s+c.value,0);
   for(const c of chosen){
     const bi = target.bank.indexOf(c);
@@ -3072,10 +3210,12 @@ async function pay(attacker, target, amount, reason){
     const pi = target.props.indexOf(c);
     if(pi>=0){ target.props.splice(pi,1); attacker.props.push(c); }
   }
+  normalizeImprovements(target);
+  normalizeImprovements(attacker, true);
   addLog(esc(pname(target))+" "+verb(target,"pagas","paga")+" <b>"+paidSum+" M</b> a "+esc(pname(attacker))
     +" ("+chosen.map(cardLabel).map(esc).join(", ")+").");
   render();
-  checkWin(attacker);
+  checkWin(attacker, seq);
   await sleep(450);
 }
 
@@ -3087,11 +3227,14 @@ function botWantsBlock(p, stake, isCounter){
   if(stake>=2) return Math.random()<0.35;
   return Math.random()<0.15;
 }
-async function maybeBlock(attacker, target, description, stake){
+async function maybeBlock(attacker, target, description, stake, counterDescription, seq){
+  seq = seq==null ? gameSeq : seq;
   let defender = target, challenger = attacker, counter = false;
   while(true){
+    if(seq!==gameSeq || phase!=="playing") return counter;
     const idx = defender.hand.findIndex(c=>c.type==="action" && c.action==="bloqueo");
     if(idx<0) return counter;
+    const text = counter && counterDescription ? counterDescription : description;
     let use;
     if(defender.isBot){
       use = await awaitResponse(defender, async()=>{
@@ -3100,11 +3243,12 @@ async function maybeBlock(attacker, target, description, stake){
         return choice;
       });
     } else if(defender.id===myId){
-      use = await awaitResponse(defender, ()=>localBlockChoice(description, counter));
+      use = await awaitResponse(defender, ()=>localBlockChoice(text, counter));
     } else {
       use = await awaitResponse(defender, ()=>
-        askRemote(defender, "block", {description:description, counter:counter}, false));
+        askRemote(defender, "block", {description:text, counter:counter}, false));
     }
+    if(seq!==gameSeq || phase!=="playing") return counter;
     if(!use) return counter;
     const card = defender.hand.splice(idx,1)[0];
     discardPile.push(card);
@@ -3112,6 +3256,7 @@ async function maybeBlock(attacker, target, description, stake){
     emitSound("block");
     render();
     await sleep(600);
+    if(seq!==gameSeq) return counter;
     const tmp = defender; defender = challenger; challenger = tmp;
     counter = !counter;
   }
@@ -3136,11 +3281,21 @@ function applyWildMove(p, card, color){
   if(!canMoveWild(p, card, color)) return false;
   const from = card.assigned;
   card.assigned = color;
+  normalizeImprovements(p);
   emitSound("swap");
   addLog(esc(pname(p))+" "+verb(p,"mueves","mueve")+" "
     +(pname(p)==="Tú" ? "tu" : "su")+" comodín de <b>"+SETS[from].name
     +"</b> a <b>"+SETS[color].name+"</b> ("
     +countOf(p,color)+"/"+SETS[color].need+").");
+  if(p.isBot){
+    const completes = isComplete(p,color);
+    lastPlay = {playerId:p.id, uid:card.uid,
+      label:pname(p)+" mueve su comodín de "+SETS[from].name+" a "+SETS[color].name
+        +" ("+countOf(p,color)+"/"+SETS[color].need+")"
+        +(completes ? " ★ ¡completa el barrio!" : ""),
+      card:{uid:card.uid, type:"wild", assigned:color,
+        name:"Comodín de barrio", value:0}};
+  }
   render();
   checkWin(p);
   return true;
@@ -3151,14 +3306,20 @@ function removeFromHand(p, card){
   const i = p.hand.indexOf(card);
   if(i>=0) p.hand.splice(i,1);
 }
-async function applyPlay(p, card, choice){
+async function applyPlay(p, card, choice, seq){
+  seq = seq==null ? gameSeq : seq;
   choice = choice && typeof choice==="object" ? choice : {};
   /* Guardia única de legalidad, la misma que valida las jugadas de los
      invitados: nada entra en un conjunto ya completo, el objetivo
      existe y no eres tú mismo, la carta robada/cambiada es suelta, la
-     mejora va a un conjunto completo mejorable, el alquiler es de un
-     barrio que tienes… Si algo ilegal llegara hasta aquí (interfaz,
-     bot o red), la jugada no se consume ni se descarta la carta. */
+     mejora va a un conjunto completo mejorable sin mejora, el
+     alquiler es de un barrio que tienes, comodín/propiedad no van al
+     banco… Si algo ilegal llegara hasta aquí (interfaz, bot o red),
+     la jugada no se consume ni se descarta la carta. Y si la partida
+     se reinició o se abandonó mientras se resolvía (seq distinta),
+     esta resolución vieja no toca la partida nueva. */
+  if(seq!==gameSeq || phase!=="playing" || players.indexOf(p)<0) return;
+  if(p.hand.indexOf(card)<0) return;
   if(!validGuestChoice(p, card, choice)) return;
   removeFromHand(p, card);
   playsLeft--;
@@ -3166,13 +3327,13 @@ async function applyPlay(p, card, choice){
     card.assigned = card.color;
     p.props.push(card);
     addLog(esc(pname(p))+" "+verb(p,"bajas","baja")+" <b>"+esc(card.name)+"</b> ("+SETS[card.color].name+" "+countOf(p,card.color)+"/"+SETS[card.color].need+").");
-    render(); checkWin(p); await sleep(420); return;
+    render(); checkWin(p, seq); await sleep(420); return;
   }
   if(card.type==="wild"){
     card.assigned = choice.color;
     p.props.push(card);
     addLog(esc(pname(p))+" "+verb(p,"bajas","baja")+" un <b>comodín</b> como "+SETS[choice.color].name+" ("+countOf(p,choice.color)+"/"+SETS[choice.color].need+").");
-    render(); checkWin(p); await sleep(420); return;
+    render(); checkWin(p, seq); await sleep(420); return;
   }
   if(choice.mode==="bank" || card.type==="money"){
     p.bank.push(card);
@@ -3184,13 +3345,14 @@ async function applyPlay(p, card, choice){
      || card.action==="cobrador" || card.action==="rentColor" || card.action==="rentLibre")
     emitSound("action");
   const others = players.filter(q=>q!==p);
+  const alive = ()=>seq===gameSeq && phase==="playing";
   if(card.action==="roba2"){
-    const n = drawCards(p,2);
+    const n = drawCards(p,2,card.uid);
     addLog(esc(pname(p))+" "+verb(p,"juegas","juega")+" <b>Café y a seguir</b> y "+verb(p,"robas","roba")+" "+n+" carta"+(n===1?"":"s")+".");
     render(); await sleep(500);
   }
   else if(card.action==="mejora"){
-    p.improvements[choice.color] = (p.improvements[choice.color]||0)+1;
+    p.improvements[choice.color] = 1;
     addLog(esc(pname(p))+" "+verb(p,"mejoras","mejora")+" el barrio <b>"+SETS[choice.color].name+"</b>: alquiler +3 M (ahora "+rentFor(p,choice.color)+" M).");
     render(); await sleep(550);
   }
@@ -3198,21 +3360,28 @@ async function applyPlay(p, card, choice){
     addLog(esc(pname(p))+" "+verb(p,"organizas","organiza")+" una <b>Fiesta sorpresa</b>: cada jugador paga 2 M.");
     render(); await sleep(600);
     for(const t of others){
-      if(phase!=="playing") return;
-      if(await maybeBlock(p,t,pname(p)+" organiza una Fiesta sorpresa: pagas 2 M.",2)){
+      if(!alive()) return;
+      if(await maybeBlock(p,t,pname(p)+" organiza una Fiesta sorpresa: pagas 2 M.",2,
+          pname(t)+" ha bloqueado tu Fiesta sorpresa. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq)){
+        if(!alive()) return;
         addLog(esc(pname(t))+" "+verb(t,"te libras","se libra")+" de la fiesta."); render(); continue;
       }
-      await pay(p,t,2,"Fiesta sorpresa de "+pname(p)+".");
+      if(!alive()) return;
+      await pay(p,t,2,"Fiesta sorpresa de "+pname(p)+".", seq);
     }
   }
   else if(card.action==="cobrador"){
     const t = players[choice.targetId];
     addLog(esc(pname(p))+" "+verb(p,"mandas","manda")+" <b>El cobrador</b> a "+esc(pname(t))+": 5 M.");
     render(); await sleep(600);
-    if(await maybeBlock(p,t,pname(p)+" te manda El cobrador: pagas 5 M.",5)){
+    if(!alive()) return;
+    if(await maybeBlock(p,t,pname(p)+" te manda El cobrador: pagas 5 M.",5,
+        pname(t)+" ha bloqueado El cobrador. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq)){
+      if(!alive()) return;
       addLog(esc(pname(t))+" "+verb(t,"te libras","se libra")+" del cobrador."); render(); return;
     }
-    await pay(p,t,5,"El cobrador te reclama 5 M.");
+    if(!alive()) return;
+    await pay(p,t,5,"El cobrador te reclama 5 M.", seq);
   }
   else if(card.action==="rentColor" || card.action==="rentLibre"){
     const color = choice.color, amount = rentFor(p,color);
@@ -3221,11 +3390,14 @@ async function applyPlay(p, card, choice){
       +(card.action==="rentColor" ? " a cada jugador." : " a "+esc(pname(targets[0]))+"."));
     render(); await sleep(650);
     for(const t of targets){
-      if(phase!=="playing") return;
-      if(await maybeBlock(p,t,pname(p)+" te cobra "+amount+" M de alquiler de "+SETS[color].name+".",amount)){
+      if(!alive()) return;
+      if(await maybeBlock(p,t,pname(p)+" te cobra "+amount+" M de alquiler de "+SETS[color].name+".",amount,
+          pname(t)+" ha bloqueado tu alquiler de "+SETS[color].name+". ¿Contra-bloqueas con tu ¡Ni hablar!?", seq)){
+        if(!alive()) return;
         addLog(esc(pname(t))+" "+verb(t,"no pagas","no paga")+" el alquiler."); render(); continue;
       }
-      await pay(p,t,amount,"Alquiler de "+SETS[color].name+".");
+      if(!alive()) return;
+      await pay(p,t,amount,"Alquiler de "+SETS[color].name+".", seq);
     }
   }
   else if(card.action==="robo"){
@@ -3233,13 +3405,18 @@ async function applyPlay(p, card, choice){
     const stolen = t.props.find(c=>c.uid===choice.uid);
     addLog(esc(pname(p))+" "+verb(p,"intentas","intenta")+" robar <b>"+esc(cardLabel(stolen))+"</b> a "+esc(pname(t))+".");
     render(); await sleep(650);
-    if(await maybeBlock(p,t,pname(p)+" te roba "+cardLabel(stolen)+".", 4+stolen.value)){
+    if(!alive()) return;
+    if(await maybeBlock(p,t,pname(p)+" te roba "+cardLabel(stolen)+".", 4+stolen.value,
+        pname(t)+" ha bloqueado tu robo. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq)){
+      if(!alive()) return;
       addLog("El robo queda cancelado."); render(); return;
     }
+    if(!alive() || t.props.indexOf(stolen)<0) return;
     t.props.splice(t.props.indexOf(stolen),1); p.props.push(stolen);
+    normalizeImprovements(t); normalizeImprovements(p, true);
     emitSound("steal");
     addLog(esc(pname(p))+" se "+verb(p,"quedas","queda")+" con <b>"+esc(cardLabel(stolen))+"</b>.");
-    render(); checkWin(p); await sleep(500);
+    render(); checkWin(p, seq); await sleep(500);
   }
   else if(card.action==="intercambio"){
     const t = players[choice.targetId];
@@ -3247,30 +3424,45 @@ async function applyPlay(p, card, choice){
     const theirs = t.props.find(c=>c.uid===choice.uid);
     addLog(esc(pname(p))+" "+verb(p,"propones","propone")+" cambiar <b>"+esc(cardLabel(mineCard))+"</b> por <b>"+esc(cardLabel(theirs))+"</b> de "+esc(pname(t))+".");
     render(); await sleep(650);
-    if(await maybeBlock(p,t,pname(p)+" te cambia "+cardLabel(mineCard)+" por tu "+cardLabel(theirs)+".", 4+theirs.value)){
+    if(!alive()) return;
+    if(await maybeBlock(p,t,pname(p)+" te cambia "+cardLabel(mineCard)+" por tu "+cardLabel(theirs)+".", 4+theirs.value,
+        pname(t)+" ha bloqueado tu intercambio. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq)){
+      if(!alive()) return;
       addLog("El intercambio queda cancelado."); render(); return;
     }
+    if(!alive() || p.props.indexOf(mineCard)<0 || t.props.indexOf(theirs)<0) return;
     p.props.splice(p.props.indexOf(mineCard),1); t.props.splice(t.props.indexOf(theirs),1);
     p.props.push(theirs); t.props.push(mineCard);
+    normalizeImprovements(p); normalizeImprovements(t);
     emitSound("swap");
     addLog("Intercambio hecho.");
-    render(); checkWin(p); if(phase==="playing") checkWin(t); await sleep(500);
+    render(); checkWin(p, seq); if(alive()) checkWin(t, seq); await sleep(500);
   }
   else if(card.action==="golpe"){
     const t = players[choice.targetId], color = choice.color;
-    const setCards = propsOf(t,color);
     addLog(esc(pname(p))+" "+verb(p,"das","da")+" un <b>Golpe de barrio</b>: "+verb(p,"quieres","quiere")+" el conjunto de <b>"+SETS[color].name+"</b> de "+esc(pname(t))+".");
     render(); await sleep(700);
-    if(await maybeBlock(p,t,pname(p)+" te roba el conjunto completo de "+SETS[color].name+".", 10)){
+    if(!alive()) return;
+    if(await maybeBlock(p,t,pname(p)+" te roba el conjunto completo de "+SETS[color].name+".", 10,
+        pname(t)+" ha bloqueado tu Golpe de barrio. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq)){
+      if(!alive()) return;
       addLog("El golpe queda cancelado."); render(); return;
     }
+    if(!alive() || !isComplete(t,color) || countOf(p,color)>0) return;
+    const setCards = propsOf(t,color).slice()
+      .sort((a,b)=>(a.type==="wild"?1:0)-(b.type==="wild"?1:0))
+      .slice(0, SETS[color].need); // el exceso legado se queda suelto
+    const hadImprovement = !!t.improvements[color];
     for(const c of setCards){ t.props.splice(t.props.indexOf(c),1); p.props.push(c); }
+    delete t.improvements[color];
+    if(hadImprovement) p.improvements[color] = 1; // se traslada, nunca se apila
+    normalizeImprovements(t, true); normalizeImprovements(p, true);
     emitSound("steal");
-    if(t.improvements[color]){ p.improvements[color]=(p.improvements[color]||0)+t.improvements[color]; delete t.improvements[color]; }
-    addLog(esc(pname(p))+" se "+verb(p,"quedas","queda")+" con todo <b>"+SETS[color].name+"</b>.");
-    render(); checkWin(p); await sleep(550);
+    addLog(esc(pname(p))+" se "+verb(p,"quedas","queda")+" con todo <b>"+SETS[color].name+"</b>"
+      +(hadImprovement ? " (con su mejora ⌂+3)" : "")+".");
+    render(); checkWin(p, seq); await sleep(550);
   }
-  render();
+  if(seq===gameSeq) render();
 }
 
 /* ================= Confirmar jugada propia (local o enviar al anfitrión) ================= */
@@ -3319,8 +3511,9 @@ async function commitPlay(card, choice){
     return;
   }
   render();
+  const seq = gameSeq;
   await flying;
-  await applyPlay(me(), card, choice);
+  if(seq===gameSeq) await applyPlay(me(), card, choice, seq);
 }
 async function confirmAction(text){
   const v = await askChoice("¿Seguro?", text,
@@ -3413,7 +3606,7 @@ async function chooseTargetsAndPlay(card){
   if(card.action==="golpe"){
     const targets = [];
     for(const t of others) for(const k of completeSets(t)){
-      if(isComplete(mine,k)) continue;
+      if(countOf(mine,k)>0) continue;
       targets.push({id:t.id+":"+k, label:"Conjunto de "+SETS[k].name, sub:"De "+pname(t)+" · alquiler "+rentFor(t,k)+" M", dot:SETS[k].color});
     }
     const pick = await askChoice("¿Qué conjunto robas?","Te llevas todas sus propiedades de ese barrio.",
@@ -3534,14 +3727,14 @@ function botChooseMove(p){
   if(golpe){
     let best=null;
     for(const t of others) for(const k of completeSets(t)){
-      if(isComplete(p,k)) continue;
+      if(countOf(p,k)>0) continue;
       const score = 100 + rentFor(t,k)*4 + completeSets(t).length*25;
       if(!best||score>best.score) best={score,targetId:t.id,color:k};
     }
     if(best && completeSets(p).length<3) return {card:golpe, choice:best};
   }
   const roba2 = find(c=>c.type==="action"&&c.action==="roba2");
-  if(roba2 && hand.length<=5) return {card:roba2, choice:{}};
+  if(roba2 && hand.length<=5 && drawableCount()>0) return {card:roba2, choice:{}};
   const robo = find(c=>c.type==="action"&&c.action==="robo");
   if(robo){
     let best=null;
@@ -3556,20 +3749,29 @@ function botChooseMove(p){
   }
   const swap = find(c=>c.type==="action"&&c.action==="intercambio");
   if(swap && p.props.length){
-    const give = p.props.slice().sort((a,b)=>{
-      const s = c => (isComplete(p,c.assigned)?200:0)+(countOf(p,c.assigned)>=SETS[c.assigned].need-1?80:0)+countOf(p,c.assigned)*15+c.value;
-      return s(a)-s(b);
-    })[0];
-    let best=null;
-    for(const t of others) for(const c of looseProps(t)){
-      if(isComplete(p,c.assigned) || c.assigned===give.assigned
-         || isComplete(t,give.assigned)) continue;
-      let score = countOf(p,c.assigned)*22;
-      if(countOf(p,c.assigned)===SETS[c.assigned].need-1) score+=90;
-      if(!best||score>best.score) best={score,targetId:t.id,uid:c.uid,ownUid:give.uid};
+    /* Se valora cada par (lo que doy / lo que recibo): nunca regalar
+       la carta que completa el tercer barrio rival ni un comodín
+       gratis si hay alternativa razonable. */
+    let best = null;
+    for(const give of p.props){
+      for(const t of others) for(const c of looseProps(t)){
+        if(isComplete(p,c.assigned) || c.assigned===give.assigned
+           || isComplete(t,give.assigned)) continue;
+        let gain = countOf(p,c.assigned)*22 + c.value*2;
+        const completesMe = countOf(p,c.assigned)===SETS[c.assigned].need-1;
+        if(completesMe) gain += 120;
+        if(countOf(t,c.assigned)===SETS[c.assigned].need-1) gain += 45;
+        if(c.type==="wild") gain += 60;
+        let cost = paymentCardCost(p, t, give);
+        const completesThem = countOf(t,give.assigned)===SETS[give.assigned].need-1;
+        const winsNow = completesMe && completeSets(p).length>=2;
+        if(completesThem && !winsNow) cost += 500;
+        const net = gain - cost/3;
+        if(!best || net>best.net)
+          best = {net:net, targetId:t.id, uid:c.uid, ownUid:give.uid};
+      }
     }
-    const giveCost = isComplete(p,give.assigned)?200:countOf(p,give.assigned)*15;
-    if(best && best.score>=45 && best.score>giveCost) return {card:swap, choice:best};
+    if(best && best.net>18) return {card:swap, choice:best};
   }
   const mejora = find(c=>c.type==="action"&&c.action==="mejora");
   if(mejora){
@@ -3607,7 +3809,7 @@ function botChooseMove(p){
   const wild = find(c=>c.type==="wild");
   if(wild) return {card:wild, choice:{color:bestWildColor(p)}};
   if(bestRent && bestRent.total>0) return bestRent;
-  if(roba2) return {card:roba2, choice:{}};
+  if(roba2 && drawableCount()>0) return {card:roba2, choice:{}};
   if(robo){
     let best=null;
     for(const t of others) for(const c of looseProps(t)){
@@ -3638,7 +3840,8 @@ function botDiscardUids(p){
 }
 
 /* ================= Flujo de turnos (anfitrión / solo) ================= */
-async function discardDownTo7(p){
+async function discardDownTo7(p, seq){
+  seq = seq==null ? gameSeq : seq;
   if(p.hand.length<=7) return;
   const excess = p.hand.length-7;
   let uids;
@@ -3657,6 +3860,7 @@ async function discardDownTo7(p){
   /* La respuesta debe ser exactamente `excess` cartas distintas de su
      mano; cualquier otra cosa (incluido no responder) descarta como
      un bot, para que nadie se quede con más de 7 cartas. */
+  if(seq!==gameSeq || players.indexOf(p)<0) return;
   if(!Array.isArray(uids) || uids.length!==excess
      || new Set(uids).size!==excess
      || !uids.every(u=>p.hand.some(c=>c.uid===u)))
@@ -3732,7 +3936,7 @@ async function playBotTurn(p, seq){
     const t0 = Date.now();
     const playsBefore = playsLeft;
     showBotPlay(p, move.card, move.choice);
-    await applyPlay(p, move.card, move.choice);
+    await applyPlay(p, move.card, move.choice, seq);
     /* Si la jugada elegida resultara ilegal y no se consumiera, el bot
        la repetiría en bucle para siempre: se corta y termina su turno. */
     if(playsLeft===playsBefore && phase==="playing") break;
@@ -3758,14 +3962,30 @@ async function playBotTurn(p, seq){
 }
 async function runTurn(seq){
   if(seq!==gameSeq || phase!=="playing") return;
+  const setsNow = totalCompleteSets();
+  if(setsNow!==lastProgressSets){ lastProgressSets = setsNow; lastProgressTurn = turnCount; }
+  if(turnCount-lastProgressTurn>=240 || turnCount>=720){
+    /* Estancamiento teórico: salida digna en empate con clasificación. */
+    phase = "over"; winnerId = null; drawGame = true; busy = false;
+    waitingFor = null; selectedUid = null;
+    addLog("<b>Empate:</b> la partida se ha estancado sin que nadie complete 3 barrios.","sys");
+    render();
+    if(mode!=="guest") showVictory(null);
+    return;
+  }
+  turnCount++;
   const p = players[current];
   playsLeft = 3;
   selectedUid = null;
   lastPlay = null; // la carta del bot anterior ya se vio durante su pausa
   p._wildDelayLogged = false;
-  const n = p.hand.length===0 ? 5 : 2;
-  drawCards(p,n);
-  addLog("<b>Turno de "+esc(pname(p))+"</b> — "+verb(p,"robas","roba")+" "+n+" carta"+(n===1?"":"s")+".");
+  const want = p.hand.length===0 ? 5 : 2;
+  const drawn = drawCards(p, want);
+  addLog("<b>Turno de "+esc(pname(p))+"</b> — "
+    +(drawn>0
+      ? verb(p,"robas","roba")+" "+drawn+" carta"+(drawn===1?"":"s")
+        +(drawn<want ? " (no quedaban más)" : "")+"."
+      : "no quedan cartas que robar."));
   setWaitingFor(p, "turn");
   busy = false;
   render();
@@ -3786,7 +4006,7 @@ async function endTurnFor(p, seq, auto){
     if(p.id===myId || next.id===myId) toast(text);
     render();
   }
-  await discardDownTo7(p);
+  await discardDownTo7(p, seq);
   if(auto && animationsOn) await sleep(650);
   if(seq!==gameSeq) return;
   busy = false;
@@ -3848,14 +4068,16 @@ async function showHelp(){
   const actions = [
     ["star","linear-gradient(135deg,#c93a2e,#e07b24,#d9a400,#1d7a4f,#3d8bfd)",
       "Comodín","Vale por cualquier barrio. En tu turno puedes moverlo a otro barrio sin gastar jugada."],
-    ["tag","#3d8bfd","Alquiler","Los demás te pagan por tus propiedades de ese barrio."],
+    ["tag","#3d8bfd","Alquiler de barrio","Todos los demás te pagan el alquiler de uno de los dos barrios de la carta."],
+    ["tag","#7b4fd0","Alquiler a dedo","Eliges a un solo jugador: te paga el alquiler de un barrio tuyo."],
     ["hand","#37474f","Robo sigiloso","Quita una propiedad suelta a otro jugador."],
     ["swap","#00838f","Intercambio","Cambia una propiedad tuya por una suelta de otro."],
     ["key","#b71c1c","Golpe de barrio","Roba un barrio completo entero."],
     ["shield","#c2185b","¡Ni hablar!","Cancela una acción contra ti. No gasta jugada."],
-    ["gift","#e07b24","Fiesta y cobrador","Los demás te pagan dinero."],
+    ["gift","#e07b24","Fiesta sorpresa","Cada jugador te regala 2 M."],
+    ["bell","#5d4037","El cobrador","Un solo jugador, el que elijas, te paga 5 M."],
     ["cards","#1d7a4f","Café y a seguir","Roba 2 cartas."],
-    ["house","#8a5a33","Mejora de barrio","+3 M de alquiler a un barrio completo."]
+    ["house","#8a5a33","Mejora de barrio","+3 M de alquiler a un barrio completo (una por barrio; no vale en Estaciones ni Servicios)."]
   ].map(a=>'<div class="actionrow"><span class="seticon" style="background:'
     + a[1]+'">'+icon(a[0])+'</span><span><b>'+a[2]+'.</b> '+a[3]+'</span></div>'
   ).join("");
@@ -3864,7 +4086,7 @@ async function showHelp(){
     + "<h3>Objetivo</h3><p>Completa <b>3 barrios</b> antes que nadie. "
     + "Un barrio son todas las cartas de un mismo color.</p>"
     + "<h3>Tu turno, en 3 pasos</h3><ol class=\"helpsteps\">"
-    + "<li><span><b>Roba 2 cartas.</b> Si no tienes ninguna, roba 5.</span></li>"
+    + "<li><span><b>Roba 2 cartas.</b> Si no tienes ninguna, roba 5 (si quedan cartas).</span></li>"
     + "<li><span><b>Juega hasta 3 cartas:</b> baja propiedades a tu mesa, "
     + "guarda dinero en tu banco o usa una acción.</span></li>"
     + "<li><span><b>Termina tu turno.</b> Si te quedan más de 7 cartas, "
@@ -3877,8 +4099,13 @@ async function showHelp(){
     + '<div class="actiongrid">' + actions + "</div>"
     + "<p>También puedes guardar cualquier acción en tu banco como dinero.</p>"
     + "<h3>Si tienes que pagar</h3>"
-    + "<p>Paga primero con tu banco. Si no llega, con propiedades. "
-    + "No hay cambio: si pagas de más, se pierde.</p>"
+    + "<p>Paga mezclando dinero de tu banco y propiedades como quieras. "
+    + "No hay cambio: si pagas de más, se pierde. Y no puedes pagar con "
+    + "propiedades de un barrio que el cobrador ya tenga completo.</p>"
+    + "<h3>Conjuntos completos</h3>"
+    + "<p>Un barrio completo está cerrado: no se le pueden añadir cartas. "
+    + "Si lleva una mejora y el conjunto se rompe, la mejora se pierde; "
+    + "si te lo roban con un Golpe de barrio, la mejora se va con él.</p>"
     + "<h3>Para terminar</h3>"
     + "<p>Toca tu mesa o la de un rival para verla en grande. "
     + "Si se te cierra la página, vuelve a abrir el juego y pulsa "
@@ -3986,10 +4213,11 @@ $("newBtn").addEventListener("click", async ()=>{
   /* Con una hoja abierta (pago, bloqueo, descarte…) no se abre otra
      encima: primero hay que responder a lo que te están pidiendo. */
   if(!$("overlay").hidden) return;
-  if(mode!=="solo" && phase==="playing"){
+  if(phase==="playing"){
     const v = await askChoice("¿Salir de la partida?",
       mode==="host" ? "Eres el anfitrión: si sales, la partida termina para todos."
-                    : "Un bot ocupará tu sitio y la partida seguirá sin ti.",
+        : mode==="guest" ? "Un bot ocupará tu sitio y la partida seguirá sin ti."
+        : "Perderás la partida contra bots en curso.",
       [{id:"leave",label:"Salir",primary:true},{id:"stay",label:"Seguir jugando"}]);
     if(v!=="leave") return;
   }
@@ -3997,13 +4225,22 @@ $("newBtn").addEventListener("click", async ()=>{
 });
 
 /* ================= Arranque de partida ================= */
+function cancelPendingResolutions(){
+  closeModal(null);
+  for(const entry of Array.from(pendingPrompts.values()))
+    entry.resolve(entry.defaultValue);
+  pendingPrompts.clear();
+}
 function dealGame(seatDefs){
   // seatDefs: [{name, isBot, color}] en orden de asiento
   gameSeq++;
   const seq = gameSeq;
+  cancelPendingResolutions();
   uidSeq = 1;
   deck = buildDeck(); discardPile = []; logLines = [];
-  winnerId = null; waitingFor = null; selectedUid = null; victoryShownFor = -1;
+  winnerId = null; drawGame = false; turnCount = 0;
+  lastProgressTurn = 0; lastProgressSets = 0;
+  waitingFor = null; selectedUid = null; victoryShownFor = -1;
   lastPlay = null;
   players = seatDefs.map((s,i)=>({id:i,
     name:safePlayerName(s && s.name, "Jugador "+(i+1)),
@@ -4025,7 +4262,7 @@ function startSolo(n){
 }
 function leaveToHome(keepSession){
   gameSeq++;
-  closeModal(null);
+  cancelPendingResolutions();
   teardownRelay();
   mode = "solo"; phase = "home"; busy = false; guestBusy = false;
   waitingFor = null; selectedUid = null; winnerId = null; lastPlay = null;
@@ -4078,14 +4315,14 @@ $("btnBots").addEventListener("click", formBots);
    a cada invitado solo su mano + el estado público.
 
    Privacidad: el broker es público y cualquiera podría suscribirse con
-   comodines, así que el contenido va cifrado con AES-GCM. La clave se
-   deriva con PBKDF2 del secreto de la sala: en salas privadas el
-   código de 8 caracteres (que nunca se anuncia en ningún sitio) y en
-   públicas el código más una clave aleatoria larga que viaja en el
-   anuncio de la lista. El nombre del tema MQTT también sale de esa
-   derivación, así que ni el código se puede deducir mirando los temas.
-   Por el relevo solo viajan, cifrados, el código de sala, los nombres
-   elegidos y las jugadas.
+   comodines, así que cada invitado tiene su propia clave de sesión
+   AES-GCM (ECDH con el anfitrión, identidad firmada al entrar): ni
+   otro invitado con el código puede leer manos ajenas o suplantar a
+   nadie. El tema de la sala se deriva con PBKDF2 del secreto: en
+   salas privadas el código de 8 caracteres (que nunca se anuncia) y
+   en públicas el código más una clave aleatoria larga del anuncio
+   firmado. Los temas por invitado son hashes sin IDs. Sin cifrado
+   moderno no se juega en red: nunca se envía en claro.
 
    Robustez: se publica y se escucha en todos los brokers a la vez
    (basta compartir uno alcanzable), con QoS 1 y deduplicación por id
@@ -4095,7 +4332,7 @@ $("btnBots").addEventListener("click", formBots);
    en cada broker, y recuperación del asiento por un identificador de
    cliente persistente en el dispositivo. */
 let roomCode = "";
-let lobbySeats = [];                 // anfitrión: [{name,clientId,sid,lastSeen,viaClient}|null]
+let lobbySeats = [];                 // anfitrión: asientos con sesión cifrada por invitado
 let lobbyTotal = 4;
 let guestLobby = null;               // invitado: último estado de sala recibido
 let autoFillSecs = 0;
@@ -4137,192 +4374,372 @@ function formatCode(code){
 function normalizeRoomCode(value){
   return safeText(value).toUpperCase().replace(/[^A-Z0-9]/g,"");
 }
-function relayAvailable(){ return typeof WebSocket !== "undefined"; }
+/* ---------- Cifrado por destinatario y temas de la sala (v3) ----------
+   Cada invitado tiene una identidad ECDH persistente en su dispositivo
+   y una clave efímera por sesión. El anfitrión tiene claves ECDSA
+   (firma) y ECDH propias de la sala. El estado de cada invitado viaja
+   cifrado con una clave de sesión distinta, derivada del ECDH entre
+   su efímera y el anfitrión: otro invitado, aunque conozca el código
+   y se suscriba a todos los temas, solo ve texto cifrado y no puede
+   leer manos ajenas ni suplantar a nadie (cada mensaje va autenticado
+   con la clave de sesión y numerado; la entrada se firma con la
+   identidad). Los temas por invitado son hashes, sin IDs de jugador.
+   El invitado fija («pin») la clave pública del anfitrión al entrar
+   —en salas públicas viene en el anuncio firmado del tablón— y solo
+   acepta estado/expulsión de esa clave, con época y secuencia
+   monótonas: un estado viejo repetido no cuela. Sin WebCrypto no hay
+   multijugador: nunca se envía en claro en silencio. */
+const CLIENT_ID_RE = /^[A-Za-z0-9-]{8,48}$/;
+const SID_RE = /^[0-9a-f]{16}$/;
+function cryptoReady(){
+  return typeof WebSocket!=="undefined"
+    && !!(window.crypto && crypto.subtle && crypto.getRandomValues)
+    && typeof TextEncoder!=="undefined";
+}
+function relayAvailable(){ return cryptoReady(); }
 async function showError(title, msg){
   await askChoice(safeText(title,"Algo ha fallado"),
-    safeText(msg,"Vuelve a intentarlo.").split("[object Object]").join("otro jugador"),
+    esc(safeText(msg,"Vuelve a intentarlo.").split("[object Object]").join("otro jugador")),
     [{id:"ok",label:"Entendido",primary:true}]);
 }
 function mpUnavailable(){
-  showError("No se pudo iniciar la conexión",
-    "Este navegador no ha podido abrir la conexión con el relevo de salas. Prueba a recargar la página o con otro navegador; mientras tanto puedes jugar contra bots, que funciona sin conexión.");
+  showError("Multijugador no disponible en este navegador",
+    "Este navegador no ofrece el cifrado moderno que el juego exige para las salas (WebCrypto en una conexión segura). Por seguridad no se envía nada sin cifrar. Prueba con un navegador actualizado y el enlace https; contra bots puedes jugar sin conexión.");
 }
-/* Identificador persistente del dispositivo: si el invitado pierde la
-   conexión o recarga y vuelve a entrar con el código, recupera su
-   asiento en vez de ocupar otro. */
 const CLIENT_KEY = "duelo-propiedades-cliente";
 function persistentClientId(){
   try{
     const saved = localStorage.getItem(CLIENT_KEY);
-    if(saved && /^[A-Za-z0-9-]{8,48}$/.test(saved)) return saved;
+    if(saved && CLIENT_ID_RE.test(saved)) return saved;
     const id = "c"+randomHex(10);
     localStorage.setItem(CLIENT_KEY, id);
     return id;
   }catch(e){ return "c"+randomHex(10); }
 }
-
-/* ---------- Cifrado y temas de la sala ---------- */
-function b64encode(bytes){
+function b64urlEncode(bytes){
   let s = "";
   for(let i=0;i<bytes.length;i+=8192)
     s += String.fromCharCode.apply(null, bytes.subarray(i, i+8192));
-  return btoa(s);
+  return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 }
-function b64decode(text){
-  const bin = atob(text), out = new Uint8Array(bin.length);
+function b64urlDecode(text){
+  const b64 = String(text).replace(/-/g,"+").replace(/_/g,"/")
+    + "===".slice((String(text).length+3)%4);
+  const bin = atob(b64), out = new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
   return out;
 }
-function fallbackTopicId(secret){
-  /* Sin WebCrypto (contexto no seguro): hash propio para el tema y
-     mensajes sin cifrar. Funciona igual, con menos privacidad; en el
-     enlace publicado (https) siempre hay WebCrypto. */
-  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-  for(let i=0;i<secret.length;i++){
-    const ch = secret.charCodeAt(i);
-    h1 = Math.imul(h1 ^ ch, 2654435761);
-    h2 = Math.imul(h2 ^ ch, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909);
-  return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0")
-    +fallbackTopicId2(secret);
+function bytesToHex(bytes){
+  return Array.from(bytes, b=>b.toString(16).padStart(2,"0")).join("");
 }
-function fallbackTopicId2(secret){
-  let h = 5381;
-  for(let i=0;i<secret.length;i++) h = (Math.imul(h,33) ^ secret.charCodeAt(i)) >>> 0;
-  return h.toString(16).padStart(8,"0");
+async function sha256Bytes(data){
+  const buf = typeof data==="string" ? mqttEnc.encode(data) : data;
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", buf));
 }
-async function deriveRoomKeys(secret){
-  if(window.crypto && crypto.subtle && crypto.subtle.deriveBits){
+async function sha256Hex(text){ return bytesToHex(await sha256Bytes(text)); }
+async function kdfBytes(shared, label, info){
+  const head = mqttEnc.encode(label+"|"+info+"|");
+  const buf = new Uint8Array(head.length+shared.length);
+  buf.set(head); buf.set(shared, head.length);
+  return sha256Bytes(buf);
+}
+function validPubJwk(jwk){
+  return !!(jwk && typeof jwk==="object" && jwk.kty==="EC" && jwk.crv==="P-256"
+    && typeof jwk.x==="string" && typeof jwk.y==="string"
+    && /^[A-Za-z0-9_-]{40,48}$/.test(jwk.x)
+    && /^[A-Za-z0-9_-]{40,48}$/.test(jwk.y));
+}
+function cleanPubJwk(jwk){
+  return validPubJwk(jwk) ? {kty:"EC",crv:"P-256",x:jwk.x,y:jwk.y} : null;
+}
+async function pubId(jwk){ return (await sha256Hex(jwk.x+"."+jwk.y)).slice(0,32); }
+async function importEcdhPub(jwk){
+  return crypto.subtle.importKey("jwk",
+    {kty:"EC",crv:"P-256",x:jwk.x,y:jwk.y,ext:true},
+    {name:"ECDH",namedCurve:"P-256"}, true, []);
+}
+async function importSignPub(jwk){
+  return crypto.subtle.importKey("jwk",
+    {kty:"EC",crv:"P-256",x:jwk.x,y:jwk.y,ext:true},
+    {name:"ECDSA",namedCurve:"P-256"}, true, ["verify"]);
+}
+async function ecdhShared(priv, pubJwk){
+  const pub = await importEcdhPub(pubJwk);
+  return new Uint8Array(await crypto.subtle.deriveBits(
+    {name:"ECDH",public:pub}, priv, 256));
+}
+async function sessionKeysFromShared(shared, transcript){
+  const g2h = await crypto.subtle.importKey("raw",
+    await kdfBytes(shared,"duelo/v3/guest-to-host",transcript),
+    {name:"AES-GCM"}, false, ["encrypt","decrypt"]);
+  const h2g = await crypto.subtle.importKey("raw",
+    await kdfBytes(shared,"duelo/v3/host-to-guest",transcript),
+    {name:"AES-GCM"}, false, ["encrypt","decrypt"]);
+  return {g2h:g2h, h2g:h2g};
+}
+async function signCanonical(priv, canonical){
+  const sig = await crypto.subtle.sign(
+    {name:"ECDSA",hash:"SHA-256"}, priv, mqttEnc.encode(canonical));
+  return b64urlEncode(new Uint8Array(sig));
+}
+async function verifyCanonical(pubJwk, sigB64, canonical){
+  try{
+    if(!validPubJwk(pubJwk) || typeof sigB64!=="string"
+       || sigB64.length<80 || sigB64.length>120) return false;
+    const pub = await importSignPub(pubJwk);
+    return await crypto.subtle.verify(
+      {name:"ECDSA",hash:"SHA-256"}, pub,
+      b64urlDecode(sigB64), mqttEnc.encode(canonical));
+  }catch(e){ return false; }
+}
+function canonical(parts){
+  return parts.map(x=>encodeURIComponent(String(x==null?"":x))).join("|");
+}
+/* Identidad del invitado: par ECDH guardado solo en este dispositivo.
+   La clave privada nunca sale; la pública queda fijada en su asiento
+   y cada entrada/reentrada prueba posesión de la privada. */
+const IDENTITY_KEY = "duelo-propiedades-identidad-v3";
+let guestIdentity = null;
+async function ensureGuestIdentity(){
+  if(guestIdentity) return guestIdentity;
+  try{
+    const raw = localStorage.getItem(IDENTITY_KEY);
+    if(raw){
+      const saved = JSON.parse(raw);
+      if(saved && validPubJwk(saved.pub) && saved.priv
+         && typeof saved.priv.d==="string"){
+        const priv = await crypto.subtle.importKey("jwk",
+          {kty:"EC",crv:"P-256",x:saved.pub.x,y:saved.pub.y,d:saved.priv.d,ext:true},
+          {name:"ECDH",namedCurve:"P-256"}, true, ["deriveBits"]);
+        guestIdentity = {priv:priv, pub:cleanPubJwk(saved.pub),
+          id:await pubId(saved.pub)};
+        return guestIdentity;
+      }
+    }
+  }catch(e){ /* identidad corrupta: se genera otra */ }
+  const pair = await crypto.subtle.generateKey(
+    {name:"ECDH",namedCurve:"P-256"}, true, ["deriveBits"]);
+  const pubJwk = cleanPubJwk(await crypto.subtle.exportKey("jwk", pair.publicKey));
+  const privJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+  try{
+    localStorage.setItem(IDENTITY_KEY, JSON.stringify(
+      {pub:pubJwk, priv:{d:privJwk.d}}));
+  }catch(e){}
+  guestIdentity = {priv:pair.privateKey, pub:pubJwk, id:await pubId(pubJwk)};
+  return guestIdentity;
+}
+/* Claves del anfitrión de esta sala (firma + ECDH). Se guardan en la
+   sesión del propio anfitrión para que, al volver tras cerrar la
+   página, sea el mismo anfitrión a ojos de los invitados. */
+let hostKeys = null;
+async function ensureHostKeys(savedJwks){
+  if(savedJwks && validPubJwk(savedJwks.signPub)
+     && validPubJwk(savedJwks.ecdhPub)
+     && savedJwks.signPriv && typeof savedJwks.signPriv.d==="string"
+     && savedJwks.ecdhPriv && typeof savedJwks.ecdhPriv.d==="string"){
     try{
-      const base = await crypto.subtle.importKey("raw", mqttEnc.encode(secret),
-        "PBKDF2", false, ["deriveBits"]);
-      const bits = await crypto.subtle.deriveBits(
-        {name:"PBKDF2", salt:mqttEnc.encode("duelo-propiedades/v2"),
-         iterations:100000, hash:"SHA-256"}, base, 512);
-      const bytes = new Uint8Array(bits);
-      const topicId = Array.from(bytes.slice(32),
-        b=>b.toString(16).padStart(2,"0")).join("");
-      const key = await crypto.subtle.importKey("raw", bytes.slice(0,32),
-        {name:"AES-GCM"}, false, ["encrypt","decrypt"]);
-      return {topicId:topicId, key:key};
-    }catch(e){ /* se cae al modo sin cifrar de abajo */ }
+      const signPriv = await crypto.subtle.importKey("jwk",
+        {kty:"EC",crv:"P-256",x:savedJwks.signPub.x,y:savedJwks.signPub.y,
+         d:savedJwks.signPriv.d,ext:true},
+        {name:"ECDSA",namedCurve:"P-256"}, true, ["sign"]);
+      const ecdhPriv = await crypto.subtle.importKey("jwk",
+        {kty:"EC",crv:"P-256",x:savedJwks.ecdhPub.x,y:savedJwks.ecdhPub.y,
+         d:savedJwks.ecdhPriv.d,ext:true},
+        {name:"ECDH",namedCurve:"P-256"}, true, ["deriveBits"]);
+      hostKeys = {signPriv:signPriv, ecdhPriv:ecdhPriv,
+        signPub:cleanPubJwk(savedJwks.signPub),
+        ecdhPub:cleanPubJwk(savedJwks.ecdhPub), jwks:savedJwks};
+      return hostKeys;
+    }catch(e){ /* claves guardadas inservibles: se generan otras */ }
   }
-  return {topicId:fallbackTopicId(secret), key:null};
+  const signPair = await crypto.subtle.generateKey(
+    {name:"ECDSA",namedCurve:"P-256"}, true, ["sign","verify"]);
+  const ecdhPair = await crypto.subtle.generateKey(
+    {name:"ECDH",namedCurve:"P-256"}, true, ["deriveBits"]);
+  const signPub = cleanPubJwk(await crypto.subtle.exportKey("jwk", signPair.publicKey));
+  const ecdhPub = cleanPubJwk(await crypto.subtle.exportKey("jwk", ecdhPair.publicKey));
+  const signPrivJwk = await crypto.subtle.exportKey("jwk", signPair.privateKey);
+  const ecdhPrivJwk = await crypto.subtle.exportKey("jwk", ecdhPair.privateKey);
+  hostKeys = {signPriv:signPair.privateKey, ecdhPriv:ecdhPair.privateKey,
+    signPub:signPub, ecdhPub:ecdhPub,
+    jwks:{signPub:signPub, ecdhPub:ecdhPub,
+      signPriv:{d:signPrivJwk.d}, ecdhPriv:{d:ecdhPrivJwk.d}}};
+  return hostKeys;
+}
+async function deriveTopicId(secret){
+  const base = await crypto.subtle.importKey("raw", mqttEnc.encode(secret),
+    "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    {name:"PBKDF2", salt:mqttEnc.encode("duelo-propiedades/v3/topic"),
+     iterations:100000, hash:"SHA-256"}, base, 256);
+  return bytesToHex(new Uint8Array(bits));
 }
 function relayTopics(topicId){
-  const base = "duelo-propiedades/v2/room/"+topicId;
-  return {base:base, host:base+"/host", toHost:base+"/to-host",
-    to:function(clientId){ return base+"/to/"+clientId; }};
+  const base = "duelo-propiedades/v3/room/"+topicId;
+  return {base:base, host:base+"/host", join:base+"/join",
+    uplinkPrefix:base+"/u/", downlinkPrefix:base+"/d/"};
 }
-/* Sobre de cada mensaje: id único (deduplicación entre brokers y ante
-   reentregas QoS 1), remitente y secuencia. El contenido va cifrado;
-   sin WebCrypto viaja en claro dentro del sobre. */
-async function relayEncode(session, msg){
-  const env = {v:2, id:randomHex(8), from:session.selfId, seq:++session.seq};
-  if(session.key){
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv:iv},
-      session.key, mqttEnc.encode(JSON.stringify(msg)));
-    env.iv = b64encode(iv);
-    env.data = b64encode(new Uint8Array(ct));
-  } else env.plain = msg;
+/* Sobre cifrado v3: id (deduplicación entre brokers), secuencia y
+   época en claro para ordenar; contenido AES-GCM con la clave de
+   sesión del destinatario concreto. Sin remitente en claro. */
+async function relayEncodeWithKey(key, msg, seq, epoch, extra){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM",iv:iv}, key,
+    mqttEnc.encode(JSON.stringify(msg)));
+  const env = {v:3, id:randomHex(8), seq:seq||0, epoch:epoch||0,
+    iv:b64urlEncode(iv), data:b64urlEncode(new Uint8Array(ct))};
+  if(extra) Object.assign(env, extra);
   return JSON.stringify(env);
 }
-async function relayDecode(session, payload){
-  if(!payload || payload.length>262144) return null;
+function parseEnvelope(payload){
+  if(!payload || payload.length>131072) return null;
   let env;
   try{ env = JSON.parse(payload); }catch(e){ return null; }
-  if(!env || env.v!==2 || typeof env.id!=="string" || typeof env.from!=="string")
-    return null;
-  if(session.seen.has(env.id)) return null; // duplicado: ya procesado
-  session.seen.set(env.id, Date.now());
+  if(!env || env.v!==3 || typeof env.id!=="string"
+     || !/^[0-9a-f]{16}$/.test(env.id)
+     || typeof env.iv!=="string" || typeof env.data!=="string"
+     || env.data.length>175000) return null;
+  env.seq = Number.isInteger(env.seq) ? env.seq : 0;
+  env.epoch = Number.isInteger(env.epoch) ? env.epoch : 0;
+  return env;
+}
+async function relayDecryptWithKey(key, env){
+  try{
+    const pt = await crypto.subtle.decrypt(
+      {name:"AES-GCM",iv:b64urlDecode(env.iv)}, key, b64urlDecode(env.data));
+    const msg = JSON.parse(mqttDec.decode(pt));
+    return msg && typeof msg==="object" && typeof msg.t==="string" ? msg : null;
+  }catch(e){ return null; }
+}
+function envelopeSeen(session, payload, env){
+  let h = 5381;
+  for(let i=0;i<payload.length;i+=97)
+    h = (Math.imul(h,33) ^ payload.charCodeAt(i)) >>> 0;
+  const key = env.id+":"+payload.length+":"+h.toString(16);
+  if(session.seen.has(key)) return true;
+  session.seen.set(key, Date.now());
   if(session.seen.size>4000){
     let n = 1000;
-    for(const id of session.seen.keys()){ session.seen.delete(id); if(--n<=0) break; }
+    for(const k of session.seen.keys()){ session.seen.delete(k); if(--n<=0) break; }
   }
-  let msg = null;
-  try{
-    if(session.key){
-      if(typeof env.data!=="string" || typeof env.iv!=="string") return null;
-      const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64decode(env.iv)},
-        session.key, b64decode(env.data));
-      msg = JSON.parse(mqttDec.decode(pt));
-    } else if(env.plain && typeof env.plain==="object") msg = env.plain;
-  }catch(e){ return null; }
-  if(!msg || typeof msg!=="object" || !msg.t) return null;
-  return {from:env.from, seq:Number(env.seq)||0, msg:msg};
+  return false;
 }
-function relayPublish(session, topic, payload, opts){
-  opts = opts || {};
-  const pool = (opts.clients && opts.clients.length) ? opts.clients : session.clients;
-  const clients = pool.filter(c=>c.connected);
-  clients.forEach(c=>c.publish(topic, payload, !!opts.retain, 1));
+/* Límite de ritmo por tema: un cliente modificado no puede inundar
+   al anfitrión ni a un invitado con mensajes. */
+function rateOk(session, bucket, limitPerMin){
+  const now = Date.now();
+  let arr = session.rate.get(bucket);
+  if(!arr){ arr = []; session.rate.set(bucket, arr); }
+  while(arr.length && now-arr[0]>60000) arr.shift();
+  if(arr.length>=limitPerMin) return false;
+  arr.push(now);
+  if(session.rate.size>300){
+    for(const [k,v] of session.rate)
+      if(!v.length || now-v[v.length-1]>60000) session.rate.delete(k);
+  }
+  return true;
+}
+function relayPublish(session, topic, payload){
+  /* Por TODOS los brokers vivos: si el broker por el que un invitado
+     recibía se cae, el estado sigue llegando por los demás. La
+     deduplicación por id absorbe los duplicados. */
+  const clients = session.clients.filter(c=>c.connected);
+  clients.forEach(c=>c.publish(topic, payload, false, 1));
   return clients.length>0;
-}
-async function relaySend(session, topic, msg, opts){
-  if(!session || session.closed) return false;
-  const payload = await relayEncode(session, msg);
-  if(session.closed) return false;
-  return relayPublish(session, topic, payload, opts);
 }
 
 /* ---------- Sesión de relevo (anfitrión o invitado) ---------- */
-async function startRelaySession(role, secret, selfId, sid){
+async function startRelaySession(role, secret){
   const gen = connGen;
-  const keys = await deriveRoomKeys(secret);
+  const topicId = await deriveTopicId(secret);
   if(gen!==connGen) return null;
-  const session = {role:role, selfId:selfId, sid:sid,
-    topicId:keys.topicId, key:keys.key, topics:relayTopics(keys.topicId),
-    clients:[], seq:0, seen:new Map(), closed:false,
-    presenceTimer:null, lastHostSeq:0, startedAt:Date.now()};
+  const topics = relayTopics(topicId);
+  const session = {role:role, topicId:topicId, topics:topics,
+    clients:[], seq:0, epoch:0, seen:new Map(), rate:new Map(),
+    closed:false, presenceTimer:null, startedAt:Date.now(),
+    lastHostSeq:0, lastControlSeq:0, hostEpoch:0};
+  if(role==="host"){
+    session.epoch = hostInfo && hostInfo.epoch ? hostInfo.epoch : 1;
+    session.seq = hostInfo && hostInfo.seq ? hostInfo.seq : 0;
+    /* Asientos restaurados: se re-derivan sus claves de sesión para
+       que los invitados que no recargaron sigan hablando con el
+       anfitrión restaurado sin tocar nada. */
+    for(const seat of lobbySeats){
+      if(seat && seat.ephemeralPub && validPubJwk(seat.ephemeralPub)
+         && !seat.keys){
+        try{
+          const shared = await ecdhShared(hostKeys.ecdhPriv, seat.ephemeralPub);
+          seat.keys = await sessionKeysFromShared(shared, seat.transcript||"");
+        }catch(e){ seat.keys = null; }
+      }
+    }
+    if(gen!==connGen) return null;
+  } else {
+    session.ephemeral = await crypto.subtle.generateKey(
+      {name:"ECDH",namedCurve:"P-256"}, true, ["deriveBits"]);
+    session.ephemeralPub = cleanPubJwk(
+      await crypto.subtle.exportKey("jwk", session.ephemeral.publicKey));
+    if(gen!==connGen) return null;
+  }
   relay = session;
-  let willPayload = "";
-  if(role==="guest"){
-    /* LWT de despedida: si el invitado se cae sin avisar, el broker
-       publica este «bye» cifrado y el anfitrión libera su asiento o
-       pone un bot en su lugar. */
-    willPayload = await relayEncode(session,
-      {t:"bye", clientId:selfId, sid:sid});
+  let willTopic = null, willPayload = "";
+  if(role==="host"){
+    willTopic = topics.host; willPayload = "";
+  } else if(joinState){
+    /* LWT solo como pista (hash de cliente+sesión): el anfitrión lo
+       trata como posible caída y espera confirmación; nunca echa a
+       nadie por un mensaje sin autenticar. */
+    willTopic = topics.join;
+    willPayload = JSON.stringify({v:3,t:"byeHint",
+      hint:(await sha256Hex(joinState.clientId+"|"+joinState.sid)).slice(0,32)});
     if(gen!==connGen || session.closed) return null;
   }
   session.clients = BOARD_BROKERS.map(url=>mqttClient(url, {
     subscribeTopics: role==="host"
-      ? [session.topics.toHost]
-      : [session.topics.host, session.topics.to(selfId)],
-    willTopic: role==="host" ? session.topics.host : session.topics.toHost,
-    willPayload: willPayload,
-    maxPayload: 262144,
-    fastReconnect: true,
-    onConnect: c=>onRelayClientConnect(session, c),
-    onMessage: (topic, payload, c)=>onRelayMessage(session, topic, payload, c),
-    onState: ()=>onRelayClientState(session)
+      ? [topics.join, topics.uplinkPrefix+"+"]
+      : [topics.host].concat(session.downlinkTopic ? [session.downlinkTopic] : []),
+    willTopic:willTopic, willPayload:willPayload,
+    maxPayload:131072, fastReconnect:true,
+    onConnect:c=>onRelayClientConnect(session,c),
+    onMessage:(topic,payload,c)=>onRelayMessage(session,topic,payload,c),
+    onState:()=>onRelayClientState(session)
   }));
-  if(role==="host")
+  if(role==="host"){
+    publishHostPresence(session);
     session.presenceTimer = setInterval(()=>publishHostPresence(session), 5000);
+  }
   return session;
 }
-function publishHostPresence(session){
-  if(!session || session.closed || relay!==session || session.role!=="host") return;
-  relaySend(session, session.topics.host,
-    {t:"host", sid:session.sid, ts:Date.now(), phase:phase}, {retain:true});
+async function publishHostPresence(session){
+  if(!session || session.closed || relay!==session || session.role!=="host"
+     || !hostKeys) return;
+  const ts = Date.now();
+  const canonicalText = canonical(["duelo/v3/host", roomCode, session.epoch,
+    phase, ts, hostKeys.signPub.x, hostKeys.signPub.y,
+    hostKeys.ecdhPub.x, hostKeys.ecdhPub.y]);
+  let sig;
+  try{ sig = await signCanonical(hostKeys.signPriv, canonicalText); }
+  catch(e){ return; }
+  if(session.closed || relay!==session) return;
+  const payload = JSON.stringify({v:3,t:"host",code:roomCode,
+    epoch:session.epoch,phase:phase,ts:ts,
+    signPub:hostKeys.signPub,ecdhPub:hostKeys.ecdhPub,sig:sig});
+  session.clients.filter(c=>c.connected)
+    .forEach(c=>c.publish(session.topics.host, payload, true, 1));
 }
 function onRelayClientConnect(session, client){
   if(session.closed || relay!==session) return;
   relayOnline = true; relayOpenedOnce = true;
   if(session.role==="host"){
     publishHostPresence(session);
-    /* Al (re)conectar un broker se reenvía el estado: quien estuviera
-       esperando por ese broker se pone al día sin tocar nada. */
-    lobbySeats.forEach(s=>{ if(s) s._stateJson = null; });
+    lobbySeats.forEach(seat=>{ if(seat) seat._stateJson = null; });
     if(phase==="lobby") broadcastLobby();
     else if(phase==="playing" || phase==="over") broadcastState();
     onHostRelayOnline();
   } else if(joinState){
     joinState.everRelayOnline = true;
-    if(joinState.searching || !joinState.welcomed) sendJoinNow();
-    else sendGuestPing();
+    if(session.keys && joinState.searching) sendJoinNow();
+    else if(session.keys && joinState.welcomed) sendGuestPing();
   }
   refreshConnStatus(); rerenderLobby();
 }
@@ -4335,32 +4752,130 @@ function onRelayClientState(session){
 }
 async function onRelayMessage(session, topic, payload, client){
   if(session.closed || relay!==session) return;
-  if(session.role==="guest" && topic===session.topics.host){
-    if(!payload){ noteHostPresenceGone(); return; } // LWT o retirada
-    const dec = await relayDecode(session, payload);
-    if(dec && dec.msg.t==="host") noteHostPresence(dec.msg);
-    return;
-  }
-  if(!payload) return;
-  const dec = await relayDecode(session, payload);
-  if(!dec || session.closed || relay!==session) return;
-  if(session.role==="host") handleGuestMessage(dec, client);
-  else handleHostMessage(dec);
+  try{
+    if(session.role==="guest"){
+      if(topic===session.topics.host){
+        if(!payload){ noteHostPresenceGone(); return; }
+        if(payload.length>4096) return;
+        await handleHostPresence(session, payload);
+        return;
+      }
+      if(session.downlinkTopic && topic===session.downlinkTopic){
+        if(!payload || !session.keys) return;
+        if(!rateOk(session,"down",600)) return;
+        const env = parseEnvelope(payload);
+        if(!env || envelopeSeen(session,payload,env)) return;
+        const msg = await relayDecryptWithKey(session.keys.h2g, env);
+        if(!msg || session.closed || relay!==session) return;
+        handleHostMessage({msg:msg, seq:env.seq, epoch:env.epoch});
+      }
+      return;
+    }
+    /* Anfitrión */
+    if(topic===session.topics.join){
+      if(!payload || payload.length>16384) return;
+      if(!rateOk(session,"join",240)) return;
+      let peek = null;
+      try{ peek = JSON.parse(payload); }catch(e){ return; }
+      if(peek && peek.t==="byeHint"){ handleByeHint(peek); return; }
+      const env = parseEnvelope(payload);
+      if(!env || envelopeSeen(session,payload,env)) return;
+      await handleJoinEnvelope(session, env);
+      return;
+    }
+    if(topic.indexOf(session.topics.uplinkPrefix)===0){
+      const uplink = topic.slice(session.topics.uplinkPrefix.length);
+      if(!/^[0-9a-f]{32}$/.test(uplink) || !payload) return;
+      if(!rateOk(session,"u:"+uplink,300)) return;
+      const slot = lobbySeats.findIndex(seat=>seat && seat.uplink===uplink);
+      if(slot<0) return;
+      const seat = lobbySeats[slot];
+      if(!seat.keys) return;
+      const env = parseEnvelope(payload);
+      if(!env || envelopeSeen(session,payload,env)) return;
+      if(env.seq<= (seat.lastSeq||0)) return; // repetido o atrasado
+      const msg = await relayDecryptWithKey(seat.keys.g2h, env);
+      if(!msg || session.closed || relay!==session) return;
+      if(msg.sid!==seat.sid) return;
+      seat.lastSeq = env.seq;
+      handleGuestMessage(slot, msg);
+    }
+  }catch(e){ /* mensaje basura de la red: se ignora */ }
 }
-function noteHostPresence(msg){
+async function handleHostPresence(session, payload){
   if(!joinState) return;
+  let msg;
+  try{ msg = JSON.parse(payload); }catch(e){ return; }
+  if(!msg || msg.v!==3 || msg.t!=="host" || msg.code!==joinState.code) return;
+  if(!validPubJwk(msg.signPub) || !validPubJwk(msg.ecdhPub)) return;
+  const ts = Number(msg.ts)||0;
+  if(!ts || Date.now()-ts>180000 || ts-Date.now()>300000) return;
+  const epoch = Number.isInteger(msg.epoch) ? msg.epoch : 0;
+  if(epoch<1 || epoch>100000) return;
+  const canonicalText = canonical(["duelo/v3/host", msg.code, epoch,
+    safeText(msg.phase), ts, msg.signPub.x, msg.signPub.y,
+    msg.ecdhPub.x, msg.ecdhPub.y]);
+  if(!await verifyCanonical(msg.signPub, msg.sig, canonicalText)) return;
+  if(session.closed || relay!==session || !joinState) return;
+  /* Pin del anfitrión: si ya conocemos su clave (anuncio firmado,
+     sesión guardada o primera entrada), otra clave no es este
+     anfitrión aunque conozca el código. */
+  if(joinState.hostSignPub
+     && (joinState.hostSignPub.x!==msg.signPub.x
+         || joinState.hostSignPub.y!==msg.signPub.y)) return;
+  joinState.hostSignPub = cleanPubJwk(msg.signPub);
+  joinState.hostEcdhPub = cleanPubJwk(msg.ecdhPub);
   joinState.lastPresenceAt = Date.now();
   joinState.presenceGoneAt = 0;
-  if(msg.sid) joinState.hostSid = safeText(msg.sid).slice(0,48);
+  joinState.presenceEpoch = epoch;
+  if(!session.keys
+     || session.hostEcdhId!==msg.ecdhPub.x+"."+msg.ecdhPub.y){
+    const shared = await ecdhShared(session.ephemeral.privateKey, msg.ecdhPub);
+    const transcript = await guestTranscript(session, msg.ecdhPub);
+    session.keys = await sessionKeysFromShared(shared, transcript);
+    session.transcript = transcript;
+    session.hostEcdhId = msg.ecdhPub.x+"."+msg.ecdhPub.y;
+    session.uplink = (await sha256Hex("u|"+transcript)).slice(0,32);
+    session.downlink = (await sha256Hex("d|"+transcript)).slice(0,32);
+    session.downlinkTopic = session.topics.downlinkPrefix+session.downlink;
+    session.clients.forEach(c=>{ if(c.subscribe) c.subscribe(session.downlinkTopic); });
+    if(joinState.searching) sendJoinNow();
+    else if(joinState.welcomed) sendGuestPing();
+  }
   refreshConnStatus();
+}
+async function guestTranscript(session, hostEcdhPub){
+  return sha256Hex(canonical(["duelo/v3/session", joinState.code,
+    session.ephemeralPub.x, session.ephemeralPub.y,
+    hostEcdhPub.x, hostEcdhPub.y]));
 }
 function noteHostPresenceGone(){
   if(!joinState || joinState.presenceGoneAt) return;
-  /* Puede ser el LWT de un solo broker mientras el anfitrión sigue en
-     los demás: se anota y solo cuenta si además deja de llegar todo. */
   joinState.presenceGoneAt = Date.now();
   refreshConnStatus();
 }
+function handleByeHint(peek){
+  if(!peek || typeof peek.hint!=="string"
+     || !/^[0-9a-f]{32}$/.test(peek.hint)) return;
+  lobbySeats.forEach((seat, slot)=>{
+    if(!seat || !seat.clientId || !seat.sid) return;
+    sha256Hex(seat.clientId+"|"+seat.sid).then(h=>{
+      if(h.slice(0,32)===peek.hint) scheduleGuestGoneCheck(slot);
+    }).catch(()=>{});
+  });
+}
+function scheduleGuestGoneCheck(slot){
+  const seat = lobbySeats[slot];
+  if(!seat || !seat.clientId) return;
+  clearPendingBye(seat.clientId);
+  pendingByes.set(seat.clientId, setTimeout(()=>{
+    pendingByes.delete(seat.clientId);
+    const s = lobbySeats[slot];
+    if(s && s.clientId===seat.clientId && Date.now()-s.lastSeen>5500)
+      guestGone(slot);
+  }, 6000));
+}
+
 
 /* ---------- Estado de conexión visible ---------- */
 function setConnStatus(kind, text){
@@ -4390,8 +4905,9 @@ function refreshConnStatus(){
       ? Date.now()-Math.max(joinState.lastHostAt||0, joinState.lastPresenceAt||0)
       : 0;
     if(joinState.searching && !joinState.welcomed)
-      setConnStatus("warn", relayOnline
-        ? "Conectando con la sala…" : "Conectando con el relevo…");
+      setConnStatus("warn", !relayOnline ? "Conectando con el relevo…"
+        : relay && relay.keys ? "Conectando con la sala…"
+        : "Buscando la sala…");
     else if(!relayOnline || hostSilent>15000)
       setConnStatus("warn", "Reconectando con la sala…");
     else setConnStatus("online", "Conectado a la sala");
@@ -4439,8 +4955,8 @@ function relayNudge(){
     if(now-lastRelayNudgeAt>3000){
       lastRelayNudgeAt = now;
       if(relay.role==="host") publishHostPresence(relay);
-      else if(joinState && joinState.searching) sendJoinNow();
-      else if(joinState && joinState.welcomed) sendGuestPing();
+      else if(joinState && relay.keys && joinState.searching) sendJoinNow();
+      else if(joinState && relay.keys && joinState.welcomed) sendGuestPing();
     }
   }
   boardNudge();
@@ -4478,7 +4994,7 @@ const BOARD_BROKERS = [
   "wss://broker.hivemq.com:8884/mqtt",
   "wss://test.mosquitto.org:8081/mqtt"
 ];
-const BOARD_PREFIX = "duelo-propiedades/v2/public/";
+const BOARD_PREFIX = "duelo-propiedades/v3/public/";
 const BOARD_HEARTBEAT_MS = 5000;   // latido del anuncio
 /* Caducidad generosa: con la pestaña anfitriona en segundo plano el
    navegador frena sus temporizadores (el latido puede tardar ~1 min),
@@ -4660,6 +5176,19 @@ function mqttClient(url, opts){
     }
     return Promise.resolve(sendRaw(mqttPublishPkt(topic, payload, retain, 0, 0)));
   };
+  c.subscribe = topic=>{
+    const subs = opts.subscribeTopics
+      || (opts.subscribeTopic ? [opts.subscribeTopic] : []);
+    if(subs.indexOf(topic)<0){
+      subs.push(topic);
+      opts.subscribeTopics = subs;
+    }
+    if(c.connected){
+      const id = nextId();
+      sendRaw(mqttPacket(0x82, [new Uint8Array([id>>8, id&255]),
+        mqttStr(topic), new Uint8Array([1])]));
+    }
+  };
   c.checkAlive = maxAge=>{
     if(c.closed || !c.connected) return;
     if(Date.now()-c.lastRxAt > maxAge) fail(); // socket zombi: reconectar
@@ -4716,50 +5245,86 @@ function boardSanitizeName(value, fallback){
     .replace(/\s+/g, " ").trim().slice(0,20).trim();
   return s || fallback || "Anfitrión";
 }
-function boardAnnouncement(){
-  return {v:2, code:roomCode, key:hostInfo ? hostInfo.roomKey : "",
+const BOARD_STATES = ["esperando","llena","empezada","cerrada"];
+function boardCanonical(a){
+  return canonical(["duelo/v3/board", a.code, a.key, a.host, a.cur, a.max,
+    a.bots?1:0, a.state, a.ts,
+    a.signPub.x, a.signPub.y, a.ecdhPub.x, a.ecdhPub.y]);
+}
+function boardStateNow(){
+  if(hostInfo && hostInfo.boardState==="cerrada") return "cerrada";
+  if(phase!=="lobby") return "empezada";
+  if(lobbySeats.length && lobbySeats.every(Boolean)) return "llena";
+  return "esperando";
+}
+async function boardSignedAnnouncement(state, ts){
+  const a = {v:3, code:roomCode, key:hostInfo ? hostInfo.roomKey : "",
     host:boardSanitizeName(hostInfo && hostInfo.name),
-    cur:lobbySeats.filter(Boolean).length, max:lobbyTotal,
-    bots:autoFillSecs>0, state:"esperando", ts:Date.now()};
+    cur:Math.max(1, lobbySeats.filter(Boolean).length), max:lobbyTotal,
+    bots:autoFillSecs>0, state:state || boardStateNow(),
+    ts:ts || Date.now(),
+    signPub:hostKeys.signPub, ecdhPub:hostKeys.ecdhPub};
+  a.sig = await signCanonical(hostKeys.signPriv, boardCanonical(a));
+  return a;
 }
+let boardAnnounceQueue = Promise.resolve();
 function boardAnnounceNow(){
-  if(!boardHost) return;
-  const topic = BOARD_PREFIX+boardHost.code;
-  const full = lobbySeats.length>0 && lobbySeats.every(Boolean);
-  /* Sala llena o partida empezada: se retira el anuncio. Si alguien
-     sale y vuelve a haber hueco, el siguiente aviso lo republica. */
-  /* QoS 1 siempre: verificado contra el broker real de EMQX, un
-     anuncio retenido publicado con QoS 0 NO se entrega a quien se
-     suscribe después (la lista salía vacía aunque la sala constara
-     anunciada); con QoS 1 el retenido llega al suscriptor tardío. */
-  if(phase!=="lobby" || full || boardHost.code!==roomCode){
-    boardHost.clients.forEach(c=>c.publish(topic, "", true, 1));
-    return;
-  }
-  const payload = JSON.stringify(boardAnnouncement());
-  boardHost.clients.forEach(c=>c.publish(topic, payload, true, 1));
+  if(!boardHost || !hostKeys || !hostInfo) return;
+  const session = boardHost;
+  boardAnnounceQueue = boardAnnounceQueue.then(async ()=>{
+    if(boardHost!==session) return;
+    try{
+      const a = await boardSignedAnnouncement();
+      if(boardHost!==session) return;
+      const payload = JSON.stringify(a);
+      session.clients.forEach(c=>c.publish(BOARD_PREFIX+session.code, payload, true, 1));
+    }catch(e){}
+  });
 }
-function startBoardAnnounce(){
-  if(!hostInfo || hostInfo.visibility!=="public" || !roomCode) return;
+async function startBoardAnnounce(){
+  if(!hostInfo || hostInfo.visibility!=="public" || !roomCode || !hostKeys) return;
   if(boardHost && boardHost.code===roomCode){ boardAnnounceNow(); updateBoardStatus(); return; }
-  stopBoardAnnounce(true); // código nuevo: retira el anuncio anterior
+  stopBoardAnnounce(true);
   const session = {code:roomCode, clients:[], heartbeat:null, startedAt:Date.now()};
   boardHost = session;
+  let willPayload = "";
+  try{
+    willPayload = JSON.stringify(await boardSignedAnnouncement("cerrada"));
+  }catch(e){}
+  if(boardHost!==session) return;
   session.clients = BOARD_BROKERS.map(url=>mqttClient(url, {
-    willTopic:BOARD_PREFIX+session.code,
+    willTopic:BOARD_PREFIX+session.code, willPayload:willPayload,
+    maxPayload:4096,
     onConnect:()=>{ if(boardHost===session) boardAnnounceNow(); },
     onState:()=>{ if(boardHost===session) updateBoardStatus(); }
   }));
   session.heartbeat = setInterval(()=>{
-    if(boardHost===session){ boardAnnounceNow(); updateBoardStatus(); }
+    if(boardHost!==session) return;
+    if(hostInfo && hostInfo.boardStopAt && Date.now()>hostInfo.boardStopAt){
+      stopBoardAnnounce(true); return;
+    }
+    boardAnnounceNow(); updateBoardStatus();
   }, BOARD_HEARTBEAT_MS);
+  boardAnnounceNow();
   updateBoardStatus();
 }
 function stopBoardAnnounce(withdraw){
   if(!boardHost) return;
   const session = boardHost; boardHost = null;
   if(session.heartbeat) clearInterval(session.heartbeat);
-  session.clients.forEach(c=>c.close(withdraw ? BOARD_PREFIX+session.code : null));
+  const closeClients = ()=>session.clients.forEach(
+    c=>c.close(withdraw ? BOARD_PREFIX+session.code : null));
+  if(withdraw && hostKeys && hostInfo && session.code===roomCode){
+    /* Retirada firmada primero; el vacío retenido solo limpia el
+       broker. La lista ignora borrados sin firmar. */
+    boardSignedAnnouncement("cerrada").then(a=>{
+      const payload = JSON.stringify(a);
+      return Promise.all(session.clients.map(c=>
+        c.connected ? c.publish(BOARD_PREFIX+session.code, payload, true, 1)
+                    : Promise.resolve(false)));
+    }).then(closeClients).catch(closeClients);
+    setTimeout(closeClients, 1800);
+  } else closeClients();
   updateBoardStatus();
 }
 function updateBoardStatus(){
@@ -4781,61 +5346,99 @@ function updateBoardStatus(){
     txt.textContent = "El tablón público no responde: tu sala sigue funcionando con el código";
   }
 }
-/* Todo lo recibido del tablón se sanea y se valida; lo malformado se
-   ignora y nada de lo recibido se ejecuta. */
+/* Todo lo recibido del tablón se valida y su firma se verifica; lo
+   malformado o sin firmar se ignora, incluidos los borrados vacíos.
+   Un código con dos claves de anfitrión distintas se marca en
+   conflicto y no se puede entrar hasta que uno de los anuncios
+   caduque: así una sala falsa no sustituye a la real en silencio. */
 function boardParseRoom(topic, payload){
   if(typeof topic!=="string" || topic.indexOf(BOARD_PREFIX)!==0) return null;
   const code = topic.slice(BOARD_PREFIX.length);
   if(!BOARD_CODE_RE.test(code)) return null;
-  if(!payload) return {code:code, gone:true};
-  if(payload.length>1024) return null;
+  if(!payload) return null; // borrado sin firmar: se ignora
+  if(payload.length>2048) return null;
   let data;
   try{ data = JSON.parse(payload); }catch(e){ return null; }
-  if(!data || typeof data!=="object" || data.code!==code) return null;
+  if(!data || data.v!==3 || data.code!==code) return null;
   if(!BOARD_KEY_RE.test(safeText(data.key))) return null;
-  if(data.state!=="esperando") return {code:code, gone:true};
+  if(BOARD_STATES.indexOf(data.state)<0) return null;
+  if(!validPubJwk(data.signPub) || !validPubJwk(data.ecdhPub)) return null;
   const max = Math.floor(Number(data.max)), cur = Math.floor(Number(data.cur));
   if(!(max>=2 && max<=5) || !(cur>=1 && cur<=max)) return null;
   const ts = Number(data.ts);
-  return {code:code, key:data.key, host:boardSanitizeName(data.host), cur:cur, max:max,
-    bots:data.bots===true, ts:Number.isFinite(ts) ? ts : 0, seenAt:Date.now()};
+  if(!Number.isFinite(ts) || ts<=0) return null;
+  return {code:code, key:data.key, host:boardSanitizeName(data.host),
+    cur:cur, max:max, bots:data.bots===true, state:data.state, ts:ts,
+    signPub:cleanPubJwk(data.signPub), ecdhPub:cleanPubJwk(data.ecdhPub),
+    sig:safeText(data.sig), seenAt:Date.now(), firstSeenAt:Date.now(),
+    conflict:false};
 }
 function startBoardList(onUpdate, forList){
   stopBoardList();
   const session = {clients:[], rooms:new Map(), prune:null,
-    openedAt:Date.now(), onUpdate:onUpdate, forList:forList!==false};
+    openedAt:Date.now(), onUpdate:onUpdate, forList:forList!==false,
+    verifyCache:new Set(), verifying:0};
   boardList = session;
   session.clients = BOARD_BROKERS.map(url=>mqttClient(url, {
-    subscribeTopic:BOARD_PREFIX+"+",
+    subscribeTopic:BOARD_PREFIX+"+", maxPayload:4096,
     onMessage:(topic, payload)=>{
       if(boardList!==session) return;
       const room = boardParseRoom(topic, payload);
       if(!room) return;
-      if(room.gone){
-        if(session.rooms.delete(room.code)) session.onUpdate();
-        return;
-      }
-      /* Anuncio con la hora muy atrasada (retenido de una sala ya
-         muerta o reloj del anfitrión mal): se muestra, pero caduca
-         pronto si no llega el siguiente latido. La caducidad se mide
-         desde que lo recibimos, no desde el reloj del anfitrión. */
-      if(room.ts && Date.now()-room.ts > 180000)
-        room.seenAt = Date.now()-(BOARD_STALE_MS-15000);
-      const prev = session.rooms.get(room.code);
-      session.rooms.set(room.code, room); // duplicados entre brokers: uno solo
-      if(!prev || prev.cur!==room.cur || prev.max!==room.max
-         || prev.host!==room.host || prev.bots!==room.bots)
-        session.onUpdate();
+      const cacheKey = room.code+"|"+room.ts+"|"+room.sig;
+      const accept = ()=>{
+        if(boardList!==session) return;
+        const prev = session.rooms.get(room.code);
+        const now = Date.now();
+        /* Anuncio retenido viejo: caduca pronto si no hay latido. */
+        room.seenAt = room.ts && now-room.ts>BOARD_STALE_MS
+          ? now-(BOARD_STALE_MS-10000) : now;
+        if(prev){
+          room.firstSeenAt = prev.firstSeenAt;
+          const sameHost = prev.signPub.x===room.signPub.x
+            && prev.signPub.y===room.signPub.y;
+          if(!sameHost && now-prev.seenAt<BOARD_STALE_MS){
+            if(!prev.conflict){ prev.conflict = true; session.onUpdate(); }
+            return;
+          }
+          if(sameHost && room.ts<prev.ts) return; // estado atrasado
+        } else if(session.rooms.size>=150){
+          return; // inundación: las salas ya vistas no salen expulsadas
+        }
+        const changed = !prev || prev.cur!==room.cur || prev.max!==room.max
+          || prev.host!==room.host || prev.bots!==room.bots
+          || prev.state!==room.state || prev.conflict;
+        session.rooms.set(room.code, room);
+        if(changed) session.onUpdate();
+      };
+      if(session.verifyCache.has(cacheKey)){ accept(); return; }
+      if(session.verifying>=40) return;
+      session.verifying++;
+      verifyCanonical(room.signPub, room.sig, boardCanonical(room))
+        .then(ok=>{
+          session.verifying--;
+          if(!ok) return;
+          session.verifyCache.add(cacheKey);
+          if(session.verifyCache.size>600){
+            let n = 200;
+            for(const k of session.verifyCache){
+              session.verifyCache.delete(k); if(--n<=0) break;
+            }
+          }
+          accept();
+        }).catch(()=>{ session.verifying--; });
     },
     onState:()=>{ if(boardList===session) session.onUpdate(); }
   }));
   session.prune = setInterval(()=>{
     if(boardList!==session) return;
-    if(session.forList && !$("pubList")){ stopBoardList(); return; } // la hoja se cerró por otra vía
+    if(session.forList && !$("pubList")){ stopBoardList(); return; }
     const now = Date.now();
     let changed = false;
     session.rooms.forEach((room, code)=>{
-      if(now-room.seenAt > BOARD_STALE_MS){ session.rooms.delete(code); changed = true; }
+      if(now-room.seenAt > BOARD_STALE_MS){
+        session.rooms.delete(code); changed = true;
+      }
     });
     if(changed || now-session.openedAt < 15000) session.onUpdate();
   }, 2000);
@@ -4856,15 +5459,13 @@ function boardListStatus(){
 function boardNudge(){
   if(boardHost){
     boardHost.clients.forEach(c=>c.nudge());
-    /* Al recuperar visibilidad/foco/conexión, reanuncia al momento:
-       si el latido quedó frenado en segundo plano, la lista vuelve a
-       ver la sala sin esperar al siguiente latido. */
     boardAnnounceNow();
   }
   if(boardList) boardList.clients.forEach(c=>c.nudge());
 }
 
-function teardownRelay(){
+
+function teardownRelay(silent){
   stopBoardAnnounce(true);
   stopBoardList();
   connGen++;
@@ -4877,65 +5478,107 @@ function teardownRelay(){
   if(session && !session.closed){
     session.closed = true;
     if(session.presenceTimer) clearInterval(session.presenceTimer);
-    if(session.role==="guest" && joinState){
-      /* Despedida explícita para que el anfitrión libere el asiento al
-         momento; se espera un instante a que salga antes de cerrar. */
-      relayEncode(session, {t:"bye", clientId:session.selfId,
-        sid:session.sid, graceful:true})
+    if(silent){
+      session.clients.forEach(c=>c.close(null));
+    } else if(session.role==="guest" && joinState && session.keys){
+      const seq = ++session.seq;
+      relayEncodeWithKey(session.keys.g2h,
+        {t:"bye", sid:joinState.sid, graceful:true}, seq, session.hostEpoch)
         .then(payload=>{
-          relayPublish(session, session.topics.toHost, payload);
+          relayPublish(session,
+            session.topics.uplinkPrefix+session.uplink, payload);
           setTimeout(()=>session.clients.forEach(c=>c.close(null)), 350);
         })
         .catch(()=>session.clients.forEach(c=>c.close(null)));
     } else if(session.role==="host"){
-      /* Avisar a los invitados y retirar la presencia retenida: sin
-         esto se quedarían «reconectando» hasta agotar el plazo. */
       lobbySeats.forEach((seat, i)=>{
-        if(i>0 && seat && seat.clientId)
-          relayEncode(session, {t:"hostGone"})
-            .then(payload=>relayPublish(session, session.topics.to(seat.clientId), payload))
-            .catch(()=>{});
+        if(i>0 && seat && seat.keys && seat.downlink)
+          sendToGuest(i, {t:"hostGone"});
       });
-      setTimeout(()=>session.clients.forEach(c=>c.close(session.topics.host)), 350);
+      setTimeout(()=>session.clients.forEach(c=>c.close(session.topics.host)), 400);
     } else session.clients.forEach(c=>c.close(null));
   }
-  joinState = null; hostInfo = null;
+  joinState = null; hostInfo = null; hostKeys = null;
   relayOnline = false; relayOpenedOnce = false;
-  for(const [,p] of pendingPrompts) p.resolve(p.defaultValue);
+  for(const entry of Array.from(pendingPrompts.values()))
+    entry.resolve(entry.defaultValue);
   pendingPrompts.clear();
   lobbySeats = []; guestLobby = null; roomCode = "";
   setConnStatus("", "");
   setTimeout(()=>{ leavingVoluntarily = false; }, 300);
 }
+/* Dos pestañas del mismo jugador: la última que entra se queda el
+   sitio y la anterior se avisa y se retira en silencio (sin echar a
+   nadie ni cerrar la sala). */
+const TAB_CLAIM_KEY = "duelo-propiedades-pestana";
+const myTabId = randomHex(6);
+let myClaimStartedAt = 0;
+function claimTab(){
+  if(mode==="solo" || !roomCode) return;
+  myClaimStartedAt = Date.now();
+  writeTabClaim();
+}
+function writeTabClaim(){
+  try{
+    localStorage.setItem(TAB_CLAIM_KEY, JSON.stringify(
+      {tab:myTabId, code:roomCode, role:mode,
+       startedAt:myClaimStartedAt, ts:Date.now()}));
+  }catch(e){}
+}
+setInterval(()=>{
+  if(mode!=="solo" && roomCode
+     && (phase==="lobby" || phase==="playing" || phase==="over"))
+    writeTabClaim();
+}, 3000);
+window.addEventListener("storage", e=>{
+  if(e.key!==TAB_CLAIM_KEY || !e.newValue) return;
+  if(mode==="solo" || !roomCode) return;
+  let claim;
+  try{ claim = JSON.parse(e.newValue); }catch(err){ return; }
+  if(!claim || claim.tab===myTabId || claim.code!==roomCode
+     || claim.role!==mode) return;
+  if(Number(claim.startedAt) > myClaimStartedAt){
+    const wasHost = mode==="host";
+    gameSeq++;
+    cancelPendingResolutions();
+    teardownRelay(true);
+    mode = "solo"; phase = "home"; busy = false; guestBusy = false;
+    waitingFor = null; selectedUid = null; winnerId = null; lastPlay = null;
+    showView("home");
+    refreshResumeButton();
+    showError("Tu sitio se ha abierto en otra pestaña",
+      wasHost
+        ? "Esta pestaña deja de ser el anfitrión para no duplicar la sala. La partida sigue en la otra pestaña."
+        : "Esta pestaña deja tu sitio para no duplicarlo. La partida sigue en la otra pestaña.");
+  }
+});
 
 /* ---------- Sesión guardada: volver si se cierra la página ----------
-   Se guarda en este dispositivo (localStorage, como el nombre y los
-   ajustes) lo justo para volver: código, rol, nombre y clave de sala
-   pública. El invitado recupera su asiento por su identificador
-   persistente de cliente. El anfitrión guarda además el estado de la
-   partida, pero SOLO en momentos tranquilos (sin jugada a medias ni
-   respuestas pendientes): si la página se cierra en mitad de una
-   resolución, se restaura el último momento tranquilo, nunca un
-   estado a medias. Al salir voluntariamente o terminar la partida,
-   la sesión guardada se borra. */
+   Solo en este dispositivo y lo mínimo para volver: el invitado no
+   guarda ninguna mano (solo código, nombre, clave pública de sala y
+   la clave pública fijada del anfitrión). El anfitrión guarda el
+   estado de la partida —incluidas manos y mazo, imprescindibles para
+   restaurar— solo en momentos tranquilos, sus claves de sala y las
+   claves públicas de sesión de cada asiento (nunca claves privadas
+   de invitados). Al salir o terminar, se borra. */
 const SESSION_KEY = "duelo-propiedades-sesion";
 const SESSION_MAX_AGE = 24*60*60*1000;
 let lastSavedSessionJSON = "";
 function saveSession(data){
   try{
-    const json = JSON.stringify(Object.assign({v:1, ts:Date.now()}, data));
+    const json = JSON.stringify(Object.assign({v:2, ts:Date.now()}, data));
     if(json===lastSavedSessionJSON) return;
     lastSavedSessionJSON = json;
     localStorage.setItem(SESSION_KEY, json);
-  }catch(e){ /* sin almacenamiento: la reconexión manual con código sigue */ }
+  }catch(e){}
 }
 function loadSavedSession(){
   try{
     const raw = localStorage.getItem(SESSION_KEY);
     if(!raw) return null;
     const data = JSON.parse(raw);
-    if(!data || data.v!==1) return null;
-    if(!/^[A-Z0-9]{8}$/.test(safeText(data.code))) return null;
+    if(!data || (data.v!==2 && data.v!==1)) return null;
+    if(!BOARD_CODE_RE.test(safeText(data.code))) return null;
     if(data.role!=="host" && data.role!=="guest") return null;
     if(Date.now() - (Number(data.ts)||0) > SESSION_MAX_AGE){
       clearSavedSession(); return null;
@@ -4961,15 +5604,26 @@ function refreshResumeButton(){
   $("resumeSub").textContent = saved.role==="host"
     ? "Eras el anfitrión: la sala se reactiva con el mismo código"
     : "Recupera tu sitio en la sala de " + safePlayerName(saved.name, "tu amigo");
+  updateHomeScroll();
 }
 function saveGuestSession(){
   if(mode!=="guest" || !roomCode || !joinState) return;
   saveSession({role:"guest", code:roomCode, name:myName,
-    key:joinState.key || "", phase:phase});
+    key:joinState.key || "", phase:phase,
+    hostSignPub:joinState.hostSignPub || null,
+    hostEcdhPub:joinState.hostEcdhPub || null});
 }
 function hostSeatsForSave(){
   return lobbySeats.map(seat=>seat
-    ? {name:safePlayerName(seat.name, ""), clientId:safeText(seat.clientId).slice(0,48)}
+    ? {name:safePlayerName(seat.name,"").slice(0,16),
+       clientId:CLIENT_ID_RE.test(safeText(seat.clientId)) ? seat.clientId : "",
+       sid:SID_RE.test(safeText(seat.sid)) ? seat.sid : "",
+       identityPub:cleanPubJwk(seat.identityPub),
+       ephemeralPub:cleanPubJwk(seat.ephemeralPub),
+       transcript:safeText(seat.transcript).slice(0,64),
+       uplink:/^[0-9a-f]{32}$/.test(safeText(seat.uplink)) ? seat.uplink : "",
+       downlink:/^[0-9a-f]{32}$/.test(safeText(seat.downlink)) ? seat.downlink : "",
+       lastSeq:Number(seat.lastSeq)||0}
     : null);
 }
 function saveHostSession(){
@@ -4977,15 +5631,18 @@ function saveHostSession(){
   if(phase==="over"){ clearSavedSession(); return; }
   const base = {role:"host", code:roomCode, name:myName,
     key:hostInfo.roomKey || "", visibility:hostInfo.visibility,
-    total:lobbyTotal, phase:phase, seats:hostSeatsForSave()};
+    total:lobbyTotal, phase:phase, seats:hostSeatsForSave(),
+    epoch:hostInfo.epoch || 1, seq:relay ? relay.seq : (hostInfo.seq||0),
+    hostKeys:hostKeys ? hostKeys.jwks : null,
+    denied:hostInfo.denied ? Array.from(hostInfo.denied).slice(0,40) : []};
   if(phase==="playing"){
-    /* Solo momentos tranquilos: sin jugada resolviéndose (busy) ni
-       respuestas pendientes de invitados. */
     if(busy || pendingPrompts.size>0) return;
     base.game = {
       gameSeq:gameSeq, current:current, playsLeft:playsLeft,
-      uidSeq:uidSeq, turnNotice:turnNotice,
-      deck:deck, discardPile:discardPile, log:logLines.slice(0,30),
+      uidSeq:uidSeq, turnNotice:{id:turnNotice.id||0,
+        fromId:turnNotice.fromId, nextId:turnNotice.nextId},
+      turnCount:turnCount, lastProgressTurn:lastProgressTurn,
+      deck:deck, discardPile:discardPile, log:logLines.slice(0,15),
       players:players.map(pl=>({name:pname(pl), isBot:!!pl.isBot, color:pl.color,
         hand:pl.hand, bank:pl.bank, props:pl.props, improvements:pl.improvements}))
     };
@@ -4998,48 +5655,64 @@ async function resumeSavedSession(){
   if(!relayAvailable()){ mpUnavailable(); return; }
   if(saved.role==="guest"){
     joinRoom(safePlayerName(saved.name, "Invitado"), saved.code,
-      /^[0-9a-f]{32}$/.test(safeText(saved.key)) ? saved.key : "");
+      /^[0-9a-f]{32}$/.test(safeText(saved.key)) ? saved.key : "",
+      {signPub:cleanPubJwk(saved.hostSignPub),
+       ecdhPub:cleanPubJwk(saved.hostEcdhPub)});
     return;
   }
   restoreHostSession(saved);
 }
-function restoreHostSession(saved){
+async function restoreHostSession(saved){
   teardownRelay();
   leavingVoluntarily = false;
   mode = "host"; myId = 0;
-  myName = safePlayerName(saved.name, "Anfitrión");
+  myName = safePlayerName(saved.name, "Anfitrión").slice(0,16);
   roomCode = saved.code;
   lobbyTotal = Math.max(2, Math.min(5, Number(saved.total)||4));
-  autoFillSecs = 0; // al volver decides tú cuándo empezar
+  autoFillSecs = 0;
+  try{ await ensureHostKeys(saved.hostKeys); }
+  catch(e){ mpUnavailable(); leaveToHome(true); return; }
   hostInfo = {name:myName, total:lobbyTotal, auto:0,
     visibility:saved.visibility==="public" ? "public" : "private",
     roomKey:/^[0-9a-f]{32}$/.test(safeText(saved.key)) ? saved.key : "",
-    countdownStarted:true, wasOnline:false};
+    countdownStarted:true, wasOnline:false,
+    epoch:(Number(saved.epoch)||0)+1, seq:Number(saved.seq)||0,
+    denied:new Set(Array.isArray(saved.denied) ? saved.denied.slice(0,40) : []),
+    boardState:"esperando", boardStopAt:0};
   const now = Date.now();
   lobbySeats = new Array(lobbyTotal).fill(null);
   (Array.isArray(saved.seats) ? saved.seats : []).slice(0, lobbyTotal)
     .forEach((seat,i)=>{
       if(seat && safeText(seat.name))
-        lobbySeats[i] = {name:safePlayerName(seat.name, "Jugador "+(i+1)),
-          clientId:safeText(seat.clientId).slice(0,48), sid:"", lastSeen:now};
+        lobbySeats[i] = {name:safePlayerName(seat.name,"Jugador "+(i+1)).slice(0,16),
+          clientId:CLIENT_ID_RE.test(safeText(seat.clientId)) ? seat.clientId : "",
+          sid:SID_RE.test(safeText(seat.sid)) ? seat.sid : "",
+          identityPub:cleanPubJwk(seat.identityPub),
+          ephemeralPub:cleanPubJwk(seat.ephemeralPub),
+          transcript:safeText(seat.transcript).slice(0,64),
+          uplink:/^[0-9a-f]{32}$/.test(safeText(seat.uplink)) ? seat.uplink : "",
+          downlink:/^[0-9a-f]{32}$/.test(safeText(seat.downlink)) ? seat.downlink : "",
+          lastSeq:Number(seat.lastSeq)||0,
+          lastSeen:now, keys:null, _stateJson:null,
+          actionIds:new Set(), sendQueue:Promise.resolve()};
     });
   if(!lobbySeats[0])
     lobbySeats[0] = {name:myName, clientId:"", sid:"", lastSeen:now};
   const game = saved.game && typeof saved.game==="object" ? saved.game : null;
   const secret = roomCode + (hostInfo.roomKey ? ":"+hostInfo.roomKey : "");
+  claimTab();
   if(game && Array.isArray(game.players)
      && game.players.length>=2 && game.players.length<=5){
-    gameSeq = Number(game.gameSeq) || gameSeq+1;
+    gameSeq = (Number(game.gameSeq)||gameSeq) + 1;
     players = game.players.map((raw,i)=>{
       const pl = raw && typeof raw==="object" ? raw : {};
-      const improvements = {};
-      if(pl.improvements && typeof pl.improvements==="object")
-        for(const k of SET_KEYS)
-          if(Number(pl.improvements[k])>0) improvements[k] = Math.min(3, Number(pl.improvements[k]));
-      return {id:i, name:safePlayerName(pl.name, "Jugador "+(i+1)),
-        isBot:!!pl.isBot, color:sanitizeColor(pl.color, HUMAN_COLORS[i % HUMAN_COLORS.length]),
+      const player = {id:i, name:safePlayerName(pl.name,"Jugador "+(i+1)).slice(0,16),
+        isBot:!!pl.isBot,
+        color:sanitizeColor(pl.color, HUMAN_COLORS[i % HUMAN_COLORS.length]),
         hand:sanitizeCards(pl.hand), bank:sanitizeCards(pl.bank),
-        props:sanitizeCards(pl.props), improvements:improvements};
+        props:sanitizeCards(pl.props, true), improvements:{}};
+      player.improvements = sanitizeImprovements(pl.improvements, player);
+      return player;
     });
     totalPlayers = players.length;
     lobbyTotal = totalPlayers;
@@ -5047,25 +5720,33 @@ function restoreHostSession(saved){
     deck = sanitizeCards(game.deck);
     discardPile = sanitizeCards(game.discardPile);
     logLines = Array.isArray(game.log)
-      ? game.log.slice(0,30).map(line=>safeText(line)).filter(Boolean) : [];
+      ? game.log.slice(0,15).map(line=>safeText(line)).filter(Boolean) : [];
     current = Math.max(0, Math.min(players.length-1, Number(game.current)||0));
     playsLeft = Math.max(0, Math.min(3, Number(game.playsLeft)||0));
     uidSeq = Math.max(1, Number(game.uidSeq)||1);
+    turnCount = Math.max(0, Number(game.turnCount)||0);
+    lastProgressTurn = Math.max(0, Number(game.lastProgressTurn)||0);
+    lastProgressSets = totalCompleteSets();
     turnNotice = game.turnNotice && typeof game.turnNotice==="object"
-      ? game.turnNotice : {id:0, text:""};
-    winnerId = null; selectedUid = null; lastPlay = null;
+      ? {id:Number(game.turnNotice.id)||0,
+         fromId:game.turnNotice.fromId, nextId:game.turnNotice.nextId}
+      : {id:0};
+    winnerId = null; drawGame = false; selectedUid = null; lastPlay = null;
     busy = false; guestBusy = false; victoryShownFor = -1;
     phase = "playing";
     setWaitingFor(players[current], "turn");
     showView("game");
     renderLog();
+    await startRelaySession("host", secret);
     render();
-    startRelaySession("host", secret, "host-"+randomHex(6), randomHex(8));
     toast("Has vuelto a tu partida: sala "+formatCode(roomCode));
     addLog("El anfitrión ha vuelto: la partida sigue en la sala "+formatCode(roomCode)+".", "sys");
     render();
-    /* Si le tocaba a un bot (o a un invitado que aún no ha vuelto y
-       cuyo sitio ocupa un bot), su turno continúa. */
+    if(hostInfo.visibility==="public"){
+      hostInfo.boardState = "empezada";
+      hostInfo.boardStopAt = Date.now()+180000;
+      startBoardAnnounce();
+    }
     if(players[current] && players[current].isBot)
       setTimeout(()=>{ if(phase==="playing" && !busy
         && players[current] && players[current].isBot)
@@ -5076,10 +5757,11 @@ function restoreHostSession(saved){
     renderLobby(lobbySeats.map(x=>x?safePlayerName(x.name,""):null), lobbyTotal, true);
     $("lobbyCountdown").textContent =
       "Sala restaurada: tus amigos pueden volver a entrar con el mismo código.";
-    startRelaySession("host", secret, "host-"+randomHex(6), randomHex(8));
+    await startRelaySession("host", secret);
     if(hostInfo.visibility==="public") startBoardAnnounce();
     toast("Has vuelto a tu sala "+formatCode(roomCode));
   }
+  saveHostSession();
   refreshConnStatus();
 }
 $("btnResume").addEventListener("click", resumeSavedSession);
@@ -5097,6 +5779,7 @@ async function copyRoomCode(){
     toast("El código de la sala es "+formatCode(roomCode));
   }
 }
+
 
 /* ---------- Formularios crear / unirse ---------- */
 async function formCreate(){
@@ -5164,11 +5847,13 @@ async function formPublicRooms(){
     if(!listEl || !statusEl || !boardList) return;
     const status = boardListStatus();
     const rooms = Array.from(boardList.rooms.values())
-      .sort((a,b)=>b.cur-a.cur || a.host.localeCompare(b.host)).slice(0,50);
+      .filter(r=>r.state==="esperando")
+      .sort((a,b)=>b.cur-a.cur || a.firstSeenAt-b.firstSeenAt
+        || a.host.localeCompare(b.host)).slice(0,50);
     /* Sin cambios no se repinta: reconstruir la lista cada 2 s hacía
        que el botón «Unirme» se sustituyera bajo el dedo al tocarlo. */
     const sig = status+"|"+(Date.now()-boardList.openedAt<12000?"wait":"done")
-      +"|"+rooms.map(r=>r.code+":"+r.key+":"+r.cur+"/"+r.max+":"+r.host+":"+(r.bots?1:0)).join(",");
+      +"|"+rooms.map(r=>r.code+":"+r.key+":"+r.cur+"/"+r.max+":"+r.host+":"+(r.bots?1:0)+":"+(r.conflict?1:0)).join(",");
     if(sig===lastListSig) return;
     lastListSig = sig;
     if(status==="online")
@@ -5186,18 +5871,24 @@ async function formPublicRooms(){
         '<div class="pubrow"><span class="avatar" style="background:#7b4fd0" aria-hidden="true">'
         + esc((r.host[0]||"?").toUpperCase()) + "</span>"
         + '<span class="pubmeta"><b>Sala de '+esc(r.host)+"</b><small>"
-        + r.cur+"/"+r.max+" jugadores · "
-        + (r.bots ? "empieza sola y rellena con bots" : "el anfitrión decide cuándo empezar")
+        + (r.conflict
+          ? "Anuncios contradictorios: no se puede entrar por seguridad"
+          : r.cur+"/"+r.max+" jugadores · "
+            + (r.bots ? "empieza sola y rellena con bots" : "el anfitrión decide cuándo empezar"))
         + "</small></span>"
-        + '<button type="button" class="pubjoin" data-code="'+esc(r.code)+'" data-key="'+esc(r.key)+'">Unirme</button></div>'
+        + '<button type="button" class="pubjoin" data-code="'+esc(r.code)+'" data-key="'+esc(r.key)+'"'
+        + (r.conflict ? " disabled" : "") + '>Unirme</button></div>'
       ).join("");
       listEl.querySelectorAll(".pubjoin").forEach(b=>b.addEventListener("click", ()=>{
         const typed = safePlayerName($("pubName").value, "").slice(0,16);
         rememberName(typed);
         const name = typed || "Invitado";
         const code = b.dataset.code, key = b.dataset.key;
+        const room = boardList ? boardList.rooms.get(code) : null;
         stopBoardList();
-        closeModal({name:name, code:code, key:key});
+        closeModal({name:name, code:code, key:key,
+          signPub:room ? room.signPub : null,
+          ecdhPub:room ? room.ecdhPub : null});
       }));
     } else if(status==="failed"){
       listEl.innerHTML = '<p class="pubempty">Sin conexión con el tablón no podemos mostrar las salas. '
@@ -5216,7 +5907,8 @@ async function formPublicRooms(){
   stopBoardList();
   if(v && typeof v==="object" && BOARD_CODE_RE.test(v.code)
      && BOARD_KEY_RE.test(safeText(v.key)))
-    joinRoom(v.name, v.code, v.key);
+    joinRoom(v.name, v.code, v.key,
+      {signPub:v.signPub, ecdhPub:v.ecdhPub});
 }
 async function formJoin(){
   if(!relayAvailable()){ mpUnavailable(); return; }
@@ -5275,11 +5967,18 @@ function renderLobby(seats, total, isHost){
   } else for(let i=0;i<total;i++){
     const seatName = safePlayerName(seats && seats[i], "");
     if(seatName) rows.push('<div class="lobbyrow"><span class="avatar" style="background:'+HUMAN_COLORS[i]+'">'+esc(seatName[0]||"?")+'</span>'
-      + esc(seatName) + '<span class="tag">'+(i===0?"Anfitrión":"En la sala")+"</span></div>");
+      + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(seatName)+'">'+esc(seatName)+'</span>'
+      + '<span class="tag">'+(i===0?"Anfitrión":"En la sala")+"</span>"
+      + (isHost && i>0
+          ? '<button type="button" class="pubretry" data-kick="'+i+'" aria-label="Retirar a '+esc(seatName)+' de la sala">Echar</button>'
+          : "")
+      + "</div>");
     else rows.push('<div class="lobbyrow waiting"><span class="avatar" style="background:#8a9a91">?</span>'
       + "Hueco libre" + '<span class="tag">Será un bot</span></div>');
   }
   $("lobbyList").innerHTML = rows.join("");
+  $("lobbyList").querySelectorAll("[data-kick]").forEach(b=>
+    b.addEventListener("click", ()=>kickGuest(Number(b.dataset.kick))));
   refreshConnStatus();
   updateBoardStatus();
 }
@@ -5292,30 +5991,33 @@ $("lobbyStartBtn").addEventListener("click", ()=>{
 });
 
 /* ---------- Anfitrión ---------- */
-function createRoom(name, total, auto, attempt, visibility){
+async function createRoom(name, total, auto, attempt, visibility){
   teardownRelay();
   leavingVoluntarily = false;
-  mode = "host"; myId = 0; myName = safePlayerName(name, "Anfitrión"); name = myName;
+  mode = "host"; myId = 0;
+  myName = safePlayerName(name, "Anfitrión").slice(0,16); name = myName;
   lobbyTotal = total; autoFillSecs = auto;
+  roomCode = makeCode();
   hostInfo = {name:name, total:total, auto:auto,
     visibility:visibility==="public" ? "public" : "private",
     roomKey:visibility==="public" ? makeRoomKey() : "",
-    countdownStarted:false, wasOnline:false};
-  roomCode = makeCode();
+    countdownStarted:false, wasOnline:false, epoch:1, seq:0,
+    denied:new Set(), boardState:"esperando", boardStopAt:0,
+    joinAttempts:new Map()};
   phase = "lobby";
   lobbySeats = new Array(total).fill(null);
   lobbySeats[0] = {name:name, clientId:"", sid:"", lastSeen:Date.now()};
-  saveHostSession();
   showView("lobby");
   renderLobby(lobbySeats.map(s=>s?safePlayerName(s.name,""):null), total, true);
   $("lobbyCountdown").textContent = "Creando la sala…";
+  try{ await ensureHostKeys(null); }
+  catch(e){ mpUnavailable(); leaveToHome(); return; }
+  if(mode!=="host" || phase!=="lobby") return;
+  claimTab();
+  saveHostSession();
   const secret = roomCode + (hostInfo.roomKey ? ":"+hostInfo.roomKey : "");
-  startRelaySession("host", secret, "host-"+randomHex(6), randomHex(8));
-  /* Solo las públicas se anuncian en el tablón; las privadas, nunca.
-     El anuncio lleva la clave larga de la sala para quien entre desde
-     la lista; con el código a secas también se puede entrar, porque
-     el juego busca la clave en el tablón al unirte. */
-  if(hostInfo.visibility==="public") startBoardAnnounce();
+  await startRelaySession("host", secret);
+  if(hostInfo && hostInfo.visibility==="public") startBoardAnnounce();
   refreshConnStatus();
 }
 function onHostRelayOnline(){
@@ -5330,8 +6032,6 @@ function onHostRelayOnline(){
     if(autoFillSecs<=0) $("lobbyCountdown").textContent = "";
   }
   hostInfo.wasOnline = true;
-  /* Si la sala se llenó mientras el relevo no respondía, el arranque
-     automático quedó en espera: ahora que vuelve, empieza. */
   if(lobbySeats.length && lobbySeats.every(s=>s)){
     $("lobbyCountdown").textContent = "¡Sala completa! Empezando…";
     setTimeout(()=>{ if(phase==="lobby" && relayOnline) startHostGame(); }, 900);
@@ -5344,8 +6044,6 @@ function startCountdown(secs){
   const tick = ()=>{
     if(phase!=="lobby"){ clearInterval(countdownTimer); countdownTimer=null; return; }
     if(!relayOnline){
-      /* Sin registro en el broker nadie puede entrar: el inicio
-         automático espera a que la sala vuelva a estar en línea. */
       $("lobbyCountdown").textContent = "Reconectando… el inicio automático está en pausa";
       return;
     }
@@ -5358,168 +6056,266 @@ function startCountdown(secs){
   tick();
   countdownTimer = setInterval(tick, 1000);
 }
-function sendToGuest(slot, msg){
+/* Envío al invitado concreto: cifrado con su clave de sesión, por su
+   tema hash y por todos los brokers vivos, en orden por asiento. */
+function sendToGuest(slot, msg, opts){
   const seat = lobbySeats[slot];
-  if(!relay || relay.role!=="host" || !seat || !seat.clientId) return;
-  const opts = {};
-  /* El estado es el mensaje grande: va solo por el broker por el que
-     ese invitado nos habla (los demás brokers quedan de respaldo si
-     ese camino se corta; su siguiente ping nos dirá el nuevo). El
-     resto de mensajes, pequeños, van por todos. */
-  if(msg.t==="state" && seat.viaClient && seat.viaClient.connected)
-    opts.clients = [seat.viaClient];
-  relaySend(relay, relay.topics.to(seat.clientId), msg, opts);
-  if(msg.t==="state" || msg.t==="lobby" || msg.t==="welcome")
-    seat._sentSeq = relay.seq; // secuencia asignada al codificar
+  if(!relay || relay.role!=="host" || !seat || !seat.keys || !seat.downlink)
+    return Promise.resolve(false);
+  const session = relay;
+  const seq = ++session.seq;
+  if(hostInfo) hostInfo.seq = session.seq;
+  const full = Object.assign({}, msg, {targetSid:seat.sid});
+  if(opts && opts.resyncNonce) full.resyncNonce = opts.resyncNonce;
+  seat.sendQueue = (seat.sendQueue || Promise.resolve()).then(async ()=>{
+    if(session.closed) return false;
+    try{
+      const payload = await relayEncodeWithKey(
+        seat.keys.h2g, full, seq, session.epoch);
+      return relayPublish(session,
+        session.topics.downlinkPrefix+seat.downlink, payload);
+    }catch(e){ return false; }
+  });
+  return seat.sendQueue;
 }
-function sendToClientId(clientId, msg){
-  if(relay && relay.role==="host" && clientId)
-    relaySend(relay, relay.topics.to(clientId), msg);
+async function sendErrorToJoiner(keys, downlink, sid, nonce, text){
+  if(!relay || relay.role!=="host" || !keys || !downlink) return;
+  const session = relay;
+  const seq = ++session.seq;
+  try{
+    const payload = await relayEncodeWithKey(keys.h2g,
+      {t:"error", msg:text, targetSid:sid, resyncNonce:nonce},
+      seq, session.epoch);
+    relayPublish(session, session.topics.downlinkPrefix+downlink, payload);
+  }catch(e){}
 }
-function broadcastLobby(){
+function broadcastLobby(resyncSlot, resyncNonce){
   saveHostSession();
   const seats = lobbySeats.map(s=>s?safePlayerName(s.name,""):null);
   lobbySeats.forEach((seat, slot)=>{
-    if(slot>0 && seat && seat.clientId)
-      sendToGuest(slot, {t:"lobby", code:roomCode, total:lobbyTotal, seats:seats});
+    if(slot>0 && seat && seat.keys)
+      sendToGuest(slot, {t:"lobby", code:roomCode, total:lobbyTotal, seats:seats},
+        slot===resyncSlot ? {resyncNonce:resyncNonce} : null);
   });
   renderLobby(seats, lobbyTotal, true);
-  boardAnnounceNow(); // actualiza jugadores x/y en el tablón (o retira si se llenó)
-}
-function noteGuestClient(seat, client){
-  if(!seat.viaClient || !seat.viaClient.connected) seat.viaClient = client;
+  boardAnnounceNow();
 }
 function clearPendingBye(clientId){
   const timer = pendingByes.get(clientId);
   if(timer){ clearTimeout(timer); pendingByes.delete(clientId); }
 }
-function handleGuestMessage(dec, client){
-  const msg = dec.msg;
-  const clientId = safeText(msg.clientId).slice(0,48);
-  const sid = safeText(msg.sid).slice(0,48);
-  /* El remitente del sobre debe coincidir con quien dice ser el
-     mensaje: nadie puede hablar por el asiento de otro. */
-  if(!clientId || dec.from!==clientId) return;
-  if(msg.t==="bye"){ handleGuestBye(clientId, sid, msg.graceful===true); return; }
-  let slot = lobbySeats.findIndex(s=>s && s.clientId===clientId);
-  if(msg.t==="join"){
-    if(recentByes.has(clientId+":"+sid)) return; // se fue y este join iba en vuelo
-    /* Reentrada del mismo dispositivo (reintentos, vuelta tras perder
-       la conexión o recargar): recupera su sitio, no ocupa otro. */
-    if(slot>=0){
-      const seat = lobbySeats[slot];
-      const sameSession = seat.sid===sid;
-      seat.sid = sid; seat.lastSeen = Date.now(); noteGuestClient(seat, client);
-      clearPendingBye(clientId);
-      sendToGuest(slot, {t:"welcome", code:roomCode, slot:slot,
-        hostSid:relay ? relay.sid : "", soundSeq:soundEventSeq});
-      if(phase==="lobby"){
-        if(sameSession)
-          sendToGuest(slot, {t:"lobby", code:roomCode, total:lobbyTotal,
-            seats:lobbySeats.map(s=>s?safePlayerName(s.name,""):null)});
-        else broadcastLobby();
-      } else {
-        const pl = players[slot];
-        const wasBot = !!(pl && pl.isBot);
-        if(pl && pl.isBot){
-          pl.isBot = false;
-          addLog("<b>"+esc(pname(pl))+"</b> ha vuelto a la partida.","sys");
-        }
-        seat._stateJson = null;
-        sendToGuest(slot, snapshotFor(slot));
-        broadcastState();
-        render();
-        if(wasBot || !sameSession)
-          toast(safePlayerName(seat.name,"Alguien")+" ha vuelto a la sala");
-        return;
+async function welcomeGuest(slot, resyncNonce){
+  const seat = lobbySeats[slot];
+  if(!seat || !hostKeys) return;
+  const canonicalText = canonical(["duelo/v3/welcome", roomCode, slot,
+    relay ? relay.epoch : 1, seat.sid, resyncNonce||"",
+    hostKeys.signPub.x, hostKeys.signPub.y]);
+  let sig = "";
+  try{ sig = await signCanonical(hostKeys.signPriv, canonicalText); }catch(e){}
+  sendToGuest(slot, {t:"welcome", code:roomCode, slot:slot,
+    signPub:hostKeys.signPub, ecdhPub:hostKeys.ecdhPub,
+    soundSeq:soundEventSeq, sig:sig}, {resyncNonce:resyncNonce});
+}
+/* Entrada de un invitado: sobre con su clave efímera en claro (no
+   identifica a nadie) y contenido cifrado para el anfitrión con la
+   prueba de identidad. Se verifica todo antes de dar asiento. */
+async function handleJoinEnvelope(session, env){
+  if(!hostKeys || !validPubJwk(env.guestPub)) return;
+  let shared, keys, transcript;
+  try{
+    shared = await ecdhShared(hostKeys.ecdhPriv, env.guestPub);
+    /* El transcript necesita cliente/sesión, que van cifrados: primero
+       se descifra con una clave provisional derivada solo del ECDH y
+       las claves públicas, y la sesión definitiva se deriva después
+       con el transcript completo. Para no duplicar rondas, la clave
+       de sesión se deriva del ECDH + hash de ambas públicas + código;
+       cliente y sesión quedan autenticados dentro del contenido y
+       en la prueba de identidad. */
+    transcript = await sha256Hex(canonical(["duelo/v3/session", roomCode,
+      env.guestPub.x, env.guestPub.y,
+      hostKeys.ecdhPub.x, hostKeys.ecdhPub.y]));
+    keys = await sessionKeysFromShared(shared, transcript);
+  }catch(e){ return; }
+  const msg = await relayDecryptWithKey(keys.g2h, env);
+  if(!msg || msg.t!=="join" || session.closed || relay!==session) return;
+  const clientId = safeText(msg.clientId);
+  const sid = safeText(msg.sid);
+  const nonce = safeText(msg.nonce);
+  const ts = Number(msg.ts)||0;
+  if(!CLIENT_ID_RE.test(clientId) || !SID_RE.test(sid)
+     || !/^[0-9a-f]{16}$/.test(nonce)) return;
+  if(!ts || Math.abs(Date.now()-ts)>600000) return;
+  if(!validPubJwk(msg.identityPub)) return;
+  const uplink = (await sha256Hex("u|"+transcript)).slice(0,32);
+  const downlink = (await sha256Hex("d|"+transcript)).slice(0,32);
+  /* Prueba de identidad: HMAC con la clave ECDH(identidad, anfitrión). */
+  let proofOk = false;
+  try{
+    const idShared = await ecdhShared(hostKeys.ecdhPriv, msg.identityPub);
+    const proofKey = await crypto.subtle.importKey("raw",
+      await kdfBytes(idShared, "duelo/v3/identity", roomCode),
+      {name:"HMAC",hash:"SHA-256"}, false, ["verify"]);
+    const proofText = canonical(["duelo/v3/join", roomCode, clientId, sid,
+      nonce, ts, env.guestPub.x, env.guestPub.y]);
+    proofOk = await crypto.subtle.verify("HMAC", proofKey,
+      b64urlDecode(safeText(msg.proof)), mqttEnc.encode(proofText));
+  }catch(e){ proofOk = false; }
+  if(!proofOk || session.closed || relay!==session) return;
+  const identityId = await pubId(msg.identityPub);
+  if(hostInfo && hostInfo.denied
+     && (hostInfo.denied.has(identityId) || hostInfo.denied.has(clientId))){
+    sendErrorToJoiner(keys, downlink, sid, nonce,
+      "El anfitrión te ha retirado de esta sala.");
+    return;
+  }
+  /* Ritmo de entradas por identidad. */
+  if(hostInfo){
+    if(!hostInfo.joinAttempts) hostInfo.joinAttempts = new Map();
+    const arr = (hostInfo.joinAttempts.get(identityId)||[])
+      .filter(t=>Date.now()-t<60000);
+    arr.push(Date.now());
+    hostInfo.joinAttempts.set(identityId, arr);
+    if(arr.length>30) return;
+  }
+  if(recentByes.has(clientId+":"+sid)) return;
+  let slot = lobbySeats.findIndex(seat=>seat && seat.clientId===clientId);
+  if(slot>=0){
+    const seat = lobbySeats[slot];
+    if(seat.identityPub
+       && (seat.identityPub.x!==msg.identityPub.x
+           || seat.identityPub.y!==msg.identityPub.y)){
+      sendErrorToJoiner(keys, downlink, sid, nonce,
+        "Ese sitio pertenece a otro dispositivo.");
+      return;
+    }
+    const sameSession = seat.sid===sid && seat.uplink===uplink;
+    if(sameSession && env.seq<=(seat.lastSeq||0)) return;
+    if(!sameSession && seat.keys && seat.downlink){
+      /* La pestaña/sesión anterior pierde el sitio y se le avisa. */
+      const oldSeat = {keys:seat.keys, downlink:seat.downlink, sid:seat.sid,
+        sendQueue:Promise.resolve()};
+      const oldSeq = ++session.seq;
+      relayEncodeWithKey(oldSeat.keys.h2g,
+        {t:"replaced", targetSid:oldSeat.sid}, oldSeq, session.epoch)
+        .then(payload=>relayPublish(session,
+          session.topics.downlinkPrefix+oldSeat.downlink, payload))
+        .catch(()=>{});
+    }
+    seat.sid = sid;
+    seat.identityPub = cleanPubJwk(msg.identityPub);
+    seat.ephemeralPub = cleanPubJwk(env.guestPub);
+    seat.transcript = transcript;
+    seat.uplink = uplink; seat.downlink = downlink; seat.keys = keys;
+    seat.lastSeq = env.seq; seat.lastSeen = Date.now();
+    seat._stateJson = null;
+    clearPendingBye(clientId);
+    await welcomeGuest(slot, nonce);
+    if(phase==="lobby"){
+      broadcastLobby(slot, nonce);
+    } else {
+      const pl = players[slot];
+      const wasBot = !!(pl && pl.isBot);
+      if(pl && pl.isBot){
+        pl.isBot = false;
+        addLog("<b>"+esc(pname(pl))+"</b> ha vuelto a la partida.","sys");
       }
-      if(!sameSession)
+      sendToGuest(slot, snapshotFor(slot), {resyncNonce:nonce});
+      broadcastState();
+      render();
+      if(wasBot || !sameSession)
         toast(safePlayerName(seat.name,"Alguien")+" ha vuelto a la sala");
       return;
     }
-    if(phase!=="lobby"){
-      sendToClientId(clientId, {t:"error",
-        msg:"Esa partida ya ha empezado. Pide a tu amigo que cree una sala nueva."});
-      return;
-    }
-    slot = lobbySeats.findIndex(s=>!s);
-    if(slot<0){
-      sendToClientId(clientId, {t:"error",
-        msg:"La sala está llena. Pide que creen otra con más jugadores."});
-      return;
-    }
-    const name = safePlayerName(msg.name, "Invitado").slice(0,16);
-    lobbySeats[slot] = {name:name, clientId:clientId, sid:sid,
-      lastSeen:Date.now(), viaClient:client};
-    sendToGuest(slot, {t:"welcome", code:roomCode, slot:slot,
-      hostSid:relay ? relay.sid : "", soundSeq:soundEventSeq});
-    broadcastLobby();
-    toast(name+" ha entrado en la sala");
-    if(lobbySeats.every(s=>s)){
-      $("lobbyCountdown").textContent = "¡Sala completa! Empezando…";
-      setTimeout(()=>{ if(phase==="lobby" && relayOnline) startHostGame(); }, 900);
-    }
+    if(!sameSession)
+      toast(safePlayerName(seat.name,"Alguien")+" ha vuelto a la sala");
     return;
   }
+  if(phase!=="lobby"){
+    sendErrorToJoiner(keys, downlink, sid, nonce,
+      "Esa partida ya ha empezado. Pide a tu amigo que cree una sala nueva.");
+    return;
+  }
+  slot = lobbySeats.findIndex(seat=>!seat);
   if(slot<0){
-    /* Ping de alguien sin asiento (se le liberó por silencio, por
-       ejemplo): que vuelva a pedir sitio con un «join». */
-    if(msg.t==="ping") sendToClientId(clientId, {t:"needJoin"});
+    sendErrorToJoiner(keys, downlink, sid, nonce,
+      "La sala está llena. Pide que creen otra con más jugadores.");
     return;
   }
+  const name = safePlayerName(msg.name, "Invitado").slice(0,16);
+  lobbySeats[slot] = {name:name, clientId:clientId, sid:sid,
+    identityPub:cleanPubJwk(msg.identityPub),
+    ephemeralPub:cleanPubJwk(env.guestPub), transcript:transcript,
+    uplink:uplink, downlink:downlink, keys:keys,
+    lastSeq:env.seq, lastSeen:Date.now(), _stateJson:null,
+    actionIds:new Set(), sendQueue:Promise.resolve()};
+  await welcomeGuest(slot, nonce);
+  broadcastLobby(slot, nonce);
+  toast(name+" ha entrado en la sala");
+  if(lobbySeats.every(seat=>seat)){
+    $("lobbyCountdown").textContent = "¡Sala completa! Empezando…";
+    setTimeout(()=>{ if(phase==="lobby" && relayOnline) startHostGame(); }, 900);
+  }
+}
+function handleGuestMessage(slot, msg){
   const seat = lobbySeats[slot];
-  if(seat.sid && sid && seat.sid!==sid) return; // pestaña/sesión antigua
-  seat.lastSeen = Date.now(); noteGuestClient(seat, client);
-  clearPendingBye(clientId);
+  if(!seat) return;
+  seat.lastSeen = Date.now();
+  clearPendingBye(seat.clientId);
+  if(msg.t==="bye"){
+    if(msg.graceful===true){
+      recentByes.set(seat.clientId+":"+seat.sid, Date.now());
+      if(recentByes.size>100){
+        const cutoff = Date.now()-60000;
+        for(const [k,ts] of recentByes) if(ts<cutoff) recentByes.delete(k);
+      }
+      guestGone(slot);
+    } else scheduleGuestGoneCheck(slot);
+    return;
+  }
   if(msg.t==="ping"){
-    if(maybeUnbot(slot)) return;
-    /* El invitado dice qué estado tiene: si le falta el último (se
-       perdió por un broker caído), se le reenvía al momento. */
-    if((Number(msg.lastSeq)||0) < (seat._sentSeq||0)){
-      if(phase==="lobby")
-        sendToGuest(slot, {t:"lobby", code:roomCode, total:lobbyTotal,
-          seats:lobbySeats.map(x=>x?safePlayerName(x.name,""):null)});
-      else if(phase==="playing" || phase==="over"){
-        seat._stateJson = null;
-        sendToGuest(slot, snapshotFor(slot));
+    const nonce = /^[0-9a-f]{16}$/.test(safeText(msg.nonce)) ? msg.nonce : "";
+    if(maybeUnbot(slot, nonce)) return;
+    if(phase==="lobby"){
+      sendToGuest(slot, {t:"lobby", code:roomCode, total:lobbyTotal,
+        seats:lobbySeats.map(x=>x?safePlayerName(x.name,""):null)},
+        {resyncNonce:nonce});
+    } else if(phase==="playing" || phase==="over"){
+      /* Respuesta directa al ping con su nonce: así el invitado
+         acepta la época nueva tras restaurar el anfitrión y se
+         resincroniza aunque hubiera perdido estados por un broker. */
+      seat._stateJson = null;
+      sendToGuest(slot, snapshotFor(slot), {resyncNonce:nonce});
+    }
+    return;
+  }
+  if(msg.t==="move" || msg.t==="moveWild" || msg.t==="endTurn"){
+    const actionId = safeText(msg.actionId).slice(0,32);
+    if(actionId){
+      if(!seat.actionIds) seat.actionIds = new Set();
+      if(seat.actionIds.has(actionId)){ broadcastState(); return; }
+      seat.actionIds.add(actionId);
+      if(seat.actionIds.size>200){
+        let n = 100;
+        for(const id of seat.actionIds){ seat.actionIds.delete(id); if(--n<=0) break; }
       }
     }
-    return;
   }
   if(msg.t==="move") handleGuestMove(slot, msg);
   else if(msg.t==="moveWild") handleGuestMoveWild(slot, msg);
   else if(msg.t==="endTurn") handleGuestEndTurn(slot);
   else if(msg.t==="promptReply"){
-    const p = pendingPrompts.get(msg.promptId);
-    if(p && p.playerId===slot){
-      pendingPrompts.delete(msg.promptId);
+    const promptId = safeText(msg.promptId).slice(0,32);
+    const pending = pendingPrompts.get(promptId);
+    if(pending && pending.playerId===slot){
+      pendingPrompts.delete(promptId);
       clearWaitingFor(players[slot]);
-      p.resolve(msg.value);
+      let value = msg.value;
+      if(Array.isArray(value))
+        value = value.slice(0,40).filter(v=>Number.isInteger(v));
+      else if(typeof value!=="boolean") value = null;
+      pending.resolve(value);
     }
   }
-}
-function handleGuestBye(clientId, sid, graceful){
-  if(graceful){
-    recentByes.set(clientId+":"+sid, Date.now());
-    if(recentByes.size>100){
-      const cutoff = Date.now()-60000;
-      for(const [k,ts] of recentByes) if(ts<cutoff) recentByes.delete(k);
-    }
-  }
-  const slot = lobbySeats.findIndex(s=>s && s.clientId===clientId);
-  if(slot<0) return;
-  const seat = lobbySeats[slot];
-  if(seat.sid && sid && seat.sid!==sid) return;
-  if(graceful){ guestGone(slot); return; }
-  /* Despedida por LWT: puede ser la caída de un solo broker mientras
-     el invitado sigue en los demás. Se espera unos segundos; si llega
-     su ping o su join, se cancela. */
-  clearPendingBye(clientId);
-  pendingByes.set(clientId, setTimeout(()=>{
-    pendingByes.delete(clientId);
-    const s = lobbySeats[slot];
-    if(s && s.clientId===clientId && Date.now()-s.lastSeen>5500) guestGone(slot);
-  }, 6000));
 }
 function guestGone(slot){
   const seat = lobbySeats[slot];
@@ -5539,34 +6335,51 @@ function guestGone(slot){
       toast(pname(p)+" se ha desconectado: un bot ocupa su sitio mientras intenta volver");
     }
     for(const [id,pr] of Array.from(pendingPrompts)){
-      if(pr.playerId===slot){ pendingPrompts.delete(id); clearWaitingFor(p); pr.resolve(pr.defaultValue); }
+      if(pr.playerId===slot){
+        pendingPrompts.delete(id); clearWaitingFor(p); pr.resolve(pr.defaultValue);
+      }
     }
     render();
   }
 }
-function maybeUnbot(slot){
+async function kickGuest(slot){
+  if(mode!=="host" || phase!=="lobby") return;
+  const seat = lobbySeats[slot];
+  if(!seat || slot===0) return;
+  if(hostInfo && hostInfo.denied){
+    if(seat.identityPub) hostInfo.denied.add(await pubId(seat.identityPub));
+    if(seat.clientId) hostInfo.denied.add(seat.clientId);
+  }
+  sendToGuest(slot, {t:"error",
+    msg:"El anfitrión te ha retirado de esta sala."});
+  toast(safePlayerName(seat.name,"Alguien")+" ha salido de la sala");
+  lobbySeats[slot] = null;
+  broadcastLobby();
+}
+function maybeUnbot(slot, resyncNonce){
   if(phase!=="playing" && phase!=="over") return false;
   const p = players[slot], seat = lobbySeats[slot];
-  if(!p || !p.isBot || !seat || !seat.clientId) return false;
+  if(!p || !p.isBot || !seat || !seat.keys) return false;
   p.isBot = false;
   addLog("<b>"+esc(pname(p))+"</b> ha vuelto a la partida.","sys");
   toast(pname(p)+" ha vuelto a la sala");
   seat._stateJson = null;
-  sendToGuest(slot, snapshotFor(slot));
+  sendToGuest(slot, snapshotFor(slot), {resyncNonce:resyncNonce||""});
   broadcastState();
   render();
   return true;
 }
 function startHostGame(){
-  stopBoardAnnounce(true); // al empezar, la sala sale de la lista pública
   if(countdownTimer){ clearInterval(countdownTimer); countdownTimer = null; }
+  if(hostInfo){
+    hostInfo.boardState = "empezada";
+    hostInfo.boardStopAt = Date.now()+180000;
+  }
+  boardAnnounceNow();
   const usedNames = lobbySeats.filter(Boolean).map(s=>safePlayerName(s.name,""));
   const botPool = BOT_DEFS.filter(b=>!usedNames.includes(b.name));
   let bi = 0;
   const seats = lobbySeats.map((s,i)=>{
-    /* Un asiento cuyo invitado lleva rato sin dar señales empieza
-       como bot (con su nombre): si vuelve a entrar, recupera su sitio
-       como persona. Sin esto, su turno bloquearía la partida. */
     if(s && (i===0 || (s.clientId && Date.now()-s.lastSeen<20000)))
       return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:false, color:HUMAN_COLORS[i]};
     if(s) return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:true, color:HUMAN_COLORS[i]};
@@ -5576,18 +6389,21 @@ function startHostGame(){
   dealGame(seats);
 }
 function restartHostGame(){
+  if(hostInfo){
+    hostInfo.boardState = "empezada";
+    hostInfo.boardStopAt = Date.now()+180000;
+  }
+  boardAnnounceNow();
   const seats = players.map(p=>({name:pname(p), isBot:p.isBot, color:p.color}));
   dealGame(seats);
 }
 function snapshotFor(slot){
   return {
     t:"state", gameSeq:gameSeq, myId:slot, phase:phase, current:current,
-    playsLeft:playsLeft, winnerId:winnerId, waitingFor:normalizeWaitingFor(waitingFor, players), busy:busy,
+    playsLeft:playsLeft, winnerId:winnerId, draw:drawGame,
+    waitingFor:normalizeWaitingFor(waitingFor, players), busy:busy,
     deckCount:deck.length, notice:turnNotice, lastPlay:lastPlay,
-    soundEvent:lastSoundEvent,
-    /* La pila de descartes es pública (boca arriba en la mesa):
-       viaja entera para poder verla tocando «Descartes». */
-    discardPile:discardPile,
+    soundEvent:lastSoundEvent, discardPile:discardPile,
     log:logLines.slice(0,30),
     players:players.map(p=>({
       id:p.id, name:pname(p), isBot:p.isBot, color:p.color,
@@ -5599,10 +6415,8 @@ function snapshotFor(slot){
 }
 function broadcastState(){
   lobbySeats.forEach((seat, slot)=>{
-    if(slot===0 || !seat || !seat.clientId) return;
+    if(slot===0 || !seat || !seat.keys) return;
     const snap = snapshotFor(slot);
-    /* render() llama aquí a menudo con el mismo estado: no se reenvía
-       por la red lo que el invitado ya tiene. */
     const json = JSON.stringify(snap);
     if(seat._stateJson===json) return;
     seat._stateJson = json;
@@ -5611,8 +6425,8 @@ function broadcastState(){
 }
 function askRemote(player, kind, payload, defaultValue){
   const seat = lobbySeats[player.id];
-  if(!seat || !seat.clientId) return Promise.resolve(defaultValue);
-  const promptId = ++promptSeq;
+  if(!seat || !seat.keys) return Promise.resolve(defaultValue);
+  const promptId = randomHex(6);
   setWaitingFor(player, "response");
   render();
   return new Promise(resolve=>{
@@ -5623,9 +6437,6 @@ function askRemote(player, kind, payload, defaultValue){
       clearTimeout(timer); clearInterval(resend);
       resolve(value);
     };
-    /* Si el invitado no responde en 90 s (app en segundo plano, móvil
-       bloqueado…) se aplica la opción por defecto en vez de dejar la
-       partida bloqueada para todos. Su respuesta tardía se ignora. */
     const timer = setTimeout(()=>{
       if(pendingPrompts.delete(promptId)){
         clearWaitingFor(player);
@@ -5634,9 +6445,6 @@ function askRemote(player, kind, payload, defaultValue){
         finish(defaultValue);
       }
     }, 90000);
-    /* La pregunta se repite cada pocos segundos hasta que responda:
-       si se perdió por el camino o el invitado estaba reconectando,
-       la verá al volver (y su respuesta repetida se ignora). */
     const sendPrompt = ()=>sendToGuest(player.id,
       {t:"prompt", promptId:promptId, kind:kind, payload:payload});
     const resend = setInterval(sendPrompt, 6000);
@@ -5645,34 +6453,43 @@ function askRemote(player, kind, payload, defaultValue){
     sendPrompt();
   });
 }
+
 function validGuestChoice(p, card, choice){
-  choice = choice || {};
+  if(!p || !card || players.indexOf(p)<0) return false;
+  choice = choice && typeof choice==="object" && !Array.isArray(choice) ? choice : {};
   if(card.type==="money") return true;
-  /* Nada entra en un conjunto ya completo, venga de quien venga. */
+  /* Comodín y propiedad jamás van al banco, venga de quien venga. */
+  if(choice.mode==="bank") return card.type==="action";
   if(card.type==="prop") return !isComplete(p, card.color);
-  if(choice.mode==="bank") return true;
   if(card.type==="wild")
-    return SET_KEYS.includes(choice.color) && !isComplete(p, choice.color);
-  const t = players[choice.targetId];
+    return SET_KEYS.indexOf(choice.color)>=0 && !isComplete(p, choice.color);
+  if(card.type!=="action" || !ACTIONS[card.action]) return false;
+  const targetId = Number.isInteger(choice.targetId) ? choice.targetId : -1;
+  const t = players[targetId];
   switch(card.action){
-    case "roba2": case "fiesta": return true;
-    case "mejora": return completeSets(p).includes(choice.color)
-      && choice.color!=="estacion" && choice.color!=="servicios" && !p.improvements[choice.color];
-    case "rentColor": return card.colors.includes(choice.color) && countOf(p,choice.color)>0;
-    case "rentLibre": return !!t && t!==p && countOf(p,choice.color)>0;
+    case "roba2": return deck.length + discardPile.length > 0;
+    case "fiesta": return true;
+    case "mejora": return completeSets(p).indexOf(choice.color)>=0
+      && choice.color!=="estacion" && choice.color!=="servicios"
+      && !p.improvements[choice.color];
+    case "rentColor": return Array.isArray(card.colors)
+      && card.colors.indexOf(choice.color)>=0 && countOf(p,choice.color)>0;
+    case "rentLibre": return !!t && t!==p
+      && SET_KEYS.indexOf(choice.color)>=0 && countOf(p,choice.color)>0;
     case "cobrador": return !!t && t!==p;
-    case "robo": return !!t && t!==p && looseProps(t).some(c=>c.uid===choice.uid
-      && !isComplete(p, c.assigned));
+    case "robo": return !!t && t!==p && Number.isInteger(choice.uid)
+      && looseProps(t).some(c=>c.uid===choice.uid && !isComplete(p, c.assigned));
     case "intercambio": {
-      if(!t || t===p) return false;
+      if(!t || t===p || !Number.isInteger(choice.uid)
+         || !Number.isInteger(choice.ownUid)) return false;
       const own = p.props.find(c=>c.uid===choice.ownUid);
-      /* Tampoco puede entrar tu carta en un conjunto completo suyo. */
       return !!own && !isComplete(t, own.assigned)
-        && looseProps(t).some(c=>c.uid===choice.uid
-          && !isComplete(p, c.assigned));
+        && looseProps(t).some(c=>c.uid===choice.uid && !isComplete(p, c.assigned));
     }
-    case "golpe": return !!t && t!==p && completeSets(t).includes(choice.color)
-      && !isComplete(p, choice.color);
+    case "golpe": return !!t && t!==p
+      && SET_KEYS.indexOf(choice.color)>=0
+      && completeSets(t).indexOf(choice.color)>=0
+      && countOf(p, choice.color)===0;
     default: return false;
   }
 }
@@ -5682,10 +6499,18 @@ async function handleGuestMove(slot, msg){
     broadcastState(); return;
   }
   const card = p.hand.find(c=>c.uid===msg.cardUid);
-  if(!card || !validGuestChoice(p, card, msg.choice)){ broadcastState(); return; }
+  const rawChoice = msg.choice && typeof msg.choice==="object"
+    && !Array.isArray(msg.choice) ? msg.choice : {};
+  const choice = {};
+  if(rawChoice.mode==="bank") choice.mode = "bank";
+  if(SET_KEYS.indexOf(rawChoice.color)>=0) choice.color = rawChoice.color;
+  if(Number.isInteger(rawChoice.targetId)) choice.targetId = rawChoice.targetId;
+  if(Number.isInteger(rawChoice.uid)) choice.uid = rawChoice.uid;
+  if(Number.isInteger(rawChoice.ownUid)) choice.ownUid = rawChoice.ownUid;
+  if(!card || !validGuestChoice(p, card, choice)){ broadcastState(); return; }
   const seq = gameSeq;
   busy = true; waitingFor = null; render();
-  try{ await applyPlay(p, card, msg.choice || {}); }
+  try{ await applyPlay(p, card, choice, seq); }
   catch(e){ /* jugada inválida a mitad: se resincroniza abajo */ }
   if(seq!==gameSeq) return;
   busy = false;
@@ -5705,7 +6530,8 @@ async function handleGuestMoveWild(slot, msg){
     broadcastState(); return;
   }
   const card = p.props.find(c=>c.uid===msg.cardUid && c.type==="wild");
-  if(!card || !canMoveWild(p, card, msg.color)){ broadcastState(); return; }
+  if(!card || SET_KEYS.indexOf(msg.color)<0
+     || !canMoveWild(p, card, msg.color)){ broadcastState(); return; }
   busy = true; waitingFor = null; render();
   try{ applyWildMove(p, card, msg.color); }
   catch(e){ /* estado resincronizado abajo */ }
@@ -5757,36 +6583,82 @@ setInterval(()=>{
 }, 900);
 
 /* ---------- Invitado ---------- */
-function sendToHost(msg){
-  if(!relay || relay.role!=="guest" || !joinState) return;
-  if(msg.t==="move" || msg.t==="moveWild" || msg.t==="endTurn"){
-    /* Si la jugada se pierde por el camino (sin conexión justo al
-       enviarla), se reenvía hasta que el anfitrión responda con un
-       estado nuevo; si ya la había aplicado, la valida y la descarta. */
-    joinState.pendingAction = {msg:msg, at:Date.now(), retries:0,
-      hostSeq:relay.lastHostSeq};
-  }
-  msg.clientId = joinState.clientId;
-  msg.sid = joinState.sid;
-  relaySend(relay, relay.topics.toHost, msg);
+function guestSendQueuePush(build){
+  const session = relay;
+  if(!session || session.role!=="guest" || !session.keys) return;
+  const seq = ++session.seq;
+  session.sendQueue = (session.sendQueue || Promise.resolve()).then(async ()=>{
+    if(session.closed || relay!==session) return;
+    try{
+      const built = await build(seq);
+      if(built && !session.closed)
+        relayPublish(session, built.topic, built.payload);
+    }catch(e){}
+  });
 }
-function sendJoinNow(){
-  if(!relay || relay.role!=="guest" || !joinState) return;
+function sendToHost(msg){
+  if(!relay || relay.role!=="guest" || !joinState || !relay.keys) return;
+  if(msg.t==="move" || msg.t==="moveWild" || msg.t==="endTurn"){
+    if(!msg.actionId) msg.actionId = randomHex(6);
+    joinState.pendingAction = {msg:msg, at:Date.now(), retries:0,
+      hostSeq:relay.lastHostSeq, hostEpoch:relay.hostEpoch};
+  }
+  const full = Object.assign({}, msg, {sid:joinState.sid});
+  const session = relay;
+  guestSendQueuePush(async seq=>({
+    topic:session.topics.uplinkPrefix+session.uplink,
+    payload:await relayEncodeWithKey(session.keys.g2h, full, seq,
+      session.hostEpoch)
+  }));
+}
+async function sendJoinNow(){
+  if(!relay || relay.role!=="guest" || !joinState || !relay.keys) return;
+  const session = relay;
   joinState.lastJoinAt = Date.now();
-  relaySend(relay, relay.topics.toHost,
-    {t:"join", name:joinState.name, clientId:joinState.clientId, sid:joinState.sid});
+  const nonce = randomHex(8), ts = Date.now();
+  joinState.lastJoinNonce = nonce;
+  joinState.recentNonces.set(nonce, ts);
+  const identity = await ensureGuestIdentity();
+  if(session.closed || relay!==session || !joinState) return;
+  const proofText = canonical(["duelo/v3/join", joinState.code,
+    joinState.clientId, joinState.sid, nonce, ts,
+    session.ephemeralPub.x, session.ephemeralPub.y]);
+  let proof = "";
+  try{
+    const idShared = await ecdhShared(identity.priv, joinState.hostEcdhPub);
+    const proofKey = await crypto.subtle.importKey("raw",
+      await kdfBytes(idShared, "duelo/v3/identity", joinState.code),
+      {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
+    proof = b64urlEncode(new Uint8Array(await crypto.subtle.sign(
+      "HMAC", proofKey, mqttEnc.encode(proofText))));
+  }catch(e){ return; }
+  const msg = {t:"join", name:joinState.name, clientId:joinState.clientId,
+    sid:joinState.sid, nonce:nonce, ts:ts,
+    identityPub:identity.pub, proof:proof};
+  guestSendQueuePush(async seq=>({
+    topic:session.topics.join,
+    payload:await relayEncodeWithKey(session.keys.g2h, msg, seq,
+      session.hostEpoch, {guestPub:session.ephemeralPub})
+  }));
 }
 function sendGuestPing(){
-  if(!relay || relay.role!=="guest" || !joinState) return;
+  if(!relay || relay.role!=="guest" || !joinState || !relay.keys) return;
   joinState.lastPingAt = Date.now();
-  relaySend(relay, relay.topics.toHost,
-    {t:"ping", name:joinState.name, clientId:joinState.clientId, sid:joinState.sid,
-     lastSeq:relay.lastHostSeq});
+  const nonce = randomHex(8);
+  joinState.recentNonces.set(nonce, Date.now());
+  if(joinState.recentNonces.size>40){
+    let n = 20;
+    for(const k of joinState.recentNonces.keys()){
+      joinState.recentNonces.delete(k); if(--n<=0) break;
+    }
+  }
+  sendToHost({t:"ping", nonce:nonce, lastSeq:relay.lastHostSeq});
 }
-function joinRoom(name, code, key){
+function joinRoom(name, code, key, expectedHost){
   teardownRelay();
   leavingVoluntarily = false;
-  mode = "guest"; myName = safePlayerName(name, "Invitado"); name = myName;
+  mode = "guest";
+  myName = safePlayerName(name, "Invitado").slice(0,16); name = myName;
   roomCode = normalizeRoomCode(code); code = roomCode; phase = "lobby";
   joinState = {
     name:name, code:code,
@@ -5795,38 +6667,70 @@ function joinRoom(name, code, key){
     welcomed:false, searching:true, rejoining:false,
     deadline:Date.now()+75000, startedAt:Date.now(),
     lastJoinAt:0, lastPingAt:0, lastHostAt:0, lastPresenceAt:0,
-    presenceGoneAt:0, everRelayOnline:false, hostSid:"",
+    presenceGoneAt:0, everRelayOnline:false, presenceEpoch:0,
+    hostSignPub:expectedHost ? cleanPubJwk(expectedHost.signPub) : null,
+    hostEcdhPub:expectedHost ? cleanPubJwk(expectedHost.ecdhPub) : null,
     tickTimer:null, lookupStartedAt:0, pendingAction:null,
-    promptSeen:new Set(), promptReplies:new Map()
+    promptSeen:new Set(), promptReplies:new Map(),
+    recentNonces:new Map(), lastJoinNonce:"", failReason:null
   };
+  claimTab();
   saveGuestSession();
   showView("lobby");
   renderLobby([null], 4, false);
   $("lobbyCountdown").textContent = "Conectando con la sala "+formatCode(code)+"…";
   startGuestRelay();
   startJoinTicker();
-  /* Entrando solo con el código a una sala pública hace falta su
-     clave larga: se busca en el tablón mientras se intenta entrar
-     como privada (si lo es, entra sin esperar a la búsqueda). */
   if(!joinState.key) startCodeLookup();
   refreshConnStatus();
 }
-function startGuestRelay(){
+async function startGuestRelay(){
+  if(!joinState) return;
+  try{ await ensureGuestIdentity(); }
+  catch(e){ mpUnavailable(); leaveToHome(true); return; }
   if(!joinState) return;
   const secret = joinState.code + (joinState.key ? ":"+joinState.key : "");
-  startRelaySession("guest", secret, joinState.clientId, joinState.sid)
-    .then(session=>{ if(session && joinState) sendJoinNow(); });
+  const session = await startRelaySession("guest", secret);
+  if(session && joinState && session.keys) sendJoinNow();
 }
 function startCodeLookup(){
   if(!joinState) return;
   joinState.lookupStartedAt = Date.now();
-  startBoardList(()=>{
-    if(!joinState || joinState.welcomed || joinState.key){
+  const check = ()=>{
+    if(!joinState || joinState.welcomed){
       stopBoardList(); return;
     }
     const room = boardList ? boardList.rooms.get(joinState.code) : null;
-    if(room && room.key){
+    if(!room) return;
+    if(room.conflict){
+      joinState.failReason = {title:"Anuncios contradictorios de esa sala",
+        msg:"Hay dos anuncios distintos con el código "+formatCode(joinState.code)
+          +" y no se puede saber cuál es el de tu amigo. Espera un minuto y vuelve a intentarlo, o pide que cree una sala nueva."};
+      failJoin();
+      return;
+    }
+    if(room.state!=="esperando"){
+      joinState.failReason = room.state==="llena"
+        ? {title:"La sala está llena",
+           msg:"La sala "+formatCode(joinState.code)+" ya tiene todos sus jugadores. Pide que creen otra con más huecos."}
+        : {title:"Esa partida ya ha empezado",
+           msg:"La sala "+formatCode(joinState.code)+" ya está en partida y no admite jugadores nuevos. Pide a tu amigo que cree una sala nueva para la revancha."};
+      failJoin();
+      return;
+    }
+    if(!joinState.key && room.key){
+      /* Breve contraste antes de fijar la clave del tablón: si hay un
+         anuncio contradictorio con otra clave, llegará en este margen
+         y se bloqueará la entrada en vez de fijar la clave falsa. */
+      if(!joinState.lookupCandidateAt){
+        joinState.lookupCandidateAt = Date.now();
+        setTimeout(check, 2600);
+        return;
+      }
+      if(Date.now()-joinState.lookupCandidateAt<2500) return;
       joinState.key = room.key;
+      joinState.hostSignPub = room.signPub;
+      joinState.hostEcdhPub = room.ecdhPub;
       saveGuestSession();
       stopBoardList();
       const old = relay; relay = null;
@@ -5839,13 +6743,9 @@ function startCodeLookup(){
       joinState.lastJoinAt = 0;
       startGuestRelay();
     }
-  }, false);
+  };
+  startBoardList(check, false);
 }
-/* Búsqueda y presencia del invitado: «join» cada ~2,5 s hasta entrar
-   (si el anfitrión salió un momento y su sala estaba fuera de línea,
-   al volver entrarás solo), ping cada 5 s una vez dentro, y si el
-   anfitrión calla demasiado se vuelve a pedir sitio con el mismo
-   identificador para recuperar el asiento. */
 function startJoinTicker(){
   if(!joinState) return;
   if(joinState.tickTimer) clearInterval(joinState.tickTimer);
@@ -5858,9 +6758,9 @@ function startJoinTicker(){
       const left = Math.ceil((joinState.deadline-now)/1000);
       if(left<=0){ failJoin(); return; }
       if(phase==="lobby")
-        $("lobbyCountdown").textContent = joinState.welcomed
-          ? "Reconectando con la sala "+formatCode(joinState.code)+"… quedan "+left+" s de intentos"
-          : "Conectando con la sala "+formatCode(joinState.code)+"… seguiremos intentándolo "+left+" s";
+        $("lobbyCountdown").textContent = relay && relay.keys
+          ? "Conectando con la sala "+formatCode(joinState.code)+"… seguiremos intentándolo "+left+" s"
+          : "Buscando la sala "+formatCode(joinState.code)+"… seguiremos intentándolo "+left+" s";
       if(now-joinState.lastJoinAt>=2500) sendJoinNow();
       return;
     }
@@ -5869,8 +6769,8 @@ function startJoinTicker(){
     if(pending && relayOnline && now-pending.at>4000 && pending.retries<10){
       pending.at = now; pending.retries++;
       const msg = Object.assign({}, pending.msg);
-      msg.clientId = joinState.clientId; msg.sid = joinState.sid;
-      if(relay) relaySend(relay, relay.topics.toHost, msg);
+      joinState.pendingAction = pending;
+      sendToHost(msg);
     }
     const hostSilent = now-Math.max(joinState.lastHostAt||0, joinState.lastPresenceAt||0);
     if(hostSilent>15000){
@@ -5882,12 +6782,14 @@ function startJoinTicker(){
 }
 function failJoin(){
   if(!joinState) return;
+  const reason = joinState.failReason;
   const wasWelcomed = joinState.welcomed;
   const wasPlaying = phase==="playing" || phase==="over";
   const everOnline = joinState.everRelayOnline;
   const code = formatCode(joinState.code);
-  leaveToHome(true); // se conserva la sesión: puede reintentarlo con un toque
-  if(!everOnline)
+  leaveToHome(true);
+  if(reason) showError(reason.title, reason.msg);
+  else if(!everOnline)
     showError("No se pudo conectar con el relevo",
       "No ha habido manera de conectar con el servicio que releva las salas. Revisa tu conexión —un wifi con portal cautivo, una VPN o un cortafuegos pueden bloquearlo— y vuelve a intentarlo; contra bots puedes jugar sin conexión.");
   else if(wasWelcomed)
@@ -5911,73 +6813,144 @@ function guestWelcomed(){
   refreshConnStatus();
   if(wasRejoining) toast("Has vuelto a la sala "+formatCode(roomCode));
 }
-function handleHostMessage(dec){
-  const msg = dec.msg;
-  if(!joinState) return;
-  joinState.lastHostAt = Date.now();
-  joinState.presenceGoneAt = 0;
-  /* Estado, sala y bienvenida llegan con secuencia del anfitrión: lo
-     que llegue repetido o atrasado por otro broker se descarta. Las
-     preguntas van aparte (se deduplican por su id y se repiten). */
-  if(msg.t==="welcome" || msg.t==="lobby" || msg.t==="state"){
-    if(relay && dec.seq && dec.seq<=relay.lastHostSeq) return;
-    if(relay && dec.seq) relay.lastHostSeq = dec.seq;
-    if(joinState.pendingAction && dec.seq>joinState.pendingAction.hostSeq)
-      joinState.pendingAction = null;
+function nonceIsRecent(nonce){
+  if(!joinState || !nonce) return false;
+  const ts = joinState.recentNonces.get(nonce);
+  return !!ts && Date.now()-ts<90000;
+}
+/* Ordenación época/secuencia: dentro de una época solo avanza la
+   secuencia; una época nueva (anfitrión restaurado) solo se acepta
+   como respuesta a un join/ping nuestro reciente, nunca por un
+   estado repetido con secuencia altísima. */
+function acceptHostOrdering(dec, msg, kind){
+  if(!relay || !joinState) return false;
+  const epoch = dec.epoch||0, seq = dec.seq||0;
+  if(epoch<1) return false;
+  if(relay.hostEpoch && epoch<relay.hostEpoch) return false;
+  if(epoch>relay.hostEpoch){
+    if(!nonceIsRecent(msg.resyncNonce)) return false;
+    relay.hostEpoch = epoch;
+    relay.lastHostSeq = 0;
+    relay.lastControlSeq = 0;
   }
+  if(kind==="state"){
+    if(seq<=relay.lastHostSeq) return false;
+    if(relay.lastHostSeq && seq-relay.lastHostSeq>5000
+       && !nonceIsRecent(msg.resyncNonce)){
+      sendGuestPing();
+      return false;
+    }
+    relay.lastHostSeq = seq;
+    if(joinState.pendingAction
+       && (epoch>joinState.pendingAction.hostEpoch
+           || seq>joinState.pendingAction.hostSeq))
+      joinState.pendingAction = null;
+  } else if(kind==="control"){
+    if(seq<=relay.lastControlSeq) return false;
+    relay.lastControlSeq = seq;
+  }
+  return true;
+}
+async function handleHostMessage(dec){
+  const msg = dec.msg;
+  if(!joinState || !relay) return;
+  if(msg.targetSid && msg.targetSid!==joinState.sid) return;
   if(msg.t==="welcome"){
+    if(!acceptHostOrdering(dec, msg, "control")) return;
+    /* Bienvenida firmada por la clave fijada del anfitrión. */
+    if(!joinState.hostSignPub
+       || !msg.signPub
+       || msg.signPub.x!==joinState.hostSignPub.x
+       || msg.signPub.y!==joinState.hostSignPub.y) return;
+    const canonicalText = canonical(["duelo/v3/welcome", joinState.code,
+      seatIndex(msg.slot, []), dec.epoch, joinState.sid,
+      msg.resyncNonce||"", msg.signPub.x, msg.signPub.y]);
+    if(!await verifyCanonical(msg.signPub, msg.sig, canonicalText)) return;
+    if(!joinState) return;
+    joinState.lastHostAt = Date.now();
+    joinState.presenceGoneAt = 0;
     const firstTime = !joinState.welcomed;
     const slot = seatIndex(msg.slot, []);
     if(slot!=null && slot>=0 && slot<5) myId = slot;
     roomCode = normalizeRoomCode(msg.code) || roomCode;
     if(Number(msg.soundSeq)>0)
       lastHeardSoundId = Math.max(lastHeardSoundId, Number(msg.soundSeq));
-    if(msg.hostSid) joinState.hostSid = safeText(msg.hostSid).slice(0,48);
     guestWelcomed();
     if(firstTime) toast("Has entrado en la sala "+formatCode(roomCode));
     rerenderLobby();
-  } else if(msg.t==="lobby"){
-    guestLobby = msg;
-    roomCode = normalizeRoomCode(msg.code) || roomCode;
-    guestWelcomed();
-    if(phase==="lobby") renderLobby(
-      (Array.isArray(msg.seats)?msg.seats:[]).map(s=>safePlayerName(s,"") || null),
-      Math.max(2, Math.min(5, Number(msg.total)||4)), false);
-  } else if(msg.t==="error"){
-    joinState.searching = false;
-    leaveToHome();
-    showError("No puedes entrar en esa sala", msg.msg);
-  } else if(msg.t==="hostGone"){
-    if(leavingVoluntarily) return;
-    const wasPlaying = phase==="playing" || phase==="over";
-    leaveToHome();
-    showError("El anfitrión ha cerrado la sala",
-      wasPlaying
-        ? "El anfitrión se ha ido y la partida ha terminado. Cread una sala nueva para la revancha."
-        : "El anfitrión ha cerrado la sala antes de empezar. Pide un código nuevo.");
-  } else if(msg.t==="needJoin"){
-    if(Date.now()-joinState.lastJoinAt>1000) sendJoinNow();
-  } else if(msg.t==="state"){
-    guestWelcomed();
-    applySnapshot(msg);
-    refreshConnStatus();
-  } else if(msg.t==="prompt"){
-    if(joinState.promptSeen.has(msg.promptId)){
-      /* Pregunta repetida: si ya respondimos, se reenvía la respuesta
-         por si se perdió; si sigue en pantalla, no se duplica. */
-      if(joinState.promptReplies.has(msg.promptId))
-        sendToHost({t:"promptReply", promptId:msg.promptId,
-          value:joinState.promptReplies.get(msg.promptId)});
+    return;
+  }
+  if(msg.t==="lobby" || msg.t==="state"){
+    if(!acceptHostOrdering(dec, msg, "state")) return;
+    joinState.lastHostAt = Date.now();
+    joinState.presenceGoneAt = 0;
+    if(msg.t==="lobby"){
+      guestLobby = msg;
+      roomCode = normalizeRoomCode(msg.code) || roomCode;
+      guestWelcomed();
+      if(phase==="lobby") renderLobby(
+        (Array.isArray(msg.seats)?msg.seats:[]).map(s=>safePlayerName(s,"").slice(0,16) || null),
+        Math.max(2, Math.min(5, Number(msg.total)||4)), false);
+    } else {
+      guestWelcomed();
+      applySnapshot(msg);
+      refreshConnStatus();
+    }
+    return;
+  }
+  if(msg.t==="error" || msg.t==="hostGone" || msg.t==="replaced"){
+    if(!joinState.welcomed && msg.t==="error"
+       && !nonceIsRecent(msg.resyncNonce)) return;
+    if(joinState.welcomed && !acceptHostOrdering(dec, msg, "control")) return;
+    joinState.lastHostAt = Date.now();
+    if(msg.t==="error"){
+      joinState.searching = false;
+      const text = safeText(msg.msg, "No puedes entrar en esa sala.").slice(0,240);
+      leaveToHome();
+      showError("No puedes entrar en esa sala", text);
+    } else if(msg.t==="replaced"){
+      gameSeq++;
+      cancelPendingResolutions();
+      teardownRelay(true);
+      mode = "solo"; phase = "home"; busy = false; guestBusy = false;
+      waitingFor = null; selectedUid = null; winnerId = null; lastPlay = null;
+      showView("home");
+      refreshResumeButton();
+      showError("Tu sitio se ha abierto en otra pestaña",
+        "Esta pestaña deja tu sitio para no duplicarlo. La partida sigue en la otra pestaña o dispositivo.");
+    } else {
+      if(leavingVoluntarily) return;
+      const wasPlaying = phase==="playing" || phase==="over";
+      leaveToHome();
+      showError("El anfitrión ha cerrado la sala",
+        wasPlaying
+          ? "El anfitrión se ha ido y la partida ha terminado. Cread una sala nueva para la revancha."
+          : "El anfitrión ha cerrado la sala antes de empezar. Pide un código nuevo.");
+    }
+    return;
+  }
+  if(msg.t==="prompt"){
+    if(dec.epoch && relay.hostEpoch && dec.epoch<relay.hostEpoch) return;
+    const promptId = safeText(msg.promptId).slice(0,32);
+    if(!promptId) return;
+    joinState.lastHostAt = Date.now();
+    if(joinState.promptSeen.has(promptId)){
+      if(joinState.promptReplies.has(promptId))
+        sendToHost({t:"promptReply", promptId:promptId,
+          value:joinState.promptReplies.get(promptId)});
       return;
     }
-    joinState.promptSeen.add(msg.promptId);
+    joinState.promptSeen.add(promptId);
     if(joinState.promptSeen.size>200){
       let n = 100;
-      for(const id of joinState.promptSeen){ joinState.promptSeen.delete(id); if(--n<=0) break; }
+      for(const id of joinState.promptSeen){
+        joinState.promptSeen.delete(id); if(--n<=0) break;
+      }
     }
     handleHostPrompt(msg);
   }
 }
+
 /* Todo lo que llega del anfitrión se valida antes de pintarlo: cartas con
    tipos/claves conocidos, colores hexadecimales y textos acotados. */
 function sanitizeCard(c){
@@ -5988,7 +6961,7 @@ function sanitizeCard(c){
   if(c.type==="prop"){
     if(!SETS[c.color]) return null;
     out.color = c.color;
-    if(SETS[c.assigned]) out.assigned = c.assigned;
+    out.assigned = SETS[c.assigned] ? c.assigned : c.color;
   } else if(c.type==="wild"){
     if(SETS[c.assigned]) out.assigned = c.assigned;
   } else if(c.type==="action"){
@@ -5999,8 +6972,20 @@ function sanitizeCard(c){
   } else if(c.type!=="money") return null;
   return out;
 }
-function sanitizeCards(list){
-  return Array.isArray(list) ? list.map(sanitizeCard).filter(Boolean) : [];
+function sanitizeCards(list, inProps){
+  if(!Array.isArray(list)) return [];
+  return list.slice(0,120).map(sanitizeCard).filter(c=>
+    c && (!inProps || (SETS[c.assigned]
+      && (c.type==="prop" || c.type==="wild"))));
+}
+function sanitizeImprovements(raw, player){
+  const out = {};
+  if(!raw || typeof raw!=="object" || !player) return out;
+  for(const k of SET_KEYS){
+    if(Number(raw[k])>0 && k!=="estacion" && k!=="servicios"
+       && countOf(player,k)>=SETS[k].need) out[k] = 1;
+  }
+  return out;
 }
 function sanitizeColor(col, fallback){
   return /^#[0-9a-fA-F]{6}$/.test(safeText(col)) ? col : fallback;
@@ -6020,16 +7005,17 @@ function applySnapshot(snap){
      || snap.players.length<2 || snap.players.length>5) return;
   const nextPlayers = snap.players.map((raw,i)=>{
     const p = raw && typeof raw==="object" ? raw : {};
-    const improvements = {};
-    if(p.improvements && typeof p.improvements==="object")
-      for(const k of SET_KEYS) if(Number(p.improvements[k])>0) improvements[k] = Math.min(3, Number(p.improvements[k]));
-    return {
-      id:i, name:safePlayerName(p.name, "Jugador "+(i+1)), isBot:!!p.isBot,
+    const player = {
+      id:i, name:safePlayerName(p.name, "Jugador "+(i+1)).slice(0,16),
+      isBot:!!p.isBot,
       color:sanitizeColor(p.color, HUMAN_COLORS[i % HUMAN_COLORS.length]),
-      bank:sanitizeCards(p.bank), props:sanitizeCards(p.props), improvements:improvements,
-      hand:Array.isArray(p.hand) ? sanitizeCards(p.hand)
+      bank:sanitizeCards(p.bank).slice(0,40),
+      props:sanitizeCards(p.props, true).slice(0,40), improvements:{},
+      hand:Array.isArray(p.hand) ? sanitizeCards(p.hand).slice(0,30)
         : new Array(Math.max(0, Math.min(30, Number(p.handCount)||0))).fill({})
     };
+    player.improvements = sanitizeImprovements(p.improvements, player);
+    return player;
   });
   const nextGameSeq = Number(snap.gameSeq);
   const newGame = Number.isFinite(nextGameSeq) && nextGameSeq !== gameSeq;
@@ -6042,6 +7028,7 @@ function applySnapshot(snap){
   playsLeft = Math.max(0, Math.min(3, Number(snap.playsLeft)||0));
   const nextWinner = seatIndex(snap.winnerId, nextPlayers);
   winnerId = nextWinner!=null && nextPlayers[nextWinner] ? nextWinner : null;
+  drawGame = snap.draw===true && phase==="over";
   players = nextPlayers;
   /* Última carta jugada por un bot, saneada como todo lo del anfitrión. */
   const rawLast = snap.lastPlay && typeof snap.lastPlay==="object" ? snap.lastPlay : null;
@@ -6074,7 +7061,7 @@ function applySnapshot(snap){
   applySnapshot._botCardPrimed = true;
   guestBusy = !!snap.busy;
   waitingFor = sanitizeWaitingFor(snap.waitingFor, players, current, guestBusy);
-  guestDeckCount = Math.max(0, Number(snap.deckCount)||0);
+  guestDeckCount = Math.max(0, Math.min(200, Number(snap.deckCount)||0));
   guestDiscardPile = sanitizeCards(
     Array.isArray(snap.discardPile) ? snap.discardPile.slice(-120)
     : snap.discardTop ? [snap.discardTop] : []);
@@ -6102,7 +7089,8 @@ function applySnapshot(snap){
   else if(phase==="over") clearSavedSession();
   showView("game");
   render();
-  if(phase==="over" && winnerId!=null && players[winnerId]) showVictory(players[winnerId]);
+  if(phase==="over" && drawGame) showVictory(null);
+  else if(phase==="over" && winnerId!=null && players[winnerId]) showVictory(players[winnerId]);
 }
 async function handleHostPrompt(msg){
   const payload = msg && msg.payload && typeof msg.payload==="object" ? msg.payload : {};
@@ -6110,19 +7098,24 @@ async function handleHostPrompt(msg){
   setWaitingFor(me(), "response");
   render();
   try{
-    if(msg.kind==="pay") value = await localPayChoice(sanitizeCards(payload.assets),
-      Math.max(0, Number(payload.due)||0),
-      safePlayerName(payload.toName, "otro jugador"),
-      safeText(payload.reason).slice(0,160));
+    if(msg.kind==="pay") value = await localPayChoice(
+      sanitizeCards(payload.assets).slice(0,40),
+      Math.max(0, Math.min(99, Number(payload.due)||0)),
+      safePlayerName(payload.toName, "otro jugador").slice(0,16),
+      safeText(payload.reason).slice(0,160),
+      Array.isArray(payload.forbiddenUids)
+        ? payload.forbiddenUids.slice(0,40).filter(v=>Number.isInteger(v)) : []);
     else if(msg.kind==="block") value = await localBlockChoice(
       safeText(payload.description).slice(0,200), !!payload.counter);
-    else if(msg.kind==="discard") value = await localDiscardChoice(sanitizeCards(payload.hand),
+    else if(msg.kind==="discard") value = await localDiscardChoice(
+      sanitizeCards(payload.hand).slice(0,30),
       Math.max(0, Math.min(20, Number(payload.excess)||0)));
   }catch(e){ value = null; }
   clearWaitingFor(me());
   render();
-  if(joinState) joinState.promptReplies.set(msg.promptId, value);
-  sendToHost({t:"promptReply", promptId:msg.promptId, value:value});
+  const promptId = safeText(msg.promptId).slice(0,32);
+  if(joinState) joinState.promptReplies.set(promptId, value);
+  sendToHost({t:"promptReply", promptId:promptId, value:value});
 }
 
 /* ================= Inicio ================= */
@@ -6131,8 +7124,18 @@ $("homeFan").innerHTML =
   cardHTML({uid:0,type:"prop",color:"jardin",name:"Parque Alto",value:4})
   + cardHTML({uid:0,type:"wild",name:"Comodín",value:0})
   + cardHTML({uid:0,type:"action",action:"golpe",name:"Golpe de barrio",value:5});
+function updateHomeScroll(){
+  const home = $("homeView");
+  if(!home) return;
+  home.classList.toggle("has-scroll",
+    !home.hidden && home.scrollHeight > home.clientHeight + 8
+    && home.scrollTop + home.clientHeight < home.scrollHeight - 24);
+}
+$("homeView").addEventListener("scroll", updateHomeScroll, {passive:true});
+window.addEventListener("resize", updateHomeScroll);
 showView("home");
 refreshResumeButton();
+setTimeout(updateHomeScroll, 60);
 </script>
 </body>
 </html>
