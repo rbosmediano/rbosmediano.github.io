@@ -264,7 +264,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   background:linear-gradient(180deg,#fffef9,#fff8ea);color:#1d2a24;border-radius:calc(var(--mw)*.14);
   border:1.5px solid rgba(20,40,30,.35);box-shadow:0 2px 5px rgba(2,32,24,.3);
   overflow:hidden;display:flex;flex-direction:column}
-.minicard + .minicard{margin-left:calc(var(--mw)*-.58)}
+.minicard + .minicard{margin-left:calc(var(--mw)*-.63)}
 .minicard .mband{height:26%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;
   box-shadow:inset 0 -2px 3px rgba(0,0,0,.22)}
 .minicard .mband svg{width:62%;height:88%}
@@ -274,7 +274,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .minicard .mword{display:inline-block;white-space:nowrap}
 .minicard .minitial{display:none;flex:1;align-items:center;justify-content:center;
   font-family:var(--display);font-weight:800;font-size:calc(var(--mw)*.62);line-height:1}
-.minicard .mval{position:absolute;right:2px;bottom:1px;font-size:calc(var(--mw)*.24);
+.minicard .mval{position:absolute;right:3px;bottom:2px;font-size:clamp(9px,calc(var(--mw)*.24),19px);
   font-weight:900;color:#43564c;line-height:1}
 .mesa.tiny .minicard .mname{display:none}
 .mesa.tiny .minicard .minitial{display:flex}
@@ -389,12 +389,76 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 @keyframes bankPulse{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
 .bankcards{font-size:12px;color:var(--muted);font-weight:700}
 .you .mesa{margin-top:8px;position:relative;z-index:1;gap:6px 12px;cursor:pointer}
-.you .grouplabel{font-size:clamp(9.5px,calc(var(--mw)*.3),13px)}
+.you .grouplabel{font-size:clamp(10px,calc(var(--mw)*.3),15px)}
 @media(min-width:900px){
-  .you .grouplabel{font-size:clamp(10px,calc(var(--mw)*.3),13.5px)}
+  .you .grouplabel{font-size:clamp(11px,calc(var(--mw)*.3),17px)}
   .you .head .nm{font-size:21px}
   .opp .nm{font-size:16.5px}
   .guide .msg b{font-size:21px}
+}
+
+/* Mesa del rival: solo el símbolo del barrio, grande y con su color,
+   sin nombre de carta ni de barrio (el detalle al tocarlo sí los
+   enseña enteros). La etiqueta es icono + fracción. */
+.opp .mesa{justify-content:center;align-content:center;gap:4px 10px}
+.opp .mesa .minicard .mname,.opp .mesa .minicard .minitial,
+.opp .mesa .minicard .mval{display:none}
+.opp .mesa .minicard .mband{height:100%;align-items:center}
+.opp .mesa .minicard .mband svg{width:74%;height:74%}
+.opp .grouplabel{font-size:clamp(13px,calc(var(--mw)*.44),19px);gap:5px}
+.opp .grouplabel .gicon{width:1.25em;height:1.25em;border-radius:.38em;flex:none;
+  display:inline-grid;place-items:center;color:#fff;
+  border:1px solid rgba(0,0,0,.22);box-shadow:inset 0 -2px 3px rgba(0,0,0,.2)}
+.opp .grouplabel .gicon svg{width:82%;height:82%}
+.setgroup.full .grouplabel .gicon{border-color:rgba(0,0,0,.3)}
+/* Panel estrecho (móvil, muchos rivales o muchos barrios): fuera el
+   chip de la etiqueta —la propia carta ya es el símbolo— y queda
+   solo la fracción, para que las cartas no se encojan por la etiqueta. */
+.opp .mesa.tiny{gap:3px 6px}
+.opp .mesa.tiny .grouplabel{font-size:12.5px}
+.opp .mesa.tiny .grouplabel .gicon{display:none}
+/* Tu mesa centrada: los grupos ya no se quedan pegados a la izquierda
+   con medio panel vacío a la derecha. */
+.you .mesa{justify-content:center;align-content:center}
+
+/* Ordenador a zoom 100%: se aprovecha la ventana entera. El tablero
+   crece con el alto disponible (dvh) en vez de quedarse en tamaños
+   fijos pensados para móvil, y «Tu mesa» + la mano se reparten el
+   resto (layoutHand/layoutMesas escalan las cartas a ese hueco). */
+@media(min-width:761px){
+  .app{width:min(1380px,100%)}
+  #gameView{gap:6px}
+  .guide{height:clamp(60px,8.5dvh,82px)}
+  .opps{height:clamp(132px,21.5dvh,204px)}
+  .opps[data-n="1"]{grid-template-columns:minmax(0,860px)}
+  .opp{padding:8px 12px}
+  .opp .avatar{width:28px;height:28px;font-size:14px}
+  .opp .meta{margin-top:3px;font-size:12.5px}
+  .opp .mesa{margin-top:4px}
+  .you{padding:11px 15px}
+  .you .mesa{gap:7px 12px}
+}
+/* Ventana de ordenador baja (portátil con barras del navegador):
+   guía y rivales se compactan para que mano y «Tu mesa» conserven
+   cartas legibles y nada se corte por abajo. */
+@media(min-width:761px) and (max-height:680px){
+  .topbar{min-height:33px}
+  .ghostbtn{min-height:33px;padding:5px 11px}
+  .guide{height:56px;padding:6px 11px 6px 14px;border-radius:15px}
+  .guide .msg b{font-size:16.5px}
+  .guide .msg #guideSub{display:none}
+  .pips{margin-top:3px}
+  .endbtn{min-height:44px;padding:7px 13px;font-size:15px}
+  .opps{height:120px}
+  .opp{padding:7px 10px}
+  .opp .avatar{width:26px;height:26px;font-size:14px}
+  .opp .meta{margin-top:3px;font-size:11px}
+  .setsdots i{width:14px;height:14px;font-size:9px}
+  .opp .mesa{margin-top:4px}
+  .you{padding:8px 13px}
+  .you .head{min-height:28px}
+  .you .mesa{margin-top:5px}
+  .handlabel{min-height:31px}
 }
 
 /* Hand */
@@ -533,9 +597,9 @@ button.pcard{cursor:pointer}
 .lobby .hint{font-size:13.5px;color:var(--muted);font-weight:700;line-height:1.45;margin:0 0 12px}
 .lobby .hint[hidden]{display:none}
 #connBanner{position:fixed;left:50%;transform:translateX(-50%);
-  top:calc(env(safe-area-inset-top,0px) + 10px);z-index:80;background:#7a5200;color:#fff;
+  top:calc(env(safe-area-inset-top,0px) + 54px);z-index:80;background:#7a5200;color:#fff;
   font-weight:900;font-size:14px;line-height:1.3;padding:10px 16px;border-radius:999px;
-  box-shadow:var(--shadow);max-width:min(92vw,560px);text-align:center}
+  box-shadow:var(--shadow);max-width:min(92vw,560px);text-align:center;pointer-events:none}
 #connBanner[hidden]{display:none}
 
 /* ================= SHEETS / FORMS ================= */
@@ -642,7 +706,7 @@ button.pcard{cursor:pointer}
 .log div{padding:5px 2px;border-bottom:1px solid var(--line)}
 .log .sys{color:var(--muted)}
 .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(-16px);
-  top:42%;
+  top:calc(env(safe-area-inset-top,0px) + 54px);
   background:#10231c;color:#fff;font-weight:800;font-size:15px;padding:13px 19px;border-radius:999px;
   box-shadow:0 12px 28px rgba(0,0,0,.45);z-index:80;opacity:0;pointer-events:none;
   transition:.22s ease;max-width:92vw;text-align:center;border:1px solid rgba(255,255,255,.25)}
@@ -710,7 +774,15 @@ button.pcard{cursor:pointer}
 .animtoggle[aria-checked="true"] .track{background:var(--green)}
 .animtoggle[aria-checked="true"] .track::after{left:21px}
 .animtoggle .state{font-weight:900;min-width:52px;text-align:left}
-.home .animrow{margin-top:10px;display:flex;justify-content:center}
+.home .animrow{margin-top:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.lobby .animrow{margin:14px 0 2px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.lobby .animtoggle{background:var(--chip);color:var(--ink);border-color:var(--line)}
+.lobby .animtoggle .track{background:rgba(90,109,98,.35)}
+#roomCodeChip{font-family:var(--display);letter-spacing:.6px}
+.guidecard.pop{animation:guidePop .45s cubic-bezier(.2,.9,.3,1.35)}
+@keyframes guidePop{0%{transform:scale(.6) rotate(-6deg)}100%{transform:scale(1) rotate(0)}}
+.minicard.justplayed{animation:justPlayedPop .5s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes justPlayedPop{0%{transform:translateY(-14px) scale(1.18)}100%{transform:translateY(-4px) scale(1)}}
 .topbar .animtoggle{padding:5px 10px 5px 12px;font-size:12.5px;min-height:38px}
 .topbar .animtoggle .track{width:36px;height:21px}
 .topbar .animtoggle .track::after{width:15px;height:15px}
@@ -719,10 +791,22 @@ button.pcard{cursor:pointer}
 .animtoggle .short{display:none}
 @media(max-width:640px){
   .topbar .animtoggle .state{display:none}
-  .topbar .animtoggle{gap:6px;padding:5px 8px}
+  .topbar .animtoggle{gap:5px;padding:5px 7px}
   .topbar .animtoggle .full{display:none}
   .topbar .animtoggle .short{display:inline}
-  .topbar{gap:5px}
+  .topbar{gap:4px}
+  .topbar .ghostbtn{padding:6px 8px;font-size:12px}
+}
+@media(max-width:480px){
+  /* Cabecera de partida en móvil: código + dos interruptores +
+     Registro/Ayuda/Salir sin desbordar. Los interruptores se quedan
+     con su pista (el aria-label sigue diciendo qué son). */
+  .topbar .animtoggle .short{display:none}
+  .topbar .animtoggle{padding:5px 6px}
+  .topbar .animtoggle .track{width:32px}
+  .topbar .animtoggle[aria-checked="true"] .track::after{left:15px}
+  .topbar .ghostbtn{padding:6px 7px;font-size:11.5px}
+  #roomCodeChip{padding:6px 7px;font-size:11.5px}
 }
 @media(max-width:430px){ .brand .mark{display:none} }
 /* Sin animaciones: todo instantáneo, nada se mueve ni parpadea */
@@ -770,6 +854,10 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
     <h1>Duelo de<br>propiedades</h1>
     <p class="tagline">Completa <b>3 barrios</b> antes que nadie. Cobra alquileres, roba propiedades y defiéndete con un ¡Ni hablar!</p>
     <div class="home-actions">
+      <button type="button" class="home-btn primary" id="btnResume" hidden>
+        <span class="ic" data-icon="key"></span>
+        <span><b id="resumeTitle">Volver a tu partida</b><small id="resumeSub">Recupera tu sitio con el mismo código de sala</small></span>
+      </button>
       <button type="button" class="home-btn primary" id="btnBots">
         <span class="ic" data-icon="cards"></span>
         <span><b>Jugar contra bots</b><small>Partida rápida de 2 a 5 jugadores, sin conexión</small></span>
@@ -788,11 +876,17 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
       </button>
     </div>
     <button type="button" class="howto" id="btnHow">Cómo se juega</button>
+    <button type="button" class="howto" id="btnForgetSession" hidden>Olvidar la sesión guardada</button>
     <div class="animrow">
       <button type="button" class="animtoggle" data-anim-toggle role="switch" aria-checked="false"
         aria-label="Animaciones">
         <span class="full">Animaciones</span><span class="short">Anim.</span><span class="track" aria-hidden="true"></span>
         <span class="state">Apagadas</span>
+      </button>
+      <button type="button" class="animtoggle" data-sound-toggle role="switch" aria-checked="true"
+        aria-label="Sonidos">
+        <span class="full">Sonidos</span><span class="short">Son.</span><span class="track" aria-hidden="true"></span>
+        <span class="state">Encendidos</span>
       </button>
     </div>
     <div class="goal" aria-hidden="true">
@@ -818,7 +912,19 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
       <p class="hint" id="lobbyHint" hidden></p>
       <button type="button" class="bigbtn" id="lobbyStartBtn">Empezar ya</button>
       <button type="button" class="linkbtn" id="lobbyLeaveBtn">Salir de la sala</button>
-      <p class="note">Si quedan huecos libres al empezar, los ocupan bots. El anfitrión debe mantener el juego abierto en su pantalla: si se va, la partida termina.</p>
+      <div class="animrow">
+        <button type="button" class="animtoggle" data-anim-toggle role="switch" aria-checked="false"
+          aria-label="Animaciones">
+          <span class="full">Animaciones</span><span class="short">Anim.</span><span class="track" aria-hidden="true"></span>
+          <span class="state">Apagadas</span>
+        </button>
+        <button type="button" class="animtoggle" data-sound-toggle role="switch" aria-checked="true"
+          aria-label="Sonidos">
+          <span class="full">Sonidos</span><span class="short">Son.</span><span class="track" aria-hidden="true"></span>
+          <span class="state">Encendidos</span>
+        </button>
+      </div>
+      <p class="note">Si quedan huecos libres al empezar, los ocupan bots. Si se te cierra la página sin querer, vuelve a abrir el juego y pulsa «Volver a tu partida»: recuperarás tu sitio con el mismo código. El anfitrión debe mantener el juego abierto: si se va del todo, la partida termina.</p>
     </div>
   </section>
 
@@ -830,10 +936,18 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
         <h1>Duelo de propiedades<small id="modeLabel">Contra bots</small></h1>
       </div>
       <div class="spacer"></div>
+      <button type="button" class="ghostbtn" id="roomCodeChip" hidden
+        title="Código de la sala: tócalo para copiarlo y poder volver a entrar si se te cierra la página"
+        aria-label="Copiar el código de la sala"></button>
       <button type="button" class="animtoggle" data-anim-toggle role="switch" aria-checked="false"
         aria-label="Animaciones">
         <span class="full">Animaciones</span><span class="short">Anim.</span><span class="track" aria-hidden="true"></span>
         <span class="state">Apagadas</span>
+      </button>
+      <button type="button" class="animtoggle" data-sound-toggle role="switch" aria-checked="true"
+        aria-label="Sonidos">
+        <span class="full">Sonidos</span><span class="short">Son.</span><span class="track" aria-hidden="true"></span>
+        <span class="state">Encendidos</span>
       </button>
       <button class="ghostbtn" id="logBtn" type="button">Registro</button>
       <button class="ghostbtn" id="helpBtn" type="button">Ayuda</button>
@@ -974,13 +1088,15 @@ let lastPlay = null;  // última carta jugada por un bot {playerId,uid,label,car
 
 const $ = id => document.getElementById(id);
 /* Animaciones: DESACTIVADAS por defecto. Solo se activan si Robert lo
-   enciende en el interruptor (se recuerda en este dispositivo) y el
-   sistema no pide movimiento reducido. Sin animaciones, ninguna espera
-   del juego depende de ellas: todo es instantáneo. */
+   enciende en el interruptor (se recuerda en este dispositivo). La
+   elección explícita en el interruptor manda siempre: antes, si el
+   sistema pedía movimiento reducido, setAnimations() forzaba el
+   apagado en silencio y el interruptor parecía no hacer nada en
+   partida. Sin animaciones, ninguna espera del juego depende de
+   ellas: todo es instantáneo. */
 const ANIM_KEY = "duelo-propiedades-animaciones";
 let animationsOn = false;
 try{ animationsOn = localStorage.getItem(ANIM_KEY) === "1"; }catch(e){}
-if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) animationsOn = false;
 function applyAnimations(){
   document.documentElement.classList.toggle("no-anim", !animationsOn);
   document.querySelectorAll("[data-anim-toggle]").forEach(b=>{
@@ -990,15 +1106,163 @@ function applyAnimations(){
   });
 }
 function setAnimations(on){
-  animationsOn = !!on
-    && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  animationsOn = !!on;
   try{ localStorage.setItem(ANIM_KEY, animationsOn ? "1" : "0"); }catch(e){}
   applyAnimations();
-  if(!animationsOn) document.querySelectorAll(".confetti,.fly-clone").forEach(el=>el.remove());
+  if(!animationsOn){
+    document.querySelectorAll(".confetti,.fly-clone").forEach(el=>el.remove());
+    document.querySelectorAll(".hand .pcard.enter").forEach(el=>el.classList.remove("enter"));
+    return;
+  }
+  /* Efecto inmediato y visible al encenderlas donde estés (menú, sala
+     de espera o partida): la mano entra en cascada y los paneles
+     laten una vez, para que se note que el interruptor hace algo sin
+     esperar a la siguiente jugada. */
+  document.querySelectorAll(".hand .pcard").forEach((el,i)=>{
+    el.classList.remove("enter"); void el.offsetWidth;
+    el.style.animationDelay = Math.min(i * 55, 330) + "ms";
+    el.classList.add("enter");
+    el.addEventListener("animationend", ()=>{ el.classList.remove("enter"); el.style.animationDelay = ""; }, {once:true});
+  });
+  [document.querySelector(".guide"), $("youPanel"), $("youBank")]
+    .forEach(el=>pulseEl(el, el && el.id==="youBank" ? "pulse" : "changed"));
+  document.querySelectorAll("#opps .opp").forEach(el=>pulseEl(el, "changed"));
 }
 document.querySelectorAll("[data-anim-toggle]").forEach(b=>
   b.addEventListener("click", ()=>setAnimations(!animationsOn)));
 applyAnimations();
+
+/* ================= Sonidos (WebAudio sintetizado) =================
+   Sin archivos externos: cada efecto se genera con osciladores y
+   ruido filtrado, a volumen discreto. Activados por defecto y
+   recordados en el dispositivo; el AudioContext solo se crea/reanuda
+   tras una interacción del usuario (política de autoplay), así que
+   nunca suena nada antes del primer toque. */
+const SOUND_KEY = "duelo-propiedades-sonidos";
+let soundsOn = true;
+try{ soundsOn = localStorage.getItem(SOUND_KEY) !== "0"; }catch(e){}
+let audioCtx = null, masterGain = null;
+const lastSoundAt = {};
+let lastStealSoundAt = 0;   // evita duplicar «colocar» tras robo/intercambio
+let soundEventSeq = 0;      // anfitrión: eventos que viajan a invitados
+let lastSoundEvent = null;  // {id, name}
+let lastHeardSoundId = 0;   // invitado: último evento ya sonado
+function ensureAudio(){
+  if(!soundsOn) return null;
+  try{
+    if(!audioCtx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.55;
+      masterGain.connect(audioCtx.destination);
+    }
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+document.addEventListener("pointerdown", ()=>ensureAudio(), {passive:true});
+document.addEventListener("keydown", ()=>ensureAudio());
+function tone(freq, dur, type, vol, delay, slideTo){
+  const ctx = audioCtx, t0 = ctx.currentTime + (delay || 0);
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freq, t0);
+  if(slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g); g.connect(masterGain);
+  osc.start(t0); osc.stop(t0 + dur + 0.05);
+}
+function noiseBurst(dur, vol, delay, fromFreq, toFreq){
+  const ctx = audioCtx, t0 = ctx.currentTime + (delay || 0);
+  const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for(let i=0;i<len;i++) data[i] = (Math.random()*2-1) * (1 - i/len);
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const filter = ctx.createBiquadFilter(); filter.type = "bandpass"; filter.Q.value = 0.9;
+  filter.frequency.setValueAtTime(fromFreq || 1200, t0);
+  if(toFreq) filter.frequency.exponentialRampToValueAtTime(toFreq, t0 + dur);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(filter); filter.connect(g); g.connect(masterGain);
+  src.start(t0);
+}
+function playSound(name, volScale){
+  if(!soundsOn || !ensureAudio() || !audioCtx) return;
+  const now = Date.now();
+  if(lastSoundAt[name] && now - lastSoundAt[name] < 70) return; // sin ametralladora
+  lastSoundAt[name] = now;
+  const v = volScale == null ? 1 : volScale;
+  try{
+    switch(name){
+      case "card":   // carta que se juega / se reparte: roce de papel
+        noiseBurst(0.16, 0.10*v, 0, 900, 2600); break;
+      case "place":  // propiedad que baja a la mesa: golpe suave
+        noiseBurst(0.10, 0.08*v, 0, 500, 300);
+        tone(210, 0.14, "triangle", 0.10*v, 0, 120); break;
+      case "coin":   // dinero al banco / cobro: monedas
+        tone(1318, 0.10, "sine", 0.07*v, 0);
+        tone(1760, 0.16, "sine", 0.07*v, 0.06);
+        noiseBurst(0.06, 0.03*v, 0.02, 5200, 7000); break;
+      case "payOut": // pagas tú: monedas que se van
+        tone(1568, 0.10, "sine", 0.06*v, 0);
+        tone(1175, 0.16, "sine", 0.06*v, 0.07); break;
+      case "action": // carta de acción (alquiler, cobrador, fiesta…)
+        tone(659, 0.12, "triangle", 0.08*v, 0);
+        tone(880, 0.16, "triangle", 0.08*v, 0.09); break;
+      case "block":  // ¡Ni hablar!: bocinazo corto y seco
+        tone(233, 0.20, "square", 0.05*v, 0, 196);
+        tone(466, 0.20, "square", 0.035*v, 0, 392);
+        noiseBurst(0.08, 0.05*v, 0, 700, 400); break;
+      case "steal":  // robo / golpe de barrio: barrido sigiloso
+        noiseBurst(0.34, 0.10*v, 0, 500, 3200);
+        tone(392, 0.22, "triangle", 0.06*v, 0.10, 784); break;
+      case "swap":   // intercambio / mover comodín
+        tone(587, 0.12, "triangle", 0.07*v, 0, 880);
+        tone(880, 0.14, "triangle", 0.07*v, 0.10, 587); break;
+      case "set":    // conjunto completo: arpegio
+        [523,659,784].forEach((f,i)=>tone(f, 0.20, "triangle", 0.08*v, i*0.09)); break;
+      case "turn":   // tu turno: campanita
+        tone(880, 0.16, "sine", 0.06*v, 0);
+        tone(1175, 0.24, "sine", 0.06*v, 0.11); break;
+      case "win":
+        [523,659,784,1047].forEach((f,i)=>tone(f, 0.34, "triangle", 0.09*v, i*0.13));
+        tone(1318, 0.5, "sine", 0.06*v, 0.55); break;
+      case "lose":
+        [392,330,262].forEach((f,i)=>tone(f, 0.32, "triangle", 0.07*v, i*0.17)); break;
+      case "error":  // jugada no válida
+        tone(185, 0.18, "square", 0.04*v, 0, 155); break;
+    }
+  }catch(e){ /* el sonido nunca bloquea la lógica */ }
+}
+/* Evento de sonido del motor (solo anfitrión/solo lo genera): suena
+   aquí y viaja en el estado para que también suene en cada invitado. */
+function emitSound(name){
+  playSound(name);
+  if(name==="steal" || name==="swap") lastStealSoundAt = Date.now();
+  if(mode==="host") lastSoundEvent = {id:++soundEventSeq, name:name};
+}
+function applySounds(){
+  document.querySelectorAll("[data-sound-toggle]").forEach(b=>{
+    b.setAttribute("aria-checked", soundsOn ? "true" : "false");
+    const st = b.querySelector(".state");
+    if(st) st.textContent = soundsOn ? "Encendidos" : "Apagados";
+  });
+}
+function setSounds(on){
+  soundsOn = !!on;
+  try{ localStorage.setItem(SOUND_KEY, soundsOn ? "1" : "0"); }catch(e){}
+  applySounds();
+  if(soundsOn) playSound("coin"); // confirmación audible al encender
+}
+document.querySelectorAll("[data-sound-toggle]").forEach(b=>
+  b.addEventListener("click", ()=>setSounds(!soundsOn)));
+applySounds();
 /* Las pausas de ritmo (bots, respuestas) nunca bloquean: sin
    animaciones se acortan a un instante para seguir el hilo. */
 const sleep = ms => new Promise(r =>
@@ -1384,7 +1648,7 @@ function miniCardHTML(c, setKey, movable, justPlayed){
      más larga: el nombre salta de línea entre palabras, nunca por dentro. */
   const words = name.split(/\s+/).filter(Boolean);
   const longest = Math.max.apply(null, words.map(w=>w.length).concat(1));
-  const factor = Math.min(.2, 1.4 / longest).toFixed(3);
+  const factor = Math.min(.17, 1.4 / longest).toFixed(3);
   const nameHTML = words.map(w=>'<span class="mword">'+esc(w)+'</span>').join(" ");
   return '<span class="minicard'+(movable?' movable':'')+(justPlayed?' justplayed':'')+'"'
     + (movable ? ' data-move-wild="'+c.uid+'" title="Comodín de '+esc(s.name)
@@ -1414,8 +1678,13 @@ function mesaHTML(p, short, movableWilds){
       + cards.map(c=>miniCardHTML(c,k,!!movableWilds && c.type==="wild",
           !!(lastPlay && lastPlay.uid===c.uid))).join("")
       + '</span>'
-      + '<span class="grouplabel"><span class="gdot" style="background:'+s.color+'"></span>'
-      + '<span class="gname">'+esc(short ? (SET_SHORT[k] || s.name) : s.name)+'</span> '
+      /* Rival (short): solo el símbolo del barrio con su color y la
+         fracción; tu mesa conserva el nombre del barrio. */
+      + '<span class="grouplabel">'
+      + (short
+          ? '<span class="gicon" style="background:'+s.color+'">'+icon(SET_ICONS[k])+'</span>'
+          : '<span class="gdot" style="background:'+s.color+'"></span>'
+            + '<span class="gname">'+esc(s.name)+'</span> ')
       + n+"/"+s.need+(full?" ★":"")+house+'</span></span>';
   }).join("");
 }
@@ -1436,22 +1705,26 @@ function layoutMesa(el, maxW){
   mesaCache.set(el, sig);
   let chosen = 7;
   for(let mw = maxW; mw >= 7; mw -= 1){
-    el.classList.toggle("tiny", mw < 34);
-    el.classList.toggle("micro", mw < 21);
+    el.classList.toggle("tiny", mw < 30);
+    el.classList.toggle("micro", mw < 20);
     el.style.setProperty("--mw", mw + "px");
     if(el.scrollHeight <= H && el.scrollWidth <= W){ chosen = mw; break; }
     chosen = mw;
   }
   el.style.setProperty("--miniW", chosen + "px");
   el.style.setProperty("--mw", chosen + "px");
-  el.classList.toggle("tiny", chosen < 34);
-  el.classList.toggle("micro", chosen < 21);
+  el.classList.toggle("tiny", chosen < 30);
+  el.classList.toggle("micro", chosen < 20);
 }
 function layoutMesas(){
   /* Tu mesa manda: mini-cartas más grandes que las de los rivales
-     (layoutMesa solo usa el máximo si de verdad cabe todo). */
-  layoutMesa($("youProps"), window.innerWidth >= 900 ? 72 : 66);
-  document.querySelectorAll("#opps .mesa").forEach(el=>layoutMesa(el, 40));
+     (layoutMesa solo usa el máximo si de verdad cabe todo). En
+     ordenador el máximo sube mucho: antes se quedaban diminutas
+     con medio panel vacío. */
+  const w = window.innerWidth;
+  layoutMesa($("youProps"), w >= 1100 ? 150 : w >= 900 ? 132 : w >= 640 ? 98 : 82);
+  document.querySelectorAll("#opps .mesa").forEach(el=>
+    layoutMesa(el, w >= 1100 ? 76 : w >= 900 ? 68 : w >= 640 ? 56 : 50));
 }
 function dotsHTML(p){
   const done = completeSets(p);
@@ -1544,12 +1817,14 @@ function setText(el, text){
   if(el.textContent !== t) el.textContent = t;
 }
 let renderedGameSeq = -1;
+let prevCurrentForSound = null;
 const handNodes = new Map();   // uid -> elemento carta
 const oppNodes = new Map();    // id jugador -> elemento rival
 const knownHandUids = new Set();
 const prevPlayerState = new Map();
 let handEmptyEl = null;
 function resetRenderCaches(){
+  prevCurrentForSound = null;
   handNodes.clear(); oppNodes.clear(); knownHandUids.clear(); prevPlayerState.clear();
   $("hand").innerHTML = ""; $("opps").innerHTML = ""; handEmptyEl = null;
   actionBarSig = null;
@@ -1570,6 +1845,17 @@ function trackPlayerChanges(p, el){
   if(!prev) return;
   const newSet = complete.some(k=>!prev.complete.includes(k));
   if(newSet && p.id===myId) confetti(30);
+  /* Sonidos por diferencia de estado: banco que sube (monedas),
+     banco que baja si eres tú (pagas), propiedad nueva en la mesa y
+     conjunto completado. Así suenan también en la pantalla del
+     invitado, que solo recibe estados. */
+  if(phase==="playing" || phase==="over"){
+    if(newSet) playSound("set", p.id===myId ? 1 : 0.55);
+    else if(now.props>prev.props && Date.now()-lastStealSoundAt>900)
+      playSound("place", p.id===myId ? 1 : 0.5);
+    if(now.bank>prev.bank) playSound("coin", p.id===myId ? 1 : 0.45);
+    else if(now.bank<prev.bank && p.id===myId) playSound("payOut");
+  }
   if(el && (newSet || prev.bank!==now.bank || prev.props!==now.props)) pulseEl(el, "changed");
   if(p.id===myId && prev.bank!==now.bank) pulseEl($("youBank"), "pulse");
 }
@@ -1587,7 +1873,7 @@ function layoutHand(){
   if(!W) return;
   const gv = $("gameView");
   const gap = W < 430 ? 7 : 10;
-  const maxW = W >= 900 ? 152 : W >= 620 ? 138 : 84;
+  const maxW = W >= 1150 ? 152 : W >= 900 ? 148 : W >= 620 ? 144 : 80;
   const rise = 18;   // aire para que la carta elegida se levante en su hueco
   const padB = 6;
   const usableW = W - 12;  // margen para la rotación de las cartas extremas
@@ -1600,11 +1886,14 @@ function layoutHand(){
     flowKids++;
     if(child !== handEl && child.id !== "youPanel") othersH += child.offsetHeight;
   }
-  const gapsH = 7 * Math.max(0, flowKids - 1);
+  const gapsH = (parseFloat(getComputedStyle(gv).rowGap) || 7)
+    * Math.max(0, flowKids - 1);
   /* En móvil se reserva más alto para «Tu mesa» (tus propiedades se
      veían pequeñas): la mano cede un poco antes que la mesa. */
-  const youMin = window.innerHeight <= 520 ? 58
-    : window.innerWidth < 640 ? 140 : 112;
+  const vh = window.innerHeight;
+  const youMin = vh <= 520 ? 58
+    : window.innerWidth < 640 ? 165
+    : vh < 680 ? 150 : vh < 820 ? 205 : 240;
   const availH = Math.max(84, gv.clientHeight - othersH - gapsH - youMin);
   /* Columnas candidatas para 7 cartas: una fila o dos filas
      equilibradas; gana la que dé cartas más grandes cabiendo. */
@@ -1614,7 +1903,7 @@ function layoutHand(){
     const byHeight = (heightCap - rise - padB - (rows - 1) * gap) / (rows * 1.42);
     return {cols:cols, rows:rows, cardW:Math.min(maxW, byWidth, byHeight)};
   }
-  const capH = Math.min(availH, Math.max(150, window.innerHeight * 0.46));
+  const capH = Math.min(availH, Math.max(160, vh * 0.37));
   const oneRow = fit(7, 7, capH);
   const twoRows = fit(7, 4, capH);
   const ideal = twoRows.cardW > oneRow.cardW + 6 ? twoRows : oneRow;
@@ -1739,6 +2028,9 @@ function renderOpps(rivals){
 }
 function render(){
   if(mode==="host" && (phase==="playing" || phase==="over")) broadcastState();
+  if(prevCurrentForSound!==null && current!==prevCurrentForSound
+     && current===myId && phase==="playing") playSound("turn");
+  prevCurrentForSound = current;
   const mine = me();
   if(!mine) return;
   if(renderedGameSeq !== gameSeq){ renderedGameSeq = gameSeq; resetRenderCaches(); }
@@ -1746,6 +2038,11 @@ function render(){
 
   setText($("deckCount"), mode==="guest" ? guestDeckCount : deck.length);
   setText($("discardCount"), currentDiscardPile().length);
+  const chip = $("roomCodeChip");
+  if(chip){
+    chip.hidden = mode==="solo" || !roomCode;
+    if(!chip.hidden) setText(chip, "⧉ "+formatCode(roomCode));
+  }
   setText($("modeLabel"), mode==="solo" ? "Contra bots"
     : mode==="host" ? "Sala "+formatCode(roomCode)+" · anfitrión"
         + (hostInfo && hostInfo.visibility==="public" ? " · pública" : " · privada")
@@ -1764,7 +2061,11 @@ function render(){
   const guideCard = $("guideCard");
   if(showLast){
     guideCard.hidden = false;
-    setHTML(guideCard, lastPlay.card ? cardHTML(lastPlay.card, {}) : "");
+    if(setHTML(guideCard, lastPlay.card ? cardHTML(lastPlay.card, {}) : "")
+       && animationsOn){
+      guideCard.classList.remove("pop"); void guideCard.offsetWidth;
+      guideCard.classList.add("pop");
+    }
     setText($("guideTitle"), lastPlay.label);
     setText($("guideSub"), waiting && waiting.kind==="response"
       && waiting.playerId!=null && players[waiting.playerId]
@@ -1810,6 +2111,7 @@ function render(){
   renderHand(mine);
   layoutMesas();
   renderActionBar();
+  if(mode==="host") saveHostSession();
 }
 
 /* ================= Barra de acciones de la carta elegida ================= */
@@ -1921,15 +2223,17 @@ async function onActionBar(card, act){
 }
 function onHandCard(card){
   if(phase!=="playing") return;
-  if(current!==myId){ toast("Espera: es el turno de "+pname(players[current])); return; }
-  if(busy || guestBusy){ toast("Un momento, se está resolviendo la jugada"); return; }
+  if(current!==myId){ playSound("error"); toast("Espera: es el turno de "+pname(players[current])); return; }
+  if(busy || guestBusy){ playSound("error"); toast("Un momento, se está resolviendo la jugada"); return; }
   if(playsLeft<=0){
+    playSound("error");
     toast(redundantWild(me())
       ? "Sin jugadas: mueve el comodín que sobra o termina tu turno"
       : "Ya has usado tus 3 jugadas: el turno pasa solo");
     return;
   }
   selectedUid = selectedUid===card.uid ? null : card.uid;
+  if(selectedUid!=null && actionInvalidReason(card)) playSound("error", 0.7);
   render();
 }
 
@@ -2002,6 +2306,7 @@ let victoryShownFor = -1;
 async function showVictory(p){
   if(victoryShownFor===gameSeq) return;
   victoryShownFor = gameSeq;
+  playSound(p.id===myId ? "win" : "lose");
   if(p.id===myId) confetti();
   const standings = players.slice().sort((a,b)=>completeSets(b).length-completeSets(a).length || assetsTotal(b)-assetsTotal(a));
   const rows = standings.map(q=>({
@@ -2196,6 +2501,7 @@ async function maybeBlock(attacker, target, description, stake){
     const card = defender.hand.splice(idx,1)[0];
     discardPile.push(card);
     addLog("<b>"+esc(pname(defender))+"</b> "+verb(defender,"juegas","juega")+" <b>¡Ni hablar!</b>");
+    emitSound("block");
     render();
     await sleep(600);
     const tmp = defender; defender = challenger; challenger = tmp;
@@ -2222,6 +2528,7 @@ function applyWildMove(p, card, color){
   if(!canMoveWild(p, card, color)) return false;
   const from = card.assigned;
   card.assigned = color;
+  emitSound("swap");
   addLog(esc(pname(p))+" "+verb(p,"mueves","mueve")+" "
     +(pname(p)==="Tú" ? "tu" : "su")+" comodín de <b>"+SETS[from].name
     +"</b> a <b>"+SETS[color].name+"</b> ("
@@ -2265,6 +2572,9 @@ async function applyPlay(p, card, choice){
     render(); await sleep(380); return;
   }
   discardPile.push(card);
+  if(card.action==="roba2" || card.action==="mejora" || card.action==="fiesta"
+     || card.action==="cobrador" || card.action==="rentColor" || card.action==="rentLibre")
+    emitSound("action");
   const others = players.filter(q=>q!==p);
   if(card.action==="roba2"){
     const n = drawCards(p,2);
@@ -2319,6 +2629,7 @@ async function applyPlay(p, card, choice){
       addLog("El robo queda cancelado."); render(); return;
     }
     t.props.splice(t.props.indexOf(stolen),1); p.props.push(stolen);
+    emitSound("steal");
     addLog(esc(pname(p))+" se "+verb(p,"quedas","queda")+" con <b>"+esc(cardLabel(stolen))+"</b>.");
     render(); checkWin(p); await sleep(500);
   }
@@ -2333,6 +2644,7 @@ async function applyPlay(p, card, choice){
     }
     p.props.splice(p.props.indexOf(mineCard),1); t.props.splice(t.props.indexOf(theirs),1);
     p.props.push(theirs); t.props.push(mineCard);
+    emitSound("swap");
     addLog("Intercambio hecho.");
     render(); checkWin(p); if(phase==="playing") checkWin(t); await sleep(500);
   }
@@ -2345,6 +2657,7 @@ async function applyPlay(p, card, choice){
       addLog("El golpe queda cancelado."); render(); return;
     }
     for(const c of setCards){ t.props.splice(t.props.indexOf(c),1); p.props.push(c); }
+    emitSound("steal");
     if(t.improvements[color]){ p.improvements[color]=(p.improvements[color]||0)+t.improvements[color]; delete t.improvements[color]; }
     addLog(esc(pname(p))+" se "+verb(p,"quedas","queda")+" con todo <b>"+SETS[color].name+"</b>.");
     render(); checkWin(p); await sleep(550);
@@ -2385,6 +2698,10 @@ function flyCard(card, choice){
 }
 async function commitPlay(card, choice){
   selectedUid = null;
+  /* Roce inmediato de tu carta; el sonido de destino (monedas al
+     banco, propiedad a la mesa, acción) llega con el cambio de
+     estado, también si eres invitado. */
+  if(card.type!=="action" || choice.mode==="bank") playSound("card");
   const flying = flyCard(card, choice);
   if(mode==="guest"){
     guestBusy = true;
@@ -2784,6 +3101,7 @@ function botPlayLabel(p, card, choice){
   return who+" juega "+safeText(card.name,"una carta");
 }
 function showBotPlay(p, card, choice){
+  playSound("card", 0.7);
   lastPlay = {playerId:p.id, uid:card.uid, label:botPlayLabel(p, card, choice),
     card:{uid:card.uid, type:card.type, color:card.color,
       assigned:(choice && choice.color) || card.assigned, action:card.action,
@@ -2919,7 +3237,8 @@ async function showHelp(){
     + "<h3>Pagar</h3><p>Se paga con el banco y, si no llega, con propiedades. No se da cambio: si pagas de más, se pierde.</p>"
     + "<h3>Ver las mesas</h3><p>Cada jugador muestra sus propiedades en mini-cartas agrupadas por barrio. Toca tu mesa o la de un rival para verla en grande. Junto a tu mano tienes la cuenta del mazo y la de descartes: toca «Descartes» para ver esa pila.</p>"
     + "<h3>Ritmo de los bots</h3><p>Los bots juegan <b>pausados</b>: cada carta que tiran se enseña en la guía amarilla y queda resaltada en su mesa un momento, para que puedas leerla antes de la siguiente. Si te resulta lento, cambia la <b>velocidad de los bots</b> a Normal al empezar una partida contra bots o al crear una sala; se recuerda en tu dispositivo.</p>"
-    + "<h3>Multijugador</h3><p>Crea una sala <b>pública</b> y aparecerá en «Salas públicas» para que cualquiera entre con un toque, o una <b>privada</b> y comparte el código solo con tus amigos. También puedes unirte desde la lista de salas públicas o con el código que te den. Los huecos libres se rellenan con bots. Si alguien pierde la conexión, el juego intenta reconectarlo automáticamente a su sitio; mientras tanto, un bot ocupa su lugar. La conexión va por un relevo público cifrado, así funciona también con datos móviles; por ese relevo solo viajan el código de la sala, los nombres y las jugadas. El anfitrión debe mantener el juego abierto en su pantalla: si se va, la partida termina.</p>"
+    + "<h3>Multijugador</h3><p>Crea una sala <b>pública</b> y aparecerá en «Salas públicas» para que cualquiera entre con un toque, o una <b>privada</b> y comparte el código solo con tus amigos. También puedes unirte desde la lista de salas públicas o con el código que te den. Los huecos libres se rellenan con bots. Si alguien pierde la conexión, el juego intenta reconectarlo automáticamente a su sitio; mientras tanto, un bot ocupa su lugar. Si se te cierra la página sin querer, vuelve a abrir el juego y pulsa «Volver a tu partida» en el menú (o entra otra vez con el código de la sala, que se ve arriba durante la partida y se puede copiar tocándolo): recuperarás tu sitio, también si eras el anfitrión. La conexión va por un relevo público cifrado, así funciona también con datos móviles; por ese relevo solo viajan el código de la sala, los nombres y las jugadas. El anfitrión debe mantener el juego abierto en su pantalla: si se va, la partida termina.</p>"
+    + "<h3>Sonidos y animaciones</h3><p>Arriba, en el menú, en la sala de espera y durante la partida tienes dos interruptores: <b>Sonidos</b> (cartas, monedas al banco, cobros, ¡Ni hablar!, robos, tu turno…) y <b>Animaciones</b> (cartas que vuelan a la mesa, confeti, halos). Se recuerdan en tu dispositivo y hacen efecto al momento.</p>"
     + "</div>"
     + '<div style="height:10px"></div>'
     + '<button type="button" class="bigbtn" data-choice="close">Entendido</button>');
@@ -3060,13 +3379,15 @@ function startSolo(n){
   for(let i=1;i<n;i++) seats.push({name:BOT_DEFS[i-1].name, isBot:true, color:BOT_DEFS[i-1].color});
   dealGame(seats);
 }
-function leaveToHome(){
+function leaveToHome(keepSession){
   gameSeq++;
   closeModal(null);
   teardownRelay();
   mode = "solo"; phase = "home"; busy = false; guestBusy = false;
   waitingFor = null; selectedUid = null; winnerId = null; lastPlay = null;
+  if(!keepSession) clearSavedSession();
   showView("home");
+  refreshResumeButton();
 }
 
 /* ================= Formularios de inicio ================= */
@@ -3943,6 +4264,196 @@ function teardownRelay(){
   setTimeout(()=>{ leavingVoluntarily = false; }, 300);
 }
 
+/* ---------- Sesión guardada: volver si se cierra la página ----------
+   Se guarda en este dispositivo (localStorage, como el nombre y los
+   ajustes) lo justo para volver: código, rol, nombre y clave de sala
+   pública. El invitado recupera su asiento por su identificador
+   persistente de cliente. El anfitrión guarda además el estado de la
+   partida, pero SOLO en momentos tranquilos (sin jugada a medias ni
+   respuestas pendientes): si la página se cierra en mitad de una
+   resolución, se restaura el último momento tranquilo, nunca un
+   estado a medias. Al salir voluntariamente o terminar la partida,
+   la sesión guardada se borra. */
+const SESSION_KEY = "duelo-propiedades-sesion";
+const SESSION_MAX_AGE = 24*60*60*1000;
+let lastSavedSessionJSON = "";
+function saveSession(data){
+  try{
+    const json = JSON.stringify(Object.assign({v:1, ts:Date.now()}, data));
+    if(json===lastSavedSessionJSON) return;
+    lastSavedSessionJSON = json;
+    localStorage.setItem(SESSION_KEY, json);
+  }catch(e){ /* sin almacenamiento: la reconexión manual con código sigue */ }
+}
+function loadSavedSession(){
+  try{
+    const raw = localStorage.getItem(SESSION_KEY);
+    if(!raw) return null;
+    const data = JSON.parse(raw);
+    if(!data || data.v!==1) return null;
+    if(!/^[A-Z0-9]{8}$/.test(safeText(data.code))) return null;
+    if(data.role!=="host" && data.role!=="guest") return null;
+    if(Date.now() - (Number(data.ts)||0) > SESSION_MAX_AGE){
+      clearSavedSession(); return null;
+    }
+    return data;
+  }catch(e){ return null; }
+}
+function clearSavedSession(){
+  lastSavedSessionJSON = "";
+  try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+  refreshResumeButton();
+}
+function refreshResumeButton(){
+  const btn = $("btnResume"), forget = $("btnForgetSession");
+  if(!btn) return;
+  const saved = loadSavedSession();
+  btn.hidden = !saved;
+  if(forget) forget.hidden = !saved;
+  if(!saved) return;
+  const inGame = !!(saved.game || saved.phase==="playing");
+  $("resumeTitle").textContent = (inGame ? "Volver a tu partida (sala " : "Volver a tu sala (")
+    + formatCode(saved.code) + ")";
+  $("resumeSub").textContent = saved.role==="host"
+    ? "Eras el anfitrión: la sala se reactiva con el mismo código"
+    : "Recupera tu sitio en la sala de " + safePlayerName(saved.name, "tu amigo");
+}
+function saveGuestSession(){
+  if(mode!=="guest" || !roomCode || !joinState) return;
+  saveSession({role:"guest", code:roomCode, name:myName,
+    key:joinState.key || "", phase:phase});
+}
+function hostSeatsForSave(){
+  return lobbySeats.map(seat=>seat
+    ? {name:safePlayerName(seat.name, ""), clientId:safeText(seat.clientId).slice(0,48)}
+    : null);
+}
+function saveHostSession(){
+  if(mode!=="host" || !roomCode || !hostInfo) return;
+  if(phase==="over"){ clearSavedSession(); return; }
+  const base = {role:"host", code:roomCode, name:myName,
+    key:hostInfo.roomKey || "", visibility:hostInfo.visibility,
+    total:lobbyTotal, phase:phase, seats:hostSeatsForSave()};
+  if(phase==="playing"){
+    /* Solo momentos tranquilos: sin jugada resolviéndose (busy) ni
+       respuestas pendientes de invitados. */
+    if(busy || pendingPrompts.size>0) return;
+    base.game = {
+      gameSeq:gameSeq, current:current, playsLeft:playsLeft,
+      uidSeq:uidSeq, turnNotice:turnNotice,
+      deck:deck, discardPile:discardPile, log:logLines.slice(0,30),
+      players:players.map(pl=>({name:pname(pl), isBot:!!pl.isBot, color:pl.color,
+        hand:pl.hand, bank:pl.bank, props:pl.props, improvements:pl.improvements}))
+    };
+  }
+  saveSession(base);
+}
+async function resumeSavedSession(){
+  const saved = loadSavedSession();
+  if(!saved){ refreshResumeButton(); return; }
+  if(!relayAvailable()){ mpUnavailable(); return; }
+  if(saved.role==="guest"){
+    joinRoom(safePlayerName(saved.name, "Invitado"), saved.code,
+      /^[0-9a-f]{32}$/.test(safeText(saved.key)) ? saved.key : "");
+    return;
+  }
+  restoreHostSession(saved);
+}
+function restoreHostSession(saved){
+  teardownRelay();
+  leavingVoluntarily = false;
+  mode = "host"; myId = 0;
+  myName = safePlayerName(saved.name, "Anfitrión");
+  roomCode = saved.code;
+  lobbyTotal = Math.max(2, Math.min(5, Number(saved.total)||4));
+  autoFillSecs = 0; // al volver decides tú cuándo empezar
+  hostInfo = {name:myName, total:lobbyTotal, auto:0,
+    visibility:saved.visibility==="public" ? "public" : "private",
+    roomKey:/^[0-9a-f]{32}$/.test(safeText(saved.key)) ? saved.key : "",
+    countdownStarted:true, wasOnline:false};
+  const now = Date.now();
+  lobbySeats = new Array(lobbyTotal).fill(null);
+  (Array.isArray(saved.seats) ? saved.seats : []).slice(0, lobbyTotal)
+    .forEach((seat,i)=>{
+      if(seat && safeText(seat.name))
+        lobbySeats[i] = {name:safePlayerName(seat.name, "Jugador "+(i+1)),
+          clientId:safeText(seat.clientId).slice(0,48), sid:"", lastSeen:now};
+    });
+  if(!lobbySeats[0])
+    lobbySeats[0] = {name:myName, clientId:"", sid:"", lastSeen:now};
+  const game = saved.game && typeof saved.game==="object" ? saved.game : null;
+  const secret = roomCode + (hostInfo.roomKey ? ":"+hostInfo.roomKey : "");
+  if(game && Array.isArray(game.players)
+     && game.players.length>=2 && game.players.length<=5){
+    gameSeq = Number(game.gameSeq) || gameSeq+1;
+    players = game.players.map((raw,i)=>{
+      const pl = raw && typeof raw==="object" ? raw : {};
+      const improvements = {};
+      if(pl.improvements && typeof pl.improvements==="object")
+        for(const k of SET_KEYS)
+          if(Number(pl.improvements[k])>0) improvements[k] = Math.min(3, Number(pl.improvements[k]));
+      return {id:i, name:safePlayerName(pl.name, "Jugador "+(i+1)),
+        isBot:!!pl.isBot, color:sanitizeColor(pl.color, HUMAN_COLORS[i % HUMAN_COLORS.length]),
+        hand:sanitizeCards(pl.hand), bank:sanitizeCards(pl.bank),
+        props:sanitizeCards(pl.props), improvements:improvements};
+    });
+    totalPlayers = players.length;
+    lobbyTotal = totalPlayers;
+    while(lobbySeats.length<totalPlayers) lobbySeats.push(null);
+    deck = sanitizeCards(game.deck);
+    discardPile = sanitizeCards(game.discardPile);
+    logLines = Array.isArray(game.log)
+      ? game.log.slice(0,30).map(line=>safeText(line)).filter(Boolean) : [];
+    current = Math.max(0, Math.min(players.length-1, Number(game.current)||0));
+    playsLeft = Math.max(0, Math.min(3, Number(game.playsLeft)||0));
+    uidSeq = Math.max(1, Number(game.uidSeq)||1);
+    turnNotice = game.turnNotice && typeof game.turnNotice==="object"
+      ? game.turnNotice : {id:0, text:""};
+    winnerId = null; selectedUid = null; lastPlay = null;
+    busy = false; guestBusy = false; victoryShownFor = -1;
+    phase = "playing";
+    setWaitingFor(players[current], "turn");
+    showView("game");
+    renderLog();
+    render();
+    startRelaySession("host", secret, "host-"+randomHex(6), randomHex(8));
+    toast("Has vuelto a tu partida: sala "+formatCode(roomCode));
+    addLog("El anfitrión ha vuelto: la partida sigue en la sala "+formatCode(roomCode)+".", "sys");
+    render();
+    /* Si le tocaba a un bot (o a un invitado que aún no ha vuelto y
+       cuyo sitio ocupa un bot), su turno continúa. */
+    if(players[current] && players[current].isBot)
+      setTimeout(()=>{ if(phase==="playing" && !busy
+        && players[current] && players[current].isBot)
+        playBotTurn(players[current], gameSeq); }, 900);
+  } else {
+    phase = "lobby";
+    showView("lobby");
+    renderLobby(lobbySeats.map(x=>x?safePlayerName(x.name,""):null), lobbyTotal, true);
+    $("lobbyCountdown").textContent =
+      "Sala restaurada: tus amigos pueden volver a entrar con el mismo código.";
+    startRelaySession("host", secret, "host-"+randomHex(6), randomHex(8));
+    if(hostInfo.visibility==="public") startBoardAnnounce();
+    toast("Has vuelto a tu sala "+formatCode(roomCode));
+  }
+  refreshConnStatus();
+}
+$("btnResume").addEventListener("click", resumeSavedSession);
+$("btnForgetSession").addEventListener("click", ()=>{
+  clearSavedSession();
+  toast("Sesión guardada olvidada");
+});
+$("roomCodeChip").addEventListener("click", copyRoomCode);
+async function copyRoomCode(){
+  if(!roomCode) return;
+  try{
+    await navigator.clipboard.writeText(roomCode);
+    toast("Código "+formatCode(roomCode)+" copiado: con él puedes volver a entrar");
+  }catch(e){
+    toast("El código de la sala es "+formatCode(roomCode));
+  }
+}
+
 /* ---------- Formularios crear / unirse ---------- */
 async function formCreate(){
   if(!relayAvailable()){ mpUnavailable(); return; }
@@ -4128,14 +4639,7 @@ function renderLobby(seats, total, isHost){
   refreshConnStatus();
   updateBoardStatus();
 }
-$("copyCodeBtn").addEventListener("click", async ()=>{
-  try{
-    await navigator.clipboard.writeText(roomCode);
-    toast("Código "+formatCode(roomCode)+" copiado");
-  }catch(e){
-    toast("El código es "+formatCode(roomCode));
-  }
-});
+$("copyCodeBtn").addEventListener("click", copyRoomCode);
 $("lobbyLeaveBtn").addEventListener("click", leaveToHome);
 $("lobbyStartBtn").addEventListener("click", ()=>{
   if(mode!=="host") return;
@@ -4157,6 +4661,7 @@ function createRoom(name, total, auto, attempt, visibility){
   phase = "lobby";
   lobbySeats = new Array(total).fill(null);
   lobbySeats[0] = {name:name, clientId:"", sid:"", lastSeen:Date.now()};
+  saveHostSession();
   showView("lobby");
   renderLobby(lobbySeats.map(s=>s?safePlayerName(s.name,""):null), total, true);
   $("lobbyCountdown").textContent = "Creando la sala…";
@@ -4228,6 +4733,7 @@ function sendToClientId(clientId, msg){
     relaySend(relay, relay.topics.to(clientId), msg);
 }
 function broadcastLobby(){
+  saveHostSession();
   const seats = lobbySeats.map(s=>s?safePlayerName(s.name,""):null);
   lobbySeats.forEach((seat, slot)=>{
     if(slot>0 && seat && seat.clientId)
@@ -4262,7 +4768,7 @@ function handleGuestMessage(dec, client){
       seat.sid = sid; seat.lastSeen = Date.now(); noteGuestClient(seat, client);
       clearPendingBye(clientId);
       sendToGuest(slot, {t:"welcome", code:roomCode, slot:slot,
-        hostSid:relay ? relay.sid : ""});
+        hostSid:relay ? relay.sid : "", soundSeq:soundEventSeq});
       if(phase==="lobby"){
         if(sameSession)
           sendToGuest(slot, {t:"lobby", code:roomCode, total:lobbyTotal,
@@ -4302,7 +4808,7 @@ function handleGuestMessage(dec, client){
     lobbySeats[slot] = {name:name, clientId:clientId, sid:sid,
       lastSeen:Date.now(), viaClient:client};
     sendToGuest(slot, {t:"welcome", code:roomCode, slot:slot,
-      hostSid:relay ? relay.sid : ""});
+      hostSid:relay ? relay.sid : "", soundSeq:soundEventSeq});
     broadcastLobby();
     toast(name+" ha entrado en la sala");
     if(lobbySeats.every(s=>s)){
@@ -4434,6 +4940,7 @@ function snapshotFor(slot){
     t:"state", gameSeq:gameSeq, myId:slot, phase:phase, current:current,
     playsLeft:playsLeft, winnerId:winnerId, waitingFor:normalizeWaitingFor(waitingFor, players), busy:busy,
     deckCount:deck.length, notice:turnNotice, lastPlay:lastPlay,
+    soundEvent:lastSoundEvent,
     /* La pila de descartes es pública (boca arriba en la mesa):
        viaja entera para poder verla tocando «Descartes». */
     discardPile:discardPile,
@@ -4648,6 +5155,7 @@ function joinRoom(name, code, key){
     tickTimer:null, lookupStartedAt:0, pendingAction:null,
     promptSeen:new Set(), promptReplies:new Map()
   };
+  saveGuestSession();
   showView("lobby");
   renderLobby([null], 4, false);
   $("lobbyCountdown").textContent = "Conectando con la sala "+formatCode(code)+"…";
@@ -4675,6 +5183,7 @@ function startCodeLookup(){
     const room = boardList ? boardList.rooms.get(joinState.code) : null;
     if(room && room.key){
       joinState.key = room.key;
+      saveGuestSession();
       stopBoardList();
       const old = relay; relay = null;
       if(old){
@@ -4733,7 +5242,7 @@ function failJoin(){
   const wasPlaying = phase==="playing" || phase==="over";
   const everOnline = joinState.everRelayOnline;
   const code = formatCode(joinState.code);
-  leaveToHome();
+  leaveToHome(true); // se conserva la sesión: puede reintentarlo con un toque
   if(!everOnline)
     showError("No se pudo conectar con el relevo",
       "No ha habido manera de conectar con el servicio que releva las salas. Revisa tu conexión —un wifi con portal cautivo, una VPN o un cortafuegos pueden bloquearlo— y vuelve a intentarlo; contra bots puedes jugar sin conexión.");
@@ -4751,6 +5260,7 @@ function guestWelcomed(){
   const wasRejoining = joinState.rejoining;
   joinState.welcomed = true;
   joinState.searching = false;
+  saveGuestSession();
   joinState.rejoining = false;
   stopBoardList();
   if(phase==="lobby") $("lobbyCountdown").textContent = "";
@@ -4776,6 +5286,8 @@ function handleHostMessage(dec){
     const slot = seatIndex(msg.slot, []);
     if(slot!=null && slot>=0 && slot<5) myId = slot;
     roomCode = normalizeRoomCode(msg.code) || roomCode;
+    if(Number(msg.soundSeq)>0)
+      lastHeardSoundId = Math.max(lastHeardSoundId, Number(msg.soundSeq));
     if(msg.hostSid) joinState.hostSid = safeText(msg.hostSid).slice(0,48);
     guestWelcomed();
     if(firstTime) toast("Has entrado en la sala "+formatCode(roomCode));
@@ -4896,6 +5408,26 @@ function applySnapshot(snap){
        card:sanitizeCard(rawLast.card)}
     : null;
   if(lastPlay && !lastPlay.label) lastPlay = null;
+  /* Sonido del motor (¡Ni hablar!, robo, intercambio, acción): suena
+     una sola vez por evento, y no al reconectar con un estado viejo. */
+  const sndEv = snap.soundEvent && typeof snap.soundEvent==="object" ? snap.soundEvent : null;
+  if(sndEv && Number(sndEv.id)>0){
+    if(Number(sndEv.id)>lastHeardSoundId
+       && ["block","steal","swap","action"].includes(sndEv.name)){
+      if(sndEv.name==="steal" || sndEv.name==="swap") lastStealSoundAt = Date.now();
+      playSound(sndEv.name);
+    }
+    lastHeardSoundId = Math.max(lastHeardSoundId, Number(sndEv.id));
+  }
+  /* Carta que acaba de tirar un bot: roce también en tu pantalla. */
+  if(lastPlay && lastPlay.playerId!==myId
+     && (applySnapshot._lastBotCardUid!==lastPlay.uid
+         || applySnapshot._lastBotCardSeq!==gameSeq)){
+    if(applySnapshot._botCardPrimed) playSound("card", 0.7);
+    applySnapshot._lastBotCardUid = lastPlay.uid;
+    applySnapshot._lastBotCardSeq = gameSeq;
+  }
+  applySnapshot._botCardPrimed = true;
   guestBusy = !!snap.busy;
   waitingFor = sanitizeWaitingFor(snap.waitingFor, players, current, guestBusy);
   guestDeckCount = Math.max(0, Number(snap.deckCount)||0);
@@ -4922,6 +5454,8 @@ function applySnapshot(snap){
   }
   if(selectedUid!=null && me() && !me().hand.some(c=>c.uid===selectedUid)) selectedUid = null;
   if(newGame && phase==="playing"){ victoryShownFor = -1; closeModal(null); toast("¡Empieza la partida!"); }
+  if(phase==="playing") saveGuestSession();
+  else if(phase==="over") clearSavedSession();
   showView("game");
   render();
   if(phase==="over" && winnerId!=null && players[winnerId]) showVictory(players[winnerId]);
@@ -4954,6 +5488,7 @@ $("homeFan").innerHTML =
   + cardHTML({uid:0,type:"wild",name:"Comodín",value:0})
   + cardHTML({uid:0,type:"action",action:"golpe",name:"Golpe de barrio",value:5});
 showView("home");
+refreshResumeButton();
 </script>
 </body>
 </html>
