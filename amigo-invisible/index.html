@@ -388,7 +388,36 @@
       .wish-preview-note { color: var(--muted); margin: 4px 0 0; font-size: 0.94rem; }
       .wish-preview-person { margin-top: 16px; }
       .wish-preview-person:first-child { margin-top: 12px; }
-      .wish-preview-name { font-weight: 900; margin: 0 0 6px; overflow-wrap: anywhere; }
+      .wish-preview-name {
+        font-weight: 900;
+        margin: 0 0 6px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+      }
+      .wish-preview-name .wish-preview-who { min-width: 0; overflow-wrap: anywhere; }
+      /* Live character counter next to each person («123/600»): the wish
+         text only, without the name or separator; a pasted link counts by
+         its full written length. It turns to a warning when over the max. */
+      .wish-char-count {
+        flex: 0 0 auto;
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        padding: 1px 10px;
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .wish-char-count.over {
+        background: var(--danger-bg);
+        border-color: transparent;
+        color: var(--red-dark);
+      }
+      @media (prefers-color-scheme: dark) { .wish-char-count.over { color: #f0a3ab; } }
       .wish-preview ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
       .wish-preview li {
         padding-left: 1.35rem;
@@ -952,12 +981,16 @@
               toca regalar, cada amigo verá únicamente la lista de deseos de su
               destinatario, nunca las de los demás. Recuerda pedir ideas que
               encajen en el presupuesto de <strong>50&nbsp;€</strong>.
+              Cada lista puede tener <strong>máximo 600 caracteres por
+              persona</strong> (sin contar el nombre; un enlace cuenta por su
+              dirección completa escrita). En la vista previa de abajo verás
+              el contador de cada persona, por ejemplo «123/600».
               Si un deseo lleva un enlace, pégalo tal cual junto al texto
               (por ejemplo <span class="fmt">zapatillas rojas https://…</span>):
               no se verá la dirección entera, sino un botón corto tipo
               «Ver en amazon.es&nbsp;↗» que lo abre en otra pestaña.
             </p>
-            <textarea id="wishes-input" maxlength="300000" placeholder="Robert: libro de cocina, calcetines de colores&#10;Ana: una planta, chocolate" aria-label="Listas de deseos, una persona por línea, con el formato Nombre, dos puntos y sus deseos separados por comas"></textarea>
+            <textarea id="wishes-input" maxlength="300000" placeholder="Robert: libro de cocina, calcetines de colores&#10;Ana: una planta, chocolate" aria-label="Listas de deseos, una persona por línea, con el formato Nombre, dos puntos y sus deseos separados por comas; máximo 600 caracteres por persona"></textarea>
             <div class="error hidden" id="wishes-error" role="alert"></div>
             <ul class="wish-chips" id="wish-chips"></ul>
             <p class="wishes-summary" id="wishes-summary"></p>
@@ -966,8 +999,10 @@
               <p class="wish-preview-note">
                 Vista previa en vivo: cada amigo verá solo la lista de su
                 destinatario en su tarjeta privada, con los enlaces como
-                botones cortos. Arriba, en el cuadro de texto, sigue estando
-                el texto completo para poder editarlo.
+                botones cortos. Junto a cada nombre, el contador muestra los
+                caracteres de su lista sobre el máximo de 600. Arriba, en el
+                cuadro de texto, sigue estando el texto completo para poder
+                editarlo.
               </p>
               <div id="wish-preview-body"></div>
             </div>
@@ -1685,7 +1720,12 @@
            works as the separator: "Nombre - deseo, deseo"). Anyone not listed
            simply has no wishlist. Only the recipient's own list ever travels
            inside a giver's individual link/code. */
-        var MAX_WISH_LENGTH = 500;
+        // At most 600 characters per person: the wish text only, without
+        // the name or the separator, and a pasted link counts by its full
+        // written length. The same cap validates a wish inside an
+        // individual link, so links already sent (written under the old,
+        // shorter cap) keep opening exactly as before.
+        var MAX_WISH_LENGTH = 600;
         // Items are separated by commas, semicolons or bullets, with or
         // without a following space («libro,calcetines» is two wishes) — but a
         // comma inside a pasted link (https://…?a=1,b=2) stays in the link.
@@ -1802,7 +1842,27 @@
             person.className = "wish-preview-person";
             var name = document.createElement("p");
             name.className = "wish-preview-name";
-            name.textContent = entry.name;
+            var who = document.createElement("span");
+            who.className = "wish-preview-who";
+            who.textContent = entry.name;
+            name.appendChild(who);
+            // Live counter («123/600»), updated on every keystroke through
+            // validateCouplesUI; over the max it turns into a warning and
+            // says by how much, while the typed text stays untouched.
+            var length = entry.wish.length;
+            var overBy = length - MAX_WISH_LENGTH;
+            var counter = document.createElement("span");
+            counter.className = "wish-char-count" + (overBy > 0 ? " over" : "");
+            counter.textContent = (overBy > 0 ? "⚠ " : "") +
+              length + "/" + MAX_WISH_LENGTH;
+            var counterLabel = length + " de " + MAX_WISH_LENGTH +
+              " caracteres" + (overBy > 0
+                ? ": se pasa por " + overBy +
+                  (overBy === 1 ? " carácter" : " caracteres")
+                : "");
+            counter.title = counterLabel;
+            counter.setAttribute("aria-label", counterLabel);
+            name.appendChild(counter);
             person.appendChild(name);
             var ul = document.createElement("ul");
             entry.items.forEach(function (item) {
@@ -1815,7 +1875,7 @@
           });
         }
         function parseWishlists() {
-          var wishlists = {}, errors = [], entries = [];
+          var wishlists = {}, errors = [], entries = [], seen = {};
           var lines = wishesInput.value.split(/\n/);
           lines.forEach(function (rawLine, idx) {
             var line = rawLine.trim();
@@ -1856,15 +1916,27 @@
                 "», o borra la línea si no tiene lista.");
               return;
             }
-            if (wishlists[person]) {
+            if (seen[person]) {
               errors.push("Línea " + lineNo + ": «" + person + "» ya tiene una lista de " +
                 "deseos más arriba. Junta todos sus deseos en una sola línea.");
               return;
             }
+            seen[person] = true;
             if (wish.length > MAX_WISH_LENGTH) {
-              errors.push("Línea " + lineNo + ": la lista de «" + person + "» es demasiado " +
-                "larga (" + wish.length + " caracteres; máximo " + MAX_WISH_LENGTH + "). " +
-                "Acórtala para que el enlace no sea enorme.");
+              // Over the 600-character max: the text is kept exactly as
+              // typed (never deleted or truncated) and still previewed
+              // with its red counter, but it is not a usable wishlist, so
+              // the error blocks drawing, re-drawing and refreshing the
+              // links with the wishes until it is shortened. A restored
+              // list over the max lands here too, conserved with this
+              // same warning instead of being discarded.
+              var overBy = wish.length - MAX_WISH_LENGTH;
+              errors.push("Línea " + lineNo + ": la lista de deseos de «" + person +
+                "» tiene " + wish.length + " caracteres y se pasa del máximo de " +
+                MAX_WISH_LENGTH + " por persona: " +
+                (overBy === 1 ? "sobra 1 carácter" : "sobran " + overBy + " caracteres") +
+                ". Acórtala antes de sortear o actualizar los enlaces.");
+              entries.push({ name: person, wish: wish, items: splitWishItems(wish) });
               return;
             }
             wishlists[person] = wish;
@@ -1988,6 +2060,13 @@
           }
           drawBtn.disabled = participants.length < 3 || errors.length > 0 ||
             wishParsed.errors.length > 0;
+          // Re-drawing is blocked the same way (e.g. a wishlist over the
+          // 600-character max): runDraw double-checks regardless, and the
+          // «Actualizar los enlaces con los deseos» buttons stay hidden
+          // while there is a wishlist error (see wishUpdateNeeded).
+          var resetBtn = $("reset-btn"), resetYes = $("reset-yes");
+          if (resetBtn) resetBtn.disabled = drawBtn.disabled;
+          if (resetYes) resetYes.disabled = drawBtn.disabled;
           parsed.wishlists = wishParsed.wishlists;
           parsed.wishlistEntries = wishParsed.entries;
           parsed.wishlistErrors = wishParsed.errors;
@@ -2077,7 +2156,12 @@
           if (updateBtn2) updateBtn2.classList.toggle("hidden", !canUpdateWishes);
           var warningText = $("stale-warning-text");
           if (warningText) {
-            warningText.textContent = canUpdateWishes
+            warningText.textContent = parsed.wishlistErrors.length
+              ? "⚠ Hay una lista de deseos que revisar arriba (por ejemplo, una " +
+                "que se pasa del máximo de 600 caracteres por persona): corrígela " +
+                "antes de volver a sortear o de actualizar los enlaces. Los " +
+                "enlaces de abajo siguen como estaban."
+              : canUpdateWishes
               ? "⚠ Los enlaces de abajo no incluyen las listas de deseos que hay " +
                 "escritas arriba, así que al revelar la tarjeta no saldrían. " +
                 "Pulsa «Actualizar los enlaces con los deseos»: se mantiene quién " +
