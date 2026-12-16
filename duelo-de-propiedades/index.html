@@ -1830,7 +1830,8 @@ function guideMessage(waitingValue, state){
       ? roster[mySeat].props : [];
     const myWilds = myProps.filter(c=>c && c.type==="wild");
     const redundant = myWilds.some(c=>SETS[c.assigned]
-      && myProps.filter(x=>x.assigned===c.assigned).length > SETS[c.assigned].need);
+      && myProps.filter(x=>x.assigned===c.assigned).length > SETS[c.assigned].need)
+      && wildTargets(roster[mySeat]).length>0;
     if(plays>0)
       return {title:"Tu turno: te "+(plays===1?"queda 1 jugada":"quedan "+plays+" jugadas"),
               sub:myWilds.length
@@ -1878,6 +1879,31 @@ function propsOf(p, color){ return p.props.filter(c => c.assigned === color); }
 function countOf(p, color){ return propsOf(p, color).length; }
 function isComplete(p, color){ return countOf(p, color) >= SETS[color].need; }
 function completeSets(p){ return SET_KEYS.filter(k => isComplete(p, k)); }
+/* Regla del comodín: solo puede añadirse a un barrio que ya tengas en
+   tu mesa con al menos una propiedad normal y sin completar. Nunca
+   empieza un barrio, ni al bajarlo de la mano ni al moverlo. Y si una
+   jugada (robo, intercambio, pago, golpe…) deja un comodín solo, sin
+   ninguna propiedad normal de su barrio, queda «huérfano» y su dueño
+   lo recoloca en otro barrio suyo incompleto o, si no tiene ninguno
+   válido, vuelve a su mano (ver resolveOrphanWilds). */
+function normalCountOf(p, color){
+  return (p && Array.isArray(p.props) ? p.props : [])
+    .filter(c => c && c.type==="prop" && c.assigned === color).length;
+}
+function canPlaceWild(p, color){
+  return !!p && Array.isArray(p.props) && !!SETS[color]
+    && normalCountOf(p, color) > 0 && !isComplete(p, color);
+}
+function wildTargets(p){ return SET_KEYS.filter(k => canPlaceWild(p, k)); }
+function orphanWilds(p){
+  if(!p || !Array.isArray(p.props)) return [];
+  return p.props.filter(c => c && c.type==="wild"
+    && (!SETS[c.assigned] || normalCountOf(p, c.assigned) === 0));
+}
+function wildInvalidReason(p){
+  if(wildTargets(p).length) return null;
+  return "Un comodín solo puede añadirse a un barrio que ya tengas en tu mesa, con al menos una propiedad normal y sin completar: no puede empezar un barrio. Ahora no tienes ninguno válido; baja antes una propiedad.";
+}
 function rentFor(p, color){
   const n = countOf(p, color);
   if(!n) return 0;
@@ -2281,7 +2307,7 @@ function cardHTML(c, opts){
     body = '<div class="scene" style="background:linear-gradient(135deg,#c93a2e,#e07b24 25%,#d9a400 45%,#1d7a4f 65%,#3d8bfd 85%,#7b4fd0)">'
       + icon("star") + skylineSVG() + '</div>'
       + '<div class="cname" style="text-align:center">Comodín de barrio</div>'
-      + '<div class="cdesc" style="text-align:center">Vale por el barrio que elijas y puedes moverlo en tu turno.</div>';
+      + '<div class="cdesc" style="text-align:center">Se añade a un barrio que ya tengas en tu mesa. Puedes moverlo en tu turno.</div>';
   } else if(c.type==="money"){
     cls += " money";
     /* La pastilla lleva el valor, como en el resto de cartas: la
@@ -2928,7 +2954,7 @@ function renderActionBar(){
   const card = mine && selectedUid!=null ? mine.hand.find(c=>c.uid===selectedUid) : null;
   const sig = (!card || !myTurnNow() || playsLeft<=0) ? "none"
     : [card.uid, playsLeft, mine.props.length, bankTotal(mine),
-       SET_KEYS.map(k=>countOf(mine,k)).join(","),
+       SET_KEYS.map(k=>countOf(mine,k)+"/"+normalCountOf(mine,k)).join(","),
        players.map(p=>p.props.length+":"+bankTotal(p)+":"+completeSets(p).length).join("|")].join("#");
   if(sig === actionBarSig){ positionActionBar(); return; }
   actionBarSig = sig;
@@ -2959,8 +2985,13 @@ function renderActionBar(){
         + '<button type="button" class="abtn primary" data-act="play">Bajar propiedad</button>';
     }
   } else if(card.type==="wild"){
-    html = '<div class="why"><b>Comodín de barrio</b> · vale como la propiedad que elijas</div>'
-      + '<button type="button" class="abtn primary" data-act="wild">Elegir barrio</button>';
+    const reason = wildInvalidReason(mine);
+    html = '<div class="why"><b>Comodín de barrio</b> · '
+      + (reason ? esc(reason)
+                : "se añade a un barrio que ya tienes en tu mesa, sin completar")
+      + "</div>"
+      + (reason ? ""
+        : '<button type="button" class="abtn primary" data-act="wild">Elegir barrio</button>');
   } else if(card.type==="money"){
     html = '<div class="why"><b>'+card.value+' M</b> · para pagar alquileres y acciones</div>'
       + '<button type="button" class="abtn bank" data-act="bank">Guardar en el banco</button>';
@@ -3021,13 +3052,14 @@ function onHandCard(card){
   if(busy || guestBusy){ playSound("error"); toast("Un momento, se está resolviendo la jugada"); return; }
   if(playsLeft<=0){
     playSound("error");
-    toast(redundantWild(me())
+    toast(redundantWild(me()) && wildTargets(me()).length
       ? "Sin jugadas: mueve el comodín que sobra o termina tu turno"
       : "Ya has usado tus 3 jugadas: el turno pasa solo");
     return;
   }
   selectedUid = selectedUid===card.uid ? null : card.uid;
-  if(selectedUid!=null && actionInvalidReason(card)) playSound("error", 0.7);
+  if(selectedUid!=null && (actionInvalidReason(card)
+     || (card.type==="wild" && wildInvalidReason(me())))) playSound("error", 0.7);
   render();
 }
 
@@ -3186,6 +3218,11 @@ function paymentCardCost(p, attacker, c){
   else if(n===need-1) cost += 130;                      // a una de completar
   else cost += n*22;
   if(c.type==="wild") cost += 110;                      // comodín: casi nunca
+  /* Entregar la última propiedad normal que acompaña a un comodín lo
+     deja huérfano: se recoloca o vuelve a la mano, pero se pierde el
+     avance de ese barrio. */
+  if(c.type==="prop" && normalCountOf(p,c.assigned)===1
+     && propsOf(p,c.assigned).some(x=>x.type==="wild")) cost += 45;
   if(p.improvements[c.assigned]) cost += 90;
   if(attacker){
     const an = countOf(attacker,c.assigned), aneed = SETS[c.assigned].need;
@@ -3347,7 +3384,15 @@ async function pay(attacker, target, amount, reason, seq){
   addLog(esc(pname(target))+" "+verb(target,"pagas","paga")+" <b>"+paidSum+" M</b> a "+esc(pname(attacker))
     +" ("+chosen.map(cardLabel).map(esc).join(", ")+").");
   render();
+  /* Pagar puede dejar un comodín huérfano en cualquiera de las dos
+     mesas (al que paga, si entrega la propiedad que lo acompañaba; al
+     que cobra, si recibe un comodín de un barrio sin propiedad suya). */
+  await resolveOrphanWilds(target, seq);
+  if(seq!==gameSeq || phase!=="playing") return;
+  await resolveOrphanWilds(attacker, seq);
+  if(seq!==gameSeq || phase!=="playing") return;
   checkWin(attacker, seq);
+  if(phase==="playing") checkWin(target, seq);
   await sleep(450);
 }
 
@@ -3395,11 +3440,12 @@ async function maybeBlock(attacker, target, description, stake, counterDescripti
 }
 
 /* ================= Comodines ya bajados =================
-   Un comodín de tu mesa se puede mover a otro barrio cuando quieras
-   durante tu turno, sin gastar jugada. Lo que no se puede es añadir
-   cartas (propiedad, comodín, robo, intercambio o golpe) a un
-   conjunto ya completo: primero hay que mover el comodín fuera,
-   el conjunto queda incompleto y entonces sí cabe la carta nueva. */
+   Un comodín de tu mesa se puede mover gratis durante tu turno, pero
+   solo a otro barrio que ya tengas en tu mesa con propiedad normal y
+   sin completar: tampoco moviéndolo puede empezar un barrio. Y no se
+   pueden añadir cartas (propiedad, comodín, robo, intercambio o
+   golpe) a un conjunto ya completo: primero hay que mover el comodín
+   fuera, el conjunto queda incompleto y entonces sí cabe la nueva. */
 function redundantWild(p){
   return p && p.props.find(c=>c.type==="wild" && SETS[c.assigned]
     && countOf(p,c.assigned) > SETS[c.assigned].need) || null;
@@ -3407,7 +3453,7 @@ function redundantWild(p){
 function canMoveWild(p, card, color){
   return phase==="playing" && !!p && !!card && card.type==="wild"
     && p.props.includes(card) && !!SETS[color]
-    && color !== card.assigned && !isComplete(p, color);
+    && color !== card.assigned && canPlaceWild(p, color);
 }
 function applyWildMove(p, card, color){
   if(!canMoveWild(p, card, color)) return false;
@@ -3433,6 +3479,114 @@ function applyWildMove(p, card, color){
   return true;
 }
 
+/* ================= Comodín huérfano =================
+   Si te roban, te intercambian o pagas la propiedad que acompañaba a
+   un comodín (o recibes un comodín de un barrio del que no tienes
+   ninguna propiedad normal, o un Golpe deja suelto el comodín que
+   sobraba), el comodín se queda solo y hay que resolverlo en el
+   momento, aunque sea turno ajeno: su dueño elige a qué otro barrio
+   suyo incompleto (con propiedad normal) lo mueve; si no tiene
+   ninguno válido, vuelve a su mano. Bot: lo resuelve solo. Invitado:
+   prompt remoto con la opción automática habitual si no responde.
+   Local: modal; cerrarlo sin elegir aplica la opción automática.
+   No comprueba victoria: quien llama lo hace tras resolver a todos
+   los afectados, para que ningún huérfano quede sin resolver. */
+function applyOrphanWildChoice(p, card, dest){
+  const from = card.assigned;
+  const fromName = SETS[from] ? SETS[from].name : "su barrio";
+  const suyo = pname(p)==="Tú" ? "tu" : "su";
+  if(dest && canPlaceWild(p, dest)){
+    card.assigned = dest;
+    normalizeImprovements(p);
+    emitSound("swap");
+    addLog(esc(pname(p))+" "+verb(p,"mueves","mueve")+" "+suyo
+      +" comodín que se había quedado solo en <b>"+fromName+"</b> a <b>"
+      +SETS[dest].name+"</b> ("+countOf(p,dest)+"/"+SETS[dest].need+").");
+    if(p.isBot) lastPlay = {playerId:p.id, uid:card.uid,
+      label:pname(p)+" recoloca su comodín de "+fromName+" en "
+        +SETS[dest].name+" ("+countOf(p,dest)+"/"+SETS[dest].need+")"
+        +(isComplete(p,dest) ? " ★ ¡completa el barrio!" : ""),
+      card:{uid:card.uid, type:"wild", assigned:dest,
+        name:"Comodín de barrio", value:0}};
+  } else {
+    const i = p.props.indexOf(card);
+    if(i>=0) p.props.splice(i,1);
+    delete card.assigned;
+    p.hand.push(card);
+    normalizeImprovements(p);
+    emitSound("swap");
+    addLog(esc(pname(p))+" "+verb(p,"devuelves","devuelve")+" "+suyo
+      +" comodín que se había quedado solo en <b>"+fromName
+      +"</b> a "+suyo+" mano: no tiene otro barrio incompleto donde ponerlo.");
+    if(p.isBot) lastPlay = {playerId:p.id, uid:card.uid,
+      label:pname(p)+" devuelve a su mano el comodín que se había quedado solo en "+fromName,
+      card:{uid:card.uid, type:"wild", name:"Comodín de barrio", value:0}};
+  }
+  render();
+}
+async function localWildOrphanChoice(fromColor, targets, counts){
+  const fromName = SETS[fromColor] ? SETS[fromColor].name : "su barrio";
+  const sheetCard = '<div class="sheetcard">'
+    + cardHTML({uid:0,type:"wild",name:"Comodín de barrio",value:0}) + "</div>";
+  if(!targets.length){
+    await askChoice("Tu comodín se ha quedado solo",
+      "Ya no queda ninguna propiedad normal de <b>"+esc(fromName)
+      +"</b> junto a tu comodín, y no tienes otro barrio incompleto "
+      +"con propiedades donde ponerlo. Vuelve a tu mano.",
+      [{id:"hand", label:"Devolverlo a mi mano", primary:true}],
+      sheetCard);
+    return "hand";
+  }
+  const opts = targets.map(k=>({id:k,
+    label:SETS[k].name+"  "+counts[k]+"/"+SETS[k].need,
+    sub:counts[k]===SETS[k].need-1
+      ? "¡Te completa el conjunto! ★"
+      : "Se añade a este barrio de tu mesa",
+    dot:SETS[k].color}));
+  const v = await askChoice("Tu comodín se ha quedado solo",
+    "Ya no queda ninguna propiedad normal de <b>"+esc(fromName)
+    +"</b> junto a tu comodín. Elige a qué barrio tuyo incompleto lo "
+    +"mueves: un comodín no puede quedarse solo ni empezar un barrio.",
+    opts, sheetCard);
+  return targets.indexOf(v)>=0 ? v : null;
+}
+async function resolveOrphanWilds(p, seq){
+  seq = seq==null ? gameSeq : seq;
+  let guard = 0;
+  while(seq===gameSeq && phase==="playing" && p
+        && players.indexOf(p)>=0 && guard++<12){
+    const card = orphanWilds(p)[0];
+    if(!card) return;
+    const targets = wildTargets(p);
+    const counts = {};
+    targets.forEach(k=>{ counts[k] = countOf(p,k); });
+    const fallback = targets.length ? bestWildColor(p) : "hand";
+    let choice;
+    if(p.isBot){
+      choice = await awaitResponse(p, async()=>{
+        await sleep(550);
+        return fallback;
+      });
+    } else if(p.id===myId){
+      choice = await awaitResponse(p, ()=>
+        localWildOrphanChoice(card.assigned, targets, counts));
+    } else {
+      choice = await awaitResponse(p, ()=>askRemote(p, "wildOrphan",
+        {from:card.assigned, targets:targets, counts:counts}, fallback));
+    }
+    if(seq!==gameSeq || phase!=="playing" || players.indexOf(p)<0) return;
+    if(p.props.indexOf(card)<0) continue;
+    /* Revalidar la respuesta contra el estado actual: solo vale un
+       barrio válido de la lista; «a la mano» solo si no hay ninguno.
+       Cualquier otra cosa (sin respuesta, elección inválida) aplica
+       la opción automática segura. */
+    const dest = (typeof choice==="string" && targets.indexOf(choice)>=0
+        && canPlaceWild(p, choice)) ? choice
+      : (targets.length && canPlaceWild(p, fallback) ? fallback : null);
+    applyOrphanWildChoice(p, card, dest);
+  }
+}
+
 /* ================= Aplicar una jugada (solo anfitrión / solo) ================= */
 function removeFromHand(p, card){
   const i = p.hand.indexOf(card);
@@ -3445,8 +3599,10 @@ async function applyPlay(p, card, choice, seq){
      invitados: nada entra en un conjunto ya completo, el objetivo
      existe y no eres tú mismo, la carta robada/cambiada es suelta, la
      mejora va a un conjunto completo mejorable sin mejora, el
-     alquiler es de un barrio que tienes, comodín/propiedad no van al
-     banco… Si algo ilegal llegara hasta aquí (interfaz, bot o red),
+     alquiler es de un barrio que tienes, el comodín solo va a un
+     barrio tuyo con propiedad normal sin completar (nunca empieza un
+     barrio), comodín/propiedad no van al banco… Si algo ilegal
+     llegara hasta aquí (interfaz, bot o red),
      la jugada no se consume ni se descarta la carta. Y si la partida
      se reinició o se abandonó mientras se resolvía (seq distinta),
      esta resolución vieja no toca la partida nueva. */
@@ -3548,7 +3704,11 @@ async function applyPlay(p, card, choice, seq){
     normalizeImprovements(t); normalizeImprovements(p, true);
     emitSound("steal");
     addLog(esc(pname(p))+" se "+verb(p,"quedas","queda")+" con <b>"+esc(cardLabel(stolen))+"</b>.");
-    render(); checkWin(p, seq); await sleep(500);
+    render();
+    await resolveOrphanWilds(t, seq);
+    if(alive()) await resolveOrphanWilds(p, seq);
+    if(alive()){ checkWin(p, seq); if(alive()) checkWin(t, seq); }
+    await sleep(500);
   }
   else if(card.action==="intercambio"){
     const t = players[choice.targetId];
@@ -3568,7 +3728,11 @@ async function applyPlay(p, card, choice, seq){
     normalizeImprovements(p); normalizeImprovements(t);
     emitSound("swap");
     addLog("Intercambio hecho.");
-    render(); checkWin(p, seq); if(alive()) checkWin(t, seq); await sleep(500);
+    render();
+    await resolveOrphanWilds(t, seq);
+    if(alive()) await resolveOrphanWilds(p, seq);
+    if(alive()){ checkWin(p, seq); if(alive()) checkWin(t, seq); }
+    await sleep(500);
   }
   else if(card.action==="golpe"){
     const t = players[choice.targetId], color = choice.color;
@@ -3592,7 +3756,12 @@ async function applyPlay(p, card, choice, seq){
     emitSound("steal");
     addLog(esc(pname(p))+" se "+verb(p,"quedas","queda")+" con todo <b>"+SETS[color].name+"</b>"
       +(hadImprovement ? " (con su mejora ⌂+3)" : "")+".");
-    render(); checkWin(p, seq); await sleep(550);
+    render();
+    /* Si sobraba un comodín legado en el conjunto robado, se queda
+       suelto en la mesa de la víctima: huérfano, a resolver. */
+    await resolveOrphanWilds(t, seq);
+    if(alive()) checkWin(p, seq);
+    await sleep(550);
   }
   if(seq===gameSeq) render();
 }
@@ -3658,15 +3827,21 @@ async function chooseTargetsAndPlay(card){
   const others = players.filter(p=>p.id!==myId);
   const cancel = {id:"cancel",label:"Cancelar (no gastas la jugada)"};
   if(card.type==="wild"){
+    const targets = wildTargets(mine);
+    if(!targets.length){ toast(wildInvalidReason(mine)); return; }
     const v = await askChoice("Comodín de barrio",
-      "Elige de qué barrio hará esta carta. Durante tu turno podrás moverlo a otro barrio sin gastar jugada.",
+      "Elige a qué barrio de tu mesa se añade. Solo puede ir a un barrio que ya tengas, con al menos una propiedad normal y sin completar: no puede empezar un barrio nuevo. En tu turno podrás moverlo a otro barrio tuyo sin gastar jugada.",
       colorOptions(mine, SET_KEYS, k=>isComplete(mine,k)
           ? "Ya está completo: no se le puede añadir el comodín"
-          : (countOf(mine,k)===SETS[k].need-1?"¡Te completa el conjunto! ★":""))
-        .map(o=>isComplete(mine,o.id) ? Object.assign({},o,{disabled:true}) : o)
+          : normalCountOf(mine,k)===0
+            ? "No tienes propiedades de este barrio: un comodín no puede empezarlo"
+            : (countOf(mine,k)===SETS[k].need-1
+                ? "¡Te completa el conjunto! ★" : "Ya lo tienes en tu mesa"))
+        .map(o=>targets.indexOf(o.id)<0 ? Object.assign({},o,{disabled:true}) : o)
         .concat([cancel]),
       '<div class="sheetcard">'+cardHTML(card)+"</div>");
-    if(v && v!=="cancel") await commitPlay(card,{color:v});
+    if(v && v!=="cancel" && targets.indexOf(v)>=0)
+      await commitPlay(card,{color:v});
     return;
   }
   if(card.action==="roba2" || card.action==="fiesta"){ await commitPlay(card,{}); return; }
@@ -3761,6 +3936,23 @@ async function commitWildMove(card, color){
     return;
   }
   applyWildMove(me(), card, color);
+  /* Mover un comodín de un grupo de solo comodines (estado legado)
+     puede dejar otro huérfano: se resuelve igual que tras un robo. */
+  if(phase==="playing"){
+    await resolveOrphanWilds(me(), gameSeq);
+    if(phase==="playing") checkWin(me(), gameSeq);
+  }
+}
+/* Devolver a la mano un comodín huérfano sin barrio válido donde
+   ponerlo (solo se ofrece en ese caso; el anfitrión lo revalida). */
+async function commitWildReturn(card){
+  if(mode==="guest"){
+    guestBusy = true;
+    render();
+    sendToHost({t:"moveWild", cardUid:card.uid, color:"hand"});
+    return;
+  }
+  applyOrphanWildChoice(me(), card, null);
 }
 async function chooseWildMove(uid){
   if(phase!=="playing") return;
@@ -3768,28 +3960,47 @@ async function chooseWildMove(uid){
   if(busy || guestBusy){ toast("Un momento, se está resolviendo la jugada"); return; }
   const mine = me();
   const card = mine && mine.props.find(c=>c.uid===uid && c.type==="wild");
-  if(!card) return;
+  if(!card || !SETS[card.assigned]) return;
   const from = card.assigned;
+  const orphan = normalCountOf(mine, from)===0;
+  const targets = wildTargets(mine).filter(k=>k!==from);
   const cancel = {id:"cancel",label:"Cancelar (se queda en "+SETS[from].name+")"};
   const opts = colorOptions(mine, SET_KEYS.filter(k=>k!==from), k=>
       isComplete(mine,k)
         ? "Ya está completo: no se le puede añadir el comodín"
-        : (countOf(mine,k)===SETS[k].need-1
-            ? "¡Te completa el conjunto! ★"
-            : "Al moverlo, "+SETS[from].name+" queda "
-              +(countOf(mine,from)-1)+"/"+SETS[from].need))
-    .map(o=>isComplete(mine,o.id) ? Object.assign({},o,{disabled:true}) : o)
+        : normalCountOf(mine,k)===0
+          ? "No tienes propiedades de este barrio: un comodín no puede empezarlo"
+          : (countOf(mine,k)===SETS[k].need-1
+              ? "¡Te completa el conjunto! ★"
+              : "Al moverlo, "+SETS[from].name+" queda "
+                +(countOf(mine,from)-1)+"/"+SETS[from].need))
+    .map(o=>targets.indexOf(o.id)<0 ? Object.assign({},o,{disabled:true}) : o)
+    .concat(orphan && !targets.length
+      ? [{id:"hand", label:"Devolverlo a tu mano",
+          sub:"Se ha quedado solo y no tienes otro barrio incompleto donde ponerlo",
+          primary:true}]
+      : [])
     .concat([cancel]);
   const seq = gameSeq;
   busy = true; render();
   let moved = false;
   try{
-    const v = await askChoice("Mover comodín",
-      "Ahora está en <b>"+esc(SETS[from].name)+" "+countOf(mine,from)+"/"+SETS[from].need
-      +"</b>. Elige a qué barrio lo mueves: no gasta jugada.",
+    const lead = orphan
+      ? "Se ha quedado solo en <b>"+esc(SETS[from].name)
+        +"</b>, sin ninguna propiedad normal. "
+        +(targets.length
+          ? "Elige a qué barrio tuyo incompleto lo mueves: no gasta jugada."
+          : "No tienes otro barrio incompleto donde ponerlo: puede volver a tu mano.")
+      : "Ahora está en <b>"+esc(SETS[from].name)+" "+countOf(mine,from)+"/"+SETS[from].need
+        +"</b>. Elige a qué barrio tuyo lo mueves: solo a uno que ya tengas en tu mesa, con propiedad normal y sin completar. No gasta jugada.";
+    const v = await askChoice("Mover comodín", lead,
       opts,
       '<div class="sheetcard">'+cardHTML(card)+"</div>");
-    if(v && v!=="cancel" && seq===gameSeq){ await commitWildMove(card, v); moved = true; }
+    if(v==="hand" && orphan && !targets.length && seq===gameSeq){
+      await commitWildReturn(card); moved = true;
+    } else if(v && v!=="cancel" && targets.indexOf(v)>=0 && seq===gameSeq){
+      await commitWildMove(card, v); moved = true;
+    }
   } finally {
     if(seq===gameSeq){
       busy = false;
@@ -3803,27 +4014,39 @@ async function chooseWildMove(uid){
 }
 
 /* ================= Inteligencia de los bots ================= */
+/* Mejor barrio válido para un comodín: solo barrios ya en su mesa con
+   propiedad normal y sin completar. Sin ninguno, null: el comodín no
+   se puede bajar (ni empezar un barrio) y se queda en la mano. */
 function bestWildColor(p){
   let best = null, bestScore = -1;
-  for(const k of SET_KEYS){
-    if(isComplete(p,k)) continue;
+  for(const k of wildTargets(p)){
     const missing = SETS[k].need - countOf(p,k);
     const score = (missing===1?100:0) + countOf(p,k)*18 + SETS[k].rents[SETS[k].need-1];
     if(score>bestScore){ bestScore=score; best=k; }
   }
-  return best || "brisa";
+  return best;
 }
 /* Los bots también mueven sus comodines gratis en su turno: si uno
    sobra en un barrio completo (4/3) lo pasan a otro grupo, y si
-   moverlo completa un barrio sin romper otro completo, lo hacen. */
+   moverlo completa un barrio sin romper otro completo, lo hacen.
+   Siempre a barrios válidos; un huérfano (estado legado, porque tras
+   cada robo/pago se resuelve al momento) se recoloca o vuelve a la
+   mano si no hay barrio válido. */
 function botRearrangeWilds(p){
   let guard = 0;
   while(phase==="playing" && guard++ < 8){
     const wilds = p.props.filter(c=>c.type==="wild");
     if(!wilds.length) return;
+    const orphan = orphanWilds(p)[0];
+    if(orphan){
+      const dest = bestWildColor(p);
+      if(dest && applyWildMove(p, orphan, dest)) continue;
+      applyOrphanWildChoice(p, orphan, null);
+      continue;
+    }
     let did = false;
     for(const dest of SET_KEYS){
-      if(isComplete(p,dest) || countOf(p,dest)!==SETS[dest].need-1) continue;
+      if(!canPlaceWild(p,dest) || countOf(p,dest)!==SETS[dest].need-1) continue;
       const cand = wilds
         .filter(w=>w.assigned!==dest
           && !(isComplete(p,w.assigned)
@@ -3839,7 +4062,7 @@ function botRearrangeWilds(p){
     const red = redundantWild(p);
     if(!red) return;
     const dest = bestWildColor(p);
-    if(!dest || dest===red.assigned || isComplete(p,dest)) return;
+    if(!dest || dest===red.assigned || !canPlaceWild(p,dest)) return;
     if(!applyWildMove(p, red, dest)) return;
   }
 }
@@ -3851,7 +4074,7 @@ function botChooseMove(p){
     if(c.type==="prop" && !isComplete(p,c.color) && countOf(p,c.color)===SETS[c.color].need-1)
       return {card:c, choice:{}};
     if(c.type==="wild"){
-      const k = SET_KEYS.find(k=>!isComplete(p,k) && countOf(p,k)===SETS[k].need-1);
+      const k = SET_KEYS.find(k=>canPlaceWild(p,k) && countOf(p,k)===SETS[k].need-1);
       if(k) return {card:c, choice:{color:k}};
     }
   }
@@ -3939,7 +4162,8 @@ function botChooseMove(p){
     (countOf(p,b.color)-countOf(p,a.color)) || (b.value-a.value));
   if(propsInHand.length) return {card:propsInHand[0], choice:{}};
   const wild = find(c=>c.type==="wild");
-  if(wild) return {card:wild, choice:{color:bestWildColor(p)}};
+  const wildDest = wild ? bestWildColor(p) : null;
+  if(wild && wildDest) return {card:wild, choice:{color:wildDest}};
   if(bestRent && bestRent.total>0) return bestRent;
   if(roba2 && drawableCount()>0) return {card:roba2, choice:{}};
   if(robo){
@@ -4152,9 +4376,11 @@ async function endTurnFor(p, seq, auto){
 async function maybeAutoEndTurn(p, seq){
   if(seq!==gameSeq || phase!=="playing" || !p) return false;
   if(current!==p.id || playsLeft>0) return false;
-  /* Si te sobra un comodín en un barrio completo (4/3), el turno no
-     pasa solo: puedes moverlo gratis o terminar con el botón. */
-  if(!p.isBot && redundantWild(p)){
+  /* Si te sobra un comodín en un barrio completo (4/3) y tienes un
+     barrio válido al que moverlo, el turno no pasa solo: puedes
+     moverlo gratis o terminar con el botón. Sin barrio válido no hay
+     nada que mover y el turno pasa como siempre. */
+  if(!p.isBot && redundantWild(p) && wildTargets(p).length){
     if(!p._wildDelayLogged){
       p._wildDelayLogged = true;
       addLog("<b>"+esc(pname(p))+"</b> "+verb(p,"tienes","tiene")
@@ -4199,7 +4425,7 @@ async function showHelp(){
   }).join("");
   const actions = [
     ["star","linear-gradient(135deg,#c93a2e,#e07b24,#d9a400,#1d7a4f,#3d8bfd)",
-      "Comodín","Vale por cualquier barrio. En tu turno puedes moverlo a otro barrio sin gastar jugada."],
+      "Comodín","Solo puede añadirse a un barrio que ya tengas en tu mesa, con al menos una propiedad normal y sin completar: no puede empezar un barrio. En tu turno puedes moverlo a otro barrio tuyo sin gastar jugada. Si se queda solo porque te quitan la propiedad que lo acompañaba, lo mueves a otro barrio tuyo incompleto o vuelve a tu mano si no tienes ninguno."],
     ["tag","#3d8bfd","Alquiler de barrio","Todos los demás te pagan el alquiler de uno de los dos barrios de la carta."],
     ["tag","#7b4fd0","Alquiler a dedo","Eliges a un solo jugador: te paga el alquiler de un barrio tuyo."],
     ["hand","#37474f","Robo sigiloso","Quita una propiedad suelta a otro jugador."],
@@ -4274,8 +4500,8 @@ async function showPlayerDetail(p){
   const hasWild = p.props.some(c=>c.type==="wild");
   const wildNote = mineDetail && hasWild
     ? '<p class="lead">'+(canMove
-        ? "Es tu turno: puedes mover tus comodines a otro barrio sin gastar jugada."
-        : "Podrás mover tus comodines a otro barrio cuando sea tu turno.")+"</p>"
+        ? "Es tu turno: puedes mover tus comodines a otro barrio tuyo (con propiedad normal y sin completar) sin gastar jugada."
+        : "Podrás mover tus comodines a otro barrio tuyo cuando sea tu turno.")+"</p>"
     : "";
   const detailChoice = await openModal('<div class="detail-head"><h2>'
     + (mineDetail ? "Tu mesa" : esc(pname(p))+(p.isBot?" (bot)":"")) +"</h2>"
@@ -5874,6 +6100,20 @@ async function restoreHostSession(saved){
     toast("Has vuelto a tu partida: sala "+formatCode(roomCode));
     addLog("El anfitrión ha vuelto: la partida sigue en la sala "+formatCode(roomCode)+".", "sys");
     render();
+    /* Una sesión guardada por una versión anterior puede traer un
+       comodín huérfano (solo, sin propiedad normal): se resuelve al
+       restaurar, con la opción automática para quien aún no ha
+       vuelto a conectarse. */
+    if(players.some(pl=>orphanWilds(pl).length)){
+      busy = true; render();
+      for(const pl of players){
+        await resolveOrphanWilds(pl, gameSeq);
+        if(phase!=="playing") break;
+        checkWin(pl, gameSeq);
+        if(phase!=="playing") break;
+      }
+      busy = false; render();
+    }
     if(hostInfo.visibility==="public"){
       hostInfo.boardState = "empezada";
       hostInfo.boardStopAt = Date.now()+180000;
@@ -6444,7 +6684,10 @@ function handleGuestMessage(slot, msg){
       let value = msg.value;
       if(Array.isArray(value))
         value = value.slice(0,40).filter(v=>Number.isInteger(v));
-      else if(typeof value!=="boolean") value = null;
+      else if(typeof value!=="boolean"
+        && !(typeof value==="string"
+             && (value==="hand" || SET_KEYS.indexOf(value)>=0)))
+        value = null;
       pending.resolve(value);
     }
   }
@@ -6593,8 +6836,9 @@ function validGuestChoice(p, card, choice){
   /* Comodín y propiedad jamás van al banco, venga de quien venga. */
   if(choice.mode==="bank") return card.type==="action";
   if(card.type==="prop") return !isComplete(p, card.color);
-  if(card.type==="wild")
-    return SET_KEYS.indexOf(choice.color)>=0 && !isComplete(p, choice.color);
+  /* Comodín solo a un barrio ya en su mesa con propiedad normal y sin
+     completar: nadie empieza un barrio con un comodín. */
+  if(card.type==="wild") return canPlaceWild(p, choice.color);
   if(card.type!=="action" || !ACTIONS[card.action]) return false;
   const targetId = Number.isInteger(choice.targetId) ? choice.targetId : -1;
   const t = players[targetId];
@@ -6662,10 +6906,26 @@ async function handleGuestMoveWild(slot, msg){
     broadcastState(); return;
   }
   const card = p.props.find(c=>c.uid===msg.cardUid && c.type==="wild");
-  if(!card || SET_KEYS.indexOf(msg.color)<0
-     || !canMoveWild(p, card, msg.color)){ broadcastState(); return; }
+  /* «hand»: devolver a la mano un comodín huérfano, solo si no tiene
+     ningún barrio válido donde ponerlo. El resto: moverlo solo a un
+     barrio válido (canMoveWild exige propiedad normal sin completar). */
+  const toHand = msg.color==="hand";
+  if(!card || (toHand
+      ? (orphanWilds(p).indexOf(card)<0 || wildTargets(p).length>0)
+      : (SET_KEYS.indexOf(msg.color)<0 || !canMoveWild(p, card, msg.color)))){
+    broadcastState(); return;
+  }
   busy = true; waitingFor = null; render();
-  try{ applyWildMove(p, card, msg.color); }
+  try{
+    if(toHand) applyOrphanWildChoice(p, card, null);
+    else{
+      applyWildMove(p, card, msg.color);
+      if(phase==="playing"){
+        await resolveOrphanWilds(p, gameSeq);
+        if(phase==="playing") checkWin(p, gameSeq);
+      }
+    }
+  }
   catch(e){ /* estado resincronizado abajo */ }
   busy = false;
   if(phase!=="playing"){ render(); return; }
@@ -7242,6 +7502,15 @@ async function handleHostPrompt(msg){
     else if(msg.kind==="discard") value = await localDiscardChoice(
       sanitizeCards(payload.hand).slice(0,30),
       Math.max(0, Math.min(20, Number(payload.excess)||0)));
+    else if(msg.kind==="wildOrphan"){
+      const targets = Array.isArray(payload.targets)
+        ? payload.targets.filter(k=>SETS[k]).slice(0,10) : [];
+      const counts = {};
+      targets.forEach(k=>{ counts[k] = Math.max(0, Math.min(9,
+        Number(payload.counts && payload.counts[k])||0)); });
+      value = await localWildOrphanChoice(
+        SETS[payload.from] ? payload.from : null, targets, counts);
+    }
   }catch(e){ value = null; }
   clearWaitingFor(me());
   render();
