@@ -345,6 +345,63 @@
       .wish-chip .wish-count { color: var(--muted); font-weight: 700; font-size: 0.9rem; }
       .wishes-summary { color: var(--muted); margin: 14px 0 0; font-weight: 700; }
       .wishes-summary strong { color: var(--ink); }
+
+      /* A link inside a wish is never shown as the whole address: it becomes
+         a short pill («Ver en amazon.es ↗») next to the wish text, or on its
+         own when the wish is just the link. Same pill in the organizer
+         preview and on the private card; only the colours adapt. */
+      .wish-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 38px;
+        padding: 6px 14px;
+        margin: 3px 4px 3px 0;
+        border-radius: 999px;
+        background: var(--green);
+        color: var(--green-ink);
+        font-weight: 800;
+        font-size: 0.93em;
+        line-height: 1.25;
+        text-decoration: none;
+        vertical-align: middle;
+        max-width: 100%;
+      }
+      .wish-link:hover { background: var(--green-deep); color: #ffffff; text-decoration: underline; }
+      .wish-link .wish-link-label { min-width: 0; overflow-wrap: anywhere; }
+      .wish-link .wish-link-arrow { font-size: 0.95em; line-height: 1; flex: 0 0 auto; }
+
+      /* Organizer live preview: the textarea keeps the raw text for editing,
+         this shows exactly how each list will look on the private card. */
+      .wish-preview {
+        margin-top: 18px;
+        background: var(--surface-2);
+        border: 1.5px dashed var(--line);
+        border-radius: 14px;
+        padding: 16px 18px 18px;
+      }
+      .wish-preview-title {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-size: 1.22rem;
+        margin: 0;
+      }
+      .wish-preview-note { color: var(--muted); margin: 4px 0 0; font-size: 0.94rem; }
+      .wish-preview-person { margin-top: 16px; }
+      .wish-preview-person:first-child { margin-top: 12px; }
+      .wish-preview-name { font-weight: 900; margin: 0 0 6px; overflow-wrap: anywhere; }
+      .wish-preview ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+      .wish-preview li {
+        padding-left: 1.35rem;
+        position: relative;
+        overflow-wrap: anywhere;
+      }
+      .wish-preview li::before {
+        content: "✦";
+        color: var(--gold);
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
       .btn-draw {
         width: 100%;
         font-size: 1.12rem;
@@ -552,7 +609,9 @@
         left: 0;
         top: 0;
       }
-      .wishlist a { color: #f0c35c; overflow-wrap: anywhere; }
+      .wishlist .wish-link { background: #f0c35c; color: #2a1f05; }
+      .wishlist .wish-link:hover { background: #ffd97a; color: #2a1f05; }
+      .wishlist .wish-link:focus-visible { outline-color: #ffffff; }
       .budget-reminder {
         background: #f0c35c;
         color: #2a1f05;
@@ -687,6 +746,7 @@
       #view-organize.list-hidden #wishes-input,
       #view-organize.list-hidden #wish-chips,
       #view-organize.list-hidden #wishes-summary,
+      #view-organize.list-hidden #wish-preview,
       #view-organize.list-hidden #wishes-error,
       #view-organize.list-hidden #sent-progress,
       #view-organize.list-hidden #link-list { display: none !important; }
@@ -892,11 +952,25 @@
               toca regalar, cada amigo verá únicamente la lista de deseos de su
               destinatario, nunca las de los demás. Recuerda pedir ideas que
               encajen en el presupuesto de <strong>50&nbsp;€</strong>.
+              Si un deseo lleva un enlace, pégalo tal cual junto al texto
+              (por ejemplo <span class="fmt">zapatillas rojas https://…</span>):
+              no se verá la dirección entera, sino un botón corto tipo
+              «Ver en amazon.es&nbsp;↗» que lo abre en otra pestaña.
             </p>
             <textarea id="wishes-input" maxlength="300000" placeholder="Robert: libro de cocina, calcetines de colores&#10;Ana: una planta, chocolate" aria-label="Listas de deseos, una persona por línea, con el formato Nombre, dos puntos y sus deseos separados por comas"></textarea>
             <div class="error hidden" id="wishes-error" role="alert"></div>
             <ul class="wish-chips" id="wish-chips"></ul>
             <p class="wishes-summary" id="wishes-summary"></p>
+            <div class="wish-preview hidden" id="wish-preview">
+              <p class="wish-preview-title">Así se verán los deseos</p>
+              <p class="wish-preview-note">
+                Vista previa en vivo: cada amigo verá solo la lista de su
+                destinatario en su tarjeta privada, con los enlaces como
+                botones cortos. Arriba, en el cuadro de texto, sigue estando
+                el texto completo para poder editarlo.
+              </p>
+              <div id="wish-preview-body"></div>
+            </div>
           </div>
 
           <div class="draw-zone">
@@ -1637,6 +1711,109 @@
             .map(function (item) { return item.trim(); })
             .filter(Boolean);
         }
+
+        /* A wish may be (or contain) a link. The stored text never changes —
+           wishes still travel as plain text inside each individual link, so
+           links generated before this change display the same way — but when
+           rendering, an http(s) address is never shown whole: it becomes a
+           short pill («Ver en amazon.es ↗») beside the wish text, or alone
+           when the wish is just the link. Built with DOM nodes only, so wish
+           text can never inject markup, and only http/https is ever linked. */
+        // Sentence punctuation stuck to the end of a pasted link is not part
+        // of the address; a closing bracket only counts as punctuation when
+        // it is unbalanced, so «…/Regalo_(navidad)» keeps its parenthesis.
+        function trimWishUrl(part) {
+          var url = part, trailing = "";
+          while (url.length > 8) {
+            var last = url.charAt(url.length - 1);
+            var strip = ".,;:!?".indexOf(last) !== -1 ||
+              last === "'" || last === '"' || last === "»" || last === "”";
+            if (!strip && (last === ")" || last === "]" || last === "}")) {
+              var open = last === ")" ? "(" : last === "]" ? "[" : "{";
+              var opens = url.split(open).length - 1;
+              var closes = url.split(last).length - 1;
+              strip = closes > opens;
+            }
+            if (!strip) break;
+            trailing = last + trailing;
+            url = url.slice(0, -1);
+          }
+          return { url: url, trailing: trailing };
+        }
+        function wishLinkHost(url) {
+          try {
+            var parsed = new URL(url);
+            if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+            var host = (parsed.hostname || "").replace(/^www\./i, "");
+            return host || null;
+          } catch (e) {
+            return null;
+          }
+        }
+        function appendWishText(li, text) {
+          String(text || "").split(/(https?:\/\/[^\s]+)/gi).forEach(function (part) {
+            if (!part) return;
+            if (/^https?:\/\//i.test(part)) {
+              var trimmed = trimWishUrl(part);
+              var host = wishLinkHost(trimmed.url);
+              if (host) {
+                var label = host.length > 26 ? host.slice(0, 25) + "…" : host;
+                var a = document.createElement("a");
+                a.className = "wish-link";
+                a.href = trimmed.url;
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+                a.title = trimmed.url;
+                a.setAttribute("aria-label",
+                  "Ver en " + host + " (se abre en una pestaña nueva)");
+                var labelSpan = document.createElement("span");
+                labelSpan.className = "wish-link-label";
+                labelSpan.textContent = "Ver en " + label;
+                a.appendChild(labelSpan);
+                var arrow = document.createElement("span");
+                arrow.className = "wish-link-arrow";
+                arrow.setAttribute("aria-hidden", "true");
+                arrow.textContent = "↗";
+                a.appendChild(arrow);
+                li.appendChild(a);
+                if (trimmed.trailing) {
+                  li.appendChild(document.createTextNode(trimmed.trailing));
+                }
+                return;
+              }
+              // Not a usable http(s) address: show it as the plain text it is.
+              li.appendChild(document.createTextNode(part));
+            } else {
+              li.appendChild(document.createTextNode(part));
+            }
+          });
+        }
+        // Organizer live preview of the parsed wishlists, rendered with the
+        // same pills the private card uses. Hidden while there is nothing
+        // valid to preview; the textarea above keeps the raw editable text.
+        function renderWishPreview(entries) {
+          var preview = $("wish-preview");
+          var body = $("wish-preview-body");
+          if (!preview || !body) return;
+          body.innerHTML = "";
+          preview.classList.toggle("hidden", !entries.length);
+          entries.forEach(function (entry) {
+            var person = document.createElement("div");
+            person.className = "wish-preview-person";
+            var name = document.createElement("p");
+            name.className = "wish-preview-name";
+            name.textContent = entry.name;
+            person.appendChild(name);
+            var ul = document.createElement("ul");
+            entry.items.forEach(function (item) {
+              var li = document.createElement("li");
+              appendWishText(li, item);
+              ul.appendChild(li);
+            });
+            person.appendChild(ul);
+            body.appendChild(person);
+          });
+        }
         function parseWishlists() {
           var wishlists = {}, errors = [], entries = [];
           var lines = wishesInput.value.split(/\n/);
@@ -1789,6 +1966,7 @@
               (wishParsed.entries.length === 1 ? "persona" : "personas") + " con lista de deseos" +
               (withoutList > 0 ? " · " + withoutList + " sin lista" : "");
           }
+          renderWishPreview(wishParsed.entries);
 
           if (participants.length === 0) {
             countLine.textContent = "";
@@ -2760,32 +2938,6 @@
           document.documentElement.classList.remove("private-link");
         }
 
-        // A wish may be (or contain) a link: render URLs as tappable links,
-        // everything else as plain text. Built with DOM nodes only, so wish
-        // text can never inject markup into the card.
-        function appendWishText(li, text) {
-          text.split(/(https?:\/\/[^\s]+)/g).forEach(function (part) {
-            if (!part) return;
-            if (/^https?:\/\//.test(part)) {
-              // Sentence punctuation stuck to the end of a pasted link is
-              // not part of the address.
-              var trailing = "";
-              var url = part.replace(/[.,;:!?)\]]+$/, function (match) {
-                trailing = match;
-                return "";
-              });
-              var a = document.createElement("a");
-              a.href = url;
-              a.target = "_blank";
-              a.rel = "noopener noreferrer";
-              a.textContent = url;
-              li.appendChild(a);
-              if (trailing) li.appendChild(document.createTextNode(trailing));
-            } else {
-              li.appendChild(document.createTextNode(part));
-            }
-          });
-        }
         function renderWishlist(payload) {
           var items = payload.wish ? splitWishItems(payload.wish) : [];
           var box = $("wishlist-box");
