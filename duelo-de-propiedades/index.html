@@ -771,6 +771,19 @@ button.pcard{cursor:pointer}
 @media (prefers-color-scheme: dark){ .warnbox{background:#3a2c14;color:#f3d9a8;border-color:#6b5322} }
 .sheetcard{margin:2px auto 14px;display:flex;justify-content:center}
 .sheetcard .pcard{--cw:128px;cursor:default}
+/* Selector de comodín: carta y opciones compactas para que el diálogo
+   quepa entero en móvil sin scroll interno (solo lista barrios válidos). */
+.sheetcard.compact{margin-bottom:10px}
+.sheetcard.compact .pcard{--cw:96px}
+.sheetcard.tiny .pcard{--cw:76px}
+.opt.compact{padding:9px 14px;min-height:50px}
+/* Muchos destinos válidos: dos columnas para que quepan sin scroll. */
+.opts.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts.grid2 .opt{font-size:14.5px;padding:8px 10px;gap:8px;min-height:52px}
+.opts.grid2 .opt small{font-size:12px}
+.opts.grid2 .opt .dot{width:15px;height:15px}
+.opts.grid2 .opt .price{font-size:15px}
+.opts.grid2 .opt:last-child{grid-column:1/-1}
 .paygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px;margin-bottom:12px}
 .paygrid .pcard{--cw:104px;width:100%;height:auto;aspect-ratio:.705;font-size:12.5px}
 .paytotal{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15.5px;margin-bottom:12px;flex-wrap:wrap}
@@ -3110,22 +3123,22 @@ $("sheet").addEventListener("click", e=>{
   const b = e.target.closest("[data-choice]");
   if(b && !b.disabled) closeModal(b.dataset.choice);
 });
-function optionsHTML(opts){
-  return '<div class="opts">'+opts.map(o =>
-    '<button type="button" class="opt'+(o.primary?" primary":"")+'" data-choice="'+esc(o.id)+'"'+(o.disabled?" disabled":"")+'>'
+function optionsHTML(opts, optsClass){
+  return '<div class="opts'+(optsClass?" "+esc(optsClass):"")+'">'+opts.map(o =>
+    '<button type="button" class="opt'+(o.primary?" primary":"")+(o.cls?" "+esc(o.cls):"")+'" data-choice="'+esc(o.id)+'"'+(o.disabled?" disabled":"")+'>'
     + (o.dot ? '<span class="dot" style="background:'+sanitizeColor(o.dot,"#888888")+'"></span>' : "")
     + '<span class="grow">'+esc(o.label)+(o.sub?'<small>'+esc(o.sub)+'</small>':"")+"</span>"
     + (o.price ? '<span class="price">'+esc(o.price)+'</span>' : "")
     + "</button>").join("")+"</div>";
 }
-async function askChoice(title, lead, opts, extraHTML){
+async function askChoice(title, lead, opts, extraHTML, optsClass){
   return openModal("<h2>"+esc(title)+"</h2>"
     + (lead ? '<p class="lead">'+lead+"</p>" : "")
-    + (extraHTML||"") + optionsHTML(opts));
+    + (extraHTML||"") + optionsHTML(opts, optsClass));
 }
-function colorOptions(p, keys, subFn){
+function colorOptions(p, keys, subFn, cls){
   return keys.map(k=>({id:k, label:SETS[k].name+"  "+countOf(p,k)+"/"+SETS[k].need,
-    sub:subFn?subFn(k):"", dot:SETS[k].color,
+    sub:subFn?subFn(k):"", dot:SETS[k].color, cls:cls||"",
     price:countOf(p,k)?rentFor(p,k)+" M":""}));
 }
 /* ================= Victoria ================= */
@@ -3526,18 +3539,19 @@ function applyOrphanWildChoice(p, card, dest){
 }
 async function localWildOrphanChoice(fromColor, targets, counts){
   const fromName = SETS[fromColor] ? SETS[fromColor].name : "su barrio";
-  const sheetCard = '<div class="sheetcard">'
+  const sheetCard = '<div class="sheetcard compact'+(targets.length>4?" tiny":"")+'">'
     + cardHTML({uid:0,type:"wild",name:"Comodín de barrio",value:0}) + "</div>";
   if(!targets.length){
     await askChoice("Tu comodín se ha quedado solo",
       "Ya no queda ninguna propiedad normal de <b>"+esc(fromName)
       +"</b> junto a tu comodín, y no tienes otro barrio incompleto "
-      +"con propiedades donde ponerlo. Vuelve a tu mano.",
-      [{id:"hand", label:"Devolverlo a mi mano", primary:true}],
+      +"donde ponerlo. Vuelve a tu mano.",
+      [{id:"hand", cls:"compact", label:"Devolverlo a mi mano", primary:true}],
       sheetCard);
     return "hand";
   }
-  const opts = targets.map(k=>({id:k,
+  /* Solo barrios válidos: incompletos y ya en tu mesa. */
+  const opts = targets.map(k=>({id:k, cls:"compact",
     label:SETS[k].name+"  "+counts[k]+"/"+SETS[k].need,
     sub:counts[k]===SETS[k].need-1
       ? "¡Te completa el conjunto! ★"
@@ -3545,9 +3559,8 @@ async function localWildOrphanChoice(fromColor, targets, counts){
     dot:SETS[k].color}));
   const v = await askChoice("Tu comodín se ha quedado solo",
     "Ya no queda ninguna propiedad normal de <b>"+esc(fromName)
-    +"</b> junto a tu comodín. Elige a qué barrio tuyo incompleto lo "
-    +"mueves: un comodín no puede quedarse solo ni empezar un barrio.",
-    opts, sheetCard);
+    +"</b> junto a tu comodín. Elige a qué barrio tuyo incompleto lo mueves.",
+    opts, sheetCard, targets.length>4 ? "grid2" : "");
   return targets.indexOf(v)>=0 ? v : null;
 }
 async function resolveOrphanWilds(p, seq){
@@ -3827,19 +3840,18 @@ async function chooseTargetsAndPlay(card){
   const others = players.filter(p=>p.id!==myId);
   const cancel = {id:"cancel",label:"Cancelar (no gastas la jugada)"};
   if(card.type==="wild"){
+    /* Solo se listan los barrios válidos: incompletos y ya en tu mesa
+       con propiedad normal. Nada de opciones deshabilitadas. */
     const targets = wildTargets(mine);
     if(!targets.length){ toast(wildInvalidReason(mine)); return; }
     const v = await askChoice("Comodín de barrio",
-      "Elige a qué barrio de tu mesa se añade. Solo puede ir a un barrio que ya tengas, con al menos una propiedad normal y sin completar: no puede empezar un barrio nuevo. En tu turno podrás moverlo a otro barrio tuyo sin gastar jugada.",
-      colorOptions(mine, SET_KEYS, k=>isComplete(mine,k)
-          ? "Ya está completo: no se le puede añadir el comodín"
-          : normalCountOf(mine,k)===0
-            ? "No tienes propiedades de este barrio: un comodín no puede empezarlo"
-            : (countOf(mine,k)===SETS[k].need-1
-                ? "¡Te completa el conjunto! ★" : "Ya lo tienes en tu mesa"))
-        .map(o=>targets.indexOf(o.id)<0 ? Object.assign({},o,{disabled:true}) : o)
-        .concat([cancel]),
-      '<div class="sheetcard">'+cardHTML(card)+"</div>");
+      "Elige a qué barrio de tu mesa se añade: solo aparecen tus barrios incompletos. En tu turno podrás moverlo a otro sin gastar jugada.",
+      colorOptions(mine, targets, k=>countOf(mine,k)===SETS[k].need-1
+          ? "¡Te completa el conjunto! ★"
+          : "Se añade a este barrio de tu mesa", "compact")
+        .concat([Object.assign({},cancel,{cls:"compact"})]),
+      '<div class="sheetcard compact'+(targets.length>4?" tiny":"")+'">'+cardHTML(card)+"</div>",
+      targets.length>4 ? "grid2" : "");
     if(v && v!=="cancel" && targets.indexOf(v)>=0)
       await commitPlay(card,{color:v});
     return;
@@ -3964,19 +3976,17 @@ async function chooseWildMove(uid){
   const from = card.assigned;
   const orphan = normalCountOf(mine, from)===0;
   const targets = wildTargets(mine).filter(k=>k!==from);
-  const cancel = {id:"cancel",label:"Cancelar (se queda en "+SETS[from].name+")"};
-  const opts = colorOptions(mine, SET_KEYS.filter(k=>k!==from), k=>
-      isComplete(mine,k)
-        ? "Ya está completo: no se le puede añadir el comodín"
-        : normalCountOf(mine,k)===0
-          ? "No tienes propiedades de este barrio: un comodín no puede empezarlo"
-          : (countOf(mine,k)===SETS[k].need-1
-              ? "¡Te completa el conjunto! ★"
-              : "Al moverlo, "+SETS[from].name+" queda "
-                +(countOf(mine,from)-1)+"/"+SETS[from].need))
-    .map(o=>targets.indexOf(o.id)<0 ? Object.assign({},o,{disabled:true}) : o)
+  const cancel = {id:"cancel", cls:"compact",
+    label:"Cancelar (se queda en "+SETS[from].name+")"};
+  /* Solo barrios válidos de destino; sin ninguno, mensaje breve y
+     cancelar (o volver a la mano si está huérfano). */
+  const opts = colorOptions(mine, targets, k=>
+      countOf(mine,k)===SETS[k].need-1
+        ? "¡Te completa el conjunto! ★"
+        : "Al moverlo, "+SETS[from].name+" queda "
+          +(countOf(mine,from)-1)+"/"+SETS[from].need, "compact")
     .concat(orphan && !targets.length
-      ? [{id:"hand", label:"Devolverlo a tu mano",
+      ? [{id:"hand", cls:"compact", label:"Devolverlo a tu mano",
           sub:"Se ha quedado solo y no tienes otro barrio incompleto donde ponerlo",
           primary:true}]
       : [])
@@ -3987,15 +3997,19 @@ async function chooseWildMove(uid){
   try{
     const lead = orphan
       ? "Se ha quedado solo en <b>"+esc(SETS[from].name)
-        +"</b>, sin ninguna propiedad normal. "
+        +"</b>, sin propiedad normal. "
         +(targets.length
           ? "Elige a qué barrio tuyo incompleto lo mueves: no gasta jugada."
           : "No tienes otro barrio incompleto donde ponerlo: puede volver a tu mano.")
       : "Ahora está en <b>"+esc(SETS[from].name)+" "+countOf(mine,from)+"/"+SETS[from].need
-        +"</b>. Elige a qué barrio tuyo lo mueves: solo a uno que ya tengas en tu mesa, con propiedad normal y sin completar. No gasta jugada.";
+        +"</b>. "
+        +(targets.length
+          ? "Elige a qué barrio tuyo incompleto lo mueves: no gasta jugada."
+          : "No tienes otro barrio incompleto donde moverlo.");
     const v = await askChoice("Mover comodín", lead,
       opts,
-      '<div class="sheetcard">'+cardHTML(card)+"</div>");
+      '<div class="sheetcard compact'+(targets.length>4?" tiny":"")+'">'+cardHTML(card)+"</div>",
+      targets.length>4 ? "grid2" : "");
     if(v==="hand" && orphan && !targets.length && seq===gameSeq){
       await commitWildReturn(card); moved = true;
     } else if(v && v!=="cancel" && targets.indexOf(v)>=0 && seq===gameSeq){
