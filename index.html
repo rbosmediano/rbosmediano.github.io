@@ -1,19 +1,753 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Robert Bosmediano</title>
-  <style>
-    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #101828; color: #f9fafb; }
-    main { text-align: center; padding: 2rem; }
-    a { color: #7dd3fc; }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="Portfolio de Robert Bosmediano, desarrollador backend junior especializado en Python, FastAPI y SQL, con experiencia en datos e ingeniería de datos. Santander · Remoto en España." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e7c86'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3ERB%3C/text%3E%3C/svg%3E" />
+<title>Robert Bosmediano — Desarrollador backend junior | Python, FastAPI y SQL</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f4f7f9;
+    --bg-soft:#eaf0f3;
+    --surface:#ffffff;
+    --surface-2:#eef4f6;
+    --ink:#10202f;
+    --ink-2:#3d5265;
+    --muted:#64798a;
+    --line:#d8e2e8;
+    --accent:#0e7c86;
+    --accent-ink:#ffffff;
+    --accent-soft:#e0f0f1;
+    --amber:#d98a1f;
+    --amber-soft:#fdf0dc;
+    --nav-bg:rgba(244,247,249,.88);
+    --shadow:0 18px 44px rgba(16,42,60,.10);
+    --shadow-sm:0 6px 20px rgba(16,42,60,.08);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1522;
+      --bg-soft:#0e1b2c;
+      --surface:#122236;
+      --surface-2:#16293f;
+      --ink:#e9eff5;
+      --ink-2:#c3d2de;
+      --muted:#93a9ba;
+      --line:#22384f;
+      --accent:#2bb3bf;
+      --accent-ink:#06222a;
+      --accent-soft:#12333d;
+      --amber:#f0b45a;
+      --amber-soft:#33270f;
+      --nav-bg:rgba(11,21,34,.88);
+      --shadow:0 18px 44px rgba(0,0,0,.38);
+      --shadow-sm:0 6px 20px rgba(0,0,0,.30);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition:none!important;animation:none!important}
+  }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16.5px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  ::selection{background:var(--accent);color:var(--accent-ink)}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  .mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+
+  /* ---------- Nav ---------- */
+  .nav{
+    position:sticky;top:0;z-index:20;
+    background:var(--nav-bg);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{display:flex;align-items:center;gap:18px;min-height:58px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;letter-spacing:-.01em;padding:8px 0}
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;flex:0 0 auto;
+    background:var(--accent);color:var(--accent-ink);
+    display:grid;place-items:center;font-size:.82rem;font-weight:800;letter-spacing:.02em;
+  }
+  .nav-links{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  .nav-links a{
+    color:var(--ink-2);text-decoration:none;font-size:.93rem;font-weight:600;
+    padding:9px 12px;border-radius:10px;min-height:40px;display:inline-flex;align-items:center;
+  }
+  .nav-links a:hover{color:var(--ink);background:var(--surface-2)}
+  @media (max-width:640px){
+    .brand-name{display:none}
+    .nav-links{flex-wrap:nowrap}
+    .nav-links a{padding:9px 8px;font-size:.88rem;white-space:nowrap}
+    .nav-links a:nth-child(3),.nav-links a:nth-child(4){display:none}
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{padding:64px 0 54px;background:
+    radial-gradient(720px 380px at 88% -8%, var(--accent-soft), transparent 65%),
+    radial-gradient(560px 320px at -10% 10%, var(--amber-soft), transparent 60%),
+    var(--bg);
+    border-bottom:1px solid var(--line);
+  }
+  .hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:44px;align-items:center}
+  @media (max-width:860px){.hero-grid{grid-template-columns:1fr;gap:34px}.hero{padding:44px 0 42px}}
+  .avail{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:7px 14px 7px 11px;font-size:.86rem;font-weight:650;color:var(--ink-2);
+    box-shadow:var(--shadow-sm);
+  }
+  .avail .dot{width:9px;height:9px;border-radius:50%;background:#2ea36b;flex:0 0 auto;box-shadow:0 0 0 4px rgba(46,163,107,.18)}
+  h1{
+    margin:20px 0 0;font-size:clamp(2.35rem,6vw,3.6rem);line-height:1.05;
+    letter-spacing:-.028em;font-weight:800;
+  }
+  .role{margin:14px 0 0;font-size:clamp(1.12rem,2.6vw,1.38rem);font-weight:700;color:var(--accent);letter-spacing:-.01em;line-height:1.35}
+  .sub{margin:8px 0 0;font-size:1.06rem;color:var(--ink-2)}
+  .where{margin:16px 0 0;color:var(--muted);font-size:.97rem;display:flex;align-items:flex-start;gap:8px}
+  .where svg{flex:0 0 auto;margin-top:4px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;align-items:center}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;min-height:48px;
+    padding:12px 22px;border-radius:13px;font-weight:700;font-size:.99rem;
+    text-decoration:none;border:1.5px solid transparent;transition:transform .15s ease,background .15s ease,border-color .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:var(--accent);color:var(--accent-ink)}
+  /* Botones de GitHub y LinkedIn: una única clase compartida en toda la página */
+  .social-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    min-height:48px;padding:12px 22px;border-radius:13px;
+    background:var(--surface);color:var(--ink);
+    border:1.5px solid var(--line);
+    font-family:inherit;font-size:.99rem;font-weight:700;line-height:1.2;letter-spacing:normal;
+    text-decoration:none;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .social-btn svg{width:19px;height:19px;flex:0 0 auto}
+  .social-btn:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+  .social-btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+  /* Pipeline card (hero visual) */
+  .pipeline{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px 22px 18px;
+  }
+  .pipeline-head{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+  .pipeline-head .tl{width:11px;height:11px;border-radius:50%}
+  .pipeline-head .tl:nth-child(1){background:#e0655a}
+  .pipeline-head .tl:nth-child(2){background:#e8b34b}
+  .pipeline-head .tl:nth-child(3){background:#4caf7d}
+  .pipeline-title{margin-left:6px;font-size:.83rem;color:var(--muted);font-weight:600}
+  .pipe-steps{display:grid;gap:0}
+  .pipe-step{display:flex;gap:14px;align-items:flex-start;position:relative;padding:9px 0}
+  .pipe-step:not(:last-child)::before{
+    content:"";position:absolute;left:19px;top:52px;bottom:-6px;width:2px;
+    background:repeating-linear-gradient(to bottom,var(--line) 0 5px,transparent 5px 10px);
+  }
+  .pipe-icon{
+    width:40px;height:40px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);position:relative;z-index:1;
+  }
+  .pipe-step.amber .pipe-icon{background:var(--amber-soft);color:var(--amber)}
+  .pipe-step h3{margin:1px 0 1px;font-size:.99rem;line-height:1.35}
+  .pipe-step p{margin:0;font-size:.88rem;color:var(--muted);line-height:1.45}
+  .pipe-foot{
+    margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);
+    font-size:.86rem;color:var(--muted);line-height:1.5;
+  }
+  .pipe-foot strong{color:var(--ink-2)}
+
+  /* ---------- Sections ---------- */
+  section{padding:58px 0}
+  section.alt{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .sec-head{margin-bottom:30px;max-width:680px}
+  .sec-tag{
+    display:inline-block;font-size:.78rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:8px;
+  }
+  h2{margin:0;font-size:clamp(1.55rem,3.6vw,2.05rem);letter-spacing:-.022em;line-height:1.15;font-weight:800}
+  .sec-lead{margin:10px 0 0;color:var(--ink-2);font-size:1.02rem}
+
+  .about-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:36px;align-items:start}
+  @media (max-width:820px){.about-grid{grid-template-columns:1fr}}
+  .about-text p{margin:0 0 16px;color:var(--ink-2);font-size:1.04rem}
+  .about-text p strong{color:var(--ink)}
+  .facts{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:8px 22px;box-shadow:var(--shadow-sm)}
+  .fact{display:flex;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .fact:last-child{border-bottom:none}
+  .fact svg{flex:0 0 auto;margin-top:3px;color:var(--accent)}
+  .fact b{display:block;font-size:.95rem;line-height:1.4}
+  .fact span{color:var(--muted);font-size:.9rem;line-height:1.45}
+
+  /* ---------- Projects ---------- */
+  .projects{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  @media (max-width:960px){.projects{grid-template-columns:1fr 1fr}}
+  @media (max-width:620px){.projects{grid-template-columns:1fr}}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-sm);
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .card-art{height:168px;flex:0 0 auto}
+  .card-art svg{display:block;width:100%;height:100%}
+  .card-body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+  .card-body h3{margin:0;font-size:1.18rem;letter-spacing:-.01em}
+  .card-body p{margin:9px 0 0;color:var(--ink-2);font-size:.96rem;flex:1}
+  .shows{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:.88rem;color:var(--muted);line-height:1.5}
+  .shows b{color:var(--accent);font-weight:750}
+  .card-link{
+    margin-top:16px;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+    min-height:44px;padding:10px 18px;border-radius:11px;border:1.5px solid transparent;
+    background:var(--accent-soft);color:var(--accent);font-weight:750;font-size:.95rem;text-decoration:none;
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  .card-link:hover{background:var(--accent);color:var(--accent-ink)}
+  .card-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .card-links .card-link{margin-top:0}
+  .card-link.secondary{background:transparent;border-color:var(--line);color:var(--ink-2)}
+  .card-link.secondary:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .project-group + .project-group{margin-top:52px}
+  .group-head{margin-bottom:22px;max-width:720px}
+  .group-head h3{margin:0;font-size:clamp(1.22rem,2.6vw,1.45rem);letter-spacing:-.018em;line-height:1.25}
+  .group-head p{margin:8px 0 0;color:var(--ink-2);font-size:.99rem}
+  .projects.two{grid-template-columns:repeat(2,1fr)}
+  @media (max-width:620px){.projects.two{grid-template-columns:1fr}}
+  .card-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+  .card-meta span{
+    background:var(--surface-2);border:1px solid var(--line);border-radius:999px;
+    padding:4px 11px;font-size:.82rem;font-weight:650;color:var(--ink-2);line-height:1.45;
+  }
+  .card-meta .year{background:var(--amber-soft);border-color:transparent;color:var(--ink)}
+
+  /* ---------- Experience ---------- */
+  .timeline{position:relative;margin-left:8px;padding-left:34px}
+  .timeline::before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:2px;background:var(--line);border-radius:2px}
+  .job{position:relative;padding:0 0 34px}
+  .job:last-child{padding-bottom:4px}
+  .job::before{
+    content:"";position:absolute;left:-34px;top:7px;width:16px;height:16px;border-radius:50%;
+    background:var(--bg);border:3.5px solid var(--accent);
+  }
+  .job.minor::before{border-color:var(--muted);width:12px;height:12px;left:-32px;top:9px}
+  .job-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+  .job h3{margin:0;font-size:1.14rem;letter-spacing:-.01em}
+  .job .org{color:var(--accent);font-weight:700}
+  .job .dates{color:var(--muted);font-size:.9rem;font-weight:600;white-space:nowrap}
+  .job p{margin:9px 0 0;color:var(--ink-2);max-width:760px;font-size:.99rem}
+  .job ul{margin:10px 0 0;padding-left:20px;color:var(--ink-2);max-width:760px;font-size:.99rem}
+  .job li{margin:5px 0}
+  .job.minor p{font-size:.95rem;color:var(--muted)}
+
+  /* ---------- Skills ---------- */
+  .skills{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  @media (max-width:760px){.skills{grid-template-columns:1fr}}
+  .skill-group{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm)}
+  .skill-group h3{margin:0 0 4px;font-size:1.02rem;display:flex;align-items:center;gap:10px}
+  .skill-group h3 svg{color:var(--accent);flex:0 0 auto}
+  .skill-group .note{margin:0 0 14px;color:var(--muted);font-size:.88rem}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    background:var(--surface-2);border:1px solid var(--line);color:var(--ink);
+    border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:620;line-height:1.4;
+  }
+  .chip small{color:var(--muted);font-weight:600}
+  .chip.main{background:var(--accent-soft);border-color:transparent;color:var(--ink)}
+
+  /* ---------- Education ---------- */
+  .edu-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
+  @media (max-width:820px){.edu-grid{grid-template-columns:1fr}}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-sm)}
+  .panel h3{margin:0 0 16px;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+  .panel h3 svg{color:var(--accent);flex:0 0 auto}
+  .edu-item{padding:13px 0;border-bottom:1px solid var(--line)}
+  .edu-item:first-of-type{padding-top:0}
+  .edu-item:last-child{border-bottom:none;padding-bottom:0}
+  .edu-item b{display:block;line-height:1.45;font-size:.99rem}
+  .edu-item span{color:var(--muted);font-size:.9rem}
+  .edu-item .yr{float:right;color:var(--accent);font-weight:750;font-size:.88rem;margin-left:12px}
+  .panel ul{margin:0;padding-left:20px;color:var(--ink-2);font-size:.97rem}
+  .panel li{margin:7px 0}
+  .panel li b{color:var(--ink)}
+  .langs{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .lang{
+    display:inline-flex;align-items:center;gap:9px;background:var(--surface);
+    border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:.95rem;min-height:44px;
+  }
+  .lang b{font-weight:750}
+  .lang span{color:var(--muted)}
+
+  /* ---------- Contact / footer ---------- */
+  .contact-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:22px;
+    box-shadow:var(--shadow);padding:clamp(28px,5vw,46px);text-align:center;
+    background-image:radial-gradient(520px 240px at 50% -30%,var(--accent-soft),transparent 70%);
+  }
+  .contact-card h2{max-width:560px;margin:0 auto}
+  .contact-card p{margin:14px auto 0;color:var(--ink-2);max-width:600px}
+  .contact-card .cta-row{justify-content:center}
+  footer{border-top:1px solid var(--line);padding:26px 0 34px;color:var(--muted);font-size:.9rem}
+  .foot-inner{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+  .foot-links{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+  .foot-inner a{color:var(--ink-2);font-weight:650;text-decoration:none;padding:8px 4px;min-height:36px;display:inline-flex;align-items:center}
+  .foot-inner a:hover{color:var(--accent)}
+
+  /* Content is always visible; no scroll-reveal hiding. */
+</style>
 </head>
 <body>
-  <main>
-    <h1>Robert Bosmediano</h1>
-    <p><a href="amigo-invisible/">Amigo invisible</a></p>
-  </main>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#inicio" aria-label="Robert Bosmediano, ir al inicio">
+      <span class="brand-mark" aria-hidden="true">RB</span>
+      <span class="brand-name">Robert Bosmediano</span>
+    </a>
+    <nav class="nav-links" aria-label="Secciones del portfolio">
+      <a href="#proyectos">Proyectos</a>
+      <a href="#experiencia">Experiencia</a>
+      <a href="#habilidades">Habilidades</a>
+      <a href="#formacion">Formación</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+
+  <!-- ============ HERO ============ -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="avail"><span class="dot" aria-hidden="true"></span>Disponible para puestos junior de desarrollo</span>
+        <h1>Robert Bosmediano</h1>
+        <p class="role">Desarrollador backend junior | Python, FastAPI y SQL</p>
+        <p class="sub">Datos e ingeniería de datos · Santander</p>
+        <p class="where">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Remoto en España · Híbrido o presencial en Santander</span>
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#proyectos">Ver proyectos
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          </a>
+          <a class="social-btn" href="https://github.com/rbosmediano" target="_blank" rel="noopener noreferrer">
+            <svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+            GitHub
+          </a>
+          <a class="social-btn" href="https://www.linkedin.com/in/rbosmediano/" target="_blank" rel="noopener noreferrer">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+
+      <div class="pipeline" aria-label="Resumen del proyecto en Launch4: de datos en Excel y CSV a una base de datos consultable en la web">
+        <div class="pipeline-head" aria-hidden="true">
+          <span class="tl"></span><span class="tl"></span><span class="tl"></span>
+          <span class="pipeline-title mono">proyecto-launch4 · pipeline de datos</span>
+        </div>
+        <div class="pipe-steps">
+          <div class="pipe-step">
+            <span class="pipe-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>
+            <div><h3>Datos en bruto</h3><p>Grandes volúmenes de baterías en Excel / CSV</p></div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></span>
+            <div><h3>Backend Python</h3><p>FastAPI, Dagster y Streamlit · integración con Kafka, Cassandra y Redis</p></div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg></span>
+            <div><h3>Base de datos organizada</h3><p>Búsqueda, ordenación y filtrado por cualquier campo</p></div>
+          </div>
+          <div class="pipe-step amber">
+            <span class="pipe-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20Z"/></svg></span>
+            <div><h3>Servicio web</h3><p>Visualización de los datos en el navegador</p></div>
+          </div>
+        </div>
+        <p class="pipe-foot">Mi trabajo en <strong>FMIT &amp; Launch4</strong> (2023–2024), desplegado con <strong>Docker, Kubernetes y CI/CD</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SOBRE MÍ ============ -->
+  <section id="sobre-mi">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-tag">Sobre mí</span>
+        <h2>Backend con Python y trabajo con datos</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <p>Soy <strong>desarrollador de software junior especializado en backend con Python</strong>. Tengo experiencia en proyectos reales con <strong>FastAPI, Dagster y Streamlit</strong> e integración de datos con <strong>Airbyte, Kafka, Cassandra y Redis</strong>, con contacto puntual con Vue&nbsp;3 en frontend.</p>
+          <p>También tengo conocimientos de <strong>Docker, Kubernetes, CI/CD con GitLab y ArgoCD, y AWS</strong>. Actualmente me estoy formando en SQL e ingeniería de datos con DataCamp, camino de la certificación <strong>SQL Associate Data Engineer</strong>.</p>
+          <p>Desde 2024 compagino esa formación y la búsqueda de empleo en desarrollo con trabajo en hostelería, y sigo construyendo y publicando proyectos propios en la web.</p>
+        </div>
+        <div class="facts reveal">
+          <div class="fact">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <div><b>Santander, Cantabria</b><span>Remoto en España · híbrido o presencial en Santander</span></div>
+          </div>
+          <div class="fact">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+            <div><b>Perfil junior</b><span>Backend Python, APIs REST y datos; interés en IA aplicada</span></div>
+          </div>
+          <div class="fact">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 9 12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M22 9v5"/></svg>
+            <div><b>Formación en curso</b><span>SQL e ingeniería de datos con DataCamp</span></div>
+          </div>
+          <div class="fact">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
+            <div><b>Castellano y catalán nativos</b><span>Inglés Cambridge B2</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROYECTOS ============ -->
+  <section id="proyectos" class="alt">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-tag">Proyectos</span>
+        <h2>Aplicaciones en vivo y proyectos en GitHub</h2>
+        <p class="sec-lead">Dos etapas, contadas tal cual: aplicaciones recientes publicadas y en uso, y proyectos anteriores de aprendizaje guardados en GitHub.</p>
+      </div>
+
+      <div class="project-group">
+        <div class="group-head reveal">
+          <h3>Aplicaciones publicadas</h3>
+          <p>Tres aplicaciones jugables desde el navegador. Proyectos personales desarrollados con ayuda de Muse IA, a partir de mis ideas, pruebas en dispositivos reales y correcciones iterativas.</p>
+        </div>
+      <div class="projects">
+
+        <article class="card reveal">
+          <div class="card-art" aria-hidden="true">
+            <svg viewBox="0 0 400 168" preserveAspectRatio="xMidYMid slice">
+              <rect width="400" height="168" fill="#123a4a"/>
+              <circle cx="340" cy="26" r="52" fill="#17586b"/>
+              <circle cx="44" cy="150" r="40" fill="#17586b"/>
+              <g transform="rotate(-13 150 96)"><rect x="112" y="42" width="76" height="108" rx="10" fill="#e8f1f4"/><rect x="112" y="42" width="76" height="26" rx="10" fill="#c8553d"/><rect x="124" y="82" width="52" height="8" rx="4" fill="#b9ccd4"/><rect x="124" y="98" width="38" height="8" rx="4" fill="#cfdde3"/><rect x="124" y="122" width="30" height="14" rx="4" fill="#123a4a"/></g>
+              <g transform="rotate(0 205 92)"><rect x="167" y="36" width="76" height="112" rx="10" fill="#ffffff"/><rect x="167" y="36" width="76" height="26" rx="10" fill="#0e7c86"/><rect x="179" y="76" width="52" height="8" rx="4" fill="#b9ccd4"/><rect x="179" y="92" width="38" height="8" rx="4" fill="#cfdde3"/><rect x="179" y="118" width="30" height="14" rx="4" fill="#d98a1f"/></g>
+              <g transform="rotate(13 260 96)"><rect x="222" y="42" width="76" height="108" rx="10" fill="#e8f1f4"/><rect x="222" y="42" width="76" height="26" rx="10" fill="#3d7a4e"/><rect x="234" y="82" width="52" height="8" rx="4" fill="#b9ccd4"/><rect x="234" y="98" width="38" height="8" rx="4" fill="#cfdde3"/><rect x="234" y="122" width="30" height="14" rx="4" fill="#123a4a"/></g>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h3>Duelo de propiedades</h3>
+            <p>Juego de cartas multijugador para móvil y navegador: salas públicas y privadas con código, bots que completan los huecos y partidas en tiempo real entre dispositivos.</p>
+            <p class="shows"><b>Demuestra:</b> lógica de juego, estado compartido en tiempo real y diseño responsive.</p>
+            <a class="card-link" href="https://rbosmediano.github.io/duelo-de-propiedades/" target="_blank" rel="noopener noreferrer">Abrir proyecto
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-art" aria-hidden="true">
+            <svg viewBox="0 0 400 168" preserveAspectRatio="xMidYMid slice">
+              <rect width="400" height="168" fill="#bfe0ea"/>
+              <circle cx="336" cy="34" r="24" fill="#f7cf5c"/>
+              <ellipse cx="86" cy="40" rx="46" ry="15" fill="#ffffff" opacity=".85"/>
+              <ellipse cx="300" cy="58" rx="36" ry="12" fill="#ffffff" opacity=".7"/>
+              <path d="M0 128 Q100 108 200 124 T400 120 V168 H0 Z" fill="#8fc7a8"/>
+              <path d="M0 146 Q120 132 240 144 T400 140 V168 H0 Z" fill="#74b48f"/>
+              <g>
+                <ellipse cx="200" cy="118" rx="40" ry="36" fill="#f9d976"/>
+                <circle cx="200" cy="84" r="30" fill="#fbe08a"/>
+                <path d="M188 58 q-4-14 6-18 M200 55 q1-15 11-17 M212 58 q7-12 15-11" stroke="#e8a93d" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <circle cx="189" cy="82" r="4" fill="#26303a"/><circle cx="211" cy="82" r="4" fill="#26303a"/>
+                <path d="M192 92 L208 92 L200 102 Z" fill="#e8842c"/>
+                <circle cx="176" cy="93" r="6" fill="#f5a97f" opacity=".75"/><circle cx="224" cy="93" r="6" fill="#f5a97f" opacity=".75"/>
+                <ellipse cx="163" cy="116" rx="12" ry="18" fill="#f2c14e" transform="rotate(18 163 116)"/>
+                <ellipse cx="237" cy="116" rx="12" ry="18" fill="#f2c14e" transform="rotate(-18 237 116)"/>
+                <path d="M188 152 v7 M212 152 v7" stroke="#e8842c" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <circle cx="104" cy="128" r="4" fill="#ffffff"/><circle cx="300" cy="136" r="4" fill="#ffffff"/><circle cx="262" cy="124" r="3" fill="#f7cf5c"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h3>Pollitos despeinados</h3>
+            <p>Mundo multijugador en el navegador: plaza compartida para pasear y chatear, tienda de accesorios y minijuegos.</p>
+            <p class="shows"><b>Demuestra:</b> presencia en tiempo real, chat y persistencia en el dispositivo.</p>
+            <a class="card-link" href="https://rbosmediano.github.io/pollitos-despeinados/" target="_blank" rel="noopener noreferrer">Abrir proyecto
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-art" aria-hidden="true">
+            <svg viewBox="0 0 400 168" preserveAspectRatio="xMidYMid slice">
+              <rect width="400" height="168" fill="#2c2a4a"/>
+              <circle cx="52" cy="34" r="3" fill="#cfc9ec"/><circle cx="348" cy="48" r="3" fill="#cfc9ec"/>
+              <circle cx="96" cy="120" r="2.5" fill="#9d94cf"/><circle cx="322" cy="122" r="2.5" fill="#9d94cf"/>
+              <circle cx="290" cy="24" r="2" fill="#ffffff"/><circle cx="120" cy="26" r="2" fill="#ffffff"/>
+              <g>
+                <rect x="148" y="78" width="104" height="72" rx="8" fill="#7c6fc4"/>
+                <rect x="140" y="58" width="120" height="26" rx="8" fill="#9485d6"/>
+                <rect x="190" y="58" width="20" height="92" fill="#f0b45a"/>
+                <path d="M200 58 C176 58 168 38 182 32 C194 27 200 44 200 58 C200 44 206 27 218 32 C232 38 224 58 200 58Z" fill="#f0b45a"/>
+              </g>
+              <circle cx="272" cy="66" r="17" fill="#ffffff"/>
+              <text x="272" y="73" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#2c2a4a" text-anchor="middle">?</text>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h3>Amigo invisible</h3>
+            <p>App de sorteo con enlaces individuales secretos: cada participante ve solo a quién regala y su lista de deseos; excluye autoasignación y parejas.</p>
+            <p class="shows"><b>Demuestra:</b> privacidad por diseño y enlaces autocontenidos sin servidor.</p>
+            <a class="card-link" href="https://rbosmediano.github.io/amigo-invisible/" target="_blank" rel="noopener noreferrer">Abrir proyecto
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          </div>
+        </article>
+
+      </div>
+      </div>
+
+      <div class="project-group">
+        <div class="group-head reveal">
+          <h3>Proyectos anteriores en GitHub</h3>
+          <p>Proyectos de aprendizaje desarrollados sin IA, con ayuda de tutoriales.</p>
+        </div>
+        <div class="projects two">
+
+          <article class="card reveal">
+            <div class="card-art" aria-hidden="true">
+              <svg viewBox="0 0 400 168" preserveAspectRatio="xMidYMid slice">
+                <rect width="400" height="168" fill="#f3e3d3"/>
+                <circle cx="52" cy="34" r="30" fill="#eed3ba"/>
+                <circle cx="356" cy="140" r="42" fill="#eed3ba"/>
+                <circle cx="170" cy="84" r="52" fill="#ffffff"/>
+                <path d="M118 84a52 52 0 0 1 104 0Z" fill="#c8553d"/>
+                <rect x="118" y="79" width="104" height="10" fill="#26303a"/>
+                <circle cx="170" cy="84" r="15" fill="#26303a"/>
+                <circle cx="170" cy="84" r="8.5" fill="#ffffff"/>
+                <g>
+                  <rect x="238" y="52" width="112" height="30" rx="15" fill="#ffffff"/>
+                  <circle cx="258" cy="67" r="8" fill="none" stroke="#0e7c86" stroke-width="3.5"/>
+                  <path d="m264 73 7 7" stroke="#0e7c86" stroke-width="3.5" stroke-linecap="round"/>
+                  <rect x="278" y="63" width="56" height="8" rx="4" fill="#cfdde3"/>
+                  <rect x="238" y="94" width="46" height="18" rx="9" fill="#0e7c86"/>
+                  <rect x="292" y="94" width="46" height="18" rx="9" fill="#d98a1f"/>
+                </g>
+              </svg>
+            </div>
+            <div class="card-body">
+              <h3>poke_guide</h3>
+              <p>Buscador de Pokémon por nombre o número de Pokédex que consume la PokéAPI con JavaScript (<span class="mono">fetch</span>) y muestra ilustración oficial, tipos y peso.</p>
+              <div class="card-meta" aria-label="Tecnologías y año">
+                <span>HTML</span><span>CSS</span><span>JavaScript</span><span class="year">2023</span>
+              </div>
+              <p class="shows"><b>Demuestra:</b> consumo de una API REST y pintado dinámico de los datos recibidos.</p>
+              <div class="card-links">
+                <a class="card-link" href="https://rbosmediano.github.io/poke_guide/" target="_blank" rel="noopener noreferrer">Ver página
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+                <a class="card-link secondary" href="https://github.com/rbosmediano/poke_guide" target="_blank" rel="noopener noreferrer">Ver en GitHub
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-art" aria-hidden="true">
+              <svg viewBox="0 0 400 168" preserveAspectRatio="xMidYMid slice">
+                <rect width="400" height="168" fill="#e3efe9"/>
+                <path d="M0 42H400M0 84H400M0 126H400M66 0V168M133 0V168M200 0V168M267 0V168M334 0V168" stroke="#cfe2d8" stroke-width="2"/>
+                <rect x="72" y="48" width="72" height="72" rx="6" fill="#0e7c86"/>
+                <rect x="72" y="48" width="72" height="72" rx="6" fill="none" stroke="#0a5c64" stroke-width="3"/>
+                <path d="M200 44 240 122H160Z" fill="#d98a1f"/>
+                <path d="M200 44 240 122H160Z" fill="none" stroke="#b06f14" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="306" cy="84" r="40" fill="#7c6fc4"/>
+                <circle cx="306" cy="84" r="40" fill="none" stroke="#5f53a3" stroke-width="3"/>
+                <path d="M266 84h80" stroke="#ffffff" stroke-width="3" stroke-dasharray="7 6"/>
+                <circle cx="306" cy="84" r="5" fill="#ffffff"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <h3>figuras_geo</h3>
+              <p>Práctica de maquetación de una calculadora de figuras geométricas (cuadrado, triángulo y círculo), con campos para área, perímetro y diámetro.</p>
+              <div class="card-meta" aria-label="Tecnologías y año">
+                <span>HTML</span><span>CSS</span><span class="year">2023</span>
+              </div>
+              <p class="shows"><b>Demuestra:</b> estructura HTML y estilos CSS para formularios e interfaz.</p>
+              <div class="card-links">
+                <a class="card-link" href="https://rbosmediano.github.io/figuras_geo/" target="_blank" rel="noopener noreferrer">Ver página
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+                <a class="card-link secondary" href="https://github.com/rbosmediano/figuras_geo" target="_blank" rel="noopener noreferrer">Ver en GitHub
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EXPERIENCIA ============ -->
+  <section id="experiencia">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-tag">Experiencia</span>
+        <h2>Trayectoria en desarrollo de software</h2>
+      </div>
+      <div class="timeline">
+        <article class="job reveal">
+          <div class="job-head">
+            <h3>Desarrollador de software (becario) · <span class="org">FMIT &amp; Launch4</span></h3>
+            <span class="dates">Septiembre 2023 – Julio 2024</span>
+          </div>
+          <p><strong>Proyecto en Launch4:</strong> conversión de grandes volúmenes de datos de baterías para reciclaje o reutilización, recibidos en Excel/CSV, en una base de datos bien organizada y consultable, con búsqueda, ordenación y filtrado por cualquier campo, presentada visualmente en un servicio web con Vue en el frontend.</p>
+          <ul>
+            <li>Backend en Python con FastAPI, Dagster y Streamlit; apoyo puntual en frontend con Vue&nbsp;3, HTML y CSS.</li>
+            <li>Data engineering e integración con Airbyte, Kafka, Cassandra, Redis y S3.</li>
+            <li>Despliegues y automatización con Docker, Kubernetes, pipelines CI/CD de GitLab y ArgoCD.</li>
+          </ul>
+        </article>
+        <article class="job reveal">
+          <div class="job-head">
+            <h3>Becario · <span class="org">Solid Safe S.L.</span></h3>
+            <span class="dates">Septiembre 2020 – Noviembre 2021</span>
+          </div>
+          <p>Desarrollo de aplicaciones en C++ con framework Qt&nbsp;5, AWS y MySQL.</p>
+        </article>
+        <article class="job minor reveal">
+          <div class="job-head">
+            <h3>Experiencia reciente · <span class="org">Hostelería</span></h3>
+            <span class="dates">Desde 2024</span>
+          </div>
+          <p>Cocinero en hostelería desde 2024 (Taquería La Santa, Foster's Hollywood y Bar La Frontera), compaginado con formación continua en SQL, datos e IA. Una etapa que me ha aportado responsabilidad, trabajo en equipo y trato con clientes.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HABILIDADES ============ -->
+  <section id="habilidades" class="alt">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-tag">Habilidades</span>
+        <h2>Stack técnico</h2>
+        <p class="sec-lead">Con los niveles reales: lo que he usado en proyectos profesionales primero, y lo que es básico o de estudios, indicado como tal.</p>
+      </div>
+      <div class="skills">
+        <div class="skill-group reveal">
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>Backend</h3>
+          <p class="note">Mi especialidad: servicios y APIs en Python.</p>
+          <div class="chips">
+            <span class="chip main">Python</span><span class="chip main">FastAPI</span>
+            <span class="chip">APIs REST</span><span class="chip">Streamlit</span>
+            <span class="chip">Java <small>(nivel de estudios)</small></span>
+          </div>
+        </div>
+        <div class="skill-group reveal">
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>Datos</h3>
+          <p class="note">Integración y pipelines de datos en proyecto real.</p>
+          <div class="chips">
+            <span class="chip main">SQL</span><span class="chip">MySQL</span>
+            <span class="chip">Dagster</span><span class="chip">Airbyte</span>
+            <span class="chip">Kafka</span><span class="chip">Cassandra</span><span class="chip">Redis</span>
+          </div>
+        </div>
+        <div class="skill-group reveal">
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .4-8.98A7 7 0 0 0 4.3 12 4 4 0 0 0 5 19Z"/></svg>DevOps y cloud</h3>
+          <p class="note">Despliegues y automatización en FMIT &amp; Launch4.</p>
+          <div class="chips">
+            <span class="chip main">Docker</span><span class="chip">Kubernetes <small>(básico)</small></span>
+            <span class="chip main">Git</span><span class="chip">CI/CD con GitLab</span>
+            <span class="chip">ArgoCD</span><span class="chip">AWS</span><span class="chip">S3</span>
+          </div>
+        </div>
+        <div class="skill-group reveal">
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>Frontend y otros</h3>
+          <p class="note">Apoyo puntual en frontend; mi foco es el backend.</p>
+          <div class="chips">
+            <span class="chip">HTML</span><span class="chip">CSS</span>
+            <span class="chip">Vue&nbsp;3 <small>(básico, uso ocasional en FMIT)</small></span>
+            <span class="chip">C++ / Qt&nbsp;5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FORMACIÓN ============ -->
+  <section id="formacion">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-tag">Formación</span>
+        <h2>Estudios y formación continua</h2>
+      </div>
+      <div class="edu-grid">
+        <div class="panel reveal">
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 9 12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M22 9v5"/></svg>Formación académica</h3>
+          <div class="edu-item"><span class="yr">2019–2021</span><b>CFGS Técnico en Desarrollo de Aplicaciones Multiplataforma</b><span>IES Carles Vallbona</span></div>
+          <div class="edu-item"><span class="yr">2015–2017</span><b>CFGM Técnico en Sistemas Microinformáticos y Redes</b><span>IES Carles Vallbona</span></div>
+          <div class="edu-item"><span class="yr">2023</span><b>Web and Computing Programming</b><span>BYU Pathway / Ensign College</span></div>
+          <div class="edu-item"><span class="yr">2023</span><b>Diseño y desarrollo de propuestas innovadoras en el ámbito empresarial</b><span>Universidad de La Laguna</span></div>
+        </div>
+        <div class="panel reveal">
+          <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Formación continua</h3>
+          <ul>
+            <li><b>DataCamp, en curso:</b> certificación SQL Associate Data Engineer y curso «Combinación de datos en SQL».</li>
+            <li><b>DataCamp, completados:</b> SQL intermedio · Introducción a SQL · Entendiendo la ingeniería de datos · Introducción a Python para desarrolladores.</li>
+            <li><b>Dagster Essentials</b> — Dagster University (abril 2024).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="langs reveal" aria-label="Idiomas">
+        <span class="lang"><b>Castellano</b><span>nativo</span></span>
+        <span class="lang"><b>Catalán</b><span>nativo</span></span>
+        <span class="lang"><b>Inglés</b><span>Cambridge B2</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACTO ============ -->
+  <section id="contacto" class="alt">
+    <div class="wrap">
+      <div class="contact-card reveal">
+        <span class="sec-tag">Contacto</span>
+        <h2>¿Buscas un perfil junior de backend Python o datos?</h2>
+        <p>Estoy disponible para puestos junior de backend con Python y datos, en remoto en España o híbrido/presencial en Santander. Puedes contactarme por GitHub o LinkedIn.</p>
+        <div class="cta-row">
+          <a class="social-btn" href="https://github.com/rbosmediano" target="_blank" rel="noopener noreferrer">
+            <svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+            GitHub
+          </a>
+          <a class="social-btn" href="https://www.linkedin.com/in/rbosmediano/" target="_blank" rel="noopener noreferrer">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span>© 2026 Robert Bosmediano</span>
+    <span class="foot-links">
+      <a href="#proyectos">Proyectos</a>
+      <a href="#inicio">Volver arriba</a>
+    </span>
+  </div>
+</footer>
+
 </body>
 </html>
