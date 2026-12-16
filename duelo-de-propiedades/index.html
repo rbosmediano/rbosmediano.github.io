@@ -108,24 +108,68 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .home-btn.primary .ic{background:rgba(255,255,255,.24)}
 .home .howto{margin-top:8px;background:none;border:0;color:#fff;font-weight:800;font-size:15.5px;
   text-decoration:underline;text-underline-offset:4px;padding:10px 14px}
-/* Pie de versión: discreto, tocable, abre el registro de novedades. */
-.home .versionfoot{margin-top:12px;background:rgba(3,32,24,.34);color:#fff;
-  border:1.5px solid rgba(255,255,255,.42);border-radius:999px;padding:8px 16px;
-  font-weight:800;font-size:13.5px;min-height:42px;backdrop-filter:blur(4px)}
-.home .versionfoot:active{background:rgba(255,255,255,.3)}
-/* «Mi perfil» y «Cómo se juega» comparten fila para que el menú siga
-   cabiendo entero en el móvil sin desplazar. */
-.home-links{display:flex;align-items:center;justify-content:center;gap:4px;
-  flex-wrap:wrap;margin-top:4px}
-.home-links .howto{margin-top:0}
-.profilebtn{display:inline-flex;align-items:center;gap:9px;background:rgba(3,32,24,.34);
-  color:#fff;border:1.5px solid rgba(255,255,255,.42);border-radius:999px;
-  padding:6px 16px 6px 7px;font-weight:850;font-size:15.5px;min-height:46px;
-  backdrop-filter:blur(4px)}
+/* Cabecera del menú: perfil a la izquierda y, a la derecha, los
+   interruptores de sonidos y animaciones y la versión, siempre en
+   UNA sola fila, también en móvil (allí los interruptores van solo
+   con icono y la versión sin «· Novedades»). Sustituye a las filas
+   que antes iban al pie, así el menú no se alarga. El margen
+   inferior automático la deja pegada arriba mientras el resto del
+   menú sigue centrado. */
+.home>.homehead{margin-top:0;margin-bottom:auto}
+.homehead{width:min(1020px,100%);display:flex;align-items:center;gap:8px;flex-wrap:nowrap;
+  background:rgba(3,32,24,.34);border:1.5px solid rgba(255,255,255,.3);border-radius:22px;
+  padding:7px 8px;backdrop-filter:blur(4px);box-shadow:var(--shadow-sm);text-align:left}
+.homehead .headright{margin-left:auto}
+.profilebtn{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.12);
+  color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;flex:0 1 auto;
+  padding:5px 16px 5px 6px;font-weight:850;font-size:15.5px;min-height:46px;min-width:0}
 .profilebtn:active{background:rgba(255,255,255,.3)}
 .profilebtn .pavatar{width:32px;height:32px;border-radius:50%;flex:none;display:grid;
   place-items:center;color:#fff;font-family:var(--display);font-weight:900;font-size:16px;
   border:2px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.profilebtn .pname{max-width:150px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Versión en la cabecera: tocable, abre el registro de novedades. */
+.homehead .versionbtn{background:rgba(3,32,24,.42);color:#fff;flex:none;
+  border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:7px 15px;
+  font-weight:800;font-size:13.5px;min-height:46px;white-space:nowrap}
+.homehead .versionbtn:active{background:rgba(255,255,255,.3)}
+/* Interruptores de la cabecera, algo más compactos que en el pie. */
+.homehead .animtoggle{padding:6px 12px 6px 14px;font-size:13.5px;min-height:46px;gap:7px;flex:none}
+.homehead .animtoggle .track{width:38px;height:22px}
+.homehead .animtoggle .track::after{width:16px;height:16px}
+.homehead .animtoggle[aria-checked="true"] .track::after{left:19px}
+.homehead .animtoggle .ticon svg{width:17px;height:17px}
+.homehead .animtoggle .full{white-space:nowrap}
+/* Sin sitio para el estado («Encendidos»/«Apagadas») la pista ya lo
+   dice; la etiqueta se queda. */
+@media(max-width:980px){ .homehead .animtoggle .state{display:none} }
+/* Móvil: la cabecera sigue en UNA fila. Perfil con el nombre
+   truncado si hace falta, sonidos y animaciones como interruptores
+   compactos solo con icono (altavoz / destellos) junto a su pista
+   —verde y a la derecha si están encendidos, apagada y a la
+   izquierda si no, con el icono atenuado— y la versión a secas.
+   Todo tocable: 42px de alto y 60px por interruptor. A 360px de
+   ancho el nombre aún conserva unos 74px antes de truncarse. */
+@media(max-width:720px){
+  .homehead{gap:6px;padding:6px;border-radius:20px}
+  .profilebtn{padding:4px 10px 4px 4px;font-size:14.5px;min-height:42px;gap:7px}
+  .profilebtn .pavatar{width:28px;height:28px;font-size:14px}
+  .profilebtn .pname{max-width:120px}
+  .homehead .animtoggle{width:60px;min-height:42px;justify-content:center;
+    padding:4px;gap:4px}
+  .homehead .animtoggle .full,.homehead .animtoggle .short,
+  .homehead .animtoggle .state{display:none}
+  .homehead .animtoggle .ticon svg{width:17px;height:17px}
+  .homehead .animtoggle .track{width:28px;height:18px}
+  .homehead .animtoggle .track::after{width:14px;height:14px;top:2px;left:2px}
+  .homehead .animtoggle[aria-checked="true"]{background:rgba(29,122,79,.55);
+    border-color:rgba(255,255,255,.8)}
+  .homehead .animtoggle[aria-checked="true"] .track::after{left:12px}
+  .homehead .animtoggle[aria-checked="false"]{color:rgba(255,255,255,.72)}
+  .homehead .animtoggle[aria-checked="false"] .ticon{opacity:.6}
+  .homehead .versionbtn{padding:6px 9px;font-size:12.5px;min-height:42px}
+  .homehead .versionbtn .novel{display:none}
+}
 /* Panel «Mi perfil»: avatar, nombre, color y estadísticas locales. */
 .profilehead{display:flex;gap:14px;align-items:center;text-align:left;margin-bottom:14px}
 .profileavatar{width:64px;height:64px;border-radius:50%;flex:none;display:grid;
@@ -809,13 +853,32 @@ button.pcard{cursor:pointer}
   align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
 .overlay[hidden]{display:none}
 .sheet{background:var(--panel2);color:var(--ink);width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;
+  overscroll-behavior:contain;
   border-radius:26px 26px 0 0;padding:14px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   box-shadow:0 -14px 44px rgba(0,0,0,.45);animation:sheetIn .26s cubic-bezier(.2,.9,.3,1) both}
-.sheet::before{content:"";display:block;width:46px;height:5px;border-radius:99px;background:var(--line);
-  margin:0 auto 14px}
+/* Rayita de arrastre: hace lo que promete. Arrastrar la hoja hacia
+   abajo desde ella (o desde la cabecera) la cierra; si el arrastre
+   es corto, la hoja vuelve a su sitio. En decisiones obligatorias
+   (pagar, bloquear, descartar, recolocar un comodín huérfano) la
+   hoja lleva .no-drag: sin rayita y sin cierre por arrastre. */
+.sheet-handle{display:block;width:140px;height:28px;margin:-9px auto 5px;flex:none;
+  position:relative;touch-action:none;cursor:grab}
+.sheet-handle::before{content:"";position:absolute;left:50%;top:50%;width:46px;height:5px;
+  border-radius:99px;background:var(--line);transform:translate(-50%,-50%)}
+.sheet.no-drag{padding-top:22px}
+.sheet:not(.no-drag) h2,.sheet:not(.no-drag) .lead,
+.sheet:not(.no-drag) .detail-head,.sheet:not(.no-drag) .profilehead{
+  touch-action:none;cursor:grab}
+.sheet.dragging{animation:none;transition:none;will-change:transform}
+.sheet.snapback{animation:none;transition:transform .24s cubic-bezier(.2,.9,.3,1)}
+.sheet.closing{animation:none;pointer-events:none;
+  transition:transform .2s ease-in,opacity .2s ease-in}
 @keyframes sheetIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
 @media(min-width:680px){ .overlay{align-items:center;padding:20px} .sheet{border-radius:26px}
-  .sheet::before{display:none} }
+  .sheet-handle{display:none}
+  .sheet:not(.no-drag) h2,.sheet:not(.no-drag) .lead,
+  .sheet:not(.no-drag) .detail-head,.sheet:not(.no-drag) .profilehead{
+    touch-action:auto;cursor:auto} }
 .sheet h2{font-family:var(--display);font-size:24.5px;margin:0 0 4px;line-height:1.15}
 .sheet .lead{color:var(--muted);font-weight:600;font-size:15px;line-height:1.45;margin:0 0 13px}
 .opts{display:flex;flex-direction:column;gap:8px}
@@ -1137,7 +1200,7 @@ button.pcard{cursor:pointer}
 /* Detalle del rival: cabecera y botón Cerrar en flujo, siempre visibles;
    solo la zona central desplaza, sin que nada se superponga a las cartas. */
 .sheet.detail-sheet{display:flex;flex-direction:column;overflow:hidden;max-height:92dvh}
-.sheet.detail-sheet::before{flex:none}
+.sheet.detail-sheet .sheet-handle{flex:none}
 .detail-head{flex:none}
 .detail-head .lead{margin-bottom:9px}
 .detail-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
@@ -1161,7 +1224,6 @@ button.pcard{cursor:pointer}
 .animtoggle[aria-checked="true"] .track{background:var(--green)}
 .animtoggle[aria-checked="true"] .track::after{left:21px}
 .animtoggle .state{font-weight:900;min-width:52px;text-align:left}
-.home .animrow{margin-top:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .lobby .animrow{margin:14px 0 2px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .lobby .animtoggle{background:var(--chip);color:var(--ink);border-color:var(--line)}
 .lobby .animtoggle .track{background:rgba(90,109,98,.35)}
@@ -1235,6 +1297,24 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
 
   <!-- ============ HOME ============ -->
   <section class="home" id="homeView">
+    <header class="homehead">
+      <button type="button" class="profilebtn" id="btnProfile">
+        <span class="pavatar" id="profileAvatar" aria-hidden="true">?</span>
+        <span class="pname" id="profileNameLabel">Mi perfil</span>
+      </button>
+      <button type="button" class="animtoggle headright" data-sound-toggle role="switch" aria-checked="true"
+        aria-label="Sonidos" title="Sonidos">
+        <span class="ticon" data-icon="volume" aria-hidden="true"></span><span class="full">Sonidos</span><span class="short">Son.</span><span class="track" aria-hidden="true"></span>
+        <span class="state">Encendidos</span>
+      </button>
+      <button type="button" class="animtoggle" data-anim-toggle role="switch" aria-checked="false"
+        aria-label="Animaciones" title="Animaciones">
+        <span class="ticon" data-icon="sparkles" aria-hidden="true"></span><span class="full">Animaciones</span><span class="short">Anim.</span><span class="track" aria-hidden="true"></span>
+        <span class="state">Apagadas</span>
+      </button>
+      <button type="button" class="versionbtn" id="btnVersion" title="Novedades y registro de versiones"
+        aria-label="Ver las novedades y el registro de versiones"><span id="versionLabel"></span><span class="novel"> · Novedades</span></button>
+    </header>
     <svg class="skyline" viewBox="0 0 440 64" aria-hidden="true">
       <g>
         <rect x="6" y="30" width="42" height="34" rx="3" fill="#274b8f"/>
@@ -1284,28 +1364,8 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
         <span><b>Unirme con un código</b><small>Entra en la sala que ha creado un amigo</small></span>
       </button>
     </div>
-    <div class="home-links">
-      <button type="button" class="profilebtn" id="btnProfile">
-        <span class="pavatar" id="profileAvatar" aria-hidden="true">?</span>
-        <span>Mi perfil</span>
-      </button>
-      <button type="button" class="howto" id="btnHow">Cómo se juega</button>
-    </div>
+    <button type="button" class="howto" id="btnHow">Cómo se juega</button>
     <button type="button" class="howto" id="btnForgetSession" hidden>Olvidar la sesión guardada</button>
-    <div class="animrow">
-      <button type="button" class="animtoggle" data-anim-toggle role="switch" aria-checked="false"
-        aria-label="Animaciones">
-        <span class="ticon" data-icon="sparkles" aria-hidden="true"></span><span class="full">Animaciones</span><span class="short">Anim.</span><span class="track" aria-hidden="true"></span>
-        <span class="state">Apagadas</span>
-      </button>
-      <button type="button" class="animtoggle" data-sound-toggle role="switch" aria-checked="true"
-        aria-label="Sonidos">
-        <span class="ticon" data-icon="volume" aria-hidden="true"></span><span class="full">Sonidos</span><span class="short">Son.</span><span class="track" aria-hidden="true"></span>
-        <span class="state">Encendidos</span>
-      </button>
-    </div>
-    <button type="button" class="versionfoot" id="btnVersion"
-      aria-label="Ver las novedades y el registro de versiones">Versión <span id="versionLabel"></span> · Novedades</button>
     <div class="scrollhint" aria-hidden="true">Desliza para ver más ↓</div>
   </section>
 
@@ -1412,11 +1472,19 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
 "use strict";
 /* ================= Versión y novedades =================
    GAME_VERSION es el único sitio donde se sube el número de versión:
-   alimenta el pie del menú y el panel «Novedades». Al publicar una
-   versión nueva, añade su entrada al principio de CHANGELOG con su
-   fecha y 2-5 frases breves pensadas para jugadores. */
-const GAME_VERSION = "0.10.0";
+   alimenta la cabecera del menú y el panel «Novedades». Al publicar
+   una versión nueva, añade su entrada al principio de CHANGELOG con
+   su fecha y 2-5 frases breves pensadas para jugadores. */
+const GAME_VERSION = "0.10.2";
 const CHANGELOG = [
+  {version:"0.10.2", date:"16 dic 2026", items:[
+    "Las pestañas (Novedades, Mi perfil, Cómo se juega, Registro…) ahora se cierran arrastrándolas hacia abajo desde la rayita de arriba, como parece que debería ser. Si arrastras poco, la pestaña vuelve a su sitio.",
+    "En decisiones obligatorias como pagar, bloquear o descartar no hay rayita: ahí hay que elegir sí o sí."
+  ]},
+  {version:"0.10.1", date:"16 dic 2026", items:[
+    "Nueva cabecera en el menú: tu perfil con tu nombre, los sonidos, las animaciones y la versión, todo arriba en una sola fila, también en móvil.",
+    "«Cómo se juega» sigue donde estaba, bajo los botones de jugar."
+  ]},
   {version:"0.10.0", date:"16 dic 2026", items:[
     "Nuevo «Mi perfil» en el menú: tu nombre, tu color de avatar y tus estadísticas.",
     "Partidas jugadas, ganadas y perdidas, rachas y barrios completados, con desglose contra bots y contra personas.",
@@ -1883,6 +1951,9 @@ function refreshProfileButton(){
   if(!btn || !avatar) return;
   avatar.textContent = profileInitial();
   avatar.style.background = "linear-gradient(160deg,"+profile.color+","+profile.color+"cc)";
+  /* En la cabecera se ve tu nombre; sin nombre guardado, «Mi perfil». */
+  const label = $("profileNameLabel");
+  if(label) label.textContent = savedName || nameFieldValue() || "Mi perfil";
   const s = profile.stats;
   btn.setAttribute("aria-label", "Mi perfil: "+s.played
     +" partidas jugadas, "+s.won+" ganadas");
@@ -3452,7 +3523,8 @@ function onHandCard(card){
 /* ================= Modal / hojas ================= */
 let modalResolve = null;
 let modalReturnFocus = null;
-function openModal(html, sheetClass){
+let modalSeq = 0; /* distingue una hoja de la que la sustituye */
+function openModal(html, sheetClass, modalOpts){
   const ov = $("overlay"), sh = $("sheet");
   /* Si una hoja sustituye a otra (p. ej. te toca pagar mientras mirabas
      una mesa, o llega otro prompt tras agotar el tiempo del anterior),
@@ -3461,8 +3533,14 @@ function openModal(html, sheetClass){
      como «sin elección» y aplica su opción por defecto. */
   if(modalResolve){ const r = modalResolve; modalResolve = null; r(null); }
   if(ov.hidden) modalReturnFocus = document.activeElement;
-  sh.className = "sheet" + (sheetClass ? " " + sheetClass : "");
-  sh.innerHTML = html; ov.hidden = false; sh.scrollTop = 0;
+  modalSeq++;
+  const noDrag = !!(modalOpts && modalOpts.noDrag);
+  sh.className = "sheet" + (sheetClass ? " " + sheetClass : "")
+    + (noDrag ? " no-drag" : "");
+  sh.style.transform = ""; sh.style.opacity = ""; ov.style.background = "";
+  /* La rayita solo aparece si la hoja se puede cerrar arrastrando. */
+  sh.innerHTML = (noDrag ? "" : '<div class="sheet-handle" aria-hidden="true"></div>') + html;
+  ov.hidden = false; sh.scrollTop = 0;
   const heading = sh.querySelector("h2");
   if(heading){ heading.id = "sheetTitle"; sh.setAttribute("aria-labelledby","sheetTitle"); }
   else sh.removeAttribute("aria-labelledby");
@@ -3472,8 +3550,12 @@ function openModal(html, sheetClass){
 }
 function closeModal(val){
   const wasOpen = !$("overlay").hidden;
+  modalSeq++;
   $("overlay").hidden = true;
-  $("sheet").innerHTML = ""; $("sheet").className = "sheet";
+  $("overlay").style.background = "";
+  const sh = $("sheet");
+  sh.innerHTML = ""; sh.className = "sheet";
+  sh.style.transform = ""; sh.style.opacity = "";
   if(modalResolve){ const r = modalResolve; modalResolve = null; r(val); }
   if(wasOpen && modalReturnFocus && document.contains(modalReturnFocus)){
     try{ modalReturnFocus.focus(); }catch(e){}
@@ -3482,7 +3564,12 @@ function closeModal(val){
 }
 document.addEventListener("keydown", e=>{
   if($("overlay").hidden) return;
-  if(e.key==="Escape"){ e.preventDefault(); closeModal(null); return; }
+  if(e.key==="Escape"){
+    e.preventDefault();
+    /* Decisión obligatoria: tampoco se escapa con Escape. */
+    if(!$("sheet").classList.contains("no-drag")) closeModal(null);
+    return;
+  }
   if(e.key!=="Tab") return;
   const focusables = Array.from($("sheet").querySelectorAll(
     "button:not(:disabled),input,select,[tabindex]"))
@@ -3496,6 +3583,86 @@ $("sheet").addEventListener("click", e=>{
   const b = e.target.closest("[data-choice]");
   if(b && !b.disabled) closeModal(b.dataset.choice);
 });
+/* Arrastrar la hoja hacia abajo para cerrarla (solo en móvil, donde
+   la hoja sale desde abajo y se ve la rayita). Se agarra desde la
+   rayita o desde la cabecera del panel (título y entradilla), nunca
+   desde botones ni campos, y solo si el contenido no está desplazado:
+   el scroll interno sigue funcionando como siempre. Arrastre corto
+   o lento: la hoja vuelve a su sitio. Arrastre claro o con impulso:
+   se cierra como si hubieras tocado «Cerrar» (resuelve con null,
+   igual que cancelar en los diálogos de elección seguros). */
+(function(){
+  const sh = $("sheet"), ov = $("overlay");
+  let drag = null;
+  function instant(){
+    return document.documentElement.classList.contains("no-anim")
+      || (window.matchMedia
+          && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  sh.addEventListener("pointerdown", e=>{
+    if(ov.hidden || drag) return;
+    if(sh.classList.contains("no-drag") || sh.classList.contains("closing")) return;
+    if(window.innerWidth >= 680) return; /* en ordenador es ventana centrada */
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+    if(e.target.closest("button,input,select,textarea,a,label")) return;
+    const head = e.target.closest(".sheet-handle,.detail-head,.profilehead,h2,.lead");
+    if(!head) return;
+    /* Con el contenido desplazado, el gesto es para hacer scroll;
+       la cabecera fija del detalle del rival/descartes sí agarra. */
+    if(sh.scrollTop > 0 && !e.target.closest(".detail-head")) return;
+    drag = {id:e.pointerId, startX:e.clientX, startY:e.clientY, dy:0,
+      active:false, lastY:e.clientY, lastT:e.timeStamp, vel:0, seq:modalSeq};
+  });
+  sh.addEventListener("pointermove", e=>{
+    if(!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if(!drag.active){
+      if(dy < 8 || dy <= Math.abs(dx)) return;
+      drag.active = true;
+      sh.classList.remove("snapback");
+      sh.classList.add("dragging");
+      try{ sh.setPointerCapture(e.pointerId); }catch(err){}
+    }
+    e.preventDefault();
+    drag.dy = Math.max(0, dy);
+    const dt = e.timeStamp - drag.lastT;
+    if(dt > 0) drag.vel = (e.clientY - drag.lastY) / dt;
+    drag.lastY = e.clientY; drag.lastT = e.timeStamp;
+    sh.style.transform = "translateY(" + drag.dy + "px)";
+    const alpha = Math.max(.14, .62 - drag.dy / 700);
+    ov.style.background = "rgba(3,24,18," + alpha.toFixed(3) + ")";
+  });
+  function endDrag(e, cancelled){
+    if(!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if(!d.active || d.seq !== modalSeq) return;
+    sh.classList.remove("dragging");
+    /* El clic que sigue al arrastre no debe activar nada. */
+    const swallow = ev=>{ ev.stopPropagation(); ev.preventDefault(); };
+    sh.addEventListener("click", swallow, {capture:true, once:true});
+    setTimeout(()=>sh.removeEventListener("click", swallow, {capture:true}), 350);
+    const dismiss = !cancelled && (d.dy > 110 || (d.dy > 48 && d.vel > .45));
+    if(dismiss){
+      if(instant()){ closeModal(null); return; }
+      sh.classList.add("closing");
+      sh.style.transform = "translateY(105%)";
+      sh.style.opacity = ".35";
+      ov.style.background = "rgba(3,24,18,.08)";
+      const seq = d.seq;
+      setTimeout(()=>{ if(seq === modalSeq && !ov.hidden) closeModal(null); }, 210);
+    } else {
+      sh.classList.add("snapback");
+      sh.style.transform = "";
+      ov.style.background = "";
+      setTimeout(()=>{
+        if(d.seq === modalSeq) sh.classList.remove("snapback");
+      }, instant() ? 0 : 260);
+    }
+  }
+  sh.addEventListener("pointerup", e=>endDrag(e, false));
+  sh.addEventListener("pointercancel", e=>endDrag(e, true));
+})();
 function optionsHTML(opts, optsClass){
   return '<div class="opts'+(optsClass?" "+esc(optsClass):"")+'">'+opts.map(o =>
     '<button type="button" class="opt'+(o.primary?" primary":"")+(o.cls?" "+esc(o.cls):"")+'" data-choice="'+esc(o.id)+'"'+(o.disabled?" disabled":"")+'>'
@@ -3504,10 +3671,10 @@ function optionsHTML(opts, optsClass){
     + (o.price ? '<span class="price">'+esc(o.price)+'</span>' : "")
     + "</button>").join("")+"</div>";
 }
-async function askChoice(title, lead, opts, extraHTML, optsClass){
+async function askChoice(title, lead, opts, extraHTML, optsClass, modalOpts){
   return openModal("<h2>"+esc(title)+"</h2>"
     + (lead ? '<p class="lead">'+lead+"</p>" : "")
-    + (extraHTML||"") + optionsHTML(opts, optsClass));
+    + (extraHTML||"") + optionsHTML(opts, optsClass), "", modalOpts);
 }
 function colorOptions(p, keys, subFn, cls){
   return keys.map(k=>({id:k, label:SETS[k].name+"  "+countOf(p,k)+"/"+SETS[k].need,
@@ -3571,7 +3738,8 @@ async function showVictory(p){
     + optionsHTML(rows)
     + '<div style="height:12px"></div>'
     + '<button type="button" class="bigbtn" data-choice="again">'+againLabel+'</button>'
-    + '<button type="button" class="linkbtn" data-choice="home">Volver al inicio</button>');
+    + '<button type="button" class="linkbtn" data-choice="home">Volver al inicio</button>',
+    "", {noDrag:true});
   if(seq!==gameSeq) return;
   if(v==="again"){
     if(mode==="solo") startSolo(totalPlayers);
@@ -3667,7 +3835,8 @@ async function localPayChoice(assets, due, toName, reason, forbiddenUids){
     + '<div class="paytotal"><span>Seleccionado:</span><span class="amt" id="payAmt">0 M</span>'
     + '<span id="payState"></span></div>'
     + '<div class="paygrid" id="payGrid"></div>'
-    + '<button type="button" class="bigbtn" id="payConfirm">Pagar</button>');
+    + '<button type="button" class="bigbtn" id="payConfirm">Pagar</button>',
+    "", {noDrag:true});
   const grid = $("payGrid"), amtEl = $("payAmt"), stateEl = $("payState"), btn = $("payConfirm");
   function refresh(){
     const sum = allowed.filter(c=>selected.has(c.uid)).reduce((s,c)=>s+c.value,0);
@@ -3698,7 +3867,8 @@ async function localBlockChoice(description, counter){
     esc(description)+"<br>Tienes un <b>¡Ni hablar!</b> en la mano. ¿Lo usas para cancelarlo?"
     + (counter ? " Ojo: si lo usas, el otro puede responder con otro ¡Ni hablar!." : ""),
     [{id:"block", label:"Usar ¡Ni hablar!", sub:"Cancela la acción. No gasta jugada.", primary:true},
-     {id:"pass", label:"Dejarlo pasar", sub:"Guardas la carta para otro momento."}]);
+     {id:"pass", label:"Dejarlo pasar", sub:"Guardas la carta para otro momento."}],
+    "", "", {noDrag:true});
   return v==="block";
 }
 async function localDiscardChoice(hand, excess){
@@ -3707,7 +3877,8 @@ async function localDiscardChoice(hand, excess){
     "<h2>Descarta "+excess+" carta"+(excess===1?"":"s")+"</h2>"
     + '<p class="lead">Al terminar el turno solo puedes quedarte con 7 cartas en la mano. Toca las que quieras descartar.</p>'
     + '<div class="paygrid" id="discGrid"></div>'
-    + '<button type="button" class="bigbtn" id="discConfirm">Descartar</button>');
+    + '<button type="button" class="bigbtn" id="discConfirm">Descartar</button>',
+    "", {noDrag:true});
   const grid = $("discGrid"), btn = $("discConfirm");
   function refresh(){
     btn.disabled = selected.size!==excess;
@@ -3926,7 +4097,7 @@ async function localWildOrphanChoice(fromColor, targets, counts){
       +"</b> junto a tu comodín, y no tienes otro barrio incompleto "
       +"donde ponerlo. Vuelve a tu mano.",
       [{id:"hand", cls:"compact", label:"Devolverlo a mi mano", primary:true}],
-      sheetCard);
+      sheetCard, "", {noDrag:true});
     return "hand";
   }
   /* Solo barrios válidos: incompletos y ya en tu mesa. */
@@ -3939,7 +4110,7 @@ async function localWildOrphanChoice(fromColor, targets, counts){
   const v = await askChoice("Tu comodín se ha quedado solo",
     "Ya no queda ninguna propiedad normal de <b>"+esc(fromName)
     +"</b> junto a tu comodín. Elige a qué barrio tuyo incompleto lo mueves.",
-    opts, sheetCard, targets.length>4 ? "grid2" : "");
+    opts, sheetCard, targets.length>4 ? "grid2" : "", {noDrag:true});
   return targets.indexOf(v)>=0 ? v : null;
 }
 async function resolveOrphanWilds(p, seq){
