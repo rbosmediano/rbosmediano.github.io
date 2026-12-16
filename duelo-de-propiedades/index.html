@@ -284,24 +284,25 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .mesa.stacklabel .grouplabel .gdot{display:none}
 .opp .mesa.tiny .gname-full,.you .mesa.tiny .gname-full{display:none}
 .opp .mesa.tiny .gname-short,.you .mesa.tiny .gname-short{display:inline}
-/* Ficha de rival (4+ barrios): una carta por barrio con el símbolo
-   grande arriba y, debajo de él dentro de la propia carta, el
-   nombre y la fracción («Brisa / 1/3»). Así la etiqueta no roba
-   ancho ni alto al grupo y la carta puede ser mucho mayor. La
-   fracción dice cuántas cartas hay; la sombra escalonada y la
-   estrella del comodín lo refuerzan. Al tocar se ve el detalle. */
+/* Ficha de rival (siempre, tenga los barrios que tenga): una carta
+   por barrio solo con el símbolo grande, y debajo de la ficha,
+   sobre el fondo del panel, el nombre y la fracción («Brisa /
+   1/3»). Nunca texto sobre la carta ni franja blanca. Todas las
+   fichas rivales comparten geometría y tamaño (lo fija
+   layoutMesas según la mesa más llena), así ningún oponente se
+   ve gigante por ocupar un panel más ancho. La fracción dice
+   cuántas cartas hay; la sombra escalonada y la estrella del
+   comodín lo refuerzan. Al tocar se ve el detalle. */
 .mesa.ficha{gap:4px 5px}
 .mesa.ficha .setgroup{position:relative}
 .mesa.ficha .fanrow{position:relative}
-.mesa.ficha .minicard .mband{align-items:flex-start}
-.mesa.ficha .minicard .mband svg{width:66%;height:54%;margin-top:5%}
-.opp .mesa.ficha{--mr:1.4}
+.mesa.ficha .minicard .mband{align-items:center}
+.mesa.ficha .minicard .mband svg{width:72%;height:72%}
+.opp .mesa.ficha{--mr:1.05}
 .opp .mesa.ficha.stacklabel{gap:4px 3px}
 .mesa.ficha .fanrow{padding:0}
-.opp .mesa.ficha.stacklabel .grouplabel{position:absolute;left:0;right:0;bottom:0;z-index:2;
-  background:rgba(255,253,246,.96);color:#1d2a24;overflow:hidden;
-  border-radius:0 0 calc(var(--mw)*.14) calc(var(--mw)*.14);
-  padding:1px 0 2px;font-size:clamp(7.8px,calc(var(--mw)*.29),13px);letter-spacing:-.03em}
+.opp .mesa.ficha .grouplabel{color:var(--ink);line-height:.98;gap:1px;
+  font-size:clamp(7.5px,calc(var(--mw)*.24),12.5px);letter-spacing:-.02em}
 .mesa.ficha .grouplabel .gname,.mesa.ficha .grouplabel .gfrac{max-width:100%}
 .mesa.ficha .setgroup[data-cards="2"] .minicard{
   box-shadow:2px 2px 0 rgba(20,40,30,.38),0 2px 5px rgba(2,32,24,.3)}
@@ -464,7 +465,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
    etiqueta se apila y se queda en su mínimo legible (10px) y las
    cartas escalan; el nombre nunca desaparece. */
 .opp .mesa.tiny{gap:3px 6px}
-.opp .mesa.tiny .grouplabel{font-size:10px}
+.opp .mesa.tiny .grouplabel{font-size:clamp(7.5px,calc(var(--mw)*.24),12.5px)}
 /* Cabecera del rival en una sola fila (avatar, nombre, mano, banco
    y conjuntos): el alto ahorrado va a su mesa, que es lo que se
    mira. Si el panel es estrecho, el banco baja a la segunda fila
@@ -475,7 +476,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .opp .meta{grid-column:2;margin-top:0;align-self:center}
 .opp .mesa{grid-column:1/-1;min-height:0}
 .opp .mesa.micro{gap:2px 5px}
-.opp .mesa.micro .grouplabel{font-size:10px;gap:2px}
+.opp .mesa.micro .grouplabel{font-size:clamp(7.5px,calc(var(--mw)*.24),12.5px);gap:2px}
 /* Tu mesa centrada: los grupos ya no se quedan pegados a la izquierda
    con medio panel vacío a la derecha. */
 .you .mesa{--ov:-.68;justify-content:center;align-content:center}
@@ -1853,10 +1854,9 @@ function showView(name){
 const SET_SHORT = {puerto:"Puer.", jardin:"Jard.", sol:"Sol", fuego:"Fueg.",
   mercado:"Merc.", rosa:"Rosa", brisa:"Bris.", tierra:"Tier.",
   estacion:"Estac.", servicios:"Servic."};
-/* Con 4+ barrios, la mesa rival pasa a fichas (una carta-símbolo
-   por barrio): así la carta y su nombre se quedan grandes y TODOS
-   los barrios se ven, sin ocultar ninguno. */
-const FICHA_GROUPS = 4;
+/* La mesa rival va siempre en fichas (una carta-símbolo por barrio,
+   con nombre y fracción dentro): misma geometría para todos los
+   oponentes, tengan 1 barrio o 10, y TODOS los barrios se ven. */
 function miniCardHTML(c, setKey, movable, justPlayed){
   const s = SETS[setKey];
   const wild = c.type === "wild";
@@ -1884,7 +1884,7 @@ function mesaHTML(p, short, movableWilds){
     .sort((a,b)=>(isComplete(p,b)?1:0)-(isComplete(p,a)?1:0));
   if(!groups.length)
     return '<span class="empty-note">'+(short?"Sin propiedades aún":"Sin propiedades todavía: baja una carta de barrio de tu mano.")+'</span>';
-  const ficha = short && groups.length >= FICHA_GROUPS;
+  const ficha = !!short;
   return groups.map(k=>{
     const s = SETS[k], n = countOf(p,k), full = isComplete(p,k);
     /* Comodines al final del abanico: quedan enteros a la vista y,
@@ -1924,20 +1924,21 @@ function mesaHTML(p, short, movableWilds){
    dentro de su zona (ancho y alto medidos), sin cortarse jamás. */
 const mesaCache = new WeakMap();
 function layoutMesa(el, maxW, isOpp){
-  if(!el) return;
+  if(!el) return 0;
   const groups = el.querySelectorAll(".setgroup");
   if(!groups.length){
-    el.classList.remove("tiny","micro","ficha","stacklabel","overlaylabel"); return;
+    el.classList.remove("tiny","micro","ficha","stacklabel","overlaylabel"); return 0;
   }
   const W = el.clientWidth, H = el.clientHeight;
-  if(!W || !H) return;
+  if(!W || !H) return 0;
   const nGroups = groups.length;
-  /* Modo de la mesa según cuántos barrios hay y lo ancha que es:
-     ficha rival con 5+ barrios, etiqueta apilada (nombre encima,
-     fracción debajo) en panel estrecho o con muchos barrios, y
-     abanico más cerrado cuanto más llena está la mesa. Todo esto
-     devuelve ancho a la carta sin ocultar ningún barrio. */
-  const ficha = isOpp && nGroups >= FICHA_GROUPS;
+  /* La mesa rival es siempre ficha (etiqueta apilada dentro de la
+     carta); en tu mesa la etiqueta se apila en panel estrecho o
+     con muchos barrios, y el abanico se cierra cuanto más llena
+     está. Todo esto devuelve ancho a la carta sin ocultar ningún
+     barrio. Devuelve el ancho elegido: layoutMesas lo usa para
+     dar a todos los rivales exactamente el mismo tamaño. */
+  const ficha = !!isOpp;
   const stack = ficha || nGroups >= 6 || H < 80
     || (W < 230 && nGroups >= 3);
   const overlay = !isOpp && ((W < 430 && nGroups >= 6) || H < 80);
@@ -1948,7 +1949,8 @@ function layoutMesa(el, maxW, isOpp){
      1/3») también ocupa, y cambiar de barrio reescala. */
   const sig = W+"x"+H+"|"+maxW+"|"+ov+"|"+(ficha?"f":"")+(stack?"s":"")+(overlay?"o":"")+"|"
     + Array.from(groups).map(g=>g.dataset.set+":"+g.dataset.cards).join(",");
-  if(mesaCache.get(el) === sig) return;
+  if(mesaCache.get(el) === sig)
+    return parseFloat(el.style.getPropertyValue("--mw")) || 0;
   mesaCache.set(el, sig);
   el.classList.toggle("ficha", ficha);
   el.classList.toggle("stacklabel", stack);
@@ -1982,17 +1984,25 @@ function layoutMesa(el, maxW, isOpp){
   el.style.setProperty("--mw", chosen + "px");
   el.classList.toggle("tiny", chosen < 38);
   el.classList.toggle("micro", chosen < 24);
+  return chosen;
 }
 function layoutMesas(){
   /* La mano es la protagonista; tu mesa va moderada (algo menor que
-     la mano, no gigante) y la rival con su símbolo y «Brisa 1/3»
-     en un tamaño que ya gustaba. layoutMesa solo usa el máximo si
-     de verdad cabe todo: con mesas llenas escala a la baja sin
-     ocultar ningún barrio. */
+     la mano, no gigante). Las fichas rivales tienen un tope uniforme
+     sea cual sea la posición o el ancho de su panel (la de abajo a
+     todo el ancho no se vuelve gigante) y además comparten tamaño
+     exacto entre oponentes: manda la mesa más apretada y las demás
+     se centran con el espacio que sobra. Con mesas llenas escala a
+     la baja sin ocultar ningún barrio. */
   const w = window.innerWidth;
   layoutMesa($("youProps"), w >= 1100 ? 104 : w >= 900 ? 96 : w >= 640 ? 84 : 78, false);
-  document.querySelectorAll("#opps .mesa").forEach(el=>
-    layoutMesa(el, w >= 1100 ? 64 : w >= 900 ? 60 : w >= 640 ? 56 : 64, true));
+  const cap = w >= 1100 ? 64 : w >= 900 ? 60 : w >= 640 ? 56 : 52;
+  const mesas = Array.from(document.querySelectorAll("#opps .mesa"));
+  const fits = mesas.map(el=>layoutMesa(el, cap, true)).filter(v=>v > 0);
+  if(fits.length > 1){
+    const shared = Math.min.apply(null, fits);
+    mesas.forEach(el=>layoutMesa(el, shared, true));
+  }
 }
 function dotsHTML(p){
   const done = completeSets(p);
@@ -2127,13 +2137,13 @@ function trackPlayerChanges(p, el){
   if(el && (newSet || prev.bank!==now.bank || prev.props!==now.props)) pulseEl(el, "changed");
   if(p.id===myId && prev.bank!==now.bank) pulseEl($("youBank"), "pulse");
 }
-/* Reparto del alto de la partida según el contenido: la mano es la
-   protagonista (es lo que se juega y su texto debe leerse), tu mesa
-   va moderada y las mesas rivales ocupan según sus barrios: vacías
-   o con pocos, compactas; al llenarse crecen sin ocultar ninguno.
-   La altura de la mano se reserva para 7 cartas, así seleccionar,
-   jugar o robar nunca desplaza la página. En apaisado bajo se deja
-   el reparto compacto de CSS y la mano va en una fila. */
+/* Reparto del alto de la partida: la mano es la protagonista (es
+   lo que se juega y su texto debe leerse) y su tamaño es estable
+   durante toda la partida; tu mesa va moderada y las mesas
+   rivales ocupan según sus barrios dentro del resto: vacías o con
+   pocos, compactas; al llenarse crecen sin ocultar ninguno y sin
+   encoger la mano. En apaisado bajo se deja el reparto compacto
+   de CSS y la mano va en una fila. */
 function mesaGroups(p){
   return p ? SET_KEYS.filter(k=>countOf(p,k) > 0).length : 0;
 }
@@ -2176,86 +2186,88 @@ function layoutHand(){
     const youG = mesaGroups(mine);
     const oppG = players.reduce((m,p)=> p.id===myId ? m
       : Math.max(m, mesaGroups(p)), 0);
-    let oppH, youH, minOppH, minYouH;
+    let oppH, youH, minOppH, minYouH, oppRows = 1;
     if(mobile){
       /* Panel rival por fila (en móvil van en 2 columnas si hay 3+):
          vacío compacto, crece con los barrios. */
-      const rows = nOpp >= 3 ? 2 : 1;
+      oppRows = nOpp >= 3 ? 2 : 1;
       let panel = oppG === 0 ? 80 : oppG <= 2 ? 136 : oppG <= 5 ? 132
-        : oppG <= 8 ? 140 : 152;
-      if(nOpp === 1) panel = oppG === 0 ? 72 : oppG <= 3 ? 118
-        : oppG <= 6 ? 134 : 148;
-      oppH = rows * panel + (rows - 1) * 6;
-      minOppH = rows * (oppG === 0 ? 72 : 104) + (rows - 1) * 6;
+        : 164;
+      if(nOpp === 1) panel = oppG === 0 ? 72 : oppG <= 3 ? 126
+        : 140;
+      oppH = oppRows * panel + (oppRows - 1) * 6;
+      minOppH = oppRows * (oppG === 0 ? 72 : 104) + (oppRows - 1) * 6;
       youH = youG === 0 ? 96 : youG <= 2 ? 136 : youG <= 5 ? 162
         : youG <= 8 ? 176 : 188;
-      minYouH = youG === 0 ? 84 : 118;
-      maxW = 86;
+      minYouH = youG === 0 ? 84 : (oppG >= 6 && vh >= 800 ? 100 : 118);
     } else {
       const vAdj = Math.max(-18, Math.min(18, (vh - 800) * 0.06));
-      oppH = (oppG <= 2 ? 142 : oppG <= 5 ? 160 : 196)
+      oppH = (oppG <= 2 ? 142 : oppG <= 5 ? 160 : oppG <= 6 ? 196 : 228)
         + (nOpp === 1 ? -12 : nOpp === 4 ? 10 : 0) + vAdj;
       minOppH = 118;
       youH = (youG === 0 ? 168 : youG <= 3 ? 204 : youG <= 6 ? 202 : 206)
         + vAdj * 0.6;
       minYouH = 166;
-      maxW = Math.min(150, Math.max(106, vh * 0.178));
     }
-    /* Alto que le queda a la mano con las mesas en su tamaño. Si no
-       llega a una mano legible, las mesas ceden un poco (primero tu
-       mesa, luego las rivales) antes que achicar la mano. */
+    /* La mano se reserva PRIMERO y su tamaño solo depende de la
+       pantalla y del nº de jugadores (fijo en la partida), nunca de
+       cuántos barrios haya en las mesas: así no se encoge de golpe
+       cuando un oponente baja su cuarto barrio. Las mesas se
+       reparten el resto y sus cartas escalan dentro. */
     const handRowsH = cardW => 2 * cardW * 1.42 + gap + rise + padB;
-    const minHandH = mobile ? handRowsH(58)
-      : Math.min(118, Math.max(92, vh * 0.16)) * 1.42 + rise + padB;
-    let alloc = budget - oppH - youH;
-    if(alloc < minHandH){
-      const giveYou = Math.min(youH - Math.max(minYouH, youH - 30),
-                               minHandH - alloc);
-      youH -= Math.max(0, giveYou); alloc = budget - oppH - youH;
-    }
-    if(alloc < minHandH){
-      const giveOpp = Math.min(oppH - Math.max(minOppH, oppH - 28),
-                               minHandH - alloc);
-      oppH -= Math.max(0, giveOpp); alloc = budget - oppH - youH;
-    }
-    if(alloc < minHandH && mobile && vh <= 760){
-      /* Pantalla móvil baja con mesas llenas: la mano pasa a abanico
-         de una fila con cartas grandes y leve solape, y ese alto va
-         a las mesas en vez de a una segunda fila diminuta. */
+    if(mobile && vh <= 730){
+      /* Pantalla móvil baja (barras del navegador): abanico de una
+         fila con cartas grandes y leve solape, y ese alto va a las
+         mesas en vez de a una segunda fila diminuta. */
       fan = true;
-      handH = Math.min(alloc + 0, 68 * 1.42 + rise + padB);
-      handH = Math.max(64 * 1.42 + rise + padB,
-                       Math.min(handH, budget - minOppH - minYouH));
-      const rest = budget - handH;
-      const shrink = oppH + youH - rest;
-      if(shrink > 0){
-        const fromYou = Math.min(youH - minYouH, shrink * 0.35);
-        youH -= fromYou; oppH -= (shrink - fromYou);
-      }
+      maxW = 68;
+      handH = 68 * 1.42 + rise + padB;
+    } else if(mobile){
+      maxW = Math.min(86, (usableW - gap * 3) / 4,
+                      Math.max(60, vh * 0.102))
+        - (nOpp === 4 ? 7 : nOpp === 3 ? 2 : 0);
+      handH = handRowsH(maxW);
     } else {
-      if(alloc < minHandH){
-        youH = Math.max(96, youH - (minHandH - alloc) * 0.5);
-        oppH = Math.max(84, budget - youH - minHandH);
-        alloc = budget - oppH - youH;
+      maxW = Math.min(150, Math.max(106, vh * 0.178));
+      handH = maxW * 1.42 + rise + padB;
+    }
+    let rest = budget - handH;
+    if(oppH + youH > rest){
+      /* Ceden las mesas, no la mano: primero tu mesa hasta su
+         mínimo, luego las rivales hasta el suyo, y solo en
+         pantallas extremas por debajo de esos mínimos (las fichas
+         escalan y ningún barrio se oculta). */
+      youH = Math.max(minYouH, youH - (oppH + youH - rest));
+      if(oppH + youH > rest)
+        oppH = Math.max(minOppH, oppH - (oppH + youH - rest));
+      if(oppH + youH > rest)
+        oppH = Math.max(oppRows * 78 + (oppRows - 1) * 6, rest - youH);
+      if(oppH + youH > rest)
+        youH = Math.max(84, rest - oppH);
+      if(oppH + youH > rest){
+        handH = Math.max(84, budget - oppH - youH);
+        rest = budget - handH;
       }
-      /* Mano deseada: en móvil dos filas (4+3) con cartas anchas; en
-         ordenador una fila, o dos si la ventana es estrecha. */
-      const desiredH = mobile ? handRowsH(Math.min(maxW,
-          (usableW - gap * 3) / 4))
-        : maxW * 1.42 + rise + padB;
-      handH = Math.min(alloc, desiredH);
     }
     /* Si sobra alto (mesas vacías o con poco), las mesas con
        contenido respiran un poco y el resto queda como aire entre
        zonas, no como paneles vacíos gigantes. */
     let slack = budget - oppH - youH - handH;
     if(slack > 0){
+      /* Con un rival lleno, el alto sobrante va primero a su panel:
+         ahí la ficha compartida suele estar limitada por el alto
+         (dos filas de barrios) y crecerlo la acerca al tope. */
+      const oppFirst = mobile && oppG >= 4;
+      const growOpp = oppG > 0
+        ? Math.min(slack * (oppFirst ? 0.65 : 0.6),
+                   mobile ? (oppFirst ? 76 : 36) : 24)
+        : Math.min(slack * 0.3, 10);
       const growYou = youG > 0 ? Math.min(slack * 0.55, mobile ? 50 : 36)
         : Math.min(slack * 0.2, 10);
-      youH += growYou; slack -= growYou;
-      const growOpp = oppG > 0 ? Math.min(slack * 0.6, mobile ? 36 : 24)
-        : Math.min(slack * 0.3, 10);
-      oppH += growOpp; slack -= growOpp;
+      if(oppFirst){ oppH += growOpp; slack -= growOpp;
+        const gy = Math.min(growYou, slack); youH += gy; slack -= gy; }
+      else { youH += growYou; slack -= growYou;
+        const go = Math.min(growOpp, slack); oppH += go; slack -= go; }
     }
     oppsEl.style.height = Math.round(oppH) + "px";
     youEl.style.flex = "none";
