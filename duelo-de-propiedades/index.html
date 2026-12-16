@@ -188,6 +188,42 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .swatch.on{border-color:var(--panel2);box-shadow:0 0 0 3px var(--ink),
   inset 0 2px 3px rgba(255,255,255,.45)}
 .swatch.on svg{opacity:1}
+/* Dibujos de avatar: parrilla de 12 círculos con el color elegido de
+   fondo (al cambiar el color se repintan todos, para ver la
+   combinación) y, debajo, la opción de quedarse solo con la inicial.
+   El dibujo elegido lleva anillo y una marca de verificación. */
+.avatarpicks{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;
+  max-width:430px;margin:2px 0 9px}
+.avatarpick{aspect-ratio:1;min-height:44px;border-radius:50%;padding:0;color:#fff;
+  border:3px solid transparent;display:grid;place-items:center;position:relative;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.45),0 3px 8px rgba(0,0,0,.25);
+  transition:transform .12s ease}
+.avatarpick:hover{transform:translateY(-1px)}
+.avatarpick:active{transform:scale(.96)}
+.avatarpick .glyph{width:64%;height:64%}
+.avatarpick.on{border-color:var(--panel2);box-shadow:0 0 0 3px var(--ink),
+  inset 0 2px 3px rgba(255,255,255,.45)}
+.avatarpick .pickcheck{position:absolute;right:-3px;top:-3px;width:20px;height:20px;
+  border-radius:50%;background:var(--ink);color:var(--panel2);display:none;
+  place-items:center;border:2px solid var(--panel2);box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.avatarpick .pickcheck svg{width:11px;height:11px}
+.avatarpick.on .pickcheck{display:grid}
+.initialpick{display:flex;align-items:center;gap:11px;width:100%;max-width:430px;
+  background:var(--chip);color:var(--ink);border:2.5px solid transparent;
+  border-radius:15px;padding:8px 13px;font-weight:850;font-size:15px;
+  text-align:left;min-height:52px;margin:0 0 4px}
+.initialpick .mini{width:34px;height:34px;border-radius:50%;flex:none;display:grid;
+  place-items:center;color:#fff;font-family:var(--display);font-weight:900;font-size:17px;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.45),0 3px 8px rgba(0,0,0,.25)}
+.initialpick .grow{flex:1;min-width:0}
+.initialpick small{display:block;font-weight:650;color:var(--muted);font-size:12.5px;margin-top:1px}
+.initialpick>svg{width:20px;height:20px;flex:none;opacity:0}
+.initialpick.on{border-color:var(--ink)}
+.initialpick.on>svg{opacity:1}
+/* El dibujo dentro de cualquier avatar circular (cabecera, perfil,
+   mesas, sala de espera, clasificación): mismo tamaño relativo. */
+.pavatar svg,.profileavatar svg,.avatar>svg{width:64%;height:64%;flex:none}
+.opt .avatar{flex:none}
 .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
   gap:8px;margin:2px 0 10px}
 .statbox{background:var(--chip);border-radius:15px;padding:11px 6px;text-align:center}
@@ -923,6 +959,13 @@ button.pcard{cursor:pointer}
   background:var(--chip);border:2.5px solid var(--line);border-radius:14px;padding:13px 15px;min-height:54px}
 .field input.codeinput{text-transform:uppercase;letter-spacing:4px;text-align:center;font-family:var(--display);font-size:24px}
 .field input:focus,.field select:focus{outline:3px solid var(--gold);border-color:transparent}
+/* Con nombre en «Mi perfil» no se pide otra vez al entrar en una sala:
+   solo se recuerda discretamente con qué nombre se va a jugar. */
+.playas{display:flex;align-items:center;gap:10px;background:var(--chip);
+  border-radius:14px;padding:9px 13px;margin:0 0 14px;text-align:left;
+  font-weight:750;font-size:15px;color:var(--muted)}
+.playas b{color:var(--ink);font-weight:900;overflow-wrap:anywhere}
+.playas .avatar{width:30px;height:30px;font-size:15px}
 .seg{display:flex;gap:7px;justify-content:center;margin:4px 0 2px;flex-wrap:wrap}
 .seg button{border:2.5px solid var(--line);background:var(--chip);color:var(--ink);border-radius:15px;
   padding:10px 0;width:66px;font-family:var(--display);font-size:19px;font-weight:800;min-height:56px}
@@ -1475,8 +1518,15 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
    alimenta la cabecera del menú y el panel «Novedades». Al publicar
    una versión nueva, añade su entrada al principio de CHANGELOG con
    su fecha y 2-5 frases breves pensadas para jugadores. */
-const GAME_VERSION = "0.10.2";
+const GAME_VERSION = "0.10.3";
 const CHANGELOG = [
+  {version:"0.10.3", date:"16 dic 2026", items:[
+    "Tu avatar en tu mesa ahora lleva la inicial de tu nombre de perfil: contra bots ya no sale una «T» de «Tú». Sin nombre guardado sale «?», como en tu perfil.",
+    "Cuando tienes nombre guardado, tu mesa se titula «Tu mesa · tu nombre», y lo mismo se ve en la sala de espera y en la clasificación final.",
+    "En «Mi perfil» ya no aparece la estadística de barrios completados; el resto de estadísticas se queda igual.",
+    "Si tienes nombre en «Mi perfil», ya no te lo pide al crear una sala ni al unirte a una (por código o desde las salas públicas): juegas directamente con ese nombre. Solo te lo pregunta si aún no tienes nombre en tu perfil, y el que escribas quedará guardado ahí.",
+    "Avatares prediseñados: en «Mi perfil» puedes elegir uno de 12 dibujos (corona, zorro, cohete, casa…) combinado con tu color, o quedarte solo con tu inicial. Tu dibujo se ve en la cabecera, en tu mesa, en la sala de espera y en la clasificación, y los demás jugadores lo ven también en su pantalla. Los bots tienen cada uno su propio dibujo."
+  ]},
   {version:"0.10.2", date:"16 dic 2026", items:[
     "Las pestañas (Novedades, Mi perfil, Cómo se juega, Registro…) ahora se cierran arrastrándolas hacia abajo desde la rayita de arriba, como parece que debería ser. Si arrastras poco, la pestaña vuelve a su sitio.",
     "En decisiones obligatorias como pagar, bloquear o descartar no hay rayita: ahí hay que elegir sí o sí."
@@ -1487,7 +1537,7 @@ const CHANGELOG = [
   ]},
   {version:"0.10.0", date:"16 dic 2026", items:[
     "Nuevo «Mi perfil» en el menú: tu nombre, tu color de avatar y tus estadísticas.",
-    "Partidas jugadas, ganadas y perdidas, rachas y barrios completados, con desglose contra bots y contra personas.",
+    "Partidas jugadas, ganadas y perdidas y rachas, con desglose contra bots y contra personas.",
     "El perfil se guarda solo en este dispositivo, sin cuentas: no se borra al cerrar el juego."
   ]},
   {version:"0.9.0", date:"16 dic 2026", items:[
@@ -1581,11 +1631,47 @@ const ICONS = {
 
 };
 function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.star)+'</svg>';}
+/* Avatares prediseñados: 12 dibujos propios en silueta blanca (SVG
+   relleno, con los detalles recortados por fill-rule) que se combinan
+   con el color del perfil. Entre jugadores solo viaja el identificador
+   corto («corona», «zorro»…), validado contra esta lista blanca: un
+   identificador desconocido o de una versión futura se pinta como la
+   inicial, nunca como dibujo ni texto libre. Sin dibujo elegido ("")
+   el avatar sigue siendo la inicial del nombre. */
+const AVATARS = [
+  {id:"corona",  name:"Corona",  path:'<path fill-rule="evenodd" d="M3.2 8.5 7.2 12 12 5.2 16.8 12 20.8 8.5 19.4 18.5H4.6Z M6.4 15.2h11.2v1.7H6.4Z"/><circle cx="3.2" cy="6.2" r="1.9"/><circle cx="12" cy="3.6" r="1.9"/><circle cx="20.8" cy="6.2" r="1.9"/>'},
+  {id:"zorro",   name:"Zorro",   path:'<path fill-rule="evenodd" d="M4 3.2 9.2 7h5.6L20 3.2l-.9 9.6L12 21 4.9 12.8Z M9 11a1.15 1.15 0 1 0 0 2.3A1.15 1.15 0 0 0 9 11Zm6 0a1.15 1.15 0 1 0 0 2.3A1.15 1.15 0 0 0 15 11Zm-4.6 5.2h3.2L12 18.4Z"/>'},
+  {id:"cohete",  name:"Cohete",  path:'<path fill-rule="evenodd" d="M12 2.2c2.9 2.8 4.4 6.4 4.4 10.6l-4.4 2-4.4-2C7.6 8.6 9.1 5 12 2.2Zm0 5.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/><path d="M7.6 11.6 4 17l3.6-.6Zm8.8 0L20 17l-3.6-.6ZM9.9 17.3h4.2L12 22Z"/>'},
+  {id:"casa",    name:"Casa",    path:'<path d="M12 2.8 22 11h-3v10h-4.6v-5.8H9.6V21H5V11H2Z"/>'},
+  {id:"rayo",    name:"Rayo",    path:'<path d="M13.2 2.2 4.4 13.6h6.4L9.7 21.8l8.9-11.6h-6.5Z"/>'},
+  {id:"estrella",name:"Estrella",path:'<path d="M12 2.6l2.9 6 6.5.9-4.7 4.5 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9Z"/>'},
+  {id:"barco",   name:"Barco",   path:'<path d="M11.2 3v12H4.6Z M13.4 6.2 19.2 15h-5.8Z M2.8 17h18.4l-2.4 4.2H5.2Z"/><rect x="11.2" y="2.6" width="1.6" height="13" rx=".8"/>'},
+  {id:"arbol",   name:"Árbol",   path:'<path fill-rule="evenodd" d="M12 2.8a5.4 5.4 0 0 1 5.2 6.6 3.9 3.9 0 0 1-2.4 6.4h-5.6A3.9 3.9 0 0 1 6.8 9.4 5.4 5.4 0 0 1 12 2.8Zm-2.8 5a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm5.8 2.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"/><path d="M10.9 14.6h2.2l.9 6.6h-4Z"/>'},
+  {id:"dado",    name:"Dado",    path:'<path fill-rule="evenodd" d="M7.5 3.5h9A3.5 3.5 0 0 1 20 7v10a3.5 3.5 0 0 1-3.5 3.5h-9A3.5 3.5 0 0 1 4 17V7a3.5 3.5 0 0 1 3.5-3.5Zm1 4a1.55 1.55 0 1 0 0 3.1 1.55 1.55 0 0 0 0-3.1Zm7 0a1.55 1.55 0 1 0 0 3.1 1.55 1.55 0 0 0 0-3.1ZM12 10.45a1.55 1.55 0 1 0 0 3.1 1.55 1.55 0 0 0 0-3.1Zm-3.5 3.95a1.55 1.55 0 1 0 0 3.1 1.55 1.55 0 0 0 0-3.1Zm7 0a1.55 1.55 0 1 0 0 3.1 1.55 1.55 0 0 0 0-3.1Z"/>'},
+  {id:"escudo",  name:"Escudo",  path:'<path fill-rule="evenodd" d="M12 2.6 20.2 5.4v5.8c0 5-3.4 8.4-8.2 10.2C7.2 19.6 3.8 16.2 3.8 11.2V5.4Z M12 5.8 17.2 7.6v3.6c0 3.6-2.2 6-5.2 7.4-3-1.4-5.2-3.8-5.2-7.4V7.6Z"/>'},
+  {id:"luna",    name:"Luna",    path:'<path d="M20.2 14.8A8.7 8.7 0 1 1 9.2 3.8a7.1 7.1 0 0 0 11 11Z"/><path d="M18.6 2.6l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9Z"/>'},
+  {id:"sombrero",name:"Sombrero",path:'<path fill-rule="evenodd" d="M7 3.4h10V15H7Z M7 11.6h10v2.1H7Z"/><rect x="2.8" y="15.4" width="18.4" height="3.2" rx="1.6"/>'}
+];
+const AVATAR_BY_ID = {};
+AVATARS.forEach(a=>{ AVATAR_BY_ID[a.id] = a; });
+/* Lista blanca: solo pasan los 12 identificadores conocidos. */
+function sanitizeAvatar(value){
+  return typeof value==="string" && AVATAR_BY_ID[value] ? value : "";
+}
+function avatarGlyphSVG(id){
+  const a = AVATAR_BY_ID[sanitizeAvatar(id)];
+  return a ? '<svg class="glyph" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+a.path+"</svg>" : "";
+}
+/* Cara del avatar: el dibujo si hay uno elegido; si no, la inicial. */
+function avatarFaceHTML(avatarId, initial){
+  const glyph = avatarGlyphSVG(avatarId);
+  return glyph || esc(initial || "?");
+}
 const BOT_DEFS = [
-  {name:"Luna",  color:"#7b4fd0"},
-  {name:"Marco", color:"#e07b24"},
-  {name:"Vera",  color:"#00838f"},
-  {name:"Hugo",  color:"#c93a2e"}
+  {name:"Luna",  color:"#7b4fd0", avatar:"luna"},
+  {name:"Marco", color:"#e07b24", avatar:"estrella"},
+  {name:"Vera",  color:"#00838f", avatar:"arbol"},
+  {name:"Hugo",  color:"#c93a2e", avatar:"rayo"}
 ];
 const HUMAN_COLORS = ["#e4572e","#274b8f","#1d7a4f","#c2185b","#7b4fd0"];
 
@@ -1837,12 +1923,14 @@ function safePlayerName(value, fallback){
 }
 const esc = s => safeText(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* Tu nombre se recuerda en este dispositivo (como las animaciones y la
-   velocidad de los bots): los formularios de crear sala, salas
-   públicas y unirse con código lo precargan editable, y el nombre que
-   escribas al entrar es el que se usa y el que queda guardado para la
-   próxima vez. Mismo saneado y límite (16) que el resto de entradas
-   de nombre. Si lo dejas en blanco se entra como «Invitado» o
-   «Anfitrión» sin guardar ese genérico. */
+   velocidad de los bots): es el nombre de «Mi perfil». Si hay nombre
+   guardado, los formularios de crear sala, salas públicas y unirse
+   con código no lo vuelven a pedir: se juega con el del perfil. Solo
+   si no hay nombre en el perfil se pide en el formulario, y el que
+   escribas ahí queda guardado también como nombre de perfil. Mismo
+   saneado y límite (16) que el resto de entradas de nombre. Si lo
+   dejas en blanco se entra como «Invitado» o «Anfitrión» sin guardar
+   ese genérico. */
 const NAME_KEY = "duelo-propiedades-nombre";
 try{ savedName = safePlayerName(localStorage.getItem(NAME_KEY), "").slice(0,16); }catch(e){}
 if(savedName) myName = savedName;
@@ -1860,7 +1948,12 @@ function clearSavedName(){
   refreshProfileButton();
 }
 function nameFieldValue(){
-  return savedName || (myName!=="Tú" ? myName : "");
+  if(savedName) return savedName;
+  /* Sin nombre de perfil, un nombre real de una sesión restaurada se
+     precarga; los genéricos de asiento («Tú», «Invitado»,
+     «Anfitrión») nunca cuentan como tu nombre. */
+  return myName && myName!=="Tú" && myName!=="Invitado"
+    && myName!=="Anfitrión" ? myName : "";
 }
 /* Guarda el nombre también al escribirlo, no solo al pulsar
    entrar/crear: si cierras el formulario sin entrar, al volver el
@@ -1877,6 +1970,36 @@ function wireNameField(id){
     if(timer) clearTimeout(timer);
     rememberName(input.value);
   });
+}
+/* Campo de nombre de los tres formularios de sala (crear, salas
+   públicas y unirse con código): con nombre guardado en «Mi perfil»
+   no se muestra ningún campo, solo «Jugarás como …» con tu avatar;
+   sin nombre en el perfil se pide, y al escribirlo se guarda también
+   como nombre de perfil (wireNameField + roomNameFromForm). */
+function roomNameFieldHTML(id, placeholder){
+  if(savedName)
+    return '<p class="playas"><span class="avatar" aria-hidden="true"'
+      + ' style="background:linear-gradient(160deg,'+profile.color+","
+      + profile.color+'cc)">'
+      + avatarFaceHTML(profile.avatar, savedName[0].toUpperCase())+"</span>"
+      + "<span>Jugarás como <b>"+esc(savedName)+"</b></span></p>";
+  return '<div class="field"><label for="'+id+'">Tu nombre</label>'
+    + '<input id="'+id+'" maxlength="16" autocomplete="off" value="'
+    + esc(nameFieldValue())+'" placeholder="'+placeholder+'"></div>';
+}
+/* Nombre con el que se entra en la sala: el del perfil si el campo ni
+   se mostró; si se pidió, el escrito (que queda guardado en el
+   perfil) o el genérico de asiento si se dejó en blanco. Si el campo
+   se mostró es que no había nombre de perfil al abrir el formulario,
+   así que un savedName presente al enviar solo puede venir de haber
+   escrito y luego borrado en ese mismo campo: se olvida. */
+function roomNameFromForm(id, fallback){
+  const input = $(id);
+  if(!input) return savedName || fallback;
+  const typed = safePlayerName(input.value, "").slice(0,16);
+  if(typed) rememberName(typed);
+  else if(savedName) clearSavedName();
+  return typed || fallback;
 }
 /* ================= Mi perfil (solo en este dispositivo) =================
    Sin cuentas ni servidor: el color elegido y las estadísticas viven
@@ -1932,24 +2055,33 @@ function loadProfile(){
   const counted = Array.isArray(data.counted)
     ? data.counted.filter(id=>typeof id==="string" && /^[a-z0-9-]{8,64}$/i.test(id)).slice(-120)
     : [];
-  return {color:color, stats:cleanStats(data.stats), counted:counted};
+  return {color:color, avatar:sanitizeAvatar(data.avatar),
+    stats:cleanStats(data.stats), counted:counted};
 }
 let profile = loadProfile();
 function saveProfile(){
   try{
     localStorage.setItem(PROFILE_KEY, JSON.stringify(
-      {v:1, color:profile.color, stats:profile.stats,
-       counted:profile.counted.slice(-120)}));
+      {v:1, color:profile.color, avatar:sanitizeAvatar(profile.avatar),
+       stats:profile.stats, counted:profile.counted.slice(-120)}));
   }catch(e){}
 }
+/* Tu nombre de perfil: el guardado en este dispositivo. Contra bots
+   tu asiento se llama «Tú» por dentro (para que los textos hablen en
+   segunda persona), pero eso nunca debe verse como tu nombre ni como
+   la inicial de tu avatar: ahí manda el perfil, y sin nombre
+   guardado la inicial neutra es «?», como en «Mi perfil». */
+function myProfileName(){
+  return nameFieldValue();
+}
 function profileInitial(){
-  const name = savedName || nameFieldValue();
+  const name = myProfileName();
   return name ? name[0].toUpperCase() : "?";
 }
 function refreshProfileButton(){
   const btn = $("btnProfile"), avatar = $("profileAvatar");
   if(!btn || !avatar) return;
-  avatar.textContent = profileInitial();
+  avatar.innerHTML = avatarFaceHTML(profile.avatar, profileInitial());
   avatar.style.background = "linear-gradient(160deg,"+profile.color+","+profile.color+"cc)";
   /* En la cabecera se ve tu nombre; sin nombre guardado, «Mi perfil». */
   const label = $("profileNameLabel");
@@ -2028,15 +2160,35 @@ async function showProfile(){
   const promise = openModal(
     '<div class="profilehead">'
     + '<span class="profileavatar" id="profileBigAvatar" style="background:linear-gradient(160deg,'
-    + profile.color+","+profile.color+'cc)">'+esc(profileInitial())+"</span>"
+    + profile.color+","+profile.color+'cc)">'
+    + avatarFaceHTML(profile.avatar, profileInitial())+"</span>"
     + "<div><h2>Mi perfil</h2>"
-    + '<p class="lead" id="profileLead">'+(name ? esc(name) : "Pon tu nombre y elige tu color")
+    + '<p class="lead" id="profileLead">'+(name ? esc(name) : "Pon tu nombre y elige tu avatar")
     + (s.played ? " · "+s.won+" victoria"+(s.won===1?"":"s")+" en "
         + s.played+" partida"+(s.played===1?"":"s") : "")
     + "</p></div></div>"
     + '<div class="field"><label for="profileName">Tu nombre</label>'
     + '<input id="profileName" maxlength="16" autocomplete="off" value="'
     + esc(name)+'" placeholder="Ej.: Robert"></div>'
+    + '<div class="profilelabel">Dibujo de tu avatar</div>'
+    + '<div class="avatarpicks" role="group" aria-label="Dibujo de tu avatar">'
+    + AVATARS.map(a=>
+        '<button type="button" class="avatarpick'+(a.id===profile.avatar?" on":"")
+        + '" data-profile-avatar="'+a.id+'" style="background:linear-gradient(160deg,'
+        + profile.color+","+profile.color+'cc)" aria-label="Avatar '+a.name
+        + '" title="'+a.name+'" aria-pressed="'
+        + (a.id===profile.avatar ? "true" : "false")+'">'
+        + avatarGlyphSVG(a.id)
+        + '<span class="pickcheck" aria-hidden="true">'+icon("check")+"</span></button>"
+      ).join("")
+    + "</div>"
+    + '<button type="button" class="initialpick'+(!profile.avatar?" on":"")
+    + '" data-profile-avatar="" aria-pressed="'+(!profile.avatar ? "true" : "false")+'">'
+    + '<span class="mini" id="profileInitialMini" style="background:linear-gradient(160deg,'
+    + profile.color+","+profile.color+'cc)">'+esc(profileInitial())+"</span>"
+    + '<span class="grow">Solo mi inicial'
+    + "<small>Sin dibujo: tu avatar lleva la inicial de tu nombre</small></span>"
+    + icon("check")+"</button>"
     + '<div class="profilelabel">Color de tu avatar</div>'
     + '<div class="swatches" role="group" aria-label="Color de tu avatar">'
     + PROFILE_COLORS.map(c=>
@@ -2052,7 +2204,6 @@ async function showProfile(){
     + statBox(s.lost,"Perdidas") + statBox(winPercent(s)+" %","Victorias")
     + statBox(s.currentStreak,"Racha actual")
     + statBox(s.bestStreak,"Mejor racha")
-    + statBox(s.setsCompleted,"Barrios completados")
     + (s.draws ? statBox(s.draws,"Empates") : "")
     + "</div>"
     + '<div class="breakdown">'
@@ -2062,12 +2213,12 @@ async function showProfile(){
     + '<p class="profilenote"><b>Se guarda solo en este dispositivo</b>, sin '
     + "cuenta ni servidor: no se borra al cerrar el juego, pero si cambias de "
     + "móvil o de navegador, o borras los datos del navegador, empiezas de cero. "
-    + "Tu nombre es el mismo que usas en las salas.</p>"
+    + "Tu nombre es el mismo que usas en las salas, y tu dibujo y tu color "
+    + "se ven en la sala para que te reconozcan: no se comparte ninguna foto.</p>"
     + '<p class="profilenote">Cuenta cada partida terminada una sola vez, '
     + "contra bots o contra personas. Si <b>sales tú a mitad</b> de una partida "
     + "ya empezada, cuenta como derrota; si se cierra la página o se cae la "
-    + "conexión y no vuelves, no cuenta. Los barrios completados son los que "
-    + "tienes completos al terminar cada partida.</p>"
+    + "conexión y no vuelves, no cuenta.</p>"
     + '<button type="button" class="bigbtn" data-choice="close">Listo</button>'
     + '<button type="button" class="resetbtn" data-choice="reset">Reiniciar estadísticas</button>');
   const input = $("profileName");
@@ -2075,12 +2226,16 @@ async function showProfile(){
   let nameTimer = null;
   if(input) input.addEventListener("input", ()=>{
     nameDraft = input.value;
+    const initial = (safePlayerName(nameDraft,"")[0] || "?").toUpperCase();
+    /* Con dibujo elegido el avatar grande no cambia al escribir; la
+       inicial de la opción «Solo mi inicial» sí sigue a tu nombre. */
     const big = $("profileBigAvatar");
-    if(big) big.textContent =
-      (safePlayerName(nameDraft,"")[0] || "?").toUpperCase();
+    if(big && !profile.avatar) big.textContent = initial;
+    const mini = $("profileInitialMini");
+    if(mini) mini.textContent = initial;
     const lead = $("profileLead");
     if(lead) lead.textContent = (safePlayerName(nameDraft,"")
-      || "Pon tu nombre y elige tu color")
+      || "Pon tu nombre y elige tu avatar")
       + (s.played ? " · "+s.won+" victoria"+(s.won===1?"":"s")+" en "
           + s.played+" partida"+(s.played===1?"":"s") : "");
     if(nameTimer) clearTimeout(nameTimer);
@@ -2095,9 +2250,29 @@ async function showProfile(){
         x.classList.toggle("on", on);
         x.setAttribute("aria-pressed", on ? "true" : "false");
       });
+      const bg = "linear-gradient(160deg,"+profile.color+","+profile.color+"cc)";
       const big = $("profileBigAvatar");
-      if(big) big.style.background =
-        "linear-gradient(160deg,"+profile.color+","+profile.color+"cc)";
+      if(big) big.style.background = bg;
+      /* La parrilla se repinta con el color nuevo: así se ve cada
+         dibujo tal como quedaría combinado con él. */
+      document.querySelectorAll("[data-profile-avatar].avatarpick")
+        .forEach(x=>{ x.style.background = bg; });
+      const mini = $("profileInitialMini");
+      if(mini) mini.style.background = bg;
+      refreshProfileButton();
+    }));
+  document.querySelectorAll("[data-profile-avatar]").forEach(b=>
+    b.addEventListener("click", ()=>{
+      profile.avatar = sanitizeAvatar(b.dataset.profileAvatar);
+      saveProfile();
+      document.querySelectorAll("[data-profile-avatar]").forEach(x=>{
+        const on = x===b;
+        x.classList.toggle("on", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const big = $("profileBigAvatar");
+      if(big) big.innerHTML = avatarFaceHTML(profile.avatar,
+        (safePlayerName(nameDraft,"")[0] || "?").toUpperCase());
       refreshProfileButton();
     }));
   const v = await promise;
@@ -2109,7 +2284,7 @@ async function showProfile(){
   if(v==="reset"){
     const confirm = await askChoice("¿Reiniciar estadísticas?",
       "Se ponen a cero las partidas, victorias, rachas y barrios de este "
-      + "dispositivo. Tu nombre y tu color se quedan como están. "
+      + "dispositivo. Tu nombre, tu dibujo y tu color se quedan como están. "
       + "Esto no se puede deshacer.",
       [{id:"reset", label:"Sí, reiniciar", primary:true},
        {id:"keep", label:"Cancelar"}]);
@@ -2727,17 +2902,26 @@ const SET_ICONS = {
   puerto:"anchor", jardin:"leaf", sol:"sun", fuego:"flame", mercado:"basket",
   rosa:"flower", brisa:"wind", tierra:"mountain", estacion:"train", servicios:"bolt"
 };
-const BOT_ICONS = {Luna:"moon", Marco:"star", Vera:"flower", Hugo:"flame"};
 function skylineSVG(){
   return '<svg class="skyline" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true">'
     + '<path d="M0 22V13h9V7h8v8h7V4h9v10h8V9h9v7h7V5h9v11h8V8h9v7h7V11h10v11z" fill="#000"/></svg>';
 }
 function avatarHTML(p, size){
-  const initial = esc((pname(p)[0]||"?").toUpperCase());
-  const badge = p.isBot ? (BOT_ICONS[pname(p)] || "cpu") : "people";
+  /* Tu propio avatar lleva tu dibujo de perfil o, sin dibujo, la
+     inicial de tu nombre de perfil, no la del asiento: contra bots
+     el asiento es «Tú» y salía una «T». El de los demás lleva el
+     dibujo que eligieron (validado contra la lista blanca) o su
+     inicial; los bots tienen cada uno el suyo. La insignia pequeña
+     distingue bot (chip) de persona. */
+  const initial = isMine(p) ? profileInitial()
+    : (pname(p)[0]||"?").toUpperCase();
+  const avatarId = sanitizeAvatar(p && p.avatar)
+    || (isMine(p) ? sanitizeAvatar(profile.avatar) : "");
+  const badge = p.isBot ? "cpu" : "people";
   const col = sanitizeColor(p.color, "#274b8f");
   return '<span class="avatar" style="background:linear-gradient(160deg,'+col+','+col+'cc)" aria-hidden="true">'
-    + initial + '<span class="badge">'+icon(badge)+'</span></span>';
+    + avatarFaceHTML(avatarId, initial)
+    + '<span class="badge">'+icon(badge)+'</span></span>';
 }
 function cardHTML(c, opts){
   opts = opts || {};
@@ -3263,7 +3447,10 @@ function render(){
 
   $("youPanel").classList.toggle("active", phase==="playing" && current===myId);
   setHTML($("youAvatar"), avatarHTML(mine));
-  setText($("youName"), mode==="solo" ? "Tu mesa" : "Tu mesa · "+pname(mine));
+  /* «Tu mesa · Robert» con tu nombre de perfil; sin nombre guardado,
+     contra bots queda «Tu mesa» a secas y en sala tu nombre de asiento. */
+  const myLabel = myProfileName() || (mode==="solo" ? "" : pname(mine));
+  setText($("youName"), myLabel ? "Tu mesa · "+myLabel : "Tu mesa");
   setHTML($("youDots"), dotsHTML(mine));
   setText($("youBank"), "Banco "+bankTotal(mine)+" M");
   setText($("youBankCards"), mine.bank.length ? "("+mine.bank.map(c=>c.value+" M").join(" + ")+")" : "sin dinero aún");
@@ -3667,6 +3854,9 @@ function optionsHTML(opts, optsClass){
   return '<div class="opts'+(optsClass?" "+esc(optsClass):"")+'">'+opts.map(o =>
     '<button type="button" class="opt'+(o.primary?" primary":"")+(o.cls?" "+esc(o.cls):"")+'" data-choice="'+esc(o.id)+'"'+(o.disabled?" disabled":"")+'>'
     + (o.dot ? '<span class="dot" style="background:'+sanitizeColor(o.dot,"#888888")+'"></span>' : "")
+    /* leadHTML solo lo genera el propio juego (el avatar de la
+       clasificación), nunca texto de otro jugador. */
+    + (o.leadHTML || "")
     + '<span class="grow">'+esc(o.label)+(o.sub?'<small>'+esc(o.sub)+'</small>':"")+"</span>"
     + (o.price ? '<span class="price">'+esc(o.price)+'</span>' : "")
     + "</button>").join("")+"</div>";
@@ -3720,7 +3910,9 @@ async function showVictory(p){
   if(!isDraw && p.id===myId) confetti();
   const standings = players.slice().sort((a,b)=>completeSets(b).length-completeSets(a).length || assetsTotal(b)-assetsTotal(a));
   const rows = standings.map(q=>({
-    id:"x"+q.id, label:pname(q)+" — "+completeSets(q).length+" barrio"+(completeSets(q).length===1?"":"s"),
+    id:"x"+q.id, leadHTML:avatarHTML(q),
+    label:(q.id===myId ? (myProfileName() || pname(q)) : pname(q))
+      +" — "+completeSets(q).length+" barrio"+(completeSets(q).length===1?"":"s"),
     sub:completeSets(q).map(k=>SETS[k].name).join(", ")||"sin conjunto completo",
     price:assetsTotal(q)+" M"
   }));
@@ -5068,7 +5260,9 @@ async function showPlayerDetail(p){
         : "Podrás mover tus comodines a otro barrio tuyo cuando sea tu turno.")+"</p>"
     : "";
   const detailChoice = await openModal('<div class="detail-head"><h2>'
-    + (mineDetail ? "Tu mesa" : esc(pname(p))+(p.isBot?" (bot)":"")) +"</h2>"
+    + (mineDetail
+        ? "Tu mesa"+(myProfileName() ? " · "+esc(myProfileName()) : "")
+        : esc(pname(p))+(p.isBot?" (bot)":"")) +"</h2>"
     + '<p class="lead">'+p.hand.length+" cartas en mano · "
     + completeSets(p).length+"/3 barrios completos</p></div>"
     + '<div class="detail-scroll">' + wildNote
@@ -5173,7 +5367,7 @@ function cancelPendingResolutions(){
   pendingPrompts.clear();
 }
 function dealGame(seatDefs){
-  // seatDefs: [{name, isBot, color}] en orden de asiento
+  // seatDefs: [{name, isBot, color, avatar}] en orden de asiento
   gameSeq++;
   const seq = gameSeq;
   cancelPendingResolutions();
@@ -5186,6 +5380,7 @@ function dealGame(seatDefs){
   players = seatDefs.map((s,i)=>({id:i,
     name:safePlayerName(s && s.name, "Jugador "+(i+1)),
     isBot:!!(s && s.isBot), color:(s && s.color) || HUMAN_COLORS[i % HUMAN_COLORS.length],
+    avatar:sanitizeAvatar(s && s.avatar),
     hand:[], bank:[], props:[], improvements:{}}));
   /* Identificador único de esta partida para el perfil: viaja a los
      invitados en el estado y se guarda en la sesión del anfitrión. */
@@ -5200,8 +5395,9 @@ function dealGame(seatDefs){
 }
 function startSolo(n){
   mode = "solo"; myId = 0; myName = "Tú";
-  const seats = [{name:"Tú", isBot:false, color:profile.color}];
-  for(let i=1;i<n;i++) seats.push({name:BOT_DEFS[i-1].name, isBot:true, color:BOT_DEFS[i-1].color});
+  const seats = [{name:"Tú", isBot:false, color:profile.color, avatar:profile.avatar}];
+  for(let i=1;i<n;i++) seats.push({name:BOT_DEFS[i-1].name, isBot:true,
+    color:BOT_DEFS[i-1].color, avatar:BOT_DEFS[i-1].avatar});
   dealGame(seats);
 }
 function leaveToHome(keepSession){
@@ -5882,13 +6078,22 @@ function lobbySeatColors(){
   return lobbySeats.map((s,i)=>s
     ? sanitizeColor(s.color, HUMAN_COLORS[i % HUMAN_COLORS.length]) : null);
 }
+function lobbySeatAvatars(){
+  /* Tu asiento (el 0 del anfitrión) lleva siempre tu dibujo de perfil,
+     también si la sala se restauró de una sesión anterior. */
+  return lobbySeats.map((s,i)=>s
+    ? (i===0 ? sanitizeAvatar(profile.avatar) : sanitizeAvatar(s.avatar))
+    : null);
+}
 function rerenderLobby(){
   if(phase!=="lobby") return;
-  if(mode==="host") renderLobby(lobbySeatNames(), lobbyTotal, true, lobbySeatColors());
+  if(mode==="host") renderLobby(lobbySeatNames(), lobbyTotal, true,
+    lobbySeatColors(), lobbySeatAvatars());
   else if(guestLobby) renderLobby(
     (Array.isArray(guestLobby.seats)?guestLobby.seats:[]).map(s=>safePlayerName(s,"") || null),
     Math.max(2, Math.min(5, Number(guestLobby.total)||4)), false,
-    Array.isArray(guestLobby.colors) ? guestLobby.colors : null);
+    Array.isArray(guestLobby.colors) ? guestLobby.colors : null,
+    Array.isArray(guestLobby.avatars) ? guestLobby.avatars : null);
   else renderLobby([null], 4, false);
 }
 
@@ -6570,6 +6775,7 @@ function hostSeatsForSave(){
   return lobbySeats.map(seat=>seat
     ? {name:safePlayerName(seat.name,"").slice(0,16),
        color:sanitizeColor(seat.color, HUMAN_COLORS[0]),
+       avatar:sanitizeAvatar(seat.avatar),
        clientId:CLIENT_ID_RE.test(safeText(seat.clientId)) ? seat.clientId : "",
        sid:SID_RE.test(safeText(seat.sid)) ? seat.sid : "",
        identityPub:cleanPubJwk(seat.identityPub),
@@ -6600,6 +6806,7 @@ function saveHostSession(){
       turnCount:turnCount, lastProgressTurn:lastProgressTurn,
       deck:deck, discardPile:discardPile, log:logLines.slice(0,15),
       players:players.map(pl=>({name:pname(pl), isBot:!!pl.isBot, color:pl.color,
+        avatar:sanitizeAvatar(pl.avatar),
         hand:pl.hand, bank:pl.bank, props:pl.props, improvements:pl.improvements}))
     };
   }
@@ -6643,6 +6850,8 @@ async function restoreHostSession(saved){
         lobbySeats[i] = {name:safePlayerName(seat.name,"Jugador "+(i+1)).slice(0,16),
           color:i===0 ? profile.color
             : sanitizeColor(seat.color, HUMAN_COLORS[i % HUMAN_COLORS.length]),
+          avatar:i===0 ? sanitizeAvatar(profile.avatar)
+            : sanitizeAvatar(seat.avatar),
           clientId:CLIENT_ID_RE.test(safeText(seat.clientId)) ? seat.clientId : "",
           sid:SID_RE.test(safeText(seat.sid)) ? seat.sid : "",
           identityPub:cleanPubJwk(seat.identityPub),
@@ -6655,7 +6864,8 @@ async function restoreHostSession(saved){
           actionIds:new Set(), sendQueue:Promise.resolve()};
     });
   if(!lobbySeats[0])
-    lobbySeats[0] = {name:myName, color:profile.color, clientId:"", sid:"", lastSeen:now};
+    lobbySeats[0] = {name:myName, color:profile.color, avatar:profile.avatar,
+      clientId:"", sid:"", lastSeen:now};
   const game = saved.game && typeof saved.game==="object" ? saved.game : null;
   const secret = roomCode + (hostInfo.roomKey ? ":"+hostInfo.roomKey : "");
   claimTab();
@@ -6667,6 +6877,7 @@ async function restoreHostSession(saved){
       const player = {id:i, name:safePlayerName(pl.name,"Jugador "+(i+1)).slice(0,16),
         isBot:!!pl.isBot,
         color:sanitizeColor(pl.color, HUMAN_COLORS[i % HUMAN_COLORS.length]),
+        avatar:sanitizeAvatar(pl.avatar),
         hand:sanitizeCards(pl.hand), bank:sanitizeCards(pl.bank),
         props:sanitizeCards(pl.props, true), improvements:{}};
       player.improvements = sanitizeImprovements(pl.improvements, player);
@@ -6694,7 +6905,10 @@ async function restoreHostSession(saved){
     /* La misma partida de antes de cerrarse: mismo identificador de
        perfil (o uno nuevo si la sesión era de una versión anterior),
        para que su resultado se cuente una sola vez. */
-    if(players[0]) players[0].color = profile.color;
+    if(players[0]){
+      players[0].color = profile.color;
+      players[0].avatar = sanitizeAvatar(profile.avatar);
+    }
     currentMatch = {
       id:/^[a-z0-9-]{8,64}$/i.test(safeText(game.matchId))
         ? safeText(game.matchId) : "host-"+randomHex(8),
@@ -6735,7 +6949,8 @@ async function restoreHostSession(saved){
   } else {
     phase = "lobby";
     showView("lobby");
-    renderLobby(lobbySeatNames(), lobbyTotal, true, lobbySeatColors());
+    renderLobby(lobbySeatNames(), lobbyTotal, true,
+      lobbySeatColors(), lobbySeatAvatars());
     $("lobbyCountdown").textContent =
       "Sala restaurada: tus amigos pueden volver a entrar con el mismo código.";
     await startRelaySession("host", secret);
@@ -6769,8 +6984,7 @@ async function formCreate(){
   const promise = openModal(
     "<h2>Crear sala multijugador</h2>"
     + '<p class="lead">Tú serás el anfitrión: empieza cuando quieras y los huecos libres se rellenan con bots.</p>'
-    + '<div class="field"><label for="createName">Tu nombre</label>'
-    + '<input id="createName" maxlength="16" autocomplete="off" value="'+esc(nameFieldValue())+'" placeholder="Ej.: Robert"></div>'
+    + roomNameFieldHTML("createName", "Ej.: Robert")
     + '<div class="seglabel">Tipo de sala</div>'
     + '<div class="visseg" id="visSeg" role="group" aria-label="Tipo de sala">'
     + '<button type="button" data-vis="public">Pública<small>Aparece en «Salas públicas»: entra cualquiera, sin código</small></button>'
@@ -6803,9 +7017,7 @@ async function formCreate(){
   paintVis();
   wireBotSpeedSeg();
   $("createGo").addEventListener("click",()=>{
-    const typed = safePlayerName($("createName").value, "").slice(0,16);
-    rememberName(typed);
-    const name = typed || "Anfitrión";
+    const name = roomNameFromForm("createName", "Anfitrión");
     closeModal({name:name, total:chosen, auto:+$("autoFill").value, visibility:visibility});
   });
   const v = await promise;
@@ -6816,8 +7028,7 @@ async function formPublicRooms(){
   const promise = openModal(
     "<h2>Salas públicas</h2>"
     + '<p class="lead">Salas abiertas ahora mismo: entra con un toque, sin código. La lista se actualiza sola.</p>'
-    + '<div class="field"><label for="pubName">Tu nombre</label>'
-    + '<input id="pubName" maxlength="16" autocomplete="off" value="'+esc(nameFieldValue())+'" placeholder="Ej.: Robert"></div>'
+    + roomNameFieldHTML("pubName", "Ej.: Robert")
     + '<div class="pubstatus" id="pubStatus" role="status"></div>'
     + '<div class="publist" id="pubList"></div>'
     + '<button type="button" class="linkbtn" id="pubClose">Volver</button>');
@@ -6861,9 +7072,7 @@ async function formPublicRooms(){
         + (r.conflict ? " disabled" : "") + '>Unirme</button></div>'
       ).join("");
       listEl.querySelectorAll(".pubjoin").forEach(b=>b.addEventListener("click", ()=>{
-        const typed = safePlayerName($("pubName").value, "").slice(0,16);
-        rememberName(typed);
-        const name = typed || "Invitado";
+        const name = roomNameFromForm("pubName", "Invitado");
         const code = b.dataset.code, key = b.dataset.key;
         const room = boardList ? boardList.rooms.get(code) : null;
         stopBoardList();
@@ -6896,17 +7105,14 @@ async function formJoin(){
   const promise = openModal(
     "<h2>Unirme con un código</h2>"
     + '<p class="lead">Pide el código de la sala a quien la ha creado y entra desde tu dispositivo.</p>'
-    + '<div class="field"><label for="joinName">Tu nombre</label>'
-    + '<input id="joinName" maxlength="16" autocomplete="off" value="'+esc(nameFieldValue())+'" placeholder="Ej.: Maye"></div>'
+    + roomNameFieldHTML("joinName", "Ej.: Maye")
     + '<div class="field"><label for="joinCode">Código de la sala</label>'
     + '<input id="joinCode" class="codeinput" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="ABCD-EFGH"></div>'
     + '<button type="button" class="bigbtn" id="joinGo">Entrar en la sala</button>'
     + '<button type="button" class="linkbtn" data-choice="cancel">Cancelar</button>');
   wireNameField("joinName");
   $("joinGo").addEventListener("click",()=>{
-    const typed = safePlayerName($("joinName").value, "").slice(0,16);
-    rememberName(typed);
-    const name = typed || "Invitado";
+    const name = roomNameFromForm("joinName", "Invitado");
     const code = normalizeRoomCode($("joinCode").value);
     closeModal({name:name, code:code});
   });
@@ -6921,7 +7127,7 @@ $("btnPublic").addEventListener("click", formPublicRooms);
 $("btnJoin").addEventListener("click", formJoin);
 
 /* ---------- Sala de espera (render común) ---------- */
-function renderLobby(seats, total, isHost, colors){
+function renderLobby(seats, total, isHost, colors, avatars){
   const searching = !isHost && joinState && joinState.searching && !joinState.welcomed;
   $("lobbyTitle").textContent = isHost
     ? (relayOnline ? "Tu sala está creada" : relayOpenedOnce ? "Reconectando tu sala…" : "Creando tu sala…")
@@ -6947,9 +7153,20 @@ function renderLobby(seats, total, isHost, colors){
       + "Conectando con la sala "+esc(formatCode(roomCode)) + '<span class="tag">Reintentando</span></div>');
   } else for(let i=0;i<total;i++){
     const seatName = safePlayerName(seats && seats[i], "");
-    if(seatName) rows.push('<div class="lobbyrow"><span class="avatar" style="background:'
-      + sanitizeColor(colors && colors[i], HUMAN_COLORS[i % HUMAN_COLORS.length])+'">'+esc(seatName[0]||"?")+'</span>'
-      + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(seatName)+'">'+esc(seatName)+'</span>'
+    /* Tu fila lleva tu nombre de perfil y su inicial, igual que tu
+       mesa: si entraste sin nombre, el asiento genérico («Anfitrión»
+       o «Invitado») no debe tapar el nombre que tienes guardado. */
+    const isMe = i === (isHost ? 0
+      : (joinState && joinState.welcomed ? myId : -1));
+    const shownName = isMe ? (myProfileName() || seatName) : seatName;
+    const seatColor = sanitizeColor(colors && colors[i],
+      HUMAN_COLORS[i % HUMAN_COLORS.length]);
+    const seatAvatar = sanitizeAvatar(avatars && avatars[i])
+      || (isMe ? sanitizeAvatar(profile.avatar) : "");
+    if(seatName) rows.push('<div class="lobbyrow"><span class="avatar" aria-hidden="true" style="background:linear-gradient(160deg,'
+      + seatColor+","+seatColor+'cc)">'
+      + avatarFaceHTML(seatAvatar, (shownName[0]||"?").toUpperCase())+'</span>'
+      + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(shownName)+'">'+esc(shownName)+'</span>'
       + '<span class="tag">'+(i===0?"Anfitrión":"En la sala")+"</span>"
       + (isHost && i>0
           ? '<button type="button" class="pubretry" data-kick="'+i+'" aria-label="Retirar a '+esc(seatName)+' de la sala">Echar</button>'
@@ -6988,9 +7205,10 @@ async function createRoom(name, total, auto, attempt, visibility){
     joinAttempts:new Map()};
   phase = "lobby";
   lobbySeats = new Array(total).fill(null);
-  lobbySeats[0] = {name:name, color:profile.color, clientId:"", sid:"", lastSeen:Date.now()};
+  lobbySeats[0] = {name:name, color:profile.color, avatar:profile.avatar,
+    clientId:"", sid:"", lastSeen:Date.now()};
   showView("lobby");
-  renderLobby(lobbySeatNames(), total, true, lobbySeatColors());
+  renderLobby(lobbySeatNames(), total, true, lobbySeatColors(), lobbySeatAvatars());
   $("lobbyCountdown").textContent = "Creando la sala…";
   try{ await ensureHostKeys(null); }
   catch(e){ mpUnavailable(); leaveToHome(); return; }
@@ -7073,14 +7291,15 @@ async function sendErrorToJoiner(keys, downlink, sid, nonce, text){
 }
 function broadcastLobby(resyncSlot, resyncNonce){
   saveHostSession();
-  const seats = lobbySeatNames(), colors = lobbySeatColors();
+  const seats = lobbySeatNames(), colors = lobbySeatColors(),
+    avatars = lobbySeatAvatars();
   lobbySeats.forEach((seat, slot)=>{
     if(slot>0 && seat && seat.keys)
       sendToGuest(slot, {t:"lobby", code:roomCode, total:lobbyTotal,
-        seats:seats, colors:colors},
+        seats:seats, colors:colors, avatars:avatars},
         slot===resyncSlot ? {resyncNonce:resyncNonce} : null);
   });
-  renderLobby(seats, lobbyTotal, true, lobbySeatColors());
+  renderLobby(seats, lobbyTotal, true, colors, avatars);
   boardAnnounceNow();
 }
 function clearPendingBye(clientId){
@@ -7187,7 +7406,11 @@ async function handleJoinEnvelope(session, env){
     seat.sid = sid;
     seat.color = sanitizeColor(msg.color,
       seat.color || HUMAN_COLORS[slot % HUMAN_COLORS.length]);
-    if(players[slot]) players[slot].color = seat.color;
+    seat.avatar = sanitizeAvatar(msg.avatar);
+    if(players[slot]){
+      players[slot].color = seat.color;
+      players[slot].avatar = seat.avatar;
+    }
     seat.identityPub = cleanPubJwk(msg.identityPub);
     seat.ephemeralPub = cleanPubJwk(env.guestPub);
     seat.transcript = transcript;
@@ -7231,6 +7454,7 @@ async function handleJoinEnvelope(session, env){
   const name = safePlayerName(msg.name, "Invitado").slice(0,16);
   lobbySeats[slot] = {name:name,
     color:sanitizeColor(msg.color, HUMAN_COLORS[slot % HUMAN_COLORS.length]),
+    avatar:sanitizeAvatar(msg.avatar),
     clientId:clientId, sid:sid,
     identityPub:cleanPubJwk(msg.identityPub),
     ephemeralPub:cleanPubJwk(env.guestPub), transcript:transcript,
@@ -7266,7 +7490,8 @@ function handleGuestMessage(slot, msg){
     if(maybeUnbot(slot, nonce)) return;
     if(phase==="lobby"){
       sendToGuest(slot, {t:"lobby", code:roomCode, total:lobbyTotal,
-        seats:lobbySeatNames(), colors:lobbySeatColors()},
+        seats:lobbySeatNames(), colors:lobbySeatColors(),
+        avatars:lobbySeatAvatars()},
         {resyncNonce:nonce});
     } else if(phase==="playing" || phase==="over"){
       /* Respuesta directa al ping con su nonce: así el invitado
@@ -7373,15 +7598,19 @@ function startHostGame(){
   const botPool = BOT_DEFS.filter(b=>!usedNames.includes(b.name));
   let bi = 0;
   const seats = lobbySeats.map((s,i)=>{
-    /* Cada persona juega con el color de su perfil; el anfitrión, con
-       el suyo aunque la sala se hubiera restaurado. */
+    /* Cada persona juega con el color y el dibujo de su perfil; el
+       anfitrión, con los suyos aunque la sala se hubiera restaurado. */
     const seatColor = i===0 ? profile.color
       : sanitizeColor(s && s.color, HUMAN_COLORS[i % HUMAN_COLORS.length]);
+    const seatAvatar = i===0 ? sanitizeAvatar(profile.avatar)
+      : sanitizeAvatar(s && s.avatar);
     if(s && (i===0 || (s.clientId && Date.now()-s.lastSeen<20000)))
-      return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:false, color:seatColor};
-    if(s) return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:true, color:seatColor};
+      return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:false,
+        color:seatColor, avatar:seatAvatar};
+    if(s) return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:true,
+      color:seatColor, avatar:seatAvatar};
     const b = botPool[bi++] || BOT_DEFS[bi % BOT_DEFS.length];
-    return {name:b.name, isBot:true, color:b.color};
+    return {name:b.name, isBot:true, color:b.color, avatar:b.avatar};
   });
   dealGame(seats);
 }
@@ -7392,7 +7621,8 @@ function restartHostGame(){
   }
   boardAnnounceNow();
   const seats = players.map((p,i)=>({name:pname(p), isBot:p.isBot,
-    color:i===0 ? profile.color : p.color}));
+    color:i===0 ? profile.color : p.color,
+    avatar:i===0 ? sanitizeAvatar(profile.avatar) : sanitizeAvatar(p.avatar)}));
   dealGame(seats);
 }
 function snapshotFor(slot){
@@ -7406,6 +7636,7 @@ function snapshotFor(slot){
     log:logLines.slice(0,30),
     players:players.map(p=>({
       id:p.id, name:pname(p), isBot:p.isBot, color:p.color,
+      avatar:sanitizeAvatar(p.avatar),
       bank:p.bank, props:p.props, improvements:p.improvements,
       handCount:p.hand.length,
       hand:p.id===slot ? p.hand : null
@@ -7649,6 +7880,7 @@ async function sendJoinNow(){
       "HMAC", proofKey, mqttEnc.encode(proofText))));
   }catch(e){ return; }
   const msg = {t:"join", name:joinState.name, color:profile.color,
+    avatar:sanitizeAvatar(profile.avatar),
     clientId:joinState.clientId,
     sid:joinState.sid, nonce:nonce, ts:ts,
     identityPub:identity.pub, proof:proof};
@@ -7908,7 +8140,8 @@ async function handleHostMessage(dec){
       if(phase==="lobby") renderLobby(
         (Array.isArray(msg.seats)?msg.seats:[]).map(s=>safePlayerName(s,"").slice(0,16) || null),
         Math.max(2, Math.min(5, Number(msg.total)||4)), false,
-        Array.isArray(msg.colors) ? msg.colors : null);
+        Array.isArray(msg.colors) ? msg.colors : null,
+        Array.isArray(msg.avatars) ? msg.avatars : null);
     } else {
       guestWelcomed();
       applySnapshot(msg);
@@ -8027,6 +8260,7 @@ function applySnapshot(snap){
       id:i, name:safePlayerName(p.name, "Jugador "+(i+1)).slice(0,16),
       isBot:!!p.isBot,
       color:sanitizeColor(p.color, HUMAN_COLORS[i % HUMAN_COLORS.length]),
+      avatar:sanitizeAvatar(p.avatar),
       bank:sanitizeCards(p.bank).slice(0,40),
       props:sanitizeCards(p.props, true).slice(0,40), improvements:{},
       hand:Array.isArray(p.hand) ? sanitizeCards(p.hand).slice(0,30)
