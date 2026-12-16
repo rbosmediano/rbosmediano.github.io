@@ -108,6 +108,22 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .home-btn.primary .ic{background:rgba(255,255,255,.24)}
 .home .howto{margin-top:8px;background:none;border:0;color:#fff;font-weight:800;font-size:15.5px;
   text-decoration:underline;text-underline-offset:4px;padding:10px 14px}
+/* Pie de versión: discreto, tocable, abre el registro de novedades. */
+.home .versionfoot{margin-top:12px;background:rgba(3,32,24,.34);color:#fff;
+  border:1.5px solid rgba(255,255,255,.42);border-radius:999px;padding:8px 16px;
+  font-weight:800;font-size:13.5px;min-height:42px;backdrop-filter:blur(4px)}
+.home .versionfoot:active{background:rgba(255,255,255,.3)}
+/* Registro de novedades: una entrada por versión, la actual destacada. */
+.changelog{display:flex;flex-direction:column;gap:10px;margin:2px 0 14px;text-align:left}
+.changever{background:var(--chip);border-radius:16px;padding:13px 15px}
+.changever.current{border:2px solid var(--gold)}
+.changever h3{font-family:var(--display);font-size:17.5px;margin:0 0 2px;
+  display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.changever .cdate{font-family:var(--body);font-size:12.5px;font-weight:800;color:var(--muted)}
+.changever .cbadge{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--goldink);
+  font-family:var(--body);font-size:11px;font-weight:900;border-radius:999px;padding:2px 9px}
+.changever ul{margin:7px 0 0;padding-left:19px;font-size:14.5px;line-height:1.45;font-weight:600}
+.changever li{margin:3px 0}
 @media(max-height:640px){
     .home .skyline{display:none}
   .home .tagline{display:none}
@@ -1233,6 +1249,8 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
         <span class="state">Encendidos</span>
       </button>
     </div>
+    <button type="button" class="versionfoot" id="btnVersion"
+      aria-label="Ver las novedades y el registro de versiones">Versión <span id="versionLabel"></span> · Novedades</button>
     <div class="scrollhint" aria-hidden="true">Desliza para ver más ↓</div>
   </section>
 
@@ -1337,6 +1355,37 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
 
 <script>
 "use strict";
+/* ================= Versión y novedades =================
+   GAME_VERSION es el único sitio donde se sube el número de versión:
+   alimenta el pie del menú y el panel «Novedades». Al publicar una
+   versión nueva, añade su entrada al principio de CHANGELOG con su
+   fecha y 2-5 frases breves pensadas para jugadores. */
+const GAME_VERSION = "0.9.0";
+const CHANGELOG = [
+  {version:"0.9.0", date:"16 dic 2026", items:[
+    "Versión estable: el juego queda pulido y revisado a fondo.",
+    "Los comodines solo pueden añadirse a barrios que ya tengas en tu mesa; si uno se queda solo, lo mueves a otro barrio tuyo o vuelve a tu mano.",
+    "Al jugar un comodín solo aparecen los barrios a los que puede unirse.",
+    "La barra de acciones flota sobre tus cartas sin encoger tu mesa.",
+    "Multijugador más seguro y reconexión más fiable; reglas y bots corregidos tras una revisión completa."
+  ]},
+  {version:"0.8.0", date:"16 dic 2026", items:[
+    "Mesas y mano reequilibradas en móvil y ordenador: todo se ve sin hacer scroll.",
+    "Nombres de barrio siempre debajo de la carta, sin franjas blancas, y fichas de oponente uniformes.",
+    "Sonidos del juego, vuelta a tu partida si se cierra la página y ayuda visual más simple."
+  ]},
+  {version:"0.7.0", date:"15 dic 2026", items:[
+    "Salas públicas y privadas que conectan también con datos móviles.",
+    "Códigos de sala de 8 caracteres, bots que juegan más pausados y tu nombre guardado."
+  ]},
+  {version:"0.6.0", date:"15 dic 2026", items:[
+    "Nuevo aspecto visual que se adapta a cada pantalla, con animaciones opcionales.",
+    "El turno pasa solo tras tus 3 jugadas; comodines movibles y barrios completos cerrados."
+  ]},
+  {version:"0.5.0", date:"15 dic 2026", items:[
+    "Primera versión jugable: contra bots y multijugador por código."
+  ]}
+];
 /* ================= Datos del juego ================= */
 const SETS = {
   puerto:   {name:"Puerto",     color:"#274b8f", need:2, rents:[3,8],     value:4, props:["Muelle Norte","Faro Viejo"]},
@@ -4581,6 +4630,21 @@ async function showLog(){
 }
 $("logBtn").addEventListener("click", ()=>{ if($("overlay").hidden) showLog(); });
 $("btnHow").addEventListener("click", ()=>{ if($("overlay").hidden) showHelp(); });
+async function showChangelog(){
+  const entries = CHANGELOG.map((c,i)=>
+    '<section class="changever'+(i===0?" current":"")+'"><h3>Versión '+esc(c.version)
+    + '<span class="cdate">'+esc(c.date)+"</span>"
+    + (i===0 ? '<span class="cbadge">Versión actual</span>' : "")
+    + "</h3><ul>" + c.items.map(t=>"<li>"+esc(t)+"</li>").join("") + "</ul></section>"
+  ).join("");
+  await openModal("<h2>Novedades</h2>"
+    + '<p class="lead">Estás jugando a la versión '+esc(GAME_VERSION)
+    + ", una beta estable: aún no es la 1.0. Esto es lo que ha ido cambiando:</p>"
+    + '<div class="changelog">' + entries + "</div>"
+    + '<button type="button" class="bigbtn" data-choice="close">Cerrar</button>');
+}
+$("versionLabel").textContent = GAME_VERSION;
+$("btnVersion").addEventListener("click", ()=>{ if($("overlay").hidden) showChangelog(); });
 $("newBtn").addEventListener("click", async ()=>{
   /* Con una hoja abierta (pago, bloqueo, descarte…) no se abre otra
      encima: primero hay que responder a lo que te están pidiendo. */
