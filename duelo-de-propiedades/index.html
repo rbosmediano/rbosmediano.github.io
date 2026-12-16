@@ -1957,14 +1957,15 @@ function mesaHTML(p, short, movableWilds){
 /* Escala las mini-cartas de cada mesa para que todos los grupos quepan
    dentro de su zona (ancho y alto medidos), sin cortarse jamás. */
 const mesaCache = new WeakMap();
-function layoutMesa(el, maxW, isOpp){
-  if(!el) return 0;
+function layoutMesa(el, maxW, isOpp, forceStack){
+  if(!el) return {mw:0, stack:false};
   const groups = el.querySelectorAll(".setgroup");
   if(!groups.length){
-    el.classList.remove("tiny","micro","ficha","stacklabel","shortcard"); return 0;
+    el.classList.remove("tiny","micro","ficha","stacklabel","shortcard");
+    return {mw:0, stack:false};
   }
   const W = el.clientWidth, H = el.clientHeight;
-  if(!W || !H) return 0;
+  if(!W || !H) return {mw:0, stack:false};
   const nGroups = groups.length;
   /* La mesa rival es siempre ficha (una carta-símbolo por barrio);
      en la tuya, abanico de cartas reales. En ambas la etiqueta va
@@ -1987,7 +1988,8 @@ function layoutMesa(el, maxW, isOpp){
      de la etiqueta: si algo de eso cambia, se reescala. Sin esto,
      al completarse un barrio la pastilla podía quedar cortada y
      una mesa podía quedarse con un tamaño distinto al resto. */
-  const sig = W+"x"+H+"|"+maxW+"|"+ov+"|"+(ficha?"f":"")+"|"
+  const sig = W+"x"+H+"|"+maxW+"|"+ov+"|"+(ficha?"f":"")
+    +"|"+(forceStack==null?"":forceStack?"S":"L")+"|"
     + Array.from(groups).map(g=>g.dataset.set+":"+g.dataset.cards
         +(g.classList.contains("full")?"F":"")
         +(g.querySelector(".wildbadge")?"W":"")
@@ -2002,7 +2004,7 @@ function layoutMesa(el, maxW, isOpp){
     el.style.setProperty("--ov", ov);
     el.style.setProperty("--mw", cached.mw + "px");
     el.style.setProperty("--miniW", cached.mw + "px");
-    return cached.mw;
+    return {mw:cached.mw, stack:cached.stack};
   }
   const all = Array.from(groups);
   all.forEach(g=>{ g.style.display = ""; });
@@ -2027,10 +2029,15 @@ function layoutMesa(el, maxW, isOpp){
     }
     return true;
   }
-  const modes = [{stack:false, short:false}, {stack:true, short:false}];
+  /* forceStack: layoutMesas impone el mismo modo de etiqueta a
+     todos los rivales, para que la ficha completa (carta +
+     etiqueta) mida lo mismo en Luna, Marco y Vera aunque el
+     panel de Vera sea más ancho. */
+  let modes = [{stack:false, short:false}, {stack:true, short:false}];
   if(!isOpp && nGroups >= 5){
     modes.push({stack:false, short:true}, {stack:true, short:true});
   }
+  if(forceStack != null) modes = modes.filter(m=>m.stack === forceStack);
   let best = null;
   for(const mode of modes){
     let mw = 10;
@@ -2044,7 +2051,7 @@ function layoutMesa(el, maxW, isOpp){
   fitsAt(best.mw, best.stack, best.short);
   el.style.setProperty("--miniW", best.mw + "px");
   mesaCache.set(el, {sig:sig, mw:best.mw, stack:best.stack, short:best.short});
-  return best.mw;
+  return {mw:best.mw, stack:best.stack};
 }
 function layoutMesas(){
   /* La mano es la protagonista; tu mesa va moderada (algo menor que
@@ -2057,24 +2064,42 @@ function layoutMesas(){
      llenas escala a la baja sin ocultar ningún barrio. */
   const w = window.innerWidth;
   layoutMesa($("youProps"), w >= 1100 ? 104 : w >= 900 ? 96 : w >= 640 ? 84 : 78, false);
-  const cap = w >= 1100 ? 64 : w >= 900 ? 60 : w >= 640 ? 56 : 52;
-  const mesas = Array.from(document.querySelectorAll("#opps .mesa"));
-  const fits = mesas.map(el=>layoutMesa(el, cap, true)).filter(v=>v > 0);
-  if(fits.length > 1){
-    const shared = Math.min.apply(null, fits);
-    mesas.forEach(el=>{
-      if(!el.querySelector(".setgroup")) return;
-      layoutMesa(el, shared, true);
-      /* Uniformidad garantizada: aunque una mesa pudiera crecer,
-         se queda en el tamaño común que marca la más llena. */
-      if((parseFloat(el.style.getPropertyValue("--mw")) || 0) > shared){
-        el.style.setProperty("--mw", shared + "px");
-        el.style.setProperty("--miniW", shared + "px");
-        el.classList.toggle("tiny", shared < 38);
-        el.classList.toggle("micro", shared < 24);
-      }
-    });
+  const mesas = Array.from(document.querySelectorAll("#opps .mesa"))
+    .filter(el=>el.querySelector(".setgroup"));
+  /* En móvil con las mesas llenas las fichas rivales van un poco
+     más pequeñas: ese aire es el que garantiza que la mano se vea
+     entera sin desplazar la página. */
+  const maxGroups = mesas.reduce((m,el)=>
+    Math.max(m, el.querySelectorAll(".setgroup").length), 0);
+  let cap = w >= 1100 ? 64 : w >= 900 ? 60 : w >= 640 ? 56 : 52;
+  if(w < 640 && maxGroups >= 6) cap = 40;
+  else if(w < 640 && maxGroups >= 4) cap = 44;
+  if(!mesas.length) return;
+  const first = mesas.map(el=>layoutMesa(el, cap, true));
+  /* Mismo tamaño Y mismo modo de etiqueta para todos: si la mesa
+     más apretada necesita la etiqueta apilada, todas la apilan
+     (también la del panel ancho), y viceversa. Así la ficha de
+     Vera mide exactamente como las de Luna y Marco, centrada en
+     su panel. Si al forzar el modo alguna mesa encoge, manda ese
+     nuevo mínimo y se repite hasta que todas coinciden. */
+  const forceStack = first.some(f=>f.mw > 0 && f.stack);
+  let shared = Math.min.apply(null, first.map(f=>f.mw).filter(v=>v > 0));
+  for(let i = 0; i < 4; i++){
+    const fits = mesas.map(el=>layoutMesa(el, shared, true, forceStack).mw);
+    const next = Math.min.apply(null, fits.filter(v=>v > 0));
+    if(next >= shared){ shared = next; break; }
+    shared = next;
   }
+  mesas.forEach(el=>{
+    /* Uniformidad garantizada: aunque una mesa pudiera crecer,
+       se queda en el tamaño común que marca la más llena. */
+    if((parseFloat(el.style.getPropertyValue("--mw")) || 0) !== shared){
+      el.style.setProperty("--mw", shared + "px");
+      el.style.setProperty("--miniW", shared + "px");
+      el.classList.toggle("tiny", shared < 38);
+      el.classList.toggle("micro", shared < 24);
+    }
+  });
 }
 function dotsHTML(p){
   const done = completeSets(p);
@@ -2245,13 +2270,21 @@ function layoutHand(){
   const gapsH = (parseFloat(getComputedStyle(gv).rowGap) || 7)
       * Math.max(0, flowKids - 1)
     + (parseFloat(getComputedStyle(oppsEl).marginTop) || 0);
-  const budget = Math.max(240, gv.clientHeight - fixedH - gapsH);
+  /* En móvil con las mesas llenas se reserva un margen inferior
+     extra: la mano quedaba pegada al borde (y bajo la barra del
+     navegador o de la app había que desplazar para verla entera).
+     El reparto entero se hace dentro de ese presupuesto menor.
+     Con pocos barrios no hace falta y las fichas no encogen. */
+  const oppGEarly = players.reduce((m,p)=> p.id===myId ? m
+    : Math.max(m, mesaGroups(p)), 0);
+  const reserve = mobile && vh > 520 && oppGEarly >= 3 ? 16 : 0;
+  const budget = Math.max(240, gv.clientHeight - fixedH - gapsH - reserve);
 
   let maxW, handH, fan = false;
   if(vh <= 520){
     /* Apaisado bajo: mesas compactas de CSS, mano en una fila. */
     oppsEl.style.height = ""; youEl.style.height = ""; youEl.style.flex = "";
-    gv.style.justifyContent = "";
+    gv.style.justifyContent = ""; gv.style.paddingBottom = "";
     maxW = 86;
     handH = Math.max(84, budget - oppsEl.offsetHeight - 58);
   } else {
@@ -2268,12 +2301,16 @@ function layoutHand(){
          panel no necesita tanto alto; ese alto va a tu mesa, para
          que tu carta con su etiqueta debajo se vea bien incluso
          con la ventana baja (barras del navegador). */
-      let panel = oppG === 0 ? 80 : oppG <= 2 ? 126 : oppG <= 5 ? 138
-        : 166;
+      /* Con las mesas llenas el panel rival va un poco más bajo
+         (fichas algo más pequeñas): es el alto que, junto a la
+         reserva inferior, deja la mano entera en pantalla sin
+         desplazar. Ningún barrio se oculta: las fichas escalan. */
+      let panel = oppG === 0 ? 80 : oppG <= 2 ? 126 : oppG <= 5 ? 126
+        : 150;
       if(nOpp === 1) panel = oppG === 0 ? 72 : oppG <= 3 ? 128
-        : 144;
+        : 136;
       oppH = oppRows * panel + (oppRows - 1) * 6;
-      minOppH = oppRows * (oppG === 0 ? 72 : oppG >= 6 ? 114 : 110) + (oppRows - 1) * 6;
+      minOppH = oppRows * (oppG === 0 ? 72 : oppG >= 6 ? 104 : 102) + (oppRows - 1) * 6;
       youH = youG === 0 ? 96 : youG <= 2 ? 148 : youG <= 5 ? 164
         : youG <= 8 ? 178 : 190;
       minYouH = youG === 0 ? 84 : (oppG >= 6 ? 126 : 132);
@@ -2355,9 +2392,12 @@ function layoutHand(){
          ahí la ficha compartida suele estar limitada por el alto
          (dos filas de barrios) y crecerlo la acerca al tope. */
       const oppFirst = mobile && oppG >= 4;
+      /* En móvil el sobrante ya no vuelve a inflar los paneles
+         rivales hasta el tamaño de antes: solo respiran un poco
+         y el resto va a tu mesa y al aire entre zonas. */
       const growOpp = oppG > 0
         ? Math.min(slack * (oppFirst ? 0.65 : 0.6),
-                   mobile ? (oppFirst ? 76 : 36) : 24)
+                   mobile ? (oppFirst ? 28 : 24) : 24)
         : Math.min(slack * 0.3, 10);
       const growYou = youG > 0 ? Math.min(slack * 0.55, mobile ? 50 : 36)
         : Math.min(slack * 0.2, 10);
@@ -2366,9 +2406,19 @@ function layoutHand(){
       else { youH += growYou; slack -= growYou;
         const go = Math.min(growOpp, slack); oppH += go; slack -= go; }
     }
-    oppsEl.style.height = Math.round(oppH) + "px";
+    /* Redondeo siempre hacia abajo y ajuste final: el total nunca
+       supera el presupuesto (antes los tres redondeos sumaban
+       1-2px de más y el contenedor desbordaba). */
+    oppH = Math.floor(oppH); youH = Math.floor(youH);
+    handH = Math.floor(handH);
+    let over = oppH + youH + handH - budget;
+    if(over > 0){ const cut = Math.min(over, oppH - oppRows * 72); oppH -= cut; over -= cut; }
+    if(over > 0){ const cut = Math.min(over, youH - 84); youH -= cut; over -= cut; }
+    if(over > 0) handH = Math.max(84, handH - over);
+    oppsEl.style.height = oppH + "px";
     youEl.style.flex = "none";
-    youEl.style.height = Math.round(youH) + "px";
+    youEl.style.height = youH + "px";
+    gv.style.paddingBottom = reserve ? reserve + "px" : "";
     gv.style.justifyContent = slack > 14 ? "space-between" : "";
   }
   handH = Math.round(handH);
