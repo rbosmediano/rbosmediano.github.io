@@ -46,19 +46,10 @@
     border:2px solid #ecd29a;background:#fff;border-radius:999px;min-width:38px;min-height:38px;
     font-weight:900;font-size:14px;color:#6b4a08;padding:4px 10px;
   }
-  #goalbar{
-    display:flex;align-items:center;gap:8px;background:#fff3d6;border-bottom:2px solid #ecd29a;
-    padding:3px 10px;font-size:12.5px;font-weight:800;color:#6b4a08;z-index:30;
-  }
-  #goalTrack{flex:1;height:10px;background:#f3dfae;border-radius:99px;overflow:hidden;border:1px solid #e3c67e}
-  #goalFill{height:100%;width:0%;background:repeating-linear-gradient(45deg,#ffb52e 0 10px,#f59e0b 10px 20px);border-radius:99px;transition:width .4s}
-
   #world{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:manipulation;cursor:pointer}
   #scenery{position:absolute;inset:0}
   #scenery svg{width:100%;height:100%;display:block}
-  #grains,#actors,#particles{position:absolute;inset:0;pointer-events:none}
-  .grain{position:absolute;transform:translate(-50%,-90%);font-size:26px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3));animation:grainBob 1.6s ease-in-out infinite;z-index:5}
-  @keyframes grainBob{0%,100%{margin-top:0}50%{margin-top:-6px}}
+  #actors,#particles{position:absolute;inset:0;pointer-events:none}
   .sign{
     position:absolute;bottom:12px;z-index:60;border:3px solid #8a5a17;background:#fff8e6;color:#5d3d05;
     font-family:"Baloo 2",cursive;font-weight:800;font-size:14px;border-radius:12px;padding:8px 12px;min-height:42px;
@@ -70,13 +61,6 @@
     background:rgba(255,248,230,.92);border:2px solid #d99a26;color:#5d3d05;border-radius:999px;
     font-family:"Baloo 2",cursive;font-weight:800;padding:3px 16px;font-size:16px;white-space:nowrap;
   }
-  #banner{
-    position:absolute;top:16%;left:50%;transform:translate(-50%,-50%) scale(.8);z-index:80;pointer-events:none;
-    background:#fff;border:4px solid #ffb52e;border-radius:20px;padding:14px 22px;text-align:center;
-    font-family:"Baloo 2",cursive;font-weight:800;font-size:22px;color:#6b4a08;opacity:0;transition:all .3s;
-    box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:88%;
-  }
-  #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
   .particle{position:absolute;z-index:70;pointer-events:none;font-size:22px;transform:translate(-50%,-50%)}
 
   /* ---------- Pollitos ---------- */
@@ -271,6 +255,59 @@
     #shopGrid{grid-template-columns:repeat(2,1fr)}
   }
 
+  /* ---------- Perfil del pollito ---------- */
+  .profile-btn{
+    border:2px solid #b95d08;background:linear-gradient(#ffa94d,#f28c28);color:#fff;border-radius:999px;
+    padding:6px 14px;min-height:38px;font-family:"Baloo 2",cursive;font-weight:800;font-size:15px;
+    box-shadow:0 3px 0 #b95d08;text-shadow:0 1px 2px rgba(0,0,0,.25);white-space:nowrap;
+  }
+  .profile-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b95d08}
+  #profile .modal-card{border-color:#f28c28}
+  #profile .modal-head{background:linear-gradient(#ffedd6,#ffe0ba);border-bottom-color:#f5c98a}
+  #profile .modal-head h2{color:#8a4d00}
+  #profile .modal-close{border-color:#b95d08;color:#b95d08}
+  #profileTop{display:flex;gap:14px;align-items:center;background:#fff3d6;border:2px solid #ecd29a;border-radius:18px;padding:12px 14px}
+  #profilePreview{position:relative;width:132px;flex:none}
+  #profilePreview svg{width:100%;height:auto;display:block;overflow:visible}
+  #profilePreview.pop svg{animation:shopPop .55s ease}
+  #profileInfo{min-width:0;flex:1}
+  #profileNameRow{display:flex;gap:6px;flex-wrap:wrap}
+  #profileName{
+    flex:1;min-width:110px;border:2px solid #ecd29a;border-radius:12px;padding:8px 12px;font-size:16px;
+    font-weight:800;color:#33240a;background:#fff;min-height:44px;
+  }
+  #saveNameBtn{
+    border:2px solid #b95d08;background:#ffb52e;color:#4a2f00;border-radius:12px;padding:8px 14px;min-height:44px;
+    font-family:"Baloo 2",cursive;font-weight:800;font-size:15px;
+  }
+  #profileBalance{font-weight:900;color:#6b4a08;font-size:17px;margin:8px 0 2px}
+  #profileStats{font-size:13px;font-weight:800;color:#7c6636;margin:0;line-height:1.5}
+  #profileSummary{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .summary-chip{background:#fff;border:2px solid #ecd29a;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:900;color:#6b4a08}
+  .summary-chip b{color:#b95d08}
+  #profileMsg{
+    display:none;margin-top:10px;background:#e9f9e4;border:2px solid #7cc24a;color:#2c5a1e;border-radius:14px;
+    padding:9px 13px;font-weight:900;font-size:14.5px;text-align:center;
+  }
+  #profileMsg.show{display:block}
+  .slot-title{font-family:"Baloo 2",cursive;font-weight:800;color:#7a4d00;font-size:19px;margin:18px 0 2px}
+  .slot-note{font-size:12.5px;font-weight:700;color:#8a744a;margin:0 0 8px}
+  .profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+  .item-tag{
+    font-size:11px;font-weight:900;border-radius:999px;padding:2px 9px;margin-top:4px;
+    background:#eaf5ff;color:#0f4d8a;
+  }
+  .item-tag.shop{background:#ffe3ec;color:#8f1440}
+  #profile .buy-btn.equipped{cursor:pointer}
+  #profileFoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+  #profileFoot button{flex:1;min-width:150px}
+  .field-note{font-size:12.5px;font-weight:700;color:#8a744a;margin:6px 2px 0;text-align:center;line-height:1.4}
+  @media (max-width:560px){
+    .profile-btn{font-size:13.5px;padding:6px 11px}
+    #profilePreview{width:104px}
+    .profile-grid{grid-template-columns:repeat(2,1fr)}
+  }
+
   /* ---------- Minijuegos ---------- */
   .games-btn{
     border:2px solid #1b6ac9;background:linear-gradient(#5db2f0,#2b84d8);color:#fff;border-radius:999px;
@@ -407,8 +444,8 @@
     <button class="zone-btn active" data-zone="plaza" type="button">⛲ Plaza</button>
     <button class="zone-btn" data-zone="cafe" type="button">☕ Cafetería</button>
     <div class="spacer"></div>
-    <span class="pill" title="Granos de maíz recogidos">🌽 <span id="cornCount">0</span></span>
-    <span class="pill" title="Moneditas">🪙 <span id="coinCount">0</span></span>
+    <span class="pill" title="Maíces: la moneda oficial. Se ganan en los minijuegos">🌽 <span id="maizCount">0</span></span>
+    <button class="profile-btn" id="profileBtn" type="button">🐣 Mi pollito</button>
     <button class="shop-btn" id="shopBtn" type="button">🛍️ Tienda</button>
     <button class="games-btn" id="gamesBtn" type="button">🎮 Juegos</button>
     <button class="icon-btn" id="animBtn" type="button" aria-pressed="true" title="Activar o desactivar animaciones">✨ Anim.</button>
@@ -416,15 +453,8 @@
     <button class="icon-btn" id="exitBtn" type="button" title="Salir a la pantalla inicial">Salir</button>
     <span class="pill" id="status"><span class="dot"></span><span id="statusText">Conectando…</span></span>
   </div>
-  <div id="goalbar">
-    <span id="goalText">🎯 Recoge 20 granos de maíz</span>
-    <div id="goalTrack"><div id="goalFill"></div></div>
-    <span id="goalNum">0/20</span>
-  </div>
-
   <div id="world" role="application" aria-label="Mundo de los pollitos. Toca el suelo para caminar.">
     <div id="scenery"></div>
-    <div id="grains"></div>
     <div id="actors"></div>
     <div id="particles"></div>
     <div id="zoneSign">⛲ Plaza central</div>
@@ -435,7 +465,6 @@
     <button class="game-sign" id="raceSign" type="button" style="display:none">🏁 Carrera de pollitos</button>
     <button class="sign left" id="signLeft" type="button"></button>
     <button class="sign right" id="signRight" type="button"></button>
-    <div id="banner"></div>
   </div>
 
   <div id="actions">
@@ -444,7 +473,7 @@
     <button class="action-btn" data-action="sit" type="button"><span class="emo">🪑</span>Sentarse</button>
     <button class="action-btn" data-action="laugh" type="button"><span class="emo">😂</span>Reír</button>
     <button class="action-btn" data-action="heart" type="button"><span class="emo">💛</span>Corazón</button>
-    <button class="action-btn" data-action="corn" type="button"><span class="emo">🌽</span>Maíz</button>
+    <button class="action-btn" data-action="confetti" type="button"><span class="emo">🎉</span>Confeti</button>
   </div>
   <form id="chatbar">
     <input id="chatInput" type="text" maxlength="80" placeholder="Escribe algo bonito…" autocomplete="off" enterkeyhint="send" aria-label="Mensaje de chat">
@@ -455,7 +484,7 @@
 <div id="entry">
   <div id="entryCard">
     <h1>🐣 Pollitos<br>despeinados</h1>
-    <p class="sub">Una plaza para pasear, charlar, pescar, correr y recoger maíz con otros pollitos.</p>
+    <p class="sub">Una plaza para pasear, charlar, pescar y correr con otros pollitos. Gana maíces 🌽 en los juegos y luce tus mejores accesorios.</p>
     <div id="preview" aria-hidden="true"></div>
 
     <label class="field-label" for="nameInput">Tu nombre</label>
@@ -464,7 +493,7 @@
     <span class="field-label">Color de plumas</span>
     <div class="swatches" id="swatches"></div>
 
-    <span class="field-label">Accesorio</span>
+    <span class="field-label">Accesorios</span>
     <div class="chips" id="accChips">
       <button class="chip" data-acc="none" type="button">Ninguno</button>
       <button class="chip" data-acc="cap" type="button">🧢 Gorra</button>
@@ -472,6 +501,7 @@
       <button class="chip" data-acc="scarf" type="button">🧣 Bufanda</button>
       <button class="chip" data-acc="glasses" type="button">🕶️ Gafas</button>
     </div>
+    <p class="field-note">Puedes combinar uno de cada tipo (cabeza, ojos, cuello, espalda). En «🐣 Mi pollito» te pones y te quitas todo lo que tengas.</p>
 
     <button id="enterBtn" type="button">Entrar a la plaza 🐥</button>
 
@@ -491,10 +521,11 @@
       <li><b>Caminar:</b> toca o haz clic en el suelo. En ordenador también valen las flechas o WASD.</li>
       <li><b>Viajar:</b> usa los botones de arriba o los letreros de las esquinas para ir a la Plaza, la Cafetería o el Parque.</li>
       <li><b>Chat:</b> escribe abajo y pulsa «Decir». Tu mensaje sale en un bocadillo sobre tu pollito.</li>
-      <li><b>Emociones:</b> saluda, baila, siéntate, ríe, manda un corazón o lanza maíz.</li>
-      <li><b>Maíz:</b> recoge los granos 🌽 que aparecen por las zonas. Cada grano te da una monedita y cada 20 hay celebración con premio.</li>
-      <li><b>Tienda:</b> pulsa «🛍️ Tienda» o toca el puesto de la Plaza para gastar tus moneditas en sombreros, colores especiales y hasta una corona. Lo comprado es tuyo para siempre.</li>
-      <li><b>Minijuegos:</b> pulsa «🎮 Juegos». En el Parque puedes pescar 🎣 en el estanque (toca justo cuando pique) y en la Plaza correr 🏁 contra tres pollitos del barrio tocando «¡Corre!» muy rápido. Ambos dan moneditas según cómo te vaya, y perder nunca te quita nada.</li>
+      <li><b>Emociones:</b> saluda, baila, siéntate, ríe, manda un corazón o lanza confeti.</li>
+      <li><b>Maíz 🌽:</b> es la moneda oficial del gallinero y <b>solo se gana jugando</b> a los minijuegos: pescando en el Parque y corriendo en la Plaza. Ya no hay maíz esparcido por las zonas.</li>
+      <li><b>Mi pollito 🐣:</b> tu perfil. Ahí te pones y te quitas los accesorios que tengas: puedes llevar varios a la vez de tipos distintos (sombrero + gafas + bufanda + mochila), pero nunca dos del mismo tipo; si te pones otro de la misma ranura, sustituye al anterior. También puedes tocar tu propio pollito para abrirlo.</li>
+      <li><b>Tienda:</b> pulsa «🛍️ Tienda» o toca el puesto de la Plaza para gastar tus maíces en sombreros, colores especiales y hasta una corona. Lo comprado es tuyo para siempre y se equipa en su ranura sin quitarte lo demás.</li>
+      <li><b>Minijuegos:</b> pulsa «🎮 Juegos». En el Parque puedes pescar 🎣 en el estanque (toca justo cuando pique: pececito 2 🌽, pez de colores 4 🌽, pez dorado 10 🌽) y en la Plaza correr 🏁 contra tres pollitos del barrio tocando «¡Corre!» muy rápido (premios 10/6/3/1 🌽 según el puesto). Perder nunca te quita nada.</li>
     </ul>
     <p><b>Multijugador:</b> todos los que abren esta página comparten la misma plaza. Tus movimientos y tu chat pasan cifrados por un servidor público gratuito, como cartas por una oficina de correos. Los demás solo ven tu nombre elegido, tu aspecto y tu chat: ni tu correo ni tu ubicación. No cuesta nada y no necesitas cuenta; eso sí, un servicio gratuito no está garantizado para siempre, y si falla seguirás jugando con los pollitos del barrio.</p>
     <button id="closeHelp" type="button">¡A jugar!</button>
@@ -505,7 +536,7 @@
   <div id="shopCard">
     <div id="shopHead">
       <h2 id="shopTitle">🛍️ Tienda</h2>
-      <span id="shopBalance" title="Tus moneditas">🪙 <span id="shopCoins">0</span></span>
+      <span id="shopBalance" title="Tus maíces">🌽 <span id="shopMaiz">0</span></span>
       <button id="closeShop" type="button" aria-label="Cerrar la tienda">✕</button>
     </div>
     <div id="shopBody">
@@ -514,13 +545,44 @@
         <div id="shopPreviewInfo">
           <div class="who" id="shopWho">Tu pollito</div>
           <p id="shopWearing"></p>
-          <button class="wardrobe-btn" id="removeAccBtn" type="button">Quitar accesorio</button>
+          <button class="wardrobe-btn" id="removeAccBtn" type="button">Quitar todo</button>
           <button class="wardrobe-btn" id="removeColorBtn" type="button" style="display:none">Quitar color especial</button>
+          <button class="wardrobe-btn" id="profileFromShopBtn" type="button">🐣 Mi pollito</button>
         </div>
       </div>
-      <p id="shopHint">Cada grano de maíz que recoges te da 1 monedita 🪙, y cada 20 granos hay premio de +10. También ganas moneditas pescando 🎣 en el Parque y en la carrera 🏁 de la Plaza (botón «🎮 Juegos»). Lo que compres es tuyo para siempre y se guarda en este dispositivo.</p>
+      <p id="shopHint">El maíz 🌽 es la moneda oficial y solo se gana jugando: pescando 🎣 en el Parque y en la carrera 🏁 de la Plaza (botón «🎮 Juegos»). Lo que compres es tuyo para siempre, se guarda en este dispositivo y se equipa en su ranura sin quitarte los demás accesorios. En «🐣 Mi pollito» combinas todo lo que tengas.</p>
       <div id="shopMsg" role="status" aria-live="polite"></div>
       <div id="shopGrid"></div>
+    </div>
+  </div>
+</div>
+
+<div id="profile" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="profileTitle">🐣 Mi pollito</h2>
+      <span class="modal-balance" title="Tus maíces">🌽 <span id="profileMaiz">0</span></span>
+      <button class="modal-close" id="closeProfile" type="button" aria-label="Cerrar mi perfil">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="profileTop">
+        <div id="profilePreview" aria-hidden="true"></div>
+        <div id="profileInfo">
+          <div id="profileNameRow">
+            <input id="profileName" type="text" maxlength="16" autocomplete="off" aria-label="Tu nombre">
+            <button id="saveNameBtn" type="button">Guardar</button>
+          </div>
+          <p id="profileBalance"></p>
+          <p id="profileStats"></p>
+        </div>
+      </div>
+      <div id="profileSummary" aria-label="Lo que llevas puesto"></div>
+      <div id="profileMsg" role="status" aria-live="polite"></div>
+      <div id="profileSlots"></div>
+      <div id="profileFoot">
+        <button class="big-btn blue" id="gamesFromProfileBtn" type="button">🎮 Ganar maíces</button>
+        <button class="big-btn" id="shopFromProfileBtn" type="button">🛍️ Ir a la tienda</button>
+      </div>
     </div>
   </div>
 </div>
@@ -529,7 +591,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h2 id="gamesTitle">🎮 Minijuegos</h2>
-      <span class="modal-balance" title="Tus moneditas">🪙 <span id="gamesCoins">0</span></span>
+      <span class="modal-balance" title="Tus maíces">🌽 <span id="gamesMaiz">0</span></span>
       <button class="modal-close" id="closeGames" type="button" aria-label="Cerrar los minijuegos">✕</button>
     </div>
     <div class="modal-body">
@@ -537,19 +599,19 @@
         <div class="game-card">
           <div class="g-emo" aria-hidden="true">🎣</div>
           <h3>Pesca en el estanque</h3>
-          <p>En el Parque 🌳. Lanza la caña, espera a que pique y toca en el momento justo. Un pez dorado vale 10 🪙… si no pescas una bota vieja.</p>
+          <p>En el Parque 🌳. Lanza la caña, espera a que pique y toca en el momento justo: pececito 2 🌽, pez de colores 4 🌽 y pez dorado 10 🌽… si no pescas una bota vieja.</p>
           <span class="g-record" id="hubFishRecord"></span>
           <button class="big-btn blue" id="hubFishBtn" type="button">🎣 A pescar</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true">🏁</div>
           <h3>Carrera de pollitos</h3>
-          <p>En la Plaza ⛲, contra tres pollitos del barrio. Toca «¡Corre!» rapidísimo (o la barra espaciadora) y llega primero: el ganador se lleva 10 🪙.</p>
+          <p>En la Plaza ⛲, contra tres pollitos del barrio. Toca «¡Corre!» rapidísimo (o la barra espaciadora): los premios son 10/6/3/1 🌽 según el puesto.</p>
           <span class="g-record" id="hubRaceRecord"></span>
           <button class="big-btn" id="hubRaceBtn" type="button">🏁 A correr</button>
         </div>
       </div>
-      <p class="mg-record">Perder nunca quita moneditas: hasta el último puesto se lleva algo. 🐣</p>
+      <p class="mg-record">El maíz 🌽 solo se gana jugando, y perder nunca quita nada: hasta el último puesto se lleva algo. 🐣</p>
     </div>
   </div>
 </div>
@@ -558,7 +620,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h2 id="mgTitle">🎣 Pesca</h2>
-      <span class="modal-balance" title="Tus moneditas">🪙 <span id="mgCoins">0</span></span>
+      <span class="modal-balance" title="Tus maíces">🌽 <span id="mgMaiz">0</span></span>
       <button class="modal-close" id="closeMg" type="button" aria-label="Cerrar el minijuego">✕</button>
     </div>
     <div class="modal-body">
@@ -629,13 +691,13 @@ function colorOf(id) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i].id 
 
 /* ---------- Catálogo de la tienda ---------- */
 /* Distinto de los accesorios gratuitos de la entrada (gorra, lazo,
-   bufanda, gafas), que siguen siendo gratis. Precios pensados para la
-   economía actual: 1 grano = 1 monedita y +10 cada 20 granos. */
+   bufanda, gafas), que siguen siendo gratis. La moneda oficial es el
+   maíz 🌽 y solo se gana en los minijuegos (pesca y carrera). */
 var SHOP_ITEMS = [
   { id: "straw",      kind: "acc",   value: "straw",      price: 5,  name: "Sombrero de paja",   blurb: "Para pasear al sol sin despeinarse más" },
   { id: "starshades", kind: "acc",   value: "starshades", price: 8,  name: "Gafas de estrella",  blurb: "Brilla como una estrella de la plaza" },
   { id: "rainbow",    kind: "acc",   value: "rainbow",    price: 12, name: "Bufanda arcoíris",   blurb: "Todos los colores a la vez" },
-  { id: "backpack",   kind: "acc",   value: "backpack",   price: 15, name: "Mochila aventurera", blurb: "Para guardar tus granos de maíz" },
+  { id: "backpack",   kind: "acc",   value: "backpack",   price: 15, name: "Mochila aventurera", blurb: "Para guardar tus maíces y tus tesoros" },
   { id: "party",      kind: "acc",   value: "party",      price: 18, name: "Gorro de fiesta",    blurb: "¡Que empiece la fiesta!" },
   { id: "lila",       kind: "color", value: "lila",       price: 20, name: "Plumas lila",        blurb: "Un color de ensueño" },
   { id: "dorado",     kind: "color", value: "dorado",     price: 35, name: "Plumas doradas",     blurb: "Brillan como el sol de mediodía" },
@@ -649,61 +711,91 @@ var ACC_NAMES = {
 var SHOP_ACC_IDS = SHOP_ITEMS.filter(function (i) { return i.kind === "acc"; })
   .map(function (i) { return i.value; });
 
-function chickSVG(colorId, acc) {
-  var c = colorOf(colorId);
-  var accSVG = "", accBack = "";
-  if (acc === "cap") accSVG =
+/* ---------- Ranuras de accesorios (uno por tipo) ---------- */
+/* Se pueden llevar varios a la vez de tipos distintos (sombrero +
+   gafas + bufanda + mochila), pero nunca dos del mismo tipo: equipar
+   otro de la misma ranura sustituye al anterior. */
+var SLOT_DEFS = [
+  { id: "head", label: "Cabeza",  emoji: "🎩", note: "Gorras, lazos, sombreros y coronas: solo uno en la cabeza." },
+  { id: "eyes", label: "Ojos",    emoji: "🕶️", note: "Unas gafas cada vez, que con dos no se ve nada." },
+  { id: "neck", label: "Cuello",  emoji: "🧣", note: "Una bufanda basta para ir calentito." },
+  { id: "back", label: "Espalda", emoji: "🎒", note: "La mochila va detrás, asomando por los lados." }
+];
+var ACC_INFO = {
+  cap:        { slot: "head", name: "Gorra",              emoji: "🧢" },
+  bow:        { slot: "head", name: "Lazo",               emoji: "🎀" },
+  straw:      { slot: "head", name: "Sombrero de paja",   emoji: "👒", shop: true },
+  party:      { slot: "head", name: "Gorro de fiesta",    emoji: "🎉", shop: true },
+  crown:      { slot: "head", name: "Corona real",        emoji: "👑", shop: true },
+  glasses:    { slot: "eyes", name: "Gafas de sol",       emoji: "🕶️" },
+  starshades: { slot: "eyes", name: "Gafas de estrella",  emoji: "⭐", shop: true },
+  scarf:      { slot: "neck", name: "Bufanda",            emoji: "🧣" },
+  rainbow:    { slot: "neck", name: "Bufanda arcoíris",   emoji: "🌈", shop: true },
+  backpack:   { slot: "back", name: "Mochila aventurera", emoji: "🎒", shop: true }
+};
+function emptyAccs() { return { head: "", eyes: "", neck: "", back: "" }; }
+/* Acepta el formato antiguo (un solo accesorio, texto) y el nuevo
+   (objeto por ranuras). Valores desconocidos o de otra ranura se
+   descartan: un remoto raro se dibuja sin romperse. */
+function normalizeAccs(input) {
+  var out = emptyAccs();
+  if (typeof input === "string") {
+    if (ACC_INFO[input]) out[ACC_INFO[input].slot] = input;
+  } else if (input && typeof input === "object") {
+    SLOT_DEFS.forEach(function (slot) {
+      var v = input[slot.id];
+      if (typeof v === "string" && ACC_INFO[v] && ACC_INFO[v].slot === slot.id) out[slot.id] = v;
+    });
+  }
+  return out;
+}
+/* Accesorio principal para clientes antiguos (un solo accesorio):
+   el de cabeza si lo hay, y si no el primero que lleves. */
+function primaryAcc(accs) {
+  accs = normalizeAccs(accs);
+  return accs.head || accs.eyes || accs.neck || accs.back || "none";
+}
+function accsNames(accs) {
+  accs = normalizeAccs(accs);
+  return SLOT_DEFS.map(function (slot) { return accs[slot.id]; })
+    .filter(Boolean)
+    .map(function (id) { return ACC_NAMES[id] || id; });
+}
+function withSlot(accs, slotId, value) {
+  var out = normalizeAccs(accs);
+  out[slotId] = value;
+  return out;
+}
+function shopItemFor(kind, value) {
+  for (var i = 0; i < SHOP_ITEMS.length; i++)
+    if (SHOP_ITEMS[i].kind === kind && SHOP_ITEMS[i].value === value) return SHOP_ITEMS[i];
+  return null;
+}
+
+function accPiece(id) {
+  /* Piezas por ranura. behind = detrás del cuerpo (mochila),
+     mid = sobre el cuerpo (correas y bufanda), face = sobre la cara
+     (gafas), top = sobre los mechones (sombreros y corona). */
+  var piece = { behind: "", mid: "", face: "", top: "" };
+  if (id === "cap") piece.top =
     '<path d="M28 30 Q50 8 72 30 L72 34 L28 34 Z" fill="#e63946"/>' +
     '<ellipse cx="76" cy="35" rx="14" ry="4.5" fill="#c1272d"/>' +
     '<circle cx="50" cy="17" r="4" fill="#fff"/>';
-  else if (acc === "bow") accSVG =
+  else if (id === "bow") piece.top =
     '<g transform="translate(68,20) rotate(18)"><path d="M0 0 L-16 -9 Q-20 0 -16 9 Z" fill="#ff5d8f"/>' +
     '<path d="M0 0 L16 -9 Q20 0 16 9 Z" fill="#ff5d8f"/><circle r="5" fill="#e6396b"/></g>';
-  else if (acc === "scarf") accSVG =
-    '<path d="M24 66 Q50 78 76 66 L76 76 Q50 88 24 76 Z" fill="#e63946"/>' +
-    '<path d="M64 74 L72 74 L70 94 L60 92 Z" fill="#c1272d"/>' +
-    '<path d="M24 70 Q50 82 76 70" stroke="#fff" stroke-width="3" fill="none"/>';
-  else if (acc === "glasses") accSVG =
-    '<g><circle cx="38" cy="46" r="11" fill="rgba(30,30,50,.82)"/><circle cx="62" cy="46" r="11" fill="rgba(30,30,50,.82)"/>' +
-    '<path d="M49 44 L51 44" stroke="#222" stroke-width="4"/><path d="M27 42 L14 36 M73 42 L86 36" stroke="#222" stroke-width="4"/>' +
-    '<path d="M32 40 L40 52 M56 40 L64 52" stroke="rgba(255,255,255,.55)" stroke-width="3"/></g>';
-  /* --- Accesorios de la tienda --- */
-  else if (acc === "straw") accSVG =
+  else if (id === "straw") piece.top =
     '<ellipse cx="50" cy="31" rx="40" ry="9" fill="#f2d492"/>' +
     '<path d="M29 30 Q31 9 50 8 Q69 9 71 30 Q50 37 29 30 Z" fill="#f7e0a8"/>' +
     '<path d="M30 27 Q50 34 70 27 L71 31 Q50 38 29 31 Z" fill="#e6396b"/>' +
     '<ellipse cx="50" cy="31" rx="40" ry="9" fill="none" stroke="#d9b96a" stroke-width="2"/>';
-  else if (acc === "starshades") accSVG =
-    '<g fill="#ffb52e" stroke="#d98e04" stroke-width="2" stroke-linejoin="round">' +
-    '<path d="M38 32 L42 42 L52 42 L44 48 L47 58 L38 52 L29 58 L32 48 L24 42 L34 42 Z"/>' +
-    '<path d="M62 32 L66 42 L76 42 L68 48 L71 58 L62 52 L53 58 L56 48 L48 42 L58 42 Z"/></g>' +
-    '<circle cx="38" cy="46" r="3.4" fill="#2b2118"/><circle cx="62" cy="46" r="3.4" fill="#2b2118"/>' +
-    '<path d="M48 44 L52 44" stroke="#d98e04" stroke-width="3.4"/>';
-  else if (acc === "rainbow") accSVG =
-    '<path d="M23 63 Q50 76 77 63 L77 69 Q50 82 23 69 Z" fill="#e63946"/>' +
-    '<path d="M23 69 Q50 82 77 69 L77 75 Q50 88 23 75 Z" fill="#ffb52e"/>' +
-    '<path d="M23 75 Q50 88 77 75 L77 80 Q50 93 23 80 Z" fill="#2fae4e"/>' +
-    '<g><rect x="62" y="76" width="12" height="7" fill="#e63946" transform="rotate(8 68 79)"/>' +
-    '<rect x="62" y="83" width="12" height="7" fill="#ffb52e" transform="rotate(8 68 86)"/>' +
-    '<rect x="62" y="90" width="12" height="7" fill="#62b6e8" transform="rotate(8 68 93)"/></g>';
-  else if (acc === "backpack") {
-    accBack =
-      '<rect x="8" y="42" width="84" height="52" rx="16" fill="#4a7fb5"/>' +
-      '<rect x="8" y="42" width="84" height="20" rx="10" fill="#3a6a9c"/>' +
-      '<circle cx="14" cy="88" r="7" fill="#ffb52e"/><circle cx="86" cy="88" r="7" fill="#ffb52e"/>';
-    accSVG =
-      '<path d="M30 58 Q34 82 40 94" stroke="#3a6a9c" stroke-width="7" fill="none" stroke-linecap="round"/>' +
-      '<path d="M70 58 Q66 82 60 94" stroke="#3a6a9c" stroke-width="7" fill="none" stroke-linecap="round"/>' +
-      '<rect x="42" y="80" width="16" height="12" rx="4" fill="#ffb52e" stroke="#d98e04" stroke-width="2"/>' +
-      '<text x="50" y="90" text-anchor="middle" font-size="10">🌽</text>';
-  }
-  else if (acc === "party") accSVG =
+  else if (id === "party") piece.top =
     '<g transform="rotate(10 54 26)">' +
     '<path d="M36 32 L54 -12 L72 32 Q54 39 36 32 Z" fill="#62b6e8"/>' +
     '<path d="M42 18 Q54 24 66 18 L69 26 Q54 32 39 26 Z" fill="#ff5d8f"/>' +
     '<circle cx="50" cy="6" r="3.4" fill="#ffd93b"/><circle cx="59" cy="14" r="3" fill="#fff"/>' +
     '<circle cx="54" cy="-14" r="6.5" fill="#ff5d8f"/></g>';
-  else if (acc === "crown") accSVG =
+  else if (id === "crown") piece.top =
     '<g transform="rotate(-6 50 24)">' +
     '<path d="M27 32 L24 10 L39 22 L50 5 L61 22 L76 10 L73 32 Q50 38 27 32 Z" ' +
     'fill="#ffd93b" stroke="#d98e04" stroke-width="2.4" stroke-linejoin="round"/>' +
@@ -712,6 +804,47 @@ function chickSVG(colorId, acc) {
     '<circle cx="76" cy="9" r="4" fill="#ffd93b" stroke="#d98e04" stroke-width="2"/>' +
     '<circle cx="38" cy="27" r="3.6" fill="#e6396b"/><circle cx="50" cy="24" r="4.2" fill="#62b6e8"/>' +
     '<circle cx="62" cy="27" r="3.6" fill="#2fae4e"/></g>';
+  else if (id === "glasses") piece.face =
+    '<g><circle cx="38" cy="46" r="11" fill="rgba(30,30,50,.82)"/><circle cx="62" cy="46" r="11" fill="rgba(30,30,50,.82)"/>' +
+    '<path d="M49 44 L51 44" stroke="#222" stroke-width="4"/><path d="M27 42 L14 36 M73 42 L86 36" stroke="#222" stroke-width="4"/>' +
+    '<path d="M32 40 L40 52 M56 40 L64 52" stroke="rgba(255,255,255,.55)" stroke-width="3"/></g>';
+  else if (id === "starshades") piece.face =
+    '<g fill="#ffb52e" stroke="#d98e04" stroke-width="2" stroke-linejoin="round">' +
+    '<path d="M38 32 L42 42 L52 42 L44 48 L47 58 L38 52 L29 58 L32 48 L24 42 L34 42 Z"/>' +
+    '<path d="M62 32 L66 42 L76 42 L68 48 L71 58 L62 52 L53 58 L56 48 L48 42 L58 42 Z"/></g>' +
+    '<circle cx="38" cy="46" r="3.4" fill="#2b2118"/><circle cx="62" cy="46" r="3.4" fill="#2b2118"/>' +
+    '<path d="M48 44 L52 44" stroke="#d98e04" stroke-width="3.4"/>';
+  else if (id === "scarf") piece.mid =
+    '<path d="M24 66 Q50 78 76 66 L76 76 Q50 88 24 76 Z" fill="#e63946"/>' +
+    '<path d="M64 74 L72 74 L70 94 L60 92 Z" fill="#c1272d"/>' +
+    '<path d="M24 70 Q50 82 76 70" stroke="#fff" stroke-width="3" fill="none"/>';
+  else if (id === "rainbow") piece.mid =
+    '<path d="M23 63 Q50 76 77 63 L77 69 Q50 82 23 69 Z" fill="#e63946"/>' +
+    '<path d="M23 69 Q50 82 77 69 L77 75 Q50 88 23 75 Z" fill="#ffb52e"/>' +
+    '<path d="M23 75 Q50 88 77 75 L77 80 Q50 93 23 80 Z" fill="#2fae4e"/>' +
+    '<g><rect x="62" y="76" width="12" height="7" fill="#e63946" transform="rotate(8 68 79)"/>' +
+    '<rect x="62" y="83" width="12" height="7" fill="#ffb52e" transform="rotate(8 68 86)"/>' +
+    '<rect x="62" y="90" width="12" height="7" fill="#62b6e8" transform="rotate(8 68 93)"/></g>';
+  else if (id === "backpack") {
+    piece.behind =
+      '<rect x="8" y="42" width="84" height="52" rx="16" fill="#4a7fb5"/>' +
+      '<rect x="8" y="42" width="84" height="20" rx="10" fill="#3a6a9c"/>' +
+      '<circle cx="14" cy="88" r="7" fill="#ffb52e"/><circle cx="86" cy="88" r="7" fill="#ffb52e"/>';
+    piece.mid =
+      '<path d="M30 58 Q34 82 40 94" stroke="#3a6a9c" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+      '<path d="M70 58 Q66 82 60 94" stroke="#3a6a9c" stroke-width="7" fill="none" stroke-linecap="round"/>';
+    piece.buckle =
+      '<rect x="42" y="80" width="16" height="12" rx="4" fill="#ffb52e" stroke="#d98e04" stroke-width="2"/>' +
+      '<text x="50" y="90" text-anchor="middle" font-size="10">🌽</text>';
+  }
+  return piece;
+}
+
+function chickSVG(colorId, accsInput) {
+  var c = colorOf(colorId);
+  var accs = normalizeAccs(accsInput);
+  var head = accPiece(accs.head), eyes = accPiece(accs.eyes);
+  var neck = accPiece(accs.neck), back = accPiece(accs.back);
   var shine = colorId === "dorado"
     ? '<ellipse cx="36" cy="44" rx="9" ry="15" fill="#fff" opacity=".38" transform="rotate(-18 36 44)"/>' +
       '<path d="M74 30 l1.8 4.6 L80 36 l-4.2 1.6 L74 42 l-1.8-4.4 L68 36 l4.2-1.4 Z" fill="#fff3b0"/>'
@@ -720,15 +853,17 @@ function chickSVG(colorId, acc) {
     /* patitas */
     '<g class="foot foot-l"><path d="M38 96 L38 104 M32 104 L44 104" stroke="#f28c28" stroke-width="4" stroke-linecap="round"/></g>' +
     '<g class="foot foot-r"><path d="M62 96 L62 104 M56 104 L68 104" stroke="#f28c28" stroke-width="4" stroke-linecap="round"/></g>' +
-    /* mechones despeinados */
+    /* mechones despeinados: las puntas asoman sobre sombreros y corona */
     '<path d="M42 22 Q34 4 24 2 Q36 12 38 20 Q42 2 52 0 Q48 12 50 19 Q58 4 68 4 Q58 14 58 22" fill="none" stroke="' + c.wing + '" stroke-width="5" stroke-linecap="round"/>' +
-    accBack +
+    back.behind +
     /* cuerpo */
     '<ellipse cx="50" cy="60" rx="34" ry="38" fill="' + c.body + '"/>' +
     '<ellipse cx="50" cy="72" rx="20" ry="22" fill="' + c.belly + '"/>' + shine +
     /* ala */
     '<g class="wing"><ellipse cx="79" cy="64" rx="10" ry="17" fill="' + c.wing + '" transform="rotate(-18 79 64)"/></g>' +
     '<ellipse cx="21" cy="64" rx="10" ry="17" fill="' + c.wing + '" transform="rotate(18 21 64)"/>' +
+    /* correas de la mochila y bufanda bajo el pico */
+    back.mid + neck.mid + (back.buckle || "") +
     /* mofletes */
     '<circle cx="29" cy="56" r="6" fill="#ffb3a0" opacity=".75"/><circle cx="71" cy="56" r="6" fill="#ffb3a0" opacity=".75"/>' +
     /* ojos */
@@ -737,7 +872,8 @@ function chickSVG(colorId, acc) {
     /* pico */
     '<path d="M42 54 Q50 50 58 54 Q54 63 50 63 Q46 63 42 54 Z" fill="#f28c28"/>' +
     '<path d="M44 56 Q50 59 56 56" stroke="#d96f0e" stroke-width="1.6" fill="none"/>' +
-    accSVG +
+    eyes.face +
+    head.top +
     '</svg>';
 }
 
@@ -919,15 +1055,30 @@ var ZONE_LABEL = { parque: "🌳 Parque", plaza: "⛲ Plaza", cafe: "☕ Cafeter
 var myId = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 var me = {
   id: myId, kind: "me", name: "Pollito", color: store.get("color", "amarillo"),
-  acc: store.get("acc", "none"), zone: "plaza",
+  zone: "plaza",
   x: 50, y: 84, tx: 50, ty: 84, facing: 1, walking: false, sitting: false,
   bubbleUntil: 0, actionUntil: 0, activity: ""
 };
-var cornTotal = store.get("corn", 0);
-var coinTotal = store.get("coins", 0);
+/* Migración: el accesorio único antiguo pasa a su ranura, y el saldo
+   anterior se convierte 1:1 en maíces 🌽. Nadie pierde nada. */
+me.accs = normalizeAccs(store.get("accs", null) || store.get("acc", "none"));
+me.acc = primaryAcc(me.accs);
+store.set("accs", me.accs);
+store.set("acc", me.acc);
+var maizTotal = store.get("maiz", null);
+if (typeof maizTotal !== "number" || !isFinite(maizTotal)) maizTotal = store.get("coins", 0);
+if (typeof maizTotal !== "number" || !isFinite(maizTotal) || maizTotal < 0) maizTotal = 0;
+maizTotal = Math.floor(maizTotal);
+function saveMaiz() {
+  store.set("maiz", maizTotal);
+  store.set("coins", maizTotal); /* espejo para la versión anterior */
+}
+saveMaiz();
 /* Récords de los minijuegos, guardados en el dispositivo */
 var fishCount = store.get("fishCount", 0);
 var bestFish = store.get("bestFish", null);
+if (bestFish && typeof bestFish.maiz !== "number" && typeof bestFish.coins === "number")
+  bestFish.maiz = bestFish.coins;
 var raceWins = store.get("raceWins", 0);
 var racePlayed = store.get("racePlayed", 0);
 var ownedItems = store.get("owned", []);
@@ -940,16 +1091,17 @@ var baseColor = store.get("baseColor", colorOf(me.color).shop ? "amarillo" : me.
 if (colorOf(baseColor).shop) baseColor = "amarillo";
 /* Si el aspecto guardado ya trae un artículo de tienda, es tuyo */
 SHOP_ITEMS.forEach(function (item) {
-  var equipped = item.kind === "acc" ? me.acc === item.value : me.color === item.value;
+  var equipped = item.kind === "acc"
+    ? me.accs[ACC_INFO[item.value].slot] === item.value
+    : me.color === item.value;
   if (equipped && ownedItems.indexOf(item.id) < 0) ownedItems.push(item.id);
 });
 var animationsOn = store.get("anim", !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 var entered = false;
 var actors = {};        /* id -> actor (me, bots, remotos) */
-var collected = {};     /* grainId -> epoch */
 var keys = {};
 
-var worldEl = $("#world"), actorsEl = $("#actors"), grainsEl = $("#grains"), particlesEl = $("#particles");
+var worldEl = $("#world"), actorsEl = $("#actors"), particlesEl = $("#particles");
 var viewW = 800; /* ancho visible del escenario (unidades SVG) segun la pantalla */
 function fitScenery() {
   var r = worldEl.getBoundingClientRect();
@@ -1007,7 +1159,7 @@ function createActorEl(a) {
   actorsEl.appendChild(el);
 }
 function refreshActorLook(a) {
-  a.chickEl.innerHTML = chickSVG(a.color, a.acc);
+  a.chickEl.innerHTML = chickSVG(a.color, a.accs || a.acc);
   a.nameEl.textContent = a.name;
 }
 function showBubble(a, text, ms) {
@@ -1018,18 +1170,18 @@ function showBubble(a, text, ms) {
 
 /* ---------- Bots del barrio ---------- */
 var BOT_DEFS = [
-  { name: "Plumita", color: "rosa",    acc: "bow",     zone: "plaza" },
-  { name: "Tito",    color: "celeste", acc: "cap",     zone: "plaza" },
-  { name: "Lola",    color: "crema",   acc: "scarf",   zone: "cafe" },
-  { name: "Coco",    color: "naranja", acc: "glasses", zone: "cafe" },
-  { name: "Nube",    color: "menta",   acc: "none",    zone: "parque" },
-  { name: "Pío",     color: "amarillo",acc: "cap",     zone: "parque" }
+  { name: "Plumita", color: "rosa",    accs: { head: "bow", neck: "rainbow" },              zone: "plaza" },
+  { name: "Tito",    color: "celeste", accs: { head: "cap", back: "backpack" },              zone: "plaza" },
+  { name: "Lola",    color: "crema",   accs: { head: "straw", neck: "scarf" },               zone: "cafe" },
+  { name: "Coco",    color: "naranja", accs: { head: "party", eyes: "glasses" },             zone: "cafe" },
+  { name: "Nube",    color: "menta",   accs: { eyes: "starshades" },                         zone: "parque" },
+  { name: "Pío",     color: "amarillo",accs: { head: "cap", neck: "scarf", back: "backpack" }, zone: "parque" }
 ];
 var BOT_PHRASES = [
-  "¡Pío pío! 🐣", "¿Has visto el maíz de hoy? 🌽", "Me encanta esta plaza 💛",
+  "¡Pío pío! 🐣", "Hoy se gana maíz pescando 🎣", "Me encanta esta plaza 💛",
   "¡Qué despeinado vengo hoy!", "¿Bailamos un rato? 💃", "El parque está precioso 🌳",
   "Un muffin de la cafetería, porfa 🧁", "¡Hola, hola! 👋", "Hoy hace un sol estupendo ☀️",
-  "Estoy juntando moneditas 🪙", "¿Jugamos a recoger maíz?", "¡Pío! ¡Qué alegría verte!",
+  "Estoy juntando maíces 🌽", "¿Jugamos a pescar o a correr? 🎮", "¡Pío! ¡Qué alegría verte!",
   "¿Has visto la tienda de la plaza? 🛍️", "Sueño con la corona real 👑",
   "Ayer pesqué un pez de colores 🎣", "¿Te apuntas a la carrera? 🏁",
   "En el estanque pican de maravilla 🐟", "¡Soy el pollito más rápido! 💨"
@@ -1037,7 +1189,8 @@ var BOT_PHRASES = [
 function spawnBots() {
   BOT_DEFS.forEach(function (d, i) {
     var a = {
-      id: "bot" + i, kind: "bot", name: d.name, color: d.color, acc: d.acc, zone: d.zone,
+      id: "bot" + i, kind: "bot", name: d.name, color: d.color,
+      accs: normalizeAccs(d.accs), acc: primaryAcc(d.accs), zone: d.zone,
       x: rand(18, 82), y: rand(68, 90), tx: 0, ty: 0, facing: 1, walking: false, sitting: false,
       bubbleUntil: 0, actionUntil: 0, nextThink: performance.now() + rand(800, 5000)
     };
@@ -1115,7 +1268,7 @@ function stepToward(a, dt, speed) {
 }
 
 /* ---------- Acciones / emociones ---------- */
-var ACTION_MS = { wave: 1700, dance: 3200, laugh: 1800, heart: 1200, corn: 900 };
+var ACTION_MS = { wave: 1700, dance: 3200, laugh: 1800, heart: 1200, confetti: 1200 };
 function doAction(a, action, broadcast) {
   var now = performance.now();
   if (action === "sit") {
@@ -1131,7 +1284,12 @@ function doAction(a, action, broadcast) {
     if (action === "dance") { a.el.classList.add("dancing"); showBubble(a, "🎵 ¡A bailar!", 2200); }
     if (action === "laugh") { a.el.classList.add("laughing"); showBubble(a, "😂 ¡Ja, ja, ja!", 2000); }
     if (action === "heart") { spawnParticles(a, "💛", 6); }
-    if (action === "corn") { throwCorn(a); }
+    if (action === "confetti" || action === "corn") {
+      /* Confeti gratis: no gasta maíces 🌽. "corn" es la acción
+         antigua de lanzar maíz, de clientes sin actualizar. */
+      spawnParticles(a, "🎉", 5);
+      spawnParticles(a, "✨", 4);
+    }
     a.actionUntil = now + (ACTION_MS[action] || 1500);
   }
   if (broadcast && a.kind === "me") netSend({ t: "action", action: action, sitting: a.sitting });
@@ -1162,80 +1320,18 @@ function spawnParticles(a, emoji, n) {
     })(i);
   }
 }
-function throwCorn(a) {
-  var p = actorScreenPos(a);
-  var s = document.createElement("span");
-  s.className = "particle"; s.textContent = "🌽";
-  s.style.left = p.px + "px"; s.style.top = (p.py - 60) + "px";
-  particlesEl.appendChild(s);
-  var dir = a.facing || 1;
-  if (animationsOn) {
-    s.animate([
-      { transform: "translate(-50%,-50%) rotate(0deg)", opacity: 1 },
-      { transform: "translate(calc(-50% + " + dir * 70 + "px),-190%) rotate(220deg)", opacity: 1, offset: .55 },
-      { transform: "translate(calc(-50% + " + dir * 130 + "px),-10%) rotate(420deg)", opacity: 0 }
-    ], { duration: 850, easing: "ease-in" }).onfinish = function () { s.remove(); };
-  } else setTimeout(function () { s.remove(); }, 500);
+/* ---------- Maíces 🌽 (moneda oficial) ---------- */
+/* Solo se ganan en los minijuegos. Ya no hay maíz esparcido. */
+function updateCounters() {
+  $("#maizCount").textContent = maizTotal;
 }
 
-/* ---------- Maíz (minijuego) ---------- */
-var GRAIN_SLOTS = 6, GRAIN_EPOCH_MS = 90000;
-function grainEpoch() { return Math.floor(Date.now() / GRAIN_EPOCH_MS); }
-function seededRand(seed) {
-  var h = 2166136261;
-  for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return function () { h = Math.imul(h ^ (h >>> 15), 2246822519); h ^= h >>> 13; return ((h >>> 0) % 10000) / 10000; };
-}
-function grainsForZone(zoneId) {
-  var epoch = grainEpoch(), out = [], z = ZONES[zoneId];
-  for (var s = 0; s < GRAIN_SLOTS; s++) {
-    var id = zoneId + "-" + s + "-" + epoch;
-    if (collected[id]) continue;
-    var rnd = seededRand(id), x = 10, y = 80, tries = 0;
-    do {
-      x = 9 + rnd() * 82;
-      y = z.minY + 7 + rnd() * (92 - z.minY - 7);
-      tries++;
-    } while (tries < 12 && z.obstacles.some(function (o) {
-      var dx = (x - obstacleX(o)) / (obstacleRx(o) + 2), dy = (y - o.y) / (o.ry + 2);
-      return dx * dx + dy * dy < 1;
-    }));
-    out.push({ id: id, x: x, y: y });
-  }
-  return out;
-}
-var renderedGrains = {};
-function renderGrains() {
-  var list = grainsForZone(me.zone), seen = {};
-  list.forEach(function (g) {
-    seen[g.id] = true;
-    if (!renderedGrains[g.id]) {
-      var el = document.createElement("div");
-      el.className = "grain"; el.textContent = "🌽";
-      el.style.left = g.x + "%"; el.style.top = g.y + "%";
-      el.style.animationDelay = (Math.random() * 1.2) + "s";
-      grainsEl.appendChild(el);
-      renderedGrains[g.id] = el;
-    }
-  });
-  Object.keys(renderedGrains).forEach(function (id) {
-    if (!seen[id]) { renderedGrains[id].remove(); delete renderedGrains[id]; }
-  });
-}
-function updateCounters() {
-  $("#cornCount").textContent = cornTotal;
-  $("#coinCount").textContent = coinTotal;
-  var inGoal = cornTotal % 20;
-  $("#goalFill").style.width = (inGoal / 20 * 100) + "%";
-  $("#goalNum").textContent = inGoal + "/20";
-  $("#goalText").textContent = cornTotal >= 20
-    ? "🎯 ¡Sigue así! Otros 20 granos"
-    : "🎯 Recoge 20 granos de maíz";
-}
 /* ---------- Tienda: comprar y equipar ---------- */
 function isOwned(item) { return ownedItems.indexOf(item.id) >= 0; }
 function isEquipped(item) {
-  return item.kind === "acc" ? me.acc === item.value : me.color === item.value;
+  return item.kind === "acc"
+    ? me.accs[ACC_INFO[item.value].slot] === item.value
+    : me.color === item.value;
 }
 function shopMessage(text, warn) {
   var m = $("#shopMsg");
@@ -1243,52 +1339,94 @@ function shopMessage(text, warn) {
   m.className = "show" + (warn ? " warn" : "");
 }
 function renderShop() {
-  $("#shopCoins").textContent = coinTotal;
-  $("#shopPreview").innerHTML = chickSVG(me.color, me.acc);
+  $("#shopMaiz").textContent = maizTotal;
+  $("#shopPreview").innerHTML = chickSVG(me.color, me.accs);
   $("#shopWho").textContent = me.name || "Tu pollito";
-  var colorName = colorOf(me.color).id;
-  $("#shopWearing").textContent = "Plumas " + colorName + " · " +
-    (me.acc === "none" ? "sin accesorio" : "con " + (ACC_NAMES[me.acc] || me.acc));
-  $("#removeAccBtn").disabled = me.acc === "none";
+  var wearing = accsNames(me.accs);
+  $("#shopWearing").textContent = "Plumas " + colorOf(me.color).id + " · " +
+    (wearing.length ? "con " + wearing.join(" + ") : "sin accesorios");
+  $("#removeAccBtn").disabled = wearing.length === 0;
   $("#removeColorBtn").style.display = colorOf(me.color).shop ? "" : "none";
   var grid = $("#shopGrid");
   grid.innerHTML = "";
   SHOP_ITEMS.forEach(function (item) {
     var owned = isOwned(item), equipped = isEquipped(item);
-    var afford = coinTotal >= item.price;
+    var afford = maizTotal >= item.price;
     var card = document.createElement("div");
     card.className = "shop-item" + (equipped ? " equipped" : "");
     card.dataset.item = item.id;
-    var thumb = item.kind === "acc" ? chickSVG(me.color, item.value) : chickSVG(item.value, me.acc);
+    var thumb = item.kind === "acc"
+      ? chickSVG(me.color, withSlot(me.accs, ACC_INFO[item.value].slot, item.value))
+      : chickSVG(item.value, me.accs);
     var label, cls;
-    if (equipped) { label = "Puesto ✓"; cls = "buy-btn equipped"; }
+    if (equipped) { label = "Puesto ✓ · Quitármelo"; cls = "buy-btn equipped"; }
     else if (owned) { label = "Ponérmelo"; cls = "buy-btn owned"; }
-    else if (afford) { label = "Comprar · " + item.price + " 🪙"; cls = "buy-btn"; }
-    else { label = "Te faltan " + (item.price - coinTotal) + " 🪙"; cls = "buy-btn cant"; }
+    else if (afford) { label = "Comprar · " + item.price + " 🌽"; cls = "buy-btn"; }
+    else { label = "Te faltan " + (item.price - maizTotal) + " 🌽"; cls = "buy-btn cant"; }
     card.innerHTML =
       '<div class="thumb" aria-hidden="true">' + thumb + "</div>" +
       '<div class="iname"></div><div class="iblurb"></div>' +
-      '<div class="iprice">' + (owned ? "Tuyo para siempre ✓" : "🪙 " + item.price + " moneditas") + "</div>" +
-      '<button type="button" class="' + cls + '"' + (equipped ? " disabled" : "") + "></button>";
+      '<div class="iprice">' + (owned ? "Tuyo para siempre ✓" : "🌽 " + item.price + " maíces") + "</div>" +
+      '<button type="button" class="' + cls + '"></button>';
     card.querySelector(".iname").textContent = item.name;
     card.querySelector(".iblurb").textContent = item.blurb;
     var btn = card.querySelector(".buy-btn");
     btn.textContent = label;
     btn.setAttribute("aria-label", label + ": " + item.name);
-    btn.addEventListener("click", function () { buyOrEquip(item, card); });
+    btn.addEventListener("click", function () {
+      if (isEquipped(item)) unequipItem(item);
+      else buyOrEquip(item, card);
+    });
     grid.appendChild(card);
   });
 }
 function applyLook() {
-  store.set("acc", me.acc);
+  me.accs = normalizeAccs(me.accs);
+  me.acc = primaryAcc(me.accs);
+  store.set("accs", me.accs);
+  store.set("acc", me.acc); /* espejo para la versión anterior */
   store.set("color", me.color);
   if (actors[myId]) refreshActorLook(me);
+  if (typeof refreshPreview === "function") refreshPreview();
   netSendPresence();
 }
-function equipItem(item) {
-  if (item.kind === "acc") me.acc = item.value;
-  else me.color = item.value;
+/* Equipa en su ranura sin tocar las demás. Devuelve el nombre de lo
+   sustituido en esa ranura, si había algo distinto. */
+function equipAccById(id) {
+  var info = ACC_INFO[id];
+  if (!info) return "";
+  var replaced = me.accs[info.slot];
+  me.accs[info.slot] = id;
   applyLook();
+  return replaced && replaced !== id ? (ACC_NAMES[replaced] || replaced) : "";
+}
+function unequipSlot(slotId) {
+  if (!me.accs[slotId]) return;
+  me.accs[slotId] = "";
+  applyLook();
+}
+function equipColorById(id) {
+  me.color = colorOf(id).id;
+  if (!colorOf(me.color).shop) {
+    baseColor = me.color;
+    store.set("baseColor", baseColor);
+  }
+  applyLook();
+}
+function equipItem(item) {
+  if (item.kind === "acc") return equipAccById(item.value);
+  equipColorById(item.value);
+  return "";
+}
+function unequipItem(item) {
+  if (item.kind === "acc") {
+    unequipSlot(ACC_INFO[item.value].slot);
+    shopMessage("Te has quitado: " + (ACC_NAMES[item.value] || item.name) + ". Puedes volver a ponértelo en «🐣 Mi pollito».");
+  } else {
+    equipColorById(baseColor);
+    shopMessage("De vuelta a tus plumas " + baseColor + " de siempre.");
+  }
+  renderShop();
 }
 function shopCelebrate() {
   var prev = $("#shopPreview");
@@ -1297,7 +1435,7 @@ function shopCelebrate() {
   prev.classList.add("pop");
   chirp();
   if (!animationsOn) return;
-  ["🪙", "🎉", "💛", "✨", "🐣"].forEach(function (emoji, i) {
+  ["🌽", "🎉", "💛", "✨", "🐣"].forEach(function (emoji, i) {
     var s = document.createElement("span");
     s.className = "shop-burst"; s.textContent = emoji;
     s.style.left = (22 + i * 14) + "%";
@@ -1311,17 +1449,18 @@ function shopCelebrate() {
 function buyOrEquip(item, card) {
   if (isEquipped(item)) return;
   if (isOwned(item)) {
-    equipItem(item);
+    var replacedOwned = equipItem(item);
     renderShop();
-    shopMessage("¡Te queda genial! " + item.name + " puesto ✨");
+    shopMessage("¡Te queda genial! " + item.name + " puesto ✨" +
+      (replacedOwned ? " (sustituye a " + replacedOwned + " en su ranura)" : ""));
     shopCelebrate();
     return;
   }
-  if (coinTotal < item.price) {
+  if (maizTotal < item.price) {
     /* Sin saldo no se gasta nada: solo se avisa */
-    var falta = item.price - coinTotal;
-    shopMessage("Te faltan " + falta + (falta === 1 ? " monedita" : " moneditas") +
-      " para " + item.name + ". Recoge maíz 🌽 por las zonas y vuelve pronto.", true);
+    var falta = item.price - maizTotal;
+    shopMessage("Te faltan " + falta + (falta === 1 ? " maíz" : " maíces") +
+      " 🌽 para " + item.name + ". Gana maíces pescando 🎣 o en la carrera 🏁 y vuelve pronto.", true);
     if (card && animationsOn) {
       card.classList.remove("denied");
       void card.offsetWidth;
@@ -1330,14 +1469,15 @@ function buyOrEquip(item, card) {
     return;
   }
   /* Compra: se descuenta una sola vez y queda tuyo para siempre */
-  coinTotal -= item.price;
+  maizTotal -= item.price;
   ownedItems.push(item.id);
-  store.set("coins", coinTotal);
+  saveMaiz();
   store.set("owned", ownedItems);
   updateCounters();
-  equipItem(item);
+  var replacedBought = equipItem(item);
   renderShop();
-  shopMessage("🎉 ¡" + item.name + " es tuyo! Te lo has puesto al momento.");
+  shopMessage("🎉 ¡" + item.name + " es tuyo! Te lo has puesto al momento." +
+    (replacedBought ? " (sustituye a " + replacedBought + " en su ranura)" : ""));
   shopCelebrate();
   showBubble(me, "🛍️ ¡Estreno " + item.name + "!", 3200);
 }
@@ -1356,18 +1496,19 @@ $("#stallBtn").addEventListener("click", openShop);
 $("#closeShop").addEventListener("click", closeShop);
 $("#shop").addEventListener("click", function (e) { if (e.target === this) closeShop(); });
 document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape" && $("#shop").classList.contains("show")) closeShop();
+  if (e.key !== "Escape") return;
+  if ($("#profile").classList.contains("show")) closeProfile();
+  else if ($("#shop").classList.contains("show")) closeShop();
 });
 $("#removeAccBtn").addEventListener("click", function () {
-  if (me.acc === "none") return;
-  me.acc = "none";
+  if (!accsNames(me.accs).length) return;
+  me.accs = emptyAccs();
   applyLook();
   renderShop();
-  shopMessage("Accesorio guardado. Puedes volver a ponértelo cuando quieras.");
+  shopMessage("Todo guardado. En «🐣 Mi pollito» te lo vuelves a poner cuando quieras.");
 });
 $("#removeColorBtn").addEventListener("click", function () {
-  me.color = baseColor;
-  applyLook();
+  equipColorById(baseColor);
   renderShop();
   shopMessage("De vuelta a tus plumas " + baseColor + " de siempre.");
 });
@@ -1387,49 +1528,6 @@ function chirp() {
     o.start(); o.stop(audioCtx.currentTime + 0.2);
   } catch (e) {}
 }
-function celebrate() {
-  var b = $("#banner");
-  b.innerHTML = "🎉 ¡20 granos recogidos! 🎉<br><span style='font-size:16px'>+10 moneditas de premio 🪙 ¡A la tienda! 🛍️</span>";
-  b.classList.add("show");
-  setTimeout(function () { b.classList.remove("show"); }, 3600);
-  coinTotal += 10;
-  store.set("coins", coinTotal);
-  showBubble(me, "🎉 ¡Lo logré!", 3000);
-  doAction(me, "dance", true);
-  if (animationsOn) {
-    var emojis = ["🌽", "🪙", "🎉", "💛", "🐣"];
-    for (var i = 0; i < 26; i++) {
-      (function (i) {
-        var s = document.createElement("span");
-        s.className = "particle"; s.textContent = pick(emojis);
-        s.style.left = rand(4, 96) + "%"; s.style.top = "-4%";
-        particlesEl.appendChild(s);
-        s.animate([
-          { transform: "translate(-50%,0) rotate(0deg)", opacity: 1 },
-          { transform: "translate(-50%," + (worldEl.clientHeight * rand(.7, 1)) + "px) rotate(" + rand(-260, 260) + "deg)", opacity: .9 }
-        ], { duration: rand(1600, 2600), delay: i * 70, easing: "ease-in" }).onfinish = function () { s.remove(); };
-      })(i);
-    }
-  }
-}
-function checkGrainPickup() {
-  var list = grainsForZone(me.zone);
-  for (var i = 0; i < list.length; i++) {
-    var g = list[i];
-    var dx = g.x - me.x, dy = (g.y - me.y) * 1.6;
-    if (Math.hypot(dx, dy) < 4.6) {
-      collected[g.id] = grainEpoch();
-      cornTotal += 1; coinTotal += 1;
-      store.set("corn", cornTotal); store.set("coins", coinTotal);
-      updateCounters(); renderGrains(); chirp();
-      spawnParticles(me, "🌽", 3);
-      netSend({ t: "corn", grain: g.id });
-      if (cornTotal % 20 === 0) celebrate();
-      break;
-    }
-  }
-}
-
 /* ---------- Zonas ---------- */
 function setZone(zoneId, announce) {
   me.zone = zoneId;
@@ -1452,9 +1550,6 @@ function setZone(zoneId, announce) {
   $("#trackBtn").style.display = zoneId === "plaza" ? "" : "none";
   $("#fishSign").style.display = zoneId === "parque" ? "" : "none";
   $("#raceSign").style.display = zoneId === "plaza" ? "" : "none";
-  Object.keys(renderedGrains).forEach(function (id) { renderedGrains[id].remove(); });
-  renderedGrains = {};
-  renderGrains();
   if (announce) netSendPresence();
 }
 
@@ -1532,13 +1627,15 @@ function netSend(obj) {
   }).catch(function () {});
 }
 function netSendPresence() {
-  var epoch = grainEpoch();
-  var recent = Object.keys(collected).filter(function (id) { return collected[id] >= epoch - 0; });
   netSend({
-    t: "presence", name: me.name, color: me.color, acc: me.acc,
+    t: "presence", name: me.name, color: me.color,
+    /* Conjunto equipado por ranuras (nuevo) + accesorio principal
+       (antiguo): un jugador con la versión anterior ve al menos
+       el de cabeza y no se rompe. */
+    accs: { head: me.accs.head, eyes: me.accs.eyes, neck: me.accs.neck, back: me.accs.back },
+    acc: primaryAcc(me.accs),
     zone: me.zone, x: +me.x.toFixed(1), y: +me.y.toFixed(1),
-    facing: me.facing, sitting: me.sitting, collected: recent.slice(-40),
-    /* Campo nuevo: la versión anterior lo ignora sin romperse */
+    facing: me.facing, sitting: me.sitting,
     activity: me.activity || ""
   });
 }
@@ -1556,7 +1653,8 @@ function upsertRemote(msg) {
   var a = actors[msg.id];
   if (!a) {
     a = {
-      id: msg.id, kind: "remote", name: "Pollito", color: "amarillo", acc: "none",
+      id: msg.id, kind: "remote", name: "Pollito", color: "amarillo",
+      accs: emptyAccs(), acc: "none",
       zone: msg.zone || "plaza", x: msg.x || 50, y: msg.y || 84,
       tx: msg.x || 50, ty: msg.y || 84, facing: 1, walking: false, sitting: false,
       bubbleUntil: 0, actionUntil: 0, lastSeen: Date.now()
@@ -1575,28 +1673,22 @@ function handleNetMessage(msg) {
     if (actors[msg.id]) { actors[msg.id].el.remove(); delete actors[msg.id]; updateStatus(); }
     return;
   }
-  if (msg.t === "corn" && typeof msg.grain === "string") {
-    collected[msg.grain] = grainEpoch();
-    renderGrains();
-    return;
-  }
+  if (msg.t === "corn") return; /* maíz esparcido de la versión antigua: ya no existe */
   var a = upsertRemote(msg);
   if (msg.t === "presence") {
-    var changed = a.name !== msg.name || a.color !== msg.color || a.acc !== msg.acc;
+    /* Formato nuevo por ranuras; si viene el antiguo (un solo
+       accesorio), se coloca en su ranura. Valores desconocidos
+       se descartan sin romper el dibujo. */
+    var newAccs = (msg.accs && typeof msg.accs === "object")
+      ? normalizeAccs(msg.accs)
+      : normalizeAccs(typeof msg.acc === "string" ? msg.acc : "none");
+    var changed = a.name !== msg.name || a.color !== colorOf(msg.color).id ||
+      JSON.stringify(a.accs) !== JSON.stringify(newAccs);
     a.name = String(msg.name || "Pollito").slice(0, 16);
     a.color = colorOf(msg.color).id;
-    /* Incluye los accesorios de la tienda. Un cliente antiguo no los
-       conoce y mostrará al pollito sin accesorio, sin romperse. */
-    a.acc = ["none", "cap", "bow", "scarf", "glasses"].concat(SHOP_ACC_IDS)
-      .indexOf(msg.acc) >= 0 ? msg.acc : "none";
+    a.accs = newAccs;
+    a.acc = primaryAcc(newAccs);
     if (changed) refreshActorLook(a);
-    if (Array.isArray(msg.collected)) {
-      var dirty = false;
-      msg.collected.forEach(function (id) {
-        if (typeof id === "string" && !collected[id]) { collected[id] = grainEpoch(); dirty = true; }
-      });
-      if (dirty) renderGrains();
-    }
     if (msg.zone && ZONES[msg.zone] && msg.zone !== a.zone) { a.zone = msg.zone; a.x = msg.x; a.y = msg.y; }
     a.tx = clamp(+msg.x || a.tx, 5, 95); a.ty = clamp(+msg.y || a.ty, 50, 94);
     a.facing = msg.facing === -1 ? -1 : 1;
@@ -1612,6 +1704,7 @@ function handleNetMessage(msg) {
     showBubble(a, String(msg.text || "").slice(0, 80));
   } else if (msg.t === "action") {
     if (msg.action === "sit") a.sitting = !!msg.sitting;
+    else if (msg.action === "corn") doAction(a, "confetti", false);
     else if (ACTION_MS[msg.action]) doAction(a, msg.action, false);
   }
 }
@@ -1712,10 +1805,6 @@ setInterval(function () {
     }
   });
   if (changed) updateStatus();
-  /* Limpieza de granos de épocas pasadas */
-  var epoch = grainEpoch();
-  Object.keys(collected).forEach(function (id) { if (collected[id] < epoch) delete collected[id]; });
-  renderGrains();
 }, 2200);
 
 /* ---------- Bucle principal ---------- */
@@ -1741,7 +1830,6 @@ function frame() {
   if (!me.sitting) stepToward(me, dt, 30);
   else me.walking = false;
   if (me.walking || wasWalking || Math.abs(me.x - prevX) > 0.01) netSendPos(now);
-  checkGrainPickup();
 
   /* Bots */
   Object.keys(actors).forEach(function (id) {
@@ -1800,18 +1888,19 @@ var mgReturnZone = null;  /* zona a la que volver al cerrar */
 var fish = { state: "idle", waitTimer: null, biteTimer: null, rewarded: false, ignoreClickUntil: 0, endedAt: 0 };
 var race = { state: "idle", racers: [], tick: null, countdowns: [], startedAt: 0, rewarded: false, ignoreClickUntil: 0, finishedAt: 0 };
 
-function awardCoins(n) {
+function awardMaiz(n) {
   if (!n || n <= 0) return;
-  coinTotal += n;
-  store.set("coins", coinTotal);
+  maizTotal += n;
+  saveMaiz();
   updateCounters();
-  $("#mgCoins").textContent = coinTotal;
-  $("#gamesCoins").textContent = coinTotal;
-  $("#shopCoins").textContent = coinTotal;
+  $("#mgMaiz").textContent = maizTotal;
+  $("#gamesMaiz").textContent = maizTotal;
+  $("#shopMaiz").textContent = maizTotal;
+  $("#profileMaiz").textContent = maizTotal;
 }
 function fishRecordText() {
   var t = "🐟 Peces pescados: " + fishCount;
-  if (bestFish) t += " · Mejor captura: " + bestFish.emoji + " " + bestFish.name + " (" + bestFish.coins + " 🪙)";
+  if (bestFish) t += " · Mejor captura: " + bestFish.emoji + " " + bestFish.name + " (" + bestFish.maiz + " 🌽)";
   return t;
 }
 function raceRecordText() {
@@ -1822,8 +1911,8 @@ function renderMgRecords() {
   $("#hubRaceRecord").textContent = raceRecordText();
   $("#fishRecord").textContent = fishRecordText();
   $("#raceRecord").textContent = raceRecordText();
-  $("#mgCoins").textContent = coinTotal;
-  $("#gamesCoins").textContent = coinTotal;
+  $("#mgMaiz").textContent = maizTotal;
+  $("#gamesMaiz").textContent = maizTotal;
 }
 function openGames() {
   renderMgRecords();
@@ -1878,14 +1967,14 @@ function mgSpace() {
 
 /* ----- 🎣 Pesca ----- */
 var CATCHES = [
-  { emoji: "🥾", name: "una bota vieja", coins: 0, w: 0.15,
-    msg: "🥾 ¡Una bota vieja! Alguien la echa de menos… 0 🪙, pero con estilo." },
-  { emoji: "🐟", name: "un pececito", coins: 2, w: 0.50,
-    msg: "🐟 ¡Un pececito! +2 🪙" },
-  { emoji: "🐠", name: "un pez de colores", coins: 4, w: 0.25,
-    msg: "🐠 ¡Un pez de colores precioso! +4 🪙" },
-  { emoji: "🌟🐠", name: "¡el pez dorado!", coins: 10, w: 0.10,
-    msg: "🌟🐠 ¡EL PEZ DORADO! ¡Qué suerte! +10 🪙" }
+  { emoji: "🥾", name: "una bota vieja", maiz: 0, w: 0.15,
+    msg: "🥾 ¡Una bota vieja! Alguien la echa de menos… 0 🌽, pero con estilo." },
+  { emoji: "🐟", name: "un pececito", maiz: 2, w: 0.50,
+    msg: "🐟 ¡Un pececito! +2 🌽" },
+  { emoji: "🐠", name: "un pez de colores", maiz: 4, w: 0.25,
+    msg: "🐠 ¡Un pez de colores precioso! +4 🌽" },
+  { emoji: "🌟🐠", name: "¡el pez dorado!", maiz: 10, w: 0.10,
+    msg: "🌟🐠 ¡EL PEZ DORADO! ¡Qué suerte! +10 🌽" }
 ];
 function rollCatch() {
   var r = Math.random(), acc = 0;
@@ -1901,7 +1990,7 @@ function setFishUI(status, btnText, bite) {
 function resetFishing() {
   clearTimeout(fish.waitTimer); clearTimeout(fish.biteTimer);
   fish.state = "idle"; fish.rewarded = false;
-  $("#fishChick").innerHTML = chickSVG(me.color, me.acc);
+  $("#fishChick").innerHTML = chickSVG(me.color, me.accs);
   $("#bobber").className = "";
   $("#ripple").className = "ripple";
   $("#line").style.height = "0px";
@@ -1984,14 +2073,14 @@ function fishTap() {
     ], { duration: 850, easing: "ease-out" }).onfinish = function () { jump.style.opacity = "1"; };
     jump.style.opacity = "1";
   } else jump.style.opacity = "1";
-  if (caught.coins > 0) {
+  if (caught.maiz > 0) {
     fishCount += 1;
     store.set("fishCount", fishCount);
-    if (!bestFish || caught.coins > bestFish.coins) {
-      bestFish = { name: caught.name, coins: caught.coins, emoji: caught.emoji };
+    if (!bestFish || caught.maiz > bestFish.maiz) {
+      bestFish = { name: caught.name, maiz: caught.maiz, emoji: caught.emoji };
       store.set("bestFish", bestFish);
     }
-    awardCoins(caught.coins);
+    awardMaiz(caught.maiz);
     chirp();
     showBubble(me, "🎣 " + caught.msg, 3200);
   }
@@ -2006,16 +2095,16 @@ function setupRace() {
   if (race.tick) { clearInterval(race.tick); race.tick = null; }
   race.state = "idle"; race.rewarded = false;
   var rivals = BOT_DEFS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
-  race.racers = [{ name: me.name, color: me.color, acc: me.acc, me: true, progress: 0, speed: 0, finishAt: 0 }]
+  race.racers = [{ name: me.name, color: me.color, accs: me.accs, me: true, progress: 0, speed: 0, finishAt: 0 }]
     .concat(rivals.map(function (d) {
-      return { name: d.name, color: d.color, acc: d.acc, me: false, progress: 0, speed: rand(8.2, 10.8), finishAt: 0 };
+      return { name: d.name, color: d.color, accs: normalizeAccs(d.accs), me: false, progress: 0, speed: rand(8.2, 10.8), finishAt: 0 };
     }));
   var lanes = $("#lanes");
   lanes.innerHTML = "";
   race.racers.forEach(function (r) {
     var lane = document.createElement("div");
     lane.className = "lane" + (r.me ? " me-lane" : "");
-    lane.innerHTML = '<div class="runner"><span class="runner-name"></span>' + chickSVG(r.color, r.acc) + "</div>";
+    lane.innerHTML = '<div class="runner"><span class="runner-name"></span>' + chickSVG(r.color, r.accs) + "</div>";
     lane.querySelector(".runner-name").textContent = r.me ? r.name + " (tú)" : r.name;
     r.el = lane.querySelector(".runner");
     lanes.appendChild(lane);
@@ -2023,7 +2112,7 @@ function setupRace() {
   $("#podium").className = "";
   $("#podium").innerHTML = "";
   $("#countdown").className = "";
-  $("#raceStatus").textContent = "Cuatro pollitos, una meta. Toca «¡Corre!» muy rápido cuando salgas. 🏁";
+  $("#raceStatus").textContent = "Cuatro pollitos, una meta. Premios: 10/6/3/1 🌽. Toca «¡Corre!» muy rápido cuando salgas. 🏁";
   $("#runBtn").textContent = "🏁 Empezar la carrera";
   drawRace();
 }
@@ -2108,22 +2197,22 @@ function finishRace(now) {
   racePlayed += 1;
   store.set("racePlayed", racePlayed);
   if (place === 1) { raceWins += 1; store.set("raceWins", raceWins); }
-  awardCoins(prize);
+  awardMaiz(prize);
   chirp();
   var medals = ["🥇", "🥈", "🥉", "🐣"];
   var html = "<h3>" + (place === 1 ? "🎉 ¡Has ganado la carrera!" : "🏁 ¡Carrera terminada!") + "</h3><ol>";
   order.forEach(function (r, i) {
     html += '<li class="' + (r.me ? "me-row" : "") + '"><span class="medal">' + medals[i] + "</span>" +
       "<span>" + (i + 1) + "º " + escapeHtml(r.name) + (r.me ? " (tú)" : "") + "</span>" +
-      '<span class="prize">+' + RACE_PRIZES[i] + " 🪙</span></li>";
+      '<span class="prize">+' + RACE_PRIZES[i] + " 🌽</span></li>";
   });
   html += "</ol>";
   var podium = $("#podium");
   podium.innerHTML = html;
   podium.className = "show";
   $("#raceStatus").textContent = place === 1
-    ? "🥇 ¡Primero! El pollito más rápido de la plaza. +" + prize + " 🪙"
-    : "Has quedado " + place + "º. +" + prize + " 🪙 de premio. ¡La próxima es tuya!";
+    ? "🥇 ¡Primero! El pollito más rápido de la plaza. +" + prize + " 🌽"
+    : "Has quedado " + place + "º. +" + prize + " 🌽 de premio. ¡La próxima es tuya!";
   $("#runBtn").textContent = "🏁 Otra carrera";
   showBubble(me, place === 1 ? "🏁 ¡He ganado la carrera! 🥇" : "🏁 ¡Qué carrera!", 3200);
   renderMgRecords();
@@ -2177,14 +2266,219 @@ $("#runBtn").addEventListener("click", function () {
   else if (race.state === "running") raceTap();
 });
 
+
+/* ---------- Perfil del pollito 🐣 ---------- */
+function profileMessage(text) {
+  var m = $("#profileMsg");
+  m.textContent = text;
+  m.className = "show";
+}
+function profileCelebrate() {
+  var prev = $("#profilePreview");
+  prev.classList.remove("pop");
+  void prev.offsetWidth;
+  prev.classList.add("pop");
+  chirp();
+}
+function isAccOwned(id) {
+  var item = shopItemFor("acc", id);
+  return !item || ownedItems.indexOf(item.id) >= 0;
+}
+function isColorOwned(id) {
+  var item = shopItemFor("color", id);
+  return !item || ownedItems.indexOf(item.id) >= 0;
+}
+function renderProfile(fromOpen) {
+  var nameInput = $("#profileName");
+  var typed = nameInput.value;
+  $("#profilePreview").innerHTML = chickSVG(me.color, me.accs);
+  nameInput.value = fromOpen ? (me.name || "") : (typed || me.name || "");
+  $("#profileMaiz").textContent = maizTotal;
+  $("#profileBalance").textContent = "🌽 " + maizTotal + (maizTotal === 1 ? " maíz" : " maíces") +
+    " · se ganan en los juegos 🎮";
+  $("#profileStats").textContent = fishRecordText() + " · " + raceRecordText();
+  /* Resumen de ranuras */
+  var summary = $("#profileSummary");
+  summary.innerHTML = "";
+  SLOT_DEFS.forEach(function (slot) {
+    var chip = document.createElement("span");
+    chip.className = "summary-chip";
+    var worn = me.accs[slot.id];
+    chip.innerHTML = slot.emoji + " " + slot.label + ": <b></b>";
+    chip.querySelector("b").textContent = worn ? ACC_INFO[worn].name : "vacío";
+    summary.appendChild(chip);
+  });
+  var colorChip = document.createElement("span");
+  colorChip.className = "summary-chip";
+  colorChip.innerHTML = "🪶 Plumas: <b></b>";
+  colorChip.querySelector("b").textContent =
+    me.color.charAt(0).toUpperCase() + me.color.slice(1);
+  summary.appendChild(colorChip);
+
+  var wrap = $("#profileSlots");
+  wrap.innerHTML = "";
+  SLOT_DEFS.forEach(function (slot) {
+    var title = document.createElement("h3");
+    title.className = "slot-title";
+    title.textContent = slot.emoji + " " + slot.label;
+    wrap.appendChild(title);
+    var note = document.createElement("p");
+    note.className = "slot-note";
+    note.textContent = slot.note;
+    wrap.appendChild(note);
+    var grid = document.createElement("div");
+    grid.className = "profile-grid";
+    Object.keys(ACC_INFO).filter(function (id) { return ACC_INFO[id].slot === slot.id; })
+      .forEach(function (id) {
+        var info = ACC_INFO[id];
+        var item = shopItemFor("acc", id);
+        var owned = isAccOwned(id);
+        var equipped = me.accs[slot.id] === id;
+        var card = document.createElement("div");
+        card.className = "shop-item" + (equipped ? " equipped" : "");
+        var label, cls;
+        if (equipped) { label = "Puesto ✓ · Quitármelo"; cls = "buy-btn equipped"; }
+        else if (owned) { label = "Ponérmelo"; cls = "buy-btn owned"; }
+        else { label = "En la tienda · " + item.price + " 🌽"; cls = "buy-btn cant"; }
+        card.innerHTML =
+          '<div class="thumb" aria-hidden="true">' +
+            chickSVG(me.color, withSlot(me.accs, slot.id, id)) + "</div>" +
+          '<div class="iname"></div>' +
+          '<span class="item-tag' + (info.shop ? " shop" : "") + '">' +
+            (info.shop ? (owned ? "🛍️ De la tienda · tuyo ✓" : "🛍️ De la tienda") : "Gratis") + "</span>" +
+          '<button type="button" class="' + cls + '" style="margin-top:8px"></button>';
+        card.querySelector(".iname").textContent = info.emoji + " " + info.name;
+        var btn = card.querySelector(".buy-btn");
+        btn.textContent = label;
+        btn.setAttribute("aria-label", label + ": " + info.name);
+        btn.addEventListener("click", function () {
+          if (equipped) {
+            unequipSlot(slot.id);
+            renderProfile(false);
+            profileMessage("Te has quitado: " + info.name + ". La ranura de " + slot.label.toLowerCase() + " queda vacía.");
+          } else if (owned) {
+            var replaced = equipAccById(id);
+            renderProfile(false);
+            profileMessage("¡" + info.name + " puesto! ✨" +
+              (replaced ? " Sustituye a " + replaced + ": nunca dos de " + slot.label.toLowerCase() + "." : ""));
+            profileCelebrate();
+          } else {
+            closeProfile();
+            openShop();
+          }
+        });
+        grid.appendChild(card);
+      });
+    wrap.appendChild(grid);
+  });
+
+  /* Color de plumas */
+  var cTitle = document.createElement("h3");
+  cTitle.className = "slot-title";
+  cTitle.textContent = "🪶 Color de plumas";
+  wrap.appendChild(cTitle);
+  var cNote = document.createElement("p");
+  cNote.className = "slot-note";
+  cNote.textContent = "Un solo color cada vez; los especiales se compran en la tienda.";
+  wrap.appendChild(cNote);
+  var cGrid = document.createElement("div");
+  cGrid.className = "profile-grid";
+  COLORS.forEach(function (c) {
+    var item = shopItemFor("color", c.id);
+    var owned = isColorOwned(c.id);
+    var equipped = me.color === c.id;
+    var COLOR_LABEL = { amarillo: "amarillas", crema: "crema", naranja: "naranjas",
+      rosa: "rosas", menta: "menta", celeste: "celestes", lila: "lila", dorado: "doradas" };
+    var name = "Plumas " + (COLOR_LABEL[c.id] || c.id);
+    var card = document.createElement("div");
+    card.className = "shop-item" + (equipped ? " equipped" : "");
+    var label, cls;
+    if (equipped && c.shop) { label = "Puesto ✓ · Quitármelo"; cls = "buy-btn equipped"; }
+    else if (equipped) { label = "Puesto ✓"; cls = "buy-btn equipped"; }
+    else if (owned) { label = "Ponérmelo"; cls = "buy-btn owned"; }
+    else { label = "En la tienda · " + item.price + " 🌽"; cls = "buy-btn cant"; }
+    card.innerHTML =
+      '<div class="thumb" aria-hidden="true">' + chickSVG(c.id, me.accs) + "</div>" +
+      '<div class="iname"></div>' +
+      '<span class="item-tag' + (c.shop ? " shop" : "") + '">' +
+        (c.shop ? (owned ? "🛍️ De la tienda · tuyo ✓" : "🛍️ De la tienda") : "Gratis") + "</span>" +
+      '<button type="button" class="' + cls + '" style="margin-top:8px"></button>';
+    card.querySelector(".iname").textContent =
+      name.charAt(0).toUpperCase() + name.slice(1);
+    var btn = card.querySelector(".buy-btn");
+    btn.textContent = label;
+    btn.setAttribute("aria-label", label + ": " + name);
+    if (equipped && !c.shop) btn.disabled = true;
+    btn.addEventListener("click", function () {
+      if (equipped && c.shop) {
+        equipColorById(baseColor);
+        renderProfile(false);
+        profileMessage("De vuelta a tus plumas " + baseColor + " de siempre.");
+      } else if (owned && !equipped) {
+        equipColorById(c.id);
+        renderProfile(false);
+        profileMessage("¡" + name + " puestas! ✨");
+        profileCelebrate();
+      } else if (!owned) {
+        closeProfile();
+        openShop();
+      }
+    });
+    cGrid.appendChild(card);
+  });
+  wrap.appendChild(cGrid);
+}
+function openProfile() {
+  renderProfile(true);
+  $("#profileMsg").className = "";
+  $("#profile").classList.add("show");
+  $("#closeProfile").focus();
+}
+function closeProfile() {
+  $("#profile").classList.remove("show");
+  $("#profileBtn").focus();
+}
+$("#profileBtn").addEventListener("click", openProfile);
+$("#closeProfile").addEventListener("click", closeProfile);
+$("#profile").addEventListener("click", function (e) { if (e.target === this) closeProfile(); });
+$("#profileFromShopBtn").addEventListener("click", function () {
+  $("#shop").classList.remove("show");
+  openProfile();
+});
+$("#shopFromProfileBtn").addEventListener("click", function () {
+  $("#profile").classList.remove("show");
+  openShop();
+});
+$("#gamesFromProfileBtn").addEventListener("click", function () {
+  $("#profile").classList.remove("show");
+  openGames();
+});
+$("#saveNameBtn").addEventListener("click", function () {
+  var name = $("#profileName").value.trim().replace(/\s+/g, " ").slice(0, 16);
+  if (!name) { profileMessage("Pon un nombre primero, pollito 🐣"); return; }
+  me.name = name;
+  store.set("name", me.name);
+  $("#nameInput").value = me.name;
+  if (actors[myId]) refreshActorLook(me);
+  netSendPresence();
+  renderProfile(true);
+  profileMessage("¡Nombre guardado, " + me.name + "! 🐣");
+});
+$("#profileName").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") $("#saveNameBtn").click();
+});
+
 /* ---------- Entrada ---------- */
 function refreshPreview() {
-  $("#preview").innerHTML = '<div class="chick-idle">' + chickSVG(me.color, me.acc) + "</div>";
+  $("#preview").innerHTML = '<div class="chick-idle">' + chickSVG(me.color, me.accs) + "</div>";
   document.querySelectorAll(".swatch").forEach(function (s) {
     s.classList.toggle("sel", s.dataset.color === me.color);
   });
   document.querySelectorAll("#accChips .chip").forEach(function (c) {
-    c.classList.toggle("sel", c.dataset.acc === me.acc);
+    var id = c.dataset.acc;
+    c.classList.toggle("sel", id === "none"
+      ? accsNames(me.accs).length === 0
+      : me.accs[ACC_INFO[id].slot] === id);
   });
 }
 COLORS.filter(function (c) { return !c.shop; }).forEach(function (c) {
@@ -2192,16 +2486,17 @@ COLORS.filter(function (c) { return !c.shop; }).forEach(function (c) {
   b.type = "button"; b.className = "swatch"; b.dataset.color = c.id;
   b.style.background = c.body;
   b.setAttribute("aria-label", "Plumas color " + c.id);
-  b.addEventListener("click", function () {
-    me.color = c.id; baseColor = c.id;
-    store.set("color", c.id); store.set("baseColor", c.id);
-    refreshPreview();
-  });
+  b.addEventListener("click", function () { equipColorById(c.id); });
   $("#swatches").appendChild(b);
 });
 document.querySelectorAll("#accChips .chip").forEach(function (chip) {
   chip.addEventListener("click", function () {
-    me.acc = chip.dataset.acc; store.set("acc", me.acc); refreshPreview();
+    var id = chip.dataset.acc;
+    if (id === "none") { me.accs = emptyAccs(); applyLook(); return; }
+    /* Tocar el que ya llevas te lo quita; otro de la misma ranura
+       lo sustituye, sin tocar las demás ranuras. */
+    if (me.accs[ACC_INFO[id].slot] === id) unequipSlot(ACC_INFO[id].slot);
+    else equipAccById(id);
   });
 });
 $("#nameInput").value = store.get("name", "");
@@ -2261,6 +2556,13 @@ worldEl.addEventListener("pointerdown", function (e) {
       e.target.closest("#pondBtn") || e.target.closest("#trackBtn") ||
       e.target.closest(".game-sign")) return;
   var rect = worldEl.getBoundingClientRect();
+  /* Tocar tu propio pollito abre tu perfil 🐣 */
+  var tapX = e.clientX - rect.left, tapY = e.clientY - rect.top;
+  var myPx = me.x / 100 * rect.width, myPy = me.y / 100 * rect.height;
+  if (Math.abs(tapX - myPx) < 38 && tapY < myPy + 8 && tapY > myPy - 96) {
+    openProfile();
+    return;
+  }
   me.sitting = false; updateSitButton();
   me.tx = (e.clientX - rect.left) / rect.width * 100;
   me.ty = (e.clientY - rect.top) / rect.height * 100;
@@ -2315,7 +2617,8 @@ document.addEventListener("keydown", function (e) {
     }
     return;
   }
-  if ($("#games").classList.contains("show") || $("#shop").classList.contains("show")) return;
+  if ($("#games").classList.contains("show") || $("#shop").classList.contains("show") ||
+      $("#profile").classList.contains("show") || $("#help").classList.contains("show")) return;
   var dir = KEYMAP[e.key];
   if (dir) { keys[dir] = true; e.preventDefault(); }
 });
