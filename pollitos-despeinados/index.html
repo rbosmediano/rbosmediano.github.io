@@ -271,6 +271,120 @@
     #shopGrid{grid-template-columns:repeat(2,1fr)}
   }
 
+  /* ---------- Minijuegos ---------- */
+  .games-btn{
+    border:2px solid #1b6ac9;background:linear-gradient(#5db2f0,#2b84d8);color:#fff;border-radius:999px;
+    padding:6px 14px;min-height:38px;font-family:"Baloo 2",cursive;font-weight:800;font-size:15px;
+    box-shadow:0 3px 0 #1b6ac9;text-shadow:0 1px 2px rgba(0,0,0,.25);white-space:nowrap;
+  }
+  .games-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1b6ac9}
+  .game-sign{
+    position:absolute;bottom:62px;left:50%;transform:translateX(-50%);z-index:59;
+    border:3px solid #1b6ac9;background:#eaf5ff;color:#0f4d8a;border-radius:999px;
+    font-family:"Baloo 2",cursive;font-weight:800;font-size:15px;padding:9px 18px;min-height:46px;
+    box-shadow:0 3px 0 rgba(0,0,0,.25);white-space:nowrap;
+  }
+  .game-sign:active{transform:translateX(-50%) translateY(2px)}
+  #pondBtn,#trackBtn{position:absolute;z-index:57;background:transparent;border:0;padding:0;border-radius:50%;cursor:pointer}
+  #trackBtn{border-radius:14px}
+  #pondBtn:focus-visible,#trackBtn:focus-visible{outline:3px solid #1b6ac9;outline-offset:2px}
+  .actor .activity{
+    position:absolute;left:78%;bottom:calc(100% - 6px);transform:translateX(-50%);z-index:2;
+    background:#fff;border:2px solid #e8b64c;border-radius:999px;font-size:14px;line-height:1;
+    padding:3px 5px;display:none;box-shadow:0 2px 6px rgba(0,0,0,.2);
+  }
+  .modal-wrap{position:fixed;inset:0;z-index:125;background:rgba(40,26,0,.55);display:none;align-items:center;justify-content:center;padding:12px}
+  .modal-wrap.show{display:flex}
+  .modal-card{
+    background:#fffbf0;border:4px solid #2b84d8;border-radius:24px;max-width:640px;width:100%;
+    max-height:94dvh;overflow-y:auto;box-shadow:0 16px 44px rgba(20,40,60,.35);
+  }
+  .modal-head{
+    position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;
+    background:linear-gradient(#e3f2ff,#cfe9ff);border-bottom:3px solid #9fd0f5;padding:10px 14px;
+  }
+  .modal-head h2{font-family:"Baloo 2",cursive;color:#0f4d8a;margin:0;font-size:clamp(19px,5.4vw,24px);line-height:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .modal-balance{margin-left:auto;background:#fff;border:2px solid #e8b64c;border-radius:999px;padding:5px 14px;font-weight:900;font-size:17px;color:#6b4a08;white-space:nowrap}
+  .modal-close{border:2px solid #1b6ac9;background:#fff;color:#1b6ac9;border-radius:999px;width:40px;height:40px;font-size:18px;font-weight:900;line-height:1;flex:none}
+  .modal-body{padding:14px}
+  .game-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .game-card{background:#fff;border:2px solid #ecd29a;border-radius:18px;padding:16px 14px;text-align:center;display:flex;flex-direction:column;align-items:center}
+  .game-card .g-emo{font-size:52px;line-height:1.1}
+  .game-card h3{font-family:"Baloo 2",cursive;color:#5d3d05;margin:6px 0 4px;font-size:20px;line-height:1.15}
+  .game-card p{font-size:13.5px;font-weight:700;color:#7c6636;line-height:1.45;margin:0 0 8px;flex:1}
+  .game-card .g-record{font-size:13px;font-weight:900;color:#0f4d8a;background:#eaf5ff;border-radius:999px;padding:4px 12px;margin-bottom:10px}
+  .big-btn{
+    width:100%;border:3px solid #b97a08;background:linear-gradient(#ffc94d,#ffb52e);color:#4a2f00;border-radius:16px;
+    padding:13px 10px;min-height:58px;font-family:"Baloo 2",cursive;font-weight:800;font-size:20px;line-height:1.15;
+    box-shadow:0 4px 0 #b97a08;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  }
+  .big-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b97a08}
+  .big-btn.blue{border-color:#1b6ac9;background:linear-gradient(#5db2f0,#2b84d8);color:#fff;box-shadow:0 4px 0 #1b6ac9;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .big-btn.bite{border-color:#2c7a1e;background:linear-gradient(#7ed957,#4caf2e);color:#fff;box-shadow:0 4px 0 #2c7a1e;animation:bitePulse .28s ease-in-out infinite alternate}
+  @keyframes bitePulse{from{transform:scale(1)}to{transform:scale(1.045)}}
+  .mg-status{font-family:"Baloo 2",cursive;font-weight:800;font-size:20px;color:#5d3d05;text-align:center;min-height:56px;display:flex;align-items:center;justify-content:center;line-height:1.25;padding:4px 6px}
+  .mg-record{text-align:center;font-size:13.5px;font-weight:900;color:#7c6636;margin:10px 0 0;line-height:1.5}
+  /* Pesca */
+  #fishScene{
+    position:relative;height:270px;border-radius:18px;overflow:hidden;border:3px solid #9fd0f5;
+    background:linear-gradient(#8fd8f2 0 42%,#5fb6e6 42.5%,#2b84d8 100%);cursor:pointer;touch-action:manipulation;
+  }
+  #fishScene .sun{position:absolute;top:14px;right:20px;font-size:38px}
+  #fishScene .cloud{position:absolute;top:16px;left:26px;font-size:34px;opacity:.95}
+  #fishScene .reeds{position:absolute;bottom:26px;right:12px;font-size:30px;letter-spacing:-6px}
+  #fishScene .dock{position:absolute;left:0;bottom:64px;width:118px;height:16px;background:repeating-linear-gradient(90deg,#a06a35 0 22px,#8a5a17 22px 26px);border-radius:0 8px 8px 0;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+  #fishScene .dock::after{content:"";position:absolute;left:14px;top:16px;width:12px;height:56px;background:#7a4d1e}
+  #fishChick{position:absolute;left:8px;bottom:74px;width:96px;z-index:3}
+  #fishChick svg{width:100%;height:auto;display:block;overflow:visible}
+  #rod{position:absolute;left:70px;bottom:138px;width:150px;height:5px;background:#7a4d1e;border-radius:99px;transform-origin:0 50%;transform:rotate(-16deg);z-index:2}
+  #line{position:absolute;left:212px;bottom:112px;width:2px;height:0;background:rgba(255,255,255,.9);z-index:2;transition:height .45s ease}
+  #bobber{position:absolute;left:205px;bottom:104px;font-size:22px;z-index:3;opacity:0;transform:translateY(-34px)}
+  #bobber.in{opacity:1;transform:translateY(0);transition:all .45s ease;animation:bobFloat 1.6s ease-in-out infinite}
+  #bobber.biting{animation:bobBite .16s ease-in-out infinite alternate}
+  @keyframes bobFloat{0%,100%{margin-bottom:0}50%{margin-bottom:5px}}
+  @keyframes bobBite{from{margin-bottom:-7px}to{margin-bottom:3px}}
+  #fishJump{position:absolute;left:188px;bottom:104px;font-size:52px;z-index:4;opacity:0;pointer-events:none}
+  .splash{position:absolute;z-index:4;font-size:20px;pointer-events:none;transform:translate(-50%,-50%)}
+  .ripple{position:absolute;left:214px;bottom:96px;width:14px;height:6px;border:3px solid rgba(255,255,255,.85);border-radius:50%;transform:translateX(-50%);opacity:0;pointer-events:none}
+  .ripple.go{animation:rippleGo 1.1s ease-out infinite}
+  @keyframes rippleGo{0%{width:14px;opacity:.9}100%{width:74px;height:16px;opacity:0}}
+  /* Carrera */
+  #raceTrack{background:linear-gradient(#a8e063,#7cc24a);border:3px solid #5d9c46;border-radius:18px;padding:12px 34px 12px 8px;position:relative;overflow:hidden}
+  .lane{position:relative;height:64px;border-bottom:3px dashed rgba(255,255,255,.75)}
+  .lane:last-child{border-bottom:0}
+  .lane .runner{position:absolute;top:2px;left:0;width:54px;transform:translateX(0);will-change:left}
+  .lane .runner svg{width:100%;height:auto;display:block;overflow:visible}
+  .lane .runner-name{
+    position:absolute;top:-2px;left:0;white-space:nowrap;z-index:2;
+    background:rgba(61,44,18,.78);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:1px 8px;
+  }
+  .lane.me-lane .runner-name{background:#1b6ac9}
+  .lane .runner.tapping svg{animation:runBob .18s ease-in-out}
+  @keyframes runBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(-5deg)}}
+  #finishLine{position:absolute;top:0;bottom:0;right:26px;width:16px;background:repeating-conic-gradient(#333 0 25%,#fff 0 50%) 0 0/16px 16px;opacity:.9}
+  #countdown{
+    position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;
+    font-family:"Baloo 2",cursive;font-weight:800;font-size:96px;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.3);
+    background:rgba(40,26,0,.25);
+  }
+  #countdown.show{display:flex}
+  #podium{display:none;margin-top:12px;background:#fff3d6;border:2px solid #ecd29a;border-radius:18px;padding:12px 16px}
+  #podium.show{display:block}
+  #podium h3{font-family:"Baloo 2",cursive;color:#7a4d00;margin:0 0 6px;text-align:center;font-size:21px}
+  #podium ol{margin:0;padding-left:8px;list-style:none}
+  #podium li{display:flex;gap:8px;align-items:center;font-weight:900;color:#54431f;padding:4px 2px;font-size:15.5px}
+  #podium li.me-row{color:#0f4d8a}
+  #podium .medal{font-size:21px;width:30px;text-align:center;flex:none}
+  #podium .prize{margin-left:auto;color:#b97a08;white-space:nowrap}
+  @media (max-width:560px){
+    .games-btn{font-size:13.5px;padding:6px 11px}
+    .game-cards{grid-template-columns:1fr}
+    .game-card .g-emo{font-size:42px}
+    #fishScene{height:240px}
+    .lane{height:58px}
+    .lane .runner{width:48px}
+  }
+
   body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none!important;transition:none!important}
   @media (max-width:560px){
     .zone-btn{padding:6px 9px;font-size:13.5px}
@@ -296,6 +410,7 @@
     <span class="pill" title="Granos de maíz recogidos">🌽 <span id="cornCount">0</span></span>
     <span class="pill" title="Moneditas">🪙 <span id="coinCount">0</span></span>
     <button class="shop-btn" id="shopBtn" type="button">🛍️ Tienda</button>
+    <button class="games-btn" id="gamesBtn" type="button">🎮 Juegos</button>
     <button class="icon-btn" id="animBtn" type="button" aria-pressed="true" title="Activar o desactivar animaciones">✨ Anim.</button>
     <button class="icon-btn" id="helpBtn" type="button" title="Cómo funciona">?</button>
     <button class="icon-btn" id="exitBtn" type="button" title="Salir a la pantalla inicial">Salir</button>
@@ -314,6 +429,10 @@
     <div id="particles"></div>
     <div id="zoneSign">⛲ Plaza central</div>
     <button id="stallBtn" type="button" aria-label="Abrir la tienda de la plaza" title="Tienda" style="display:none"></button>
+    <button id="pondBtn" type="button" aria-label="Pescar en el estanque" title="Pescar" style="display:none"></button>
+    <button id="trackBtn" type="button" aria-label="Carrera de pollitos" title="Carrera" style="display:none"></button>
+    <button class="game-sign" id="fishSign" type="button" style="display:none">🎣 Pescar en el estanque</button>
+    <button class="game-sign" id="raceSign" type="button" style="display:none">🏁 Carrera de pollitos</button>
     <button class="sign left" id="signLeft" type="button"></button>
     <button class="sign right" id="signRight" type="button"></button>
     <div id="banner"></div>
@@ -336,7 +455,7 @@
 <div id="entry">
   <div id="entryCard">
     <h1>🐣 Pollitos<br>despeinados</h1>
-    <p class="sub">Una plaza para pasear, charlar y recoger maíz con otros pollitos.</p>
+    <p class="sub">Una plaza para pasear, charlar, pescar, correr y recoger maíz con otros pollitos.</p>
     <div id="preview" aria-hidden="true"></div>
 
     <label class="field-label" for="nameInput">Tu nombre</label>
@@ -375,6 +494,7 @@
       <li><b>Emociones:</b> saluda, baila, siéntate, ríe, manda un corazón o lanza maíz.</li>
       <li><b>Maíz:</b> recoge los granos 🌽 que aparecen por las zonas. Cada grano te da una monedita y cada 20 hay celebración con premio.</li>
       <li><b>Tienda:</b> pulsa «🛍️ Tienda» o toca el puesto de la Plaza para gastar tus moneditas en sombreros, colores especiales y hasta una corona. Lo comprado es tuyo para siempre.</li>
+      <li><b>Minijuegos:</b> pulsa «🎮 Juegos». En el Parque puedes pescar 🎣 en el estanque (toca justo cuando pique) y en la Plaza correr 🏁 contra tres pollitos del barrio tocando «¡Corre!» muy rápido. Ambos dan moneditas según cómo te vaya, y perder nunca te quita nada.</li>
     </ul>
     <p><b>Multijugador:</b> todos los que abren esta página comparten la misma plaza. Tus movimientos y tu chat pasan cifrados por un servidor público gratuito, como cartas por una oficina de correos. Los demás solo ven tu nombre elegido, tu aspecto y tu chat: ni tu correo ni tu ubicación. No cuesta nada y no necesitas cuenta; eso sí, un servicio gratuito no está garantizado para siempre, y si falla seguirás jugando con los pollitos del barrio.</p>
     <button id="closeHelp" type="button">¡A jugar!</button>
@@ -398,9 +518,78 @@
           <button class="wardrobe-btn" id="removeColorBtn" type="button" style="display:none">Quitar color especial</button>
         </div>
       </div>
-      <p id="shopHint">Cada grano de maíz que recoges te da 1 monedita 🪙, y cada 20 granos hay premio de +10. Lo que compres es tuyo para siempre y se guarda en este dispositivo.</p>
+      <p id="shopHint">Cada grano de maíz que recoges te da 1 monedita 🪙, y cada 20 granos hay premio de +10. También ganas moneditas pescando 🎣 en el Parque y en la carrera 🏁 de la Plaza (botón «🎮 Juegos»). Lo que compres es tuyo para siempre y se guarda en este dispositivo.</p>
       <div id="shopMsg" role="status" aria-live="polite"></div>
       <div id="shopGrid"></div>
+    </div>
+  </div>
+</div>
+
+<div id="games" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="gamesTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="gamesTitle">🎮 Minijuegos</h2>
+      <span class="modal-balance" title="Tus moneditas">🪙 <span id="gamesCoins">0</span></span>
+      <button class="modal-close" id="closeGames" type="button" aria-label="Cerrar los minijuegos">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="game-cards">
+        <div class="game-card">
+          <div class="g-emo" aria-hidden="true">🎣</div>
+          <h3>Pesca en el estanque</h3>
+          <p>En el Parque 🌳. Lanza la caña, espera a que pique y toca en el momento justo. Un pez dorado vale 10 🪙… si no pescas una bota vieja.</p>
+          <span class="g-record" id="hubFishRecord"></span>
+          <button class="big-btn blue" id="hubFishBtn" type="button">🎣 A pescar</button>
+        </div>
+        <div class="game-card">
+          <div class="g-emo" aria-hidden="true">🏁</div>
+          <h3>Carrera de pollitos</h3>
+          <p>En la Plaza ⛲, contra tres pollitos del barrio. Toca «¡Corre!» rapidísimo (o la barra espaciadora) y llega primero: el ganador se lleva 10 🪙.</p>
+          <span class="g-record" id="hubRaceRecord"></span>
+          <button class="big-btn" id="hubRaceBtn" type="button">🏁 A correr</button>
+        </div>
+      </div>
+      <p class="mg-record">Perder nunca quita moneditas: hasta el último puesto se lleva algo. 🐣</p>
+    </div>
+  </div>
+</div>
+
+<div id="minigame" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="mgTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="mgTitle">🎣 Pesca</h2>
+      <span class="modal-balance" title="Tus moneditas">🪙 <span id="mgCoins">0</span></span>
+      <button class="modal-close" id="closeMg" type="button" aria-label="Cerrar el minijuego">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="fishView">
+        <div id="fishScene" role="button" aria-label="Estanque. Toca cuando pique el pez." tabindex="0">
+          <span class="sun" aria-hidden="true">☀️</span>
+          <span class="cloud" aria-hidden="true">☁️</span>
+          <span class="reeds" aria-hidden="true">🌿🌿</span>
+          <div class="dock" aria-hidden="true"></div>
+          <div id="fishChick" aria-hidden="true"></div>
+          <div id="rod" aria-hidden="true"></div>
+          <div id="line" aria-hidden="true"></div>
+          <div class="ripple" id="ripple" aria-hidden="true"></div>
+          <div id="bobber" aria-hidden="true">🔴</div>
+          <div id="fishJump" aria-hidden="true"></div>
+        </div>
+        <div class="mg-status" id="fishStatus" role="status" aria-live="polite"></div>
+        <button class="big-btn blue" id="fishBtn" type="button">🎣 Lanzar la caña</button>
+        <p class="mg-record" id="fishRecord"></p>
+      </div>
+      <div id="raceView" style="display:none">
+        <div id="raceTrack">
+          <div id="finishLine" aria-hidden="true"></div>
+          <div id="lanes"></div>
+          <div id="countdown" aria-hidden="true"></div>
+        </div>
+        <div class="mg-status" id="raceStatus" role="status" aria-live="polite"></div>
+        <div id="podium"></div>
+        <button class="big-btn" id="runBtn" type="button" style="margin-top:12px">🏁 Empezar la carrera</button>
+        <p class="mg-record" id="raceRecord"></p>
+      </div>
     </div>
   </div>
 </div>
@@ -609,7 +798,21 @@ function sceneryPlaza() {
   '<circle cx="318" cy="502" r="5" fill="#ff5d8f"/><circle cx="336" cy="514" r="5" fill="#ffd93b"/>' +
   '<path d="M458 520 h44 l-6 34 h-32 Z" fill="#c96f4a"/><circle cx="468" cy="512" r="13" fill="#5d9c46"/><circle cx="492" cy="508" r="15" fill="#6fb457"/>' +
   '<circle cx="480" cy="500" r="5" fill="#ff5d8f"/><circle cx="494" cy="514" r="5" fill="#ffd93b"/></g>' +
+  /* línea de meta de la carrera de pollitos (tocable: ver #trackBtn) */
+  '<g><rect x="226" y="556" width="348" height="30" rx="6" fill="#fff" stroke="#8a5a17" stroke-width="3"/>' +
+  checkerStrip() +
+  '<path d="M238 556 L238 516 M562 556 L562 516" stroke="#8a5a17" stroke-width="6" stroke-linecap="round"/>' +
+  '<text x="240" y="522" font-size="30">🏁</text><text x="528" y="522" font-size="30">🏁</text>' +
+  '<g font-family="Baloo 2,cursive" font-weight="800"><text x="400" y="578" text-anchor="middle" font-size="19" fill="#5d3d05">CARRERA</text></g></g>' +
   '</svg>';
+}
+function checkerStrip() {
+  var s = "";
+  for (var i = 0; i < 16; i++) {
+    if (i % 2 === 0) s += '<rect x="' + (232 + i * 21) + '" y="560" width="21" height="11" fill="#333"/>';
+    else s += '<rect x="' + (232 + i * 21) + '" y="571" width="21" height="11" fill="#333"/>';
+  }
+  return s;
 }
 function sceneryCafe() {
   return '<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
@@ -690,6 +893,12 @@ function sceneryParque() {
   '<circle cx="520" cy="548" r="6" fill="#ff5d8f"/><circle cx="640" cy="470" r="6" fill="#fff"/>' +
   '<circle cx="712" cy="530" r="6" fill="#ffd93b"/><circle cx="452" cy="428" r="6" fill="#fff"/>' +
   '<ellipse cx="330" cy="392" rx="40" ry="20" fill="#5daf47"/><ellipse cx="742" cy="404" rx="46" ry="22" fill="#5daf47"/></g>' +
+  /* cartel de pesca junto al estanque (el estanque se toca: ver #pondBtn) */
+  '<g><rect x="306" y="448" width="10" height="58" rx="4" fill="#8a5a17"/>' +
+  '<rect x="262" y="408" width="98" height="46" rx="10" fill="#fff8e6" stroke="#1b6ac9" stroke-width="4"/>' +
+  '<text x="311" y="442" text-anchor="middle" font-size="28">🎣</text>' +
+  '<circle cx="128" cy="486" r="6" fill="#e63946"/><circle cx="128" cy="482" r="3" fill="#fff"/>' +
+  '<path d="M104 500 q14-8 28 0 M150 522 q14-8 28 0" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>' +
   '</svg>';
 }
 
@@ -712,10 +921,15 @@ var me = {
   id: myId, kind: "me", name: "Pollito", color: store.get("color", "amarillo"),
   acc: store.get("acc", "none"), zone: "plaza",
   x: 50, y: 84, tx: 50, ty: 84, facing: 1, walking: false, sitting: false,
-  bubbleUntil: 0, actionUntil: 0
+  bubbleUntil: 0, actionUntil: 0, activity: ""
 };
 var cornTotal = store.get("corn", 0);
 var coinTotal = store.get("coins", 0);
+/* Récords de los minijuegos, guardados en el dispositivo */
+var fishCount = store.get("fishCount", 0);
+var bestFish = store.get("bestFish", null);
+var raceWins = store.get("raceWins", 0);
+var racePlayed = store.get("racePlayed", 0);
 var ownedItems = store.get("owned", []);
 if (!Array.isArray(ownedItems)) ownedItems = [];
 ownedItems = ownedItems.filter(function (id) {
@@ -751,6 +965,27 @@ function fitScenery() {
     stall.style.top = (228 / 600 * 100) + "%";
     stall.style.height = (118 / 600 * 100) + "%";
   }
+  /* El estanque del Parque (centro 168,500 en el SVG) también se toca */
+  var pond = $("#pondBtn");
+  if (pond) {
+    /* En pantallas estrechas el estanque se recorta: el botón se ajusta
+       a la parte visible para no quedar fuera ni tapar suelo de más */
+    var pondLeft = (40 - (400 - viewW / 2)) / viewW * 100;
+    var pondWidth = 256 / viewW * 100;
+    if (pondLeft < 0) { pondWidth += pondLeft; pondLeft = 0; }
+    pond.style.left = pondLeft + "%";
+    pond.style.width = Math.max(pondWidth, 0) + "%";
+    pond.style.top = (452 / 600 * 100) + "%";
+    pond.style.height = (96 / 600 * 100) + "%";
+  }
+  /* Y la línea de meta de la carrera en la Plaza */
+  var track = $("#trackBtn");
+  if (track) {
+    track.style.left = ((226 - (400 - viewW / 2)) / viewW * 100) + "%";
+    track.style.width = (348 / viewW * 100) + "%";
+    track.style.top = (540 / 600 * 100) + "%";
+    track.style.height = (56 / 600 * 100) + "%";
+  }
 }
 function obstacleRx(o) { return o.rx * 800 / viewW; }
 function obstacleX(o) { return (o.x / 100 * 800 - (400 - viewW / 2)) / viewW * 100; }
@@ -760,10 +995,11 @@ window.addEventListener("resize", fitScenery);
 function createActorEl(a) {
   var el = document.createElement("div");
   el.className = "actor" + (a.kind === "me" ? " me" : "");
-  el.innerHTML = '<div class="bubble"></div><div class="nametag"></div>' +
+  el.innerHTML = '<div class="bubble"></div><div class="nametag"></div><div class="activity"></div>' +
     '<div class="shadow"></div><div class="flip"><div class="chick"></div></div>';
   a.el = el;
   a.bubbleEl = el.querySelector(".bubble");
+  a.activityEl = el.querySelector(".activity");
   a.nameEl = el.querySelector(".nametag");
   a.flipEl = el.querySelector(".flip");
   a.chickEl = el.querySelector(".chick");
@@ -794,7 +1030,9 @@ var BOT_PHRASES = [
   "¡Qué despeinado vengo hoy!", "¿Bailamos un rato? 💃", "El parque está precioso 🌳",
   "Un muffin de la cafetería, porfa 🧁", "¡Hola, hola! 👋", "Hoy hace un sol estupendo ☀️",
   "Estoy juntando moneditas 🪙", "¿Jugamos a recoger maíz?", "¡Pío! ¡Qué alegría verte!",
-  "¿Has visto la tienda de la plaza? 🛍️", "Sueño con la corona real 👑"
+  "¿Has visto la tienda de la plaza? 🛍️", "Sueño con la corona real 👑",
+  "Ayer pesqué un pez de colores 🎣", "¿Te apuntas a la carrera? 🏁",
+  "En el estanque pican de maravilla 🐟", "¡Soy el pollito más rápido! 💨"
 ];
 function spawnBots() {
   BOT_DEFS.forEach(function (d, i) {
@@ -1210,6 +1448,10 @@ function setZone(zoneId, announce) {
   if (z.left) sl.textContent = "← " + ZONE_LABEL[z.left];
   if (z.right) sr.textContent = ZONE_LABEL[z.right] + " →";
   $("#stallBtn").style.display = zoneId === "plaza" ? "" : "none";
+  $("#pondBtn").style.display = zoneId === "parque" ? "" : "none";
+  $("#trackBtn").style.display = zoneId === "plaza" ? "" : "none";
+  $("#fishSign").style.display = zoneId === "parque" ? "" : "none";
+  $("#raceSign").style.display = zoneId === "plaza" ? "" : "none";
   Object.keys(renderedGrains).forEach(function (id) { renderedGrains[id].remove(); });
   renderedGrains = {};
   renderGrains();
@@ -1295,7 +1537,9 @@ function netSendPresence() {
   netSend({
     t: "presence", name: me.name, color: me.color, acc: me.acc,
     zone: me.zone, x: +me.x.toFixed(1), y: +me.y.toFixed(1),
-    facing: me.facing, sitting: me.sitting, collected: recent.slice(-40)
+    facing: me.facing, sitting: me.sitting, collected: recent.slice(-40),
+    /* Campo nuevo: la versión anterior lo ignora sin romperse */
+    activity: me.activity || ""
   });
 }
 var lastPosSent = 0;
@@ -1357,6 +1601,8 @@ function handleNetMessage(msg) {
     a.tx = clamp(+msg.x || a.tx, 5, 95); a.ty = clamp(+msg.y || a.ty, 50, 94);
     a.facing = msg.facing === -1 ? -1 : 1;
     a.sitting = !!msg.sitting;
+    /* Jugadores con la versión anterior no mandan actividad: sin icono */
+    a.activity = (msg.activity === "fish" || msg.activity === "race") ? msg.activity : "";
   } else if (msg.t === "pos") {
     if (msg.zone && ZONES[msg.zone] && msg.zone !== a.zone) { a.zone = msg.zone; a.x = msg.x; a.y = msg.y; }
     a.tx = clamp(+msg.x || a.tx, 5, 95); a.ty = clamp(+msg.y || a.ty, 50, 94);
@@ -1529,6 +1775,9 @@ function frame() {
     a.el.style.transform = "translate(" + (a.x / 100 * rect.width) + "px," +
       (a.y / 100 * rect.height) + "px) translate(-50%,-96%)";
     a.flipEl.style.transform = "scaleX(" + a.facing + ")";
+    var actIcon = a.activity === "fish" ? "🎣" : a.activity === "race" ? "🏁" : "";
+    if (a.activityEl.textContent !== actIcon) a.activityEl.textContent = actIcon;
+    a.activityEl.style.display = actIcon ? "block" : "none";
     a.el.classList.toggle("walking", !!a.walking && animationsOn);
     a.el.classList.toggle("sitting", !!a.sitting);
     if (a.actionUntil && now > a.actionUntil) {
@@ -1542,6 +1791,391 @@ function frame() {
   });
 }
 requestAnimationFrame(frame);
+
+/* ---------- Minijuegos: pesca y carrera ---------- */
+/* Las recompensas se suman una sola vez por partida terminada:
+   cada partida lleva su marca "rewarded" y cerrar a mitad no paga. */
+var mgOpen = null;        /* "fish" | "race" | null */
+var mgReturnZone = null;  /* zona a la que volver al cerrar */
+var fish = { state: "idle", waitTimer: null, biteTimer: null, rewarded: false, ignoreClickUntil: 0, endedAt: 0 };
+var race = { state: "idle", racers: [], tick: null, countdowns: [], startedAt: 0, rewarded: false, ignoreClickUntil: 0, finishedAt: 0 };
+
+function awardCoins(n) {
+  if (!n || n <= 0) return;
+  coinTotal += n;
+  store.set("coins", coinTotal);
+  updateCounters();
+  $("#mgCoins").textContent = coinTotal;
+  $("#gamesCoins").textContent = coinTotal;
+  $("#shopCoins").textContent = coinTotal;
+}
+function fishRecordText() {
+  var t = "🐟 Peces pescados: " + fishCount;
+  if (bestFish) t += " · Mejor captura: " + bestFish.emoji + " " + bestFish.name + " (" + bestFish.coins + " 🪙)";
+  return t;
+}
+function raceRecordText() {
+  return "🏆 Victorias: " + raceWins + " de " + racePlayed + (racePlayed === 1 ? " carrera" : " carreras");
+}
+function renderMgRecords() {
+  $("#hubFishRecord").textContent = fishRecordText();
+  $("#hubRaceRecord").textContent = raceRecordText();
+  $("#fishRecord").textContent = fishRecordText();
+  $("#raceRecord").textContent = raceRecordText();
+  $("#mgCoins").textContent = coinTotal;
+  $("#gamesCoins").textContent = coinTotal;
+}
+function openGames() {
+  renderMgRecords();
+  $("#games").classList.add("show");
+  $("#closeGames").focus();
+}
+function closeGames() {
+  $("#games").classList.remove("show");
+  $("#gamesBtn").focus();
+}
+function openMinigame(kind) {
+  $("#games").classList.remove("show");
+  mgReturnZone = me.zone;
+  var homeZone = kind === "fish" ? "parque" : "plaza";
+  if (me.zone !== homeZone) setZone(homeZone, true);
+  mgOpen = kind;
+  me.activity = kind;
+  netSendPresence();
+  $("#mgTitle").textContent = kind === "fish" ? "🎣 Pesca" : "🏁 Carrera";
+  $("#fishView").style.display = kind === "fish" ? "" : "none";
+  $("#raceView").style.display = kind === "race" ? "" : "none";
+  renderMgRecords();
+  if (kind === "fish") resetFishing();
+  else setupRace();
+  $("#minigame").classList.add("show");
+  $("#closeMg").focus();
+}
+function closeMinigame() {
+  clearTimeout(fish.waitTimer); clearTimeout(fish.biteTimer);
+  fish.state = "idle";
+  race.countdowns.forEach(clearTimeout); race.countdowns = [];
+  if (race.tick) { clearInterval(race.tick); race.tick = null; }
+  race.state = "idle";
+  mgOpen = null;
+  me.activity = "";
+  $("#minigame").classList.remove("show");
+  /* De vuelta a la zona donde estabas antes de jugar */
+  if (mgReturnZone && mgReturnZone !== me.zone) setZone(mgReturnZone, true);
+  else netSendPresence();
+  mgReturnZone = null;
+  $("#gamesBtn").focus();
+}
+function mgSpace() {
+  if (mgOpen === "fish") {
+    if (fish.state === "waiting" || fish.state === "bite") fishTap();
+    else if (fish.state === "idle" || fish.state === "result") fishCast();
+  } else if (mgOpen === "race") {
+    if (race.state === "running") raceTap();
+    else if (race.state === "idle" || race.state === "finished") startRace();
+  }
+}
+
+/* ----- 🎣 Pesca ----- */
+var CATCHES = [
+  { emoji: "🥾", name: "una bota vieja", coins: 0, w: 0.15,
+    msg: "🥾 ¡Una bota vieja! Alguien la echa de menos… 0 🪙, pero con estilo." },
+  { emoji: "🐟", name: "un pececito", coins: 2, w: 0.50,
+    msg: "🐟 ¡Un pececito! +2 🪙" },
+  { emoji: "🐠", name: "un pez de colores", coins: 4, w: 0.25,
+    msg: "🐠 ¡Un pez de colores precioso! +4 🪙" },
+  { emoji: "🌟🐠", name: "¡el pez dorado!", coins: 10, w: 0.10,
+    msg: "🌟🐠 ¡EL PEZ DORADO! ¡Qué suerte! +10 🪙" }
+];
+function rollCatch() {
+  var r = Math.random(), acc = 0;
+  for (var i = 0; i < CATCHES.length; i++) { acc += CATCHES[i].w; if (r < acc) return CATCHES[i]; }
+  return CATCHES[1];
+}
+function setFishUI(status, btnText, bite) {
+  $("#fishStatus").textContent = status;
+  var b = $("#fishBtn");
+  b.textContent = btnText;
+  b.classList.toggle("bite", !!bite);
+}
+function resetFishing() {
+  clearTimeout(fish.waitTimer); clearTimeout(fish.biteTimer);
+  fish.state = "idle"; fish.rewarded = false;
+  $("#fishChick").innerHTML = chickSVG(me.color, me.acc);
+  $("#bobber").className = "";
+  $("#ripple").className = "ripple";
+  $("#line").style.height = "0px";
+  $("#fishJump").style.opacity = "0";
+  setFishUI("El estanque está tranquilo… Lanza la caña y espera a que pique. 🐟", "🎣 Lanzar la caña", false);
+}
+function fishSplash(n) {
+  if (!animationsOn) return;
+  var scene = $("#fishScene");
+  for (var i = 0; i < n; i++) {
+    (function (i) {
+      var s = document.createElement("span");
+      s.className = "splash"; s.textContent = "💦";
+      s.style.left = (214 + rand(-26, 26)) + "px";
+      s.style.bottom = "104px";
+      scene.appendChild(s);
+      s.animate([
+        { transform: "translate(-50%,0) scale(.7)", opacity: 1 },
+        { transform: "translate(-50%,-56px) scale(1.2)", opacity: 0 }
+      ], { duration: rand(550, 850), delay: i * 70, easing: "ease-out" }).onfinish = function () { s.remove(); };
+    })(i);
+  }
+}
+function fishCast() {
+  if (fish.state === "waiting" || fish.state === "bite") return;
+  /* Pausa breve tras cada lance: los toques de más no relanzan solos */
+  if (fish.state === "result" && performance.now() - fish.endedAt < 900) return;
+  clearTimeout(fish.waitTimer); clearTimeout(fish.biteTimer);
+  fish.state = "waiting"; fish.rewarded = false;
+  $("#fishJump").style.opacity = "0";
+  var bobber = $("#bobber");
+  bobber.className = "";
+  void bobber.offsetWidth;
+  bobber.classList.add("in");
+  $("#line").style.height = "68px";
+  $("#ripple").className = "ripple go";
+  fishSplash(2);
+  setFishUI("Esperando… 👀 Cuando pique, toca enseguida. ¡No te adelantes!", "🎣 Esperando a que pique…", false);
+  fish.waitTimer = setTimeout(function () {
+    if (fish.state !== "waiting" || mgOpen !== "fish") return;
+    fish.state = "bite";
+    bobber.classList.add("biting");
+    fishSplash(3);
+    chirp();
+    setFishUI("¡PICA! ¡PICA! 🎣 ¡Toca ahora!", "🎣 ¡Pica! ¡Toca!", true);
+    fish.biteTimer = setTimeout(function () {
+      if (fish.state !== "bite") return;
+      fishEnd("💨 ¡Se escapó! El pez era más rápido… Prueba otra vez.", "🎣 Lanzar otra vez");
+    }, 1500);
+  }, rand(1800, 5000));
+}
+function fishEnd(status, btnText) {
+  clearTimeout(fish.waitTimer); clearTimeout(fish.biteTimer);
+  fish.state = "result";
+  fish.endedAt = performance.now();
+  /* Un toque tardío no relanza la caña sin querer */
+  fish.ignoreClickUntil = Math.max(fish.ignoreClickUntil, performance.now() + 400);
+  $("#bobber").className = "";
+  $("#ripple").className = "ripple";
+  $("#line").style.height = "0px";
+  setFishUI(status, btnText, false);
+}
+function fishTap() {
+  if (fish.state === "waiting") {
+    fishSplash(4);
+    fishEnd("🫧 ¡Uy! Te has adelantado y has espantado al pez. Paciencia, pollito…", "🎣 Lanzar otra vez");
+    return;
+  }
+  if (fish.state !== "bite" || fish.rewarded) return;
+  fish.rewarded = true; /* una sola recompensa por lance */
+  var caught = rollCatch();
+  var jump = $("#fishJump");
+  jump.textContent = caught.emoji;
+  fishSplash(6);
+  if (animationsOn) {
+    jump.animate([
+      { transform: "translate(0,0) rotate(-14deg)", opacity: 1 },
+      { transform: "translate(-58px,-118px) rotate(16deg)", opacity: 1, offset: .55 },
+      { transform: "translate(-104px,-30px) rotate(-8deg)", opacity: 1 }
+    ], { duration: 850, easing: "ease-out" }).onfinish = function () { jump.style.opacity = "1"; };
+    jump.style.opacity = "1";
+  } else jump.style.opacity = "1";
+  if (caught.coins > 0) {
+    fishCount += 1;
+    store.set("fishCount", fishCount);
+    if (!bestFish || caught.coins > bestFish.coins) {
+      bestFish = { name: caught.name, coins: caught.coins, emoji: caught.emoji };
+      store.set("bestFish", bestFish);
+    }
+    awardCoins(caught.coins);
+    chirp();
+    showBubble(me, "🎣 " + caught.msg, 3200);
+  }
+  fishEnd(caught.msg, "🎣 Lanzar otra vez");
+  renderMgRecords();
+}
+
+/* ----- 🏁 Carrera ----- */
+var RACE_PRIZES = [10, 6, 3, 1];
+function setupRace() {
+  race.countdowns.forEach(clearTimeout); race.countdowns = [];
+  if (race.tick) { clearInterval(race.tick); race.tick = null; }
+  race.state = "idle"; race.rewarded = false;
+  var rivals = BOT_DEFS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+  race.racers = [{ name: me.name, color: me.color, acc: me.acc, me: true, progress: 0, speed: 0, finishAt: 0 }]
+    .concat(rivals.map(function (d) {
+      return { name: d.name, color: d.color, acc: d.acc, me: false, progress: 0, speed: rand(8.2, 10.8), finishAt: 0 };
+    }));
+  var lanes = $("#lanes");
+  lanes.innerHTML = "";
+  race.racers.forEach(function (r) {
+    var lane = document.createElement("div");
+    lane.className = "lane" + (r.me ? " me-lane" : "");
+    lane.innerHTML = '<div class="runner"><span class="runner-name"></span>' + chickSVG(r.color, r.acc) + "</div>";
+    lane.querySelector(".runner-name").textContent = r.me ? r.name + " (tú)" : r.name;
+    r.el = lane.querySelector(".runner");
+    lanes.appendChild(lane);
+  });
+  $("#podium").className = "";
+  $("#podium").innerHTML = "";
+  $("#countdown").className = "";
+  $("#raceStatus").textContent = "Cuatro pollitos, una meta. Toca «¡Corre!» muy rápido cuando salgas. 🏁";
+  $("#runBtn").textContent = "🏁 Empezar la carrera";
+  drawRace();
+}
+function drawRace() {
+  race.racers.forEach(function (r) {
+    r.el.style.left = (clamp(r.progress, 0, 100) * 0.9) + "%";
+  });
+}
+function startRace() {
+  if (race.state === "countdown" || race.state === "running") return;
+  /* Pausa para ver el podio: los toques de la meta no arrancan otra */
+  if (race.state === "finished" && performance.now() - race.finishedAt < 1400) return;
+  setupRace();
+  race.state = "countdown";
+  race.racers.forEach(function (r) { if (!r.me) r.speed = rand(8.2, 10.8); });
+  $("#runBtn").textContent = "Prepárate… 🐣";
+  $("#raceStatus").textContent = "En sus marcas…";
+  var cd = $("#countdown");
+  ["3", "2", "1", "¡YA!"].forEach(function (label, i) {
+    race.countdowns.push(setTimeout(function () {
+      if (mgOpen !== "race" || race.state !== "countdown") return;
+      cd.textContent = label;
+      cd.className = "show";
+      chirp();
+      if (label === "¡YA!") {
+        race.state = "running";
+        race.startedAt = performance.now();
+        $("#runBtn").textContent = "🐥 ¡Corre! ¡Corre!";
+        $("#raceStatus").textContent = "¡A correr! Toca el botón rapidísimo 💨";
+        race.countdowns.push(setTimeout(function () { cd.className = ""; }, 450));
+        race.tick = setInterval(raceTick, 50);
+      }
+    }, 650 * (i + 1)));
+  });
+}
+function raceTick() {
+  if (race.state !== "running") return;
+  var now = performance.now();
+  var elapsed = (now - race.startedAt) / 1000;
+  race.racers.forEach(function (r) {
+    if (r.me || r.finishAt) return;
+    /* Velocidad viva: acelera y flojea, para que no gane siempre el mismo */
+    r.speed = clamp(r.speed * rand(0.94, 1.06) + rand(-0.25, 0.3), 6.4, 12.6);
+    r.progress = Math.min(100, r.progress + r.speed * 0.05);
+    if (r.progress >= 100) r.finishAt = now;
+  });
+  drawRace();
+  var meR = race.racers[0];
+  var botsDone = race.racers.slice(1).every(function (r) { return r.finishAt; });
+  if (meR.finishAt || botsDone || elapsed > 16) finishRace(now);
+}
+function raceTap() {
+  if (race.state !== "running") return;
+  var meR = race.racers[0];
+  if (meR.finishAt) return;
+  meR.progress = Math.min(100, meR.progress + 2.6);
+  if (animationsOn) {
+    meR.el.classList.remove("tapping");
+    void meR.el.offsetWidth;
+    meR.el.classList.add("tapping");
+  }
+  drawRace();
+  if (meR.progress >= 100) {
+    meR.finishAt = performance.now();
+    finishRace(meR.finishAt);
+  }
+}
+function finishRace(now) {
+  if (race.state !== "running" || race.rewarded) return;
+  race.rewarded = true; /* una sola recompensa por carrera */
+  race.state = "finished";
+  race.finishedAt = performance.now();
+  if (race.tick) { clearInterval(race.tick); race.tick = null; }
+  var order = race.racers.slice().sort(function (a, b) {
+    if (a.finishAt && b.finishAt) return a.finishAt - b.finishAt;
+    if (a.finishAt) return -1;
+    if (b.finishAt) return 1;
+    return b.progress - a.progress;
+  });
+  var place = order.indexOf(race.racers[0]) + 1;
+  var prize = RACE_PRIZES[place - 1];
+  racePlayed += 1;
+  store.set("racePlayed", racePlayed);
+  if (place === 1) { raceWins += 1; store.set("raceWins", raceWins); }
+  awardCoins(prize);
+  chirp();
+  var medals = ["🥇", "🥈", "🥉", "🐣"];
+  var html = "<h3>" + (place === 1 ? "🎉 ¡Has ganado la carrera!" : "🏁 ¡Carrera terminada!") + "</h3><ol>";
+  order.forEach(function (r, i) {
+    html += '<li class="' + (r.me ? "me-row" : "") + '"><span class="medal">' + medals[i] + "</span>" +
+      "<span>" + (i + 1) + "º " + escapeHtml(r.name) + (r.me ? " (tú)" : "") + "</span>" +
+      '<span class="prize">+' + RACE_PRIZES[i] + " 🪙</span></li>";
+  });
+  html += "</ol>";
+  var podium = $("#podium");
+  podium.innerHTML = html;
+  podium.className = "show";
+  $("#raceStatus").textContent = place === 1
+    ? "🥇 ¡Primero! El pollito más rápido de la plaza. +" + prize + " 🪙"
+    : "Has quedado " + place + "º. +" + prize + " 🪙 de premio. ¡La próxima es tuya!";
+  $("#runBtn").textContent = "🏁 Otra carrera";
+  showBubble(me, place === 1 ? "🏁 ¡He ganado la carrera! 🥇" : "🏁 ¡Qué carrera!", 3200);
+  renderMgRecords();
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+/* ----- Accesos a los minijuegos ----- */
+$("#gamesBtn").addEventListener("click", openGames);
+$("#closeGames").addEventListener("click", closeGames);
+$("#games").addEventListener("click", function (e) { if (e.target === this) closeGames(); });
+$("#hubFishBtn").addEventListener("click", function () { openMinigame("fish"); });
+$("#hubRaceBtn").addEventListener("click", function () { openMinigame("race"); });
+$("#fishSign").addEventListener("click", function () { openMinigame("fish"); });
+$("#pondBtn").addEventListener("click", function () { openMinigame("fish"); });
+$("#raceSign").addEventListener("click", function () { openMinigame("race"); });
+$("#trackBtn").addEventListener("click", function () { openMinigame("race"); });
+$("#closeMg").addEventListener("click", closeMinigame);
+$("#minigame").addEventListener("click", function (e) { if (e.target === this) closeMinigame(); });
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Escape") return;
+  if ($("#minigame").classList.contains("show")) closeMinigame();
+  else if ($("#games").classList.contains("show")) closeGames();
+});
+$("#fishScene").addEventListener("pointerdown", function () {
+  if (fish.state === "waiting" || fish.state === "bite") fishTap();
+  else if (fish.state === "idle" || fish.state === "result") fishCast();
+});
+$("#fishBtn").addEventListener("pointerdown", function () {
+  if (fish.state === "waiting" || fish.state === "bite") {
+    fish.ignoreClickUntil = performance.now() + 600;
+    fishTap();
+  }
+});
+$("#fishBtn").addEventListener("click", function () {
+  if (performance.now() < fish.ignoreClickUntil) return;
+  if (fish.state === "idle" || fish.state === "result") fishCast();
+});
+$("#runBtn").addEventListener("pointerdown", function () {
+  if (race.state === "running") {
+    race.ignoreClickUntil = performance.now() + 600;
+    raceTap();
+  }
+});
+$("#runBtn").addEventListener("click", function () {
+  if (performance.now() < race.ignoreClickUntil) return;
+  if (race.state === "idle" || race.state === "finished") startRace();
+  else if (race.state === "running") raceTap();
+});
 
 /* ---------- Entrada ---------- */
 function refreshPreview() {
@@ -1623,7 +2257,9 @@ $("#exitBtn").addEventListener("click", function () {
 /* ---------- Controles del mundo ---------- */
 worldEl.addEventListener("pointerdown", function (e) {
   if (!entered) return;
-  if (e.target.closest(".sign") || e.target.closest("#stallBtn")) return;
+  if (e.target.closest(".sign") || e.target.closest("#stallBtn") ||
+      e.target.closest("#pondBtn") || e.target.closest("#trackBtn") ||
+      e.target.closest(".game-sign")) return;
   var rect = worldEl.getBoundingClientRect();
   me.sitting = false; updateSitButton();
   me.tx = (e.clientX - rect.left) / rect.width * 100;
@@ -1671,6 +2307,15 @@ document.addEventListener("keydown", function (e) {
   if (!entered) return;
   var tag = (document.activeElement || {}).tagName;
   if (tag === "INPUT" || tag === "TEXTAREA") return;
+  /* Con un minijuego abierto, el teclado es para el minijuego */
+  if (mgOpen) {
+    if (e.code === "Space" || e.key === " ") {
+      e.preventDefault();
+      if (!e.repeat) mgSpace();
+    }
+    return;
+  }
+  if ($("#games").classList.contains("show") || $("#shop").classList.contains("show")) return;
   var dir = KEYMAP[e.key];
   if (dir) { keys[dir] = true; e.preventDefault(); }
 });
