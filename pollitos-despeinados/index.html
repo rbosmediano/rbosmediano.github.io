@@ -1092,7 +1092,7 @@
   /* ---------- Frases rápidas como hoja lateral + chat siempre
      visible ---------- En el móvil la barra de frases en flujo
      quedaba fuera de la vista y la caja de escribir podía quedar
-     tapada por la barra inferior del teléfono. Ahora «💬 Frases»
+     tapada por la barra inferior del teléfono. Ahora «💬 Social»
      abre un panel superpuesto a la derecha, grande y tocable, con
      desplazamiento interno; la sala se sigue viendo a la izquierda
      y tocar fuera (o elegir una frase) lo cierra. La caja de
@@ -1186,6 +1186,117 @@
     #quickBar.show{animation:none}
     #quickBackdrop{transition:none}
   }
+
+  /* ---------- Encuadre completo + barra social flotante ----------
+     El escenario y su fondo ocupan todo el ancho y todo el alto
+     bajo la barra superior (sin columna centrada ni laterales que
+     no casen). Abajo, una sola barra flotante superpuesta a la
+     nieve: los seis botones de acción repartidos tres y tres a
+     ambos lados y la burbuja de chat justo en el centro (columnas
+     laterales iguales). El suelo caminable termina encima de la
+     barra (--dock-clear, medido en layoutRoom), así que ningún
+     pollito puede pasar por debajo del chat ni de los botones. */
+  :root{--dock-clear:80px}
+  #topbar{max-width:none;margin:0}
+  #dock{
+    position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(1440px,calc(100% - 24px));z-index:70;
+    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-items:center;gap:clamp(7px,1.2vw,14px);
+    padding:6px clamp(8px,1.1vw,13px);
+    background:linear-gradient(rgba(43,132,216,.92),rgba(21,90,171,.95));
+    border:3px solid var(--blue-d);border-radius:22px;
+    box-shadow:0 14px 34px rgba(10,45,80,.42),0 5px 0 rgba(15,77,138,.75),inset 0 2px 0 rgba(255,255,255,.35);
+  }
+  .dock-actions{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+    width:100%;max-width:410px;min-width:0;
+  }
+  .dock-left{justify-self:end}
+  .dock-right{justify-self:start}
+  #dock .action-btn{min-height:46px;font-size:13px;border-radius:15px;padding:2px 2px}
+  #dock .action-btn .emo .ico{width:22px;height:22px}
+  #chatbar{
+    width:clamp(400px,36vw,560px);max-width:100%;margin:0;padding:0;
+    background:transparent;align-items:stretch;
+  }
+  #chatInput,#quickBtn,#sendBtn{min-height:46px}
+  #dock #chatInput{padding:7px 15px}
+  #dock #quickBtn{padding:6px 14px;font-size:15.5px}
+  #dock #sendBtn{padding:6px 18px;font-size:16px}
+  /* Letreros de zona y botón de decorar: encima de la barra */
+  .sign{bottom:calc(var(--dock-clear) + 10px)}
+  #decorateBtn{bottom:calc(var(--dock-clear) + 10px)}
+  /* El panel Social se abre encima de la barra flotante */
+  #quickBar{bottom:calc(var(--dock-clear) + 22px)}
+  #stampToast{bottom:calc(var(--dock-clear) + 14px)}
+  @media (max-width:1100px){
+    #chatbar{width:clamp(340px,40vw,480px)}
+    #dock .action-btn{min-height:44px;font-size:12.5px}
+    #dock .action-btn .emo .ico{width:20px;height:20px}
+    #chatInput,#quickBtn,#sendBtn{min-height:44px}
+    #dock #quickBtn{padding:6px 12px;font-size:15px}
+    #dock #sendBtn{padding:6px 15px;font-size:15.5px}
+  }
+  /* Móvil estrecho: la misma distribución, adaptada. Las tres
+     acciones de cada lado se apilan en columna junto a la
+     burbuja de chat, que queda centrada entre ambas con la caja
+     de escribir arriba y Social/Decir debajo. Nada se corta y
+     todos los botones siguen siendo tocables. */
+  @media (max-width:700px){
+    :root{--dock-clear:150px}
+    #dock{
+      width:calc(100% - 14px);bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      grid-template-columns:auto minmax(0,1fr) auto;
+      grid-template-areas:"left chat right";
+      gap:6px;padding:6px;border-radius:19px;border-width:3px;
+    }
+    .dock-actions{
+      grid-template-columns:minmax(0,1fr);gap:5px;
+      width:62px;max-width:none;
+    }
+    .dock-left{grid-area:left;justify-self:start}
+    .dock-right{grid-area:right;justify-self:end}
+    #chatbar{
+      grid-area:chat;width:100%;display:grid;gap:6px;
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      grid-template-areas:"input input" "social send";
+    }
+    #dock #chatInput{grid-area:input;min-height:42px;padding:8px 13px}
+    #dock #quickBtn{grid-area:social;min-height:40px;padding:5px 8px;font-size:14.5px}
+    #dock #sendBtn{grid-area:send;min-height:40px;padding:5px 10px;font-size:15.5px}
+    #dock .action-btn{min-height:40px;font-size:10.5px;border-radius:13px;padding:1px 1px;line-height:1.05}
+    #dock .action-btn .emo .ico{width:18px;height:18px}
+    #quickBar{bottom:calc(var(--dock-clear) + 16px)}
+  }
+  /* Entre 561 y 700px la burbuja ya cabe en una fila */
+  @media (min-width:561px) and (max-width:700px){
+    .dock-actions{width:76px}
+    #dock .action-btn{font-size:11.5px}
+    #chatbar{
+      display:flex;gap:6px;
+    }
+    #dock #chatInput,#dock #quickBtn,#dock #sendBtn{min-height:42px}
+    #dock #quickBtn{padding:6px 13px}
+    #dock #sendBtn{padding:6px 16px}
+  }
+  @media (max-width:400px){
+    .dock-actions{width:57px}
+    #dock .action-btn{font-size:9.8px}
+    #dock #quickBtn{padding:5px 6px;font-size:14px}
+    #dock #sendBtn{padding:5px 8px;font-size:15px}
+    #dock #chatInput{padding:8px 11px}
+  }
+  /* Apaisado con poca altura: barra de una fila, compacta */
+  @media (orientation:landscape) and (max-height:560px) and (min-width:701px){
+    :root{--dock-clear:68px}
+    #dock{padding:5px 10px;gap:8px;border-radius:19px}
+    #dock .action-btn{min-height:40px;font-size:12px}
+    #dock .action-btn .emo .ico{width:19px;height:19px}
+    #chatInput,#quickBtn,#sendBtn{min-height:40px}
+    #quickBar{bottom:calc(var(--dock-clear) + 14px)}
+  }
 </style>
 </head>
 <body>
@@ -1240,26 +1351,32 @@
     <button class="sign right" id="signRight" type="button"></button>
   </div>
 
-  <div id="actions">
-    <button class="action-btn" data-action="wave" type="button" aria-label="Saludar" title="Saludar"><span class="emo"><span class="ico" data-icon="hand" aria-hidden="true"></span></span>Saludar</button>
-    <button class="action-btn" data-action="dance" type="button"><span class="emo"><span class="ico" data-icon="note" aria-hidden="true"></span></span>Bailar</button>
-    <button class="action-btn" data-action="sit" type="button"><span class="emo"><span class="ico" data-icon="chair" aria-hidden="true"></span></span>Sentarse</button>
-    <button class="action-btn" data-action="laugh" type="button"><span class="emo"><span class="ico" data-icon="laugh" aria-hidden="true"></span></span>Reír</button>
-    <button class="action-btn" data-action="heart" type="button"><span class="emo"><span class="ico" data-icon="heart" aria-hidden="true"></span></span>Corazón</button>
-    <button class="action-btn" data-action="confetti" type="button"><span class="emo"><span class="ico" data-icon="confetti" aria-hidden="true"></span></span>Confeti</button>
-  </div>
   <div id="quickBackdrop" aria-hidden="true"></div>
-  <div id="quickBar" role="dialog" aria-label="Frases rápidas y emoticonos">
+  <div id="quickBar" role="dialog" aria-label="Social: frases rápidas y emoticonos">
     <div id="quickHead"><span class="ico" data-icon="chat" aria-hidden="true"></span> ¿Qué quieres decir?
-      <button id="quickClose" type="button" aria-label="Cerrar las frases rápidas">✕</button>
+      <button id="quickClose" type="button" aria-label="Cerrar Social">✕</button>
     </div>
     <div id="quickChips" role="group" aria-label="Elige una frase"></div>
   </div>
-  <form id="chatbar">
-    <button id="quickBtn" type="button" aria-expanded="false" aria-controls="quickBar" aria-haspopup="dialog" title="Frases rápidas y emoticonos">💬 Frases</button>
-    <input id="chatInput" type="text" maxlength="80" placeholder="Escribe aquí…" autocomplete="off" enterkeyhint="send" aria-label="Mensaje de chat">
-    <button id="sendBtn" type="submit">Decir</button>
-  </form>
+  <!-- Barra flotante sobre el escenario: tres acciones a cada
+       lado y la burbuja de chat centrada entre ellas -->
+  <div id="dock">
+    <div class="dock-actions dock-left" role="group" aria-label="Acciones">
+      <button class="action-btn" data-action="wave" type="button" aria-label="Saludar" title="Saludar"><span class="emo"><span class="ico" data-icon="hand" aria-hidden="true"></span></span>Saludar</button>
+      <button class="action-btn" data-action="dance" type="button"><span class="emo"><span class="ico" data-icon="note" aria-hidden="true"></span></span>Bailar</button>
+      <button class="action-btn" data-action="sit" type="button"><span class="emo"><span class="ico" data-icon="chair" aria-hidden="true"></span></span>Sentarse</button>
+    </div>
+    <form id="chatbar">
+      <button id="quickBtn" type="button" aria-expanded="false" aria-controls="quickBar" aria-haspopup="dialog" title="Social: frases rápidas y emoticonos">💬 Social</button>
+      <input id="chatInput" type="text" maxlength="80" placeholder="Escribe aquí…" autocomplete="off" enterkeyhint="send" aria-label="Mensaje de chat">
+      <button id="sendBtn" type="submit">Decir</button>
+    </form>
+    <div class="dock-actions dock-right" role="group" aria-label="Más acciones">
+      <button class="action-btn" data-action="laugh" type="button"><span class="emo"><span class="ico" data-icon="laugh" aria-hidden="true"></span></span>Reír</button>
+      <button class="action-btn" data-action="heart" type="button"><span class="emo"><span class="ico" data-icon="heart" aria-hidden="true"></span></span>Corazón</button>
+      <button class="action-btn" data-action="confetti" type="button"><span class="emo"><span class="ico" data-icon="confetti" aria-hidden="true"></span></span>Confeti</button>
+    </div>
+  </div>
 </div>
 
 <div id="entry">
@@ -1300,7 +1417,7 @@
     <ul>
       <li><b>Caminar:</b> toca o haz clic en el suelo de la Plaza, la Cafetería, el Parque o tu nido y tu pollito caminará hasta ahí con su balanceo, de frente o de espaldas según hacia dónde vaya. En ordenador también valen las flechas o WASD.</li>
       <li><b>Viajar:</b> pulsa «☰ Menú» arriba y elige Parque, Plaza, Cafetería o Mi nido, o usa los letreros de las esquinas. En ese mismo menú están Mi pollito, Tienda, Tienda de mascotas, Juegos, Sellos y misión, Animaciones y Salir; el saldo de maíces, el sonido y la conexión se quedan siempre visibles arriba.</li>
-      <li><b>Chat y frases rápidas:</b> escribe en la caja de abajo y pulsa «Decir», o pulsa «💬 Frases» y elige en el panel que se abre a un lado: «¡Hola!», «¡Vamos a pescar!» o un emoticono ❤️ sin escribir. Sale en un bocadillo sobre tu pollito.</li>
+      <li><b>Chat y Social:</b> escribe en la burbuja de chat centrada de abajo y pulsa «Decir», o pulsa «💬 Social» y elige en el panel que se abre a un lado: «¡Hola!», «¡Vamos a pescar!» o un emoticono ❤️ sin escribir. Sale en un bocadillo sobre tu pollito.</li>
       <li><b>Otros pollitos:</b> toca a cualquier pollito para ver su tarjeta de jugador y saludarlo o lanzarle confeti. Si saludas cerca de los pollitos del barrio, ¡alguno te devolverá el saludo!</li>
       <li><b>Emociones:</b> saluda, baila, siéntate, ríe, manda un corazón o lanza confeti.</li>
       <li><b>Sonido y ambiente:</b> cada zona tiene su música suave (la Plaza alegre, la Cafetería cálida con su chimenea, el Parque tranquilo con pajaritos y tu nido acogedor), con pasitos en la nieve, pop del chat y tintineo al ganar maíces. El botón de sonido de arriba lo silencia o lo activa y tu elección se recuerda en este dispositivo. Fíjate también en la nieve cayendo, la fuente de la Plaza, las onditas del estanque y el reloj de la torre: ¡marca tu hora real!</li>
@@ -2146,8 +2263,8 @@ function building(x, w, top, base, wall, roof, sign, signBg, door) {
       ' L' + n1(doorX + doorW * 0.24) + ' ' + n1(base - doorH + (base - top) * 0.1) + ' L' + n1(doorX) + ' ' + n1(base - doorH + (base - top) * 0.1) + ' Z" fill="' + roof + '"/>' +
     '<path d="M' + n1(doorX + doorW * 0.7) + ' ' + n1(base - doorH - 4) + ' L' + n1(doorX + doorW * 0.92) + ' ' + n1(base - doorH - 4) +
       ' L' + n1(doorX + doorW) + ' ' + n1(base - doorH + (base - top) * 0.1) + ' L' + n1(doorX + doorW * 0.76) + ' ' + n1(base - doorH + (base - top) * 0.1) + ' Z" fill="' + roof + '"/>' +
-    /* Letrero de madera */
-    '<rect x="' + n1(x + w * 0.17) + '" y="' + n1(top + (base - top) * 0.05) + '" width="' + n1(w * 0.66) + '" height="' + n1(fs * 1.65) +
+    /* Letrero de madera, centrado y sin estirarse al expandir */
+    '<rect x="' + n1(x + w / 2 - Math.min(w * 0.66, fs * (sign.length * 0.74 + 2.4)) / 2) + '" y="' + n1(top + (base - top) * 0.05) + '" width="' + n1(Math.min(w * 0.66, fs * (sign.length * 0.74 + 2.4))) + '" height="' + n1(fs * 1.65) +
       '" rx="' + n1(fs * 0.5) + '" fill="' + signBg + '" stroke="' + INK + '" stroke-width="3.6"/>' +
     '<text x="' + n1(x + w / 2) + '" y="' + n1(top + (base - top) * 0.05 + fs * 1.18) + '" text-anchor="middle" font-family="Baloo 2",sans-serif ' +
       'font-weight="800" font-size="' + n1(fs) + '" fill="#ffffff">' + sign + '</text></g>';
@@ -2166,8 +2283,8 @@ function sceneryPlaza() {
     '<path d="M' + n1(tx + tw / 2) + ' ' + n1(tTop - H * 0.11) + ' V' + n1(tTop - H * 0.155) + '" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/>' +
     '<polygon points="' + n1(tx + tw / 2) + ',' + n1(tTop - H * 0.155) + ' ' + n1(tx + tw / 2 + Math.min(W, H) * 0.045) + ',' + n1(tTop - H * 0.14) + ' ' +
     n1(tx + tw / 2) + ',' + n1(tTop - H * 0.122) + '" fill="#e63946" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-    '<circle cx="' + n1(tx + tw / 2) + '" cy="' + n1(tTop + (tBase - tTop) * 0.24) + '" r="' + n1(tw * 0.34) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6"/>' +
-    clockHands(tx + tw / 2, tTop + (tBase - tTop) * 0.24, tw * 0.34) +
+    '<circle cx="' + n1(tx + tw / 2) + '" cy="' + n1(tTop + (tBase - tTop) * 0.24) + '" r="' + n1(Math.min(tw * 0.34, H * 0.078)) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6"/>' +
+    clockHands(tx + tw / 2, tTop + (tBase - tTop) * 0.24, Math.min(tw * 0.34, H * 0.078)) +
     '<path d="M' + n1(tx + tw * 0.24) + ' ' + n1(tBase) + ' V' + n1(tBase - (tBase - tTop) * 0.3) + ' A' + n1(tw * 0.26) + ' ' + n1(tw * 0.26) +
     ' 0 0 1 ' + n1(tx + tw * 0.76) + ' ' + n1(tBase - (tBase - tTop) * 0.3) + ' V' + n1(tBase) + ' Z" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3.4"/>';
   s += building(-W * 0.015, W * 0.345, H * 0.27, FT + FH * 0.035, "#ffd9e4", "#e6396b", "TIENDA", "#b01e4b", "#8a5a2b");
@@ -2244,9 +2361,10 @@ function sceneryCafe() {
       ' L' + n1(x + w * 0.8) + ' ' + n1(y + h * 0.72) + ' Q' + n1(x + w * 0.76) + ' ' + n1(y + h * 0.3) + ' ' + n1(x + w * 0.86) + ' ' + n1(y - 6) + ' Z" fill="#e6396b" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
       '<rect x="' + n1(x - 6) + '" y="' + n1(y + h) + '" width="' + n1(w + 12) + '" height="9" rx="4.5" fill="#8a5a2b" stroke="' + INK + '" stroke-width="2.8"/></g>';
   }
-  s += cafeWindow(W * 0.255, W * 0.17) + cafeWindow(W * 0.465, W * 0.17);
+  var winW2 = Math.min(W * 0.17, H * 0.34);
+  s += cafeWindow(W * 0.34 - winW2 / 2, winW2) + cafeWindow(W * 0.55 - winW2 / 2, winW2);
   /* Chimenea a la izquierda, con fuego vivo */
-  var fx = W * 0.035, fw = W * 0.185, fTop = FT * 0.34, fBase = FT + FH * 0.1;
+  var fw = Math.min(W * 0.185, H * 0.38), fx = Math.max(W * 0.035, W * 0.1275 - fw / 2), fTop = FT * 0.34, fBase = FT + FH * 0.1;
   s += '<g><rect x="' + n1(fx) + '" y="' + n1(fTop) + '" width="' + n1(fw) + '" height="' + n1(fBase - fTop) + '" rx="10" fill="#c96f4a" stroke="' + INK + '" stroke-width="4"/>';
   for (var br = 0; br < 5; br++) {
     s += '<path d="M' + n1(fx + 4) + ' ' + n1(fTop + (fBase - fTop) * (0.14 + br * 0.18)) + ' H' + n1(fx + fw - 4) + '" stroke="#a8542f" stroke-width="3"/>';
@@ -2278,7 +2396,7 @@ function sceneryCafe() {
     '<circle class="twinkle" cx="' + n1(fx + fw * 0.4) + '" cy="' + n1(fBase - (fBase - fTop) * 0.3) + '" r="2.6" fill="#ffd93b"/>' +
     '<circle class="twinkle" style="animation-delay:.7s" cx="' + n1(fx + fw * 0.6) + '" cy="' + n1(fBase - (fBase - fTop) * 0.36) + '" r="2.2" fill="#ffb52e"/></g>';
   /* Pizarra de menú y estanterías sobre la barra */
-  var mx = W * 0.66, mw = W * 0.3, my = H * 0.07, mh = FT * 0.4;
+  var mw = Math.min(W * 0.3, H * 0.64), mx = W * 0.96 - mw, my = H * 0.07, mh = FT * 0.4;
   var mfs = clamp(Math.min(W, H) * 0.04, 12, 27);
   s += '<rect x="' + n1(mx) + '" y="' + n1(my) + '" width="' + n1(mw) + '" height="' + n1(mh) + '" rx="14" fill="#2f4f4a" stroke="#8a5a2b" stroke-width="7"/>' +
     '<text x="' + n1(mx + mw / 2) + '" y="' + n1(my + mfs * 1.5) + '" text-anchor="middle" font-family="Baloo 2",sans-serif font-weight="800" font-size="' +
@@ -2899,16 +3017,28 @@ function layoutRoom(zoneId) {
   var r = worldEl.getBoundingClientRect();
   if (!r.width || !r.height) return;
   var floorFrac = { plaza: 0.52, cafe: 0.56, parque: 0.5, nido: 0.54 }[zoneId] || 0.52;
-  /* Adaptación a página web: en ventanas muy anchas la sala se
-     centra con una proporción máxima (sin estirarse deformada ni
-     quedar como columna de móvil) y el fondo acompaña a los lados;
-     en móvil y ventana pequeña aprovecha todo el espacio. */
-  var w = Math.min(r.width, r.height * 1.85), h = r.height;
+  /* Encuadre completo: el escenario y su fondo se expanden a todo
+     el ancho y todo el alto disponible, de borde a borde, también
+     en ventanas muy anchas (nada de columna centrada con laterales
+     de otro color). La barra flotante de abajo se superpone a la
+     nieve, pero el suelo caminable termina justo encima de ella:
+     se mide su alto real y los pies nunca pasan por debajo del
+     chat ni de los botones. El fondo sí sigue hasta el borde
+     inferior, detrás de la barra. */
+  var w = r.width, h = r.height;
+  var dockEl = $("#dock");
+  var dockClear = (dockEl ? dockEl.offsetHeight : 76) + 16;
+  document.documentElement.style.setProperty("--dock-clear", dockClear + "px");
+  var floorBottom = Math.max(h * floorFrac + 96, h - dockClear - 4);
+  /* Con poca altura (apaisado) el horizonte sube un poco para que
+     quede una franja de suelo caminable cómoda sobre la barra */
+  var floorTop = Math.min(h * floorFrac,
+    floorBottom - clamp(h * 0.34, 104, 340));
   roomGeom = { w: w, h: h, vw: r.width, vh: r.height,
-    ox: (r.width - w) / 2, oy: 0,
-    floorTop: h * floorFrac, floorBottom: h * 0.985,
-    base: Math.min(w, h * 1.55, 1280),
-    chickW: clamp(Math.min(w * 0.16, h * 0.22), 52, 118) };
+    ox: 0, oy: 0,
+    floorTop: floorTop, floorBottom: floorBottom,
+    base: Math.min(w * 0.94, h * 1.62, 1400),
+    chickW: clamp(Math.min(w * 0.16, h * 0.22), 52, 124) };
   var sc = $("#scenery");
   sc.innerHTML = ROOM_SCENERY[zoneId]();
   var svg = sc.querySelector("svg");
@@ -2919,7 +3049,7 @@ function layoutRoom(zoneId) {
   buildFurniture(zoneId);
   positionRoomButtons(zoneId);
   if (typeof resizeSnow === "function") resizeSnow();
-  /* Letreros pegados a las esquinas de la sala, también en web ancha */
+  /* Letreros pegados a las esquinas de la sala, sobre la barra */
   $("#signLeft").style.left = (roomGeom.ox + 8) + "px";
   $("#signRight").style.right = (roomGeom.ox + 8) + "px";
 }
@@ -3197,7 +3327,7 @@ var STAMP_DEFS = [
   { id: "confeti", icon: "confetti", color: "#9b72cf", bg: "#f1eafd",
     name: "¡Confeti!", hint: "Lanza confeti para celebrar con el barrio." },
   { id: "frase", icon: "chat", color: "#2a9d8f", bg: "#ddf3f0",
-    name: "Frase rápida", hint: "Di algo con 💬 Frases, sin tener que escribir." },
+    name: "Frase rápida", hint: "Di algo con 💬 Social, sin tener que escribir." },
   { id: "cafe", icon: "coffee", color: "#8a5a2b", bg: "#f3e7d7",
     name: "Descanso en la Cafetería", hint: "Siéntate un rato en la Cafetería." },
   { id: "compra", icon: "bag", color: "#e6396b", bg: "#ffe3ec",
@@ -3223,7 +3353,7 @@ var MISSION_DEFS = [
   { event: "confetti", icon: "confetti", goal: 2, reward: 5,
     text: "Lanza confeti 2 veces 🎉", unit: "confetis lanzados hoy" },
   { event: "quick", icon: "chat", goal: 2, reward: 5,
-    text: "Di 2 frases rápidas con 💬 Frases", unit: "frases rápidas hoy" },
+    text: "Di 2 frases rápidas con 💬 Social", unit: "frases rápidas hoy" },
   { event: "wave", icon: "hand", goal: 2, reward: 6,
     text: "Saluda 2 veces a los pollitos 👋", unit: "saludos hoy" }
 ];
