@@ -359,7 +359,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .mesa.micro .grouplabel{gap:2px}
 .mesa.micro .grouplabel .gdot{display:none}
 .mesa.micro .setgroup.full .grouplabel{padding:0 4px}
-.opp .mesa.ficha.micro .grouplabel{font-size:7px}
+.opp .mesa.ficha.micro .grouplabel{font-size:6.5px}
 .you .mesa.stacklabel.micro .grouplabel{font-size:8px}
 .empty-note{font-size:12.5px;color:var(--muted);font-weight:700}
 @media(max-width:640px){
@@ -596,12 +596,15 @@ button.pilechip:active{background:rgba(255,255,255,.3)}
   padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;position:relative;
   box-shadow:0 6px 15px rgba(2,32,24,.32),inset 0 0 0 3px rgba(255,255,255,.65);
   transform:rotate(var(--rot,0deg))}
-.pcard .band{padding:.5em .6em .42em;color:#fff;font-weight:850;font-size:.74em;letter-spacing:.04em;
-  text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:.35em;
+/* Cabecera con holgura: icono + nombre («DINERO», «COMODÍN»…) y la
+   pastilla del valor caben enteros incluso en la carta de mano más
+   estrecha, sin que la pastilla tape el nombre ni este se corte. */
+.pcard .band{padding:.5em .48em .42em;color:#fff;font-weight:850;font-size:.7em;letter-spacing:.015em;
+  text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:.3em;
   box-shadow:inset 0 -2px 4px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.4);flex:none}
-.pcard .band .bname{display:inline-flex;align-items:center;gap:.35em;overflow:hidden;white-space:nowrap}
-.pcard .band .bname svg{width:1.25em;height:1.25em;flex:none}
-.pcard .band .val{background:rgba(255,255,255,.95);color:#2c3a32;border-radius:999px;padding:.08em .45em;
+.pcard .band .bname{display:inline-flex;align-items:center;gap:.3em;overflow:hidden;white-space:nowrap;min-width:0}
+.pcard .band .bname svg{width:1.12em;height:1.12em;flex:none}
+.pcard .band .val{background:rgba(255,255,255,.95);color:#2c3a32;border-radius:999px;padding:.06em .38em;
   font-size:.88em;letter-spacing:0;white-space:nowrap;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .pcard .body{padding:.55em .65em .6em;flex:1;display:flex;flex-direction:column;min-height:0}
 .pcard .scene{height:1.85em;min-height:.85em;border-radius:.7em;flex:0 1 auto;display:grid;place-items:center;color:#fff;
@@ -614,6 +617,13 @@ button.pilechip:active{background:rgba(255,255,255,.3)}
 .pcard.rents4 .scene{height:1.42em;margin-bottom:.36em}
 .pcard.rents4 .cname{font-size:.98em}
 .pcard .cdesc{font-size:.76em;line-height:1.24;color:#4c5a52;font-weight:600;margin-top:.25em}
+/* Descripción larga («Mejora de barrio», «Robo sigiloso»…): la
+   escena cede alto y el texto va un punto menor, para que la
+   última línea nunca quede cortada por el borde inferior. */
+.pcard.longdesc .scene{height:1.12em;margin-bottom:.36em}
+.pcard.longdesc .cname{font-size:1em}
+.pcard.longdesc .cdesc{font-size:.72em;line-height:1.18;margin-top:.2em}
+.pcard.longname .scene{height:1.45em;margin-bottom:.4em}
 /* Alquileres en rejilla fija de 2 columnas: como mucho 2 filas y ninguna
    depende de cómo envuelva el texto, así la última fila nunca se recorta. */
 .pcard .rents{margin-top:auto;padding-top:.32em;font-size:.74em;font-weight:850;color:#33413a;
@@ -637,7 +647,9 @@ button.pilechip:active{background:rgba(255,255,255,.3)}
 .pcard .amount small{font-size:.5em}
 .pcard.money .cdesc{color:#2c6b4a;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.72em}
 button.pcard{cursor:pointer}
-.hand.fan .pcard .band .val{position:absolute;left:.45em;top:2.35em;z-index:2;
+/* En abanico la pastilla baja a la izquierda, ENTERA por debajo de
+   la cabecera: nunca tapa el nombre de la carta («DINERO»). */
+.hand.fan .pcard .band .val{position:absolute;left:.45em;top:2.78em;z-index:2;
   box-shadow:0 2px 5px rgba(2,32,24,.35)}
 .hand .pcard.sel{transform:translateY(-15px) scale(1.055) rotate(0deg);z-index:60 !important;
   outline:3.5px solid var(--gold);outline-offset:-1px;
@@ -988,6 +1000,20 @@ button.pcard{cursor:pointer}
   .opps[data-n="3"] .opp .mesa,.opps[data-n="4"] .opp .mesa{grid-column:1;grid-row:3}
   .opps[data-n="3"] .opp .avatar,.opps[data-n="4"] .opp .avatar{
     width:24px;height:24px;font-size:13px}
+}
+/* Ventana baja y estrecha: la cabecera rival vuelve a una fila y
+   ese alto va a las fichas, que si no se cortaban con muchos
+   barrios (5 jugadores en 800×600). */
+@media(min-width:761px) and (max-width:1100px) and (min-height:521px) and (max-height:719px){
+  .opps[data-n="3"] .opp,.opps[data-n="4"] .opp{
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto minmax(0,1fr);column-gap:6px;row-gap:0}
+  .opps[data-n="3"] .opp .row1,.opps[data-n="4"] .opp .row1{grid-column:1;grid-row:1}
+  .opps[data-n="3"] .opp .meta,.opps[data-n="4"] .opp .meta{
+    grid-column:2;grid-row:1}
+  .opps[data-n="3"] .opp .mesa,.opps[data-n="4"] .opp .mesa{grid-column:1/-1;grid-row:2}
+  .opp .setsdots{display:none}
+  .opp .setcount{display:inline}
 }
 .detailgroup{margin:0 0 14px;text-align:left}
 .sheet>.bigbtn:last-child{position:sticky;bottom:0;box-shadow:0 -8px 20px rgba(0,0,0,.25)}
@@ -1957,6 +1983,38 @@ function mesaHTML(p, short, movableWilds){
 /* Escala las mini-cartas de cada mesa para que todos los grupos quepan
    dentro de su zona (ancho y alto medidos), sin cortarse jamás. */
 const mesaCache = new WeakMap();
+/* ¿Cabe la mesa entera (todos los grupos, sin cortes) con fichas de
+   mw px y la etiqueta en el modo dado? Deja la mesa puesta en ese
+   tamaño/modo, así quien busca solo tiene que quedarse con el
+   último que probó. */
+function mesaFitsAt(el, mw, stack, short){
+  const W = el.clientWidth, H = el.clientHeight;
+  if(!W || !H) return false;
+  el.classList.toggle("stacklabel", !!stack);
+  el.classList.toggle("shortcard", !!short);
+  el.classList.toggle("tiny", mw < 38);
+  el.classList.toggle("micro", mw < 24);
+  el.style.setProperty("--mw", mw + "px");
+  /* scrollWidth/Height no siempre delatan el desborde cuando el
+     contenido va centrado (se corta por arriba y por la izquierda
+     sin crecer el scroll): se comprueba grupo a grupo que todo
+     queda dentro de la mesa, sin cortes. */
+  if(el.scrollHeight > H + 1 || el.scrollWidth > W + 1) return false;
+  const box = el.getBoundingClientRect();
+  for(const g of el.querySelectorAll(".setgroup")){
+    const r = g.getBoundingClientRect();
+    if(r.top < box.top - 1 || r.bottom > box.bottom + 1
+       || r.left < box.left - 1 || r.right > box.right + 1) return false;
+  }
+  return true;
+}
+function mesaGroupsSig(el){
+  return Array.from(el.querySelectorAll(".setgroup")).map(g=>
+    g.dataset.set+":"+g.dataset.cards
+    +(g.classList.contains("full")?"F":"")
+    +(g.querySelector(".wildbadge")?"W":"")
+    +":"+(g.querySelector(".grouplabel")||{}).textContent).join(",");
+}
 function layoutMesa(el, maxW, isOpp, forceStack){
   if(!el) return {mw:0, stack:false};
   const groups = el.querySelectorAll(".setgroup");
@@ -1990,10 +2048,7 @@ function layoutMesa(el, maxW, isOpp, forceStack){
      una mesa podía quedarse con un tamaño distinto al resto. */
   const sig = W+"x"+H+"|"+maxW+"|"+ov+"|"+(ficha?"f":"")
     +"|"+(forceStack==null?"":forceStack?"S":"L")+"|"
-    + Array.from(groups).map(g=>g.dataset.set+":"+g.dataset.cards
-        +(g.classList.contains("full")?"F":"")
-        +(g.querySelector(".wildbadge")?"W":"")
-        +":"+(g.querySelector(".grouplabel")||{}).textContent).join(",");
+    + mesaGroupsSig(el);
   const cached = mesaCache.get(el);
   if(cached && cached.sig === sig){
     el.classList.toggle("ficha", ficha);
@@ -2006,29 +2061,10 @@ function layoutMesa(el, maxW, isOpp, forceStack){
     el.style.setProperty("--miniW", cached.mw + "px");
     return {mw:cached.mw, stack:cached.stack};
   }
-  const all = Array.from(groups);
-  all.forEach(g=>{ g.style.display = ""; });
+  Array.from(groups).forEach(g=>{ g.style.display = ""; });
   el.classList.toggle("ficha", ficha);
   el.style.setProperty("--ov", ov);
-  const box = el.getBoundingClientRect();
-  function fitsAt(mw, stack, short){
-    el.classList.toggle("stacklabel", stack);
-    el.classList.toggle("shortcard", short);
-    el.classList.toggle("tiny", mw < 38);
-    el.classList.toggle("micro", mw < 24);
-    el.style.setProperty("--mw", mw + "px");
-    /* scrollWidth/Height no siempre delatan el desborde cuando el
-       contenido va centrado (se corta por arriba y por la izquierda
-       sin crecer el scroll): se comprueba grupo a grupo que todo
-       queda dentro de la mesa, sin cortes. */
-    if(el.scrollHeight > H + 1 || el.scrollWidth > W + 1) return false;
-    for(const g of all){
-      const r = g.getBoundingClientRect();
-      if(r.top < box.top - 1 || r.bottom > box.bottom + 1
-         || r.left < box.left - 1 || r.right > box.right + 1) return false;
-    }
-    return true;
-  }
+  const fitsAt = (mw, stack, short)=>mesaFitsAt(el, mw, stack, short);
   /* forceStack: layoutMesas impone el mismo modo de etiqueta a
      todos los rivales, para que la ficha completa (carta +
      etiqueta) mida lo mismo en Luna, Marco y Vera aunque el
@@ -2040,8 +2076,8 @@ function layoutMesa(el, maxW, isOpp, forceStack){
   if(forceStack != null) modes = modes.filter(m=>m.stack === forceStack);
   let best = null;
   for(const mode of modes){
-    let mw = 10;
-    for(let w = maxW; w >= 10; w -= 1){
+    let mw = 8;
+    for(let w = maxW; w >= 8; w -= 1){
       if(fitsAt(w, mode.stack, mode.short)){ mw = w; break; }
     }
     /* A igualdad casi, se prefiere el modo anterior en la lista:
@@ -2075,32 +2111,49 @@ function layoutMesas(){
   if(w < 640 && maxGroups >= 6) cap = 40;
   else if(w < 640 && maxGroups >= 4) cap = 44;
   if(!mesas.length) return;
-  const first = mesas.map(el=>layoutMesa(el, cap, true));
-  /* Mismo tamaño Y mismo modo de etiqueta para todos: si la mesa
-     más apretada necesita la etiqueta apilada, todas la apilan
-     (también la del panel ancho), y viceversa. Así la ficha de
-     Vera mide exactamente como las de Luna y Marco, centrada en
-     su panel. Si al forzar el modo alguna mesa encoge, manda ese
-     nuevo mínimo y se repite hasta que todas coinciden. */
-  const forceStack = first.some(f=>f.mw > 0 && f.stack);
-  let shared = Math.min.apply(null, first.map(f=>f.mw).filter(v=>v > 0));
-  for(let i = 0; i < 4; i++){
-    const fits = mesas.map(el=>layoutMesa(el, shared, true, forceStack).mw);
-    const next = Math.min.apply(null, fits.filter(v=>v > 0));
-    if(next >= shared){ shared = next; break; }
-    shared = next;
+  /* UN solo tamaño y UN solo modo de etiqueta para TODOS los
+     rivales, buscado contra todas las mesas a la vez: se prueba
+     del tope hacia abajo y se elige el mayor tamaño con el que
+     cada mesa cabe entera (a igualdad, etiqueta en una línea).
+     Así la uniformidad es por construcción, también con 7+
+     barrios en el panel ancho: o Vera envuelve a dos filas con
+     el mismo tamaño que Luna y Marco, o todas bajan igual; nunca
+     una mesa se encoge sola para caber en una fila. El resultado
+     se cachea por la firma conjunta (tamaños de mesa y barrios),
+     para no repetir la búsqueda en cada render. */
+  const sig = cap + "|" + mesas.map(el=>
+    el.clientWidth+"x"+el.clientHeight+"|"+mesaGroupsSig(el)).join(";");
+  let shared, stack;
+  if(oppLayoutCache.sig === sig){
+    shared = oppLayoutCache.mw; stack = oppLayoutCache.stack;
+  } else {
+    shared = 8; stack = true;
+    outer:
+    for(let mw = cap; mw >= 8; mw--){
+      for(const st of [false, true]){
+        let ok = true;
+        for(const el of mesas){
+          el.classList.add("ficha");
+          el.style.setProperty("--ov", -0.66);
+          if(!mesaFitsAt(el, mw, st, false)){ ok = false; break; }
+        }
+        if(ok){ shared = mw; stack = st; break outer; }
+      }
+    }
+    oppLayoutCache = {sig:sig, mw:shared, stack:stack};
   }
   mesas.forEach(el=>{
-    /* Uniformidad garantizada: aunque una mesa pudiera crecer,
-       se queda en el tamaño común que marca la más llena. */
-    if((parseFloat(el.style.getPropertyValue("--mw")) || 0) !== shared){
-      el.style.setProperty("--mw", shared + "px");
-      el.style.setProperty("--miniW", shared + "px");
-      el.classList.toggle("tiny", shared < 38);
-      el.classList.toggle("micro", shared < 24);
-    }
+    el.classList.add("ficha");
+    el.classList.toggle("stacklabel", stack);
+    el.classList.remove("shortcard");
+    el.classList.toggle("tiny", shared < 38);
+    el.classList.toggle("micro", shared < 24);
+    el.style.setProperty("--ov", -0.66);
+    el.style.setProperty("--mw", shared + "px");
+    el.style.setProperty("--miniW", shared + "px");
   });
 }
+let oppLayoutCache = {sig:"", mw:0, stack:false};
 function dotsHTML(p){
   const done = completeSets(p);
   return [0,1,2].map(i => done[i]
@@ -2141,7 +2194,7 @@ function cardHTML(c, opts){
       + Array.from({length:s.need},()=>"<i></i>").join("") + '</div>'
       + '<div class="rents">'+s.rents.map((r,i)=>"<span>"+(i+1)+" → "+r+" M</span>").join("")+"</div>";
   } else if(c.type==="wild"){
-    cls += " wild";
+    cls += " wild longdesc";
     band = '<div class="band" style="background:linear-gradient(90deg,#c93a2e,#e07b24,#d9a400,#1d7a4f,#3d8bfd,#7b4fd0)">'
       + '<span class="bname">'+icon("star")+'<span>Comodín</span></span><span class="val">0 M</span></div>';
     body = '<div class="scene" style="background:linear-gradient(135deg,#c93a2e,#e07b24 25%,#d9a400 45%,#1d7a4f 65%,#3d8bfd 85%,#7b4fd0)">'
@@ -2150,8 +2203,11 @@ function cardHTML(c, opts){
       + '<div class="cdesc" style="text-align:center">Vale por el barrio que elijas y puedes moverlo en tu turno.</div>';
   } else if(c.type==="money"){
     cls += " money";
+    /* La pastilla lleva el valor, como en el resto de cartas: la
+       de «BANCO» era tan ancha que tapaba la cabecera «DINERO»
+       en la mano; que va al banco ya lo dice el cuerpo. */
     band = '<div class="band" style="background:linear-gradient(180deg,#23895c,#17603e)">'
-      + '<span class="bname">'+icon("banknote")+'<span>Dinero</span></span><span class="val">Banco</span></div>';
+      + '<span class="bname">'+icon("banknote")+'<span>Dinero</span></span><span class="val">'+c.value+' M</span></div>';
     body = '<span class="corner tl">'+c.value+'</span><span class="corner br">'+c.value+'</span>'
       + '<div class="amount">'+c.value+'<small> M</small></div><div class="cdesc">Al banco</div>';
   } else {
@@ -2161,6 +2217,7 @@ function cardHTML(c, opts){
       title = "Alquiler: "+c.colors.map(k=>SETS[k].name).join(" / ");
       desc = "Todos te pagan el alquiler de uno de esos barrios.";
     }
+    if(desc.length >= 52 || title.length >= 16) cls += " longdesc";
     band = '<div class="band" style="background:linear-gradient(180deg,'+a.color+'e6,'+a.color+')">'
       + '<span class="bname">'+icon(a.icon)+'<span>Acción</span></span>'
       + '<span class="val">'+c.value+' M</span></div>';
@@ -2321,7 +2378,10 @@ function layoutHand(){
       minOppH = 118;
       youH = (youG === 0 ? 168 : youG <= 3 ? 204 : youG <= 6 ? 202 : 206)
         + vAdj * 0.6;
-      minYouH = 166;
+      /* Ventana baja: tu mesa cede más antes que aplastar los
+         paneles rivales (quedaban de 18px y las fichas se
+         cortaban); a altura normal no cambia nada. */
+      minYouH = vh < 720 ? 132 : 166;
     }
     /* La mano se reserva PRIMERO y su tamaño solo depende de la
        pantalla y del nº de jugadores (fijo en la partida), nunca de
@@ -2342,7 +2402,10 @@ function layoutHand(){
         - (nOpp === 4 ? 7 : nOpp === 3 ? 2 : 0);
       handH = handRowsH(maxW);
     } else {
-      maxW = Math.min(150, Math.max(106, vh * 0.178));
+      /* En ventana baja la mano cede un poco de tamaño (sin saltos:
+         a 800px de alto es el de siempre) para que las mesas no
+         queden aplastadas. */
+      maxW = Math.min(150, Math.max(92, Math.min(vh * 0.178, vh * 0.16 + 14)));
       handH = maxW * 1.42 + rise + padB;
     }
     let rest = budget - handH;
@@ -2351,10 +2414,12 @@ function layoutHand(){
          vez en proporción a su margen: si tu mesa cediera primero
          hasta el mínimo (lo de antes), con la ventana baja tu
          carta quedaba diminuta con la etiqueta pegada. En
-         ordenador, primero tu mesa y luego las rivales. Solo en
-         pantallas extremas se baja de los mínimos (las fichas
-         escalan y ningún barrio se oculta). */
-      if(mobile){
+         ordenador a altura normal, primero tu mesa y luego las
+         rivales; con la ventana baja también ceden las dos en
+         proporción, para no aplastar ninguna. Solo en pantallas
+         extremas se baja de los mínimos (las fichas escalan y
+         ningún barrio se oculta). */
+      if(mobile || vh < 720){
         let excess = oppH + youH - rest;
         const youRoom = Math.max(0, youH - minYouH);
         const oppRoom = Math.max(0, oppH - minOppH);
@@ -2375,7 +2440,8 @@ function layoutHand(){
           oppH = Math.max(minOppH, oppH - (oppH + youH - rest));
       }
       if(oppH + youH > rest)
-        oppH = Math.max(oppRows * 78 + (oppRows - 1) * 6, rest - youH);
+        oppH = Math.max(mobile ? oppRows * 78 + (oppRows - 1) * 6 : minOppH,
+                        rest - youH);
       if(oppH + youH > rest)
         youH = Math.max(84, rest - oppH);
       if(oppH + youH > rest){
