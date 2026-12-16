@@ -13,7 +13,7 @@
       (function () {
         try {
           var s = (window.location.search || "") + (window.location.hash || "");
-          if (/(^|[?&#])r=/.test(s) || /AI1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[0-9a-fA-F]{4}/.test(s)) {
+          if (/(^|[?&#])r=/.test(s) || /AI[12]\.[A-Za-z0-9_-]+/.test(s)) {
             document.documentElement.classList.add("private-link");
           }
         } catch (e) { /* the main script still locks the view */ }
@@ -2332,8 +2332,22 @@
            wishlist. Tokens from draws made before wishlists existed simply
            have no "wish" field and still open exactly as before. The payload
            is scrambled with a random salt so the names are not readable at a
-           glance. */
+           glance.
+
+           Current format ("AI2."): the same information packed as compact
+           binary (no JSON keys, draw id and timestamp as numbers, length-
+           prefixed names/wishlist), compressed with a small built-in LZ
+           compressor seeded with common Spanish/URL fragments when that
+           actually shrinks it (otherwise stored as-is), scrambled, and
+           written as base64url without padding — one short segment instead
+           of the old four. Compression is synchronous and dependency-free,
+           so it works in every browser that can open the card, including
+           ones without CompressionStream. Old "AI1." tokens (JSON payload,
+           salt/checksum segments) still decode exactly as before, so every
+           link already sent keeps opening; only newly generated tokens use
+           the short format. */
         var KEY_SEED = "amigo-invisible-v1";
+        var KEY_SEED_V2 = "amigo-invisible-v2";
 
         function crc16(bytes) {
           var crc = 0xffff;
@@ -2346,9 +2360,9 @@
           }
           return crc;
         }
-        function keystream(saltBytes, length) {
+        function keystream(saltBytes, length, seed) {
           var state = 2166136261 >>> 0;
-          var seedStr = KEY_SEED;
+          var seedStr = seed || KEY_SEED;
           var i, c;
           for (i = 0; i < seedStr.length; i++) {
             state ^= seedStr.charCodeAt(i);
@@ -2381,7 +2395,26 @@
           for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
           return bytes;
         }
-        function encodeToken(payload) {
+        // Shared content rules for both token formats. A missing or nonsense
+        // date never blocks the card: it is simply not shown (old links may
+        // not carry one).
+        function validatePayload(payload) {
+          if (!payload || !payload.from || !payload.to || payload.from === payload.to ||
+              typeof payload.from !== "string" || typeof payload.to !== "string" ||
+              payload.from.length > 60 || payload.to.length > 60 ||
+              (payload.wish !== undefined &&
+                (typeof payload.wish !== "string" || !payload.wish.trim() ||
+                 payload.wish.length > MAX_WISH_LENGTH)) ||
+              !/^[A-Z0-9]{6}$/.test(payload.draw || "")) {
+            throw new Error("contenido");
+          }
+          if (typeof payload.ts !== "number" || !isFinite(payload.ts) ||
+              payload.ts <= 0 || payload.ts > 4102444800000) {
+            delete payload.ts;
+          }
+          return payload;
+        }
+        function encodeTokenV1(payload) {
           var plain = new TextEncoder().encode(JSON.stringify(payload));
           var salt = new Uint8Array(6);
           crypto.getRandomValues(salt);
@@ -2392,7 +2425,7 @@
           while (check.length < 4) check = "0" + check;
           return "AI1." + bytesToB64url(salt) + "." + bytesToB64url(scrambled) + "." + check;
         }
-        function decodeToken(token) {
+        function decodeTokenV1(token) {
           var parts = String(token).trim().split(".");
           if (parts.length !== 4 || parts[0] !== "AI1") throw new Error("formato");
           var salt = b64urlToBytes(parts[1]);
@@ -2404,37 +2437,295 @@
           while (check.length < 4) check = "0" + check;
           if (check !== parts[3].toLowerCase()) throw new Error("checksum");
           var payload = JSON.parse(new TextDecoder().decode(plain));
-          if (!payload || payload.v !== 1 || !payload.from || !payload.to || payload.from === payload.to ||
-              typeof payload.from !== "string" || typeof payload.to !== "string" ||
-              payload.from.length > 60 || payload.to.length > 60 ||
-              (payload.wish !== undefined &&
-                (typeof payload.wish !== "string" || !payload.wish.trim() ||
-                 payload.wish.length > MAX_WISH_LENGTH)) ||
-              !/^[A-Z0-9]{6}$/.test(payload.draw || "")) {
-            throw new Error("contenido");
+          if (!payload || payload.v !== 1) throw new Error("contenido");
+          return validatePayload(payload);
+        }
+        /* ----- Short format (AI2) -----
+           Plain layout, before optional compression and scrambling:
+             flags(1) drawId packed base36(4) [timestamp varint]
+             fromLen(1) fromUtf8  toLen(1) toUtf8  [wishLen varint wishUtf8]
+           Token: "AI2." + base64url( salt(3) mode(1) crc16-of-plain(2)
+           scrambled-data ), no padding. mode 1 = LZ-compressed, 0 = stored
+           as-is (used whenever compression would not shrink it, e.g. a very
+           short card), so the short format is never longer than the compact
+           payload itself. */
+        var LZ_DICTIONARY =
+          "https://www. http://www. https:// http:// .com/ .es/ .com .es " +
+          "amazon elcorteingles mediamarkt fnac ikea zara decathlon tienda " +
+          "de la el en y a los las un una unos unas para con sin por que " +
+          "me gusta quiero necesito libro libros calcetines camiseta " +
+          "zapatillas planta chocolate cafe vino cerveza juego juegos " +
+          "pelicula musica ropa talla color negro blanco rojo azul verde " +
+          "grande pequeno nuevo cocina casa deporte invierno verano " +
+          "cumpleanos regalo sorpresa vale tarjeta dinero, . - / _ ? = & %";
+        var lzDictionaryBytes = null;
+        function lzDict() {
+          if (!lzDictionaryBytes) {
+            lzDictionaryBytes = new TextEncoder().encode(LZ_DICTIONARY);
           }
-          // A missing or nonsense date never blocks the card: it is simply
-          // not shown (old links may not carry one).
-          if (typeof payload.ts !== "number" || !isFinite(payload.ts) ||
-              payload.ts <= 0 || payload.ts > 4102444800000) {
-            delete payload.ts;
+          return lzDictionaryBytes;
+        }
+        // LZSS: groups of 8 items behind a control byte (bit set = match).
+        // A match is 2 bytes: 12-bit offset back into dictionary+output,
+        // 4-bit length (3..18). Overlapping matches are allowed, so runs
+        // and repeated URL slugs collapse well.
+        function lzCompress(plain) {
+          var dict = lzDict();
+          var buf = new Uint8Array(dict.length + plain.length);
+          buf.set(dict, 0);
+          buf.set(plain, dict.length);
+          var end = buf.length;
+          var index = {};
+          var inserted = 0;
+          function keyAt(pos) {
+            return (buf[pos] << 16) | (buf[pos + 1] << 8) | buf[pos + 2];
           }
-          return payload;
+          function insertUpTo(pos) {
+            while (inserted < pos) {
+              if (inserted + 2 < end) {
+                var key = keyAt(inserted);
+                (index[key] || (index[key] = [])).push(inserted);
+              }
+              inserted++;
+            }
+          }
+          function findMatch(pos) {
+            var bestLen = 0, bestOff = 0;
+            if (pos + 2 >= end) return { len: 0, off: 0 };
+            var candidates = index[keyAt(pos)] || [];
+            var maxLen = Math.min(18, end - pos);
+            var checked = 0;
+            for (var i = candidates.length - 1; i >= 0 && checked < 128; i--) {
+              var cand = candidates[i];
+              var off = pos - cand;
+              if (off < 1) continue;
+              if (off > 4095) break; // older candidates are only further
+              checked++;
+              var len = 0;
+              while (len < maxLen && buf[cand + len] === buf[pos + len]) len++;
+              if (len > bestLen) {
+                bestLen = len;
+                bestOff = off;
+                if (len >= maxLen) break;
+              }
+            }
+            return bestLen >= 3 ? { len: bestLen, off: bestOff } : { len: 0, off: 0 };
+          }
+          var out = [];
+          var pos = dict.length;
+          while (pos < end) {
+            var controlAt = out.length;
+            out.push(0);
+            var control = 0;
+            for (var item = 0; item < 8 && pos < end; item++) {
+              insertUpTo(pos);
+              var match = findMatch(pos);
+              if (match.len && match.len < 18 && pos + 1 < end) {
+                // Lazy step: a literal now can unlock a longer match next.
+                insertUpTo(pos + 1);
+                var next = findMatch(pos + 1);
+                if (next.len > match.len + 1) match = { len: 0, off: 0 };
+              }
+              if (match.len) {
+                control |= (1 << item);
+                var off1 = match.off - 1;
+                out.push(off1 >> 4);
+                out.push(((off1 & 0x0f) << 4) | (match.len - 3));
+                pos += match.len;
+              } else {
+                out.push(buf[pos]);
+                pos += 1;
+              }
+            }
+            out[controlAt] = control;
+          }
+          return new Uint8Array(out);
+        }
+        function lzDecompress(data) {
+          var dict = lzDict();
+          var buf = Array.prototype.slice.call(dict);
+          var i = 0;
+          while (i < data.length) {
+            var control = data[i++];
+            for (var item = 0; item < 8; item++) {
+              if (i >= data.length) break; // padding bits of the last group
+              if (control & (1 << item)) {
+                if (i + 1 >= data.length) throw new Error("formato");
+                var off = (((data[i] << 4) | (data[i + 1] >> 4)) + 1);
+                var len = (data[i + 1] & 0x0f) + 3;
+                i += 2;
+                if (off > buf.length) throw new Error("formato");
+                for (var k = 0; k < len; k++) buf.push(buf[buf.length - off]);
+              } else {
+                buf.push(data[i++]);
+              }
+              // Legit payloads are well under this (600-char wishlist plus
+              // two names); anything bigger is a damaged/crafted token.
+              if (buf.length - dict.length > 4096) throw new Error("formato");
+            }
+          }
+          return new Uint8Array(buf.slice(dict.length));
+        }
+        function writeVarint(out, value) {
+          var v = value;
+          do {
+            var byte = v % 128;
+            v = Math.floor(v / 128);
+            out.push(v ? byte | 0x80 : byte);
+          } while (v);
+        }
+        function packPayloadV2(payload) {
+          var encoder = new TextEncoder();
+          var from = encoder.encode(payload.from);
+          var to = encoder.encode(payload.to);
+          var wish = payload.wish ? encoder.encode(payload.wish) : null;
+          if (from.length > 255 || to.length > 255 ||
+              !/^[A-Z0-9]{6}$/.test(payload.draw || "")) return null;
+          var hasTs = typeof payload.ts === "number" && isFinite(payload.ts) &&
+            payload.ts > 0 && payload.ts <= 4102444800000;
+          var out = [(wish ? 1 : 0) | (hasTs ? 2 : 0)];
+          var packed = 0;
+          for (var i = 0; i < 6; i++) {
+            var code = payload.draw.charCodeAt(i);
+            packed = packed * 36 + (code <= 57 ? code - 48 : code - 55);
+          }
+          out.push((packed >>> 24) & 0xff, (packed >>> 16) & 0xff,
+                   (packed >>> 8) & 0xff, packed & 0xff);
+          if (hasTs) writeVarint(out, Math.floor(payload.ts));
+          out.push(from.length);
+          from.forEach(function (b) { out.push(b); });
+          out.push(to.length);
+          to.forEach(function (b) { out.push(b); });
+          if (wish) {
+            writeVarint(out, wish.length);
+            wish.forEach(function (b) { out.push(b); });
+          }
+          return new Uint8Array(out);
+        }
+        function unpackPayloadV2(plain) {
+          var pos = 0;
+          function need(n) { if (pos + n > plain.length) throw new Error("formato"); }
+          function readVarint() {
+            var value = 0, shift = 1, byte, count = 0;
+            do {
+              need(1);
+              byte = plain[pos++];
+              value += (byte & 0x7f) * shift;
+              shift *= 128;
+              if (++count > 7) throw new Error("formato");
+            } while (byte & 0x80);
+            return value;
+          }
+          function readText(len) {
+            need(len);
+            var bytes = plain.slice(pos, pos + len);
+            pos += len;
+            return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+          }
+          need(5);
+          var flags = plain[pos++];
+          if (flags & ~3) throw new Error("formato");
+          var packed = ((plain[pos] << 24) | (plain[pos + 1] << 16) |
+                        (plain[pos + 2] << 8) | plain[pos + 3]) >>> 0;
+          pos += 4;
+          if (packed >= 2176782336) throw new Error("formato"); // 36^6
+          var draw = "";
+          var rest = packed;
+          for (var i = 0; i < 6; i++) {
+            var digit = rest % 36;
+            draw = String.fromCharCode(digit < 10 ? 48 + digit : 55 + digit) + draw;
+            rest = Math.floor(rest / 36);
+          }
+          var payload = { v: 2, draw: draw };
+          if (flags & 2) payload.ts = readVarint();
+          need(1);
+          payload.from = readText(plain[pos++]);
+          need(1);
+          payload.to = readText(plain[pos++]);
+          if (flags & 1) payload.wish = readText(readVarint());
+          if (pos !== plain.length) throw new Error("formato");
+          return validatePayload(payload);
+        }
+        function encodeToken(payload) {
+          var plain = packPayloadV2(payload);
+          // Anything that cannot be packed losslessly (never happens with
+          // the app's own name/wishlist limits) keeps the old format rather
+          // than risking a card that does not open.
+          if (!plain) return encodeTokenV1(payload);
+          var compressed = lzCompress(plain);
+          var useCompressed = compressed.length < plain.length;
+          var data = useCompressed ? compressed : plain;
+          var salt = new Uint8Array(3);
+          crypto.getRandomValues(salt);
+          var stream = keystream(salt, data.length, KEY_SEED_V2);
+          var check = crc16(plain);
+          var blob = new Uint8Array(6 + data.length);
+          blob.set(salt, 0);
+          blob[3] = useCompressed ? 1 : 0;
+          blob[4] = (check >> 8) & 0xff;
+          blob[5] = check & 0xff;
+          for (var i = 0; i < data.length; i++) blob[6 + i] = data[i] ^ stream[i];
+          return "AI2." + bytesToB64url(blob);
+        }
+        function decodeTokenV2(token) {
+          var body = String(token).trim().slice(4);
+          if (!/^[A-Za-z0-9_-]+$/.test(body)) throw new Error("formato");
+          var blob = b64urlToBytes(body);
+          if (blob.length < 7 || blob.length > 8192) throw new Error("formato");
+          var mode = blob[3];
+          if (mode !== 0 && mode !== 1) throw new Error("formato");
+          var data = blob.slice(6);
+          var stream = keystream(blob.slice(0, 3), data.length, KEY_SEED_V2);
+          for (var i = 0; i < data.length; i++) data[i] ^= stream[i];
+          var plain = mode === 1 ? lzDecompress(data) : data;
+          if (crc16(plain) !== ((blob[4] << 8) | blob[5])) {
+            throw new Error("checksum");
+          }
+          return unpackPayloadV2(plain);
+        }
+        function decodeToken(token) {
+          var text = String(token).trim();
+          if (text.indexOf("AI2.") === 0) return decodeTokenV2(text);
+          return decodeTokenV1(text);
         }
         // Find a token anywhere in pasted text: a bare code, a full individual
         // link (token in the query and/or the fragment), or the whole ready-made
         // message. Tolerates URL-encoding and line breaks / spaces introduced
-        // when a long link is copied through a messaging app.
+        // when a long link is copied through a messaging app. A short-format
+        // token has no internal separators, so when whitespace removal has
+        // glued the following words onto it, trailing characters are trimmed
+        // until the checksum-valid token remains; a genuinely truncated
+        // token never validates and is returned as-is so the caller can
+        // show the clear «incompleto» error.
         function extractToken(text) {
           var raw = String(text || "");
           var candidates = [raw];
           try { candidates.push(decodeURIComponent(raw)); } catch (e) { /* keep raw */ }
           candidates.push(raw.replace(/\s+/g, ""));
+          var firstMatch = null;
           for (var i = 0; i < candidates.length; i++) {
-            var match = candidates[i].match(/AI1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[0-9a-fA-F]{4}/);
-            if (match) return match[0];
+            var match = candidates[i].match(
+              /AI2\.[A-Za-z0-9_-]+|AI1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[0-9a-fA-F]{4}/);
+            if (!match) continue;
+            if (!firstMatch) firstMatch = match[0];
+            try {
+              decodeToken(match[0]);
+              return match[0];
+            } catch (e) { /* try trimming / next candidate */ }
+            // Only the whitespace-stripped candidate can have glued extra
+            // words onto the token; a bounded token that fails is simply
+            // truncated or damaged and must stay an error.
+            if (i === 2 && match[0].indexOf("AI2.") === 0) {
+              for (var end = match[0].length - 1; end > 12; end--) {
+                var trimmed = match[0].slice(0, end);
+                try {
+                  decodeToken(trimmed);
+                  return trimmed;
+                } catch (e) { /* keep trimming */ }
+              }
+            }
           }
-          return null;
+          return firstMatch;
         }
 
         /* ================= Draw ================= */
@@ -2544,14 +2835,22 @@
         //
         // So: when the app is opened top-level on a normal http(s) hosting,
         // each individual link is built from the page's own current address
-        // (origin + path, with any query/fragment stripped). The public Muse
-        // link is kept only as a fallback for Muse's internal view — inside
-        // its iframe / on a muse.ai host / on an internal space route — where
-        // the current address is an internal gateway URL that must never be
-        // handed out as a shareable link. In that fallback case the token is
-        // still carried in both the query (?r=TOKEN) and the fragment
-        // (#r=TOKEN), and the ready-made message includes the bare code as a
-        // backup for «Abrir mi código».
+        // (origin + path, with any query/fragment stripped) and the token
+        // travels ONLY in the fragment (#r=TOKEN): the link is roughly half
+        // as long as the old query+fragment duplication, and the fragment
+        // is never sent to the server, so the assignment stays between the
+        // link and the recipient's browser. The public Muse link is kept
+        // only as a fallback for Muse's internal view — inside its iframe /
+        // on a muse.ai host / on an internal space route — where the
+        // current address is an internal gateway URL that must never be
+        // handed out as a shareable link. Even in that fallback the token
+        // travels only in the fragment: the Muse shell passes neither the
+        // query nor the fragment through to the app, so duplicating it in
+        // the query would only expose it to the server (and its logs)
+        // without opening anything; the ready-made message includes the
+        // bare code as a backup for «Abrir mi código» instead. Links
+        // already sent in the old duplicated form (or with only the query,
+        // or only the fragment) keep opening exactly as before.
         var APP_LINK = "https://muse.ai/s/amigo-invisible-wa6xk5rryjxue/xzF2knSmbYu2YiRuszhostFraGdpjb2-80uOhZ-5rP0";
 
         function currentPageBase() {
@@ -2579,8 +2878,7 @@
         }
 
         function individualLink(link) {
-          var base = currentPageBase() || APP_LINK;
-          return base + "?r=" + link.token + link.fragment;
+          return (currentPageBase() || APP_LINK) + "#r=" + link.token;
         }
 
         function messageFor(link) {
@@ -2729,7 +3027,7 @@
           var baseNote = $("link-base-note");
           if (baseNote) {
             baseNote.textContent = currentPageBase()
-              ? "Estás en la página independiente, así que cada enlace lleva la dirección de esta página: al tocarlo, tu amigo llegará directamente a su tarjeta privada, sin pegar ningún código."
+              ? "Estás en la página independiente, así que cada enlace lleva la dirección de esta página y el código solo tras la almohadilla (#): es mucho más corto que antes, no viaja al servidor, y al tocarlo tu amigo llegará directamente a su tarjeta privada, sin pegar ningún código. Los enlaces antiguos que ya hubieras enviado siguen funcionando igual."
               : "Estás dentro de Muse, y su enlace compartido no pasa el código individual a la app: si envías solo el enlace, tu amigo tendrá que pegar el código de respaldo en «Abrir mi código». Para que el enlace abra directamente su tarjeta, genera los enlaces desde la página independiente de la app. Mientras tanto, envía mejor el «mensaje listo», que ya incluye ese código de respaldo.";
           }
           var sentCount = draw.links.filter(function (l) { return l.sent; }).length;
@@ -3466,8 +3764,9 @@
           }
         });
 
-        /* Individual link: the token travels in both the query (?r=TOKEN) and
-           the fragment (#r=TOKEN), and either one opens straight to the sealed
+        /* Individual link: new links carry the token only in the fragment
+           (#r=TOKEN); old links may carry it in the query (?r=TOKEN), in
+           both, or as a bare code. Any of those opens straight to the sealed
            card in the locked private view — no «Abrir mi código», no pasting.
            (The old version only read an exact "#r=" fragment, so if the share
            shell or the messaging app dropped or re-wrote the fragment, the
