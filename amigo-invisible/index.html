@@ -1083,7 +1083,7 @@
             <ol>
               <li>En la tarjeta de cada amigo, pulsa «Copiar enlace individual» (o «Compartir enlace» si aparece): se copia la dirección completa, lista para enviar. Si tu móvil bloquea la copia automática, se abrirá una caja con el enlace seleccionado para copiarlo a mano: nunca se dará por copiado si no lo está.</li>
               <li>Pégala en WhatsApp (o donde quieras) y envíasela solo a esa persona. Al tocarla llegará directamente a su tarjeta privada, sin copiar ni pegar códigos.</li>
-              <li>«Copiar mensaje listo» copia un texto de presentación con el recordatorio del presupuesto de 50&nbsp;€, su enlace y, de respaldo, su código suelto: si al tocar el enlace solo se abriera la app, podrá pegar ese código en «Abrir mi código».</li>
+              <li>«Copiar mensaje listo» copia un texto de presentación con su enlace y el recordatorio del presupuesto de 50&nbsp;€, listo para pegar y enviar.</li>
               <li>Cada enlace solo contiene la asignación de su dueño y, si su destinatario dejó una, su lista de deseos: quien lo abra verá únicamente a quién le toca regalar y qué desea esa persona, sin la lista de participantes, sin las parejas y sin las listas de los demás.</li>
               <li>No abras el enlace individual de otra persona: verías su asignación. Si lo abres en esta pestaña, la vista del organizador se cierra para proteger la lista, pero tus datos quedan guardados en este dispositivo: vuelve a abrir la app sin ese enlace y recuperarás participantes, parejas, deseos y enlaces tal cual, sin volver a sortear.</li>
             </ol>
@@ -2887,11 +2887,8 @@
             "Toca tu enlace individual para descubrir a quién te toca regalar:\n\n" +
             individualLink(link) + "\n\n" +
             "Presupuesto del regalo: 50 €.\n\n" +
-            "Es solo para ti: verás únicamente a quién te toca regalar tú y, si " +
-            "dejó una, su lista de deseos; la lista de participantes no se " +
-            "muestra. ¡Guarda el secreto!\n\n" +
-            "Si al tocar el enlace solo se abriera la app sin tu tarjeta, entra en " +
-            "«Abrir mi código» y pega este código de respaldo:\n\n" + link.token;
+            "Este enlace es solo para ti: verás únicamente a quién te toca " +
+            "regalar y su lista de deseos. ¡Guarda el secreto!";
         }
 
         /* Copying, honestly. The old version tried the async Clipboard API
@@ -3028,7 +3025,7 @@
           if (baseNote) {
             baseNote.textContent = currentPageBase()
               ? "Estás en la página independiente, así que cada enlace lleva la dirección de esta página y el código solo tras la almohadilla (#): es mucho más corto que antes, no viaja al servidor, y al tocarlo tu amigo llegará directamente a su tarjeta privada, sin pegar ningún código. Los enlaces antiguos que ya hubieras enviado siguen funcionando igual."
-              : "Estás dentro de Muse, y su enlace compartido no pasa el código individual a la app: si envías solo el enlace, tu amigo tendrá que pegar el código de respaldo en «Abrir mi código». Para que el enlace abra directamente su tarjeta, genera los enlaces desde la página independiente de la app. Mientras tanto, envía mejor el «mensaje listo», que ya incluye ese código de respaldo.";
+              : "Estás dentro de Muse, y su enlace compartido no pasa el código individual a la app: si envías solo el enlace, tu amigo tendrá que pegar el código de respaldo en «Abrir mi código». Para que el enlace abra directamente su tarjeta, genera los enlaces desde la página independiente de la app.";
           }
           var sentCount = draw.links.filter(function (l) { return l.sent; }).length;
           sentProgress.textContent = sentCount === draw.links.length
