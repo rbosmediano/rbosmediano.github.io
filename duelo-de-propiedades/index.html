@@ -113,6 +113,55 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   border:1.5px solid rgba(255,255,255,.42);border-radius:999px;padding:8px 16px;
   font-weight:800;font-size:13.5px;min-height:42px;backdrop-filter:blur(4px)}
 .home .versionfoot:active{background:rgba(255,255,255,.3)}
+/* «Mi perfil» y «Cómo se juega» comparten fila para que el menú siga
+   cabiendo entero en el móvil sin desplazar. */
+.home-links{display:flex;align-items:center;justify-content:center;gap:4px;
+  flex-wrap:wrap;margin-top:4px}
+.home-links .howto{margin-top:0}
+.profilebtn{display:inline-flex;align-items:center;gap:9px;background:rgba(3,32,24,.34);
+  color:#fff;border:1.5px solid rgba(255,255,255,.42);border-radius:999px;
+  padding:6px 16px 6px 7px;font-weight:850;font-size:15.5px;min-height:46px;
+  backdrop-filter:blur(4px)}
+.profilebtn:active{background:rgba(255,255,255,.3)}
+.profilebtn .pavatar{width:32px;height:32px;border-radius:50%;flex:none;display:grid;
+  place-items:center;color:#fff;font-family:var(--display);font-weight:900;font-size:16px;
+  border:2px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+/* Panel «Mi perfil»: avatar, nombre, color y estadísticas locales. */
+.profilehead{display:flex;gap:14px;align-items:center;text-align:left;margin-bottom:14px}
+.profileavatar{width:64px;height:64px;border-radius:50%;flex:none;display:grid;
+  place-items:center;color:#fff;font-family:var(--display);font-weight:900;font-size:29px;
+  border:3px solid rgba(255,255,255,.85);box-shadow:var(--shadow-sm),
+  inset 0 2px 3px rgba(255,255,255,.45)}
+.profilehead h2{margin:0}
+.profilehead .lead{margin:2px 0 0}
+.profilelabel{text-align:left;font-weight:900;font-size:12.5px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.6px;margin:12px 0 7px}
+.swatches{display:flex;gap:9px;flex-wrap:wrap;margin:2px 0 4px}
+.swatch{width:46px;height:46px;min-height:46px;border-radius:50%;padding:0;color:#fff;
+  border:3px solid transparent;display:grid;place-items:center;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.45),0 3px 8px rgba(0,0,0,.25)}
+.swatch svg{width:21px;height:21px;opacity:0}
+.swatch.on{border-color:var(--panel2);box-shadow:0 0 0 3px var(--ink),
+  inset 0 2px 3px rgba(255,255,255,.45)}
+.swatch.on svg{opacity:1}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:8px;margin:2px 0 10px}
+.statbox{background:var(--chip);border-radius:15px;padding:11px 6px;text-align:center}
+.statbox b{display:block;font-family:var(--display);font-size:25px;line-height:1.05}
+.statbox span{font-size:11.5px;font-weight:850;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.4px}
+.breakdown{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 12px}
+.breakcard{background:var(--chip);border-radius:15px;padding:11px 13px;text-align:left}
+.breakcard h3{font-family:var(--display);font-size:16.5px;margin:0 0 3px}
+.breakcard p{margin:0;color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.5}
+.profilenote{background:var(--chip);border-radius:14px;padding:11px 14px;text-align:left;
+  font-size:13.5px;font-weight:650;line-height:1.5;color:var(--ink);margin:0 0 10px}
+.profilenote b{font-weight:900}
+.resetbtn{display:block;width:100%;background:none;border:2px solid #c93a2e;color:#b02a1e;
+  border-radius:15px;padding:12px;font-weight:900;font-size:15px;margin-top:10px;min-height:52px}
+@media (prefers-color-scheme: dark){ .resetbtn{border-color:#e0685a;color:#ffa294} }
+.victoryprofile{background:var(--chip);border-radius:14px;padding:11px 14px;margin:0 0 12px;
+  font-weight:850;font-size:15px;text-align:center;line-height:1.45}
 /* Registro de novedades: una entrada por versión, la actual destacada. */
 .changelog{display:flex;flex-direction:column;gap:10px;margin:2px 0 14px;text-align:left}
 .changever{background:var(--chip);border-radius:16px;padding:13px 15px}
@@ -1235,7 +1284,13 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
         <span><b>Unirme con un código</b><small>Entra en la sala que ha creado un amigo</small></span>
       </button>
     </div>
-    <button type="button" class="howto" id="btnHow">Cómo se juega</button>
+    <div class="home-links">
+      <button type="button" class="profilebtn" id="btnProfile">
+        <span class="pavatar" id="profileAvatar" aria-hidden="true">?</span>
+        <span>Mi perfil</span>
+      </button>
+      <button type="button" class="howto" id="btnHow">Cómo se juega</button>
+    </div>
     <button type="button" class="howto" id="btnForgetSession" hidden>Olvidar la sesión guardada</button>
     <div class="animrow">
       <button type="button" class="animtoggle" data-anim-toggle role="switch" aria-checked="false"
@@ -1360,8 +1415,13 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
    alimenta el pie del menú y el panel «Novedades». Al publicar una
    versión nueva, añade su entrada al principio de CHANGELOG con su
    fecha y 2-5 frases breves pensadas para jugadores. */
-const GAME_VERSION = "0.9.0";
+const GAME_VERSION = "0.10.0";
 const CHANGELOG = [
+  {version:"0.10.0", date:"16 dic 2026", items:[
+    "Nuevo «Mi perfil» en el menú: tu nombre, tu color de avatar y tus estadísticas.",
+    "Partidas jugadas, ganadas y perdidas, rachas y barrios completados, con desglose contra bots y contra personas.",
+    "El perfil se guarda solo en este dispositivo, sin cuentas: no se borra al cerrar el juego."
+  ]},
   {version:"0.9.0", date:"16 dic 2026", items:[
     "Versión estable: el juego queda pulido y revisado a fondo.",
     "Los comodines solo pueden añadirse a barrios que ya tengas en tu mesa; si uno se queda solo, lo mueves a otro barrio tuyo o vuelve a tu mano.",
@@ -1448,7 +1508,8 @@ const ICONS = {
   cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 6V3M15 6V3M9 21v-3M15 21v-3M6 9H3M6 15H3M21 9h-3M21 15h-3"/>',
   banknote:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M6 9.5h.01M18 14.5h.01"/>',
   sparkles:'<path d="M11 3l1.7 5.3L18 10l-5.3 1.7L11 17l-1.7-5.3L4 10l5.3-1.7z"/><path d="M18.5 15.5v4M16.5 17.5h4M19 3.5v3M17.5 5h3"/>',
-  volume:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'
+  volume:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>',
+  check:'<path d="M4.5 12.5 9.5 17.5 19.5 6.5"/>'
 
 };
 function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.star)+'</svg>';}
@@ -1722,6 +1783,13 @@ function rememberName(typed){
   if(!clean) return;
   savedName = clean;
   try{ localStorage.setItem(NAME_KEY, clean); }catch(e){}
+  refreshProfileButton();
+}
+function clearSavedName(){
+  savedName = "";
+  if(mode==="solo") myName = "Tú";
+  try{ localStorage.removeItem(NAME_KEY); }catch(e){}
+  refreshProfileButton();
 }
 function nameFieldValue(){
   return savedName || (myName!=="Tú" ? myName : "");
@@ -1742,6 +1810,262 @@ function wireNameField(id){
     rememberName(input.value);
   });
 }
+/* ================= Mi perfil (solo en este dispositivo) =================
+   Sin cuentas ni servidor: el color elegido y las estadísticas viven
+   en localStorage, como el nombre, las animaciones y los sonidos. No
+   se borran al cerrar el juego; cada dispositivo lleva su propio
+   perfil. El nombre es el mismo de «Tu nombre» en las salas
+   (NAME_KEY): cambiarlo en un sitio lo cambia en el otro.
+
+   Conteo: cada partida lleva un identificador único (matchId) que el
+   anfitrión reparte a los invitados en el estado y guarda en su
+   sesión para restaurarlo igual si se le cierra la página. Al
+   terminar (o al salir tú a mitad, que cuenta como derrota) el
+   resultado se suma una sola vez: los identificadores ya contados
+   quedan guardados, así que recargar, reconectar, volver a entrar en
+   la misma sala o rejugar la revancha nunca cuenta dos veces. */
+const PROFILE_KEY = "duelo-propiedades-perfil";
+const PROFILE_COLORS = [
+  {color:"#e4572e", name:"Naranja"}, {color:"#c93a2e", name:"Rojo"},
+  {color:"#d94f8c", name:"Rosa"},    {color:"#7b4fd0", name:"Morado"},
+  {color:"#274b8f", name:"Azul"},    {color:"#00838f", name:"Turquesa"},
+  {color:"#1d7a4f", name:"Verde"},   {color:"#d9a400", name:"Dorado"}
+];
+let currentMatch = null; // {id, kind:"bots"|"people", counted}
+function emptyBreakdown(){ return {played:0, won:0, lost:0, draws:0}; }
+function emptyStats(){
+  return {played:0, won:0, lost:0, draws:0, currentStreak:0, bestStreak:0,
+    setsCompleted:0, bots:emptyBreakdown(), people:emptyBreakdown()};
+}
+function cleanCount(value){
+  const n = Math.floor(Number(value)||0);
+  return Math.max(0, Math.min(1000000, n));
+}
+function cleanBreakdown(raw){
+  const b = raw && typeof raw==="object" ? raw : {};
+  return {played:cleanCount(b.played), won:cleanCount(b.won),
+    lost:cleanCount(b.lost), draws:cleanCount(b.draws)};
+}
+function cleanStats(raw){
+  const s = raw && typeof raw==="object" ? raw : {};
+  return {played:cleanCount(s.played), won:cleanCount(s.won),
+    lost:cleanCount(s.lost), draws:cleanCount(s.draws),
+    currentStreak:cleanCount(s.currentStreak),
+    bestStreak:cleanCount(s.bestStreak),
+    setsCompleted:cleanCount(s.setsCompleted),
+    bots:cleanBreakdown(s.bots), people:cleanBreakdown(s.people)};
+}
+function loadProfile(){
+  let raw = null;
+  try{ raw = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"); }catch(e){}
+  const data = raw && typeof raw==="object" ? raw : {};
+  const color = PROFILE_COLORS.some(c=>c.color===data.color)
+    ? data.color : PROFILE_COLORS[0].color;
+  const counted = Array.isArray(data.counted)
+    ? data.counted.filter(id=>typeof id==="string" && /^[a-z0-9-]{8,64}$/i.test(id)).slice(-120)
+    : [];
+  return {color:color, stats:cleanStats(data.stats), counted:counted};
+}
+let profile = loadProfile();
+function saveProfile(){
+  try{
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(
+      {v:1, color:profile.color, stats:profile.stats,
+       counted:profile.counted.slice(-120)}));
+  }catch(e){}
+}
+function profileInitial(){
+  const name = savedName || nameFieldValue();
+  return name ? name[0].toUpperCase() : "?";
+}
+function refreshProfileButton(){
+  const btn = $("btnProfile"), avatar = $("profileAvatar");
+  if(!btn || !avatar) return;
+  avatar.textContent = profileInitial();
+  avatar.style.background = "linear-gradient(160deg,"+profile.color+","+profile.color+"cc)";
+  const s = profile.stats;
+  btn.setAttribute("aria-label", "Mi perfil: "+s.played
+    +" partidas jugadas, "+s.won+" ganadas");
+}
+function winPercent(stats){
+  return stats.played ? Math.round(stats.won*100/stats.played) : 0;
+}
+/* ¿Hay alguna persona enfrente? Si un asiento humano estaba
+   desconectado al empezar (lo ocupaba un bot) y vuelve, la partida
+   pasa a contar como contra personas; al revés nunca baja. */
+function matchKindNow(){
+  return players.some(p=>p && p.id!==myId && !p.isBot) ? "people" : "bots";
+}
+function upgradeMatchKind(){
+  if(currentMatch && matchKindNow()==="people") currentMatch.kind = "people";
+}
+/* Suma el resultado de la partida en curso una única vez. Se relee el
+   perfil guardado antes de sumar: si otra pestaña contó o editó algo,
+   se respeta y esta partida no se duplica. */
+function recordMatchResult(result){
+  if(!currentMatch) return profile.stats;
+  upgradeMatchKind();
+  const fresh = loadProfile();
+  profile = fresh;
+  if(currentMatch.counted || fresh.counted.indexOf(currentMatch.id)>=0){
+    currentMatch.counted = true;
+    refreshProfileButton();
+    return profile.stats;
+  }
+  const stats = profile.stats;
+  const part = currentMatch.kind==="people" ? stats.people : stats.bots;
+  stats.played++; part.played++;
+  if(result==="won"){
+    stats.won++; part.won++;
+    stats.currentStreak++;
+    if(stats.currentStreak>stats.bestStreak)
+      stats.bestStreak = stats.currentStreak;
+  } else if(result==="draw"){
+    stats.draws++; part.draws++;
+    stats.currentStreak = 0;
+  } else {
+    stats.lost++; part.lost++;
+    stats.currentStreak = 0;
+  }
+  /* Barrios completados: los que tienes completos al terminar la
+     partida (o al salir de ella), sumados a tu total. */
+  const mine = me();
+  if(mine) stats.setsCompleted += completeSets(mine).length;
+  profile.counted.push(currentMatch.id);
+  profile.counted = profile.counted.slice(-120);
+  currentMatch.counted = true;
+  saveProfile();
+  refreshProfileButton();
+  return profile.stats;
+}
+function recordFinishedMatch(winner){
+  return recordMatchResult(!winner ? "draw"
+    : winner.id===myId ? "won" : "lost");
+}
+function breakdownText(part){
+  return part.played+" jugada"+(part.played===1?"":"s")+" · "
+    + part.won+" ganada"+(part.won===1?"":"s")+" · "
+    + part.lost+" perdida"+(part.lost===1?"":"s")
+    + (part.draws ? " · "+part.draws+" empate"+(part.draws===1?"":"s") : "");
+}
+async function showProfile(){
+  profile = loadProfile();
+  const s = profile.stats;
+  const name = nameFieldValue();
+  const statBox = (value,label)=>
+    '<div class="statbox"><b>'+value+'</b><span>'+label+"</span></div>";
+  const promise = openModal(
+    '<div class="profilehead">'
+    + '<span class="profileavatar" id="profileBigAvatar" style="background:linear-gradient(160deg,'
+    + profile.color+","+profile.color+'cc)">'+esc(profileInitial())+"</span>"
+    + "<div><h2>Mi perfil</h2>"
+    + '<p class="lead" id="profileLead">'+(name ? esc(name) : "Pon tu nombre y elige tu color")
+    + (s.played ? " · "+s.won+" victoria"+(s.won===1?"":"s")+" en "
+        + s.played+" partida"+(s.played===1?"":"s") : "")
+    + "</p></div></div>"
+    + '<div class="field"><label for="profileName">Tu nombre</label>'
+    + '<input id="profileName" maxlength="16" autocomplete="off" value="'
+    + esc(name)+'" placeholder="Ej.: Robert"></div>'
+    + '<div class="profilelabel">Color de tu avatar</div>'
+    + '<div class="swatches" role="group" aria-label="Color de tu avatar">'
+    + PROFILE_COLORS.map(c=>
+        '<button type="button" class="swatch'+(c.color===profile.color?" on":"")
+        + '" data-profile-color="'+c.color+'" style="background:linear-gradient(160deg,'
+        + c.color+","+c.color+'cc)" aria-label="Color '+c.name+'" aria-pressed="'
+        + (c.color===profile.color ? "true" : "false")+'">'+icon("check")+"</button>"
+      ).join("")
+    + "</div>"
+    + '<div class="profilelabel">Tus estadísticas</div>'
+    + '<div class="statgrid">'
+    + statBox(s.played,"Jugadas") + statBox(s.won,"Ganadas")
+    + statBox(s.lost,"Perdidas") + statBox(winPercent(s)+" %","Victorias")
+    + statBox(s.currentStreak,"Racha actual")
+    + statBox(s.bestStreak,"Mejor racha")
+    + statBox(s.setsCompleted,"Barrios completados")
+    + (s.draws ? statBox(s.draws,"Empates") : "")
+    + "</div>"
+    + '<div class="breakdown">'
+    + '<div class="breakcard"><h3>Contra bots</h3><p>'+breakdownText(s.bots)+"</p></div>"
+    + '<div class="breakcard"><h3>Contra personas</h3><p>'+breakdownText(s.people)+"</p></div>"
+    + "</div>"
+    + '<p class="profilenote"><b>Se guarda solo en este dispositivo</b>, sin '
+    + "cuenta ni servidor: no se borra al cerrar el juego, pero si cambias de "
+    + "móvil o de navegador, o borras los datos del navegador, empiezas de cero. "
+    + "Tu nombre es el mismo que usas en las salas.</p>"
+    + '<p class="profilenote">Cuenta cada partida terminada una sola vez, '
+    + "contra bots o contra personas. Si <b>sales tú a mitad</b> de una partida "
+    + "ya empezada, cuenta como derrota; si se cierra la página o se cae la "
+    + "conexión y no vuelves, no cuenta. Los barrios completados son los que "
+    + "tienes completos al terminar cada partida.</p>"
+    + '<button type="button" class="bigbtn" data-choice="close">Listo</button>'
+    + '<button type="button" class="resetbtn" data-choice="reset">Reiniciar estadísticas</button>');
+  const input = $("profileName");
+  let nameDraft = input ? input.value : "";
+  let nameTimer = null;
+  if(input) input.addEventListener("input", ()=>{
+    nameDraft = input.value;
+    const big = $("profileBigAvatar");
+    if(big) big.textContent =
+      (safePlayerName(nameDraft,"")[0] || "?").toUpperCase();
+    const lead = $("profileLead");
+    if(lead) lead.textContent = (safePlayerName(nameDraft,"")
+      || "Pon tu nombre y elige tu color")
+      + (s.played ? " · "+s.won+" victoria"+(s.won===1?"":"s")+" en "
+          + s.played+" partida"+(s.played===1?"":"s") : "");
+    if(nameTimer) clearTimeout(nameTimer);
+    nameTimer = setTimeout(()=>rememberName(nameDraft), 300);
+  });
+  document.querySelectorAll("[data-profile-color]").forEach(b=>
+    b.addEventListener("click", ()=>{
+      profile.color = b.dataset.profileColor;
+      saveProfile();
+      document.querySelectorAll("[data-profile-color]").forEach(x=>{
+        const on = x===b;
+        x.classList.toggle("on", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const big = $("profileBigAvatar");
+      if(big) big.style.background =
+        "linear-gradient(160deg,"+profile.color+","+profile.color+"cc)";
+      refreshProfileButton();
+    }));
+  const v = await promise;
+  if(nameTimer) clearTimeout(nameTimer);
+  /* Al cerrar se aplica el nombre tal cual quedó escrito, también si
+     lo dejaste en blanco (se olvida el nombre guardado). */
+  if(safePlayerName(nameDraft,"")) rememberName(nameDraft);
+  else if(nameDraft.trim()==="" && savedName) clearSavedName();
+  if(v==="reset"){
+    const confirm = await askChoice("¿Reiniciar estadísticas?",
+      "Se ponen a cero las partidas, victorias, rachas y barrios de este "
+      + "dispositivo. Tu nombre y tu color se quedan como están. "
+      + "Esto no se puede deshacer.",
+      [{id:"reset", label:"Sí, reiniciar", primary:true},
+       {id:"keep", label:"Cancelar"}]);
+    if(confirm==="reset"){
+      profile = loadProfile();
+      profile.stats = emptyStats();
+      saveProfile();
+      refreshProfileButton();
+      toast("Estadísticas reiniciadas");
+    }
+    showProfile();
+  }
+}
+$("btnProfile").addEventListener("click", ()=>{
+  if($("overlay").hidden) showProfile();
+});
+/* Otra pestaña del mismo dispositivo puede editar el perfil o contar
+   una partida: esta se pone al día sin recargar. */
+window.addEventListener("storage", e=>{
+  if(e.key===PROFILE_KEY){ profile = loadProfile(); refreshProfileButton(); }
+  if(e.key===NAME_KEY){
+    try{ savedName = safePlayerName(localStorage.getItem(NAME_KEY), "").slice(0,16); }
+    catch(err){ savedName = ""; }
+    refreshProfileButton();
+  }
+});
+refreshProfileButton();
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function me(){ return players[myId]; }
 function isMine(p){ return !!p && Number(p.id) === Number(myId); }
@@ -3222,6 +3546,9 @@ async function showVictory(p){
   victoryShownFor = gameSeq;
   const seq = gameSeq;
   const isDraw = !p;
+  /* El resultado entra en tu perfil aquí, una sola vez por partida
+     (recordMatchResult ignora identificadores ya contados). */
+  const stats = recordFinishedMatch(p);
   playSound(isDraw ? "action" : p.id===myId ? "win" : "lose");
   if(!isDraw && p.id===myId) confetti();
   const standings = players.slice().sort((a,b)=>completeSets(b).length-completeSets(a).length || assetsTotal(b)-assetsTotal(a));
@@ -3238,6 +3565,9 @@ async function showVictory(p){
     + '<p class="lead">'+(isDraw
         ? "La partida se ha estancado sin que nadie complete 3 barrios: se cierra en empate y manda la clasificación."
         : "Tres barrios completos: "+esc(completeSets(p).map(k=>SETS[k].name).join(", "))+".")+"</p></div>"
+    + '<div class="victoryprofile">Tu perfil: Victorias: '+stats.won
+    + " · Racha: "+stats.currentStreak
+    + " · Jugadas: "+stats.played+" ("+winPercent(stats)+" %)</div>"
     + optionsHTML(rows)
     + '<div style="height:12px"></div>'
     + '<button type="button" class="bigbtn" data-choice="again">'+againLabel+'</button>'
@@ -4651,11 +4981,15 @@ $("newBtn").addEventListener("click", async ()=>{
   if(!$("overlay").hidden) return;
   if(phase==="playing"){
     const v = await askChoice("¿Salir de la partida?",
-      mode==="host" ? "Eres el anfitrión: si sales, la partida termina para todos."
+      (mode==="host" ? "Eres el anfitrión: si sales, la partida termina para todos."
         : mode==="guest" ? "Un bot ocupará tu sitio y la partida seguirá sin ti."
-        : "Perderás la partida contra bots en curso.",
+        : "Perderás la partida contra bots en curso.")
+      + " Salir a mitad cuenta como derrota en tu perfil.",
       [{id:"leave",label:"Salir",primary:true},{id:"stay",label:"Seguir jugando"}]);
     if(v!=="leave") return;
+    /* Abandono voluntario tras empezar: derrota en el perfil. Cerrar
+       la página o perder la conexión no pasa por aquí y no cuenta. */
+    recordMatchResult("lost");
   }
   leaveToHome();
 });
@@ -4682,6 +5016,9 @@ function dealGame(seatDefs){
     name:safePlayerName(s && s.name, "Jugador "+(i+1)),
     isBot:!!(s && s.isBot), color:(s && s.color) || HUMAN_COLORS[i % HUMAN_COLORS.length],
     hand:[], bank:[], props:[], improvements:{}}));
+  /* Identificador único de esta partida para el perfil: viaja a los
+     invitados en el estado y se guarda en la sesión del anfitrión. */
+  currentMatch = {id:mode+"-"+randomHex(8), kind:matchKindNow(), counted:false};
   totalPlayers = players.length;
   for(const p of players) drawCards(p,5);
   current = 0; phase = "playing"; busy = false; guestBusy = false;
@@ -4692,7 +5029,7 @@ function dealGame(seatDefs){
 }
 function startSolo(n){
   mode = "solo"; myId = 0; myName = "Tú";
-  const seats = [{name:"Tú", isBot:false, color:HUMAN_COLORS[0]}];
+  const seats = [{name:"Tú", isBot:false, color:profile.color}];
   for(let i=1;i<n;i++) seats.push({name:BOT_DEFS[i-1].name, isBot:true, color:BOT_DEFS[i-1].color});
   dealGame(seats);
 }
@@ -4700,6 +5037,7 @@ function leaveToHome(keepSession){
   gameSeq++;
   cancelPendingResolutions();
   teardownRelay();
+  currentMatch = null;
   mode = "solo"; phase = "home"; busy = false; guestBusy = false;
   waitingFor = null; selectedUid = null; winnerId = null; lastPlay = null;
   if(!keepSession) clearSavedSession();
@@ -5366,12 +5704,20 @@ function refreshConnStatus(){
     } else hint.hidden = true;
   }
 }
+function lobbySeatNames(){
+  return lobbySeats.map(s=>s?safePlayerName(s.name,""):null);
+}
+function lobbySeatColors(){
+  return lobbySeats.map((s,i)=>s
+    ? sanitizeColor(s.color, HUMAN_COLORS[i % HUMAN_COLORS.length]) : null);
+}
 function rerenderLobby(){
   if(phase!=="lobby") return;
-  if(mode==="host") renderLobby(lobbySeats.map(s=>s?safePlayerName(s.name,""):null), lobbyTotal, true);
+  if(mode==="host") renderLobby(lobbySeatNames(), lobbyTotal, true, lobbySeatColors());
   else if(guestLobby) renderLobby(
     (Array.isArray(guestLobby.seats)?guestLobby.seats:[]).map(s=>safePlayerName(s,"") || null),
-    Math.max(2, Math.min(5, Number(guestLobby.total)||4)), false);
+    Math.max(2, Math.min(5, Number(guestLobby.total)||4)), false,
+    Array.isArray(guestLobby.colors) ? guestLobby.colors : null);
   else renderLobby([null], 4, false);
 }
 
@@ -6052,6 +6398,7 @@ function saveGuestSession(){
 function hostSeatsForSave(){
   return lobbySeats.map(seat=>seat
     ? {name:safePlayerName(seat.name,"").slice(0,16),
+       color:sanitizeColor(seat.color, HUMAN_COLORS[0]),
        clientId:CLIENT_ID_RE.test(safeText(seat.clientId)) ? seat.clientId : "",
        sid:SID_RE.test(safeText(seat.sid)) ? seat.sid : "",
        identityPub:cleanPubJwk(seat.identityPub),
@@ -6075,6 +6422,8 @@ function saveHostSession(){
     if(busy || pendingPrompts.size>0) return;
     base.game = {
       gameSeq:gameSeq, current:current, playsLeft:playsLeft,
+      matchId:currentMatch ? currentMatch.id : "",
+      matchKind:currentMatch ? currentMatch.kind : "bots",
       uidSeq:uidSeq, turnNotice:{id:turnNotice.id||0,
         fromId:turnNotice.fromId, nextId:turnNotice.nextId},
       turnCount:turnCount, lastProgressTurn:lastProgressTurn,
@@ -6121,6 +6470,8 @@ async function restoreHostSession(saved){
     .forEach((seat,i)=>{
       if(seat && safeText(seat.name))
         lobbySeats[i] = {name:safePlayerName(seat.name,"Jugador "+(i+1)).slice(0,16),
+          color:i===0 ? profile.color
+            : sanitizeColor(seat.color, HUMAN_COLORS[i % HUMAN_COLORS.length]),
           clientId:CLIENT_ID_RE.test(safeText(seat.clientId)) ? seat.clientId : "",
           sid:SID_RE.test(safeText(seat.sid)) ? seat.sid : "",
           identityPub:cleanPubJwk(seat.identityPub),
@@ -6133,7 +6484,7 @@ async function restoreHostSession(saved){
           actionIds:new Set(), sendQueue:Promise.resolve()};
     });
   if(!lobbySeats[0])
-    lobbySeats[0] = {name:myName, clientId:"", sid:"", lastSeen:now};
+    lobbySeats[0] = {name:myName, color:profile.color, clientId:"", sid:"", lastSeen:now};
   const game = saved.game && typeof saved.game==="object" ? saved.game : null;
   const secret = roomCode + (hostInfo.roomKey ? ":"+hostInfo.roomKey : "");
   claimTab();
@@ -6169,6 +6520,15 @@ async function restoreHostSession(saved){
       : {id:0};
     winnerId = null; drawGame = false; selectedUid = null; lastPlay = null;
     busy = false; guestBusy = false; victoryShownFor = -1;
+    /* La misma partida de antes de cerrarse: mismo identificador de
+       perfil (o uno nuevo si la sesión era de una versión anterior),
+       para que su resultado se cuente una sola vez. */
+    if(players[0]) players[0].color = profile.color;
+    currentMatch = {
+      id:/^[a-z0-9-]{8,64}$/i.test(safeText(game.matchId))
+        ? safeText(game.matchId) : "host-"+randomHex(8),
+      kind:game.matchKind==="people" ? "people" : matchKindNow(),
+      counted:false};
     phase = "playing";
     setWaitingFor(players[current], "turn");
     showView("game");
@@ -6204,7 +6564,7 @@ async function restoreHostSession(saved){
   } else {
     phase = "lobby";
     showView("lobby");
-    renderLobby(lobbySeats.map(x=>x?safePlayerName(x.name,""):null), lobbyTotal, true);
+    renderLobby(lobbySeatNames(), lobbyTotal, true, lobbySeatColors());
     $("lobbyCountdown").textContent =
       "Sala restaurada: tus amigos pueden volver a entrar con el mismo código.";
     await startRelaySession("host", secret);
@@ -6390,7 +6750,7 @@ $("btnPublic").addEventListener("click", formPublicRooms);
 $("btnJoin").addEventListener("click", formJoin);
 
 /* ---------- Sala de espera (render común) ---------- */
-function renderLobby(seats, total, isHost){
+function renderLobby(seats, total, isHost, colors){
   const searching = !isHost && joinState && joinState.searching && !joinState.welcomed;
   $("lobbyTitle").textContent = isHost
     ? (relayOnline ? "Tu sala está creada" : relayOpenedOnce ? "Reconectando tu sala…" : "Creando tu sala…")
@@ -6416,7 +6776,8 @@ function renderLobby(seats, total, isHost){
       + "Conectando con la sala "+esc(formatCode(roomCode)) + '<span class="tag">Reintentando</span></div>');
   } else for(let i=0;i<total;i++){
     const seatName = safePlayerName(seats && seats[i], "");
-    if(seatName) rows.push('<div class="lobbyrow"><span class="avatar" style="background:'+HUMAN_COLORS[i]+'">'+esc(seatName[0]||"?")+'</span>'
+    if(seatName) rows.push('<div class="lobbyrow"><span class="avatar" style="background:'
+      + sanitizeColor(colors && colors[i], HUMAN_COLORS[i % HUMAN_COLORS.length])+'">'+esc(seatName[0]||"?")+'</span>'
       + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(seatName)+'">'+esc(seatName)+'</span>'
       + '<span class="tag">'+(i===0?"Anfitrión":"En la sala")+"</span>"
       + (isHost && i>0
@@ -6456,9 +6817,9 @@ async function createRoom(name, total, auto, attempt, visibility){
     joinAttempts:new Map()};
   phase = "lobby";
   lobbySeats = new Array(total).fill(null);
-  lobbySeats[0] = {name:name, clientId:"", sid:"", lastSeen:Date.now()};
+  lobbySeats[0] = {name:name, color:profile.color, clientId:"", sid:"", lastSeen:Date.now()};
   showView("lobby");
-  renderLobby(lobbySeats.map(s=>s?safePlayerName(s.name,""):null), total, true);
+  renderLobby(lobbySeatNames(), total, true, lobbySeatColors());
   $("lobbyCountdown").textContent = "Creando la sala…";
   try{ await ensureHostKeys(null); }
   catch(e){ mpUnavailable(); leaveToHome(); return; }
@@ -6541,13 +6902,14 @@ async function sendErrorToJoiner(keys, downlink, sid, nonce, text){
 }
 function broadcastLobby(resyncSlot, resyncNonce){
   saveHostSession();
-  const seats = lobbySeats.map(s=>s?safePlayerName(s.name,""):null);
+  const seats = lobbySeatNames(), colors = lobbySeatColors();
   lobbySeats.forEach((seat, slot)=>{
     if(slot>0 && seat && seat.keys)
-      sendToGuest(slot, {t:"lobby", code:roomCode, total:lobbyTotal, seats:seats},
+      sendToGuest(slot, {t:"lobby", code:roomCode, total:lobbyTotal,
+        seats:seats, colors:colors},
         slot===resyncSlot ? {resyncNonce:resyncNonce} : null);
   });
-  renderLobby(seats, lobbyTotal, true);
+  renderLobby(seats, lobbyTotal, true, lobbySeatColors());
   boardAnnounceNow();
 }
 function clearPendingBye(clientId){
@@ -6652,6 +7014,9 @@ async function handleJoinEnvelope(session, env){
         .catch(()=>{});
     }
     seat.sid = sid;
+    seat.color = sanitizeColor(msg.color,
+      seat.color || HUMAN_COLORS[slot % HUMAN_COLORS.length]);
+    if(players[slot]) players[slot].color = seat.color;
     seat.identityPub = cleanPubJwk(msg.identityPub);
     seat.ephemeralPub = cleanPubJwk(env.guestPub);
     seat.transcript = transcript;
@@ -6667,6 +7032,7 @@ async function handleJoinEnvelope(session, env){
       const wasBot = !!(pl && pl.isBot);
       if(pl && pl.isBot){
         pl.isBot = false;
+        upgradeMatchKind();
         addLog("<b>"+esc(pname(pl))+"</b> ha vuelto a la partida.","sys");
       }
       sendToGuest(slot, snapshotFor(slot), {resyncNonce:nonce});
@@ -6692,7 +7058,9 @@ async function handleJoinEnvelope(session, env){
     return;
   }
   const name = safePlayerName(msg.name, "Invitado").slice(0,16);
-  lobbySeats[slot] = {name:name, clientId:clientId, sid:sid,
+  lobbySeats[slot] = {name:name,
+    color:sanitizeColor(msg.color, HUMAN_COLORS[slot % HUMAN_COLORS.length]),
+    clientId:clientId, sid:sid,
     identityPub:cleanPubJwk(msg.identityPub),
     ephemeralPub:cleanPubJwk(env.guestPub), transcript:transcript,
     uplink:uplink, downlink:downlink, keys:keys,
@@ -6727,7 +7095,7 @@ function handleGuestMessage(slot, msg){
     if(maybeUnbot(slot, nonce)) return;
     if(phase==="lobby"){
       sendToGuest(slot, {t:"lobby", code:roomCode, total:lobbyTotal,
-        seats:lobbySeats.map(x=>x?safePlayerName(x.name,""):null)},
+        seats:lobbySeatNames(), colors:lobbySeatColors()},
         {resyncNonce:nonce});
     } else if(phase==="playing" || phase==="over"){
       /* Respuesta directa al ping con su nonce: así el invitado
@@ -6814,6 +7182,7 @@ function maybeUnbot(slot, resyncNonce){
   const p = players[slot], seat = lobbySeats[slot];
   if(!p || !p.isBot || !seat || !seat.keys) return false;
   p.isBot = false;
+  upgradeMatchKind();
   addLog("<b>"+esc(pname(p))+"</b> ha vuelto a la partida.","sys");
   toast(pname(p)+" ha vuelto a la sala");
   seat._stateJson = null;
@@ -6833,9 +7202,13 @@ function startHostGame(){
   const botPool = BOT_DEFS.filter(b=>!usedNames.includes(b.name));
   let bi = 0;
   const seats = lobbySeats.map((s,i)=>{
+    /* Cada persona juega con el color de su perfil; el anfitrión, con
+       el suyo aunque la sala se hubiera restaurado. */
+    const seatColor = i===0 ? profile.color
+      : sanitizeColor(s && s.color, HUMAN_COLORS[i % HUMAN_COLORS.length]);
     if(s && (i===0 || (s.clientId && Date.now()-s.lastSeen<20000)))
-      return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:false, color:HUMAN_COLORS[i]};
-    if(s) return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:true, color:HUMAN_COLORS[i]};
+      return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:false, color:seatColor};
+    if(s) return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:true, color:seatColor};
     const b = botPool[bi++] || BOT_DEFS[bi % BOT_DEFS.length];
     return {name:b.name, isBot:true, color:b.color};
   });
@@ -6847,12 +7220,14 @@ function restartHostGame(){
     hostInfo.boardStopAt = Date.now()+180000;
   }
   boardAnnounceNow();
-  const seats = players.map(p=>({name:pname(p), isBot:p.isBot, color:p.color}));
+  const seats = players.map((p,i)=>({name:pname(p), isBot:p.isBot,
+    color:i===0 ? profile.color : p.color}));
   dealGame(seats);
 }
 function snapshotFor(slot){
   return {
-    t:"state", gameSeq:gameSeq, myId:slot, phase:phase, current:current,
+    t:"state", gameSeq:gameSeq, matchId:currentMatch ? currentMatch.id : "",
+    myId:slot, phase:phase, current:current,
     playsLeft:playsLeft, winnerId:winnerId, draw:drawGame,
     waitingFor:normalizeWaitingFor(waitingFor, players), busy:busy,
     deckCount:deck.length, notice:turnNotice, lastPlay:lastPlay,
@@ -7102,7 +7477,8 @@ async function sendJoinNow(){
     proof = b64urlEncode(new Uint8Array(await crypto.subtle.sign(
       "HMAC", proofKey, mqttEnc.encode(proofText))));
   }catch(e){ return; }
-  const msg = {t:"join", name:joinState.name, clientId:joinState.clientId,
+  const msg = {t:"join", name:joinState.name, color:profile.color,
+    clientId:joinState.clientId,
     sid:joinState.sid, nonce:nonce, ts:ts,
     identityPub:identity.pub, proof:proof};
   guestSendQueuePush(async seq=>({
@@ -7360,7 +7736,8 @@ async function handleHostMessage(dec){
       guestWelcomed();
       if(phase==="lobby") renderLobby(
         (Array.isArray(msg.seats)?msg.seats:[]).map(s=>safePlayerName(s,"").slice(0,16) || null),
-        Math.max(2, Math.min(5, Number(msg.total)||4)), false);
+        Math.max(2, Math.min(5, Number(msg.total)||4)), false,
+        Array.isArray(msg.colors) ? msg.colors : null);
     } else {
       guestWelcomed();
       applySnapshot(msg);
@@ -7500,6 +7877,18 @@ function applySnapshot(snap){
   winnerId = nextWinner!=null && nextPlayers[nextWinner] ? nextWinner : null;
   drawGame = snap.draw===true && phase==="over";
   players = nextPlayers;
+  /* Partida en curso para el perfil: el identificador lo pone el
+     anfitrión y es el mismo al reconectar o si a él se le cierra y
+     restaura la sala. Con un anfitrión de una versión anterior (sin
+     identificador) se deriva de la sala y la partida. */
+  if(phase==="playing" || phase==="over"){
+    const matchId = /^[a-z0-9-]{8,64}$/i.test(safeText(snap.matchId))
+      ? safeText(snap.matchId)
+      : "guest-"+(roomCode || "sala")+"-"+gameSeq;
+    if(!currentMatch || currentMatch.id!==matchId)
+      currentMatch = {id:matchId, kind:matchKindNow(), counted:false};
+    else upgradeMatchKind();
+  }
   /* Última carta jugada por un bot, saneada como todo lo del anfitrión. */
   const rawLast = snap.lastPlay && typeof snap.lastPlay==="object" ? snap.lastPlay : null;
   const lastSeat = rawLast ? seatIndex(rawLast.playerId, players) : null;
