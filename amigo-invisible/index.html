@@ -683,6 +683,28 @@
         position: relative;
         z-index: 1;
       }
+      /* Save-as-image lives inside the revealed card only: before revealing
+         (and after «Ocultar») it is hidden with the assignment itself. */
+      .btn-save-image {
+        background: #f0c35c;
+        color: #2a1f05;
+        border-radius: 999px;
+        padding: 14px 28px;
+        font-size: 1.05rem;
+        position: relative;
+        z-index: 1;
+      }
+      .btn-save-image:hover:not(:disabled) { background: #ffd97a; }
+      .btn-save-image:focus-visible { outline-color: #ffffff; }
+      .btn-save-image svg { width: 20px; height: 20px; flex: 0 0 auto; }
+      .save-image-note {
+        color: #cfe3d4;
+        font-size: 0.92rem;
+        margin: 10px auto 18px;
+        max-width: 24rem;
+        position: relative;
+        z-index: 1;
+      }
       .gift-mark { font-size: 2.6rem; line-height: 1; margin-bottom: 12px; }
       .gift-mark svg { width: 58px; height: 58px; }
 
@@ -1164,6 +1186,11 @@
                 <ul id="wishlist-items"></ul>
               </div>
               <p class="sub" style="margin-bottom:20px">¡A pensar en el regalo perfecto!</p>
+              <button class="btn btn-save-image" type="button" id="save-image-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+                Guardar como imagen
+              </button>
+              <p class="save-image-note">La imagen muestra a quién te toca regalar: guárdala solo para ti y no la compartas en grupo.</p>
               <button class="btn btn-hide" type="button" id="hide-btn">Ocultar</button>
             </div>
             <p class="draw-ref" id="draw-ref"></p>
@@ -3130,6 +3157,313 @@
         $("hide-btn").addEventListener("click", function () {
           $("sealed-open").classList.add("hidden");
           $("sealed-closed").classList.remove("hidden");
+        });
+
+        /* ================= Save the revealed card as an image =================
+           Drawn locally with the native canvas — no library, no network —
+           in the card's own green/gold style. The button sits inside the
+           revealed card, so it only exists once the assignment is on
+           screen, and only ever carries this person's own card. The canvas
+           is 1080px wide and grows taller with the wishlist (up to the
+           600-character cap), so nothing is ever cut off. Links inside a
+           wish become plain «Ver en dominio ↗» text, never the whole URL. */
+        function wishItemPlainText(item) {
+          return String(item || "").split(/(https?:\/\/[^\s]+)/gi).map(function (part) {
+            if (!/^https?:\/\//i.test(part)) return part;
+            var trimmed = trimWishUrl(part);
+            var host = wishLinkHost(trimmed.url);
+            if (!host) return part;
+            var label = host.length > 26 ? host.slice(0, 25) + "…" : host;
+            return "Ver en " + label + " ↗" + trimmed.trailing;
+          }).join("").replace(/\s+/g, " ").trim();
+        }
+        // Word wrap for canvas text; a single word longer than the line is
+        // broken by characters so even a 600-character wish with no spaces
+        // fits instead of running off the image.
+        function wrapCanvasText(ctx, text, maxWidth) {
+          var lines = [], line = "";
+          String(text || "").split(/\s+/).filter(Boolean).forEach(function (word) {
+            while (ctx.measureText(word).width > maxWidth && word.length > 1) {
+              var cut = word.length - 1;
+              while (cut > 1 && ctx.measureText(word.slice(0, cut)).width > maxWidth) cut--;
+              if (line) { lines.push(line); line = ""; }
+              lines.push(word.slice(0, cut));
+              word = word.slice(cut);
+            }
+            var candidate = line ? line + " " + word : word;
+            if (line && ctx.measureText(candidate).width > maxWidth) {
+              lines.push(line);
+              line = word;
+            } else {
+              line = candidate;
+            }
+          });
+          if (line) lines.push(line);
+          return lines.length ? lines : [""];
+        }
+        function roundedRectPath(ctx, x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.arcTo(x + w, y, x + w, y + r, r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+          ctx.lineTo(x + r, y + h);
+          ctx.arcTo(x, y + h, x, y + h - r, r);
+          ctx.lineTo(x, y + r);
+          ctx.arcTo(x, y, x + r, y, r);
+          ctx.closePath();
+        }
+        function drawGiftMark(ctx, cx, top) {
+          // Same gift as the card's mark, redrawn with canvas shapes.
+          ctx.save();
+          ctx.translate(cx - 75, top);
+          ctx.scale(150 / 64, 150 / 64);
+          ctx.fillStyle = "#f0c35c";
+          ctx.beginPath();
+          ctx.ellipse(22, 11, 10, 7, -0.5, 0, Math.PI * 2);
+          ctx.ellipse(42, 11, 10, 7, 0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#b4232e";
+          roundedRectPath(ctx, 8, 26, 48, 32, 3); ctx.fill();
+          ctx.fillStyle = "#8f1b24";
+          roundedRectPath(ctx, 5, 18, 54, 11, 3); ctx.fill();
+          ctx.fillStyle = "#f0c35c";
+          ctx.fillRect(29, 18, 6, 40);
+          ctx.restore();
+        }
+        function buildRevealImage(payload) {
+          var W = 1080, PAD = 96, INNER = W - PAD * 2;
+          var SERIF = "Georgia, 'Iowan Old Style', 'Times New Roman', serif";
+          var SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+          var canvas = document.createElement("canvas");
+          canvas.width = W;
+          canvas.height = 10;
+          var ctx = canvas.getContext("2d");
+
+          // ---- Measure first, so the height fits the content exactly ----
+          ctx.font = "700 42px " + SANS;
+          var helloLines = wrapCanvasText(ctx, "Hola, " + payload.from, INNER);
+          var nameSize = 118;
+          ctx.font = nameSize + "px " + SERIF;
+          while (nameSize > 56 && ctx.measureText(payload.to).width > INNER) {
+            nameSize -= 6;
+            ctx.font = nameSize + "px " + SERIF;
+          }
+          var nameLines = wrapCanvasText(ctx, payload.to, INNER);
+          var nameLineHeight = Math.round(nameSize * 1.14);
+          var items = payload.wish ? splitWishItems(payload.wish).map(wishItemPlainText).filter(Boolean) : [];
+          var noteLines = [], itemLines = [], boxHeight = 0;
+          var BOX_PAD = 46, boxInner = INNER - BOX_PAD * 2;
+          if (items.length) {
+            ctx.font = "37px " + SANS;
+            noteLines = wrapCanvasText(ctx,
+              "Ideas que dejó " + payload.to + " para acertar con el regalo:", boxInner);
+            ctx.font = "41px " + SANS;
+            itemLines = items.map(function (item) {
+              return wrapCanvasText(ctx, item, boxInner - 54);
+            });
+            boxHeight = 42 + 70 + 14 + noteLines.length * 50 + 26 +
+              itemLines.reduce(function (sum, lines) { return sum + lines.length * 58; }, 0) +
+              (itemLines.length - 1) * 20 + 42;
+          }
+          var height = 88 + 150 + 38 + 94 + 20 + helloLines.length * 56 + 48 +
+            70 + 12 + nameLines.length * nameLineHeight + 42 + 94 +
+            (items.length ? 46 + boxHeight : 0) + 48 + 46 + 88;
+          canvas.height = height;
+
+          // ---- Draw ----
+          ctx.fillStyle = "#0a3d27";
+          ctx.fillRect(0, 0, W, height);
+          // Soft snow dots and a few gold sparkles, placed by a fixed seed
+          // so every generated image looks the same.
+          var seed = 42;
+          var rand = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+          ctx.fillStyle = "#dcefe2";
+          for (var i = 0; i < 90; i++) {
+            ctx.globalAlpha = 0.14 + rand() * 0.4;
+            ctx.beginPath();
+            ctx.arc(rand() * W, rand() * height, 2.5 + rand() * 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 0.85;
+          ctx.fillStyle = "#f0c35c";
+          [[150, 150], [930, 230], [110, height - 210], [950, height - 140]].forEach(function (p) {
+            var x = p[0], y = p[1], r = 17;
+            ctx.beginPath();
+            ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.28, y - r * 0.28);
+            ctx.lineTo(x + r, y); ctx.lineTo(x + r * 0.28, y + r * 0.28);
+            ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.28, y + r * 0.28);
+            ctx.lineTo(x - r, y); ctx.lineTo(x - r * 0.28, y - r * 0.28);
+            ctx.closePath(); ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = "rgba(240, 195, 92, 0.55)";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([14, 12]);
+          roundedRectPath(ctx, 30, 30, W - 60, height - 60, 36);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "alphabetic";
+          var y = 88;
+          drawGiftMark(ctx, W / 2, y);
+          y += 150 + 38;
+          ctx.fillStyle = "#f2f7f2";
+          ctx.font = "76px " + SERIF;
+          y += 76;
+          ctx.fillText("Amigo invisible", W / 2, y);
+          y += 18 + 20;
+          ctx.fillStyle = "#cfe3d4";
+          ctx.font = "700 42px " + SANS;
+          helloLines.forEach(function (line) { y += 56; ctx.fillText(line, W / 2, y - 12); });
+          y += 48;
+          ctx.fillStyle = "#f2f7f2";
+          ctx.font = "54px " + SERIF;
+          y += 70;
+          ctx.fillText("Te toca regalar a…", W / 2, y - 14);
+          y += 12;
+          ctx.fillStyle = "#f0c35c";
+          ctx.font = nameSize + "px " + SERIF;
+          nameLines.forEach(function (line) {
+            y += nameLineHeight;
+            ctx.fillText(line, W / 2, y - Math.round(nameSize * 0.22));
+          });
+          y += 42;
+          // Budget pill, sized to its text.
+          ctx.font = "800 46px " + SANS;
+          var budgetText = "Presupuesto del regalo: 50 €";
+          var pillWidth = Math.min(INNER, ctx.measureText(budgetText).width + 110);
+          ctx.fillStyle = "#f0c35c";
+          roundedRectPath(ctx, (W - pillWidth) / 2, y, pillWidth, 94, 47);
+          ctx.fill();
+          ctx.fillStyle = "#2a1f05";
+          ctx.fillText(budgetText, W / 2, y + 62);
+          y += 94;
+
+          if (items.length) {
+            y += 46;
+            var boxY = y;
+            ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+            roundedRectPath(ctx, PAD, boxY, INNER, boxHeight, 36);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(240, 195, 92, 0.55)";
+            ctx.lineWidth = 3;
+            ctx.setLineDash([12, 10]);
+            roundedRectPath(ctx, PAD, boxY, INNER, boxHeight, 36);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            var by = boxY + 42;
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#f0c35c";
+            ctx.font = "56px " + SERIF;
+            by += 70;
+            ctx.fillText("Su lista de deseos", PAD + BOX_PAD, by - 14);
+            by += 14;
+            ctx.fillStyle = "#cfe3d4";
+            ctx.font = "37px " + SANS;
+            noteLines.forEach(function (line) { by += 50; ctx.fillText(line, PAD + BOX_PAD, by - 11); });
+            by += 26;
+            ctx.fillStyle = "#f2f7f2";
+            ctx.font = "41px " + SANS;
+            itemLines.forEach(function (lines, idx) {
+              lines.forEach(function (line, lineIdx) {
+                by += 58;
+                if (lineIdx === 0) {
+                  ctx.fillStyle = "#f0c35c";
+                  ctx.fillText("✦", PAD + BOX_PAD, by - 13);
+                  ctx.fillStyle = "#f2f7f2";
+                }
+                ctx.fillText(line, PAD + BOX_PAD + 54, by - 13);
+              });
+              if (idx < itemLines.length - 1) by += 20;
+            });
+            y = boxY + boxHeight;
+          }
+
+          y += 48;
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#9fc3ab";
+          ctx.font = "32px " + SANS;
+          var when = payload.ts ? formatWhen(new Date(payload.ts)) : "";
+          ctx.fillText("Sorteo " + payload.draw + (when ? " · " + when : ""), W / 2, y + 34);
+          return canvas;
+        }
+        function imageFileName(name) {
+          var slug = String(name || "").normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase().replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+          return "amigo-invisible-" + (slug || "mi-tarjeta") + ".png";
+        }
+        function downloadImageBlob(blob, fileName) {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          toast("Imagen descargada. Guárdala solo para ti.");
+        }
+        $("save-image-btn").addEventListener("click", function () {
+          if (!currentReveal || $("sealed-open").classList.contains("hidden")) return;
+          var btn = $("save-image-btn");
+          var original = btn.innerHTML;
+          btn.disabled = true;
+          btn.textContent = "Generando imagen…";
+          var done = function () { btn.disabled = false; btn.innerHTML = original; };
+          var fileName = imageFileName(currentReveal.from);
+          var canvas;
+          try {
+            canvas = buildRevealImage(currentReveal);
+          } catch (e) {
+            done();
+            toast("No se ha podido generar la imagen. Prueba otra vez.");
+            return;
+          }
+          var handleBlob = function (blob) {
+            if (!blob) {
+              done();
+              toast("No se ha podido generar la imagen. Prueba otra vez.");
+              return;
+            }
+            var file = null;
+            try { file = new File([blob], fileName, { type: "image/png" }); } catch (e) { file = null; }
+            // On phones (iPhone especially) the share sheet is how the
+            // image reaches Fotos; everywhere else it downloads as a PNG.
+            if (file && navigator.share && navigator.canShare &&
+                navigator.canShare({ files: [file] })) {
+              navigator.share({ files: [file], title: "Amigo invisible" }).then(function () {
+                done();
+                toast("Imagen lista. Guárdala solo para ti.");
+              }, function (err) {
+                done();
+                // Cancelling the sheet is a choice, not an error: only
+                // fall back to downloading when sharing itself failed.
+                if (!err || err.name !== "AbortError") downloadImageBlob(blob, fileName);
+              });
+            } else {
+              done();
+              downloadImageBlob(blob, fileName);
+            }
+          };
+          if (canvas.toBlob) {
+            canvas.toBlob(handleBlob, "image/png");
+          } else {
+            try {
+              var dataUrl = canvas.toDataURL("image/png");
+              var binary = atob(dataUrl.split(",")[1]);
+              var bytes = new Uint8Array(binary.length);
+              for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+              handleBlob(new Blob([bytes], { type: "image/png" }));
+            } catch (e) {
+              done();
+              toast("No se ha podido generar la imagen. Prueba otra vez.");
+            }
+          }
         });
 
         /* Individual link: the token travels in both the query (?r=TOKEN) and
