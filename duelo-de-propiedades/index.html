@@ -572,23 +572,56 @@ button.pilechip:active{background:rgba(255,255,255,.3)}
   to{opacity:1;transform:rotate(var(--rot,0deg))}}
 .hand-empty{position:absolute;inset:14px 0 auto;text-align:center;color:#fff;font-weight:750;font-size:14px;opacity:.92}
 
-/* Barra de acciones en flujo, entre tu mesa y la mano: al seleccionar
-   una carta las mesas ceden un poco de alto (layoutHand) y la barra
-   queda visible entera sin tapar «Tu mesa» ni la mano. */
-.actionbar{flex:none;display:flex;gap:7px;flex-wrap:wrap;align-items:stretch}
+/* Barra de acciones FLOTANTE sobre la mano: no ocupa sitio en el
+   flujo, así al seleccionar/deseleccionar una carta las mesas y la
+   mano conservan exactamente el mismo tamaño y posición (antes la
+   barra entraba en el reparto de alto y «Tu mesa» se encogía).
+   positionActionBar() la coloca sobre la franja inferior de la
+   mano —o sobre la etiqueta y la fila superior si la carta elegida
+   está en la fila inferior del móvil— desplazada a un lado de la
+   carta elegida para no taparla; la carta elegida además va por
+   encima (z-index 60 > 55). El contenedor y el texto no capturan
+   toques (pointer-events:none): solo los botones, así las demás
+   cartas se pueden seguir tocando para cambiar de selección. */
+.actionbar{position:absolute;z-index:55;left:4px;top:0;width:max-content;
+  max-width:min(680px,calc(100% - 8px));
+  display:flex;gap:7px;align-items:center;pointer-events:none;
+  background:rgba(6,32,25,.9);border:1px solid rgba(255,255,255,.3);border-radius:18px;
+  padding:6px;box-shadow:0 14px 30px rgba(2,32,24,.5);
+  backdrop-filter:blur(6px);animation:dockIn .22s ease both;
+  transition:left .22s ease,top .22s ease}
 .actionbar:empty{display:none}
-.actionbar .why{flex:1 1 100%;color:#fff;font-weight:750;font-size:13.5px;line-height:1.3;
-  background:rgba(6,32,25,.92);border:1px solid rgba(255,255,255,.28);border-radius:13px;
-  padding:7px 12px;box-shadow:var(--shadow-sm);
-  animation:dockIn .22s ease both}
-.actionbar .abtn{flex:1 1 0;min-width:0;border:0;border-radius:14px;padding:10px 13px;min-height:48px;
-  font-family:var(--display);font-size:16px;font-weight:800;background:var(--panel);color:var(--ink);
-  box-shadow:var(--shadow);animation:dockIn .22s ease both;transition:transform .12s ease}
+.actionbar.flip{flex-direction:row-reverse}
+.actionbar .why{flex:1 1 auto;min-width:150px;max-width:236px;
+  color:#fff;font-weight:750;font-size:13.5px;line-height:1.3;
+  padding:4px 8px}
+.actionbar .abtn{flex:0 1 auto;min-width:0;max-width:152px;pointer-events:auto;
+  border:1px solid rgba(255,255,255,.35);border-radius:13px;padding:10px 13px;min-height:50px;
+  font-family:var(--display);font-size:15.5px;font-weight:800;line-height:1.15;
+  background:var(--panel);color:var(--ink);
+  box-shadow:0 5px 14px rgba(2,32,24,.4);transition:transform .12s ease}
 .actionbar .abtn.primary{background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff}
 .actionbar .abtn.bank{background:linear-gradient(180deg,#23895c,var(--green));color:#fff}
 .actionbar .abtn:active{transform:translateY(1px) scale(.98)}
 @keyframes dockIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@media(min-width:760px){ .actionbar{width:min(760px,100%);margin:0 auto} .actionbar .why{flex:1 1 300px;display:flex;align-items:center} }
+/* Explicación larga (acción no válida, conjunto completo…): el texto
+   va en su propia fila, entero y legible, y los botones debajo. */
+.actionbar.longwhy{flex-wrap:wrap;align-items:stretch;width:min(560px,calc(100% - 8px))}
+.actionbar.longwhy .why{flex:1 1 100%;max-width:none}
+.actionbar.longwhy .abtn{flex:1 1 0;max-width:none}
+@media(max-width:760px){
+  .actionbar{width:calc(100% - 8px);max-width:560px;gap:6px;align-items:flex-end}
+  /* flex-basis 0: los botones conservan su ancho (Cancelar entero)
+     y el texto se queda con el resto, no al revés. */
+  /* Sin recorte: el texto corto se lee entero; el largo (>88
+     caracteres) pasa a .longwhy, en su propia fila. */
+  .actionbar .why{flex:1 1 0;min-width:82px;max-width:none;
+    font-size:11px;line-height:1.22;padding:5px 7px}
+  .actionbar .abtn{max-width:78px;font-size:13.5px;padding:7px 6px;min-height:46px;border-radius:12px}
+  .actionbar.longwhy{align-items:stretch}
+  .actionbar.longwhy .why{display:block;overflow:visible}
+  .actionbar.longwhy .abtn{max-width:none}
+}
 
 /* ================= CARDS ================= */
 .pcard{--cw:110px;width:var(--cw);height:calc(var(--cw)*1.42);font-size:calc(var(--cw)*.12);
@@ -874,9 +907,9 @@ button.pcard{cursor:pointer}
   .you .mesa{margin-top:0}
   .you .bankcards{display:none}
   .handlabel{display:none}
-  .actionbar{flex-wrap:nowrap;align-items:stretch}
-  .actionbar .why{flex:1 1 auto;display:flex;align-items:center}
-  .actionbar .abtn{flex:0 1 auto;min-height:46px;padding:9px 14px}
+  .actionbar{gap:6px}
+  .actionbar .why{min-width:130px;font-size:12.5px;padding:7px 10px}
+  .actionbar .abtn{min-height:46px;padding:8px 12px;font-size:14.5px}
   .home .howto{padding:4px 12px}
   .home .fan .pcard{--cw:min(62px,15vw,19dvh)}
   .home h1{font-size:min(clamp(28px,6vw,38px),11dvh);margin:5px 0 3px}
@@ -2592,8 +2625,8 @@ function layoutHand(){
     el.style.zIndex = i + 1;
   });
 }
-window.addEventListener("resize", ()=>{ layoutHand(); layoutMesas(); });
-window.addEventListener("orientationchange", ()=>setTimeout(()=>{ layoutHand(); layoutMesas(); }, 120));
+window.addEventListener("resize", ()=>{ layoutHand(); layoutMesas(); positionActionBar(); });
+window.addEventListener("orientationchange", ()=>setTimeout(()=>{ layoutHand(); layoutMesas(); positionActionBar(); }, 120));
 /* El contenedor de partida nunca debe desplazarse (foco, anclaje…). */
 $("gameView").addEventListener("scroll", e=>{
   e.currentTarget.scrollTop = 0; e.currentTarget.scrollLeft = 0;
@@ -2807,6 +2840,88 @@ function actionInvalidReason(card){
   return null;
 }
 let actionBarSig = null;
+/* Coloca la barra flotante sobre la mano sin tocar el layout: las
+   mesas y la mano ni se encogen ni se desplazan al aparecer.
+   Vertical: franja inferior de la mano; si la mano va en dos filas
+   (móvil) y la carta elegida está en la inferior, va sobre la
+   etiqueta «Tu mano» y la franja superior de la otra fila, para no
+   tapar la elegida ni la fila entera; en abanico de una fila
+   (móvil bajo) va sobre la etiqueta, con la mano entera libre.
+   Horizontal: el candidato (centrada, a la izquierda o a la
+   derecha de la elegida) que menos la solape y más cerca del
+   centro quede; si el solape es inevitable (carta central con
+   tres botones), los botones van al lado contrario de la elegida
+   (.flip) y la carta, que va por encima, nunca queda tapada. */
+function positionActionBar(){
+  const bar = $("actionBar");
+  if(!bar || !bar.children.length) return;
+  const gv = $("gameView"), handEl = $("hand");
+  if(!gv || gv.hidden || !handEl) return;
+  const whyEl = bar.querySelector(".why");
+  const whyLen = whyEl ? whyEl.textContent.trim().length : 0;
+  bar.classList.toggle("longwhy",
+    whyLen > 105 || (window.innerWidth < 761 && whyLen > 88));
+  const gvR = gv.getBoundingClientRect();
+  const handR = handEl.getBoundingClientRect();
+  if(!gvR.width || !handR.width) return;
+  const bw = bar.offsetWidth, bh = bar.offsetHeight;
+  const selEl = selectedUid!=null ? handNodes.get(selectedUid) : null;
+  const selR = selEl ? selEl.getBoundingClientRect() : null;
+  const handTop = handR.top - gvR.top;
+  const handBottom = handR.bottom - gvR.top;
+  let top;
+  /* Abanico de una fila (móvil bajo): sobre la mano taparía los
+     centros de las demás cartas, así que va sobre la etiqueta
+     «Tu mano» y el borde inferior de tu mesa, con la mano entera
+     libre para cambiar de selección. */
+  const fanTop = window.innerWidth < 761 && handEl.classList.contains("fan");
+  if(fanTop){
+    top = handTop + 8 - bh;
+  } else if(selR && handR.height > selR.height * 1.55
+     && (selR.top + selR.bottom) / 2 > handR.top + handR.height / 2){
+    top = handTop + 26 - bh;
+  } else {
+    top = handBottom - bh - 6;
+  }
+  top = Math.max(4, Math.min(top, gvR.height - bh - 4));
+  const maxLeft = Math.max(4, gvR.width - bw - 4);
+  const clampL = x => Math.max(4, Math.min(maxLeft, x));
+  const center = (gvR.width - bw) / 2;
+  const candidates = [center];
+  if(selR){
+    candidates.push(selR.left - gvR.left - bw - 10);
+    candidates.push(selR.right - gvR.left + 10);
+  }
+  const overlapArea = left => {
+    if(!selR) return 0;
+    const ox = Math.min(left + bw, selR.right - gvR.left + 6)
+             - Math.max(left, selR.left - gvR.left - 6);
+    const oy = Math.min(top + bh, selR.bottom - gvR.top + 6)
+             - Math.max(top, selR.top - gvR.top - 6);
+    return Math.max(0, ox) * Math.max(0, oy);
+  };
+  let best = clampL(center), bestOverlap = overlapArea(best);
+  for(const c of candidates){
+    const left = clampL(c), ov = overlapArea(left);
+    if(ov < bestOverlap
+       || (ov === bestOverlap && Math.abs(left - center) < Math.abs(best - center))){
+      best = left; bestOverlap = ov;
+    }
+  }
+  const selCenterX = selR ? (selR.left + selR.right) / 2 - gvR.left : 0;
+  /* .flip deja los botones al lado contrario de la elegida; con el
+     texto en su propia fila (longwhy) los botones ocupan todo el
+     ancho y lo que se protege es el botón principal, que en
+     abanico quedaría bajo la carta si esta está a la izquierda. */
+  bar.classList.toggle("flip",
+    (bestOverlap > 0 && !bar.classList.contains("longwhy")
+      && selCenterX >= gvR.width / 2)
+    || (fanTop && bar.classList.contains("longwhy")
+      && selR && selCenterX < gvR.width / 2));
+  const leftPx = Math.round(best) + "px", topPx = Math.round(top) + "px";
+  if(bar.style.left !== leftPx) bar.style.left = leftPx;
+  if(bar.style.top !== topPx) bar.style.top = topPx;
+}
 function renderActionBar(){
   const bar = $("actionBar");
   const mine = me();
@@ -2815,9 +2930,14 @@ function renderActionBar(){
     : [card.uid, playsLeft, mine.props.length, bankTotal(mine),
        SET_KEYS.map(k=>countOf(mine,k)).join(","),
        players.map(p=>p.props.length+":"+bankTotal(p)+":"+completeSets(p).length).join("|")].join("#");
-  if(sig === actionBarSig) return;
+  if(sig === actionBarSig){ positionActionBar(); return; }
   actionBarSig = sig;
-  if(sig === "none"){ bar.innerHTML = ""; layoutHand(); layoutMesas(); return; }
+  if(sig === "none"){
+    bar.innerHTML = "";
+    bar.classList.remove("flip", "longwhy");
+    bar.style.left = ""; bar.style.top = "";
+    return;
+  }
   let html = "";
   if(card.type==="prop"){
     const s = SETS[card.color], n = countOf(mine,card.color);
@@ -2851,9 +2971,21 @@ function renderActionBar(){
     html += '<button type="button" class="abtn bank" data-act="bank">Banco · '+card.value+' M</button>';
   }
   html += '<button type="button" class="abtn" data-act="cancel">Cancelar</button>';
+  /* Sin layoutHand/layoutMesas: la barra flota sobre la mano y no
+     debe mover ni encoger nada. Al aparecer desde vacía se coloca
+     sin transición (que no cruce la pantalla desde la posición
+     anterior); al cambiar de carta sí se desliza a su nuevo sitio. */
+  const wasEmpty = !bar.children.length;
   bar.innerHTML = html;
   bar.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>onActionBar(card, b.dataset.act)));
-  layoutHand(); layoutMesas();
+  if(wasEmpty){
+    bar.style.transition = "none";
+    positionActionBar();
+    void bar.offsetWidth;
+    bar.style.transition = "";
+  } else {
+    positionActionBar();
+  }
 }
 async function onActionBar(card, act){
   if(act==="cancel"){ selectedUid = null; render(); return; }
