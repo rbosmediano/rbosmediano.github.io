@@ -190,6 +190,87 @@
   #helpCard ul{padding-left:20px;margin:6px 0}
   #closeHelp{margin-top:10px;width:100%;border:2px solid #b97a08;background:#ffb52e;color:#4a2f00;border-radius:14px;padding:11px;font-family:"Baloo 2",cursive;font-weight:800;font-size:17px;min-height:50px}
 
+  /* ---------- Tienda ---------- */
+  .shop-btn{
+    border:2px solid #b01e4b;background:linear-gradient(#ff7aa2,#e6396b);color:#fff;border-radius:999px;
+    padding:6px 14px;min-height:38px;font-family:"Baloo 2",cursive;font-weight:800;font-size:15px;
+    box-shadow:0 3px 0 #b01e4b;text-shadow:0 1px 2px rgba(0,0,0,.25);white-space:nowrap;
+  }
+  .shop-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b01e4b}
+  #stallBtn{
+    position:absolute;z-index:58;background:transparent;border:0;padding:0;border-radius:16px;cursor:pointer;
+  }
+  #stallBtn:focus-visible{outline:3px solid #1b6ac9;outline-offset:2px}
+  #shop{position:fixed;inset:0;z-index:120;background:rgba(40,26,0,.55);display:none;align-items:center;justify-content:center;padding:12px}
+  #shop.show{display:flex}
+  #shopCard{
+    background:#fffbf0;border:4px solid #e6396b;border-radius:24px;max-width:720px;width:100%;
+    max-height:94dvh;overflow-y:auto;box-shadow:0 16px 44px rgba(60,20,0,.35);
+  }
+  #shopHead{
+    position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    background:linear-gradient(#ffe3ec,#ffd3e2);border-bottom:3px solid #f2a7c0;padding:10px 14px;
+  }
+  #shopHead h2{font-family:"Baloo 2",cursive;color:#8f1440;margin:0;font-size:24px;line-height:1}
+  #shopBalance{
+    margin-left:auto;background:#fff;border:2px solid #e8b64c;border-radius:999px;padding:5px 14px;
+    font-weight:900;font-size:17px;color:#6b4a08;white-space:nowrap;
+  }
+  #closeShop{
+    border:2px solid #b01e4b;background:#fff;color:#b01e4b;border-radius:999px;width:40px;height:40px;
+    font-size:18px;font-weight:900;line-height:1;flex:none;
+  }
+  #shopBody{padding:14px}
+  #shopPreviewRow{display:flex;gap:14px;align-items:center;background:#fff3d6;border:2px solid #ecd29a;border-radius:18px;padding:10px 14px}
+  #shopPreview{position:relative;width:104px;flex:none}
+  #shopPreview svg{width:100%;height:auto;display:block;overflow:visible}
+  #shopPreview.pop svg{animation:shopPop .55s ease}
+  @keyframes shopPop{0%{transform:scale(1)}35%{transform:scale(1.14) rotate(-3deg)}65%{transform:scale(1.05) rotate(2deg)}100%{transform:scale(1)}}
+  .shop-burst{position:absolute;left:50%;top:18%;font-size:20px;pointer-events:none;z-index:3}
+  #shopPreviewInfo{min-width:0}
+  #shopPreviewInfo .who{font-family:"Baloo 2",cursive;font-weight:800;font-size:19px;color:#7a4d00;line-height:1.15}
+  #shopWearing{font-size:13.5px;font-weight:800;color:#7c6636;margin:2px 0 8px;line-height:1.4}
+  .wardrobe-btn{
+    border:2px solid #d99a26;background:#fff;border-radius:999px;padding:7px 13px;min-height:40px;
+    font-weight:900;color:#6b4a08;font-size:13.5px;margin:0 6px 6px 0;
+  }
+  .wardrobe-btn:disabled{opacity:.45;cursor:default}
+  #shopHint{font-size:13px;font-weight:700;color:#7c6636;margin:10px 2px 0;line-height:1.45}
+  #shopMsg{
+    display:none;margin-top:10px;background:#e9f9e4;border:2px solid #7cc24a;color:#2c5a1e;border-radius:14px;
+    padding:9px 13px;font-weight:900;font-size:14.5px;text-align:center;
+  }
+  #shopMsg.show{display:block}
+  #shopMsg.warn{background:#fff0e0;border-color:#f0a202;color:#7a4d00}
+  #shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:14px}
+  .shop-item{
+    background:#fff;border:2px solid #ecd29a;border-radius:18px;padding:10px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .shop-item.equipped{border-color:#2fae4e;background:#f2fbf0}
+  .shop-item .thumb{
+    width:88px;height:88px;border-radius:50%;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;
+    background:linear-gradient(#bdeffd 62%,#a8e063 62.5%);
+  }
+  .shop-item .thumb svg{width:74px;height:auto;display:block;overflow:visible}
+  .shop-item .iname{font-family:"Baloo 2",cursive;font-weight:800;color:#5d3d05;font-size:16px;line-height:1.15;margin-top:7px}
+  .shop-item .iblurb{font-size:12px;font-weight:700;color:#8a744a;line-height:1.3;margin:2px 0 6px;flex:1}
+  .shop-item .iprice{font-weight:900;color:#b97a08;font-size:15px;margin-bottom:7px}
+  .buy-btn{
+    width:100%;border:2px solid #b97a08;background:#ffb52e;color:#4a2f00;border-radius:12px;padding:9px 6px;
+    min-height:44px;font-family:"Baloo 2",cursive;font-weight:800;font-size:15px;line-height:1.15;
+  }
+  .buy-btn.owned{border-color:#2c7a1e;background:#7ed957;color:#173d0e}
+  .buy-btn.equipped{border-color:#2fae4e;background:#e9f9e4;color:#2c5a1e;cursor:default}
+  .buy-btn.cant{border-color:#d8c491;background:#f6ecd2;color:#8a744a}
+  .shop-item.denied{animation:shopShake .4s ease}
+  @keyframes shopShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+  @media (max-width:560px){
+    .shop-btn{font-size:13.5px;padding:6px 11px}
+    #shopPreview{width:84px}
+    #shopGrid{grid-template-columns:repeat(2,1fr)}
+  }
+
   body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none!important;transition:none!important}
   @media (max-width:560px){
     .zone-btn{padding:6px 9px;font-size:13.5px}
@@ -214,6 +295,7 @@
     <div class="spacer"></div>
     <span class="pill" title="Granos de maíz recogidos">🌽 <span id="cornCount">0</span></span>
     <span class="pill" title="Moneditas">🪙 <span id="coinCount">0</span></span>
+    <button class="shop-btn" id="shopBtn" type="button">🛍️ Tienda</button>
     <button class="icon-btn" id="animBtn" type="button" aria-pressed="true" title="Activar o desactivar animaciones">✨ Anim.</button>
     <button class="icon-btn" id="helpBtn" type="button" title="Cómo funciona">?</button>
     <button class="icon-btn" id="exitBtn" type="button" title="Salir a la pantalla inicial">Salir</button>
@@ -231,6 +313,7 @@
     <div id="actors"></div>
     <div id="particles"></div>
     <div id="zoneSign">⛲ Plaza central</div>
+    <button id="stallBtn" type="button" aria-label="Abrir la tienda de la plaza" title="Tienda" style="display:none"></button>
     <button class="sign left" id="signLeft" type="button"></button>
     <button class="sign right" id="signRight" type="button"></button>
     <div id="banner"></div>
@@ -290,10 +373,35 @@
       <li><b>Viajar:</b> usa los botones de arriba o los letreros de las esquinas para ir a la Plaza, la Cafetería o el Parque.</li>
       <li><b>Chat:</b> escribe abajo y pulsa «Decir». Tu mensaje sale en un bocadillo sobre tu pollito.</li>
       <li><b>Emociones:</b> saluda, baila, siéntate, ríe, manda un corazón o lanza maíz.</li>
-      <li><b>Maíz:</b> recoge los granos 🌽 que aparecen por las zonas. Cada 20 granos hay celebración y ganas moneditas.</li>
+      <li><b>Maíz:</b> recoge los granos 🌽 que aparecen por las zonas. Cada grano te da una monedita y cada 20 hay celebración con premio.</li>
+      <li><b>Tienda:</b> pulsa «🛍️ Tienda» o toca el puesto de la Plaza para gastar tus moneditas en sombreros, colores especiales y hasta una corona. Lo comprado es tuyo para siempre.</li>
     </ul>
     <p><b>Multijugador:</b> todos los que abren esta página comparten la misma plaza. Tus movimientos y tu chat pasan cifrados por un servidor público gratuito, como cartas por una oficina de correos. Los demás solo ven tu nombre elegido, tu aspecto y tu chat: ni tu correo ni tu ubicación. No cuesta nada y no necesitas cuenta; eso sí, un servicio gratuito no está garantizado para siempre, y si falla seguirás jugando con los pollitos del barrio.</p>
     <button id="closeHelp" type="button">¡A jugar!</button>
+  </div>
+</div>
+
+<div id="shop" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+  <div id="shopCard">
+    <div id="shopHead">
+      <h2 id="shopTitle">🛍️ Tienda</h2>
+      <span id="shopBalance" title="Tus moneditas">🪙 <span id="shopCoins">0</span></span>
+      <button id="closeShop" type="button" aria-label="Cerrar la tienda">✕</button>
+    </div>
+    <div id="shopBody">
+      <div id="shopPreviewRow">
+        <div id="shopPreview" aria-hidden="true"></div>
+        <div id="shopPreviewInfo">
+          <div class="who" id="shopWho">Tu pollito</div>
+          <p id="shopWearing"></p>
+          <button class="wardrobe-btn" id="removeAccBtn" type="button">Quitar accesorio</button>
+          <button class="wardrobe-btn" id="removeColorBtn" type="button" style="display:none">Quitar color especial</button>
+        </div>
+      </div>
+      <p id="shopHint">Cada grano de maíz que recoges te da 1 monedita 🪙, y cada 20 granos hay premio de +10. Lo que compres es tuyo para siempre y se guarda en este dispositivo.</p>
+      <div id="shopMsg" role="status" aria-live="polite"></div>
+      <div id="shopGrid"></div>
+    </div>
   </div>
 </div>
 
@@ -323,13 +431,38 @@ var COLORS = [
   { id: "naranja",  body: "#ffb347", wing: "#f28c28", belly: "#ffe3ba" },
   { id: "rosa",     body: "#ffb7d5", wing: "#f78fb8", belly: "#ffe6f2" },
   { id: "menta",    body: "#a8e6b0", wing: "#6fce7e", belly: "#e4f9e6" },
-  { id: "celeste",  body: "#a5dcf9", wing: "#62b6e8", belly: "#e3f5ff" }
+  { id: "celeste",  body: "#a5dcf9", wing: "#62b6e8", belly: "#e3f5ff" },
+  /* Colores especiales de la tienda (no salen gratis en la entrada) */
+  { id: "lila",     body: "#c9a7eb", wing: "#9b72cf", belly: "#f0e6ff", shop: true },
+  { id: "dorado",   body: "#f7b731", wing: "#d98e04", belly: "#ffe9a8", shop: true }
 ];
 function colorOf(id) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i].id === id) return COLORS[i]; return COLORS[0]; }
 
+/* ---------- Catálogo de la tienda ---------- */
+/* Distinto de los accesorios gratuitos de la entrada (gorra, lazo,
+   bufanda, gafas), que siguen siendo gratis. Precios pensados para la
+   economía actual: 1 grano = 1 monedita y +10 cada 20 granos. */
+var SHOP_ITEMS = [
+  { id: "straw",      kind: "acc",   value: "straw",      price: 5,  name: "Sombrero de paja",   blurb: "Para pasear al sol sin despeinarse más" },
+  { id: "starshades", kind: "acc",   value: "starshades", price: 8,  name: "Gafas de estrella",  blurb: "Brilla como una estrella de la plaza" },
+  { id: "rainbow",    kind: "acc",   value: "rainbow",    price: 12, name: "Bufanda arcoíris",   blurb: "Todos los colores a la vez" },
+  { id: "backpack",   kind: "acc",   value: "backpack",   price: 15, name: "Mochila aventurera", blurb: "Para guardar tus granos de maíz" },
+  { id: "party",      kind: "acc",   value: "party",      price: 18, name: "Gorro de fiesta",    blurb: "¡Que empiece la fiesta!" },
+  { id: "lila",       kind: "color", value: "lila",       price: 20, name: "Plumas lila",        blurb: "Un color de ensueño" },
+  { id: "dorado",     kind: "color", value: "dorado",     price: 35, name: "Plumas doradas",     blurb: "Brillan como el sol de mediodía" },
+  { id: "crown",      kind: "acc",   value: "crown",      price: 50, name: "Corona real",        blurb: "La realeza del gallinero" }
+];
+var ACC_NAMES = {
+  none: "sin accesorio", cap: "gorra", bow: "lazo", scarf: "bufanda", glasses: "gafas de sol",
+  straw: "sombrero de paja", starshades: "gafas de estrella", rainbow: "bufanda arcoíris",
+  backpack: "mochila aventurera", party: "gorro de fiesta", crown: "corona real"
+};
+var SHOP_ACC_IDS = SHOP_ITEMS.filter(function (i) { return i.kind === "acc"; })
+  .map(function (i) { return i.value; });
+
 function chickSVG(colorId, acc) {
   var c = colorOf(colorId);
-  var accSVG = "";
+  var accSVG = "", accBack = "";
   if (acc === "cap") accSVG =
     '<path d="M28 30 Q50 8 72 30 L72 34 L28 34 Z" fill="#e63946"/>' +
     '<ellipse cx="76" cy="35" rx="14" ry="4.5" fill="#c1272d"/>' +
@@ -345,15 +478,65 @@ function chickSVG(colorId, acc) {
     '<g><circle cx="38" cy="46" r="11" fill="rgba(30,30,50,.82)"/><circle cx="62" cy="46" r="11" fill="rgba(30,30,50,.82)"/>' +
     '<path d="M49 44 L51 44" stroke="#222" stroke-width="4"/><path d="M27 42 L14 36 M73 42 L86 36" stroke="#222" stroke-width="4"/>' +
     '<path d="M32 40 L40 52 M56 40 L64 52" stroke="rgba(255,255,255,.55)" stroke-width="3"/></g>';
+  /* --- Accesorios de la tienda --- */
+  else if (acc === "straw") accSVG =
+    '<ellipse cx="50" cy="31" rx="40" ry="9" fill="#f2d492"/>' +
+    '<path d="M29 30 Q31 9 50 8 Q69 9 71 30 Q50 37 29 30 Z" fill="#f7e0a8"/>' +
+    '<path d="M30 27 Q50 34 70 27 L71 31 Q50 38 29 31 Z" fill="#e6396b"/>' +
+    '<ellipse cx="50" cy="31" rx="40" ry="9" fill="none" stroke="#d9b96a" stroke-width="2"/>';
+  else if (acc === "starshades") accSVG =
+    '<g fill="#ffb52e" stroke="#d98e04" stroke-width="2" stroke-linejoin="round">' +
+    '<path d="M38 32 L42 42 L52 42 L44 48 L47 58 L38 52 L29 58 L32 48 L24 42 L34 42 Z"/>' +
+    '<path d="M62 32 L66 42 L76 42 L68 48 L71 58 L62 52 L53 58 L56 48 L48 42 L58 42 Z"/></g>' +
+    '<circle cx="38" cy="46" r="3.4" fill="#2b2118"/><circle cx="62" cy="46" r="3.4" fill="#2b2118"/>' +
+    '<path d="M48 44 L52 44" stroke="#d98e04" stroke-width="3.4"/>';
+  else if (acc === "rainbow") accSVG =
+    '<path d="M23 63 Q50 76 77 63 L77 69 Q50 82 23 69 Z" fill="#e63946"/>' +
+    '<path d="M23 69 Q50 82 77 69 L77 75 Q50 88 23 75 Z" fill="#ffb52e"/>' +
+    '<path d="M23 75 Q50 88 77 75 L77 80 Q50 93 23 80 Z" fill="#2fae4e"/>' +
+    '<g><rect x="62" y="76" width="12" height="7" fill="#e63946" transform="rotate(8 68 79)"/>' +
+    '<rect x="62" y="83" width="12" height="7" fill="#ffb52e" transform="rotate(8 68 86)"/>' +
+    '<rect x="62" y="90" width="12" height="7" fill="#62b6e8" transform="rotate(8 68 93)"/></g>';
+  else if (acc === "backpack") {
+    accBack =
+      '<rect x="8" y="42" width="84" height="52" rx="16" fill="#4a7fb5"/>' +
+      '<rect x="8" y="42" width="84" height="20" rx="10" fill="#3a6a9c"/>' +
+      '<circle cx="14" cy="88" r="7" fill="#ffb52e"/><circle cx="86" cy="88" r="7" fill="#ffb52e"/>';
+    accSVG =
+      '<path d="M30 58 Q34 82 40 94" stroke="#3a6a9c" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+      '<path d="M70 58 Q66 82 60 94" stroke="#3a6a9c" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+      '<rect x="42" y="80" width="16" height="12" rx="4" fill="#ffb52e" stroke="#d98e04" stroke-width="2"/>' +
+      '<text x="50" y="90" text-anchor="middle" font-size="10">🌽</text>';
+  }
+  else if (acc === "party") accSVG =
+    '<g transform="rotate(10 54 26)">' +
+    '<path d="M36 32 L54 -12 L72 32 Q54 39 36 32 Z" fill="#62b6e8"/>' +
+    '<path d="M42 18 Q54 24 66 18 L69 26 Q54 32 39 26 Z" fill="#ff5d8f"/>' +
+    '<circle cx="50" cy="6" r="3.4" fill="#ffd93b"/><circle cx="59" cy="14" r="3" fill="#fff"/>' +
+    '<circle cx="54" cy="-14" r="6.5" fill="#ff5d8f"/></g>';
+  else if (acc === "crown") accSVG =
+    '<g transform="rotate(-6 50 24)">' +
+    '<path d="M27 32 L24 10 L39 22 L50 5 L61 22 L76 10 L73 32 Q50 38 27 32 Z" ' +
+    'fill="#ffd93b" stroke="#d98e04" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<circle cx="24" cy="9" r="4" fill="#ffd93b" stroke="#d98e04" stroke-width="2"/>' +
+    '<circle cx="50" cy="4" r="4.4" fill="#ffd93b" stroke="#d98e04" stroke-width="2"/>' +
+    '<circle cx="76" cy="9" r="4" fill="#ffd93b" stroke="#d98e04" stroke-width="2"/>' +
+    '<circle cx="38" cy="27" r="3.6" fill="#e6396b"/><circle cx="50" cy="24" r="4.2" fill="#62b6e8"/>' +
+    '<circle cx="62" cy="27" r="3.6" fill="#2fae4e"/></g>';
+  var shine = colorId === "dorado"
+    ? '<ellipse cx="36" cy="44" rx="9" ry="15" fill="#fff" opacity=".38" transform="rotate(-18 36 44)"/>' +
+      '<path d="M74 30 l1.8 4.6 L80 36 l-4.2 1.6 L74 42 l-1.8-4.4 L68 36 l4.2-1.4 Z" fill="#fff3b0"/>'
+    : "";
   return '<svg viewBox="0 0 100 108" aria-hidden="true">' +
     /* patitas */
     '<g class="foot foot-l"><path d="M38 96 L38 104 M32 104 L44 104" stroke="#f28c28" stroke-width="4" stroke-linecap="round"/></g>' +
     '<g class="foot foot-r"><path d="M62 96 L62 104 M56 104 L68 104" stroke="#f28c28" stroke-width="4" stroke-linecap="round"/></g>' +
     /* mechones despeinados */
     '<path d="M42 22 Q34 4 24 2 Q36 12 38 20 Q42 2 52 0 Q48 12 50 19 Q58 4 68 4 Q58 14 58 22" fill="none" stroke="' + c.wing + '" stroke-width="5" stroke-linecap="round"/>' +
+    accBack +
     /* cuerpo */
     '<ellipse cx="50" cy="60" rx="34" ry="38" fill="' + c.body + '"/>' +
-    '<ellipse cx="50" cy="72" rx="20" ry="22" fill="' + c.belly + '"/>' +
+    '<ellipse cx="50" cy="72" rx="20" ry="22" fill="' + c.belly + '"/>' + shine +
     /* ala */
     '<g class="wing"><ellipse cx="79" cy="64" rx="10" ry="17" fill="' + c.wing + '" transform="rotate(-18 79 64)"/></g>' +
     '<ellipse cx="21" cy="64" rx="10" ry="17" fill="' + c.wing + '" transform="rotate(18 21 64)"/>' +
@@ -398,6 +581,20 @@ function sceneryPlaza() {
   '<ellipse cx="400" cy="352" rx="42" ry="12" fill="#a8dcf5"/><ellipse cx="400" cy="349" rx="34" ry="9" fill="#5fb6e6"/>' +
   '<path d="M400 348 Q372 300 348 332 M400 348 Q400 292 400 318 M400 348 Q428 300 452 332" stroke="#bfe9ff" stroke-width="6" fill="none" stroke-linecap="round"/>' +
   '<circle cx="400" cy="312" r="7" fill="#bfe9ff"/></g>' +
+  /* puesto de la tienda (tocable: ver #stallBtn) */
+  '<g><rect x="206" y="266" width="9" height="76" fill="#8a5a17"/><rect x="325" y="266" width="9" height="76" fill="#8a5a17"/>' +
+  '<text x="228" y="300" font-size="24">🧢</text><text x="258" y="300" font-size="24">🎀</text><text x="288" y="300" font-size="24">👑</text>' +
+  '<rect x="198" y="304" width="144" height="40" rx="6" fill="#a06a35"/>' +
+  '<rect x="192" y="296" width="156" height="13" rx="6" fill="#7a4d1e"/>' +
+  '<rect x="232" y="312" width="76" height="26" rx="7" fill="#fff8e6" stroke="#b01e4b" stroke-width="3"/>' +
+  '<g font-family="Baloo 2,cursive" font-weight="800"><text x="270" y="331" text-anchor="middle" font-size="16" fill="#b01e4b">TIENDA</text></g>' +
+  '<path d="M196 268 L208 232 L232 232 L226 268 Z" fill="#ff5d8f"/><path d="M226 268 L232 232 L256 232 L252 268 Z" fill="#fff8e6"/>' +
+  '<path d="M252 268 L256 232 L280 232 L278 268 Z" fill="#ff5d8f"/><path d="M278 268 L280 232 L304 232 L304 268 Z" fill="#fff8e6"/>' +
+  '<path d="M304 268 L304 232 L328 232 L330 268 Z" fill="#ff5d8f"/><path d="M330 268 L328 232 L344 232 L348 268 Z" fill="#fff8e6"/>' +
+  '<g><circle cx="208" cy="270" r="8" fill="#ff5d8f"/><circle cx="234" cy="270" r="8" fill="#fff8e6"/>' +
+  '<circle cx="260" cy="270" r="8" fill="#ff5d8f"/><circle cx="286" cy="270" r="8" fill="#fff8e6"/>' +
+  '<circle cx="312" cy="270" r="8" fill="#ff5d8f"/><circle cx="336" cy="270" r="8" fill="#fff8e6"/></g>' +
+  '<g fill="#ffd93b" stroke="#d98e04" stroke-width="1.6"><circle cx="220" cy="288" r="6"/><circle cx="270" cy="284" r="6"/><circle cx="320" cy="288" r="6"/></g></g>' +
   /* farolas */
   '<g stroke="#4a5a66" stroke-width="6"><path d="M96 452 L96 344"/><path d="M704 452 L704 344"/></g>' +
   '<circle cx="96" cy="334" r="15" fill="#fff3b0" stroke="#4a5a66" stroke-width="4"/>' +
@@ -519,6 +716,19 @@ var me = {
 };
 var cornTotal = store.get("corn", 0);
 var coinTotal = store.get("coins", 0);
+var ownedItems = store.get("owned", []);
+if (!Array.isArray(ownedItems)) ownedItems = [];
+ownedItems = ownedItems.filter(function (id) {
+  return SHOP_ITEMS.some(function (i) { return i.id === id; });
+});
+/* Color gratuito al que volver si te quitas un color especial */
+var baseColor = store.get("baseColor", colorOf(me.color).shop ? "amarillo" : me.color);
+if (colorOf(baseColor).shop) baseColor = "amarillo";
+/* Si el aspecto guardado ya trae un artículo de tienda, es tuyo */
+SHOP_ITEMS.forEach(function (item) {
+  var equipped = item.kind === "acc" ? me.acc === item.value : me.color === item.value;
+  if (equipped && ownedItems.indexOf(item.id) < 0) ownedItems.push(item.id);
+});
 var animationsOn = store.get("anim", !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 var entered = false;
 var actors = {};        /* id -> actor (me, bots, remotos) */
@@ -533,6 +743,14 @@ function fitScenery() {
   viewW = clamp(600 * r.width / r.height, 430, 1250);
   var svg = document.querySelector("#scenery svg");
   if (svg) svg.setAttribute("viewBox", (400 - viewW / 2) + " 0 " + viewW + " 600");
+  /* El botón invisible del puesto sigue al dibujo del escenario */
+  var stall = $("#stallBtn");
+  if (stall) {
+    stall.style.left = ((192 - (400 - viewW / 2)) / viewW * 100) + "%";
+    stall.style.width = (156 / viewW * 100) + "%";
+    stall.style.top = (228 / 600 * 100) + "%";
+    stall.style.height = (118 / 600 * 100) + "%";
+  }
 }
 function obstacleRx(o) { return o.rx * 800 / viewW; }
 function obstacleX(o) { return (o.x / 100 * 800 - (400 - viewW / 2)) / viewW * 100; }
@@ -575,7 +793,8 @@ var BOT_PHRASES = [
   "¡Pío pío! 🐣", "¿Has visto el maíz de hoy? 🌽", "Me encanta esta plaza 💛",
   "¡Qué despeinado vengo hoy!", "¿Bailamos un rato? 💃", "El parque está precioso 🌳",
   "Un muffin de la cafetería, porfa 🧁", "¡Hola, hola! 👋", "Hoy hace un sol estupendo ☀️",
-  "Estoy juntando moneditas 🪙", "¿Jugamos a recoger maíz?", "¡Pío! ¡Qué alegría verte!"
+  "Estoy juntando moneditas 🪙", "¿Jugamos a recoger maíz?", "¡Pío! ¡Qué alegría verte!",
+  "¿Has visto la tienda de la plaza? 🛍️", "Sueño con la corona real 👑"
 ];
 function spawnBots() {
   BOT_DEFS.forEach(function (d, i) {
@@ -775,6 +994,146 @@ function updateCounters() {
     ? "🎯 ¡Sigue así! Otros 20 granos"
     : "🎯 Recoge 20 granos de maíz";
 }
+/* ---------- Tienda: comprar y equipar ---------- */
+function isOwned(item) { return ownedItems.indexOf(item.id) >= 0; }
+function isEquipped(item) {
+  return item.kind === "acc" ? me.acc === item.value : me.color === item.value;
+}
+function shopMessage(text, warn) {
+  var m = $("#shopMsg");
+  m.textContent = text;
+  m.className = "show" + (warn ? " warn" : "");
+}
+function renderShop() {
+  $("#shopCoins").textContent = coinTotal;
+  $("#shopPreview").innerHTML = chickSVG(me.color, me.acc);
+  $("#shopWho").textContent = me.name || "Tu pollito";
+  var colorName = colorOf(me.color).id;
+  $("#shopWearing").textContent = "Plumas " + colorName + " · " +
+    (me.acc === "none" ? "sin accesorio" : "con " + (ACC_NAMES[me.acc] || me.acc));
+  $("#removeAccBtn").disabled = me.acc === "none";
+  $("#removeColorBtn").style.display = colorOf(me.color).shop ? "" : "none";
+  var grid = $("#shopGrid");
+  grid.innerHTML = "";
+  SHOP_ITEMS.forEach(function (item) {
+    var owned = isOwned(item), equipped = isEquipped(item);
+    var afford = coinTotal >= item.price;
+    var card = document.createElement("div");
+    card.className = "shop-item" + (equipped ? " equipped" : "");
+    card.dataset.item = item.id;
+    var thumb = item.kind === "acc" ? chickSVG(me.color, item.value) : chickSVG(item.value, me.acc);
+    var label, cls;
+    if (equipped) { label = "Puesto ✓"; cls = "buy-btn equipped"; }
+    else if (owned) { label = "Ponérmelo"; cls = "buy-btn owned"; }
+    else if (afford) { label = "Comprar · " + item.price + " 🪙"; cls = "buy-btn"; }
+    else { label = "Te faltan " + (item.price - coinTotal) + " 🪙"; cls = "buy-btn cant"; }
+    card.innerHTML =
+      '<div class="thumb" aria-hidden="true">' + thumb + "</div>" +
+      '<div class="iname"></div><div class="iblurb"></div>' +
+      '<div class="iprice">' + (owned ? "Tuyo para siempre ✓" : "🪙 " + item.price + " moneditas") + "</div>" +
+      '<button type="button" class="' + cls + '"' + (equipped ? " disabled" : "") + "></button>";
+    card.querySelector(".iname").textContent = item.name;
+    card.querySelector(".iblurb").textContent = item.blurb;
+    var btn = card.querySelector(".buy-btn");
+    btn.textContent = label;
+    btn.setAttribute("aria-label", label + ": " + item.name);
+    btn.addEventListener("click", function () { buyOrEquip(item, card); });
+    grid.appendChild(card);
+  });
+}
+function applyLook() {
+  store.set("acc", me.acc);
+  store.set("color", me.color);
+  if (actors[myId]) refreshActorLook(me);
+  netSendPresence();
+}
+function equipItem(item) {
+  if (item.kind === "acc") me.acc = item.value;
+  else me.color = item.value;
+  applyLook();
+}
+function shopCelebrate() {
+  var prev = $("#shopPreview");
+  prev.classList.remove("pop");
+  void prev.offsetWidth;
+  prev.classList.add("pop");
+  chirp();
+  if (!animationsOn) return;
+  ["🪙", "🎉", "💛", "✨", "🐣"].forEach(function (emoji, i) {
+    var s = document.createElement("span");
+    s.className = "shop-burst"; s.textContent = emoji;
+    s.style.left = (22 + i * 14) + "%";
+    prev.appendChild(s);
+    s.animate([
+      { transform: "translate(-50%,0) scale(.6)", opacity: 1 },
+      { transform: "translate(-50%,-64px) scale(1.25) rotate(" + rand(-24, 24) + "deg)", opacity: 0 }
+    ], { duration: rand(900, 1300), delay: i * 90, easing: "ease-out" }).onfinish = function () { s.remove(); };
+  });
+}
+function buyOrEquip(item, card) {
+  if (isEquipped(item)) return;
+  if (isOwned(item)) {
+    equipItem(item);
+    renderShop();
+    shopMessage("¡Te queda genial! " + item.name + " puesto ✨");
+    shopCelebrate();
+    return;
+  }
+  if (coinTotal < item.price) {
+    /* Sin saldo no se gasta nada: solo se avisa */
+    var falta = item.price - coinTotal;
+    shopMessage("Te faltan " + falta + (falta === 1 ? " monedita" : " moneditas") +
+      " para " + item.name + ". Recoge maíz 🌽 por las zonas y vuelve pronto.", true);
+    if (card && animationsOn) {
+      card.classList.remove("denied");
+      void card.offsetWidth;
+      card.classList.add("denied");
+    }
+    return;
+  }
+  /* Compra: se descuenta una sola vez y queda tuyo para siempre */
+  coinTotal -= item.price;
+  ownedItems.push(item.id);
+  store.set("coins", coinTotal);
+  store.set("owned", ownedItems);
+  updateCounters();
+  equipItem(item);
+  renderShop();
+  shopMessage("🎉 ¡" + item.name + " es tuyo! Te lo has puesto al momento.");
+  shopCelebrate();
+  showBubble(me, "🛍️ ¡Estreno " + item.name + "!", 3200);
+}
+function openShop() {
+  renderShop();
+  $("#shopMsg").className = "";
+  $("#shop").classList.add("show");
+  $("#closeShop").focus();
+}
+function closeShop() {
+  $("#shop").classList.remove("show");
+  $("#shopBtn").focus();
+}
+$("#shopBtn").addEventListener("click", openShop);
+$("#stallBtn").addEventListener("click", openShop);
+$("#closeShop").addEventListener("click", closeShop);
+$("#shop").addEventListener("click", function (e) { if (e.target === this) closeShop(); });
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && $("#shop").classList.contains("show")) closeShop();
+});
+$("#removeAccBtn").addEventListener("click", function () {
+  if (me.acc === "none") return;
+  me.acc = "none";
+  applyLook();
+  renderShop();
+  shopMessage("Accesorio guardado. Puedes volver a ponértelo cuando quieras.");
+});
+$("#removeColorBtn").addEventListener("click", function () {
+  me.color = baseColor;
+  applyLook();
+  renderShop();
+  shopMessage("De vuelta a tus plumas " + baseColor + " de siempre.");
+});
+
 var audioCtx = null;
 function chirp() {
   try {
@@ -792,7 +1151,7 @@ function chirp() {
 }
 function celebrate() {
   var b = $("#banner");
-  b.innerHTML = "🎉 ¡20 granos recogidos! 🎉<br><span style='font-size:16px'>+10 moneditas de premio 🪙</span>";
+  b.innerHTML = "🎉 ¡20 granos recogidos! 🎉<br><span style='font-size:16px'>+10 moneditas de premio 🪙 ¡A la tienda! 🛍️</span>";
   b.classList.add("show");
   setTimeout(function () { b.classList.remove("show"); }, 3600);
   coinTotal += 10;
@@ -850,6 +1209,7 @@ function setZone(zoneId, announce) {
   sr.style.display = z.right ? "" : "none";
   if (z.left) sl.textContent = "← " + ZONE_LABEL[z.left];
   if (z.right) sr.textContent = ZONE_LABEL[z.right] + " →";
+  $("#stallBtn").style.display = zoneId === "plaza" ? "" : "none";
   Object.keys(renderedGrains).forEach(function (id) { renderedGrains[id].remove(); });
   renderedGrains = {};
   renderGrains();
@@ -981,7 +1341,10 @@ function handleNetMessage(msg) {
     var changed = a.name !== msg.name || a.color !== msg.color || a.acc !== msg.acc;
     a.name = String(msg.name || "Pollito").slice(0, 16);
     a.color = colorOf(msg.color).id;
-    a.acc = ["none", "cap", "bow", "scarf", "glasses"].indexOf(msg.acc) >= 0 ? msg.acc : "none";
+    /* Incluye los accesorios de la tienda. Un cliente antiguo no los
+       conoce y mostrará al pollito sin accesorio, sin romperse. */
+    a.acc = ["none", "cap", "bow", "scarf", "glasses"].concat(SHOP_ACC_IDS)
+      .indexOf(msg.acc) >= 0 ? msg.acc : "none";
     if (changed) refreshActorLook(a);
     if (Array.isArray(msg.collected)) {
       var dirty = false;
@@ -1111,8 +1474,11 @@ setInterval(function () {
 
 /* ---------- Bucle principal ---------- */
 var lastFrame = performance.now();
-function frame(now) {
+function frame() {
   requestAnimationFrame(frame);
+  /* Un solo reloj para todo: el sello de rAF y performance.now() no
+     coinciden en algunos navegadores y los bocadillos caducaban al instante */
+  var now = performance.now();
   var dt = Math.min(0.05, (now - lastFrame) / 1000);
   lastFrame = now;
   if (!entered) return;
@@ -1187,12 +1553,16 @@ function refreshPreview() {
     c.classList.toggle("sel", c.dataset.acc === me.acc);
   });
 }
-COLORS.forEach(function (c) {
+COLORS.filter(function (c) { return !c.shop; }).forEach(function (c) {
   var b = document.createElement("button");
   b.type = "button"; b.className = "swatch"; b.dataset.color = c.id;
   b.style.background = c.body;
   b.setAttribute("aria-label", "Plumas color " + c.id);
-  b.addEventListener("click", function () { me.color = c.id; store.set("color", c.id); refreshPreview(); });
+  b.addEventListener("click", function () {
+    me.color = c.id; baseColor = c.id;
+    store.set("color", c.id); store.set("baseColor", c.id);
+    refreshPreview();
+  });
   $("#swatches").appendChild(b);
 });
 document.querySelectorAll("#accChips .chip").forEach(function (chip) {
@@ -1253,7 +1623,7 @@ $("#exitBtn").addEventListener("click", function () {
 /* ---------- Controles del mundo ---------- */
 worldEl.addEventListener("pointerdown", function (e) {
   if (!entered) return;
-  if (e.target.closest(".sign")) return;
+  if (e.target.closest(".sign") || e.target.closest("#stallBtn")) return;
   var rect = worldEl.getBoundingClientRect();
   me.sitting = false; updateSitButton();
   me.tx = (e.clientX - rect.left) / rect.width * 100;
