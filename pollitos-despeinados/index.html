@@ -4618,7 +4618,7 @@
   }
   /* Biblioteca: edificio entrable, puerta de salida y atril
      de cuentos, como el resto de edificios y carteles */
-  #bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn{
+  #bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn{
     position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer;
   }
   #bibliotecaBtn:focus-visible,#bibliotecaDoorBtn:focus-visible,#bookStandBtn:focus-visible{
@@ -4663,6 +4663,140 @@
     .book-page{padding:14px 15px 12px}
     .book-page h3{font-size:20px}
     .book-page p{font-size:15.5px}
+  }
+
+  /* ---------- v2.15.0: cuentos iguales, mapa pequeño,
+     asientos, cafetería y dos minijuegos nuevos ---------- */
+  #libraryBook .modal-card{height:min(92dvh,760px);display:flex;flex-direction:column}
+  #libraryBook .modal-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .book-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:58px;gap:8px;flex:none}
+  .book-spine{width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center}
+  .book-page{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+  .book-page h3{min-height:2.3em;display:flex;align-items:flex-end}
+  .book-author{min-height:1.35em}
+  .book-nav{flex:none}
+  @media (max-width:560px){
+    #libraryBook .modal-card{height:min(94dvh,760px)}
+    .book-shelf{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:50px}
+    .book-page h3{min-height:2.3em}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    #libraryBook .modal-card{height:min(96dvh,760px)}
+    .book-shelf{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:44px}
+    .book-spine{font-size:12.5px;padding:5px 7px}
+    .book-page{padding:12px 16px 10px}
+    .book-page h3{font-size:20px;min-height:1.2em}
+    .book-nav .big-btn{min-height:42px}
+  }
+  /* Mapa: chinchetas más pequeñas y sitio para Carreras */
+  .map-place{min-width:58px}
+  .map-pin{width:42px;height:42px;border-width:3px}
+  .map-pin .ico{width:29px;height:29px}
+  .map-label{font-size:11.5px;padding:1px 7px;margin-top:6px}
+  .map-place.active .map-pin{transform:scale(1.1)}
+  .place-circuito{--place:#e63946;--place-soft:#ffe3e6;left:74%;top:66%}
+  .place-circuito .map-label{transform:translateX(-8px)}
+  .in-phone .map-place{min-width:52px}
+  .in-phone .map-pin{width:36px;height:36px;border-width:3px}
+  .in-phone .map-pin .ico{width:25px;height:25px}
+  .in-phone .map-label{font-size:10.5px;padding:1px 6px;margin-top:5px}
+  .in-phone .place-circuito{left:50%;top:85%}
+  .in-phone .place-disco{left:22%;top:79%}
+  .in-phone .place-nido{left:77%;top:80%}
+  .in-phone .place-circuito .map-label{transform:none}
+  @media (max-aspect-ratio:1/1){
+    .place-circuito{left:50%;top:84%}
+    .place-circuito .map-label{transform:none}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .place-circuito{left:74%;top:66%}
+    .in-phone .place-circuito .map-label{transform:translateX(-8px)}
+    .in-phone .map-pin{width:34px;height:34px}
+    .in-phone .map-pin .ico{width:24px;height:24px}
+    .in-phone .map-label{font-size:10px}
+  }
+  /* Sentado sobre un mueble y tomando algo en la cafetería */
+  .actor.sitting .chick{transform:translateY(4%) scaleY(.92)}
+  .actor.seated-furniture .chick{transform:translateY(calc(-1 * var(--seat-lift,0px))) scaleY(.92)}
+  .actor .drink-item{
+    position:absolute;left:68%;top:48%;z-index:4;pointer-events:none;
+    font-size:calc(var(--chick-w,64px) * .42);line-height:1;opacity:0;
+    transform:translate(-50%,-50%) rotate(8deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));
+  }
+  .actor.drinking .drink-item{opacity:1;animation:drinkSip .72s ease-in-out infinite alternate}
+  .actor.drinking .wing-r{transform:rotate(-38deg)}
+  @keyframes drinkSip{
+    from{transform:translate(-50%,-42%) rotate(10deg)}
+    to{transform:translate(-62%,-68%) rotate(-16deg)}
+  }
+  @media (prefers-reduced-motion:reduce){.actor.drinking .drink-item{animation:none}}
+  body.no-anim .actor.drinking .drink-item{animation:none}
+  #cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn{
+    position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer;
+  }
+  #cafeMenuBtn:focus-visible,#cafeCounterBtn:focus-visible,#carSignBtn:focus-visible,#skySignBtn:focus-visible{
+    outline:3px solid var(--yellow);outline-offset:-3px;
+  }
+  #world.room-circuito #stage{background:linear-gradient(#4db2ef,#cdeffd 58%,#d9edfb)}
+  #cafeMenu .modal-card{height:auto;max-height:92dvh;max-width:560px;border-color:#1f6e4a;box-shadow:0 20px 48px rgba(10,70,40,.42),0 6px 0 #14532d}
+  #cafeMenu .modal-head{background:linear-gradient(#35a065,#1f6e4a);border-bottom-color:#14532d}
+  .cafe-menu-intro{margin:0 0 12px;text-align:center;font-weight:900;color:#40566a}
+  .cafe-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cafe-item{
+    min-height:118px;border:3px solid #b07a42;border-radius:18px;padding:12px 10px;
+    background:linear-gradient(#fffaf0,#ffe9c9);color:#4a3319;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    box-shadow:0 4px 0 rgba(138,90,43,.45);font-family:"Fredoka",sans-serif;
+  }
+  .cafe-item:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(138,90,43,.45)}
+  .cafe-item:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.35)}
+  .cafe-item .cafe-emo{font-size:38px;line-height:1}
+  .cafe-item b{font-size:17px;line-height:1.1}
+  .cafe-item small{font-family:"Nunito",sans-serif;font-weight:800;color:#7a5a35;line-height:1.2}
+  .cafe-price{background:#ffd93b;border:2px solid #a86e04;color:#6b4a08;border-radius:999px;padding:1px 10px;font-weight:800}
+  .cafe-menu-msg{min-height:24px;margin:12px 0 0;text-align:center;font-weight:900;color:#b01e4b}
+  @media (max-width:430px){.cafe-menu-grid{grid-template-columns:1fr 1fr;gap:8px}.cafe-item{min-height:108px;padding:9px 6px}.cafe-item .cafe-emo{font-size:32px}.cafe-item b{font-size:15px}}
+  /* Coche de montaña y saltos a la galaxia: canvas sin scroll */
+  #minigame.car-open .modal-body,#minigame.sky-open .modal-body{overflow:hidden}
+  .canvas-game-scene{
+    position:relative;overflow:hidden;border:4px solid var(--blue-d);border-radius:20px;
+    background:#8fd8f2;box-shadow:inset 0 0 0 3px rgba(255,255,255,.45),0 5px 0 rgba(21,90,171,.35);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .canvas-game-scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #carScene{height:clamp(235px,43dvh,370px)}
+  #skyScene{height:clamp(315px,55dvh,475px);width:min(100%,430px);margin:0 auto}
+  .game-hud{
+    position:absolute;top:8px;left:8px;right:8px;z-index:3;display:flex;gap:7px;
+    align-items:center;justify-content:space-between;pointer-events:none;
+    font-family:"Fredoka",sans-serif;font-weight:800;color:#173f5f;
+  }
+  .game-hud span{background:rgba(255,255,255,.88);border:2.5px solid rgba(23,63,95,.55);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .fuel-track{flex:1;min-width:70px;height:18px;background:rgba(255,255,255,.82);border:2.5px solid rgba(23,63,95,.6);border-radius:999px;overflow:hidden}
+  .fuel-fill{height:100%;width:100%;background:linear-gradient(90deg,#e63946,#ffb52e 45%,#4caf2e);transition:width .12s linear}
+  .pedal-btn,.sky-move-btn{
+    position:absolute;bottom:12px;z-index:4;border:3.5px solid var(--blue-d);border-radius:18px;
+    background:linear-gradient(#ffffff,#dcefff);color:var(--blue-d);cursor:pointer;
+    font-family:"Fredoka",sans-serif;font-weight:800;box-shadow:0 4px 0 var(--blue-d);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .pedal-btn{width:104px;height:62px;font-size:17px}
+  .pedal-btn small,.sky-move-btn small{display:block;font-size:11px;line-height:1}
+  #carBrakeBtn{left:12px;background:linear-gradient(#ffe3e6,#ffb3bd);border-color:#b01e4b;color:#7d1230;box-shadow:0 4px 0 #b01e4b}
+  #carGasBtn{right:12px;background:linear-gradient(#dff6cf,#a8e063);border-color:#2c7a1e;color:#1d5212;box-shadow:0 4px 0 #2c7a1e}
+  .pedal-btn.pressed,.sky-move-btn.pressed{transform:translateY(3px);filter:brightness(.94)}
+  .sky-move-btn{width:76px;height:58px;font-size:28px}
+  #skyLeftBtn{left:12px}#skyRightBtn{right:12px}
+  @media (max-width:560px){
+    #carScene{height:clamp(225px,42dvh,340px)}
+    #skyScene{height:clamp(300px,53dvh,440px)}
+    .pedal-btn{width:92px;height:58px}.sky-move-btn{width:68px;height:54px}
+    .game-hud{font-size:13px}.game-hud span{padding:1px 7px}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    #carScene{height:205px}#skyScene{height:238px;width:min(100%,360px)}
+    .pedal-btn{height:50px;width:92px}.sky-move-btn{height:48px;width:64px}
+    #carView .mg-record,#skyView .mg-record{display:none}
   }
 
 </style>
@@ -4735,6 +4869,10 @@
     <button id="faroDoorBtn" type="button" aria-label="Entrar en el Faro" title="Entrar en el Faro" style="display:none"></button>
     <button id="bibliotecaDoorBtn" type="button" aria-label="Salir de la Biblioteca a la Plaza central" title="Salir a la Plaza" style="display:none"></button>
     <button id="bookStandBtn" type="button" aria-label="Abrir los cuentos de la Biblioteca" title="Cuentos de la isla" style="display:none"></button>
+    <button id="cafeMenuBtn" type="button" aria-label="Ver el menú de la Cafetería y pedir algo" title="Menú de la Cafetería" style="display:none"></button>
+    <button id="cafeCounterBtn" type="button" aria-label="Pedir algo en el mostrador de la Cafetería" title="Pedir en el mostrador" style="display:none"></button>
+    <button id="carSignBtn" type="button" aria-label="Jugar a Coches de montaña" title="Coches de montaña" style="display:none"></button>
+    <button id="skySignBtn" type="button" aria-label="Jugar a Saltos a la galaxia" title="Saltos a la galaxia" style="display:none"></button>
     <button id="decorateBtn" type="button" style="display:none">🛋️ Decorar mi nido</button>
     <div id="nestRateBox" hidden>
       <span id="nestRateLabel">Sin votos aún</span>
@@ -4847,13 +4985,16 @@
       <div class="help-card"><span class="help-art art-yellow" data-icon="fish" aria-hidden="true"></span><b>Juega y gana <span class="maiz-symbol" aria-hidden="true">M</span></b><span>En la app Juegos elige uno y tu pollito va hasta su sala; allí toca su cartel para jugar. La Carrera, la Memoria, el Concurso de baile y el Escondite son contra otros jugadores en línea.</span></div>
       <div class="help-card"><span class="help-art art-purple" data-icon="note" aria-hidden="true"></span><b>La Discoteca</b><span>🪩 Entra desde la Plaza central, baila bajo la bola de espejos y compite en el Concurso de baile: sigue las flechas al ritmo. La Cafetería está en la Plaza de tiendas.</span></div>
       <div class="help-card"><span class="help-art art-yellow" data-icon="book" aria-hidden="true"></span><b>La Biblioteca</b><span>📚 Entra tocando su edificio en la Plaza central, siéntate junto a la chimenea y toca el atril de cuentos para leer historietas de la isla.</span></div>
+      <div class="help-card"><span class="help-art art-green" data-icon="coffee" aria-hidden="true"></span><b>Cafetería y asientos</b><span>☕ Toca la pizarra o el mostrador para pedir algo del menú y tomártelo. Toca una silla, un sofá o un banco para sentarte; toca el suelo para levantarte.</span></div>
+      <div class="help-card"><span class="help-art art-orange" data-icon="car" aria-hidden="true"></span><b>Coches de montaña</b><span>🏎️ En la Pista de carreras, sube y baja montañas en solitario: recoge monedas y bidones antes de quedarte sin gasolina.</span></div>
+      <div class="help-card"><span class="help-art art-purple" data-icon="galaxy" aria-hidden="true"></span><b>Saltos a la galaxia</b><span>🚀 Junto al Faro, rebota de plataforma en plataforma hasta la galaxia. Muévete de lado a lado: si te caes, pierdes.</span></div>
       <div class="help-card"><span class="help-art art-pink" data-icon="bag" aria-hidden="true"></span><b>Compra</b><span>Toca la TIENDA o MASCOTAS en la Plaza de tiendas y hojea su catálogo: hay secciones de ropa para el cuerpo, cosas graciosas para las manos y objetos para la espalda.</span></div>
       <div class="help-card"><span class="help-art art-orange" data-icon="paw" aria-hidden="true"></span><b>Tu mascota</b><span>Adóptala en su tienda, cuídala en el PioMóvil y te seguirá.</span></div>
       <div class="help-card"><span class="help-art art-purple" data-icon="home" aria-hidden="true"></span><b>Tu nido</b><span>Decóralo, prueba los estilos de lujo del catálogo y visita el de tus amigos.</span></div>
       <div class="help-card"><span class="help-art art-blue" data-icon="snowball" aria-hidden="true"></span><b>Bolas de nieve</b><span>Activa «☃️ Bolas» y toca cualquier sitio: lanzas ahí y no te mueves.</span></div>
       <div class="help-card"><span class="help-art art-yellow" data-icon="medal" aria-hidden="true"></span><b>Sellos</b><span>Cada sello nuevo, +50 <span class="maiz-symbol" aria-hidden="true">M</span>; la misión del día, +25. En tu 📱 PioMóvil.</span></div>
     </div>
-    <p class="help-note">👆 Toca a otro pollito para saludarlo, enviarle una petición de amistad (solo seréis amigos si la acepta), mandarle una postal o silenciarlo. En el Faro, toca la puerta de la torre para entrar dentro.</p>
+    <p class="help-note">👆 Toca a otro pollito para saludarlo, enviarle una petición de amistad (solo seréis amigos si la acepta), mandarle una postal o silenciarlo. En el Faro, toca la puerta de la torre para entrar dentro y el cartel SALTOS para rebotar hasta la galaxia. La Pista de carreras está tras la Granja y también en el Mapa.</p>
     <p class="help-note help-safe">🔒 Plaza pública: usa un apodo y no compartas datos personales.</p>
     <button id="closeHelp" type="button">¡A jugar!</button>
     </div>
@@ -5019,12 +5160,26 @@
           <span class="g-record" id="hubSledRecord"></span>
           <button class="big-btn" id="hubSledBtn" type="button" aria-label="Ir a la Montaña a bajar en trineo"><span class="ico" data-icon="sled" aria-hidden="true"></span> Ir →</button>
         </div>
-        <div class="game-card" style="grid-column:1/-1">
+        <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="hide" aria-hidden="true"></span></div>
           <h3>Escondite</h3>
           <p>En el Bosque nevado, <b>hasta 4 pollitos</b>: uno busca y los demás se esconden en el claro. Ganar da 30 <span class="maiz-symbol" aria-hidden="true">M</span>; sin jugadores, contra 3 bots.</p>
           <span class="g-record" id="hubHideRecord"></span>
           <button class="big-btn" id="hubHideBtn" type="button" aria-label="Ir al Bosque nevado a jugar al Escondite"><span class="ico" data-icon="hide" aria-hidden="true"></span> Ir →</button>
+        </div>
+        <div class="game-card">
+          <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="car" aria-hidden="true"></span></div>
+          <h3>Coches de montaña</h3>
+          <p>En la Pista de carreras, <b>en solitario</b>: acelera y frena entre montañas, recoge monedas y bidones y no te quedes sin gasolina. Llegar lejos da 20 <span class="maiz-symbol" aria-hidden="true">M</span> o más.</p>
+          <span class="g-record" id="hubCarRecord"></span>
+          <button class="big-btn" id="hubCarBtn" type="button" aria-label="Ir a la Pista de carreras a jugar a Coches de montaña"><span class="ico" data-icon="car" aria-hidden="true"></span> Ir →</button>
+        </div>
+        <div class="game-card">
+          <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="galaxy" aria-hidden="true"></span></div>
+          <h3>Saltos a la galaxia</h3>
+          <p>Junto al Faro: rebota de plataforma en plataforma hasta la galaxia. Si te caes, pierdes; llegar arriba da 35 <span class="maiz-symbol" aria-hidden="true">M</span>.</p>
+          <span class="g-record" id="hubSkyRecord"></span>
+          <button class="big-btn" id="hubSkyBtn" type="button" aria-label="Ir al Faro a jugar a Saltos a la galaxia"><span class="ico" data-icon="galaxy" aria-hidden="true"></span> Ir →</button>
         </div>
       </div>
       <p class="mg-record">El maíz solo se gana jugando, y perder nunca quita nada: hasta el último puesto se lleva algo.</p>
@@ -5211,6 +5366,35 @@
         <button class="big-btn" id="hideBtn" type="button" style="display:none">Otra partida</button>
         <button class="mg-alt-btn" id="hideBotBtn" type="button" style="display:none">🤖 Jugar con 3 bots</button>
         <p class="mg-record" id="hideRecord"></p>
+      </div>
+      <div id="carView" style="display:none">
+        <div id="carScene" class="canvas-game-scene" tabindex="0" role="application" aria-label="Coches de montaña. Mantén el acelerador o la flecha derecha para avanzar y el freno o la flecha izquierda para frenar y dar marcha atrás. Recoge monedas y bidones de gasolina.">
+          <canvas id="carCanvas" aria-hidden="true"></canvas>
+          <div class="game-hud" aria-hidden="true">
+            <span id="carDistance">0 m</span>
+            <span class="fuel-track"><i class="fuel-fill" id="carFuelFill" style="display:block"></i></span>
+            <span id="carCoins">🪙 0</span>
+          </div>
+          <button class="pedal-btn" id="carBrakeBtn" type="button" aria-label="Frenar o dar marcha atrás">🛑 Freno<small>← o A</small></button>
+          <button class="pedal-btn" id="carGasBtn" type="button" aria-label="Acelerar">🏎️ Gas<small>→ o D</small></button>
+        </div>
+        <div class="mg-status" id="carStatus" role="status" aria-live="polite"></div>
+        <button class="big-btn" id="carBtn" type="button">¡A conducir! 🏎️</button>
+        <p class="mg-record" id="carRecord"></p>
+      </div>
+      <div id="skyView" style="display:none">
+        <div id="skyScene" class="canvas-game-scene" tabindex="0" role="application" aria-label="Saltos a la galaxia. Tu pollito rebota solo: muévelo de lado a lado arrastrando, con los botones o con las flechas izquierda y derecha. Si te caes, pierdes.">
+          <canvas id="skyCanvas" aria-hidden="true"></canvas>
+          <div class="game-hud" aria-hidden="true">
+            <span id="skyHeight">0 m</span>
+            <span id="skyGoal">🌌 Galaxia</span>
+          </div>
+          <button class="sky-move-btn" id="skyLeftBtn" type="button" aria-label="Mover a la izquierda">←<small>Izquierda</small></button>
+          <button class="sky-move-btn" id="skyRightBtn" type="button" aria-label="Mover a la derecha">→<small>Derecha</small></button>
+        </div>
+        <div class="mg-status" id="skyStatus" role="status" aria-live="polite"></div>
+        <button class="big-btn blue" id="skyBtn" type="button">¡A saltar! 🚀</button>
+        <p class="mg-record" id="skyRecord"></p>
       </div>
     </div>
   </div>
@@ -5433,6 +5617,13 @@
           <path d="M610 442 a64 54 0 0 1 128 0 Z" fill="#ffffff" stroke="#9fd0f5" stroke-width="6"/>
           <path d="M632 414 q42-24 84 0 M622 434 q52-28 104 0" fill="none" stroke="#bcd9f2" stroke-width="5"/>
           <rect x="657" y="414" width="34" height="28" rx="14" fill="#8a5a2b" stroke="#173f5f" stroke-width="4"/>
+          <g aria-hidden="true">
+            <ellipse cx="592" cy="343" rx="58" ry="37" fill="#3a4756" stroke="#ffffff" stroke-width="7"/>
+            <ellipse cx="592" cy="343" rx="58" ry="37" fill="none" stroke="#e63946" stroke-width="3" stroke-dasharray="12 9"/>
+            <ellipse cx="592" cy="343" rx="34" ry="19" fill="#ffffff" stroke="#9fd0f5" stroke-width="4"/>
+            <path d="M592 306 v37" stroke="#173f5f" stroke-width="4"/>
+            <g><rect x="592" y="292" width="30" height="18" fill="#fff" stroke="#173f5f" stroke-width="3"/><path d="M592 292 h10 v9 h-10 Z M612 292 h10 v9 h-10 Z M602 301 h10 v9 h-10 Z" fill="#173f5f"/></g>
+          </g>
           <circle cx="392" cy="48" r="24" fill="#ffd93b" stroke="#d98e04" stroke-width="5"/>
           <g fill="#ffffff" opacity=".95"><ellipse cx="586" cy="42" rx="46" ry="17"/><ellipse cx="620" cy="33" rx="31" ry="14"/></g>
         </svg>
@@ -5495,6 +5686,13 @@
           <path d="M226 528 a64 56 0 0 1 128 0 Z" fill="#ffffff" stroke="#9fd0f5" stroke-width="6"/>
           <path d="M248 500 q42-24 84 0 M238 520 q52-28 104 0" fill="none" stroke="#bcd9f2" stroke-width="5"/>
           <rect x="273" y="500" width="34" height="28" rx="14" fill="#8a5a2b" stroke="#173f5f" stroke-width="4"/>
+          <g aria-hidden="true">
+            <ellipse cx="200" cy="588" rx="62" ry="36" fill="#3a4756" stroke="#ffffff" stroke-width="7"/>
+            <ellipse cx="200" cy="588" rx="62" ry="36" fill="none" stroke="#e63946" stroke-width="3" stroke-dasharray="12 9"/>
+            <ellipse cx="200" cy="588" rx="36" ry="18" fill="#ffffff" stroke="#9fd0f5" stroke-width="4"/>
+            <path d="M200 552 v36" stroke="#173f5f" stroke-width="4"/>
+            <g><rect x="200" y="538" width="30" height="18" fill="#fff" stroke="#173f5f" stroke-width="3"/><path d="M200 538 h10 v9 h-10 Z M220 538 h10 v9 h-10 Z M210 547 h10 v9 h-10 Z" fill="#173f5f"/></g>
+          </g>
           <circle cx="124" cy="42" r="22" fill="#ffd93b" stroke="#d98e04" stroke-width="5"/>
           <g fill="#ffffff"><ellipse cx="252" cy="38" rx="42" ry="16"/><ellipse cx="282" cy="30" rx="28" ry="13"/></g>
         </svg>
@@ -5547,8 +5745,12 @@
           <span class="map-pin"><span class="ico" data-icon="home" aria-hidden="true"></span></span>
           <span class="map-label">Mi nido</span><span class="map-here">Estás aquí</span>
         </button>
+        <button class="map-place place-circuito" data-zone="circuito" type="button" aria-label="Ir a la Pista de carreras">
+          <span class="map-pin"><span class="ico" data-icon="car" aria-hidden="true"></span></span>
+          <span class="map-label">Carreras</span><span class="map-here">Estás aquí</span>
+        </button>
       </div>
-      <p class="map-hint">Toca un sitio para ir hasta allí 🐣 La Biblioteca y la Discoteca se entran tocando su edificio en la Plaza 📚🪩</p>
+      <p class="map-hint">Toca un sitio para ir hasta allí 🐣 La Biblioteca y la Discoteca se entran tocando su edificio en la Plaza 📚🪩 y en Carreras te espera el coche 🏎️</p>
     </div>
   </div>
 </div>
@@ -5566,6 +5768,22 @@
         <button class="big-btn" id="bookPrevBtn" type="button">← Cuento anterior</button>
         <button class="big-btn" id="bookNextBtn" type="button">Cuento siguiente →</button>
       </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="cafeMenu" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="cafeMenuTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="cafeMenuTitle"><span class="ico" data-icon="coffee" aria-hidden="true"></span> Menú de la Cafetería</h2>
+      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="cafeMaiz">0</span> <span class="maiz-symbol" aria-hidden="true">M</span></span>
+      <button class="modal-close" id="closeCafeMenu" type="button" aria-label="Cerrar el menú de la Cafetería">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="cafe-menu-intro">Elige algo rico: tu pollito se acercará y se lo tomará con calma ☕</p>
+      <div class="cafe-menu-grid" id="cafeMenuGrid"></div>
+      <p class="cafe-menu-msg" id="cafeMenuMsg" role="status" aria-live="polite"></p>
     </div>
   </div>
 </div>
@@ -5623,8 +5841,8 @@ var store = {
    El número de versión se ve en la entrada y en el menú, y el
    registro de cambios cuenta qué trae cada versión: así siempre
    sabes si tu navegador cargó la última o una guardada en caché. */
-var VERSION = "2.14.0";
-var VERSION_NAME = "Ropa a medida, manos graciosas y la Biblioteca";
+var VERSION = "2.15.0";
+var VERSION_NAME = "Café con calma, asientos, coches y saltos al cielo";
 function versionAtLeast(v, major, minor) {
   var m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v || ""));
   if (!m) return false;
@@ -5642,14 +5860,23 @@ function versionAtLeastPatch(v, major, minor, patch) {
     (b === minor && c >= patch)));
 }
 var CHANGELOG = [
-  { version: "2.14.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+  { version: "2.15.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+    ["📚 Cuentos todos iguales", "la ventana de los cuentos de la Biblioteca ya no cambia de tamaño según el cuento: estantería, página y botones ocupan siempre el mismo sitio en móvil, escritorio y ventana baja, sin huecos ni cortes."],
+    ["🪑 Muebles a tu altura", "los sprites de los escenarios se han ajustado para no estirarse entre navegador y móvil, y sillas, sofás, mesas, estanterías y mostradores guardan la misma escala respecto a tu pollito, también al fondo y en primer plano. La ropa del cuerpo se ha vuelto a ceñir al torso, con mangas cortas en el arranque de las aletas, de frente, de espaldas y sentado."],
+    ["☕ Pide en la Cafetería", "toca la pizarra del menú o el mostrador, elige café con leche, chocolate, muffin de maíz o tarta de nieve por unos pocos maíces y tu pollito se lo tomará con su animación. Toca una silla, un sofá, un banco o un puff para sentarte encima; toca el suelo para levantarte."],
+    ["🏎️ Pista de carreras y Coches de montaña", "sitio nuevo tras la Granja, con su chincheta en el Mapa: conduce en solitario subiendo y bajando montañas, recoge monedas y bidones y vigila la gasolina. Acelera y frena con los pedales o con ← →; llegar lejos da 20 ₥ o más y tu récord de distancia se guarda."],
+    ["🚀 Saltos a la galaxia", "junto al Faro, rebota de plataforma en plataforma hasta llegar a la galaxia: muévete de lado a lado con el dedo, los botones o ← →, y si te caes pierdes. Llegar arriba da 35 ₥ y tu récord de altura se guarda."],
+    ["🗺️ Mapa con pines pequeños", "las chinchetas del Mapa son más pequeñas, las etiquetas se leen sin solaparse y la nueva Pista de carreras tiene su sitio en el dibujo, en vertical y en apaisado."],
+    ["🌐 Compatible con versiones antiguas", "quien aún no haya actualizado no se rompe: simplemente no verá la Pista de carreras ni los juegos nuevos hasta actualizar, y tu partida guardada se queda como está."]
+  ] },
+  { version: "2.14.0", date: "17 de diciembre de 2026", name: "Ropa a medida, manos graciosas y la Biblioteca", items: [
     ["👕 Ropa rediseñada a medida", "cada prenda del cuerpo se ha vuelto a dibujar siguiendo la curva del pollito: escote bajo el pico, mangas en el arranque de las aletas, dobladillo pegado a la barriga y detalles de frente y de espaldas. Ya no flota ni tapa las aletas, quieto, caminando, bailando o sentado."],
     ["🖐️ Sección Manos", "hueco nuevo para llevar cosas graciosas en la aleta: helado de maíz, globo rojo, libro de cuentos, espada pirata, cazamariposas, escudo de pollito y varita mágica. Están en su sección de la tienda y en «Mi pollito», se combinan con todo lo demás, se mueven contigo al saludar y bailar, y los demás jugadores los ven. El sello «Look completo» ahora pide las 6 ranuras."],
     ["⭐ Votos pequeños arriba", "al visitar el nido de otro jugador, su puntuación y su número de votos se ven en una cajita pequeña en la esquina superior derecha, sin textos de más. Las estrellitas para votar una sola vez quedan discretas justo debajo."],
     ["📚 La Biblioteca, entrable", "toca el edificio de la Biblioteca en la Plaza central y entra: estanterías llenas de libros, chimenea, sillones, ventanal nevado, música tranquila y pollitos leyendo. Toca el atril de cuentos para abrir historietas cortas de la isla, y busca su chincheta nueva en el Mapa. Leer tu primer cuento da el sello «¡A leer!»."],
     ["🌐 Compatible con versiones antiguas", "quien aún no haya actualizado no se rompe: verá tu pollito con el accesorio principal de siempre y simplemente no verá lo de las manos ni podrá entrar en la Biblioteca hasta actualizar."]
   ] },
-  { version: "2.13.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+  { version: "2.13.0", date: "17 de diciembre de 2026", name: "Ropa para el cuerpo, más espalda y modo admin", items: [
     ["👕 Ropa para el cuerpo", "sección nueva en la tienda y en «Mi pollito»: camiseta de rayas, jersey de lana, sudadera con capucha, vestido de fiesta, chaqueta vaquera y traje elegante. La ropa se ve puesta en todas las salas, en tu tarjeta de jugador y la ven los demás jugadores; se combina con gorra, gafas, bufanda y lo de la espalda sin quitarte nada."],
     ["🎒 Más objetos de espalda", "además de la mochila aventurera de siempre: mochila de maíz, mochila cohete, alas de mariposa, capa de héroe y alas de ángel, cada una en su página de la sección de espalda del catálogo. De frente asoman por los lados y de espaldas se ven enteras."],
     ["🐣 Vestidor con cuerpo", "al tocar tu pollito hay un botón nuevo, «Cuerpo», junto a cabeza, ojos, cuello, espalda, plumas y mascota. Comprar equipa la prenda en su hueco al momento, como el resto, y el sello «Look completo» ahora pide llevar algo en las 5 ranuras a la vez."],
@@ -6337,20 +6564,21 @@ function starPoints(cx, cy, rOut, rIn) {
 }
 
 /* ---------- Ropa del cuerpo (ranura «body») ----------
-   Rediseñada a medida en la v2.14.0: cada prenda sigue la
-   curva del cuerpo redondo (escote justo bajo el pico de
-   frente y más alto de espaldas, costados pegados a la
-   barriga y dobladillo siguiendo el bajo), con mangas en el
-   arranque de las aletas (bodySleevesSVG, sobre las aletas)
-   para que se vea puesta y no flotando. Las aletas quedan
-   siempre visibles por fuera de la prenda. */
+   Rehecha en la v2.15.0 siguiendo de verdad la silueta del
+   pollito (cuerpo de y=27 a y=125, pico hasta y=85): hombros
+   a la altura del arranque de las aletas (y≈69), escote justo
+   bajo el pico de frente y más alto de espaldas, costados
+   pegados a la curva ovalada y dobladillo en el bajo. Antes
+   empezaba en y≈81 y parecía una banda baja. Las mangas son
+   cortas y van DETRÁS de las aletas: la aleta sale de la
+   manga y se ve entera, igual que lo de las manos. */
 function garmentPath(back) {
   return back
-    ? "M26 79 Q60 86 94 79 C99 89 100 102 94 112 C86 121 74 125 60 125 C46 125 34 121 26 112 C20 102 21 89 26 79 Z"
-    : "M26 81 Q60 92 94 81 C99 90 100 102 94 112 C86 121 74 125 60 125 C46 125 34 121 26 112 C20 102 21 90 26 81 Z";
+    ? "M29 68 Q60 76 91 68 C97 79 99 96 93 110 C86 120 74 125 60 125 C46 125 34 120 27 110 C21 96 23 79 29 68 Z"
+    : "M29 70 Q60 83 91 70 C97 81 99 97 93 110 C86 120 74 125 60 125 C46 125 34 120 27 110 C21 97 23 81 29 70 Z";
 }
 function garmentHem(fill) {
-  return '<path d="M27.5 110.5 Q60 121 92.5 110.5 C89 117.5 80 122.5 69 124.4 Q60 121.5 51 124.4 C40 122.5 31 117.5 27.5 110.5 Z" fill="' + fill + '"/>';
+  return '<path d="M28.5 108.5 Q60 119 91.5 108.5 C88 116.5 79 122 68 124.3 Q60 121.5 52 124.3 C41 122 32 116.5 28.5 108.5 Z" fill="' + fill + '"/>';
 }
 function garmentOutline(back) {
   return '<path d="' + garmentPath(back) + '" fill="none" stroke="' + INK +
@@ -6364,96 +6592,96 @@ function bodyClothesSVG(id, back) {
   }
   function collar(fill) {
     return back
-      ? '<path d="M38 81.5 Q60 87.5 82 81.5 L81 87.5 Q60 93 39 87.5 Z" fill="' + fill +
+      ? '<path d="M40 70.5 Q60 76.5 80 70.5 L79 76.5 Q60 82 41 76.5 Z" fill="' + fill +
         '" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>'
-      : '<path d="M38 85.5 Q60 92.5 82 85.5 L80 91.5 Q60 98 40 91.5 Z" fill="' + fill +
+      : '<path d="M40 74.5 Q60 83.5 80 74.5 L78.5 80.5 Q60 89 41.5 80.5 Z" fill="' + fill +
         '" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>';
   }
   var s = "";
   if (id === "camiseta-rayas") {
     s += base("#2a9d8f") +
-      '<path d="M22.5 96.5 Q60 103.5 97.5 96.5 L98 102.5 Q60 109.5 22 102.5 Z" fill="#ffffff"/>' +
-      '<path d="M24.5 108.5 Q60 115.5 95.5 108.5 C93 114 87 119 78 122 Q60 115.5 42 122 C33 119 27 114 24.5 108.5 Z" fill="#ffd93b"/>' +
+      '<path d="M23.5 89.5 Q60 97.5 96.5 89.5 L97.5 96 Q60 104 22.5 96 Z" fill="#ffffff"/>' +
+      '<path d="M25.5 103.5 Q60 111.5 94.5 103.5 C92 110 86 116 77 120 Q60 112.5 43 120 C34 116 28 110 25.5 103.5 Z" fill="#ffd93b"/>' +
       collar("#21867a") + garmentOutline(back);
   } else if (id === "jersey-lana") {
     s += base("#e63946") + garmentHem("#c92a3a") +
-      '<path d="M36 114 Q60 121 84 114 M44 116.5 V121 M60 118 V123 M76 116.5 V121" fill="none" stroke="#a31f30" stroke-width="2.6" stroke-linecap="round"/>';
+      '<path d="M37 112.5 Q60 119.5 83 112.5 M45 115 V120 M60 116.5 V122 M75 115 V120" fill="none" stroke="#a31f30" stroke-width="2.6" stroke-linecap="round"/>';
     [42, 60, 78].forEach(function (cx, i) {
-      s += '<polygon points="' + cx + ',96 ' + (cx + 7) + ',105 ' + cx + ',114 ' + (cx - 7) +
-        ',105" fill="' + (i === 1 ? "#ffd93b" : "#fff3b0") + '" stroke="#a31f30" stroke-width="2.2" stroke-linejoin="round"/>';
+      s += '<polygon points="' + cx + ',86 ' + (cx + 7) + ',96 ' + cx + ',106 ' + (cx - 7) +
+        ',96" fill="' + (i === 1 ? "#ffd93b" : "#fff3b0") + '" stroke="#a31f30" stroke-width="2.2" stroke-linejoin="round"/>';
     });
     /* Cuello alto de lana, pegado bajo el pico */
-    s += '<path d="M37 ' + (back ? "80" : "83") + ' Q60 ' + (back ? "87" : "91") + ' 83 ' + (back ? "80" : "83") +
-      ' L82 90 Q60 97 38 90 Z" fill="#c92a3a" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-      '<path d="M46 85.5 V91 M60 87.5 V93.5 M74 85.5 V91" stroke="#a31f30" stroke-width="2.6" stroke-linecap="round"/>' +
+    s += '<path d="M39 ' + (back ? "69" : "72") + ' Q60 ' + (back ? "76" : "81") + ' 81 ' + (back ? "69" : "72") +
+      ' L80 79 Q60 86 40 79 Z" fill="#c92a3a" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<path d="M48 75 V80.5 M60 77.5 V83 M72 75 V80.5" stroke="#a31f30" stroke-width="2.6" stroke-linecap="round"/>' +
       garmentOutline(back);
   } else if (id === "sudadera") {
     if (!back) {
-      /* Capucha caída alrededor del cuello, enmarcando la cara */
-      s += '<path d="M29 88 C22 70 38 59 60 59 C82 59 98 70 91 88 C85 78 74 73 60 73 C46 73 35 78 29 88 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>';
+      /* Capucha caída tras el cuello, sin tapar la cara */
+      s += '<path d="M31 80 C25 64 40 55 60 55 C80 55 95 64 89 80 C84 70 73 65 60 65 C47 65 36 70 31 80 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>';
     }
     s += base("#9b72cf") + garmentHem("#7c4dbd");
     if (back) {
       /* La capucha, recogida sobre la espalda */
-      s += '<path d="M37 83 Q60 74 83 83 Q81 103 60 105 Q39 103 37 83 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-        '<path d="M44 86 Q60 80 76 86 Q74 97 60 98 Q46 97 44 86 Z" fill="#6d3fb0"/>';
+      s += '<path d="M38 72 Q60 63 82 72 Q80 94 60 96 Q40 94 38 72 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M45 75 Q60 69 75 75 Q73 87 60 88 Q47 87 45 75 Z" fill="#6d3fb0"/>';
     } else {
-      s += '<path d="M50 90 L46 103 M70 90 L74 103" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>' +
-        '<circle cx="46" cy="105" r="3" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
-        '<circle cx="74" cy="105" r="3" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
-        '<path d="M43 108 H77 L72 120.5 Q60 123 48 120.5 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-        '<path d="M43 108 L50 114 M77 108 L70 114" stroke="#5e3496" stroke-width="2.6" stroke-linecap="round"/>';
+      s += '<path d="M51 81 L47 95 M69 81 L73 95" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>' +
+        '<circle cx="47" cy="97" r="3" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
+        '<circle cx="73" cy="97" r="3" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
+        '<path d="M43 102 H77 L72 116.5 Q60 119.5 48 116.5 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M43 102 L50 108 M77 102 L70 108" stroke="#5e3496" stroke-width="2.6" stroke-linecap="round"/>';
     }
     s += garmentOutline(back);
   } else if (id === "vestido-fiesta") {
-    var skirt = "M34 80 Q60 88 86 80 L96 103 Q105 115 100.5 119 Q60 128.5 19.5 119 Q15 115 24 103 Z";
+    var skirt = "M35 72 Q60 81 85 72 L94 98 Q103 112 99 117 Q60 127 21 117 Q17 112 26 98 Z";
     /* Tirantes sobre los hombros */
-    s += '<path d="M35 82 L37 70 L46 72 L44 84 Z M85 82 L83 70 L74 72 L76 84 Z" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+    s += '<path d="M36 74 L38 62 L47 64 L45 76 Z M84 74 L82 62 L73 64 L75 76 Z" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
       '<path d="' + skirt + '" fill="#ff5d8f" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
-      '<path d="M28.5 95 Q60 88.5 91.5 95 L94.5 102.5 Q60 96 25.5 102.5 Z" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-      '<circle cx="37" cy="111" r="3.4" fill="#ffffff" opacity=".92"/><circle cx="60" cy="115" r="3.4" fill="#ffffff" opacity=".92"/>' +
-      '<circle cx="83" cy="111" r="3.4" fill="#ffffff" opacity=".92"/><circle cx="48" cy="119" r="3" fill="#ffe3ec"/>' +
-      '<circle cx="72" cy="119" r="3" fill="#ffe3ec"/>' +
-      '<path d="M22 117.5 Q29 123.5 36 118.5 Q43 124 50 119.5 Q60 124.5 70 119.5 Q77 124 84 118.5 Q91 123.5 98 117.5" fill="none" stroke="#e6396b" stroke-width="3.4" stroke-linecap="round"/>';
+      '<path d="M29.5 89 Q60 82.5 90.5 89 L93 96.5 Q60 90 27 96.5 Z" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<circle cx="38" cy="106" r="3.4" fill="#ffffff" opacity=".92"/><circle cx="60" cy="110" r="3.4" fill="#ffffff" opacity=".92"/>' +
+      '<circle cx="82" cy="106" r="3.4" fill="#ffffff" opacity=".92"/><circle cx="49" cy="115" r="3" fill="#ffe3ec"/>' +
+      '<circle cx="71" cy="115" r="3" fill="#ffe3ec"/>' +
+      '<path d="M23.5 114.5 Q30 120.5 37 115.5 Q44 121 51 116.5 Q60 121.5 69 116.5 Q76 121 83 115.5 Q90 120.5 96.5 114.5" fill="none" stroke="#e6396b" stroke-width="3.4" stroke-linecap="round"/>';
     if (back) {
       /* Lazo grande en la cintura, por detrás */
-      s += '<ellipse cx="47" cy="98.5" rx="11.5" ry="7" transform="rotate(-22 47 98.5)" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6"/>' +
-        '<ellipse cx="73" cy="98.5" rx="11.5" ry="7" transform="rotate(22 73 98.5)" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6"/>' +
-        '<circle cx="60" cy="99.5" r="5" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/>';
+      s += '<ellipse cx="47" cy="92.5" rx="11.5" ry="7" transform="rotate(-22 47 92.5)" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6"/>' +
+        '<ellipse cx="73" cy="92.5" rx="11.5" ry="7" transform="rotate(22 73 92.5)" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6"/>' +
+        '<circle cx="60" cy="93.5" r="5" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/>';
     } else {
       /* Cuello de encaje blanco siguiendo el escote */
-      s += '<path d="M42 82.5 Q60 89.5 78 82.5 Q73 90 67 87.5 Q60 92 53 87.5 Q47 90 42 82.5 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>';
+      s += '<path d="M43 74.5 Q60 82.5 77 74.5 Q72 82 66.5 79.5 Q60 84 53.5 79.5 Q48 82 43 74.5 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>';
     }
     s += '<path d="' + skirt + '" fill="none" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>';
   } else if (id === "chaqueta-vaquera") {
     s += base("#2b84d8") + garmentHem("#1b6ac9");
     if (back) {
-      s += '<path d="M27 94 Q60 86.5 93 94" fill="none" stroke="#ffd93b" stroke-width="2.8" stroke-dasharray="5 4" stroke-linecap="round"/>' +
-        '<path d="M60 83 V121" stroke="#1b6ac9" stroke-width="3.4"/>' +
-        '<path d="M52 84 V120 M68 84 V120" stroke="#ffd93b" stroke-width="2.4" stroke-dasharray="5 4"/>';
+      s += '<path d="M28 86 Q60 78.5 92 86" fill="none" stroke="#ffd93b" stroke-width="2.8" stroke-dasharray="5 4" stroke-linecap="round"/>' +
+        '<path d="M60 74 V119" stroke="#1b6ac9" stroke-width="3.4"/>' +
+        '<path d="M52 75 V118 M68 75 V118" stroke="#ffd93b" stroke-width="2.4" stroke-dasharray="5 4"/>';
     } else {
-      s += '<path d="M44 82 Q60 90 76 82 L66.5 117 Q60 120 53.5 117 Z" fill="#fff3b0" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-        '<path d="M44 82 L34 92 L46 97 L52 86 Z M76 82 L86 92 L74 97 L68 86 Z" fill="#1b6ac9" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-        '<path d="M44 82 Q60 89 76 82 L74 87 Q60 93 46 87 Z" fill="#155aab"/>' +
-        '<path d="M32 104 h13 v10.5 q-6.5 2 -13 0 Z M75 104 h13 v10.5 q-6.5 2 -13 0 Z" fill="#1b6ac9" stroke="#ffd93b" stroke-width="2.4" stroke-dasharray="4 3"/>' +
-        '<circle cx="50" cy="110" r="2.7" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>' +
-        '<circle cx="70" cy="110" r="2.7" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>';
+      s += '<path d="M45 72 Q60 81 75 72 L66.5 113 Q60 116.5 53.5 113 Z" fill="#fff3b0" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M45 72 L35 83 L47 88.5 L53 77 Z M75 72 L85 83 L73 88.5 L67 77 Z" fill="#1b6ac9" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M45 72 Q60 80 75 72 L73.5 77.5 Q60 84.5 46.5 77.5 Z" fill="#155aab"/>' +
+        '<path d="M32.5 98 h13 v10.5 q-6.5 2 -13 0 Z M74.5 98 h13 v10.5 q-6.5 2 -13 0 Z" fill="#1b6ac9" stroke="#ffd93b" stroke-width="2.4" stroke-dasharray="4 3"/>' +
+        '<circle cx="50.5" cy="104.5" r="2.7" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>' +
+        '<circle cx="69.5" cy="104.5" r="2.7" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>';
     }
     s += garmentOutline(back);
   } else if (id === "traje-elegante") {
     s += base("#334155") + garmentHem("#1e293b");
     if (back) {
-      s += '<path d="M60 82 V115" stroke="#1e293b" stroke-width="3.4"/>' +
-        '<path d="M51 115 L60 123 L69 115" fill="none" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>' +
-        '<path d="M34 90 Q60 83.5 86 90" fill="none" stroke="#475569" stroke-width="3"/>';
+      s += '<path d="M60 73 V112" stroke="#1e293b" stroke-width="3.4"/>' +
+        '<path d="M51 112 L60 121 L69 112" fill="none" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M35 82 Q60 75.5 85 82" fill="none" stroke="#475569" stroke-width="3"/>';
     } else {
-      s += '<path d="M45 82 Q60 89.5 75 82 L63.5 113 Q60 115 56.5 113 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-        '<path d="M45 82 L35 94 L48 100 L54 86 Z M75 82 L85 94 L72 100 L66 86 Z" fill="#1e293b" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-        '<polygon points="60,88.5 48,83 48,94" fill="#e63946" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<polygon points="60,88.5 72,83 72,94" fill="#e63946" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<circle cx="60" cy="88.5" r="3.4" fill="#c92a3a" stroke="' + INK + '" stroke-width="2.2"/>' +
-        '<path d="M79 102 l8.5 -3.5 v7.5 h-8.5 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>' +
-        '<circle cx="60" cy="117.5" r="2.8" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>';
+      s += '<path d="M46 72 Q60 80.5 74 72 L63.5 109 Q60 111.5 56.5 109 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M46 72 L36 85 L49 91.5 L55 77 Z M74 72 L84 85 L71 91.5 L65 77 Z" fill="#1e293b" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<polygon points="60,79.5 48.5,74 48.5,85" fill="#e63946" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<polygon points="60,79.5 71.5,74 71.5,85" fill="#e63946" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<circle cx="60" cy="79.5" r="3.4" fill="#c92a3a" stroke="' + INK + '" stroke-width="2.2"/>' +
+        '<path d="M79.5 96 l8.5 -3.5 v7.5 h-8.5 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<circle cx="60" cy="114.5" r="2.8" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>';
     }
     s += garmentOutline(back);
   }
@@ -6471,12 +6699,14 @@ function bodySleevesSVG(id) {
     "traje-elegante": ["#334155", "#1e293b"]
   }[id];
   if (!cols) return "";
-  return '<path d="M36 73 C26 74 18.5 83.5 18.5 94 C18.5 101.5 25 106 31.5 102.5 C36.5 95 38.5 82.5 36 73 Z" fill="' + cols[0] +
-    '" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>' +
-    '<path d="M84 73 C94 74 101.5 83.5 101.5 94 C101.5 101.5 95 106 88.5 102.5 C83.5 95 81.5 82.5 84 73 Z" fill="' + cols[0] +
-    '" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>' +
-    '<path d="M19.5 93 Q26 100 33 96.5 L31.5 102.5 Q25 106 18.8 100.5 Z" fill="' + cols[1] + '"/>' +
-    '<path d="M100.5 93 Q94 100 87 96.5 L88.5 102.5 Q95 106 101.2 100.5 Z" fill="' + cols[1] + '"/>';
+  /* Manga corta en el hombro: asoma por fuera del cuerpo y la
+     aleta (dibujada después) sale de ella sin quedar tapada */
+  return '<path d="M36 65 C27.5 65.5 20.5 72.5 19.5 81.5 C24 87 31.5 86.5 35 81 C37.5 75.5 37.8 69.5 36 65 Z" fill="' + cols[0] +
+    '" stroke="' + INK + '" stroke-width="3.1" stroke-linejoin="round"/>' +
+    '<path d="M84 65 C92.5 65.5 99.5 72.5 100.5 81.5 C96 87 88.5 86.5 85 81 C82.5 75.5 82.2 69.5 84 65 Z" fill="' + cols[0] +
+    '" stroke="' + INK + '" stroke-width="3.1" stroke-linejoin="round"/>' +
+    '<path d="M20.5 79.5 Q27 85 34 81.5 L35 86 Q28 90 21.5 84.5 Z" fill="' + cols[1] + '"/>' +
+    '<path d="M99.5 79.5 Q93 85 86 81.5 L85 86 Q92 90 98.5 84.5 Z" fill="' + cols[1] + '"/>';
 }
 
 /* ---------- Manos (ranura «hands», v2.14.0) ----------
@@ -6674,6 +6904,8 @@ function chickSVG(colorId, accsInput, back, frame) {
      de frente y de espaldas, quieto, caminando, saludando (una
      saluda y la otra se ve), bailando, sentado y con accesorios.
      Van tras la mochila de espaldas y antes de bufanda y cara. */
+  /* Mangas cortas detrás de las aletas: la aleta sale de la manga */
+  s += bodySleevesSVG(accs.body);
   s += '<path class="wing wing-l" d="M31 68 C16 74 8 94 12 112 C13.5 119 20 121 25 116 C33 108 36 88 34 74 C33.4 69.5 33 67.4 31 68 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>';
   s += '<path class="wing wing-r" d="M89 68 C104 74 112 94 108 112 C106.5 119 100 121 95 116 C87 108 84 88 86 74 C86.6 69.5 87 67.4 89 68 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
     '<path d="M24 82 C20 92 19 102 21 110 M96 82 C100 92 101 102 99 110" fill="none" stroke="' + dark + '" stroke-width="2.8" stroke-linecap="round" opacity=".7"/>';
@@ -6681,8 +6913,6 @@ function chickSVG(colorId, accsInput, back, frame) {
      derecha, como agarrado en la manita, y gira con ella
      (ver .hand-item); tras la aleta quedaba tapado */
   s += handItemSVG(accs.hands);
-  /* Mangas de la ropa sobre el arranque de las aletas */
-  s += bodySleevesSVG(accs.body);
   if (!back) {
     /* Correas, arnés o broche de la capa sobre el pecho */
     s += backOverSVG(accs.back, false);
@@ -6845,6 +7075,8 @@ var ICONS = {
   net: '<path d="M27 30 L13 44" stroke="#8a5a2b" stroke-width="5.5" stroke-linecap="round"/><ellipse cx="31" cy="17" rx="13" ry="16" transform="rotate(24 31 17)" fill="rgba(189,239,255,.55)" stroke="#9b72cf" stroke-width="3.6"/><path d="M24 6 Q31 17 38 28 M38 6 Q31 17 24 28 M19 17 H43" fill="none" stroke="#c3a6e8" stroke-width="2.2"/><ellipse cx="25" cy="14" rx="5.4" ry="4" transform="rotate(-30 25 14)" fill="#ff8fab" stroke="' + INK + '" stroke-width="2"/><ellipse cx="36" cy="14" rx="5.4" ry="4" transform="rotate(30 36 14)" fill="#ff8fab" stroke="' + INK + '" stroke-width="2"/><ellipse cx="30.5" cy="16.5" rx="2.3" ry="4.8" fill="#6d4fa1"/>',
   shield: '<path d="M10 10 Q24 4 38 10 V24 Q38 37 24 44 Q10 37 10 24 Z" fill="#2b84d8" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M15 14.5 Q24 10.5 33 14.5 V23.5 Q33 33 24 38.5 Q15 33 15 23.5 Z" fill="#fff3d6" stroke="#f5b921" stroke-width="2.8" stroke-linejoin="round"/><circle cx="19.5" cy="22" r="2.4" fill="' + INK + '"/><circle cx="28.5" cy="22" r="2.4" fill="' + INK + '"/><path d="M20 27 Q24 25 28 27 Q26.8 31.4 24 31.8 Q21.2 31.4 20 27 Z" fill="#f59e0b" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/>',
   wand: '<path d="M10 42 L29 23" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M15 36 L21 30" stroke="#ffd93b" stroke-width="3" stroke-linecap="round"/><polygon points="' + starPoints(35, 15, 12.5, 5.6) + '" fill="#ffd93b" stroke="#b97a08" stroke-width="2.8" stroke-linejoin="round"/><circle cx="35" cy="15" r="3" fill="#ff8fab"/><path d="M12 12 v8 M8 16 h8 M42 32 v7 M38.5 35.5 h7" stroke="#ff8fab" stroke-width="3" stroke-linecap="round"/>',
+  car: '<path d="M7 31 L11 20 Q12 16 17 15 L31 15 Q36 16 39 21 L42 27 Q44 29 43 33 L42 36 H36 M13 36 H7 Q5 36 6 32 Z" fill="#e63946" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M15 20 L19 11 H30 L35 20 Z" fill="#bdeffd" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 11 V20" stroke="' + INK + '" stroke-width="2.4"/><circle cx="15" cy="36" r="5" fill="#3a4756" stroke="' + INK + '" stroke-width="2.6"/><circle cx="35" cy="36" r="5" fill="#3a4756" stroke="' + INK + '" stroke-width="2.6"/><circle cx="15" cy="36" r="1.8" fill="#fff"/><circle cx="35" cy="36" r="1.8" fill="#fff"/><path d="M8 27 h5 M38 27 h4" stroke="#ffd93b" stroke-width="3" stroke-linecap="round"/>',
+  galaxy: '<path d="M24 4 Q35 14 34 29 L29 36 H19 L14 29 Q13 14 24 4 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><circle cx="24" cy="19" r="6" fill="#8fd8f2" stroke="' + INK + '" stroke-width="2.6"/><path d="M15 27 Q7 31 8 40 L17 36 M33 27 Q41 31 40 40 L31 36" fill="#e63946" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 38 Q24 47 28 38 Q24 41 20 38 Z" fill="#ffb52e" stroke="#d98e04" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 8 l2 4 M40 7 l-1 4" stroke="#ffd93b" stroke-width="3" stroke-linecap="round"/>',
   home: '<path d="M7 24 L24 8 L41 24" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21 V40 a2 2 0 0 0 2 2 h20 a2 2 0 0 0 2 -2 V21" fill="#ffe3ba" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M20 42 V30 a4 4 0 0 1 8 0 v12" fill="#8a5a2b" stroke="' + INK + '" stroke-width="2.6"/><path d="M9 20 Q24 8 39 20 L36 24 Q24 14 12 24 Z" fill="#fff"/>'
 };
 function iconSVG(name) {
@@ -7216,8 +7448,10 @@ setInterval(updateClockHands, 1000);
 
 /* ---------- Plaza: el Town de la isla ---------- */
 function building(x, w, top, base, wall, roof, sign, signBg, door) {
-  var g = roomGeom, fs = clamp(Math.min(g.w, g.h) * 0.042, 13, 30);
-  var winW = Math.min(w * 0.2, (base - top) * 0.34), winH = (base - top) * 0.34, winY = top + (base - top) * 0.32;
+  var g = roomGeom, cw = g.chickW, ch = cw * 136 / 120;
+  var fs = clamp(cw * 0.31, 13, 27);
+  var winW = Math.min(w * 0.24, cw * 0.8), winH = Math.min((base - top) * 0.42, ch * 1.02);
+  var winY = Math.min(top + (base - top) * 0.34, base - winH - ch * 0.18);
   function win(wx) {
     return '<path d="M' + n1(wx) + ' ' + n1(winY + winH) + ' V' + n1(winY + winW / 2) + ' A' + n1(winW / 2) + ' ' + n1(winW / 2) +
       ' 0 0 1 ' + n1(wx + winW) + ' ' + n1(winY + winW / 2) + ' V' + n1(winY + winH) + ' Z" fill="#bdeffd" stroke="' + INK + '" stroke-width="3.4"/>' +
@@ -7225,16 +7459,16 @@ function building(x, w, top, base, wall, roof, sign, signBg, door) {
       ' H' + n1(wx + winW - 3) + '" stroke="' + INK + '" stroke-width="2.6"/>' +
       '<rect x="' + n1(wx - 4) + '" y="' + n1(winY + winH) + '" width="' + n1(winW + 8) + '" height="7" rx="3.5" fill="#ffffff" stroke="' + INK + '" stroke-width="2.6"/>';
   }
-  var doorW = Math.min(w * 0.24, (base - top) * 0.42), doorH = (base - top) * 0.44, doorX = x + w / 2 - doorW / 2;
+  var doorW = Math.min(w * 0.3, cw * 0.82), doorH = Math.min(base - top - fs * 1.8, ch * 1.52), doorX = x + w / 2 - doorW / 2;
   return '<g>' +
     '<rect x="' + n1(x) + '" y="' + n1(top) + '" width="' + n1(w) + '" height="' + n1(base - top) + '" rx="10" fill="' + wall + '" stroke="' + INK + '" stroke-width="4"/>' +
     /* Tejado con nieve */
-    '<polygon points="' + n1(x - w * 0.05) + ',' + n1(top + 6) + ' ' + n1(x + w * 0.14) + ',' + n1(top - (base - top) * 0.24) + ' ' +
-      n1(x + w * 0.86) + ',' + n1(top - (base - top) * 0.24) + ' ' + n1(x + w * 1.05) + ',' + n1(top + 6) + '" fill="' + roof +
+    '<polygon points="' + n1(x - w * 0.05) + ',' + n1(top + 6) + ' ' + n1(x + w * 0.14) + ',' + n1(top - Math.min((base - top) * 0.24, ch * 0.62)) + ' ' +
+      n1(x + w * 0.86) + ',' + n1(top - Math.min((base - top) * 0.24, ch * 0.62)) + ' ' + n1(x + w * 1.05) + ',' + n1(top + 6) + '" fill="' + roof +
       '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
-    '<path d="M' + n1(x + w * 0.1) + ' ' + n1(top - (base - top) * 0.2) + ' Q' + n1(x + w / 2) + ' ' + n1(top - (base - top) * 0.3) + ' ' +
-      n1(x + w * 0.9) + ' ' + n1(top - (base - top) * 0.2) + ' L' + n1(x + w * 0.84) + ' ' + n1(top - (base - top) * 0.13) +
-      ' Q' + n1(x + w / 2) + ' ' + n1(top - (base - top) * 0.2) + ' ' + n1(x + w * 0.16) + ' ' + n1(top - (base - top) * 0.13) + ' Z" fill="#ffffff"/>' +
+    '<path d="M' + n1(x + w * 0.1) + ' ' + n1(top - Math.min((base - top) * 0.2, ch * 0.52)) + ' Q' + n1(x + w / 2) + ' ' + n1(top - Math.min((base - top) * 0.3, ch * 0.72)) + ' ' +
+      n1(x + w * 0.9) + ' ' + n1(top - Math.min((base - top) * 0.2, ch * 0.52)) + ' L' + n1(x + w * 0.84) + ' ' + n1(top - Math.min((base - top) * 0.13, ch * 0.34)) +
+      ' Q' + n1(x + w / 2) + ' ' + n1(top - Math.min((base - top) * 0.2, ch * 0.52)) + ' ' + n1(x + w * 0.16) + ' ' + n1(top - Math.min((base - top) * 0.13, ch * 0.34)) + ' Z" fill="#ffffff"/>' +
     win(x + w * 0.1) + win(x + w * 0.7) +
     /* Puerta de arco con toldo a rayas */
     '<path d="M' + n1(doorX) + ' ' + n1(base) + ' V' + n1(base - doorH + doorW / 2) + ' A' + n1(doorW / 2) + ' ' + n1(doorW / 2) +
@@ -7258,7 +7492,7 @@ function sceneryPlaza() {
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += skyAndSnow("P");
   /* Torre del reloj en el centro, como el Town */
-  var tx = W * 0.445, tw = W * 0.11, tTop = H * 0.17, tBase = FT + FH * 0.03;
+  var tw = clamp(g.chickW * 1.55, 54, 132), tx = W * 0.5 - tw / 2, tTop = H * 0.17, tBase = FT + FH * 0.03;
   s += '<rect x="' + n1(tx) + '" y="' + n1(tTop) + '" width="' + n1(tw) + '" height="' + n1(tBase - tTop) + '" rx="8" fill="#ffe3ba" stroke="' + INK + '" stroke-width="4"/>' +
     '<polygon points="' + n1(tx - tw * 0.12) + ',' + n1(tTop + 4) + ' ' + n1(tx + tw / 2) + ',' + n1(tTop - H * 0.11) + ' ' + n1(tx + tw * 1.12) + ',' + n1(tTop + 4) +
     '" fill="#2b84d8" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
@@ -7355,7 +7589,7 @@ function sceneryBiblioteca() {
     s += '<path d="M' + n1(W * pp / 14) + ' ' + n1(FT - H * 0.1) + ' V' + n1(FT) + '" stroke="#65401d" stroke-width="3"/>';
   }
   /* Puerta de salida a la Plaza, a la izquierda */
-  var dx = W * 0.022, dw = Math.max(W * 0.082, 52), dTop = H * 0.19, dBase = FT + FH * 0.07;
+  var dx = W * 0.022, dw = Math.max(W * 0.082, 52), dBase = FT + FH * 0.07, dTop = dBase - g.chickW * 136 / 120 * 2.25;
   s += '<g><path d="M' + n1(dx) + ' ' + n1(dBase) + ' V' + n1(dTop + dw / 2) + ' A' + n1(dw / 2) + ' ' + n1(dw / 2) +
     ' 0 0 1 ' + n1(dx + dw) + ' ' + n1(dTop + dw / 2) + ' V' + n1(dBase) + ' Z" fill="#6e4a22" stroke="' + INK + '" stroke-width="4"/>' +
     '<path d="M' + n1(dx + dw * 0.16) + ' ' + n1(dBase) + ' V' + n1(dTop + dw * 0.62) + ' A' + n1(dw * 0.34) + ' ' + n1(dw * 0.34) +
@@ -7371,7 +7605,7 @@ function sceneryBiblioteca() {
   /* Estanterías llenas de libros de colores */
   var bookCols = ["#e63946", "#2b84d8", "#4caf2e", "#ffd93b", "#ff5d8f", "#9b72cf", "#2a9d8f", "#f28c28"];
   function shelfUnit(x, w, seed) {
-    var top = H * 0.065, base = FT + FH * 0.045, out = "";
+    var base = FT + FH * 0.045, top = base - g.chickW * 136 / 120 * 2.65, out = "";
     out += '<rect x="' + n1(x) + '" y="' + n1(top) + '" width="' + n1(w) + '" height="' + n1(base - top) +
       '" rx="9" fill="#8a5a2b" stroke="' + INK + '" stroke-width="4"/>' +
       '<rect x="' + n1(x + 7) + '" y="' + n1(top + 7) + '" width="' + n1(w - 14) + '" height="' + n1(base - top - 14) + '" fill="#5d3c17"/>';
@@ -7398,9 +7632,10 @@ function sceneryBiblioteca() {
       ' L' + n1(x + w - 12) + ' ' + n1(top + 9) + ' Q' + n1(x + w / 2) + ' ' + n1(top + 1) + ' ' + n1(x + 12) + ' ' + n1(top + 9) + ' Z" fill="#ffffff"/>';
     return out;
   }
-  s += shelfUnit(W * 0.132, W * 0.205, 3) + shelfUnit(W * 0.352, W * 0.205, 17);
+  var shelfW = clamp(g.chickW * 2.1, 76, 190);
+  s += shelfUnit(W * 0.24 - shelfW / 2, shelfW, 3) + shelfUnit(W * 0.46 - shelfW / 2, shelfW, 17);
   /* Ventanal con nieve entre las estanterías y la chimenea */
-  var wx = W * 0.582, ww = Math.min(W * 0.128, H * 0.3), wy = H * 0.075, wh = FT * 0.58;
+  var ww = clamp(g.chickW * 1.55, 58, 132), wx = W * 0.645 - ww / 2, wy = H * 0.075, wh = Math.min(FT * 0.5, g.chickW * 136 / 120 * 1.9);
   s += '<g><path d="M' + n1(wx) + ' ' + n1(wy + wh) + ' V' + n1(wy + ww / 2) + ' A' + n1(ww / 2) + ' ' + n1(ww / 2) +
     ' 0 0 1 ' + n1(wx + ww) + ' ' + n1(wy + ww / 2) + ' V' + n1(wy + wh) + ' Z" fill="#bdeffd" stroke="' + INK + '" stroke-width="4"/>' +
     pineAt(wx + ww * 0.3, wy + wh * 0.98, wh * 0.56, true) + pineAt(wx + ww * 0.72, wy + wh * 0.98, wh * 0.42, false) +
@@ -7413,7 +7648,7 @@ function sceneryBiblioteca() {
     ' L' + n1(wx + ww * 0.8) + ' ' + n1(wy + wh * 0.74) + ' Q' + n1(wx + ww * 0.77) + ' ' + n1(wy + wh * 0.3) + ' ' + n1(wx + ww * 0.87) + ' ' + n1(wy - 5) + ' Z" fill="#1f6e4a" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
     '<rect x="' + n1(wx - 6) + '" y="' + n1(wy + wh) + '" width="' + n1(ww + 12) + '" height="9" rx="4.5" fill="#8a5a2b" stroke="' + INK + '" stroke-width="2.8"/></g>';
   /* Chimenea a la derecha, con fuego vivo y reloj encima */
-  var fw = Math.min(W * 0.235, H * 0.52), fx = W * 0.978 - fw, fTop = FT * 0.36, fBase = FT + FH * 0.09;
+  var fw = clamp(g.chickW * 2.15, 86, 190), fx = W * 0.978 - fw, fTop = FT * 0.36, fBase = FT + FH * 0.09;
   s += '<circle cx="' + n1(fx + fw / 2) + '" cy="' + n1(H * 0.105) + '" r="' + n1(Math.min(W, H) * 0.04) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6"/>' +
     clockHands(fx + fw / 2, H * 0.105, Math.min(W, H) * 0.04);
   s += '<g><rect x="' + n1(fx) + '" y="' + n1(fTop) + '" width="' + n1(fw) + '" height="' + n1(fBase - fTop) + '" rx="10" fill="#c96f4a" stroke="' + INK + '" stroke-width="4"/>';
@@ -7495,10 +7730,10 @@ function sceneryCafe() {
       ' L' + n1(x + w * 0.8) + ' ' + n1(y + h * 0.72) + ' Q' + n1(x + w * 0.76) + ' ' + n1(y + h * 0.3) + ' ' + n1(x + w * 0.86) + ' ' + n1(y - 6) + ' Z" fill="#e6396b" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
       '<rect x="' + n1(x - 6) + '" y="' + n1(y + h) + '" width="' + n1(w + 12) + '" height="9" rx="4.5" fill="#8a5a2b" stroke="' + INK + '" stroke-width="2.8"/></g>';
   }
-  var winW2 = Math.min(W * 0.17, H * 0.34);
-  s += cafeWindow(W * 0.34 - winW2 / 2, winW2) + cafeWindow(W * 0.55 - winW2 / 2, winW2);
+  var winW2 = clamp(g.chickW * 1.65, 62, 140);
+  s += cafeWindow(W * 0.3 - winW2 / 2, winW2) + cafeWindow(W * 0.5 - winW2 / 2, winW2);
   /* Chimenea a la izquierda, con fuego vivo */
-  var fw = Math.min(W * 0.185, H * 0.38), fx = Math.max(W * 0.035, W * 0.1275 - fw / 2), fTop = FT * 0.34, fBase = FT + FH * 0.1;
+  var fw = clamp(g.chickW * 1.95, 80, 168), fx = Math.max(W * 0.035, W * 0.1275 - fw / 2), fTop = FT * 0.34, fBase = FT + FH * 0.1;
   s += '<g><rect x="' + n1(fx) + '" y="' + n1(fTop) + '" width="' + n1(fw) + '" height="' + n1(fBase - fTop) + '" rx="10" fill="#c96f4a" stroke="' + INK + '" stroke-width="4"/>';
   for (var br = 0; br < 5; br++) {
     s += '<path d="M' + n1(fx + 4) + ' ' + n1(fTop + (fBase - fTop) * (0.14 + br * 0.18)) + ' H' + n1(fx + fw - 4) + '" stroke="#a8542f" stroke-width="3"/>';
@@ -7530,17 +7765,18 @@ function sceneryCafe() {
     '<circle class="twinkle" cx="' + n1(fx + fw * 0.4) + '" cy="' + n1(fBase - (fBase - fTop) * 0.3) + '" r="2.6" fill="#ffd93b"/>' +
     '<circle class="twinkle" style="animation-delay:.7s" cx="' + n1(fx + fw * 0.6) + '" cy="' + n1(fBase - (fBase - fTop) * 0.36) + '" r="2.2" fill="#ffb52e"/></g>';
   /* Pizarra de menú y estanterías sobre la barra */
-  var mw = Math.min(W * 0.3, H * 0.64), mx = W * 0.96 - mw, my = H * 0.045, mh = FT * 0.38;
-  var mfs = clamp(Math.min(W, H) * 0.04, 12, 27);
+  var mw = clamp(g.chickW * 3.9, 168, 330), mh = clamp(g.chickW * 136 / 120 * 1.42, 70, 132);
+  var mx = clamp(W * 0.79 - mw / 2, 8, W - mw - 8), my = H * 0.085;
+  var mfs = clamp(g.chickW * 0.27, 11, 22);
   s += '<rect x="' + n1(mx) + '" y="' + n1(my) + '" width="' + n1(mw) + '" height="' + n1(mh) + '" rx="14" fill="#2f4f4a" stroke="#8a5a2b" stroke-width="7"/>' +
     '<text x="' + n1(mx + mw / 2) + '" y="' + n1(my + mfs * 1.28) + '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
     n1(mfs * 1.25) + '" fill="#ffd93b">MENÚ</text>';
-  ["Café con leche", "Chocolate", "Muffin de maíz", "Tarta de nieve"].forEach(function (item, i) {
-    /* Comprimidos hacia arriba: la barra de enfrente tapaba el
-       último plato («Tarta de ni…») */
-    s += '<text x="' + n1(mx + mw * 0.09) + '" y="' + n1(my + mh * (0.43 + i * 0.135)) + '" font-family="Nunito",sans-serif font-weight="800" font-size="' +
-      n1(mfs * 0.82) + '" fill="#ffffff">' + item + '</text>' +
-      '<circle cx="' + n1(mx + mw * 0.9) + '" cy="' + n1(my + mh * (0.43 + i * 0.135) - mfs * 0.28) + '" r="' + n1(mfs * 0.22) + '" fill="#ffd93b"/>';
+  [["Café con leche", "3 ₥"], ["Chocolate", "4 ₥"], ["Muffin de maíz", "5 ₥"], ["Tarta de nieve", "6 ₥"]].forEach(function (item, i) {
+    var iy = my + mh * (0.42 + i * 0.145);
+    s += '<text x="' + n1(mx + mw * 0.08) + '" y="' + n1(iy) + '" font-family="Nunito, sans-serif" font-weight="800" font-size="' +
+      n1(mfs * 0.82) + '" fill="#ffffff">' + item[0] + '</text>' +
+      '<text x="' + n1(mx + mw * 0.92) + '" y="' + n1(iy) + '" text-anchor="end" font-family="Nunito, sans-serif" font-weight="900" font-size="' +
+      n1(mfs * 0.82) + '" fill="#ffd93b">' + item[1] + '</text>';
   });
   /* Reloj y lámparas colgantes */
   s += '<circle cx="' + n1(W * 0.1275) + '" cy="' + n1(H * 0.075) + '" r="' + n1(Math.min(W, H) * 0.038) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6"/>' +
@@ -7597,7 +7833,7 @@ function sceneryDisco() {
     n1(nfs) + '">🎶</text>';
   /* Altavoces grandes a los lados */
   [0.055, 0.945].forEach(function (fx) {
-    var sw = Math.min(W * 0.085, H * 0.17), sh = FT * 0.52, sy2 = FT - sh + FH * 0.04;
+    var sw = clamp(g.chickW * 0.95, 38, 82), sh = clamp(g.chickW * 136 / 120 * 1.85, 84, 176), sy2 = FT - sh + FH * 0.04;
     s += '<g><rect x="' + n1(W * fx - sw / 2) + '" y="' + n1(sy2) + '" width="' + n1(sw) + '" height="' + n1(sh) +
       '" rx="12" fill="#1d1038" stroke="#7d54b8" stroke-width="4"/>' +
       '<circle cx="' + n1(W * fx) + '" cy="' + n1(sy2 + sh * 0.3) + '" r="' + n1(sw * 0.3) + '" fill="#341763" stroke="#b388e6" stroke-width="3.4"/>' +
@@ -7811,7 +8047,7 @@ function sceneryFaro() {
       n1(W * 0.02) + ' -7 ' + n1(W * 0.04) + ' 0" fill="none" stroke="#dff3ff" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>';
   }
   /* Torre del faro a la izquierda, con su haz de luz */
-  var lx = W * 0.17, lw = Math.min(W * 0.13, H * 0.24), lTop = H * 0.16, lBase = FT + FH * 0.07;
+  var lx = W * 0.17, lw = clamp(g.chickW * 1.85, 74, 158), lTop = H * 0.16, lBase = FT + FH * 0.07;
   s += '<polygon class="lighthouse-beam" points="' + n1(lx + lw * 0.32) + ',' + n1(lTop + H * 0.015) + ' ' +
     n1(W * 0.98) + ',' + n1(H * 0.02) + ' ' + n1(W * 0.98) + ',' + n1(H * 0.3) + '" fill="#fff3b0"/>';
   s += '<polygon points="' + n1(lx - lw / 2) + ',' + n1(lBase) + ' ' + n1(lx - lw * 0.34) + ',' + n1(lTop + H * 0.07) +
@@ -7993,6 +8229,64 @@ function sceneryFaroInterior() {
     n1(W * 0.24) + '" ry="' + n1(FH * 0.22) + '" fill="#ff8fab"/>' +
     '<ellipse cx="' + n1(W * 0.52) + '" cy="' + n1(FT + FH * 0.58) + '" rx="' +
     n1(W * 0.16) + '" ry="' + n1(FH * 0.14) + '" fill="#ffd9e4"/>';
+  return s + "</svg>";
+}
+
+
+/* ---------- Pista de carreras: circuito nevado ---------- */
+function sceneryCircuito() {
+  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+  s += skyAndSnow("C");
+  /* Colinas y grada pequeña al fondo */
+  var gw = clamp(g.chickW * 3.4, 140, 290), gx = W * 0.5 - gw / 2, gy = FT - clamp(g.chickW * 1.35, 56, 112);
+  s += '<g><rect x="' + n1(gx) + '" y="' + n1(gy) + '" width="' + n1(gw) + '" height="' + n1(FT - gy + FH * 0.03) +
+    '" rx="12" fill="#ffe3ba" stroke="' + INK + '" stroke-width="4"/>' +
+    '<polygon points="' + n1(gx - gw * 0.05) + ',' + n1(gy + 4) + ' ' + n1(gx + gw * 0.5) + ',' + n1(gy - g.chickW * 0.55) +
+    ' ' + n1(gx + gw * 1.05) + ',' + n1(gy + 4) + '" fill="#e63946" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M' + n1(gx + gw * 0.12) + ' ' + n1(gy - g.chickW * 0.34) + ' Q' + n1(gx + gw * 0.5) + ' ' + n1(gy - g.chickW * 0.58) +
+    ' ' + n1(gx + gw * 0.88) + ' ' + n1(gy - g.chickW * 0.34) + ' L' + n1(gx + gw * 0.8) + ' ' + n1(gy - g.chickW * 0.2) +
+    ' Q' + n1(gx + gw * 0.5) + ' ' + n1(gy - g.chickW * 0.4) + ' ' + n1(gx + gw * 0.2) + ' ' + n1(gy - g.chickW * 0.2) + ' Z" fill="#ffffff"/>';
+  for (var row = 0; row < 3; row++) {
+    for (var seat = 0; seat < 9; seat++) {
+      var cols = ["#ff5d8f", "#ffd93b", "#5db2f0", "#7ed957", "#b388e6"];
+      s += '<circle cx="' + n1(gx + gw * (0.1 + seat * 0.1)) + '" cy="' + n1(gy + (FT - gy) * (0.3 + row * 0.24)) +
+        '" r="' + n1(clamp(g.chickW * 0.11, 4.5, 9)) + '" fill="' + cols[(row + seat) % cols.length] +
+        '" stroke="' + INK + '" stroke-width="2.2"/>';
+    }
+  }
+  s += '</g>' + bunting(W * 0.04, W * 0.34, H * 0.24, H * 0.035, clamp(g.chickW * 0.34, 14, 28)) +
+    bunting(W * 0.66, W * 0.96, H * 0.24, H * 0.035, clamp(g.chickW * 0.34, 14, 28));
+  /* Suelo nevado y óvalo de asfalto con bordillos */
+  s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + FH + '" fill="url(#snowC)"/>' +
+    '<path d="M0 ' + n1(FT) + ' Q' + n1(W * 0.3) + ' ' + n1(FT - FH * 0.05) + ' ' + n1(W * 0.55) + ' ' + n1(FT) +
+    ' Q' + n1(W * 0.8) + ' ' + n1(FT + FH * 0.05) + ' ' + W + ' ' + n1(FT) + ' V' + n1(FT + FH * 0.09) +
+    ' Q' + n1(W * 0.5) + ' ' + n1(FT + FH * 0.15) + ' 0 ' + n1(FT + FH * 0.09) + ' Z" fill="#ffffff"/>';
+  var cx = W * 0.5, cy = FT + FH * 0.56, rx = W * 0.42, ry = FH * 0.4;
+  s += '<ellipse cx="' + n1(cx) + '" cy="' + n1(cy) + '" rx="' + n1(rx) + '" ry="' + n1(ry) +
+    '" fill="#3a4756" stroke="#ffffff" stroke-width="' + n1(clamp(g.chickW * 0.16, 7, 13)) + '"/>' +
+    '<ellipse cx="' + n1(cx) + '" cy="' + n1(cy) + '" rx="' + n1(rx) + '" ry="' + n1(ry) +
+    '" fill="none" stroke="#e63946" stroke-width="' + n1(clamp(g.chickW * 0.07, 3.5, 6)) + '" stroke-dasharray="18 14"/>' +
+    '<ellipse cx="' + n1(cx) + '" cy="' + n1(cy) + '" rx="' + n1(rx * 0.68) + '" ry="' + n1(ry * 0.62) +
+    '" fill="#ffffff" stroke="#9fd0f5" stroke-width="4"/>' +
+    '<ellipse cx="' + n1(cx) + '" cy="' + n1(cy) + '" rx="' + n1(rx * 0.84) + '" ry="' + n1(ry * 0.81) +
+    '" fill="none" stroke="#ffd93b" stroke-width="3.6" stroke-dasharray="14 12"/>';
+  /* Línea de salida a cuadros abajo, en el óvalo */
+  var sx = cx, sy = cy + ry * 0.81, sw2 = clamp(g.chickW * 1.5, 62, 126), sh2 = clamp(g.chickW * 0.42, 18, 36);
+  s += '<g transform="rotate(-4 ' + n1(sx) + ' ' + n1(sy) + ')"><rect x="' + n1(sx - sw2 / 2) + '" y="' + n1(sy - sh2 / 2) +
+    '" width="' + n1(sw2) + '" height="' + n1(sh2) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.2"/>';
+  for (var qx = 0; qx < 8; qx++) for (var qy = 0; qy < 2; qy++) {
+    if ((qx + qy) % 2) continue;
+    s += '<rect x="' + n1(sx - sw2 / 2 + sw2 * qx / 8) + '" y="' + n1(sy - sh2 / 2 + sh2 * qy / 2) +
+      '" width="' + n1(sw2 / 8) + '" height="' + n1(sh2 / 2) + '" fill="#274b63"/>';
+  }
+  s += '</g>';
+  var fsC = clamp(g.chickW * 0.29, 12.5, 24);
+  s += '<rect x="' + n1(cx - fsC * 5.2) + '" y="' + n1(FT - fsC * 2.15) + '" width="' + n1(fsC * 10.4) +
+    '" height="' + n1(fsC * 1.55) + '" rx="' + n1(fsC * 0.5) + '" fill="#e63946" stroke="' + INK + '" stroke-width="3.6"/>' +
+    '<text x="' + n1(cx) + '" y="' + n1(FT - fsC * 1.05) + '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
+    n1(fsC) + '" fill="#ffffff">PISTA DE CARRERAS</text>';
+  s += snowSparkles(29, 12);
   return s + "</svg>";
 }
 
@@ -8775,6 +9069,25 @@ function furnBookStand() {
     '<polygon points="134.5,0.5 134.5,11.5 144.5,6" fill="#6b4a08"/>';
   return s + "</svg>";
 }
+function furnTyres() {
+  var s = '<svg viewBox="0 0 150 120" aria-hidden="true">' + groundShadow(75, 112, 62);
+  [[42, 88], [108, 88], [75, 52]].forEach(function (pt, i) {
+    s += '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="30" fill="#3a4756" stroke="' + INK + '" stroke-width="4"/>' +
+      '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="15" fill="#dbe7f3" stroke="' + INK + '" stroke-width="3.4"/>' +
+      '<path d="M' + (pt[0] - 24) + ' ' + (pt[1] - 16) + ' Q' + pt[0] + ' ' + (pt[1] - 30) + ' ' + (pt[0] + 24) + ' ' + (pt[1] - 16) +
+      '" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>' +
+      '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="5" fill="' + (i === 2 ? "#e63946" : "#ffd93b") + '"/>';
+  });
+  return s + "</svg>";
+}
+function furnCone() {
+  var s = '<svg viewBox="0 0 90 110" aria-hidden="true">' + groundShadow(45, 102, 34);
+  s += '<polygon points="45,8 72,92 18,92" fill="#f28c28" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M33 52 H57 L62 68 H28 Z" fill="#ffffff"/>' +
+    '<rect x="10" y="90" width="70" height="13" rx="6" fill="#e07b1f" stroke="' + INK + '" stroke-width="3.6"/>' +
+    '<path d="M34 24 Q45 16 56 24 L52 34 Q45 28 38 34 Z" fill="#ffffff"/>';
+  return s + "</svg>";
+}
 var FURNITURE = [
   { u: 0.155, v: 0.36, w: 0.14, svg: furnBush },
   { u: 0.5, v: 0.42, w: 0.3, svg: furnFountain },
@@ -8848,7 +9161,8 @@ var FURNITURE_FARO = [
   { u: 0.92, v: 0.5, w: 0.055, svg: furnLamp },
   { u: 0.13, v: 0.82, w: 0.13, svg: furnCrate },
   { u: 0.3, v: 0.55, w: 0.11, svg: furnRock },
-  { u: 0.88, v: 0.88, w: 0.13, svg: furnBush }
+  { u: 0.86, v: 0.8, w: 0.16, svg: furnSignpost("SALTOS", "#6d4fa1", true, "🚀"), cls: "game-sign" },
+  { u: 0.95, v: 0.94, w: 0.11, svg: furnBush }
 ];
 var FURNITURE_MONTANA = [
   { u: 0.84, v: 0.82, w: 0.17, svg: furnSignpost("TRINEO", "#2b84d8", true, "🛷"), cls: "game-sign" },
@@ -8889,9 +9203,74 @@ var FURNITURE_BIBLIOTECA = [
   { u: 0.065, v: 0.92, w: 0.075, svg: furnPlant },
   { u: 0.93, v: 0.94, w: 0.08, svg: furnPlant }
 ];
-var FURNITURE_BY_ZONE = { plaza: FURNITURE, tiendas: FURNITURE_TIENDAS, cafe: FURNITURE_CAFE, parque: FURNITURE_PARQUE, pista: FURNITURE_PISTA, disco: FURNITURE_DISCO, faro: FURNITURE_FARO, faroInt: FURNITURE_FARO_INT, montana: FURNITURE_MONTANA, granja: FURNITURE_GRANJA, bosque: FURNITURE_BOSQUE, biblioteca: FURNITURE_BIBLIOTECA, nido: [] };
-var ROOM_SCENERY = { plaza: sceneryPlaza, tiendas: sceneryTiendas, cafe: sceneryCafe, parque: sceneryParque, pista: sceneryPista, disco: sceneryDisco, faro: sceneryFaro, faroInt: sceneryFaroInterior, montana: sceneryMontana, granja: sceneryGranja, bosque: sceneryBosque, biblioteca: sceneryBiblioteca, nido: sceneryNido };
+var FURNITURE_CIRCUITO = [
+  { u: 0.5, v: 0.4, w: 0.17, svg: furnSignpost("COCHE", "#e63946", true, "🏎️"), cls: "game-sign" },
+  { u: 0.16, v: 0.84, w: 0.19, svg: furnBench },
+  { u: 0.84, v: 0.84, w: 0.16, svg: furnTyres },
+  { u: 0.3, v: 0.64, w: 0.08, svg: furnCone },
+  { u: 0.7, v: 0.64, w: 0.08, svg: furnCone },
+  { u: 0.06, v: 0.46, w: 0.055, svg: furnLamp },
+  { u: 0.94, v: 0.46, w: 0.055, svg: furnLamp },
+  { u: 0.08, v: 0.18, w: 0.11, svg: furnPine },
+  { u: 0.92, v: 0.18, w: 0.11, svg: furnPine },
+  { u: 0.9, v: 0.68, w: 0.12, svg: furnCrate }
+];
+var FURNITURE_BY_ZONE = { plaza: FURNITURE, tiendas: FURNITURE_TIENDAS, cafe: FURNITURE_CAFE, parque: FURNITURE_PARQUE, pista: FURNITURE_PISTA, disco: FURNITURE_DISCO, faro: FURNITURE_FARO, faroInt: FURNITURE_FARO_INT, montana: FURNITURE_MONTANA, granja: FURNITURE_GRANJA, bosque: FURNITURE_BOSQUE, biblioteca: FURNITURE_BIBLIOTECA, circuito: FURNITURE_CIRCUITO, nido: [] };
+var ROOM_SCENERY = { plaza: sceneryPlaza, tiendas: sceneryTiendas, cafe: sceneryCafe, parque: sceneryParque, pista: sceneryPista, disco: sceneryDisco, faro: sceneryFaro, faroInt: sceneryFaroInterior, montana: sceneryMontana, granja: sceneryGranja, bosque: sceneryBosque, biblioteca: sceneryBiblioteca, circuito: sceneryCircuito, nido: sceneryNido };
 
+
+/* Escala de muebles en alturas de pollito (v2.15.0): cada
+   mueble mide lo mismo respecto a tu pollito en navegador y
+   en móvil, y crece con la profundidad igual que los
+   pollitos (0,74 al fondo → 1,18 delante). Antes el ancho era
+   una fracción de la sala y un sofá era gigante en escritorio
+   y normal en móvil. seat: sitios para sentarse encima
+   (dx en anchos de pollito, lift en alturas de pollito). */
+var FURN_FIT = {
+  furnStall: { h: 2.2 }, furnPetHouse: { h: 1.85 }, furnFountain: { h: 1.95 },
+  furnSnowman: { h: 1.4 }, furnLamp: { h: 2.35 }, furnPine: { h: 2.9 },
+  furnCounter: { h: 2.0 }, furnPlant: { h: 1.22 }, furnSwing: { h: 2.1,
+    seat: { spots: [{ dx: -0.55, dy: 0, lift: 0.48 }, { dx: 0.55, dy: 0, lift: 0.48 }] } },
+  furnSignpost: { h: 1.42 }, furnCornPatch: { h: 1.9 }, furnMemorySign: { h: 1.45 },
+  furnDanceSign: { h: 1.3 }, furnReeds: { h: 1.05 }, furnBush: { h: 0.8 },
+  furnRug: { w: 3.6 }, furnBowl: { h: 0.42 }, furnLampTable: { h: 1.65 },
+  furnPoster: { w: 2.1 }, furnShelf: { h: 2.05 }, furnFireplace: { h: 2.1 },
+  furnCampfire: { h: 1.2 }, furnTent: { h: 1.95 }, furnHayBale: { h: 1.1 },
+  furnScarecrow: { h: 2.0 }, furnTelescope: { h: 1.65 }, furnRock: { h: 1.0 },
+  furnCrate: { h: 1.1 }, furnBookStand: { h: 1.55 }, furnTyres: { h: 0.95 },
+  furnCone: { h: 0.78 },
+  furnBench: { h: 0.95, seat: { spots: [{ dx: -0.42, dy: -0.012, lift: 0.34 }, { dx: 0.42, dy: -0.012, lift: 0.34 }] } },
+  furnSofa: { h: 1.34, seat: { spots: [{ dx: -0.5, dy: -0.012, lift: 0.42 }, { dx: 0.5, dy: -0.012, lift: 0.42 }] } },
+  furnTable: { h: 1.62, seat: { spots: [
+    { dx: -0.8, dy: -0.03, lift: 0.4 }, { dx: 0.8, dy: -0.03, lift: 0.4 },
+    { dx: 0, dy: 0.028, lift: 0.36 }] } },
+  furnPuff: { h: 0.74, seat: { spots: [{ dx: 0, dy: -0.008, lift: 0.4 }] } },
+  furnBed: { h: 1.22, seat: { spots: [{ dx: -0.45, dy: -0.01, lift: 0.44 }, { dx: 0.45, dy: -0.01, lift: 0.44 }] } }
+};
+function furnSpecName(f, item) {
+  if (f && f.svg && f.svg.name) return f.svg.name;
+  var src = item && item.svg ? String(item.svg) : "";
+  var m = /furn[A-Za-z]+/.exec(src);
+  return m ? m[0] : "";
+}
+function furnitureSize(f, v, html, item) {
+  var name = furnSpecName(f, item);
+  var spec = FURN_FIT[name] || {};
+  var m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(html || "");
+  var vw = m ? Number(m[1]) : 100, vh = m ? Number(m[2]) : 100;
+  var depth = 0.74 + 0.44 * clamp(v, 0, 1);
+  var chickH = roomGeom.chickW * 136 / 120;
+  var width;
+  if (spec.h) width = chickH * spec.h * (vw / vh) * depth;
+  else if (spec.w) width = roomGeom.chickW * spec.w * depth;
+  else width = ((f && f.w) || (item && item.w) || 0.15) * roomGeom.base;
+  return { name: name, spec: spec, width: width, height: width * vh / vw,
+    vw: vw, vh: vh, depth: depth };
+}
+function furnitureWidthFor(name, v, vw, vh) {
+  return furnitureSize({ svg: { name: name } }, v,
+    '<svg viewBox="0 0 ' + vw + ' ' + vh + '">').width;
+}
 function clearFurniture() {
   document.querySelectorAll("#actors .furniture").forEach(function (el) { el.remove(); });
 }
@@ -8912,7 +9291,7 @@ function buildFurniture(zoneId) {
       el.innerHTML = item.svg();
       if (item.tint) el.style.filter = item.tint;
       var p = nestItemPoint(item, pl);
-      el.style.width = (item.w * roomGeom.base) + "px";
+      el.style.width = furnitureSize(null, pl.v, el.innerHTML, item).width + "px";
       el.style.zIndex = item.wall ? "7" : item.flat ? "6" : String(9 + Math.round(pl.v * 100));
       el.style.transform = "translate(" + p.x + "px," + p.y + "px) translate(-50%," +
         (item.wall ? "-50%" : "-100%") + ")";
@@ -8926,7 +9305,7 @@ function buildFurniture(zoneId) {
     el.className = "furniture" + (f.cls ? " " + f.cls : "");
     el.innerHTML = f._html;
     var p = roomPoint(f.u, f.v);
-    el.style.width = (f.w * roomGeom.base) + "px";
+    el.style.width = furnitureSize(f, f.v, f._html).width + "px";
     el.style.zIndex = String(9 + Math.round(f.v * 100));
     el.style.transform = "translate(" + p.x + "px," + p.y + "px) translate(-50%,-100%)";
     actorsEl.appendChild(el);
@@ -8937,8 +9316,8 @@ function positionRoomButtons(zoneId) {
      u/v es su base, w su ancho en fracción de la sala y board la
      tablilla dentro de su viewBox. A los minijuegos solo se entra
      tocando su cartel: tocar el escenario solo hace caminar. */
-  function placeBoard(btn, u, v, w, viewW, viewH, bx, by, bw, bh) {
-    var signW = w * roomGeom.base, signH = signW * viewH / viewW;
+  function placeBoard(btn, u, v, fitName, viewW, viewH, bx, by, bw, bh) {
+    var signW = furnitureWidthFor(fitName, v, viewW, viewH), signH = signW * viewH / viewW;
     var sp = roomPoint(u, v);
     btn.style.clipPath = "none";
     btn.style.left = (sp.x - signW / 2 + signW * bx / viewW) + "px";
@@ -8955,7 +9334,7 @@ function positionRoomButtons(zoneId) {
     var x0 = W * x0f, x1 = W * x1f, y0 = H * 0.195, y1 = FT + FH * 0.045;
     var pts = [[x0, y0], [x1, y0], [x1, y1]];
     if (front) {
-      var fw = front.w * g.base, fh = fw * front.vh / front.vw;
+      var fw = furnitureWidthFor(front.fit, front.v, front.vw, front.vh), fh = fw * front.vh / front.vw;
       var fp = roomPoint(front.u, front.v);
       var bx0 = Math.max(x0, fp.x - fw / 2), bx1 = Math.min(x1, fp.x + fw / 2);
       var by0 = Math.max(y0, fp.y - fh);
@@ -8975,18 +9354,18 @@ function positionRoomButtons(zoneId) {
     /* Cada edificio abre lo suyo tocando el edificio mismo, no
        el puesto, la casita ni la mesa de delante */
     placeBuilding($("#stallBtn"), -0.01, 0.29,
-      { u: 0.14, v: 0.42, w: 0.21, vw: 210, vh: 185 });
+      { u: 0.14, v: 0.42, fit: "furnStall", vw: 210, vh: 185 });
     placeBuilding($("#petStallBtn"), 0.35, 0.65,
-      { u: 0.5, v: 0.44, w: 0.17, vw: 190, vh: 170 });
+      { u: 0.5, v: 0.44, fit: "furnPetHouse", vw: 190, vh: 170 });
     placeBuilding($("#cafeBtn"), 0.71, 1.01,
-      { u: 0.855, v: 0.46, w: 0.17, vw: 180, vh: 140 });
+      { u: 0.855, v: 0.46, fit: "furnTable", vw: 180, vh: 140 });
   } else if (zoneId === "plaza") {
     /* Los edificios de la Biblioteca (izquierda) y la
        Discoteca (derecha) se entran tocándolos */
     placeBuilding($("#bibliotecaBtn"), -0.015, 0.33,
-      { u: 0.155, v: 0.36, w: 0.14, vw: 135, vh: 85 });
+      { u: 0.155, v: 0.36, fit: "furnBush", vw: 135, vh: 85 });
     placeBuilding($("#discoBtn"), 0.67, 1.015,
-      { u: 0.845, v: 0.34, w: 0.115, vw: 120, vh: 160 });
+      { u: 0.845, v: 0.34, fit: "furnSnowman", vw: 120, vh: 160 });
   } else if (zoneId === "biblioteca") {
     /* La puerta de la izquierda sale a la Plaza y el atril
        de cuentos abre el libro de historietas */
@@ -8997,29 +9376,55 @@ function positionRoomButtons(zoneId) {
     door.style.top = (g3.h * 0.13) + "px";
     door.style.width = Math.max(58, g3.w * 0.115) + "px";
     door.style.height = (g3.floorTop + (g3.h - g3.floorTop) * 0.09 - g3.h * 0.13) + "px";
-    placeBoard($("#bookStandBtn"), 0.68, 0.76, 0.18, 170, 150, 22, 2, 126, 104);
+    placeBoard($("#bookStandBtn"), 0.68, 0.76, "furnBookStand", 170, 150, 22, 2, 126, 104);
   } else if (zoneId === "pista") {
     /* El cartel CARRERA junto a la pista de hielo */
-    placeBoard($("#raceSignBtn"), 0.14, 0.62, 0.155, 120, 92, 4, 2, 112, 44);
+    placeBoard($("#raceSignBtn"), 0.14, 0.62, "furnSignpost", 120, 92, 4, 2, 112, 44);
   } else if (zoneId === "cafe") {
     /* El caballete MEMORIA junto a las mesas abre la memoria */
-    placeBoard($("#memorySignBtn"), 0.74, 0.8, 0.185, 150, 126, 6, 2, 138, 78);
+    placeBoard($("#memorySignBtn"), 0.74, 0.8, "furnMemorySign", 150, 126, 6, 2, 138, 78);
+    /* La pizarra del menú y el mostrador abren el menú para pedir */
+    var gc = roomGeom;
+    var mw2 = clamp(gc.chickW * 3.9, 168, 330), mh2 = clamp(gc.chickW * 136 / 120 * 1.42, 70, 132);
+    var mx2 = clamp(gc.w * 0.79 - mw2 / 2, 8, gc.w - mw2 - 8);
+    var cp = roomPoint(0.74, 0.2);
+    var cw2 = furnitureWidthFor("furnCounter", 0.2, 320, 200);
+    var ch2 = cw2 * 200 / 320;
+    /* Dos botones justos: la pizarra y el mostrador. Nada más:
+       tocar el suelo, las mesas o el sofá sigue siendo caminar
+       o sentarse, nunca abrir el menú sin querer. */
+    var menuBtn = $("#cafeMenuBtn");
+    menuBtn.style.clipPath = "none";
+    menuBtn.style.left = mx2 + "px";
+    menuBtn.style.top = (gc.h * 0.085) + "px";
+    menuBtn.style.width = mw2 + "px";
+    menuBtn.style.height = mh2 + "px";
+    var counterBtn = $("#cafeCounterBtn");
+    counterBtn.style.clipPath = "none";
+    counterBtn.style.left = (cp.x - cw2 / 2) + "px";
+    counterBtn.style.top = (cp.y - ch2) + "px";
+    counterBtn.style.width = cw2 + "px";
+    counterBtn.style.height = ch2 + "px";
   } else if (zoneId === "parque") {
     /* Solo el cartel PESCA abre la pesca; el estanque, a caminar */
-    placeBoard($("#pondSignBtn"), 0.43, 0.63, 0.145, 120, 92, 4, 2, 112, 44);
+    placeBoard($("#pondSignBtn"), 0.43, 0.63, "furnSignpost", 120, 92, 4, 2, 112, 44);
   } else if (zoneId === "granja") {
     /* Solo la tablilla MAÍZ del maizal abre Atrapa el maíz */
-    placeBoard($("#catchSignBtn"), 0.74, 0.94, 0.27, 240, 180, 72, 6, 96, 44);
+    placeBoard($("#catchSignBtn"), 0.74, 0.94, "furnCornPatch", 240, 180, 72, 6, 96, 44);
   } else if (zoneId === "disco") {
     /* El neón BAILE de la pared abre el Concurso de baile */
-    placeBoard($("#danceSignBtn"), 0.5, 0.27, 0.23, 170, 96, 2, 4, 166, 88);
+    placeBoard($("#danceSignBtn"), 0.5, 0.27, "furnDanceSign", 170, 96, 2, 4, 166, 88);
   } else if (zoneId === "montana") {
     /* El cartel TRINEO junto a la pista de bajada */
-    placeBoard($("#sledSignBtn"), 0.84, 0.82, 0.17, 120, 92, 4, 2, 112, 44);
+    placeBoard($("#sledSignBtn"), 0.84, 0.82, "furnSignpost", 120, 92, 4, 2, 112, 44);
   } else if (zoneId === "bosque") {
     /* El cartel ESCONDITE junto a la fogata */
-    placeBoard($("#hideSignBtn"), 0.15, 0.84, 0.19, 120, 92, 4, 2, 112, 44);
+    placeBoard($("#hideSignBtn"), 0.15, 0.84, "furnSignpost", 120, 92, 4, 2, 112, 44);
+  } else if (zoneId === "circuito") {
+    placeBoard($("#carSignBtn"), 0.5, 0.4, "furnSignpost", 120, 92, 4, 2, 112, 44);
   } else if (zoneId === "faro" || zoneId === "faroInt") {
+    if (zoneId === "faro")
+      placeBoard($("#skySignBtn"), 0.86, 0.8, "furnSignpost", 120, 92, 4, 2, 112, 44);
     /* Solo la puerta de la torre entra/sale: tocar la terraza,
        el telescopio o el mirador solo hace caminar */
     var g2 = roomGeom, W2 = g2.w, H2 = g2.h, FT2 = g2.floorTop, FH2 = H2 - FT2;
@@ -9042,7 +9447,7 @@ function layoutRoom(zoneId) {
   var gameEl = $("#game"), stage = $("#stage");
   var gr = gameEl.getBoundingClientRect(), wr = worldEl.getBoundingClientRect();
   if (!gr.width || !gr.height || !stage) return;
-  var floorFrac = { plaza: 0.52, tiendas: 0.52, cafe: 0.56, parque: 0.5, pista: 0.5, disco: 0.54, faro: 0.52, faroInt: 0.56, montana: 0.5, granja: 0.52, bosque: 0.5, biblioteca: 0.56, nido: 0.54 }[zoneId] || 0.52;
+  var floorFrac = { plaza: 0.52, tiendas: 0.52, cafe: 0.56, parque: 0.5, pista: 0.5, disco: 0.54, faro: 0.52, faroInt: 0.56, montana: 0.5, granja: 0.52, bosque: 0.5, biblioteca: 0.56, circuito: 0.5, nido: 0.54 }[zoneId] || 0.52;
   /* Encuadre tipo Club Penguin en navegador: la sala es un
      escenario enmarcado con proporción controlada (entre 0,80
      y 1,68), centrado sobre el azul de la página y con la
@@ -9078,11 +9483,13 @@ function layoutRoom(zoneId) {
   rootStyle.setProperty("--dock-clear", dockClear + "px");
   var floorTop = h * floorFrac;
   var floorBottom = h - clamp(h * 0.05, 20, 36);
+  var chickW = clamp(Math.min(w * 0.098, h * 0.148), 40, 82);
   roomGeom = { w: w, h: h, vw: w, vh: h,
     ox: 0, oy: 0,
     floorTop: floorTop, floorBottom: floorBottom,
-    base: Math.min(w * 0.94, h * 1.55, 1250),
-    chickW: clamp(Math.min(w * 0.098, h * 0.148), 40, 82) };
+    base: clamp(chickW * 13.5, Math.min(w * 0.94, 420), 1250),
+    chickW: chickW };
+  rootStyle.setProperty("--chick-w", chickW + "px");
   rootStyle.setProperty("--tag-fs",
     clamp(roomGeom.chickW * 0.24, 10.5, 13.5).toFixed(1) + "px");
   rootStyle.setProperty("--bubble-fs",
@@ -9164,7 +9571,14 @@ var ZONES = {
     obstacles: [{ x: 71.6, y: 91.8, rx: 11, ry: 2.6 }, { x: 54.5, y: 75.3, rx: 5, ry: 2.4 },
       { x: 19.4, y: 84.6, rx: 7, ry: 2.8 }, { x: 35.6, y: 89.7, rx: 6.5, ry: 2.6 },
       { x: 89.6, y: 76, rx: 3.2, ry: 2 }, { x: 9.5, y: 76, rx: 3.2, ry: 2 }],
-    left: "cafe", right: null },
+    left: "cafe", right: "circuito" },
+  circuito: { name: "Pista de carreras", minY: 56,
+    /* cartel COCHE, banco, neumáticos, conos, farolas y caja */
+    obstacles: [{ x: 50, y: 71.2, rx: 6, ry: 2 }, { x: 19.4, y: 87.9, rx: 8, ry: 2.8 },
+      { x: 80.6, y: 87.9, rx: 7, ry: 2.8 }, { x: 32, y: 80.3, rx: 3.4, ry: 1.8 },
+      { x: 68, y: 80.3, rx: 3.4, ry: 1.8 }, { x: 10.4, y: 73.5, rx: 3.2, ry: 2 },
+      { x: 89.6, y: 73.5, rx: 3.2, ry: 2 }, { x: 86, y: 81.8, rx: 6, ry: 2.6 }],
+    left: "granja", right: null },
   bosque: { name: "Bosque nevado", minY: 56,
     /* cartel escondite, fogata, tienda, banco, arbusto y farola */
     obstacles: [{ x: 18.5, y: 87.9, rx: 7, ry: 2 }, { x: 50, y: 83.4, rx: 9, ry: 3 },
@@ -9190,7 +9604,7 @@ var ZONES = {
     obstacles: [],
     left: "plaza", right: null }
 };
-var ZONE_LABEL = { parque: "Parque", plaza: "Plaza", tiendas: "Plaza de tiendas", cafe: "Cafetería", pista: "Pista de hielo", disco: "Discoteca", faro: "Faro", faroInt: "Interior del Faro", montana: "Montaña", granja: "Granja", bosque: "Bosque", biblioteca: "Biblioteca", nido: "Mi nido" };
+var ZONE_LABEL = { parque: "Parque", plaza: "Plaza", tiendas: "Plaza de tiendas", cafe: "Cafetería", pista: "Pista de hielo", disco: "Discoteca", faro: "Faro", faroInt: "Interior del Faro", montana: "Montaña", granja: "Granja", bosque: "Bosque", biblioteca: "Biblioteca", circuito: "Carreras", nido: "Mi nido" };
 
 /* ---------- Estado ---------- */
 var myId = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -9247,6 +9661,10 @@ var memoryBest = cleanCount(store.get("memoryBest", 0), 999); /* 0 = aún sin co
 var memoryDone = cleanCount(store.get("memoryDone", 0));
 var sledBest = cleanCount(store.get("sledBest", 0), 999);
 var sledPlayed = cleanCount(store.get("sledPlayed", 0));
+var carBest = cleanCount(store.get("carBest", 0), 999999);
+var carPlayed = cleanCount(store.get("carPlayed", 0));
+var skyBest = cleanCount(store.get("skyBest", 0), 999999);
+var skyPlayed = cleanCount(store.get("skyPlayed", 0));
 var hideWins = cleanCount(store.get("hideWins", 0));
 var hidePlayed = cleanCount(store.get("hidePlayed", 0));
 var danceWins = cleanCount(store.get("danceWins", 0));
@@ -9260,6 +9678,10 @@ store.set("danceWins", danceWins);
 store.set("dancePlayed", dancePlayed);
 store.set("sledBest", sledBest);
 store.set("sledPlayed", sledPlayed);
+store.set("carBest", carBest);
+store.set("carPlayed", carPlayed);
+store.set("skyBest", skyBest);
+store.set("skyPlayed", skyPlayed);
 store.set("hideWins", hideWins);
 store.set("hidePlayed", hidePlayed);
 var ownedItems = store.get("owned", []);
@@ -9573,7 +9995,7 @@ var STAMP_DEFS = [
   { id: "podio", icon: "star", color: "#f5a623", bg: "#fff3d6",
     name: "Al podio", hint: "Queda entre los 3 primeros en una carrera." },
   { id: "explorador", icon: "tree", color: "#2c7a1e", bg: "#e6f6df",
-    name: "Explorador", hint: "Visita 8 zonas de la isla: hay plazas, Parque, pista, Discoteca, Biblioteca, Faro, Montaña, Granja y Bosque." },
+    name: "Explorador", hint: "Visita 8 zonas de la isla: hay plazas, Parque, pista, Discoteca, Biblioteca, Faro, Montaña, Granja, Bosque y la Pista de carreras." },
   { id: "saludo", icon: "hand", color: "#f28c28", bg: "#ffedd9",
     name: "¡Hola, pollito!", hint: "Saluda a los pollitos: pulsa Saludar o toca a uno y salúdalo." },
   { id: "baile", icon: "note", color: "#9b72cf", bg: "#f1eafd",
@@ -9637,7 +10059,13 @@ var STAMP_DEFS = [
   { id: "escondite", icon: "hide", color: "#1f6e4a", bg: "#dcf2e4",
     name: "¡Te encontré!", hint: "Gana una partida al Escondite en el Bosque nevado." },
   { id: "lector", icon: "book", color: "#8a5a2b", bg: "#f7ead2",
-    name: "¡A leer!", hint: "Lee un cuento en el atril de la Biblioteca, en la Plaza central." }
+    name: "¡A leer!", hint: "Lee un cuento en el atril de la Biblioteca, en la Plaza central." },
+  { id: "merienda", icon: "coffee", color: "#b95d08", bg: "#ffedd9",
+    name: "¡A merendar!", hint: "Pide algo del menú de la Cafetería tocando la pizarra o el mostrador." },
+  { id: "piloto", icon: "car", color: "#e63946", bg: "#ffe3e6",
+    name: "Piloto de montaña", hint: "Llega a 400 metros en Coches de montaña, en la Pista de carreras." },
+  { id: "galaxia", icon: "galaxy", color: "#6d4fa1", bg: "#efe7fb",
+    name: "¡Hasta la galaxia!", hint: "Salta de plataforma en plataforma en el Faro y llega a la galaxia." }
 ];
 var MISSION_DEFS = [
   { event: "fish", icon: "fish", goal: 3, reward: 25,
@@ -9671,7 +10099,13 @@ var MISSION_DEFS = [
   { event: "sled", icon: "sled", goal: 2, reward: 25,
     text: "Baja 2 veces en trineo en la Montaña 🛷", unit: "bajadas hoy" },
   { event: "hide", icon: "hide", goal: 1, reward: 25,
-    text: "Juega al Escondite en el Bosque nevado 🌲", unit: "escondites hoy" }
+    text: "Juega al Escondite en el Bosque nevado 🌲", unit: "escondites hoy" },
+  { event: "car", icon: "car", goal: 1, reward: 25,
+    text: "Conduce en Coches de montaña, en la Pista de carreras 🏎️", unit: "viajes en coche hoy" },
+  { event: "sky", icon: "galaxy", goal: 1, reward: 25,
+    text: "Salta hacia la galaxia desde el Faro 🚀", unit: "saltos al cielo hoy" },
+  { event: "cafeDrink", icon: "coffee", goal: 1, reward: 25,
+    text: "Tómate algo del menú de la Cafetería ☕", unit: "meriendas hoy" }
 ];
 function stampDef(id) {
   for (var i = 0; i < STAMP_DEFS.length; i++) if (STAMP_DEFS[i].id === id) return STAMP_DEFS[i];
@@ -9720,7 +10154,7 @@ var stampsState = (function () {
       return list.filter(function (z, idx) {
         return list.indexOf(z) === idx &&
           (z === "plaza" || z === "tiendas" || z === "cafe" || z === "parque" || z === "pista" || z === "disco" ||
-          z === "faro" || z === "montana" || z === "granja" || z === "bosque" || z === "biblioteca");
+          z === "faro" || z === "montana" || z === "granja" || z === "bosque" || z === "biblioteca" || z === "circuito");
       });
     };
     if (raw.earned && typeof raw.earned === "object" && !Array.isArray(raw.earned)) {
@@ -9749,7 +10183,7 @@ function ensureMissionToday() {
   stampsState.mission = { date: key, progress: 0, zones: [], claimed: false };
   /* Si ya estás dentro y el reto es visitar zonas, la tuya cuenta */
   if (entered && todayMission().event === "zones" &&
-      (me.zone === "plaza" || me.zone === "tiendas" || me.zone === "cafe" || me.zone === "parque" || me.zone === "pista" || me.zone === "disco" || me.zone === "faro" || me.zone === "faroInt" || me.zone === "montana" || me.zone === "granja" || me.zone === "bosque" || me.zone === "biblioteca"))
+      (me.zone === "plaza" || me.zone === "tiendas" || me.zone === "cafe" || me.zone === "parque" || me.zone === "pista" || me.zone === "disco" || me.zone === "faro" || me.zone === "faroInt" || me.zone === "montana" || me.zone === "granja" || me.zone === "bosque" || me.zone === "biblioteca" || me.zone === "circuito"))
     stampsState.mission.zones.push(me.zone === "faroInt" ? "faro" : me.zone);
   saveStamps();
 }
@@ -9879,7 +10313,8 @@ function stampEvent(type, data) {
     if (data.zone === "plaza" || data.zone === "tiendas" || data.zone === "cafe" ||
         data.zone === "parque" || data.zone === "pista" || data.zone === "disco" ||
         data.zone === "faro" || data.zone === "montana" || data.zone === "granja" ||
-        data.zone === "bosque" || data.zone === "biblioteca") {
+        data.zone === "bosque" || data.zone === "biblioteca" ||
+        data.zone === "circuito") {
       if (data.zone === "faro") grantStamp("faro");
       if (stampsState.visited.indexOf(data.zone) < 0) {
         stampsState.visited.push(data.zone);
@@ -9948,6 +10383,15 @@ function stampEvent(type, data) {
   } else if (type === "pettrick") {
     if ((data.distinct || 0) >= 3) grantStamp("trucos");
     missionProgressEvent("petcare");
+  } else if (type === "cafeDrink") {
+    grantStamp("merienda");
+    missionProgressEvent("cafeDrink");
+  } else if (type === "car") {
+    if ((data.distance || 0) >= 400) grantStamp("piloto");
+    missionProgressEvent("car");
+  } else if (type === "sky") {
+    if (data.reached) grantStamp("galaxia");
+    missionProgressEvent("sky");
   } else if (type === "aurora") {
     grantStamp("aurora");
   } else if (type === "fireworks") {
@@ -10110,13 +10554,14 @@ function createActorEl(a) {
   var el = document.createElement("div");
   el.className = "actor" + (a.kind === "me" ? " me" : "");
   el.innerHTML = '<div class="bubble"></div><div class="nametag"></div><div class="activity"></div>' +
-    '<div class="shadow"></div><div class="flip"><div class="chick"></div></div>';
+    '<div class="shadow"></div><div class="flip"><div class="chick"></div></div><div class="drink-item" aria-hidden="true"></div>';
   a.el = el;
   a.bubbleEl = el.querySelector(".bubble");
   a.activityEl = el.querySelector(".activity");
   a.nameEl = el.querySelector(".nametag");
   a.flipEl = el.querySelector(".flip");
   a.chickEl = el.querySelector(".chick");
+  a.drinkEl = el.querySelector(".drink-item");
   a.petEl = null; a.petState = null;
   if (a.pet === undefined) a.pet = null;
   refreshActorLook(a);
@@ -10480,8 +10925,8 @@ function interactHomePet(st) {
 var BOT_DEFS = [
   { name: "Plumita", color: "rosa",    accs: { head: "bow", body: "vestido-fiesta", hands: "globo-rojo" }, zone: "plaza" },
   { name: "Tito",    color: "celeste", accs: { head: "cap", body: "camiseta-rayas", back: "mochila-cohete" }, zone: "tiendas", pet: { id: "toby", name: "Bobby" } },
-  { name: "Lola",    color: "crema",   accs: { head: "straw", neck: "scarf" },               zone: "cafe", pet: { id: "nieve", name: "Copito" } },
-  { name: "Coco",    color: "naranja", accs: { head: "party", eyes: "glasses", body: "traje-elegante", hands: "varita-magica" }, zone: "disco", pet: { id: "buho", name: "Ulu" } },
+  { name: "Lola",    color: "crema",   accs: { head: "straw", neck: "scarf" },               zone: "cafe", pet: { id: "nieve", name: "Copito" }, seat: { x: 23.5, y: 83.4, lift: 0.36 } },
+  { name: "Coco",    color: "naranja", accs: { head: "party", eyes: "glasses", body: "traje-elegante", hands: "varita-magica" }, zone: "disco", pet: { id: "buho", name: "Ulu" }, seat: { x: 14.9, y: 81.4, lift: 0.36 } },
   { name: "Nube",    color: "menta",   accs: { eyes: "starshades", back: "alas-angel" },      zone: "parque" },
   { name: "Pío",     color: "amarillo",accs: { head: "cap", neck: "scarf", back: "backpack" }, zone: "parque" },
   { name: "Copito",  color: "celeste", accs: { head: "cap", neck: "scarf" },                zone: "pista" },
@@ -10490,8 +10935,9 @@ var BOT_DEFS = [
   { name: "Pico",    color: "crema",   accs: { head: "cap", neck: "scarf" },                zone: "montana" },
   { name: "Tula",    color: "rosa",    accs: { head: "straw", body: "chaqueta-vaquera", back: "mochila-maiz" }, zone: "granja", pet: { id: "nieve", name: "Mota" } },
   { name: "Pina",    color: "menta",   accs: { head: "bow", body: "sudadera", back: "alas-mariposa" }, zone: "bosque" },
-  { name: "Luna",    color: "lila",    accs: { eyes: "glasses", body: "jersey-lana", hands: "libro-cuentos" }, zone: "biblioteca", sitting: true },
-  { name: "Teo",     color: "celeste", accs: { head: "cap", body: "camiseta-rayas", hands: "espada-pirata" }, zone: "biblioteca" }
+  { name: "Luna",    color: "lila",    accs: { eyes: "glasses", body: "jersey-lana", hands: "libro-cuentos" }, zone: "biblioteca", sitting: true, seat: { x: 26.1, y: 86.8, lift: 0.36 } },
+  { name: "Teo",     color: "celeste", accs: { head: "cap", body: "camiseta-rayas", hands: "espada-pirata" }, zone: "biblioteca" },
+  { name: "Turbo",   color: "naranja", accs: { head: "cap", body: "sudadera" }, zone: "circuito" }
 ];
 var BOT_PHRASES = [
   "¡Pío pío! 🐣", "Hoy se gana maíz pescando 🎣", "Me encanta esta plaza 💛",
@@ -10520,7 +10966,12 @@ var BOT_PHRASES = [
   "En la Biblioteca hay cuentos de la isla 📚",
   "Shhh… que estoy leyendo 📖",
   "¡Tengo una espada pirata de juguete! ⚔️",
-  "Mi globo rojo me sigue a todas partes 🎈"
+  "Mi globo rojo me sigue a todas partes 🎈",
+  "¡A la Pista de carreras, tras la Granja! 🏎️",
+  "En Coches de montaña no te quedes sin gasolina ⛽",
+  "Desde el Faro se salta hasta la galaxia 🚀",
+  "Tócame el sofá y siéntate conmigo 🛋️",
+  "En la Cafetería ya se puede pedir del menú ☕"
 ];
 function spawnBots() {
   BOT_DEFS.forEach(function (d, i) {
@@ -10534,6 +10985,10 @@ function spawnBots() {
     a.tx = a.x; a.ty = a.y;
     pushOutOfObstacles(a, a.zone);
     a.x = a.tx; a.y = a.ty;
+    if (d.seat) {
+      a.x = d.seat.x; a.y = d.seat.y; a.tx = a.x; a.ty = a.y;
+      a.sitting = true; a.seatLift = d.seat.lift; a.dir = "front";
+    }
     actors[a.id] = a;
     createActorEl(a);
   });
@@ -10541,9 +10996,9 @@ function spawnBots() {
 function botThink(a, now) {
   a.nextThink = now + rand(3500, 9000);
   var r = Math.random();
-  if (a.sitting && r < 0.6) { a.sitting = false; return; }
+  if (a.sitting && r < 0.6) { a.sitting = false; a.seatLift = 0; return; }
   if (r < 0.55) { /* pasear */
-    a.sitting = false;
+    a.sitting = false; a.seatLift = 0;
     var z = ZONES[a.zone];
     a.tx = rand(10, 90); a.ty = rand(z.minY + 8, 92);
     pushOutOfObstacles(a, a.zone);
@@ -10552,11 +11007,11 @@ function botThink(a, now) {
   } else if (r < 0.82) {
     doAction(a, pick(["wave", "dance", "laugh", "heart"]), false);
   } else if (r < 0.9) {
-    a.sitting = true; a.tx = a.x; a.ty = a.y;
+    a.sitting = true; a.seatLift = 0; a.tx = a.x; a.ty = a.y;
   } else { /* cambiar de zona de vez en cuando */
-    var zones = ["parque", "plaza", "tiendas", "cafe", "pista", "disco", "faro", "montana", "granja", "bosque", "biblioteca"]; /* los bots no entran en tu nido */
+    var zones = ["parque", "plaza", "tiendas", "cafe", "pista", "disco", "faro", "montana", "granja", "bosque", "biblioteca", "circuito"]; /* los bots no entran en tu nido */
     a.zone = pick(zones);
-    a.x = rand(20, 80); a.y = rand(72, 90); a.tx = a.x; a.ty = a.y; a.sitting = false;
+    a.x = rand(20, 80); a.y = rand(72, 90); a.tx = a.x; a.ty = a.y; a.sitting = false; a.seatLift = 0;
     clampToZone(a); pushOutOfObstacles(a, a.zone); clampToZone(a);
     a.x = a.tx; a.y = a.ty;
   }
@@ -10606,8 +11061,10 @@ function stepToward(a, dt, speed) {
   var stepUV = Math.min(distUV, a.vel * dt);
   a.x += dx / distUV * stepUV;
   a.y += dy / distUV * stepUV;
-  /* Rodear obstáculos (fuente, barra, mesas, estanque) en vez de atravesarlos */
-  ZONES[a.zone].obstacles.forEach(function (o) {
+  /* Rodear obstáculos (fuente, barra, mesas, estanque) en vez de
+     atravesarlos. Yendo a sentarte en un mueble, su obstáculo no
+     te empuja: el asiento está justo dentro de él. */
+  if (!a.seatTarget) ZONES[a.zone].obstacles.forEach(function (o) {
     var ox = (a.x - o.x) / o.rx, oy = (a.y - o.y) / o.ry;
     var d = ox * ox + oy * oy;
     if (d < 1 && d > 0.0001) {
@@ -10621,9 +11078,22 @@ function stepToward(a, dt, speed) {
 
 /* ---------- Acciones / emociones ---------- */
 var ACTION_MS = { wave: 1700, dance: 3200, laugh: 1800, heart: 1200, confetti: 1200,
+  drink: 3600,
   petspin: 900, petjump: 850, petpaw: 950, petroll: 1050 };
-function doAction(a, action, broadcast) {
+/* Menú de la Cafetería: precios pequeños, como en la pizarra */
+var CAFE_MENU = [
+  { id: "cafe", name: "Café con leche", desc: "Calentito, con espumita", price: 3, emo: "☕", phrase: "☕ ¡Qué rico este café!" },
+  { id: "chocolate", name: "Chocolate", desc: "Con nata y una pizca de canela", price: 4, emo: "🍫", phrase: "🍫 ¡Chocolate calentito!" },
+  { id: "muffin", name: "Muffin de maíz", desc: "Recién horneado, de la casa", price: 5, emo: "🧁", phrase: "🧁 ¡Mmm, muffin de maíz!" },
+  { id: "tarta", name: "Tarta de nieve", desc: "Blanquita y dulce como la isla", price: 6, emo: "🍰", phrase: "🍰 ¡Tarta de nieve, mi favorita!" }
+];
+function cafeItemById(id) {
+  for (var i = 0; i < CAFE_MENU.length; i++) if (CAFE_MENU[i].id === id) return CAFE_MENU[i];
+  return null;
+}
+function doAction(a, action, broadcast, data) {
   var now = performance.now();
+  data = data || {};
   if (broadcast && a.kind === "me") {
     if (action === "wave") sfx("hello");
     else if (action === "dance") sfx("dance");
@@ -10631,15 +11101,29 @@ function doAction(a, action, broadcast) {
     else if (action === "heart") sfx("heart");
     else if (action === "confetti" || action === "corn") sfx("confetti");
     else if (action === "sit") sfx("sit");
+    else if (action === "drink") sfx("sparkle");
   }
   if (action === "sit") {
     a.sitting = !a.sitting;
-    if (a.sitting) { a.tx = a.x; a.ty = a.y; a.vel = 0; }
+    a.seatTarget = null;
+    if (a.sitting) { a.tx = a.x; a.ty = a.y; a.vel = 0; a.seatLift = 0; }
+    else a.seatLift = 0;
     if (a.kind === "me") updateSitButton();
+  } else if (action === "drink") {
+    /* Tomarse algo no te levanta: si estás sentado en una silla
+       o un sofá, lo disfrutas ahí mismo. */
+    var item = cafeItemById(data.drink) || CAFE_MENU[0];
+    a.drinkItem = item.id;
+    a.drinkUntil = now + ACTION_MS.drink;
+    if (a.drinkEl) a.drinkEl.textContent = item.emo;
+    if (a.el) a.el.classList.add("drinking");
+    showBubble(a, item.phrase, 3000);
+    spawnParticles(a, "💛", 4);
+    a.actionUntil = now + ACTION_MS.drink;
   } else if (isMutedActor(a)) {
-    a.sitting = false;
+    a.sitting = false; a.seatLift = 0; a.seatTarget = null;
   } else {
-    a.sitting = false;
+    a.sitting = false; a.seatLift = 0; a.seatTarget = null;
     if (a.kind === "me") updateSitButton();
     a.el.classList.remove("waving", "dancing", "laughing");
     void a.el.offsetWidth;
@@ -10661,15 +11145,18 @@ function doAction(a, action, broadcast) {
     a.actionUntil = now + (ACTION_MS[action] || 1500);
   }
   if (broadcast && a.kind === "me" && canSendAction()) {
-    netSend({ t: "action", action: action, sitting: a.sitting });
+    netSend({ t: "action", action: action, sitting: a.sitting,
+      seatLift: a.sitting ? Math.round((a.seatLift || 0) * 100) / 100 : 0,
+      drink: action === "drink" ? a.drinkItem : undefined });
     /* Sellos y misión: solo cuentan tus acciones, no las de los bots.
        Los trucos de mascota cuentan en «Mi mascota», no aquí. */
     if (action === "sit") {
       if (a.sitting) stampEvent("sit", { zone: me.zone });
-    } else if (action.indexOf("pet") !== 0) {
+    } else if (action !== "drink" && action.indexOf("pet") !== 0) {
       stampEvent(action === "corn" ? "confetti" : action, { zone: me.zone });
     }
-    if (action !== "sit" && action.indexOf("pet") !== 0) botReact(action);
+    if (action === "drink") botReact("phrase", "¡Qué rico! ☕");
+    else if (action !== "sit" && action.indexOf("pet") !== 0) botReact(action);
   }
 }
 function updateSitButton() {
@@ -10677,6 +11164,182 @@ function updateSitButton() {
   btn.classList.toggle("on", me.sitting);
   btn.childNodes[1].textContent = me.sitting ? "Levantarse" : "Sentarse";
 }
+/* ---------- Sentarse en sillas, sofás y bancos ----------
+   Tocar un mueble con asiento te lleva caminando hasta un sitio
+   libre y te sienta encima, a la altura del mueble. Tocar el
+   suelo te levanta y caminas hasta ahí, como siempre. */
+function seatSpotsOf(u, v, html, furn, item) {
+  var size = furnitureSize(furn, v, html, item);
+  if (!size.spec.seat) return [];
+  var base = roomPoint(u, v);
+  var z = ZONES[me.zone];
+  return size.spec.seat.spots.map(function (sp) {
+    var px = base.x + sp.dx * roomGeom.chickW * size.depth;
+    var sv = clamp(v + (sp.dy || 0), 0, 1);
+    var uu = u + (sp.dx * roomGeom.chickW * size.depth) / (0.91 * roomGeom.w);
+    return {
+      x: clamp(5 + 90 * uu, 5, 95),
+      y: clamp(z.minY + (94 - z.minY) * sv, z.minY, 94),
+      lift: sp.lift, px: px, py: roomPoint(u, sv).y,
+      rx0: base.x - size.width / 2, rx1: base.x + size.width / 2,
+      ry0: base.y - size.height, ry1: base.y
+    };
+  });
+}
+function allSeatSpots() {
+  var out = [];
+  if (!roomGeom) return out;
+  if (me.zone === "nido") {
+    currentNestData().placed.forEach(function (pl) {
+      var item = nestItem(pl.id);
+      if (!item || item.wall || item.flat) return;
+      out = out.concat(seatSpotsOf(pl.u, pl.v, item.svg(), null, item));
+    });
+  } else {
+    (FURNITURE_BY_ZONE[me.zone] || []).forEach(function (f) {
+      if (!f._html) f._html = f.svg();
+      out = out.concat(seatSpotsOf(f.u, f.v, f._html, f, null));
+    });
+  }
+  return out;
+}
+function seatOccupied(spot) {
+  return Object.keys(actors).some(function (id) {
+    var a = actors[id];
+    return a !== me && a.zone === me.zone && a.sitting &&
+      (me.zone !== "nido" || (a.nestHost || a.id) === (nestHostId || myId) || a.kind === "bot") &&
+      Math.abs(a.x - spot.x) < 3.4 && Math.abs(a.y - spot.y) < 2.4;
+  });
+}
+function findSeatAt(tapX, tapY) {
+  var best = null, bestScore = 1e9;
+  allSeatSpots().forEach(function (spot) {
+    var pad = 10;
+    if (tapX < spot.rx0 - pad || tapX > spot.rx1 + pad ||
+        tapY < spot.ry0 - pad || tapY > spot.ry1 + pad) return;
+    var score = Math.hypot(tapX - spot.px, tapY - spot.py) +
+      (seatOccupied(spot) ? 10000 : 0);
+    if (score < bestScore) { bestScore = score; best = spot; }
+  });
+  return best;
+}
+function goSit(spot, thenDrink) {
+  me.sitting = false; me.seatLift = 0;
+  me.drinkTarget = null;
+  me.seatTarget = { x: spot.x, y: spot.y, lift: spot.lift,
+    zone: me.zone, at: performance.now(), thenDrink: thenDrink || null };
+  me.tx = spot.x; me.ty = spot.y;
+  clampToZone(me);
+  updateSitButton();
+  showDestMarker();
+}
+function arriveSeat() {
+  var t = me.seatTarget;
+  if (!t) return;
+  me.seatTarget = null;
+  me.x = t.x; me.y = t.y; me.tx = t.x; me.ty = t.y;
+  me.vel = 0; me.walking = false;
+  me.sitting = true; me.seatLift = t.lift; me.dir = "front";
+  updateSitButton();
+  sfx("sit");
+  stampEvent("sit", { zone: me.zone });
+  if (canSendAction()) netSend({ t: "action", action: "sit", sitting: true,
+    seatLift: Math.round(t.lift * 100) / 100 });
+  lastPosSent = 0; netSendPos(performance.now());
+  if (t.thenDrink) startCafeDrink(t.thenDrink);
+}
+function standUp() {
+  me.sitting = false; me.seatLift = 0; me.seatTarget = null;
+  updateSitButton();
+}
+
+/* ---------- Cafetería: pedir y tomarse algo del menú ---------- */
+var cafeOrdering = false, pendingCafeItem = null, cafeOrderAt = 0;
+function renderCafeMenu() {
+  $("#cafeMaiz").textContent = maizTotal;
+  var grid = $("#cafeMenuGrid");
+  grid.innerHTML = "";
+  CAFE_MENU.forEach(function (item) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cafe-item";
+    btn.disabled = cafeOrdering || maizTotal < item.price;
+    btn.setAttribute("aria-label", "Pedir " + item.name + " por " + item.price + " maíces");
+    btn.innerHTML = '<span class="cafe-emo" aria-hidden="true">' + item.emo + "</span>" +
+      "<b>" + item.name + "</b><small>" + item.desc + "</small>" +
+      '<span class="cafe-price">' + item.price + " " + MAIZ_SYMBOL + "</span>";
+    btn.addEventListener("click", function () { orderCafeItem(item.id); });
+    grid.appendChild(btn);
+  });
+  $("#cafeMenuMsg").textContent = cafeOrdering
+    ? "Tu pedido ya viene de camino… ☕"
+    : maizTotal < CAFE_MENU[0].price
+      ? "Te faltan maíces: gana unos jugando y vuelve 🌽"
+      : "";
+}
+function openCafeMenu() {
+  if (me.zone !== "cafe") return;
+  renderCafeMenu();
+  $("#cafeMenu").classList.add("show");
+  var first = $("#cafeMenuGrid .cafe-item:not(:disabled)") || $("#closeCafeMenu");
+  first.focus();
+}
+function closeCafeMenu() {
+  $("#cafeMenu").classList.remove("show");
+}
+function orderCafeItem(id) {
+  /* Una sola vez: ni doble toque ni dos pedidos a la vez pueden
+     descontar dos veces ni dejar el saldo en negativo. */
+  if (cafeOrdering || me.zone !== "cafe") return;
+  var item = cafeItemById(id);
+  if (!item) return;
+  if (maizTotal < item.price) {
+    $("#cafeMenuMsg").textContent = "No te llegan los maíces para eso 🌽";
+    sfx("pop");
+    return;
+  }
+  cafeOrdering = true;
+  cafeOrderAt = performance.now();
+  maizTotal -= item.price;
+  saveMaiz();
+  updateCounters();
+  closeCafeMenu();
+  pendingCafeItem = item;
+  sfx("buy");
+  showBubble(me, item.emo + " ¡Marchando!", 2200);
+  if (me.sitting && (me.seatLift || 0) > 0.02) {
+    startCafeDrink(item);
+    return;
+  }
+  /* A la silla o sofá libre más cercano, a tomárselo sentado */
+  var spots = allSeatSpots().filter(function (sp) { return !seatOccupied(sp); })
+    .sort(function (a, b) {
+      return Math.hypot(a.x - me.x, (a.y - me.y) * 2) -
+        Math.hypot(b.x - me.x, (b.y - me.y) * 2);
+    });
+  if (spots.length) { goSit(spots[0], item); return; }
+  /* Todo ocupado: te lo tomas de pie junto al mostrador */
+  me.sitting = false; me.seatLift = 0; me.seatTarget = null;
+  me.drinkTarget = { x: 71.6, y: 75, item: item, at: performance.now() };
+  me.tx = 71.6; me.ty = 75;
+  clampToZone(me);
+  updateSitButton();
+  showDestMarker();
+}
+function startCafeDrink(item) {
+  pendingCafeItem = null;
+  cafeOrdering = false;
+  me.drinkTarget = null;
+  doAction(me, "drink", true, { drink: item.id });
+  stampEvent("cafeDrink", { zone: me.zone });
+}
+$("#cafeMenuBtn").addEventListener("click", openCafeMenu);
+$("#cafeCounterBtn").addEventListener("click", openCafeMenu);
+$("#closeCafeMenu").addEventListener("click", closeCafeMenu);
+$("#cafeMenu").addEventListener("click", function (e) {
+  if (e.target === this) closeCafeMenu();
+});
+
 function actorScreenPos(a) {
   var r = stageEl.getBoundingClientRect();
   if (roomGeom) {
@@ -10728,7 +11391,7 @@ function botReact(kind, replyText, forceBot) {
   bot.reactUntil = now + 14000;
   setTimeout(function () {
     if (!entered || bot.zone !== me.zone) return;
-    bot.sitting = false;
+    bot.sitting = false; bot.seatLift = 0;
     bot.facing = me.x >= bot.x ? 1 : -1;
     bot.dir = me.y >= bot.y - 1 ? "front" : "back";
     bot.nextThink = performance.now() + 8000;
@@ -11920,6 +12583,15 @@ var MUSIC = {
              71, 0, 0, 74, 0, 0, 72, 0,
              76, 0, 0, 72, 0, 0, 0, 0]
   },
+  circuito: {
+    bpm: 132, wave: "triangle", melGain: 0.078, padGain: 0.024, bassGain: 0.072, walking: true,
+    roots: [45, 50, 52, 48],
+    chords: [[57, 61, 64], [62, 66, 69], [64, 68, 71], [60, 64, 67]],
+    melody: [76, 0, 81, 0, 84, 0, 81, 0,
+             79, 0, 84, 0, 88, 0, 84, 0,
+             81, 0, 79, 0, 76, 0, 79, 0,
+             84, 0, 81, 0, 76, 0, 0, 0]
+  },
   bosque: {
     bpm: 84, wave: "sine", melGain: 0.07, padGain: 0.032, bassGain: 0.06,
     birds: true, crackle: true,
@@ -12069,7 +12741,7 @@ document.addEventListener("click", function (e) {
   if (btn.classList.contains("action-btn") || btn.classList.contains("quick-chip") ||
       btn.classList.contains("buy-btn") || btn.classList.contains("zone-btn") ||
       btn.classList.contains("sign")) return;
-  if (btn.id === "stallBtn" || btn.id === "petStallBtn" || btn.id === "pondSignBtn" || btn.id === "raceSignBtn" || btn.id === "catchSignBtn" || btn.id === "memorySignBtn" || btn.id === "cafeBtn" || btn.id === "discoBtn" || btn.id === "danceSignBtn" || btn.id === "sledSignBtn" || btn.id === "hideSignBtn" || btn.id === "faroDoorBtn" || btn.id === "bibliotecaBtn" || btn.id === "bibliotecaDoorBtn" || btn.id === "bookStandBtn") return;
+  if (btn.id === "stallBtn" || btn.id === "petStallBtn" || btn.id === "pondSignBtn" || btn.id === "raceSignBtn" || btn.id === "catchSignBtn" || btn.id === "memorySignBtn" || btn.id === "cafeBtn" || btn.id === "discoBtn" || btn.id === "danceSignBtn" || btn.id === "sledSignBtn" || btn.id === "hideSignBtn" || btn.id === "faroDoorBtn" || btn.id === "bibliotecaBtn" || btn.id === "bibliotecaDoorBtn" || btn.id === "bookStandBtn" || btn.id === "cafeMenuBtn" || btn.id === "cafeCounterBtn" || btn.id === "carSignBtn" || btn.id === "skySignBtn") return;
   sfx("click");
 });
 /* ---------- Barra móvil ordenada ----------
@@ -12112,7 +12784,8 @@ function setZone(zoneId, announce, hostId) {
   nestHostId = zoneId === "nido" ? (hostId || null) : null;
   if (zoneId !== "nido" || nestHostId) setDecorateMode(false);
   me.zone = zoneId;
-  me.x = 50; me.y = 86; me.tx = 50; me.ty = 86; me.sitting = false; me.vel = 0;
+  me.x = 50; me.y = 86; me.tx = 50; me.ty = 86; me.sitting = false; me.seatLift = 0; me.seatTarget = null; me.drinkTarget = null; me.vel = 0;
+  if (pendingCafeItem) cafeOrderAt = performance.now() - 9000; /* tu merienda te sigue */
   me.vx = 0; me.vy = 0; /* sin inercia heredada al cambiar de sala */
   hideDestMarker(true);
   me.dir = "front"; me.facing = 1;
@@ -12152,6 +12825,10 @@ function setZone(zoneId, announce, hostId) {
   $("#danceSignBtn").style.display = zoneId === "disco" ? "" : "none";
   $("#sledSignBtn").style.display = zoneId === "montana" ? "" : "none";
   $("#hideSignBtn").style.display = zoneId === "bosque" ? "" : "none";
+  $("#cafeMenuBtn").style.display = zoneId === "cafe" ? "" : "none";
+  $("#cafeCounterBtn").style.display = zoneId === "cafe" ? "" : "none";
+  $("#carSignBtn").style.display = zoneId === "circuito" ? "" : "none";
+  $("#skySignBtn").style.display = zoneId === "faro" ? "" : "none";
   var faroDoor = $("#faroDoorBtn");
   faroDoor.style.display =
     (zoneId === "faro" || zoneId === "faroInt") ? "" : "none";
@@ -12332,6 +13009,7 @@ function netSendPresence() {
     acc: primaryAcc(me.accs),
     zone: me.zone, x: +me.x.toFixed(1), y: +me.y.toFixed(1),
     facing: me.facing, sitting: me.sitting,
+    seatLift: me.sitting ? Math.round((me.seatLift || 0) * 100) / 100 : 0,
     activity: me.activity || "",
     /* Mascota que te sigue (solo una) y decoración de tu nido,
        para que puedan visitarte y verla. Las versiones antiguas
@@ -12354,6 +13032,7 @@ function netSendPos(now) {
   netSend({
     t: "pos", zone: me.zone, x: +me.x.toFixed(1), y: +me.y.toFixed(1),
     facing: me.facing, walking: me.walking, sitting: me.sitting,
+    seatLift: me.sitting ? Math.round((me.seatLift || 0) * 100) / 100 : 0,
     nestHost: me.zone === "nido" ? (nestHostId || myId) : null
   });
 }
@@ -12460,8 +13139,8 @@ function createRemote(msg, pub) {
     accs: emptyAccs(), acc: "none",
     zone: msg.zone, x: x, y: y, tx: x, ty: y,
     pet: null, homePets: [], nest: null, nestHost: null, version: "",
-    facing: 1, walking: false, sitting: false, vel: 0, dir: "front",
-    bubbleUntil: 0, actionUntil: 0, activity: "", lastSeen: Date.now(),
+    facing: 1, walking: false, sitting: false, seatLift: 0, vel: 0, dir: "front",
+    bubbleUntil: 0, actionUntil: 0, drinkUntil: 0, activity: "", lastSeen: Date.now(),
     _pub: pub || null, _pubFp: pub ? pubFingerprint(pub) : null,
     _rate: {}, _seenSeqs: {}, _seenSeqList: [], _greeted: false
   };
@@ -12485,6 +13164,9 @@ function applyRemotePosition(a, msg) {
   }
   a.facing = msg.facing === -1 ? -1 : 1;
   a.sitting = msg.sitting === true;
+  a.seatLift = a.sitting
+    ? clamp(typeof msg.seatLift === "number" && isFinite(msg.seatLift) ? msg.seatLift : 0, 0, 0.6)
+    : 0;
   a.nestHost = msg.zone === "nido"
     ? (validPlayerId(msg.nestHost) ? msg.nestHost : a.id)
     : null;
@@ -12772,8 +13454,15 @@ function processNetMessage(msg) {
         sfx("popSoft");
       }
     } else if (msg.t === "action") {
-      if (msg.action === "sit") a.sitting = msg.sitting === true;
-      else if (actorVisible(a) && !isMutedActor(a))
+      if (msg.action === "sit") {
+        a.sitting = msg.sitting === true;
+        a.seatLift = a.sitting
+          ? clamp(typeof msg.seatLift === "number" && isFinite(msg.seatLift) ? msg.seatLift : 0, 0, 0.6)
+          : 0;
+      } else if (msg.action === "drink") {
+        if (actorVisible(a) && !isMutedActor(a) && cafeItemById(msg.drink))
+          doAction(a, "drink", false, { drink: msg.drink });
+      } else if (actorVisible(a) && !isMutedActor(a))
         doAction(a, msg.action === "corn" ? "confetti" : msg.action, false);
     } else if (msg.t === "game") {
       if (!isMutedActor(a)) handleGameMessage(a, msg);
@@ -13023,7 +13712,9 @@ function frame() {
   var ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
   if (!snowLocked && (kx || ky)) {
     kbActive = true;
-    me.sitting = false; updateSitButton();
+    me.sitting = false; me.seatLift = 0; me.seatTarget = null; me.drinkTarget = null;
+    if (pendingCafeItem) cafeOrderAt = Math.min(cafeOrderAt, now - 9000);
+    updateSitButton();
     me.tx = me.x + 34 * kx;
     me.ty = me.y + zoneSpan(me.zone) * 0.45 * ky;
     pushOutOfObstacles(me, me.zone); clampToZone(me);
@@ -13069,6 +13760,29 @@ function frame() {
     ], { duration: 520, easing: "ease-out" }).onfinish = function () { puff.remove(); };
   }
   if (me.walking || wasWalking || Math.abs(me.x - prevX) > 0.01) netSendPos(now);
+  /* Llegada a la silla/sofá: a sentarse encima */
+  if (me.seatTarget && me.zone === me.seatTarget.zone) {
+    var sdu = (me.seatTarget.x - me.x) / 90;
+    var sdv = (me.seatTarget.y - me.y) / zoneSpan(me.zone);
+    var sdist = Math.hypot(sdu, sdv);
+    if (!me.walking && sdist < 0.035) arriveSeat();
+    else if (now - me.seatTarget.at > 8000) {
+      if (sdist < 0.09) arriveSeat();
+      else {
+        me.seatTarget = null;
+        if (pendingCafeItem) startCafeDrink(pendingCafeItem);
+      }
+    }
+  }
+  if (me.drinkTarget && me.zone === "cafe") {
+    var ddist = Math.hypot((me.drinkTarget.x - me.x) / 90,
+      (me.drinkTarget.y - me.y) / zoneSpan(me.zone));
+    if ((!me.walking && ddist < 0.04) || now - me.drinkTarget.at > 8000)
+      startCafeDrink(me.drinkTarget.item);
+  }
+  /* Tu merienda llega sí o sí, aunque te hayas movido */
+  if (pendingCafeItem && now - cafeOrderAt > 12000)
+    startCafeDrink(pendingCafeItem);
 
   /* Bots */
   Object.keys(actors).forEach(function (id) {
@@ -13110,7 +13824,7 @@ function frame() {
     updateActorLook(a, frame);
     var p = roomProject(a.x, a.y, a.zone);
     a.el.style.width = (roomGeom.chickW * p.scale) + "px";
-    a.el.style.zIndex = String(10 + Math.round(p.v * 100));
+    a.el.style.zIndex = String(10 + Math.round(p.v * 100) + (a.sitting && a.seatLift > 0.02 ? 3 : 0));
     a.el.style.transform = "translate(" + p.x + "px," + p.y + "px) translate(-50%,-96%)";
     var lean = 0;
     if (a.zone === "pista" && a.walking) {
@@ -13129,12 +13843,22 @@ function frame() {
         : a.activity === "memory" ? icoSpan("star")
         : a.activity === "dance" ? icoSpan("note")
         : a.activity === "sled" ? icoSpan("sled")
-        : a.activity === "hide" ? icoSpan("hide") : "";
+        : a.activity === "hide" ? icoSpan("hide")
+        : a.activity === "car" ? icoSpan("car")
+        : a.activity === "sky" ? icoSpan("galaxy") : "";
     }
     a.activityEl.style.display = a.activity ? "block" : "none";
     a.el.classList.toggle("walking", !!a.walking && animationsOn && a.zone !== "pista");
     a.el.classList.toggle("skating", !!a.walking && animationsOn && a.zone === "pista");
     a.el.classList.toggle("sitting", !!a.sitting);
+    var liftPx = (a.sitting && a.seatLift)
+      ? roomGeom.chickW * p.scale * 136 / 120 * a.seatLift : 0;
+    a.el.style.setProperty("--seat-lift", liftPx.toFixed(1) + "px");
+    a.el.classList.toggle("seated-furniture", liftPx > 2);
+    if (a.drinkUntil && now > a.drinkUntil) {
+      a.drinkUntil = 0;
+      a.el.classList.remove("drinking");
+    }
     if (a.actionUntil && now > a.actionUntil) {
       a.el.classList.remove("waving", "dancing", "laughing");
       a.actionUntil = 0;
@@ -13513,7 +14237,7 @@ var memory = { state: "idle", moves: 0, matched: 0, open: [], lock: false, start
 
 /* Todos los saldos visibles muestran lo mismo */
 function setAllBalances(v) {
-  ["#maizCount", "#mgMaiz", "#gamesMaiz", "#shopMaiz", "#profileMaiz", "#stampsMaiz", "#petMaiz", "#petCareMaiz", "#nestMaiz", "#phoneMaiz"]
+  ["#maizCount", "#mgMaiz", "#gamesMaiz", "#shopMaiz", "#profileMaiz", "#stampsMaiz", "#petMaiz", "#petCareMaiz", "#nestMaiz", "#phoneMaiz", "#cafeMaiz"]
     .forEach(function (sel) {
       var el = $(sel);
       if (el) el.textContent = v;
@@ -13785,6 +14509,8 @@ function renderMgRecords() {
   $("#hubDanceRecord").textContent = danceRecordText();
   $("#hubSledRecord").textContent = sledRecordText();
   $("#hubHideRecord").textContent = hideRecordText();
+  $("#hubCarRecord").textContent = carRecordText();
+  $("#hubSkyRecord").textContent = skyRecordText();
   $("#fishRecord").textContent = fishRecordText();
   $("#raceRecord").textContent = raceRecordText();
   $("#catchRecord").textContent = catchRecordText();
@@ -13792,6 +14518,8 @@ function renderMgRecords() {
   $("#danceRecord").textContent = danceRecordText();
   $("#sledRecord").textContent = sledRecordText();
   $("#hideRecord").textContent = hideRecordText();
+  $("#carRecord").textContent = carRecordText();
+  $("#skyRecord").textContent = skyRecordText();
   $("#mgMaiz").textContent = maizTotal;
   $("#gamesMaiz").textContent = maizTotal;
 }
@@ -13821,7 +14549,11 @@ var MG_DEFS = {
   sled:   { title: "Bajada en trineo", icon: "sled", zone: "montana", view: "#sledView",
     place: "la Montaña", sign: "el cartel TRINEO" },
   hide:   { title: "Escondite",         icon: "hide", zone: "bosque", view: "#hideView",
-    place: "el Bosque nevado", sign: "el cartel ESCONDITE" }
+    place: "el Bosque nevado", sign: "el cartel ESCONDITE" },
+  car:    { title: "Coches de montaña", icon: "car", zone: "circuito", view: "#carView",
+    place: "la Pista de carreras", sign: "el cartel COCHE" },
+  sky:    { title: "Saltos a la galaxia", icon: "galaxy", zone: "faro", view: "#skyView",
+    place: "el Faro", sign: "el cartel SALTOS" }
 };
 /* Desde la app Juegos no se abre el minijuego directamente:
    tu pollito va hasta la sala donde está el juego y allí se
@@ -13851,6 +14583,8 @@ function openMinigame(kind) {
   });
   /* La memoria cabe entera sin scroll: su ventana no desplaza */
   $("#minigame").classList.toggle("memory-open", kind === "memory");
+  $("#minigame").classList.toggle("car-open", kind === "car");
+  $("#minigame").classList.toggle("sky-open", kind === "sky");
   renderMgRecords();
   if (kind === "fish") resetFishing();
   else if (kind === "race") setupRaceLobby();
@@ -13858,6 +14592,8 @@ function openMinigame(kind) {
   else if (kind === "memory") setupMemoryLobby();
   else if (kind === "sled") setupSled();
   else if (kind === "hide") setupHideLobby();
+  else if (kind === "car") setupCar();
+  else if (kind === "sky") setupSky();
   else setupDanceLobby();
   $("#minigame").classList.add("show");
   showInPhone("minigame", "gamesBtn");
@@ -13880,7 +14616,11 @@ function closeMinigame(keepPhone) {
   catchGame.state = "idle";
   cleanupMemory();
   memory.state = "idle";
-  $("#minigame").classList.remove("memory-open");
+  cleanupCar();
+  carGame.state = "idle";
+  cleanupSky();
+  skyGame.state = "idle";
+  $("#minigame").classList.remove("memory-open", "car-open", "sky-open");
   mgOpen = null;
   me.activity = "";
   $("#minigame").classList.remove("show");
@@ -13909,6 +14649,10 @@ function mgSpace() {
     sledMainButton();
   } else if (mgOpen === "hide") {
     if (hide.state === "finished" || hide.mode === "lobby") hideMainButton();
+  } else if (mgOpen === "car") {
+    carMainButton();
+  } else if (mgOpen === "sky") {
+    skyMainButton();
   }
 }
 
@@ -15422,6 +16166,704 @@ function sledMainButton() {
   if (sled.state === "idle" || sled.state === "finished") startSled();
 }
 
+
+/* ----- 🏎️ Coches de montaña (Pista de carreras, en solitario) -----
+   Sube y baja montañas con el gas y el freno: la gasolina se
+   gasta, las monedas suman y los bidones te dan más viaje.
+   Premio una sola vez por partida, como en los demás juegos. */
+var carGame = { state: "idle", x: 0, y: 0, vx: 0, vy: 0, angle: 0,
+  fuel: 100, coins: 0, keys: { gas: false, brake: false },
+  raf: null, lastFrame: 0, rewarded: false, stopFor: 0, camY: 0,
+  takenCoins: {}, takenFuel: {}, wheel: 0 };
+function carRecordText() {
+  return carPlayed
+    ? "Récord: " + carBest + " m · Viajes: " + carPlayed
+    : "Aún sin conducir: ¡la Pista de carreras te espera! 🏎️";
+}
+function carTerrain(x) {
+  var amp = clamp(x / 180, 0.3, 1);
+  return (Math.sin(x * 0.045) * 3.8 + Math.sin(x * 0.013 + 1.7) * 7.5 +
+    Math.sin(x * 0.11) * 0.9) * amp;
+}
+function carSlope(x) {
+  return (carTerrain(x + 0.6) - carTerrain(x - 0.6)) / 1.2;
+}
+function fitCanvas(canvas, scene) {
+  var w = scene.clientWidth, h = scene.clientHeight;
+  if (!w || !h) return null;
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  var ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx: ctx, w: w, h: h };
+}
+function carHud() {
+  $("#carDistance").textContent = Math.max(0, Math.floor(carGame.x)) + " m";
+  $("#carFuelFill").style.width = clamp(carGame.fuel, 0, 100) + "%";
+  $("#carCoins").textContent = "🪙 " + carGame.coins;
+}
+function setupCar() {
+  cleanupCar();
+  carGame.state = "idle";
+  carGame.x = 0; carGame.y = carTerrain(0) + 0.55;
+  carGame.vx = 0; carGame.vy = 0; carGame.angle = 0;
+  carGame.fuel = 100; carGame.coins = 0; carGame.rewarded = false;
+  carGame.takenCoins = {}; carGame.takenFuel = {};
+  carGame.camY = carGame.y;
+  carHud();
+  $("#carStatus").textContent =
+    "🏎️ Sube y baja montañas con el gas (→ o D) y el freno (← o A). La gasolina se gasta: recoge 🪙 monedas y ⛽ bidones. Llegar a 250 m ya da 20 ₥ o más.";
+  var btn = $("#carBtn");
+  btn.disabled = false;
+  btn.textContent = "¡A conducir! 🏎️";
+  renderMgRecords();
+  requestAnimationFrame(function () { drawCar(performance.now()); });
+}
+function cleanupCar() {
+  if (carGame.raf) cancelAnimationFrame(carGame.raf);
+  carGame.raf = null;
+  carGame.keys.gas = false; carGame.keys.brake = false;
+  $("#carGasBtn").classList.remove("pressed");
+  $("#carBrakeBtn").classList.remove("pressed");
+}
+function startCar() {
+  cleanupCar();
+  carGame.state = "running";
+  carGame.x = 0; carGame.y = carTerrain(0) + 0.55;
+  carGame.vx = 0; carGame.vy = 0; carGame.angle = 0;
+  carGame.fuel = 100; carGame.coins = 0; carGame.rewarded = false;
+  carGame.stopFor = 0; carGame.takenCoins = {}; carGame.takenFuel = {};
+  carGame.camY = carGame.y;
+  carGame.lastFrame = performance.now();
+  carHud();
+  $("#carStatus").textContent = "🏎️ ¡Gas a fondo! Cuida la gasolina ⛽";
+  var btn = $("#carBtn");
+  btn.disabled = true;
+  btn.textContent = "Conduciendo… 🏎️💨";
+  sfx("go");
+  carGame.raf = requestAnimationFrame(carFrame);
+}
+function carCoinGroup(i) {
+  var gx = 55 + i * 52 + ((i * 37) % 23);
+  return gx;
+}
+function carFrame(now) {
+  if (carGame.state !== "running") return;
+  var dt = clamp((now - carGame.lastFrame) / 1000, 0, 0.04);
+  carGame.lastFrame = now;
+  var g = carGame;
+  var slope = carSlope(g.x);
+  var ground = carTerrain(g.x) + 0.55;
+  var grounded = g.y <= ground + 0.03;
+  if (g.fuel > 0) {
+    g.fuel -= dt * (2.7 + (g.keys.gas ? 2.1 : 0));
+    if (g.fuel <= 0) {
+      g.fuel = 0;
+      $("#carStatus").textContent = "⛽ ¡Sin gasolina! Aprovecha las bajadas…";
+      sfx("beep");
+    }
+  }
+  if (grounded) {
+    var accel = -11.5 * Math.sin(Math.atan(slope));
+    if (g.keys.gas && g.fuel > 0) accel += 8.5;
+    if (g.keys.brake) accel += g.vx > 0.6 ? -15 : (g.fuel > 0 ? -6.5 : 0);
+    accel -= g.vx * 0.29;
+    g.vx = clamp(g.vx + accel * dt, -6, 13);
+    g.vy = g.vx * slope;
+    g.angle += (Math.atan(slope) - g.angle) * Math.min(1, dt * 10);
+  } else {
+    g.vy -= 23 * dt;
+    if (g.keys.gas) g.angle -= 1.5 * dt;
+    if (g.keys.brake) g.angle += 1.5 * dt;
+    g.angle = clamp(g.angle, -1.25, 1.25);
+    g.vx = clamp(g.vx, -6, 13);
+  }
+  g.x += g.vx * dt;
+  if (g.x < 0) { g.x = 0; g.vx = Math.max(0, g.vx); }
+  g.y += g.vy * dt;
+  ground = carTerrain(g.x) + 0.55;
+  if (g.y <= ground) {
+    g.y = ground;
+    g.vy = g.vx * carSlope(g.x);
+  }
+  g.wheel += g.vx * dt * 2.2;
+  /* Monedas en arco y bidones de gasolina */
+  var gi = Math.max(0, Math.floor((g.x - 55) / 52));
+  for (var i = gi; i <= gi + 1; i++) {
+    var gx = carCoinGroup(i);
+    for (var c = 0; c < 5; c++) {
+      var key = i + ":" + c;
+      if (g.takenCoins[key]) continue;
+      var cx = gx + c * 1.7;
+      var cy = carTerrain(cx) + 1.5 + Math.sin(c / 4 * Math.PI) * 1.1;
+      if (Math.abs(cx - g.x) < 1.25 && Math.abs(cy - g.y) < 1.45) {
+        g.takenCoins[key] = true;
+        g.coins += 1;
+        sfx("coin");
+        carHud();
+      }
+    }
+  }
+  var fi = Math.max(0, Math.floor((g.x - 190) / 230));
+  for (var f = fi; f <= fi + 1; f++) {
+    if (g.takenFuel[f]) continue;
+    var fx = 190 + f * 230;
+    if (Math.abs(fx - g.x) < 1.6 && Math.abs(carTerrain(fx) + 1 - g.y) < 1.9) {
+      g.takenFuel[f] = true;
+      g.fuel = Math.min(100, g.fuel + 32);
+      sfx("sparkle");
+      $("#carStatus").textContent = "⛽ ¡Bidón recogido! Gasolina para seguir 🏎️";
+      carHud();
+    }
+  }
+  carHud();
+  drawCar(now);
+  if (g.fuel <= 0 && grounded && Math.abs(g.vx) < 0.45) {
+    g.stopFor += dt;
+    if (g.stopFor > 1.1) { finishCar(); return; }
+  } else g.stopFor = 0;
+  g.raf = requestAnimationFrame(carFrame);
+}
+function finishCar() {
+  if (carGame.state !== "running") return;
+  carGame.state = "finished";
+  cleanupCar();
+  var dist = Math.max(0, Math.floor(carGame.x));
+  var prize = dist >= 250
+    ? Math.min(35, 20 + Math.floor((dist - 250) / 90) + Math.min(5, Math.floor(carGame.coins / 8)))
+    : Math.min(14, 8 + Math.floor(dist / 45));
+  if (!carGame.rewarded) {
+    carGame.rewarded = true;
+    carPlayed += 1;
+    store.set("carPlayed", carPlayed);
+    if (dist > carBest) {
+      carBest = dist;
+      store.set("carBest", carBest);
+    }
+    awardMaiz(prize, false, $("#carScene"));
+    stampEvent("car", { distance: dist });
+  }
+  $("#carStatus").textContent =
+    "🏁 Te quedaste sin gasolina a los " + dist + " m con " +
+    carGame.coins + " 🪙. +" + maizAmount(prize) +
+    (dist >= carBest && dist > 0 ? " ¡Nuevo récord! 🏆" : "");
+  showBubble(me, "🏎️ ¡" + dist + " metros en coche!", 3000);
+  if (dist >= 250) sfx("fanfare");
+  var btn = $("#carBtn");
+  btn.disabled = false;
+  btn.textContent = "Conducir otra vez 🏎️";
+  renderMgRecords();
+  drawCar(performance.now());
+}
+function carMainButton() {
+  if (carGame.state === "idle" || carGame.state === "finished") startCar();
+}
+function drawCar(now) {
+  var fit = fitCanvas($("#carCanvas"), $("#carScene"));
+  if (!fit) return;
+  var ctx = fit.ctx, w = fit.w, h = fit.h, g = carGame;
+  var scale = clamp(w / 36, 13, 27);
+  var camX = g.x - (w * 0.34) / scale;
+  g.camY += (g.y - g.camY) * 0.08;
+  var baseY = h * 0.66;
+  function sx(wx) { return (wx - camX) * scale; }
+  function sy(wy) { return baseY - (wy - g.camY) * scale * 1.3; }
+  var sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#4db2ef");
+  sky.addColorStop(0.65, "#a8e2fa");
+  sky.addColorStop(1, "#e8f7ff");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  /* Sol y montañas lejanas con paralaje */
+  ctx.fillStyle = "#ffd93b";
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(w * 0.88, h * 0.16, 24, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "rgba(147,189,224,.75)";
+  ctx.beginPath(); ctx.moveTo(0, h * 0.62);
+  for (var mx = 0; mx <= w; mx += 14) {
+    var mwx = camX * 0.35 + mx / scale;
+    ctx.lineTo(mx, h * 0.62 - (Math.sin(mwx * 0.05) * 26 + Math.sin(mwx * 0.017 + 2) * 40 + 58));
+  }
+  ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+  /* Terreno nevado con pista */
+  ctx.beginPath();
+  var first = true;
+  for (var px = -10; px <= w + 10; px += 8) {
+    var wx = camX + px / scale;
+    var py = sy(carTerrain(wx));
+    if (first) { ctx.moveTo(px, py); first = false; }
+    else ctx.lineTo(px, py);
+  }
+  ctx.lineTo(w + 10, h + 10); ctx.lineTo(-10, h + 10); ctx.closePath();
+  var snow = ctx.createLinearGradient(0, h * 0.4, 0, h);
+  snow.addColorStop(0, "#ffffff");
+  snow.addColorStop(1, "#a9d2f0");
+  ctx.fillStyle = snow; ctx.fill();
+  ctx.strokeStyle = "#7fb6dd"; ctx.lineWidth = 3; ctx.stroke();
+  ctx.beginPath();
+  first = true;
+  for (var px2 = -10; px2 <= w + 10; px2 += 8) {
+    var wx2 = camX + px2 / scale;
+    var py2 = sy(carTerrain(wx2)) + 5;
+    if (first) { ctx.moveTo(px2, py2); first = false; }
+    else ctx.lineTo(px2, py2);
+  }
+  ctx.strokeStyle = "rgba(58,71,86,.4)"; ctx.lineWidth = 9; ctx.stroke();
+  /* Pinos y carteles de distancia */
+  ctx.textAlign = "center";
+  var treeStart = Math.floor(camX / 17);
+  for (var t = treeStart; t < treeStart + Math.ceil(w / scale / 17) + 2; t++) {
+    if (t < 1 || (t * 29) % 3 === 0) continue;
+    var tx = t * 17 + ((t * 13) % 7);
+    var txx = sx(tx), tyy = sy(carTerrain(tx));
+    ctx.fillStyle = "#1f6e4a";
+    ctx.beginPath();
+    ctx.moveTo(txx, tyy - 44); ctx.lineTo(txx - 13, tyy - 12);
+    ctx.lineTo(txx + 13, tyy - 12); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(txx, tyy - 44); ctx.lineTo(txx - 6, tyy - 30);
+    ctx.lineTo(txx + 6, tyy - 30); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#8a5a2b";
+    ctx.fillRect(txx - 3, tyy - 12, 6, 12);
+  }
+  var signStart = Math.max(1, Math.floor(camX / 100));
+  for (var sg = signStart; sg <= signStart + 2; sg++) {
+    var sxx = sx(sg * 100), syy = sy(carTerrain(sg * 100));
+    if (sxx < -50 || sxx > w + 50) continue;
+    ctx.fillStyle = "#8a5a2b";
+    ctx.fillRect(sxx - 3, syy - 38, 6, 38);
+    ctx.fillStyle = "#fff7e0";
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(sxx - 27, syy - 62, 54, 26, 7);
+    else ctx.rect(sxx - 27, syy - 62, 54, 26);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.font = "800 13px Fredoka, sans-serif";
+    ctx.fillText((sg * 100) + " m", sxx, syy - 44);
+  }
+  /* Monedas y bidones */
+  var gi = Math.max(0, Math.floor((camX - 55) / 52));
+  for (var i = gi; i <= gi + 3; i++) {
+    var gx = carCoinGroup(i);
+    for (var c = 0; c < 5; c++) {
+      if (g.takenCoins[i + ":" + c]) continue;
+      var cx = gx + c * 1.7;
+      var cxx = sx(cx);
+      if (cxx < -20 || cxx > w + 20) continue;
+      var cyy = sy(carTerrain(cx) + 1.5 + Math.sin(c / 4 * Math.PI) * 1.1) +
+        Math.sin(now / 280 + c) * 2;
+      ctx.fillStyle = "#ffd93b";
+      ctx.strokeStyle = "#a86e04"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cxx, cyy, 10, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#a86e04";
+      ctx.font = "900 11px Fredoka, sans-serif";
+      ctx.fillText("₥", cxx, cyy + 4);
+    }
+  }
+  var fi = Math.max(0, Math.floor((camX - 190) / 230));
+  for (var f = fi; f <= fi + 2; f++) {
+    if (g.takenFuel[f]) continue;
+    var fx = 165 + f * 185, fxx = sx(fx);
+    if (fxx < -40 || fxx > w + 40) continue;
+    var fyy = sy(carTerrain(fx) + 1) + Math.sin(now / 320) * 2;
+    ctx.font = "30px sans-serif";
+    ctx.fillText("⛽", fxx, fyy + 10);
+  }
+  /* El cochecito con tu pollito dentro */
+  var carX = sx(g.x), carY = sy(g.y);
+  ctx.save();
+  ctx.translate(carX, carY);
+  ctx.rotate(-g.angle);
+  var col = colorOf(me.color);
+  /* carrocería */
+  ctx.fillStyle = "#e63946";
+  ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(-34, -24, 68, 24, 11);
+  else ctx.rect(-34, -24, 68, 24);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#bdeffd";
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(-18, -38, 34, 17, 8);
+  else ctx.rect(-18, -38, 34, 17);
+  ctx.fill(); ctx.stroke();
+  /* tu pollito asomando por la ventanilla */
+  ctx.fillStyle = col.body;
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(-2, -31, 14, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#f28c28";
+  ctx.beginPath();
+  ctx.moveTo(9, -32); ctx.lineTo(21, -28); ctx.lineTo(9, -24);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = INK;
+  ctx.beginPath(); ctx.arc(4, -35, 2.6, 0, 7); ctx.fill();
+  ctx.strokeStyle = col.wing; ctx.lineWidth = 4; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-4, -44); ctx.lineTo(-1, -52); ctx.stroke();
+  ctx.fillStyle = "#ffd93b";
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(31, -14, 5, 0, 7); ctx.fill(); ctx.stroke();
+  /* ruedas */
+  [-21, 21].forEach(function (wx3) {
+    ctx.save();
+    ctx.translate(wx3, 0);
+    ctx.rotate(g.wheel);
+    ctx.fillStyle = "#26313d";
+    ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#dfe9f2"; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-9, 0); ctx.lineTo(9, 0);
+    ctx.moveTo(0, -9); ctx.lineTo(0, 9);
+    ctx.stroke();
+    ctx.restore();
+  });
+  ctx.restore();
+  if (g.state === "idle") {
+    ctx.fillStyle = "rgba(23,63,95,.85)";
+    ctx.font = "800 17px Fredoka, sans-serif";
+    ctx.fillText("🏁 ¡A por las montañas!", w / 2, 62);
+  }
+}
+
+
+/* ----- 🚀 Saltos a la galaxia (Faro, en solitario) -----
+   Tu pollito rebota solo de plataforma en plataforma: tú lo
+   mueves de lado a lado. Si te caes, pierdes; si llegas a la
+   galaxia (240 m), premio gordo. Una sola vez por partida. */
+var SKY_GOAL = 240;
+var skyGame = { state: "idle", x: 5, y: 0.6, vx: 0, vy: 0, camY: 0,
+  maxY: 0, platforms: [], keys: { left: false, right: false },
+  targetX: null, pointerId: null, raf: null, lastFrame: 0,
+  rewarded: false, milestone: 0, facing: 1 };
+function skyRecordText() {
+  return skyPlayed
+    ? "Récord: " + skyBest + " m · Saltos: " + skyPlayed
+    : "Aún sin saltar: ¡la galaxia te espera sobre el Faro! 🚀";
+}
+function buildSkyPlatforms() {
+  var plats = [{ x: 5, y: 0, w: 4.6, type: "ground", phase: 0 }];
+  var x = 5;
+  for (var i = 1; i * 2.7 < SKY_GOAL + 8; i++) {
+    var y = i * 2.7;
+    x = clamp(x + rand(-3.1, 3.1), 1.1, 8.9);
+    var prog = y / SKY_GOAL;
+    var type = i % 15 === 0 ? "spring"
+      : (y > 55 && Math.random() < 0.24 ? "moving" : "normal");
+    plats.push({ x: x, y: y, w: 2.7 - prog * 0.95, type: type,
+      phase: rand(0, 6.28) });
+  }
+  return plats;
+}
+function skyHud() {
+  $("#skyHeight").textContent = Math.max(0, Math.floor(skyGame.maxY)) + " m";
+  $("#skyGoal").textContent = "🌌 " +
+    Math.min(100, Math.floor(skyGame.maxY / SKY_GOAL * 100)) + "%";
+}
+function setupSky() {
+  cleanupSky();
+  skyGame.state = "idle";
+  skyGame.x = 5; skyGame.y = 0.6; skyGame.vx = 0; skyGame.vy = 0;
+  skyGame.camY = 0; skyGame.maxY = 0; skyGame.rewarded = false;
+  skyGame.platforms = buildSkyPlatforms();
+  skyHud();
+  $("#skyStatus").textContent =
+    "🚀 Tu pollito rebota solo: muévelo arrastrando, con los botones o ← →. Sube de plataforma en plataforma hasta la galaxia (" +
+    SKY_GOAL + " m). ¡Si te caes, pierdes!";
+  var btn = $("#skyBtn");
+  btn.disabled = false;
+  btn.textContent = "¡A saltar! 🚀";
+  renderMgRecords();
+  requestAnimationFrame(function () { drawSky(performance.now()); });
+}
+function cleanupSky() {
+  if (skyGame.raf) cancelAnimationFrame(skyGame.raf);
+  skyGame.raf = null;
+  skyGame.keys.left = false; skyGame.keys.right = false;
+  skyGame.targetX = null; skyGame.pointerId = null;
+  $("#skyLeftBtn").classList.remove("pressed");
+  $("#skyRightBtn").classList.remove("pressed");
+}
+function startSky() {
+  cleanupSky();
+  skyGame.state = "running";
+  skyGame.x = 5; skyGame.y = 0.6; skyGame.vx = 0; skyGame.vy = 14.2;
+  skyGame.camY = 0; skyGame.maxY = 0.6; skyGame.rewarded = false;
+  skyGame.milestone = 0;
+  skyGame.platforms = buildSkyPlatforms();
+  skyGame.lastFrame = performance.now();
+  skyHud();
+  $("#skyStatus").textContent = "🚀 ¡Allá vas! Plataforma a plataforma…";
+  var btn = $("#skyBtn");
+  btn.disabled = true;
+  btn.textContent = "Saltando… 🚀";
+  sfx("go");
+  skyGame.raf = requestAnimationFrame(skyFrame);
+}
+function skyFrame(now) {
+  if (skyGame.state !== "running") return;
+  var dt = clamp((now - skyGame.lastFrame) / 1000, 0, 0.04);
+  skyGame.lastFrame = now;
+  var g = skyGame;
+  var dir = (g.keys.right ? 1 : 0) - (g.keys.left ? 1 : 0);
+  if (dir) {
+    g.vx = clamp(g.vx + dir * 42 * dt, -7.2, 7.2);
+    g.targetX = null;
+  } else if (g.targetX !== null) {
+    var dx = g.targetX - g.x;
+    if (dx > 5) dx -= 10;
+    if (dx < -5) dx += 10;
+    g.vx = clamp(dx * 7, -7.2, 7.2);
+  } else {
+    g.vx *= Math.pow(0.12, dt);
+  }
+  if (Math.abs(g.vx) > 0.4) g.facing = g.vx > 0 ? 1 : -1;
+  var prevY = g.y;
+  g.vy -= 27 * dt;
+  g.x += g.vx * dt;
+  g.y += g.vy * dt;
+  if (g.x < -0.4) g.x += 10.8;
+  if (g.x > 10.4) g.x -= 10.8;
+  /* Rebote al caer sobre una plataforma */
+  if (g.vy < 0) {
+    for (var i = 0; i < g.platforms.length; i++) {
+      var pl = g.platforms[i];
+      if (pl.y > prevY + 0.05 || pl.y < g.y - 0.45) continue;
+      var plx = pl.type === "moving"
+        ? pl.x + Math.sin(now / 900 + pl.phase) * 1.15 : pl.x;
+      var ddx = Math.abs(g.x - plx);
+      if (ddx > 5) ddx = 10.8 - ddx;
+      if (ddx < pl.w / 2 + 0.34 && prevY >= pl.y - 0.05 && g.y <= pl.y + 0.35) {
+        g.y = pl.y + 0.35;
+        if (pl.type === "spring") {
+          g.vy = 21;
+          sfx("sparkle");
+          $("#skyStatus").textContent = "🌀 ¡Muellazo! ¡A volar!";
+        } else {
+          g.vy = 14.2;
+        }
+        break;
+      }
+    }
+  }
+  if (g.y > g.maxY) {
+    g.maxY = g.y;
+    var mile = Math.floor(g.maxY / 50);
+    if (mile > g.milestone && g.maxY < SKY_GOAL) {
+      g.milestone = mile;
+      sfx("beep");
+      $("#skyStatus").textContent = "✨ ¡" + (mile * 50) + " metros! Sigue subiendo…";
+    }
+    skyHud();
+  }
+  var targetCam = Math.max(0, g.y - 6.2);
+  if (targetCam > g.camY) g.camY += (targetCam - g.camY) * Math.min(1, dt * 7);
+  drawSky(now);
+  if (g.maxY >= SKY_GOAL) { finishSky(true); return; }
+  if (g.y < g.camY - 1.2) { finishSky(false); return; }
+  g.raf = requestAnimationFrame(skyFrame);
+}
+function finishSky(reached) {
+  if (skyGame.state !== "running") return;
+  skyGame.state = "finished";
+  cleanupSky();
+  var height = Math.max(0, Math.floor(skyGame.maxY));
+  var prize = reached ? 35
+    : height >= 120 ? 25
+    : height >= 60 ? 20
+    : height >= 25 ? 12 : 8;
+  if (!skyGame.rewarded) {
+    skyGame.rewarded = true;
+    skyPlayed += 1;
+    store.set("skyPlayed", skyPlayed);
+    if (height > skyBest) {
+      skyBest = height;
+      store.set("skyBest", skyBest);
+    }
+    awardMaiz(prize, false, $("#skyScene"));
+    stampEvent("sky", { reached: reached, height: height });
+  }
+  $("#skyStatus").textContent = reached
+    ? "🌌 ¡HAS LLEGADO A LA GALAXIA! " + height + " m de saltos. +" + maizAmount(prize)
+    : "💫 Te caíste a los " + height + " m. +" + maizAmount(prize) +
+      (height >= skyBest && height > 0 ? " ¡Nuevo récord! 🏆" : " ¡Otra vez, que la galaxia espera!");
+  showBubble(me, reached ? "🌌 ¡He llegado a la galaxia!" : "🚀 ¡" + height + " metros de saltos!", 3200);
+  if (reached) { sfx("fanfare"); spawnParticles(me, "✨", 8); }
+  var btn = $("#skyBtn");
+  btn.disabled = false;
+  btn.textContent = "Saltar otra vez 🚀";
+  renderMgRecords();
+  drawSky(performance.now());
+}
+function skyMainButton() {
+  if (skyGame.state === "idle" || skyGame.state === "finished") startSky();
+}
+function mixRgb(a, b, t) {
+  return "rgb(" + a.map(function (v, i) {
+    return Math.round(v + (b[i] - v) * t);
+  }).join(",") + ")";
+}
+function drawSky(now) {
+  var fit = fitCanvas($("#skyCanvas"), $("#skyScene"));
+  if (!fit) return;
+  var ctx = fit.ctx, w = fit.w, h = fit.h, g = skyGame;
+  var prog = clamp(g.camY / SKY_GOAL, 0, 1);
+  var grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, mixRgb([77, 178, 239], [18, 10, 64], prog));
+  grad.addColorStop(1, mixRgb([205, 239, 253], [64, 32, 120], prog));
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+  var scaleY = h / 16.5;
+  function sx(wx) { return wx / 10 * w; }
+  function sy(wy) { return h - (wy - g.camY) * scaleY; }
+  /* Estrellas que aparecen al subir */
+  if (prog > 0.12) {
+    ctx.fillStyle = "rgba(255,255,255," + clamp((prog - 0.12) * 1.5, 0, 0.95) + ")";
+    for (var st = 0; st < 70; st++) {
+      var stx = ((st * 173) % 997) / 997 * w;
+      var sty = (((st * 311) % 991) / 991 * h + g.camY * 2.2) % h;
+      var r = 1 + (st % 3) * 0.7;
+      ctx.beginPath(); ctx.arc(stx, sty, r, 0, 7); ctx.fill();
+    }
+  }
+  /* Nubes de camino */
+  ctx.fillStyle = "rgba(255,255,255," + (0.92 - prog * 0.55) + ")";
+  var cloudStart = Math.floor(g.camY / 18);
+  for (var ci = cloudStart; ci <= cloudStart + 2; ci++) {
+    var cy = ci * 18 + 9;
+    var cxx = ((ci * 37) % 10) / 10 * w + Math.sin(now / 2400 + ci) * 8;
+    var cyy = sy(cy);
+    if (cyy < -40 || cyy > h + 40) continue;
+    [[0, 0, 30], [-26, 6, 21], [26, 6, 23]].forEach(function (b) {
+      ctx.beginPath();
+      ctx.arc(cxx + b[0], cyy + b[1], b[2], 0, 7);
+      ctx.fill();
+    });
+  }
+  /* El Faro al principio del viaje */
+  if (g.camY < 22) {
+    var fx = w * 0.14, fy = sy(0);
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(fx - 24, fy); ctx.lineTo(fx - 15, fy - 118);
+    ctx.lineTo(fx + 15, fy - 118); ctx.lineTo(fx + 24, fy);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e63946";
+    [[-96, 30], [-58, 36], [-20, 42]].forEach(function (band) {
+      ctx.fillRect(fx - band[1] / 2, fy + band[0], band[1], 17);
+    });
+    ctx.fillStyle = "#ffd93b";
+    ctx.beginPath(); ctx.arc(fx, fy - 130, 13, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#173f5f";
+    ctx.beginPath();
+    ctx.moveTo(fx - 17, fy - 142); ctx.lineTo(fx, fy - 162);
+    ctx.lineTo(fx + 17, fy - 142); ctx.closePath(); ctx.fill();
+  }
+  /* La galaxia, arriba del todo */
+  var gy = sy(SKY_GOAL + 4);
+  if (gy > -180 && gy < h + 80) {
+    ctx.save();
+    ctx.translate(w / 2, gy);
+    for (var arm = 0; arm < 3; arm++) {
+      ctx.save();
+      ctx.rotate(arm * 2.1 + now / 6000);
+      for (var d = 0; d < 26; d++) {
+        var ang = d * 0.32, rad = 6 + d * 3.4;
+        ctx.fillStyle = d % 3 ? "rgba(190,160,255,.85)" : "rgba(255,220,150,.95)";
+        ctx.beginPath();
+        ctx.arc(Math.cos(ang) * rad, Math.sin(ang) * rad * 0.42,
+          3.6 - d * 0.09, 0, 7);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.fillStyle = "#fff3b0";
+    ctx.beginPath(); ctx.arc(0, 0, 13, 0, 7); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 15px Fredoka, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("🌌 LA GALAXIA", w / 2, gy + 62);
+  }
+  /* Plataformas nevadas */
+  g.platforms.forEach(function (pl) {
+    var py = sy(pl.y);
+    if (py < -30 || py > h + 30) return;
+    var plx = pl.type === "moving"
+      ? pl.x + Math.sin(now / 900 + pl.phase) * 1.15 : pl.x;
+    var pw = pl.w / 10 * w;
+    var px = sx(plx) - pw / 2;
+    ctx.fillStyle = pl.type === "spring" ? "#ff8fab"
+      : pl.type === "moving" ? "#ffd9a8" : "#ffffff";
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(px, py, pw, 13, 6.5);
+    else ctx.rect(px, py, pw, 13);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(127,182,221,.8)";
+    ctx.fillRect(px + 4, py + 9, pw - 8, 3);
+    if (pl.type === "spring") {
+      ctx.font = "17px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🌀", sx(plx), py - 3);
+    }
+  });
+  /* Tu pollito saltando */
+  var chickX = sx(g.x), chickY = sy(g.y);
+  var stretch = clamp(1 + g.vy * 0.012, 0.82, 1.22);
+  var col = colorOf(me.color);
+  ctx.save();
+  ctx.translate(chickX, chickY - 17 * stretch);
+  ctx.scale(g.facing, stretch);
+  ctx.fillStyle = col.body;
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 17, 19, 0, 0, 7);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = col.belly;
+  ctx.beginPath();
+  ctx.ellipse(3, 7, 10, 11, 0, 0, 7);
+  ctx.fill();
+  /* alitas batiendo */
+  var flap = Math.sin(now / 90) * 0.7;
+  ctx.fillStyle = col.wing;
+  ctx.save();
+  ctx.translate(-13, 0); ctx.rotate(-0.6 - flap);
+  ctx.beginPath(); ctx.ellipse(-7, 0, 10, 5.5, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.translate(13, 0); ctx.rotate(0.6 + flap);
+  ctx.beginPath(); ctx.ellipse(7, 0, 10, 5.5, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  /* pico, ojo y plumita */
+  ctx.fillStyle = "#f28c28";
+  ctx.beginPath();
+  ctx.moveTo(12, -5); ctx.lineTo(24, -1); ctx.lineTo(12, 3);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = INK;
+  ctx.beginPath(); ctx.arc(7, -8, 2.8, 0, 7); ctx.fill();
+  ctx.strokeStyle = col.wing; ctx.lineWidth = 4; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-2, -18); ctx.lineTo(1, -27); ctx.stroke();
+  /* patitas */
+  ctx.strokeStyle = "#f28c28"; ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  ctx.moveTo(-6, 18); ctx.lineTo(-8, 25);
+  ctx.moveTo(6, 18); ctx.lineTo(8, 25);
+  ctx.stroke();
+  ctx.restore();
+  if (g.state === "idle") {
+    ctx.fillStyle = "rgba(23,63,95,.85)";
+    ctx.font = "800 16px Fredoka, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("🚀 Del Faro a la galaxia", w / 2, 60);
+  }
+}
+
 /* ----- 🌲 Escondite (Bosque nevado, hasta 4) -----
    Un pollito busca y los demás se esconden a la vez en el
    claro. Con bots sois 4 (tú y 3 bots); en línea, de 2 a 4
@@ -16095,6 +17537,8 @@ $("#hubMemoryBtn").addEventListener("click", function () { goToMinigamePlace("me
 $("#hubDanceBtn").addEventListener("click", function () { goToMinigamePlace("dance"); });
 $("#hubSledBtn").addEventListener("click", function () { goToMinigamePlace("sled"); });
 $("#hubHideBtn").addEventListener("click", function () { goToMinigamePlace("hide"); });
+$("#hubCarBtn").addEventListener("click", function () { goToMinigamePlace("car"); });
+$("#hubSkyBtn").addEventListener("click", function () { goToMinigamePlace("sky"); });
 $("#catchBtn").addEventListener("click", function () {
   if (catchGame.state === "idle" || catchGame.state === "finished") startCatch();
 });
@@ -16131,7 +17575,73 @@ $("#memorySignBtn").addEventListener("click", function () { openMinigame("memory
 $("#danceSignBtn").addEventListener("click", function () { openMinigame("dance"); });
 $("#sledSignBtn").addEventListener("click", function () { openMinigame("sled"); });
 $("#hideSignBtn").addEventListener("click", function () { openMinigame("hide"); });
+$("#carSignBtn").addEventListener("click", function () { openMinigame("car"); });
+$("#skySignBtn").addEventListener("click", function () { openMinigame("sky"); });
 $("#sledBtn").addEventListener("click", function () { sledMainButton(); });
+$("#carBtn").addEventListener("click", function () { carMainButton(); });
+$("#skyBtn").addEventListener("click", function () { skyMainButton(); });
+/* Pedales y flechas que se mantienen pulsados */
+function bindHold(btn, obj, prop) {
+  function on(e) {
+    e.preventDefault();
+    obj[prop] = true;
+    btn.classList.add("pressed");
+    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function off() {
+    obj[prop] = false;
+    btn.classList.remove("pressed");
+  }
+  btn.addEventListener("pointerdown", on);
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
+    btn.addEventListener(ev, off);
+  });
+  btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+}
+bindHold($("#carGasBtn"), carGame.keys, "gas");
+bindHold($("#carBrakeBtn"), carGame.keys, "brake");
+bindHold($("#skyLeftBtn"), skyGame.keys, "left");
+bindHold($("#skyRightBtn"), skyGame.keys, "right");
+/* Coche: mantener pulsada la mitad derecha/izquierda de la escena */
+(function () {
+  var scene = $("#carScene"), held = null;
+  scene.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("button")) return;
+    var r = scene.getBoundingClientRect();
+    held = (e.clientX - r.left) > r.width / 2 ? "gas" : "brake";
+    carGame.keys[held] = true;
+    try { scene.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  ["pointerup", "pointercancel"].forEach(function (ev) {
+    scene.addEventListener(ev, function () {
+      if (held) carGame.keys[held] = false;
+      held = null;
+    });
+  });
+})();
+/* Saltos: arrastrar de lado a lado */
+(function () {
+  var scene = $("#skyScene");
+  function skyPointerX(e) {
+    var r = scene.getBoundingClientRect();
+    skyGame.targetX = clamp((e.clientX - r.left) / r.width * 10, 0, 10);
+  }
+  scene.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("button")) return;
+    skyGame.pointerId = e.pointerId;
+    skyPointerX(e);
+    try { scene.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  scene.addEventListener("pointermove", function (e) {
+    if (skyGame.pointerId === e.pointerId) skyPointerX(e);
+  });
+  ["pointerup", "pointercancel"].forEach(function (ev) {
+    scene.addEventListener(ev, function () {
+      skyGame.pointerId = null;
+      skyGame.targetX = null;
+    });
+  });
+})();
 $("#hideBtn").addEventListener("click", function () { hideMainButton(); });
 $("#hideBotBtn").addEventListener("click", function () {
   if (hide.mode === "lobby" || hide.mode === "online") beginBotHide();
@@ -17558,7 +19068,8 @@ $("#exitBtn").addEventListener("click", function () {
    ============================================================ */
 function isOutdoorZone(zoneId) {
   return zoneId === "plaza" || zoneId === "tiendas" || zoneId === "parque" || zoneId === "pista" ||
-    zoneId === "faro" || zoneId === "montana" || zoneId === "granja" || zoneId === "bosque";
+    zoneId === "faro" || zoneId === "montana" || zoneId === "granja" || zoneId === "bosque" ||
+    zoneId === "circuito";
 }
 
 /* ---------- Guerra de bolas de nieve ☃️ ---------- */
@@ -19538,7 +21049,7 @@ worldEl.addEventListener("pointerdown", function (e) {
      aunque un pollito o una mascota esté justo delante */
   if (e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn," +
       "#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn," +
-      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn")) return;
+      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn")) return;
   if (e.target.closest("#decorateBtn,#decorateBar,#snowBtn,#eventChip,#nestPostBtn,#nestRateBox")) return;
   if (tapX < 0 || tapY < 0 || tapX > rect.width || tapY > rect.height) return;
   /* Modo decorar en tu nido: tocar un mueble lo elige y empieza el
@@ -19572,7 +21083,7 @@ worldEl.addEventListener("pointerdown", function (e) {
     return;
   }
   if (petOwner) {
-    var pbtn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn");
+    var pbtn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn");
     if (pbtn) {
       var psuppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       pbtn.addEventListener("click", psuppress, { capture: true, once: true });
@@ -19585,7 +21096,7 @@ worldEl.addEventListener("pointerdown", function (e) {
      tarjeta de jugador, sin caminar hasta ahí */
   var hit = actorAtPoint(tapX, tapY);
   if (hit) {
-    var btn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn");
+    var btn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn");
     if (btn) { /* que el clic no abra también la tienda o el juego */
       var suppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       btn.addEventListener("click", suppress, { capture: true, once: true });
@@ -19598,8 +21109,19 @@ worldEl.addEventListener("pointerdown", function (e) {
   }
   if (e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn," +
       "#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn," +
-      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn")) return;
-  me.sitting = false; updateSitButton();
+      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn")) return;
+  /* Tocar una silla, un sofá o un banco: a sentarse encima */
+  if (!decorateMode) {
+    var seat = findSeatAt(tapX, tapY);
+    if (seat) {
+      if (seatOccupied(seat)) showBubble(me, "Ese sitio está ocupado 🐣", 1800);
+      else goSit(seat);
+      return;
+    }
+  }
+  standUp();
+  me.drinkTarget = null;
+  if (pendingCafeItem) cafeOrderAt = Math.min(cafeOrderAt, performance.now() - 9000);
   if (roomGeom) {
     /* Tocar el suelo de la sala: se invierte la proyección de
        frente y el pollito camina hasta ahí */
@@ -19717,6 +21239,32 @@ document.addEventListener("keydown", function (e) {
       e.preventDefault();
       return;
     }
+    if (mgOpen === "car" &&
+        ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown",
+         "a", "A", "d", "D", "w", "W", "s", "S"].indexOf(e.key) >= 0) {
+      if (e.key === "ArrowRight" || e.key === "ArrowUp" ||
+          e.key === "d" || e.key === "D" || e.key === "w" || e.key === "W") {
+        carGame.keys.gas = true;
+        $("#carGasBtn").classList.add("pressed");
+      } else {
+        carGame.keys.brake = true;
+        $("#carBrakeBtn").classList.add("pressed");
+      }
+      e.preventDefault();
+      return;
+    }
+    if (mgOpen === "sky" &&
+        ["ArrowLeft", "ArrowRight", "a", "A", "d", "D"].indexOf(e.key) >= 0) {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+        skyGame.keys.left = true;
+        $("#skyLeftBtn").classList.add("pressed");
+      } else {
+        skyGame.keys.right = true;
+        $("#skyRightBtn").classList.add("pressed");
+      }
+      e.preventDefault();
+      return;
+    }
     if (mgOpen === "dance") {
       var danceDir = { ArrowLeft: 0, ArrowUp: 1, ArrowDown: 2,
         ArrowRight: 3, a: 0, w: 1, s: 2, d: 3,
@@ -19739,6 +21287,9 @@ document.addEventListener("keydown", function (e) {
       $("#nestShop").classList.contains("show") || $("#friends").classList.contains("show") ||
       $("#postcard").classList.contains("show") || $("#petCare").classList.contains("show") ||
       $("#news").classList.contains("show") ||
+      $("#cafeMenu").classList.contains("show") ||
+      $("#libraryBook").classList.contains("show") ||
+      $("#islandMap").classList.contains("show") ||
       $("#playerCard").classList.contains("show")) return;
   var dir = KEYMAP[e.key];
   if (dir) {
@@ -19754,6 +21305,18 @@ document.addEventListener("keyup", function (e) {
   }
   if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
     catchGame.keys.right = false; sled.keys.right = false;
+  }
+  if (["ArrowLeft", "ArrowDown", "a", "A", "s", "S"].indexOf(e.key) >= 0) {
+    carGame.keys.brake = false;
+    $("#carBrakeBtn").classList.remove("pressed");
+    skyGame.keys.left = false;
+    $("#skyLeftBtn").classList.remove("pressed");
+  }
+  if (["ArrowRight", "ArrowUp", "d", "D", "w", "W"].indexOf(e.key) >= 0) {
+    carGame.keys.gas = false;
+    $("#carGasBtn").classList.remove("pressed");
+    skyGame.keys.right = false;
+    $("#skyRightBtn").classList.remove("pressed");
   }
 });
 
