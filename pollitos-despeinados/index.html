@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>Pio Island</title>
@@ -1230,6 +1230,12 @@
     box-shadow:inset -6px -8px 11px rgba(90,50,0,.16),inset 5px 6px 9px rgba(255,255,255,.65),0 3px 6px rgba(23,63,95,.22);
   }
   .paint-swatch.sel{border-color:#9b72cf;box-shadow:0 0 0 3.5px #e2d4fb,inset -6px -8px 11px rgba(90,50,0,.16)}
+  .paint-swatch:disabled{opacity:.42;filter:grayscale(.45);cursor:not-allowed;box-shadow:inset -6px -8px 11px rgba(90,50,0,.16)}
+  .mag-paint-note{
+    grid-column:1/-1;margin:9px 0 1px;font-size:12.5px;font-weight:800;
+    line-height:1.4;color:#7a4d00;background:#fff6df;border:2.5px solid #f0c95c;
+    border-radius:13px;padding:7px 10px;
+  }
   #cardVisitBtn{grid-column:1/-1}
   @media (max-width:560px){
     .pet-grid,.nest-grid{grid-template-columns:repeat(2,1fr)}
@@ -2584,6 +2590,7 @@
     .mag-page .shop-item.featured{padding:11px 12px;column-gap:12px}
     .mag-page .shop-item.featured .thumb{height:min(25dvh,168px)}
     .mag-paint{gap:4px 10px;padding:8px 11px 10px}
+    .mag-paint-note{font-size:11.5px;padding:6px 8px;margin-top:7px}
     .mag-paint .swatch-row{gap:5px}
     .mag-paint .paint-swatch{width:clamp(30px,5.4dvh,40px);height:clamp(30px,5.4dvh,40px)}
     .mag-cover .pet-current{flex-direction:row;align-items:center}
@@ -2610,6 +2617,7 @@
     .mag-art .mag-furn.small{width:clamp(52px,14dvh,76px)}
     .mag-sticker{width:62px;height:62px;font-size:11.5px;padding:5px}
     .mag-cover .panel-hint{font-size:12px;line-height:1.35;margin-top:4px}
+    .mag-paint-note{font-size:11px;line-height:1.3;padding:5px 8px;margin-top:6px}
     .mag-cover-foot{display:none}
     #shopPreviewInfo .who{font-size:16px}
     #shopWearing{font-size:12px;margin:0 0 3px}
@@ -3674,7 +3682,7 @@
     .in-phone .place-nido{left:83%;top:83%}
   }
 
-  #sledSignBtn,#hideSignBtn{position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer}
+  #sledSignBtn,#hideSignBtn,#faroDoorBtn{position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer}
   #sledSignBtn:focus-visible,#hideSignBtn:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
   .lighthouse-beam{animation:beamSweep 7s ease-in-out infinite alternate}
   @keyframes beamSweep{from{opacity:.3}to{opacity:.7}}
@@ -3920,6 +3928,434 @@
     #games .game-card .big-btn{min-width:76px;min-height:46px;padding:7px 10px;font-size:15px}
   }
 
+  /* ---------- v2.12.0: escritorio grande, mapa con aire,
+     escondite para 4, nidos con estrellita, faro entrable
+     y teclado móvil sin encoger la escena ---------- */
+  :root{--keyboard-inset:0px;--keyboard-shift:0px}
+  #faroDoorBtn{
+    position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer;
+  }
+  #faroDoorBtn:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+  #world.room-faroInt #stage{background:linear-gradient(#f7e3c2,#e8c99a 56%,#8a5a2b)}
+  /* Postal del nido visitado: abajo a la derecha, discreta,
+     sin tapar el centro de la sala ni a los pollitos */
+  #nestPostBtn{
+    left:auto;right:12px;bottom:12px;transform:none;
+    padding:7px 14px;min-height:42px;font-size:14.5px;
+    max-width:min(46%,340px);white-space:normal;line-height:1.12;text-align:center;
+  }
+  #nestPostBtn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--pink-d)}
+  #nestPostBtn.own-unread{bottom:60px}
+  #nestRateBox{
+    position:absolute;right:12px;bottom:60px;z-index:60;
+    display:flex;align-items:center;gap:2px;
+    background:rgba(255,255,255,.94);border:3px solid #f2c14e;border-radius:999px;
+    padding:4px 8px 4px 12px;box-shadow:0 4px 0 rgba(168,110,4,.45);
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:13.5px;color:#7a5a10;
+  }
+  #nestRateBox[hidden]{display:none}
+  .nest-rate-star{
+    width:32px;height:32px;padding:0;border:0;background:transparent;cursor:pointer;
+    font-size:24px;line-height:1;color:#c8d8e4;
+    text-shadow:0 1px 0 #fff,0 2px 3px rgba(23,63,95,.25);
+  }
+  .nest-rate-star.on{color:#ffb52e}
+  .nest-rate-star:active{transform:scale(1.18)}
+  @media (max-width:700px) and (orientation:portrait){
+    #nestPostBtn{right:9px;bottom:9px;max-width:calc(100% - 126px);font-size:13.5px;padding:6px 11px;min-height:40px}
+    #nestPostBtn.own-unread{bottom:55px}
+    #nestRateBox{right:9px;bottom:55px;padding:3px 6px 3px 10px;font-size:12.5px}
+    .nest-rate-star{width:29px;height:29px;font-size:22px}
+  }
+
+  /* Lista pequeña de nidos conectados (app Amigos) */
+  .nest-list-note{font-size:12.5px;font-weight:800;color:var(--muted);line-height:1.4;margin:2px 0 9px}
+  .nest-row{
+    display:flex;gap:10px;align-items:center;background:#fff;border:3px solid #f2c9d8;
+    border-radius:18px;padding:8px 10px;margin-bottom:8px;
+  }
+  .nest-row .friend-thumb{width:52px;height:52px}
+  .nest-row .friend-thumb svg{width:46px}
+  .nest-meta{font-size:12px;font-weight:900;color:var(--muted);line-height:1.35;margin-top:1px}
+  .nest-stars{display:flex;align-items:center;gap:0;margin-top:2px}
+  .nest-stars .nest-rate-star{width:29px;height:29px;font-size:22px}
+  .nest-stars-label{font-size:11.5px;font-weight:900;color:#8a5a08;margin-right:3px}
+  .nest-row .friend-btns .wardrobe-btn{min-height:42px}
+  @media (max-width:480px){
+    .nest-row{gap:8px;padding:7px 8px}
+    .nest-row .friend-thumb{width:44px;height:44px}
+    .nest-row .friend-thumb svg{width:39px}
+    .nest-row .friend-name{font-size:16px}
+    .nest-stars .nest-rate-star{width:27px;height:27px;font-size:20px}
+  }
+
+  /* Mapa con aire: chinchetas separadas, etiquetas cortas y
+     «Estás aquí» como insignia sobre la chincheta, sin empujar
+     ni tapar a los sitios vecinos */
+  .map-compass{top:auto;right:auto;left:10px;bottom:10px}
+  .map-place{min-width:78px;padding:2px}
+  .map-pin{width:56px;height:56px}
+  .map-pin .ico{width:38px;height:38px}
+  .map-label{font-size:13px;padding:1px 10px;margin-top:8px}
+  .map-here{
+    position:absolute;top:-9px;right:-8px;z-index:2;
+    padding:1px 8px;font-size:10.5px;white-space:nowrap;
+    box-shadow:0 2px 0 rgba(168,110,4,.45);
+  }
+  .place-faro{left:10%;top:24%}
+  .place-montana{left:27%;top:14%}
+  .place-granja{left:88%;top:18%}
+  .place-pista{left:14%;top:48%}
+  .place-parque{left:40%;top:34%}
+  .place-tiendas{left:64%;top:30%}
+  .place-bosque{left:28%;top:72%}
+  .place-plaza{left:50%;top:56%}
+  .place-cafe{left:84%;top:50%}
+  .place-disco{left:62%;top:82%}
+  .place-nido{left:84%;top:80%}
+  .place-faro .map-label,.place-pista .map-label,.place-bosque .map-label{transform:translateX(9px)}
+  .place-granja .map-label,.place-cafe .map-label,.place-nido .map-label{transform:translateX(-9px)}
+  .place-tiendas .map-label,.place-disco .map-label{transform:none}
+  .in-phone .map-place{min-width:66px}
+  .in-phone .map-pin{width:46px;height:46px;border-width:3.5px}
+  .in-phone .map-pin .ico{width:32px;height:32px}
+  .in-phone .map-label{font-size:11.5px;padding:1px 8px;margin-top:7px}
+  .in-phone .map-compass{width:40px;height:40px;top:auto;right:auto;left:8px;bottom:8px}
+  .in-phone .place-faro{left:16%;top:14%}
+  .in-phone .place-montana{left:46%;top:9%}
+  .in-phone .place-granja{left:80%;top:14%}
+  .in-phone .place-pista{left:17%;top:31%}
+  .in-phone .place-parque{left:47%;top:27%}
+  .in-phone .place-tiendas{left:80%;top:32%}
+  .in-phone .place-bosque{left:18%;top:50%}
+  .in-phone .place-plaza{left:49%;top:46%}
+  .in-phone .place-cafe{left:82%;top:51%}
+  .in-phone .place-disco{left:31%;top:69%}
+  .in-phone .place-nido{left:72%;top:71%}
+  @media (max-aspect-ratio:1/1){
+    .place-faro{left:16%;top:14%}
+    .place-montana{left:46%;top:9%}
+    .place-granja{left:80%;top:14%}
+    .place-pista{left:17%;top:31%}
+    .place-parque{left:47%;top:27%}
+    .place-tiendas{left:80%;top:32%}
+    .place-bosque{left:18%;top:50%}
+    .place-plaza{left:49%;top:46%}
+    .place-cafe{left:82%;top:51%}
+    .place-disco{left:31%;top:69%}
+    .place-nido{left:72%;top:71%}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .place-faro{left:10%;top:24%}
+    .in-phone .place-montana{left:27%;top:14%}
+    .in-phone .place-granja{left:88%;top:18%}
+    .in-phone .place-pista{left:14%;top:48%}
+    .in-phone .place-parque{left:40%;top:34%}
+    .in-phone .place-tiendas{left:64%;top:30%}
+    .in-phone .place-bosque{left:28%;top:72%}
+    .in-phone .place-plaza{left:50%;top:56%}
+    .in-phone .place-cafe{left:84%;top:50%}
+    .in-phone .place-disco{left:62%;top:82%}
+    .in-phone .place-nido{left:84%;top:80%}
+    .in-phone .map-pin{width:42px;height:42px}
+    .in-phone .map-pin .ico{width:29px;height:29px}
+    .in-phone .map-label{font-size:11px}
+  }
+
+  /* Escondite: claro del bosque con escondites de verdad,
+     no una rejilla de tarjetas */
+  #hidePlayers{display:flex;flex-wrap:wrap;gap:6px;flex:none;margin-top:8px}
+  .hide-player{
+    flex:1 1 118px;min-width:0;display:flex;align-items:center;gap:6px;
+    background:linear-gradient(#ffffff,#eaf5ff);border:3px solid #bcd9f2;border-radius:999px;
+    padding:3px 10px 3px 4px;font-weight:900;font-size:13px;color:var(--ink);
+  }
+  .hide-player.seeker{border-color:#a86e04;background:linear-gradient(#fff8d6,#ffedb0)}
+  .hide-player.found{opacity:.72}
+  .hide-player .hp-chick{width:30px;height:30px;flex:none;display:inline-flex}
+  .hide-player .hp-chick svg{width:100%;height:100%}
+  .hide-player .hp-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hide-player .hp-role{flex:none}
+  .hide-player .hp-score{margin-left:auto;flex:none;color:var(--blue-d)}
+  #hideBoard{
+    display:block;position:relative;flex:1 1 auto;min-height:230px;height:auto;
+    padding:0;overflow:hidden;border-radius:22px;border:4px solid #1f6e4a;
+    background:
+      radial-gradient(circle at 86% 10%,#fff8d6 0 24px,rgba(255,248,214,.55) 38px,rgba(255,248,214,0) 62px),
+      radial-gradient(circle at 12% 16%,rgba(255,255,255,.95) 0 2px,transparent 3px),
+      radial-gradient(circle at 34% 9%,rgba(255,255,255,.9) 0 1.8px,transparent 2.8px),
+      radial-gradient(circle at 58% 15%,rgba(255,255,255,.9) 0 2px,transparent 3px),
+      radial-gradient(circle at 72% 7%,rgba(255,255,255,.85) 0 1.6px,transparent 2.6px),
+      linear-gradient(#274b8f 0%,#5db2f0 34%,#bdeffd 52%,#ffffff 53%,#dff3ff 72%,#ffffff 100%);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.65),0 8px 20px rgba(15,70,45,.28);
+  }
+  #hideBoard::before{
+    content:"🌲 🌲 🌲 🌲 🌲 🌲 🌲";position:absolute;left:-2%;right:-2%;top:35%;
+    font-size:clamp(42px,9dvh,76px);line-height:1;text-align:center;
+    letter-spacing:.18em;white-space:nowrap;opacity:.34;
+    filter:blur(1px) saturate(.85);pointer-events:none;
+  }
+  #hideBoard::after{
+    content:"";position:absolute;left:8%;right:8%;bottom:4%;height:17%;
+    border-radius:50%;background:radial-gradient(ellipse,rgba(159,208,245,.5),rgba(159,208,245,0) 70%);
+    pointer-events:none;
+  }
+  .hide-spot{
+    position:absolute;z-index:2;transform:translate(-50%,-50%);
+    width:clamp(68px,19%,112px);min-height:0;padding:2px;
+    background:transparent;border:0;border-radius:18px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    font-size:inherit;line-height:1;color:inherit;
+  }
+  .hide-spot .hide-emoji{
+    font-size:clamp(40px,9.5dvh,68px);line-height:1.02;
+    filter:drop-shadow(0 5px 4px rgba(23,63,95,.35));
+    transition:transform .15s ease;
+  }
+  .hide-spot small{
+    font-size:11.5px;font-weight:900;color:#14532d;font-family:"Fredoka",sans-serif;
+    background:rgba(255,255,255,.92);border:2.5px solid #7cc24a;border-radius:999px;
+    padding:1px 9px;box-shadow:0 2px 0 rgba(31,110,74,.4);white-space:nowrap;
+  }
+  .hide-spot:not(:disabled):hover .hide-emoji,
+  .hide-spot:not(:disabled):focus-visible .hide-emoji{transform:scale(1.13) rotate(-3deg)}
+  .hide-spot:disabled{cursor:default;opacity:1}
+  .hide-spot.checked{opacity:.5;filter:grayscale(.75)}
+  .hide-spot.checked::after{
+    content:"✕";position:absolute;top:2px;right:8px;z-index:3;
+    width:24px;height:24px;border-radius:50%;background:#e63946;color:#fff;
+    border:2.5px solid #fff;font-size:14px;font-weight:900;line-height:20px;text-align:center;
+    box-shadow:0 2px 5px rgba(23,63,95,.4);
+  }
+  .hide-spot.mine .hide-emoji{outline:4px dashed #ff5d8f;outline-offset:2px;border-radius:50%}
+  .hide-spot.mine small{border-color:#ff5d8f;color:#8f1440}
+  .hide-spot.found{background:radial-gradient(circle,rgba(255,217,59,.85),rgba(255,217,59,0) 72%)}
+  .hide-spot.found small{background:linear-gradient(#fff3b0,#ffd93b);border-color:#a86e04;color:#6b4a08}
+  .hide-found-chicks{display:flex;justify-content:center;align-items:flex-end;min-height:34px}
+  .hide-found-chicks .hide-chick{width:clamp(32px,7dvh,50px);max-width:50px;margin:0 -5px}
+  .hide-found-chicks .hide-chick svg{width:100%;height:auto;display:block;overflow:visible}
+  @media (max-width:640px){
+    #hideBoard{min-height:210px}
+    .hide-spot{width:clamp(58px,20%,88px)}
+    .hide-spot .hide-emoji{font-size:clamp(34px,8.5dvh,54px)}
+    .hide-spot small{font-size:10.5px;padding:0 7px}
+    .hide-player{flex-basis:calc(50% - 3px);font-size:12px;padding-right:8px}
+    .hide-player .hp-chick{width:26px;height:26px}
+  }
+  @media (max-height:560px){
+    #hideBoard{min-height:150px}
+    .hide-spot .hide-emoji{font-size:clamp(30px,11dvh,48px)}
+    .hide-spot small{display:block;font-size:10px;padding:0 6px}
+    #hidePlayers{margin-top:5px}
+    .hide-player{padding-top:1px;padding-bottom:1px}
+    .hide-player .hp-chick{width:24px;height:24px}
+  }
+
+  /* Teclado móvil: la escena conserva su tamaño y solo la
+     barra de chat sube por encima del teclado */
+  #dock{transition:transform .18s ease}
+  body.keyboard-open #dock{
+    transform:translateY(calc(-1 * var(--keyboard-shift,0px)));
+    position:relative;z-index:90;
+  }
+  body.keyboard-open #quickBar,
+  body.keyboard-open #stampToast{
+    transform:translateY(calc(-1 * var(--keyboard-shift,0px)));
+  }
+  @media (prefers-reduced-motion:reduce){#dock{transition:none}}
+  body.no-anim #dock{transition:none}
+
+  /* Petición de amistad: aviso claro con aceptar/rechazar,
+     sin bloquear el juego; también queda en la app Amigos */
+  #friendRequestToast{
+    position:fixed;right:14px;z-index:270;
+    bottom:calc(138px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(384px,calc(100vw - 28px));
+    display:none;gap:12px;padding:13px;
+    background:linear-gradient(#ffffff,#fff0f5);border:4px solid var(--pink);border-radius:24px;
+    box-shadow:0 18px 42px rgba(80,10,40,.42),0 5px 0 var(--pink-d);
+  }
+  #friendRequestToast.show{display:flex}
+  #friendRequestToast .fr-thumb{
+    width:64px;height:64px;flex:none;border-radius:50%;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;background:#ffe3ec;border:3px solid #f2a7c0;
+  }
+  #friendRequestToast .fr-thumb svg{width:56px;height:auto;display:block;overflow:visible}
+  #friendRequestToast .fr-main{flex:1;min-width:0}
+  #friendRequestToast .fr-title{font-family:"Fredoka",sans-serif;font-weight:800;color:var(--ink);font-size:18.5px;line-height:1.15}
+  #friendRequestToast .fr-sub{font-size:13px;font-weight:800;color:var(--muted);line-height:1.35;margin:3px 0 9px}
+  #friendRequestToast .fr-btns{display:flex;gap:7px;flex-wrap:wrap}
+  #friendRequestToast button{
+    border:3px solid var(--pink-d);border-radius:999px;padding:7px 13px;min-height:42px;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px;cursor:pointer;
+    background:#fff;color:var(--pink-d);
+  }
+  #friendRequestToast #friendAcceptBtn{background:linear-gradient(#ff8fab,#e6396b);color:#fff;box-shadow:0 3px 0 var(--pink-d)}
+  #friendRequestToast #friendLaterBtn{border-color:#bcd9f2;color:var(--blue-d)}
+  body.keyboard-open #friendRequestToast{transform:translateY(calc(-1 * var(--keyboard-shift,0px)))}
+  .friend-request-row{border-color:#f2a7c0;background:linear-gradient(#ffffff,#fff0f5)}
+  .friend-request-row .friend-btns{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:190px}
+  #cardFriendNote{font-size:13px;font-weight:900;color:#8f1440;line-height:1.35;margin:3px 0 0}
+  @media (max-width:560px){
+    #friendRequestToast{right:10px;left:10px;width:auto;bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #friendRequestToast .fr-thumb{width:54px;height:54px}
+    #friendRequestToast .fr-thumb svg{width:47px}
+    .friend-request-row .friend-btns{max-width:150px}
+  }
+
+  /* Escritorio: ventanas grandes y contenido que llena el
+     alto y el ancho, sin huecos vacíos arriba y abajo.
+     El PioMóvil y sus apps conservan su tamaño de teléfono. */
+  @media (min-width:900px) and (min-height:620px){
+    #help,#shop,.modal-wrap{padding:18px}
+    .modal-card{max-width:980px}
+    #shopCard,#petShop .modal-card,#nestShop .modal-card,
+    #profile .modal-card,#stamps .modal-card,#nestInventory .modal-card,
+    #islandMap .modal-card{max-width:1120px}
+    #shopCard,#petShop .modal-card,#nestShop .modal-card,
+    #islandMap .modal-card{height:min(94dvh,920px);max-height:min(94dvh,920px)}
+    #friends .modal-card{max-width:920px}
+    #helpCard,#news .modal-card{max-width:820px}
+    #playerCard .modal-card{max-width:660px}
+    #postcard .modal-card,#petCare .modal-card{max-width:640px}
+    .modal-body,#shopBody{padding:18px 20px 20px}
+    .in-phone .modal-card,#help.in-phone #helpCard{max-width:none}
+    .in-phone .modal-body{padding:12px 12px 16px}
+
+    #minigame .modal-card{
+      width:min(1180px,calc(100vw - 36px));max-width:1180px;
+      height:min(94dvh,920px);max-height:min(94dvh,920px);
+    }
+    #minigame .modal-body{padding:16px 18px 18px}
+    #minigame .modal-body>div{height:100%;justify-content:stretch}
+    #minigame .modal-body>div>*:first-child{margin-top:0}
+    #minigame .mg-record{margin-bottom:0}
+    #minigame .mg-status{font-size:20px;min-height:48px}
+    #minigame .big-btn{min-height:56px;font-size:20px}
+    #minigame .mg-alt-btn{min-height:50px;font-size:17px}
+    #minigame .mg-lobby{max-width:none;width:100%}
+    #minigame .big-btn,#minigame .mg-alt-btn{max-width:none;width:100%}
+
+    /* Pesca, maíz y trineo: escena a todo lo ancho y
+       controles en una barra inferior aprovechada */
+    #minigame #fishView,#minigame #catchView,#minigame #sledView{
+      display:grid;column-gap:18px;row-gap:10px;align-content:stretch;
+      grid-template-columns:minmax(0,1fr) minmax(300px,380px);
+      grid-template-areas:"scene scene" "status btn" "record record";
+      grid-template-rows:minmax(0,1fr) auto auto;
+    }
+    #fishScene{grid-area:scene}
+    #catchScene{grid-area:scene}
+    #sledScene{grid-area:scene}
+    #fishStatus,#catchStatus,#sledStatus{
+      grid-area:status;text-align:left;justify-content:flex-start;min-height:0;
+    }
+    #fishBtn,#catchBtn,#sledBtn{grid-area:btn;align-self:center}
+    #fishRecord,#catchRecord,#sledRecord{grid-area:record;text-align:left;margin-top:0}
+    #fishScene,#catchScene,#sledScene{
+      width:100%;max-width:none;height:100%;min-height:0;flex:none;margin:0;
+    }
+    #fishScene::before{
+      content:"🌲 🌲 🌲 🌲 🌲 🌲 🌲 🌲";position:absolute;left:0;right:0;top:37%;
+      font-size:64px;line-height:1;text-align:center;letter-spacing:.35em;
+      white-space:nowrap;opacity:.28;filter:blur(1px) saturate(.85);pointer-events:none;
+    }
+    #fishScene .sun{width:72px;height:72px;top:18px;right:26px}
+    #fishScene .cloud{width:118px;height:58px;left:24%}
+    #fishScene .reeds{width:82px;height:96px;right:22px}
+    #fishScene .dock{width:24%;bottom:88px;height:22px}
+    #fishChick{left:11%;bottom:102px;width:132px}
+    #rod{left:calc(11% + 86px);bottom:188px;width:210px}
+    #line{left:calc(11% + 282px);bottom:126px}
+    #bobber{left:calc(11% + 272px);bottom:114px;width:24px;height:24px}
+    #ripple{left:calc(11% + 284px);bottom:106px}
+    #fishJump{left:calc(11% + 238px);bottom:114px;width:96px}
+    #catchChick{width:118px}
+    #catchBasket{width:82px}
+    .catch-move-btn{width:60px;height:60px;font-size:29px}
+    #sledChick{width:124px}
+    .sled-item{font-size:54px}
+    .sled-move-btn{width:64px;height:64px;font-size:31px}
+
+    /* Carrera, Memoria, Baile y Escondite: juego a la
+       izquierda a todo el alto y mandos a la derecha */
+    #minigame #memoryView,#minigame #raceView,
+    #minigame #danceView,#minigame #hideView{
+      display:grid;column-gap:20px;row-gap:10px;align-content:stretch;
+      grid-template-columns:minmax(0,1.45fr) minmax(320px,.85fr);
+    }
+    #minigame #memoryView{
+      grid-template-areas:"board status" "board lobby" "board btn" "board alt" "board record";
+      grid-template-rows:1fr auto auto auto auto;
+    }
+    #minigame #raceView{
+      grid-template-areas:"track status" "track lobby" "track podium" "track run" "track alt" "track record";
+      grid-template-rows:1fr auto auto auto auto auto;
+    }
+    #minigame #danceView{
+      grid-template-areas:"scene status" "scene lobby" "scene pad" "scene btn" "scene alt" "scene record";
+      grid-template-rows:1fr auto auto auto auto auto;
+    }
+    #minigame #hideView{
+      grid-template-areas:"board players" "board status" "board lobby" "board btn" "board alt" "board record";
+      grid-template-rows:auto 1fr auto auto auto auto;
+    }
+    #memoryStatus,#raceStatus,#danceStatus,#hideStatus{align-self:center}
+    #minigame .mg-lobby{align-self:stretch}
+    #minigame #memoryGrid,#minigame #raceTrack,
+    #minigame #danceScene,#minigame #hideBoard{
+      grid-row:1/-1;align-self:stretch;width:100%;height:100%;max-height:none;margin:0;
+    }
+    #memoryGrid{max-width:none;gap:14px}
+    .mem-card .mem-face{font-size:46px}
+    #raceTrack{display:flex;flex-direction:column;justify-content:stretch;padding:16px 44px 16px 12px}
+    #lanes{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+    #raceView .lane{
+      flex:1 1 0;height:auto;min-height:74px;
+      background:
+        radial-gradient(circle at 18% 72%,rgba(159,208,245,.5) 0 5px,transparent 6px),
+        radial-gradient(circle at 46% 30%,rgba(159,208,245,.45) 0 4px,transparent 5px),
+        radial-gradient(circle at 74% 68%,rgba(159,208,245,.5) 0 5px,transparent 6px),
+        linear-gradient(90deg,rgba(189,239,255,.55),rgba(255,255,255,.15));
+    }
+    #raceView .lane:nth-child(even){background-color:rgba(234,245,255,.75)}
+    #raceView .lane .runner{width:clamp(72px,12dvh,104px);top:50%;transform:translateY(-50%)}
+    #raceView .lane .runner-name{font-size:13px;top:-8px}
+    #podium{margin-top:0}
+    #danceScene{max-width:none}
+    .dance-top{min-height:96px}
+    .dance-chick{width:68px}
+    .dance-name{font-size:15px}
+    .dance-score{font-size:18px;min-width:70px}
+    .dance-target,.dance-note{width:60px;height:60px;font-size:33px;border-radius:17px}
+    #dancePad{grid-area:pad;max-width:none;width:100%;margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .dance-pad-btn{min-height:clamp(76px,13dvh,118px);font-size:34px}
+    #hidePlayers{grid-area:players;margin-top:0}
+    .hide-player{flex-basis:calc(50% - 3px)}
+    #hideStatus{grid-area:status}
+    #hideLobby{grid-area:lobby}
+    #hideBtn{grid-area:btn}
+    #hideBotBtn{grid-area:alt}
+    #hideRecord{grid-area:record}
+    #memoryRecord,#raceRecord,#danceRecord,#hideRecord{
+      align-self:end;text-align:left;
+    }
+    #memoryStatus,#raceStatus,#danceStatus,#hideStatus{
+      text-align:left;justify-content:flex-start;
+    }
+  }
+  /* Escritorio bajo: la misma idea, un punto más compacta */
+  @media (min-width:900px) and (min-height:620px) and (max-height:760px){
+    #minigame .modal-body{padding:12px 14px 14px}
+    #minigame .mg-status{font-size:17.5px;min-height:40px}
+    #minigame .big-btn{min-height:50px;font-size:18px}
+    #minigame .mg-alt-btn{min-height:45px;font-size:16px}
+    .dance-top{min-height:76px}
+    .dance-chick{width:54px}
+    .dance-pad-btn{min-height:54px}
+    #raceView .lane{min-height:58px}
+  }
+
 </style>
 </head>
 <body>
@@ -3945,7 +4381,7 @@
               <button class="app-btn" id="mapBtn" type="button" role="menuitem"><span class="app-icon app-map" aria-hidden="true">🗺️</span><span class="app-label">Mapa</span><small>elige dónde ir</small></button>
               <button class="app-btn" id="gamesBtn" type="button" role="menuitem"><span class="app-icon app-games" aria-hidden="true"><span class="ico" data-icon="pad"></span></span><span class="app-label">Juegos</span><small>gana maíces</small></button>
               <button class="app-btn" id="stampsBtn" type="button" role="menuitem"><span class="app-icon app-stamps" aria-hidden="true"><span class="ico" data-icon="medal"></span></span><span class="app-label">Sellos</span><small id="stampsMenuHint">álbum y reto diario</small></button>
-              <button class="app-btn" id="friendsBtn" type="button" role="menuitem"><span class="app-icon app-friends" aria-hidden="true">💌</span><span class="app-label">Amigos</span><small id="friendsMenuHint">lista y buzón</small></button>
+              <button class="app-btn" id="friendsBtn" type="button" role="menuitem"><span class="app-icon app-friends" aria-hidden="true">💌</span><span class="app-label">Amigos</span><small id="friendsMenuHint">amigos, nidos y buzón</small></button>
               <button class="app-btn" id="petCareBtn" type="button" role="menuitem"><span class="app-icon app-petcare" aria-hidden="true"><span class="ico" data-icon="paw"></span></span><span class="app-label">Mi mascota</span><small id="petCareMenuHint">cuidados</small></button>
               <button class="app-btn" id="newsBtn" type="button" role="menuitem"><span class="app-icon app-news" aria-hidden="true">📰</span><span class="app-label">Novedades</span><small id="newsMenuHint">versión</small></button>
               <button class="app-btn" id="helpBtn" type="button" role="menuitem" title="Cómo funciona"><span class="app-icon app-help" aria-hidden="true">?</span><span class="app-label">Cómo jugar</span><small>con dibujos</small></button>
@@ -3986,7 +4422,12 @@
     <button id="danceSignBtn" type="button" aria-label="Jugar al Concurso de baile" title="Concurso de baile" style="display:none"></button>
     <button id="sledSignBtn" type="button" aria-label="Jugar a la Bajada en trineo" title="Bajada en trineo" style="display:none"></button>
     <button id="hideSignBtn" type="button" aria-label="Jugar al Escondite" title="Escondite" style="display:none"></button>
+    <button id="faroDoorBtn" type="button" aria-label="Entrar en el Faro" title="Entrar en el Faro" style="display:none"></button>
     <button id="decorateBtn" type="button" style="display:none">🛋️ Decorar mi nido</button>
+    <div id="nestRateBox" hidden>
+      <span id="nestRateLabel">Califica este nido</span>
+      <span id="nestRateStars" role="group" aria-label="Tu calificación de este nido, de 1 a 5 estrellas"></span>
+    </div>
     <button id="nestPostBtn" type="button" style="display:none">💌 Dejar una postal en este nido</button>
     <div id="decorateBar" role="toolbar" aria-label="Modo decorar">
       <span id="decorateHint">Toca un mueble para moverlo</span>
@@ -4073,7 +4514,7 @@
     <button id="enterBtn" type="button"><span class="ico" data-icon="chick" aria-hidden="true"></span> ¡A jugar!</button>
     <p class="field-note">La plaza es pública, como la del pueblo: usa un apodo y no compartas datos personales (dirección, teléfono, correo ni contraseñas).</p>
     </section>
-    <button id="versionBtn" type="button" title="Ver las novedades de esta versión">v<span id="versionNum">2.11.2</span><span class="new-dot">¡Nuevo!</span></button>
+    <button id="versionBtn" type="button" title="Ver las novedades de esta versión">v<span id="versionNum">2.12.0</span><span class="new-dot">¡Nuevo!</span></button>
 
   </div>
 </div>
@@ -4099,7 +4540,7 @@
       <div class="help-card"><span class="help-art art-blue" data-icon="snowball" aria-hidden="true"></span><b>Bolas de nieve</b><span>Activa «☃️ Bolas» y toca cualquier sitio: lanzas ahí y no te mueves.</span></div>
       <div class="help-card"><span class="help-art art-yellow" data-icon="medal" aria-hidden="true"></span><b>Sellos</b><span>Cada sello nuevo, +50 <span class="maiz-symbol" aria-hidden="true">M</span>; la misión del día, +25. En tu 📱 PioMóvil.</span></div>
     </div>
-    <p class="help-note">👆 Toca a otro pollito para saludarlo, hacerte su amigo, enviarle una postal o silenciarlo.</p>
+    <p class="help-note">👆 Toca a otro pollito para saludarlo, enviarle una petición de amistad (solo seréis amigos si la acepta), mandarle una postal o silenciarlo. En el Faro, toca la puerta de la torre para entrar dentro.</p>
     <p class="help-note help-safe">🔒 Plaza pública: usa un apodo y no compartas datos personales.</p>
     <button id="closeHelp" type="button">¡A jugar!</button>
     </div>
@@ -4184,6 +4625,7 @@
           <p id="cardWearing"></p>
           <p id="cardPet"></p>
           <p id="cardMuteNote"></p>
+          <p id="cardFriendNote"></p>
         </div>
       </div>
       <div id="cardBtns">
@@ -4254,7 +4696,7 @@
         <div class="game-card" style="grid-column:1/-1">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="hide" aria-hidden="true"></span></div>
           <h3>Escondite</h3>
-          <p>En el Bosque nevado, <b>1 contra 1 en línea</b>: escóndete y busca a tu rival en 3 intentos. Ganar da 30 <span class="maiz-symbol" aria-hidden="true">M</span>; sin rival, contra un bot.</p>
+          <p>En el Bosque nevado, <b>hasta 4 pollitos</b>: uno busca y los demás se esconden en el claro. Ganar da 30 <span class="maiz-symbol" aria-hidden="true">M</span>; sin jugadores, contra 3 bots.</p>
           <span class="g-record" id="hubHideRecord"></span>
           <button class="big-btn" id="hubHideBtn" type="button" aria-label="Ir al Bosque nevado a jugar al Escondite"><span class="ico" data-icon="hide" aria-hidden="true"></span> Ir →</button>
         </div>
@@ -4433,10 +4875,7 @@
       </div>
       <div id="hideView" style="display:none">
         <div id="hideBoard" role="group" aria-label="Escondites del bosque: toca uno para esconderte o para buscar"></div>
-        <div id="hideScore" aria-hidden="true">
-          <span class="hide-score-chip" id="hideMyScore">Tú · 0</span>
-          <span class="hide-score-chip" id="hideRivalScore">Rival · 0</span>
-        </div>
+        <div id="hidePlayers" aria-label="Participantes del escondite"></div>
         <div class="mg-status" id="hideStatus" role="status" aria-live="polite"></div>
         <div class="mg-lobby" id="hideLobby" style="display:none">
           <div class="lobby-title"><span class="online-dot" id="hideOnlineDot"></span><span id="hideLobbyTitle">Buscando rival en línea…</span></div>
@@ -4444,7 +4883,7 @@
           <p class="lobby-note" id="hideLobbyNote"></p>
         </div>
         <button class="big-btn" id="hideBtn" type="button" style="display:none">Otra partida</button>
-        <button class="mg-alt-btn" id="hideBotBtn" type="button" style="display:none">🤖 Jugar contra un bot</button>
+        <button class="mg-alt-btn" id="hideBotBtn" type="button" style="display:none">🤖 Jugar con 3 bots</button>
         <p class="mg-record" id="hideRecord"></p>
       </div>
     </div>
@@ -4502,6 +4941,7 @@
             <h3 class="slot-title">🪵 Suelo · gratis</h3>
             <div class="swatch-row" id="floorSwatches"></div>
           </div>
+          <p class="mag-paint-note" id="nestPaintNote" hidden></p>
         </div>
         <p class="mag-cover-foot">Pulsa «Siguiente»: muebles y 🏠 estilos del nido · precios en <span class="maiz-symbol" aria-hidden="true">M</span></p>
       </section>
@@ -4531,12 +4971,23 @@
 <div id="friends" class="modal-wrap sheet-modal" role="dialog" aria-modal="true" aria-labelledby="friendsTitle">
   <div class="modal-card">
     <div class="modal-head">
-      <h2 id="friendsTitle">💌 Amigos y postales</h2>
-      <button class="modal-close" id="closeFriends" type="button" aria-label="Cerrar amigos y postales">✕</button>
+      <h2 id="friendsTitle">💌 Amigos, nidos y postales</h2>
+      <button class="modal-close" id="closeFriends" type="button" aria-label="Cerrar amigos, nidos y postales">✕</button>
     </div>
     <div class="modal-body">
-      <p class="panel-hint">Tu lista de amigos y tus postales se guardan <b>en este dispositivo</b>. Añade amigos reales desde su tarjeta de jugador (toca a un jugador; los pollitos del barrio no se pueden añadir ni reciben postales) y envíales postales con frases bonitas cuando estén en la isla; también puedes dejar una postal en el nido de otro pollito mientras lo visitas.</p>
+      <p class="panel-hint">Tu lista de amigos y tus postales se guardan <b>en este dispositivo</b>. Para hacerte amigo de un jugador real, toca su pollito y envíale una petición desde su tarjeta: solo seréis amigos si la acepta, y apareceréis en la lista de los dos. Los pollitos del barrio no se pueden añadir ni reciben postales.</p>
       <div class="panel-msg" id="friendsMsg" role="status" aria-live="polite"></div>
+      <div id="friendRequestsInWrap" style="display:none">
+        <h3 class="slot-title">⭐ Peticiones recibidas</h3>
+        <div id="friendRequestsIn"></div>
+      </div>
+      <div id="friendRequestsOutWrap" style="display:none">
+        <h3 class="slot-title">⏳ Peticiones enviadas</h3>
+        <div id="friendRequestsOut"></div>
+      </div>
+      <h3 class="slot-title">🏠 Nidos en la isla ahora</h3>
+      <p class="nest-list-note">Entra en el nido de cualquier jugador conectado y ponle estrellitas. Tu calificación es <b>tu nota personal</b>: se guarda solo en este dispositivo, no se publica ni se comparte con la isla.</p>
+      <div id="nestList"></div>
       <h3 class="slot-title">⭐ Mis amigos</h3>
       <div id="friendList"></div>
       <h3 class="slot-title">💌 Postales recibidas</h3>
@@ -4600,62 +5051,64 @@
           </defs>
           <rect width="800" height="520" fill="url(#mapSea)"/>
           <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".55">
-            <path d="M28 92 q16-12 32 0 q16 12 32 0"/><path d="M690 66 q16-12 32 0 q16 12 32 0"/>
-            <path d="M36 452 q16-12 32 0 q16 12 32 0"/><path d="M668 462 q16-12 32 0 q16 12 32 0"/>
-            <path d="M330 498 q16-12 32 0 q16 12 32 0"/><path d="M96 44 q14-10 28 0 q14 10 28 0"/>
+            <path d="M24 64 q16-12 32 0 q16 12 32 0"/><path d="M700 470 q16-12 32 0 q16 12 32 0"/>
+            <path d="M330 498 q16-12 32 0 q16 12 32 0"/><path d="M470 34 q14-10 28 0 q14 10 28 0"/>
           </g>
-          <path d="M70 312 Q60 162 210 117 Q330 67 470 92 Q650 82 725 192 Q775 297 700 402 Q610 497 430 482 Q250 507 140 432 Q75 387 70 312 Z"
-            fill="#155aab" opacity=".35"/>
-          <path d="M70 300 Q60 150 210 105 Q330 55 470 80 Q650 70 725 180 Q775 285 700 390 Q610 485 430 470 Q250 495 140 420 Q75 375 70 300 Z"
-            fill="url(#mapSnow)" stroke="#f2c184" stroke-width="15" stroke-linejoin="round"/>
-          <path d="M70 300 Q60 150 210 105 Q330 55 470 80 Q650 70 725 180 Q775 285 700 390 Q610 485 430 470 Q250 495 140 420 Q75 375 70 300 Z"
-            fill="none" stroke="#155aab" stroke-width="4" stroke-linejoin="round"/>
-          <path d="M128 118 Q150 215 145 305 Q245 335 368 252 Q475 185 577 165 Q655 200 691 285 Q640 355 562 390"
-            fill="none" stroke="#eebd85" stroke-width="17" stroke-linecap="round" opacity=".85"/>
-          <path d="M128 118 Q150 215 145 305 Q245 335 368 252 Q475 185 577 165 Q655 200 691 285 Q640 355 562 390"
-            fill="none" stroke="#fff8e6" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 15"/>
+          <path d="M66 318 Q52 170 190 112 Q330 52 486 76 Q660 66 732 178 Q782 292 704 404 Q612 500 428 486 Q248 510 138 434 Q70 390 66 318 Z" fill="#155aab" opacity=".35"/>
+          <path d="M66 306 Q52 158 190 100 Q330 40 486 64 Q660 54 732 166 Q782 280 704 392 Q612 488 428 474 Q248 498 138 422 Q70 378 66 306 Z" fill="url(#mapSnow)" stroke="#f2c184" stroke-width="15" stroke-linejoin="round"/>
+          <path d="M66 306 Q52 158 190 100 Q330 40 486 64 Q660 54 732 166 Q782 280 704 392 Q612 488 428 474 Q248 498 138 422 Q70 378 66 306 Z" fill="none" stroke="#155aab" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M84 132 Q104 196 112 250 Q164 224 320 184 Q430 150 512 158 Q600 190 672 260 Q620 340 496 424 Q400 352 400 292 Q300 336 224 374" fill="none" stroke="#eebd85" stroke-width="16" stroke-linecap="round" opacity=".8"/>
+          <path d="M84 132 Q104 196 112 250 Q164 224 320 184 Q430 150 512 158 Q600 190 672 260 Q620 340 496 424 Q400 352 400 292 Q300 336 224 374" fill="none" stroke="#fff8e6" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 15"/>
           <g stroke="#173f5f" stroke-width="3.5" stroke-linejoin="round">
-            <polygon points="318,128 352,74 386,128" fill="#bcd9f2"/>
-            <polygon points="352,74 368,98 352,108 337,97" fill="#ffffff" stroke="none"/>
-            <polygon points="372,132 400,88 428,132" fill="#9fc6e8"/>
-            <polygon points="400,88 412,107 400,115 389,106" fill="#ffffff" stroke="none"/>
+            <polygon points="164,116 216,42 268,116" fill="#bcd9f2"/>
+            <polygon points="216,42 235,70 216,82 198,69" fill="#ffffff" stroke="none"/>
+            <polygon points="238,120 272,70 306,120" fill="#9fc6e8"/>
+            <polygon points="272,70 285,91 272,99 260,90" fill="#ffffff" stroke="none"/>
           </g>
           <g stroke="#173f5f" stroke-width="3.5" stroke-linejoin="round">
-            <polygon points="716,168 724,104 740,104 748,168" fill="#ffffff"/>
-            <polygon points="720,138 744,138 746,154 718,154" fill="#e63946"/>
-            <rect x="720" y="88" width="24" height="17" rx="3" fill="#ffd93b"/>
-            <polygon points="717,88 732,72 747,88" fill="#e63946"/>
+            <polygon points="58,176 66,104 88,104 96,176" fill="#ffffff"/>
+            <polygon points="62,140 92,140 94,158 60,158" fill="#e63946"/>
+            <rect x="64" y="86" width="26" height="19" rx="3" fill="#ffd93b"/>
+            <polygon points="60,86 77,68 94,86" fill="#e63946"/>
           </g>
-          <path d="M720 96 L668 78 L668 116 Z" fill="#fff3b0" opacity=".55"/>
-          <ellipse cx="128" cy="118" rx="76" ry="42" fill="#bdeffd" stroke="#5db2f0" stroke-width="5"/>
-          <path d="M82 118 q22-16 44 0 q22 16 44 0" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
-          <ellipse cx="145" cy="305" rx="70" ry="36" fill="#8fd8f2" stroke="#2b84d8" stroke-width="5"/>
-          <path d="M105 305 q18-13 36 0 q18 13 36 0" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+          <path d="M92 94 L150 76 L150 114 Z" fill="#fff3b0" opacity=".55"/>
+          <ellipse cx="112" cy="250" rx="72" ry="42" fill="#bdeffd" stroke="#5db2f0" stroke-width="5"/>
+          <path d="M70 250 q20-15 40 0 q20 15 40 0" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
           <g fill="#2e8b57" stroke="#173f5f" stroke-width="3" stroke-linejoin="round">
-            <polygon points="235,150 258,205 212,205"/><polygon points="285,120 306,168 264,168"/>
-            <polygon points="95,215 116,262 74,262"/><polygon points="640,120 663,172 617,172"/>
-            <polygon points="250,390 273,442 227,442"/><polygon points="705,360 726,408 684,408"/>
+            <polygon points="176,402 204,462 148,462"/><polygon points="226,392 252,448 200,448"/>
+            <polygon points="268,414 292,464 244,464"/><polygon points="292,158 312,202 272,202"/>
+            <polygon points="350,150 370,194 330,194"/>
           </g>
-          <g fill="#ffffff"><circle cx="235" cy="150" r="8"/><circle cx="285" cy="120" r="7"/><circle cx="640" cy="120" r="8"/></g>
-          <circle cx="368" cy="252" r="42" fill="#eaf5ff" stroke="#9fd0f5" stroke-width="5"/>
-          <circle cx="368" cy="252" r="17" fill="#8fd8f2" stroke="#2b84d8" stroke-width="4"/>
-          <path d="M368 205 v-26 M344 192 q12 14 24 14 q12 0 24-14" fill="none" stroke="#5db2f0" stroke-width="6" stroke-linecap="round"/>
+          <g fill="#ffffff"><circle cx="176" cy="402" r="8"/><circle cx="226" cy="392" r="7"/><circle cx="292" cy="158" r="6"/></g>
+          <circle cx="400" cy="292" r="44" fill="#eaf5ff" stroke="#9fd0f5" stroke-width="5"/>
+          <circle cx="400" cy="292" r="18" fill="#8fd8f2" stroke="#2b84d8" stroke-width="4"/>
+          <path d="M400 246 v-24 M378 234 q11 13 22 13 q11 0 22-13" fill="none" stroke="#5db2f0" stroke-width="6" stroke-linecap="round"/>
           <g stroke="#173f5f" stroke-width="4" stroke-linejoin="round">
-            <rect x="500" y="150" width="72" height="58" rx="8" fill="#ffd9e4"/>
-            <polygon points="492,152 536,116 580,152" fill="#e6396b"/>
-            <rect x="585" y="160" width="62" height="48" rx="8" fill="#d9f6f8"/>
-            <polygon points="578,162 616,130 654,162" fill="#1f9aaa"/>
-            <rect x="648" y="268" width="78" height="62" rx="9" fill="#ffe3ba"/>
-            <polygon points="640,270 687,232 734,270" fill="#8a5a2b"/>
+            <rect x="462" y="132" width="66" height="54" rx="8" fill="#ffd9e4"/>
+            <polygon points="455,134 495,100 535,134" fill="#e6396b"/>
+            <rect x="532" y="140" width="58" height="46" rx="8" fill="#d9f6f8"/>
+            <polygon points="526,142 561,112 596,142" fill="#1f9aaa"/>
+            <rect x="630" y="232" width="78" height="60" rx="9" fill="#ffe3ba"/>
+            <polygon points="622,234 669,198 716,234" fill="#8a5a2b"/>
+            <rect x="454" y="398" width="80" height="58" rx="9" fill="#eadcff"/>
+            <polygon points="446,400 494,364 542,400" fill="#6d4fa1"/>
           </g>
-          <path d="M500 405 a62 52 0 0 1 124 0 Z" fill="#ffffff" stroke="#9fd0f5" stroke-width="6"/>
-          <path d="M522 378 q40-24 80 0 M512 398 q50-28 100 0" fill="none" stroke="#bcd9f2" stroke-width="5"/>
-          <rect x="545" y="378" width="34" height="28" rx="14" fill="#8a5a2b" stroke="#173f5f" stroke-width="4"/>
-          <circle cx="112" cy="72" r="27" fill="#ffd93b" stroke="#d98e04" stroke-width="5"/>
-          <g fill="#ffffff" opacity=".95">
-            <ellipse cx="650" cy="52" rx="52" ry="20"/><ellipse cx="690" cy="42" rx="36" ry="17"/>
-            <ellipse cx="300" cy="42" rx="44" ry="16"/>
+          <circle cx="494" cy="386" r="13" fill="#ffd93b" stroke="#173f5f" stroke-width="3.5"/>
+          <g stroke="#173f5f" stroke-width="4" stroke-linejoin="round">
+            <rect x="664" y="66" width="76" height="58" rx="8" fill="#e63946"/>
+            <polygon points="656,68 702,34 748,68" fill="#8a5a2b"/>
+            <rect x="688" y="88" width="28" height="36" fill="#ffffff"/>
+            <path d="M688 88 l28 36 M716 88 l-28 36" stroke="#e63946" stroke-width="4"/>
           </g>
+          <g stroke="#7cc24a" stroke-width="5" stroke-linecap="round">
+            <path d="M626 112 v34 M644 106 v40 M762 108 v36"/>
+          </g>
+          <g fill="#ffd93b"><ellipse cx="626" cy="106" rx="7" ry="13"/><ellipse cx="644" cy="100" rx="7" ry="13"/><ellipse cx="762" cy="102" rx="7" ry="13"/></g>
+          <path d="M610 442 a64 54 0 0 1 128 0 Z" fill="#ffffff" stroke="#9fd0f5" stroke-width="6"/>
+          <path d="M632 414 q42-24 84 0 M622 434 q52-28 104 0" fill="none" stroke="#bcd9f2" stroke-width="5"/>
+          <rect x="657" y="414" width="34" height="28" rx="14" fill="#8a5a2b" stroke="#173f5f" stroke-width="4"/>
+          <circle cx="392" cy="48" r="24" fill="#ffd93b" stroke="#d98e04" stroke-width="5"/>
+          <g fill="#ffffff" opacity=".95"><ellipse cx="586" cy="42" rx="46" ry="17"/><ellipse cx="620" cy="33" rx="31" ry="14"/></g>
         </svg>
         <svg class="map-art map-art-portrait" viewBox="0 0 400 700" preserveAspectRatio="none" aria-hidden="true">
           <defs>
@@ -4668,47 +5121,61 @@
           </defs>
           <rect width="400" height="700" fill="url(#mapSeaP)"/>
           <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".55">
-            <path d="M18 120 q14-11 28 0 q14 11 28 0"/><path d="M318 96 q14-11 28 0 q14 11 28 0"/>
-            <path d="M22 612 q14-11 28 0 q14 11 28 0"/><path d="M300 652 q14-11 28 0 q14 11 28 0"/>
+            <path d="M16 150 q14-11 28 0 q14 11 28 0"/><path d="M322 92 q14-11 28 0 q14 11 28 0"/>
+            <path d="M22 620 q14-11 28 0 q14 11 28 0"/><path d="M306 652 q14-11 28 0 q14 11 28 0"/>
           </g>
-          <path d="M52 362 Q42 182 140 117 Q235 57 315 117 Q372 182 360 342 Q368 512 300 612 Q215 692 125 637 Q55 577 52 362 Z"
-            fill="#155aab" opacity=".35"/>
-          <path d="M52 350 Q42 170 140 105 Q235 45 315 105 Q372 170 360 330 Q368 500 300 600 Q215 680 125 625 Q55 565 52 350 Z"
-            fill="url(#mapSnowP)" stroke="#f2c184" stroke-width="14" stroke-linejoin="round"/>
-          <path d="M52 350 Q42 170 140 105 Q235 45 315 105 Q372 170 360 330 Q368 500 300 600 Q215 680 125 625 Q55 565 52 350 Z"
-            fill="none" stroke="#155aab" stroke-width="4" stroke-linejoin="round"/>
-          <path d="M64 168 Q78 300 72 434 Q132 422 184 350 Q242 278 278 220 Q332 300 344 405 Q322 512 280 585"
-            fill="none" stroke="#eebd85" stroke-width="16" stroke-linecap="round" opacity=".85"/>
-          <path d="M64 168 Q78 300 72 434 Q132 422 184 350 Q242 278 278 220 Q332 300 344 405 Q322 512 280 585"
-            fill="none" stroke="#fff8e6" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 15"/>
+          <path d="M50 366 Q40 186 140 118 Q235 58 316 118 Q374 184 362 344 Q370 514 302 614 Q216 694 126 638 Q54 578 50 366 Z" fill="#155aab" opacity=".35"/>
+          <path d="M50 354 Q40 174 140 106 Q235 46 316 106 Q374 172 362 332 Q370 502 302 602 Q216 682 126 626 Q54 566 50 354 Z" fill="url(#mapSnowP)" stroke="#f2c184" stroke-width="14" stroke-linejoin="round"/>
+          <path d="M50 354 Q40 174 140 106 Q235 46 316 106 Q374 172 362 332 Q370 502 302 602 Q216 682 126 626 Q54 566 50 354 Z" fill="none" stroke="#155aab" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M66 112 Q70 168 70 218 Q128 202 188 190 Q258 202 320 226 Q330 292 328 356 Q262 330 196 322 Q128 334 74 352 Q96 430 124 484 Q204 500 288 498" fill="none" stroke="#eebd85" stroke-width="15" stroke-linecap="round" opacity=".8"/>
+          <path d="M66 112 Q70 168 70 218 Q128 202 188 190 Q258 202 320 226 Q330 292 328 356 Q262 330 196 322 Q128 334 74 352 Q96 430 124 484 Q204 500 288 498" fill="none" stroke="#fff8e6" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 15"/>
           <g stroke="#173f5f" stroke-width="3.5" stroke-linejoin="round">
-            <polygon points="168,150 198,102 228,150" fill="#bcd9f2"/>
-            <polygon points="198,102 211,123 198,132 186,122" fill="#ffffff" stroke="none"/>
+            <polygon points="140,104 184,38 228,104" fill="#bcd9f2"/>
+            <polygon points="184,38 199,61 184,71 170,60" fill="#ffffff" stroke="none"/>
           </g>
-          <ellipse cx="64" cy="168" rx="52" ry="40" fill="#bdeffd" stroke="#5db2f0" stroke-width="5"/>
-          <ellipse cx="72" cy="434" rx="50" ry="34" fill="#8fd8f2" stroke="#2b84d8" stroke-width="5"/>
-          <g fill="#2e8b57" stroke="#173f5f" stroke-width="3" stroke-linejoin="round">
-            <polygon points="150,205 172,258 128,258"/><polygon points="105,520 127,572 83,572"/>
-            <polygon points="325,150 345,198 305,198"/><polygon points="150,600 170,648 130,648"/>
+          <g stroke="#173f5f" stroke-width="3.5" stroke-linejoin="round">
+            <polygon points="46,150 53,88 74,88 81,150" fill="#ffffff"/>
+            <polygon points="50,120 77,120 79,136 48,136" fill="#e63946"/>
+            <rect x="52" y="72" width="24" height="17" rx="3" fill="#ffd93b"/>
+            <polygon points="48,72 64,55 80,72" fill="#e63946"/>
           </g>
-          <circle cx="184" cy="350" r="40" fill="#eaf5ff" stroke="#9fd0f5" stroke-width="5"/>
-          <circle cx="184" cy="350" r="16" fill="#8fd8f2" stroke="#2b84d8" stroke-width="4"/>
+          <path d="M78 79 L118 64 L118 96 Z" fill="#fff3b0" opacity=".55"/>
           <g stroke="#173f5f" stroke-width="4" stroke-linejoin="round">
-            <rect x="242" y="205" width="66" height="54" rx="8" fill="#ffd9e4"/>
-            <polygon points="235,207 275,172 315,207" fill="#e6396b"/>
-            <rect x="306" y="388" width="70" height="58" rx="9" fill="#ffe3ba"/>
-            <polygon points="299,390 341,354 383,390" fill="#8a5a2b"/>
+            <rect x="286" y="72" width="66" height="52" rx="8" fill="#e63946"/>
+            <polygon points="279,74 319,43 359,74" fill="#8a5a2b"/>
+            <rect x="306" y="92" width="26" height="32" fill="#ffffff"/>
+            <path d="M306 92 l26 32 M332 92 l-26 32" stroke="#e63946" stroke-width="4"/>
           </g>
-          <path d="M218 605 a62 54 0 0 1 124 0 Z" fill="#ffffff" stroke="#9fd0f5" stroke-width="6"/>
-          <path d="M240 578 q40-24 80 0 M230 598 q50-28 100 0" fill="none" stroke="#bcd9f2" stroke-width="5"/>
-          <rect x="263" y="578" width="34" height="28" rx="14" fill="#8a5a2b" stroke="#173f5f" stroke-width="4"/>
-          <circle cx="52" cy="56" r="26" fill="#ffd93b" stroke="#d98e04" stroke-width="5"/>
-          <g fill="#ffffff"><ellipse cx="300" cy="48" rx="48" ry="18"/><ellipse cx="335" cy="39" rx="32" ry="15"/></g>
+          <ellipse cx="70" cy="218" rx="54" ry="40" fill="#bdeffd" stroke="#5db2f0" stroke-width="5"/>
+          <path d="M38 218 q16-12 32 0 q16 12 32 0" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+          <g fill="#2e8b57" stroke="#173f5f" stroke-width="3" stroke-linejoin="round">
+            <polygon points="158,214 178,260 138,260"/><polygon points="202,206 222,252 182,252"/>
+            <polygon points="42,382 66,436 18,436"/><polygon points="76,376 100,430 52,430"/>
+            <polygon points="108,398 128,444 88,444"/>
+          </g>
+          <g fill="#ffffff"><circle cx="158" cy="214" r="6"/><circle cx="42" cy="382" r="7"/><circle cx="76" cy="376" r="6"/></g>
+          <circle cx="196" cy="322" r="42" fill="#eaf5ff" stroke="#9fd0f5" stroke-width="5"/>
+          <circle cx="196" cy="322" r="17" fill="#8fd8f2" stroke="#2b84d8" stroke-width="4"/>
+          <path d="M196 278 v-22 M176 267 q10 12 20 12 q10 0 20-12" fill="none" stroke="#5db2f0" stroke-width="6" stroke-linecap="round"/>
+          <g stroke="#173f5f" stroke-width="4" stroke-linejoin="round">
+            <rect x="278" y="198" width="62" height="52" rx="8" fill="#ffd9e4"/>
+            <polygon points="271,200 309,168 347,200" fill="#e6396b"/>
+            <rect x="292" y="330" width="70" height="56" rx="9" fill="#ffe3ba"/>
+            <polygon points="285,332 327,298 369,332" fill="#8a5a2b"/>
+            <rect x="86" y="458" width="76" height="56" rx="9" fill="#eadcff"/>
+            <polygon points="78,460 124,426 170,460" fill="#6d4fa1"/>
+          </g>
+          <circle cx="124" cy="448" r="12" fill="#ffd93b" stroke="#173f5f" stroke-width="3.5"/>
+          <path d="M226 528 a64 56 0 0 1 128 0 Z" fill="#ffffff" stroke="#9fd0f5" stroke-width="6"/>
+          <path d="M248 500 q42-24 84 0 M238 520 q52-28 104 0" fill="none" stroke="#bcd9f2" stroke-width="5"/>
+          <rect x="273" y="500" width="34" height="28" rx="14" fill="#8a5a2b" stroke="#173f5f" stroke-width="4"/>
+          <circle cx="124" cy="42" r="22" fill="#ffd93b" stroke="#d98e04" stroke-width="5"/>
+          <g fill="#ffffff"><ellipse cx="252" cy="38" rx="42" ry="16"/><ellipse cx="282" cy="30" rx="28" ry="13"/></g>
         </svg>
         <div class="map-compass" aria-hidden="true"><span>N</span><i>➤</i></div>
-        <button class="map-place place-pista" data-zone="pista" type="button">
+        <button class="map-place place-pista" data-zone="pista" type="button" aria-label="Ir a la Pista de hielo">
           <span class="map-pin"><span class="ico" data-icon="snow" aria-hidden="true"></span></span>
-          <span class="map-label">Pista de hielo</span><span class="map-here">Estás aquí</span>
+          <span class="map-label">Pista hielo</span><span class="map-here">Estás aquí</span>
         </button>
         <button class="map-place place-parque" data-zone="parque" type="button">
           <span class="map-pin"><span class="ico" data-icon="tree" aria-hidden="true"></span></span>
@@ -4718,9 +5185,9 @@
           <span class="map-pin"><span class="ico" data-icon="fountain" aria-hidden="true"></span></span>
           <span class="map-label">Plaza</span><span class="map-here">Estás aquí</span>
         </button>
-        <button class="map-place place-tiendas" data-zone="tiendas" type="button">
+        <button class="map-place place-tiendas" data-zone="tiendas" type="button" aria-label="Ir a la Plaza de tiendas">
           <span class="map-pin"><span class="ico" data-icon="bag" aria-hidden="true"></span></span>
-          <span class="map-label">Plaza de tiendas</span><span class="map-here">Estás aquí</span>
+          <span class="map-label">Tiendas</span><span class="map-here">Estás aquí</span>
         </button>
         <button class="map-place place-cafe" data-zone="cafe" type="button">
           <span class="map-pin"><span class="ico" data-icon="coffee" aria-hidden="true"></span></span>
@@ -4751,7 +5218,7 @@
           <span class="map-label">Mi nido</span><span class="map-here">Estás aquí</span>
         </button>
       </div>
-      <p class="map-hint">Toca un sitio del mapa para ir hasta allí 🐣</p>
+      <p class="map-hint">Toca un sitio para ir hasta allí 🐣 En el Faro, toca su puerta para entrar dentro 🗼</p>
     </div>
   </div>
 </div>
@@ -4767,6 +5234,18 @@
 </div>
 
 <div id="stampToast" role="status" aria-live="polite"></div>
+<div id="friendRequestToast" role="alertdialog" aria-labelledby="friendRequestTitle" aria-describedby="friendRequestSub">
+  <div class="fr-thumb" id="friendRequestThumb" aria-hidden="true"></div>
+  <div class="fr-main">
+    <div class="fr-title" id="friendRequestTitle">⭐ Petición de amistad</div>
+    <div class="fr-sub" id="friendRequestSub"></div>
+    <div class="fr-btns">
+      <button id="friendAcceptBtn" type="button">⭐ Aceptar</button>
+      <button id="friendRejectBtn" type="button">Rechazar</button>
+      <button id="friendLaterBtn" type="button">Ahora no</button>
+    </div>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -4797,10 +5276,26 @@ var store = {
    El número de versión se ve en la entrada y en el menú, y el
    registro de cambios cuenta qué trae cada versión: así siempre
    sabes si tu navegador cargó la última o una guardada en caché. */
-var VERSION = "2.11.2";
-var VERSION_NAME = "Depuración: minijuegos en línea arreglados";
+var VERSION = "2.12.0";
+var VERSION_NAME = "Escritorio a lo grande, escondite para 4 y faro entrable";
+function versionAtLeast(v, major, minor) {
+  var m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v || ""));
+  if (!m) return false;
+  return Number(m[1]) > major ||
+    (Number(m[1]) === major && Number(m[2]) >= minor);
+}
 var CHANGELOG = [
-  { version: "2.11.2", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+  { version: "2.12.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+    ["🪟 Escritorio a lo grande", "en navegador, las ventanas de los minijuegos y los catálogos aprovechan bien la pantalla: el juego llena su ventana sin grandes huecos vacíos arriba y abajo. Y al jugar contra bots o en solitario, la búsqueda de partida en línea desaparece de verdad y solo se ve tu partida."],
+    ["🌲 Escondite para 4", "el Escondite se rediseña como un claro del bosque nevado con pinos, roca, tienda, cabaña y farola. Juegan hasta 4 pollitos entre jugadores y bots: en cada ronda solo uno busca y tiene que encontrar a todos los demás. Sin jugadores, te acompañan 3 bots."],
+    ["⭐ Amistad con permiso", "añadir a un amigo ya no es de un solo lado: le llega una petición clara para aceptar o rechazar. Si la acepta, aparecéis en la lista de los dos; si la rechaza, no. Tu petición queda como pendiente hasta que responda, sin duplicados ni spam. Los pollitos del barrio siguen sin poder ser amigos, y tu lista guardada de antes se queda como está."],
+    ["🏠 Nidos de la isla", "en la app Amigos hay una lista pequeña con los nidos de todos los jugadores conectados: entra a visitarlos y ponles estrellitas. Tu calificación es tu nota personal y se guarda solo en este dispositivo, no se publica en la isla. El botón de dejar una postal en un nido visitado baja a una esquina, discreto, sin tapar la sala."],
+    ["🗼 Dentro del Faro", "ya se puede entrar al Faro tocando la puerta de la torre: dentro hay mirador panorámico al mar y a la isla, la lente brillante, escalera de caracol y el rincón del farero."],
+    ["🗺️ Mapa con aire", "las chinchetas del Mapa ya no están pegadas: etiquetas cortas, «Estás aquí» como insignia sin empujar a los vecinos y cada dibujo en su sitio."],
+    ["⌨️ Teclado sin encoger", "en móvil, al escribir en el chat la escena mantiene su tamaño: solo la caja de chat sube por encima del teclado, sin hacer pequeño ni deformar el juego."],
+    ["🏰 Colores de lujo", "con el Palacio de hielo o el Nido aurora puestos, los colores gratis de pared y suelo del catálogo aparecen desactivados, porque los nidos de lujo ya tienen sus colores especiales. Al volver al Nido clásico se pueden escoger otra vez, con tus colores conservados."]
+  ] },
+  { version: "2.11.2", date: "17 de diciembre de 2026", name: "Depuración: minijuegos en línea arreglados", items: [
     ["🌐 Minijuegos en línea, por fin", "había un error escondido: al abrir la Carrera, la Memoria, el Concurso de baile o el Escondite, tu «busco rival» se descartaba por el camino y nunca se emparejaba nadie, aunque hubiera otro pollito esperando en la misma sala. Ya está arreglado: si otro jugador abre el mismo juego, os encontráis en la sala de espera y la partida empieza."],
     ["🧹 Depuración general", "repaso completo de la isla: los mensajes raros que lleguen por el relevo ya no dan errores, el saldo de «Mi mascota» se actualiza al momento, la misión de visitar zonas cuenta también el Faro, la Montaña, la Granja y el Bosque, los títulos de las apps del PioMóvil ya no se cortan («Minijue…») y en la pizarra de la Cafetería se lee el menú entero. Tu partida guardada no cambia."]
   ] },
@@ -4963,6 +5458,7 @@ function makeTokenBucket(capacity, refillPerSec) {
 var canSendChat = makeTokenBucket(5, 0.5);
 var canSendAction = makeTokenBucket(6, 1);
 var canSendSocial = makeTokenBucket(3, 0.34);
+var canSendFriend = makeTokenBucket(6, 0.2);
 
 /* ---------- Aspecto ---------- */
 var COLORS = [
@@ -6461,12 +6957,150 @@ function sceneryFaro() {
     var rx = W * (0.31 + rp * 0.067);
     s += '<path d="M' + n1(rx) + ' ' + n1(FT + FH * 0.02) + ' V' + n1(FT + FH * 0.14) + '" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>';
   }
+  /* Cartelito en la puerta: dentro también hay faro */
+  var fsDoor = clamp(Math.min(W, H) * 0.03, 10, 20);
+  s += '<rect x="' + n1(lx - fsDoor * 2.1) + '" y="' + n1(lBase - H * 0.175) +
+    '" width="' + n1(fsDoor * 4.2) + '" height="' + n1(fsDoor * 1.45) +
+    '" rx="' + n1(fsDoor * 0.45) + '" fill="#e63946" stroke="' + INK +
+    '" stroke-width="3.2"/>' +
+    '<text x="' + n1(lx) + '" y="' + n1(lBase - H * 0.175 + fsDoor * 1.02) +
+    '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
+    n1(fsDoor) + '" fill="#ffffff">ENTRA</text>';
   var fs2 = clamp(Math.min(W, H) * 0.034, 11, 24);
   s += '<rect x="' + n1(W * 0.64 - fs2 * 3.4) + '" y="' + n1(FT - fs2 * 1.9) + '" width="' + n1(fs2 * 6.8) +
     '" height="' + n1(fs2 * 1.55) + '" rx="' + n1(fs2 * 0.5) + '" fill="#155aab" stroke="' + INK + '" stroke-width="3.4"/>' +
     '<text x="' + n1(W * 0.64) + '" y="' + n1(FT - fs2 * 0.82) + '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
     n1(fs2) + '" fill="#ffffff">MIRADOR</text>';
   s += snowSparkles(23, 12);
+  return s + "</svg>";
+}
+
+/* ---------- Interior del Faro: mirador y lente ---------- */
+function sceneryFaroInterior() {
+  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+  s += '<defs>' +
+    '<linearGradient id="faroIntWall" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#fff3d9"/><stop offset="1" stop-color="#f2d5a7"/></linearGradient>' +
+    '<linearGradient id="faroIntSky" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#8fd8f2"/><stop offset=".62" stop-color="#dff3ff"/>' +
+    '<stop offset=".63" stop-color="#2b84d8"/><stop offset="1" stop-color="#155aab"/></linearGradient>' +
+    '<linearGradient id="faroIntFloor" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#c98d54"/><stop offset="1" stop-color="#8a5a2b"/></linearGradient>' +
+    '</defs>';
+  /* Pared curva de la torre, con franjas del faro */
+  s += '<rect x="0" y="0" width="' + W + '" height="' + n1(FT) + '" fill="url(#faroIntWall)"/>';
+  [0.16, 0.42].forEach(function (f) {
+    s += '<path d="M0 ' + n1(FT * f) + ' Q' + n1(W * 0.5) + ' ' + n1(FT * (f + 0.07)) +
+      ' ' + W + ' ' + n1(FT * f) + ' L' + W + ' ' + n1(FT * (f + 0.13)) +
+      ' Q' + n1(W * 0.5) + ' ' + n1(FT * (f + 0.2)) + ' 0 ' + n1(FT * (f + 0.13)) +
+      ' Z" fill="#e63946" opacity=".82"/>';
+  });
+  s += '<path d="M0 0 H' + W + ' V' + n1(H * 0.045) + ' Q' + n1(W * 0.5) + ' ' +
+    n1(H * 0.1) + ' 0 ' + n1(H * 0.045) + ' Z" fill="#8a5a2b"/>';
+  /* Gran ventana-mirador: mar, isla, montaña y plaza a lo lejos */
+  var wx0 = W * 0.34, wx1 = W * 0.9, wy0 = H * 0.09, wy1 = FT - H * 0.035;
+  s += '<path d="M' + n1(wx0) + ' ' + n1(wy1) + ' V' + n1(wy0 + H * 0.12) +
+    ' Q' + n1(wx0) + ' ' + n1(wy0) + ' ' + n1((wx0 + wx1) / 2) + ' ' + n1(wy0) +
+    ' Q' + n1(wx1) + ' ' + n1(wy0) + ' ' + n1(wx1) + ' ' + n1(wy0 + H * 0.12) +
+    ' V' + n1(wy1) + ' Z" fill="url(#faroIntSky)" stroke="' + INK + '" stroke-width="5"/>';
+  s += '<circle cx="' + n1(W * 0.8) + '" cy="' + n1(H * 0.19) + '" r="' +
+    n1(Math.min(W, H) * 0.035) + '" fill="#ffd93b" stroke="#d98e04" stroke-width="3.5"/>';
+  s += '<polygon points="' + n1(W * 0.42) + ',' + n1(FT - H * 0.16) + ' ' +
+    n1(W * 0.55) + ',' + n1(H * 0.24) + ' ' + n1(W * 0.68) + ',' +
+    n1(FT - H * 0.16) + '" fill="#bcd9f2" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+    '<polygon points="' + n1(W * 0.55) + ',' + n1(H * 0.24) + ' ' +
+    n1(W * 0.585) + ',' + n1(H * 0.315) + ' ' + n1(W * 0.55) + ',' +
+    n1(H * 0.345) + ' ' + n1(W * 0.518) + ',' + n1(H * 0.31) + '" fill="#ffffff"/>';
+  s += '<path d="M' + n1(wx0 + 8) + ' ' + n1(FT - H * 0.13) + ' Q' + n1(W * 0.55) + ' ' +
+    n1(FT - H * 0.22) + ' ' + n1(wx1 - 8) + ' ' + n1(FT - H * 0.13) +
+    ' L' + n1(wx1 - 8) + ' ' + n1(wy1 - 4) + ' L' + n1(wx0 + 8) + ' ' +
+    n1(wy1 - 4) + ' Z" fill="#ffffff" opacity=".92"/>';
+  [[0.46, 0.16], [0.72, 0.13], [0.82, 0.17]].forEach(function (pt) {
+    var px = W * pt[0], py = FT - H * pt[1], ps = Math.min(W, H) * 0.045;
+    s += '<polygon points="' + n1(px) + ',' + n1(py - ps) + ' ' + n1(px + ps * 0.55) +
+      ',' + n1(py) + ' ' + n1(px - ps * 0.55) + ',' + n1(py) +
+      '" fill="#2e8b57" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>';
+  });
+  for (var wv = 0; wv < 5; wv++) {
+    var wvx = W * (0.4 + wv * 0.1), wvy = FT - H * (0.075 + (wv % 2) * 0.025);
+    s += '<path d="M' + n1(wvx) + ' ' + n1(wvy) + ' q' + n1(W * 0.016) + ' -6 ' +
+      n1(W * 0.032) + ' 0 q' + n1(W * 0.016) + ' -6 ' + n1(W * 0.032) +
+      ' 0" fill="none" stroke="#dff3ff" stroke-width="3" stroke-linecap="round" opacity=".9"/>';
+  }
+  /* Marcos de la ventana */
+  s += '<path d="M' + n1((wx0 + wx1) / 2) + ' ' + n1(wy0 + 4) + ' V' + n1(wy1) +
+    ' M' + n1(wx0 + 4) + ' ' + n1((wy0 + wy1) / 2) + ' H' + n1(wx1 - 4) +
+    '" stroke="#6e4a22" stroke-width="6" stroke-linecap="round"/>';
+  /* Lente del faro brillando a la izquierda de la ventana */
+  var lensX = W * 0.255, lensY = H * 0.27, lensR = Math.min(W, H) * 0.085;
+  s += '<circle cx="' + n1(lensX) + '" cy="' + n1(lensY) + '" r="' + n1(lensR * 1.45) +
+    '" fill="#fff3b0" opacity=".55"/>' +
+    '<circle cx="' + n1(lensX) + '" cy="' + n1(lensY) + '" r="' + n1(lensR) +
+    '" fill="#ffd93b" stroke="' + INK + '" stroke-width="4.5"/>' +
+    '<circle cx="' + n1(lensX) + '" cy="' + n1(lensY) + '" r="' + n1(lensR * 0.62) +
+    '" fill="#fff8d6" stroke="#d98e04" stroke-width="3.5"/>' +
+    '<circle cx="' + n1(lensX) + '" cy="' + n1(lensY) + '" r="' + n1(lensR * 0.3) +
+    '" fill="#ffffff"/>' +
+    '<path d="M' + n1(lensX) + ' ' + n1(lensY + lensR) + ' V' + n1(FT - H * 0.02) +
+    '" stroke="#6e4a22" stroke-width="7" stroke-linecap="round"/>';
+  /* Escalera de caracol decorativa a la derecha */
+  for (var st = 0; st < 6; st++) {
+    var sx = W * (0.925 - st * 0.012), sy = FT - H * (0.04 + st * 0.075);
+    s += '<rect x="' + n1(sx - W * 0.045) + '" y="' + n1(sy) + '" width="' +
+      n1(W * 0.09) + '" height="' + n1(Math.max(7, H * 0.018)) +
+      '" rx="5" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3"/>';
+  }
+  s += '<path d="M' + n1(W * 0.955) + ' ' + n1(FT) + ' V' + n1(H * 0.14) +
+    '" stroke="#6e4a22" stroke-width="6" stroke-linecap="round"/>';
+  /* Puerta de salida a la izquierda */
+  var dx0 = W * 0.055, dx1 = W * 0.175, dy0 = H * 0.24, dy1 = FT + FH * 0.08;
+  s += '<path d="M' + n1(dx0) + ' ' + n1(dy1) + ' V' + n1(dy0 + H * 0.08) +
+    ' Q' + n1(dx0) + ' ' + n1(dy0) + ' ' + n1((dx0 + dx1) / 2) + ' ' + n1(dy0) +
+    ' Q' + n1(dx1) + ' ' + n1(dy0) + ' ' + n1(dx1) + ' ' + n1(dy0 + H * 0.08) +
+    ' V' + n1(dy1) + ' Z" fill="#6e4a22" stroke="' + INK + '" stroke-width="4.5"/>' +
+    '<path d="M' + n1((dx0 + dx1) / 2) + ' ' + n1(dy0 + 8) + ' V' + n1(dy1 - 6) +
+    '" stroke="#4a2c14" stroke-width="3.4"/>' +
+    '<circle cx="' + n1(dx1 - W * 0.018) + '" cy="' + n1((dy0 + dy1) / 2) +
+    '" r="' + n1(Math.min(W, H) * 0.014) + '" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.8"/>';
+  var fsOut = clamp(Math.min(W, H) * 0.028, 10, 19);
+  s += '<rect x="' + n1((dx0 + dx1) / 2 - fsOut * 2.2) + '" y="' + n1(dy0 - fsOut * 1.75) +
+    '" width="' + n1(fsOut * 4.4) + '" height="' + n1(fsOut * 1.45) +
+    '" rx="' + n1(fsOut * 0.45) + '" fill="#155aab" stroke="' + INK + '" stroke-width="3.2"/>' +
+    '<text x="' + n1((dx0 + dx1) / 2) + '" y="' + n1(dy0 - fsOut * 0.72) +
+    '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
+    n1(fsOut) + '" fill="#ffffff">SALIR</text>';
+  /* Mapa del farero y lucecitas */
+  s += '<rect x="' + n1(W * 0.205) + '" y="' + n1(H * 0.43) + '" width="' + n1(W * 0.11) +
+    '" height="' + n1(H * 0.16) + '" rx="8" fill="#eaf5ff" stroke="#6e4a22" stroke-width="4"/>' +
+    '<path d="M' + n1(W * 0.22) + ' ' + n1(H * 0.55) + ' Q' + n1(W * 0.26) + ' ' +
+    n1(H * 0.47) + ' ' + n1(W * 0.3) + ' ' + n1(H * 0.55) +
+    '" fill="none" stroke="#2b84d8" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="2 7"/>' +
+    '<circle cx="' + n1(W * 0.235) + '" cy="' + n1(H * 0.5) + '" r="5" fill="#e63946"/>';
+  s += '<path d="M' + n1(W * 0.2) + ' ' + n1(H * 0.1) + ' Q' + n1(W * 0.55) + ' ' +
+    n1(H * 0.18) + ' ' + n1(W * 0.93) + ' ' + n1(H * 0.09) +
+    '" fill="none" stroke="#6e4a22" stroke-width="3"/>';
+  for (var li = 0; li < 9; li++) {
+    var lx2 = W * (0.24 + li * 0.082);
+    var ly2 = H * (0.125 + Math.sin(li / 8 * Math.PI) * 0.035);
+    s += '<circle cx="' + n1(lx2) + '" cy="' + n1(ly2) + '" r="' +
+      n1(Math.min(W, H) * 0.011) + '" fill="' +
+      ["#ffd93b", "#ff8fab", "#8fd8f2"][li % 3] + '" stroke="#6e4a22" stroke-width="2"/>';
+  }
+  /* Suelo de madera y alfombra redonda */
+  s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + FH + '" fill="url(#faroIntFloor)"/>';
+  for (var pl = 1; pl < 9; pl++)
+    s += '<path d="M' + n1(W * pl / 9) + ' ' + n1(FT) + ' L' +
+      n1(W * (pl / 9 + (pl - 4.5) * 0.018)) + ' ' + H + '" stroke="#6e4a22" stroke-width="3.2" opacity=".65"/>';
+  [0.32, 0.62, 0.86].forEach(function (fy) {
+    s += '<path d="M0 ' + n1(FT + FH * fy) + ' H' + W + '" stroke="#6e4a22" stroke-width="3.2" opacity=".55"/>';
+  });
+  s += '<ellipse cx="' + n1(W * 0.52) + '" cy="' + n1(FT + FH * 0.58) + '" rx="' +
+    n1(W * 0.3) + '" ry="' + n1(FH * 0.3) + '" fill="#e6396b" opacity=".88"/>' +
+    '<ellipse cx="' + n1(W * 0.52) + '" cy="' + n1(FT + FH * 0.58) + '" rx="' +
+    n1(W * 0.24) + '" ry="' + n1(FH * 0.22) + '" fill="#ff8fab"/>' +
+    '<ellipse cx="' + n1(W * 0.52) + '" cy="' + n1(FT + FH * 0.58) + '" rx="' +
+    n1(W * 0.16) + '" ry="' + n1(FH * 0.14) + '" fill="#ffd9e4"/>';
   return s + "</svg>";
 }
 
@@ -7329,8 +7963,15 @@ var FURNITURE_BOSQUE = [
   { u: 0.3, v: 0.5, w: 0.13, svg: furnBush },
   { u: 0.06, v: 0.44, w: 0.055, svg: furnLamp }
 ];
-var FURNITURE_BY_ZONE = { plaza: FURNITURE, tiendas: FURNITURE_TIENDAS, cafe: FURNITURE_CAFE, parque: FURNITURE_PARQUE, pista: FURNITURE_PISTA, disco: FURNITURE_DISCO, faro: FURNITURE_FARO, montana: FURNITURE_MONTANA, granja: FURNITURE_GRANJA, bosque: FURNITURE_BOSQUE, nido: [] };
-var ROOM_SCENERY = { plaza: sceneryPlaza, tiendas: sceneryTiendas, cafe: sceneryCafe, parque: sceneryParque, pista: sceneryPista, disco: sceneryDisco, faro: sceneryFaro, montana: sceneryMontana, granja: sceneryGranja, bosque: sceneryBosque, nido: sceneryNido };
+var FURNITURE_FARO_INT = [
+  { u: 0.68, v: 0.62, w: 0.16, svg: furnTelescope },
+  { u: 0.45, v: 0.86, w: 0.2, svg: furnBench },
+  { u: 0.93, v: 0.55, w: 0.085, svg: furnPlant },
+  { u: 0.25, v: 0.9, w: 0.13, svg: furnCrate },
+  { u: 0.88, v: 0.35, w: 0.17, svg: furnShelf }
+];
+var FURNITURE_BY_ZONE = { plaza: FURNITURE, tiendas: FURNITURE_TIENDAS, cafe: FURNITURE_CAFE, parque: FURNITURE_PARQUE, pista: FURNITURE_PISTA, disco: FURNITURE_DISCO, faro: FURNITURE_FARO, faroInt: FURNITURE_FARO_INT, montana: FURNITURE_MONTANA, granja: FURNITURE_GRANJA, bosque: FURNITURE_BOSQUE, nido: [] };
+var ROOM_SCENERY = { plaza: sceneryPlaza, tiendas: sceneryTiendas, cafe: sceneryCafe, parque: sceneryParque, pista: sceneryPista, disco: sceneryDisco, faro: sceneryFaro, faroInt: sceneryFaroInterior, montana: sceneryMontana, granja: sceneryGranja, bosque: sceneryBosque, nido: sceneryNido };
 
 function clearFurniture() {
   document.querySelectorAll("#actors .furniture").forEach(function (el) { el.remove(); });
@@ -7445,13 +8086,30 @@ function positionRoomButtons(zoneId) {
   } else if (zoneId === "bosque") {
     /* El cartel ESCONDITE junto a la fogata */
     placeBoard($("#hideSignBtn"), 0.15, 0.84, 0.19, 120, 92, 4, 2, 112, 44);
+  } else if (zoneId === "faro" || zoneId === "faroInt") {
+    /* Solo la puerta de la torre entra/sale: tocar la terraza,
+       el telescopio o el mirador solo hace caminar */
+    var g2 = roomGeom, W2 = g2.w, H2 = g2.h, FT2 = g2.floorTop, FH2 = H2 - FT2;
+    var btn = $("#faroDoorBtn"), bx, by, bw, bh;
+    if (zoneId === "faro") {
+      var lx = W2 * 0.17, lw = Math.min(W2 * 0.13, H2 * 0.24);
+      var lBase = FT2 + FH2 * 0.07;
+      bw = Math.max(56, lw * 0.42); bh = Math.max(68, H2 * 0.16);
+      bx = lx - bw / 2; by = lBase - bh;
+    } else {
+      bx = W2 * 0.04; by = H2 * 0.2;
+      bw = Math.max(64, W2 * 0.15); bh = FT2 + FH2 * 0.08 - by;
+    }
+    btn.style.clipPath = "none";
+    btn.style.left = bx + "px"; btn.style.top = by + "px";
+    btn.style.width = bw + "px"; btn.style.height = bh + "px";
   }
 }
 function layoutRoom(zoneId) {
   var gameEl = $("#game"), stage = $("#stage");
   var gr = gameEl.getBoundingClientRect(), wr = worldEl.getBoundingClientRect();
   if (!gr.width || !gr.height || !stage) return;
-  var floorFrac = { plaza: 0.52, tiendas: 0.52, cafe: 0.56, parque: 0.5, pista: 0.5, disco: 0.54, faro: 0.52, montana: 0.5, granja: 0.52, bosque: 0.5, nido: 0.54 }[zoneId] || 0.52;
+  var floorFrac = { plaza: 0.52, tiendas: 0.52, cafe: 0.56, parque: 0.5, pista: 0.5, disco: 0.54, faro: 0.52, faroInt: 0.56, montana: 0.5, granja: 0.52, bosque: 0.5, nido: 0.54 }[zoneId] || 0.52;
   /* Encuadre tipo Club Penguin en navegador: la sala es un
      escenario enmarcado con proporción controlada (entre 0,80
      y 1,68), centrado sobre el azul de la página y con la
@@ -7580,12 +8238,18 @@ var ZONES = {
       { x: 80.6, y: 76.5, rx: 10, ry: 3.2 }, { x: 66.2, y: 89.4, rx: 8, ry: 2.8 },
       { x: 32, y: 75, rx: 6, ry: 2.4 }, { x: 10.4, y: 72.7, rx: 3.2, ry: 2 }],
     left: "pista", right: "parque" },
+  faroInt: { name: "Interior del Faro", minY: 60,
+    /* telescopio, banco, planta, caja y estantería */
+    obstacles: [{ x: 66.2, y: 81.1, rx: 6, ry: 2.6 }, { x: 45.5, y: 89.2, rx: 8, ry: 2.8 },
+      { x: 88.7, y: 78.7, rx: 4, ry: 2.2 }, { x: 27.5, y: 90.6, rx: 6, ry: 2.6 },
+      { x: 84.2, y: 71.9, rx: 7, ry: 2.6 }],
+    left: "faro", right: null },
   nido: { name: "Mi nido", minY: 58,
     /* sin obstáculos: tus muebles decoran, no bloquean */
     obstacles: [],
     left: "plaza", right: null }
 };
-var ZONE_LABEL = { parque: "Parque", plaza: "Plaza", tiendas: "Plaza de tiendas", cafe: "Cafetería", pista: "Pista de hielo", disco: "Discoteca", faro: "Faro", montana: "Montaña", granja: "Granja", bosque: "Bosque", nido: "Mi nido" };
+var ZONE_LABEL = { parque: "Parque", plaza: "Plaza", tiendas: "Plaza de tiendas", cafe: "Cafetería", pista: "Pista de hielo", disco: "Discoteca", faro: "Faro", faroInt: "Interior del Faro", montana: "Montaña", granja: "Granja", bosque: "Bosque", nido: "Mi nido" };
 
 /* ---------- Estado ---------- */
 var myId = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -7998,7 +8662,7 @@ var STAMP_DEFS = [
   { id: "guerra-nieve", icon: "snowball", color: "#1b6ac9", bg: "#dcefff",
     name: "Guerra de nieve", hint: "Acierta 15 bolas de nieve en total." },
   { id: "amigo", icon: "star", color: "#d98e04", bg: "#fff3d6",
-    name: "Primer amigo", hint: "Añade a un jugador real a tu lista de amigos desde su tarjeta." },
+    name: "Primer amigo", hint: "Envía una petición de amistad a un jugador real y que la acepte." },
   { id: "postal", icon: "mail", color: "#e6396b", bg: "#ffe3ec",
     name: "Postal con cariño", hint: "Envía o recibe una postal en la isla." },
   { id: "temporada", icon: "calendar", color: "#b01e4b", bg: "#ffe3ec",
@@ -8142,8 +8806,8 @@ function ensureMissionToday() {
   stampsState.mission = { date: key, progress: 0, zones: [], claimed: false };
   /* Si ya estás dentro y el reto es visitar zonas, la tuya cuenta */
   if (entered && todayMission().event === "zones" &&
-      (me.zone === "plaza" || me.zone === "tiendas" || me.zone === "cafe" || me.zone === "parque" || me.zone === "pista" || me.zone === "disco" || me.zone === "faro" || me.zone === "montana" || me.zone === "granja" || me.zone === "bosque"))
-    stampsState.mission.zones.push(me.zone);
+      (me.zone === "plaza" || me.zone === "tiendas" || me.zone === "cafe" || me.zone === "parque" || me.zone === "pista" || me.zone === "disco" || me.zone === "faro" || me.zone === "faroInt" || me.zone === "montana" || me.zone === "granja" || me.zone === "bosque"))
+    stampsState.mission.zones.push(me.zone === "faroInt" ? "faro" : me.zone);
   saveStamps();
 }
 function missionProgressValue() {
@@ -8266,6 +8930,8 @@ function stampEvent(type, data) {
     if ((data.moves || 99) <= 9) grantStamp("memoria-perfecta");
     missionProgressEvent("memory");
   } else if (type === "zone") {
+    /* El interior cuenta como Faro, no como zona extra */
+    if (data.zone === "faroInt") data.zone = "faro";
     /* Cuentan las zonas de la isla; tu nido es tu casa */
     if (data.zone === "plaza" || data.zone === "tiendas" || data.zone === "cafe" ||
         data.zone === "parque" || data.zone === "pista" || data.zone === "disco" ||
@@ -8467,20 +9133,32 @@ updateMissionIndicator();
 var keys = {};
 
 var worldEl = $("#world"), stageEl = $("#stage"), actorsEl = $("#actors"), particlesEl = $("#particles");
+/* Teclado móvil: se recuerda el alto completo sin teclado.
+   Al abrirlo, la escena conserva ese tamaño y solo la barra
+   de chat sube por encima del teclado (ver updateViewportHeight). */
+var stableViewportH = window.innerHeight;
+var stableViewportW = window.innerWidth;
+var keyboardOpen = false, keyboardInset = 0, keyboardShift = 0;
 var fitQueued = false;
 function fitScenery() {
+  if (updateViewportHeight()) return; /* teclado: no recalcular la sala */
   if (fitQueued) return;
   fitQueued = true;
   requestAnimationFrame(function () {
     fitQueued = false;
+    if (keyboardOpen) return;
     var r = worldEl.getBoundingClientRect();
     if (!r.width || !r.height) return;
     layoutRoom(me.zone);
   });
 }
 window.addEventListener("resize", fitScenery);
-window.addEventListener("orientationchange", fitScenery);
-if (window.visualViewport) window.visualViewport.addEventListener("resize", fitScenery);
+window.addEventListener("orientationchange", function () {
+  setTimeout(function () { updateViewportHeight(true); fitScenery(); }, 80);
+  setTimeout(function () { updateViewportHeight(true); fitScenery(); }, 350);
+});
+if (window.visualViewport)
+  window.visualViewport.addEventListener("resize", fitScenery);
 
 /* ---------- Actores en el DOM ---------- */
 function createActorEl(a) {
@@ -9185,28 +9863,59 @@ $("#quickClose").addEventListener("click", function () { toggleQuickBar(false); 
 /* Tocar fuera del panel (en la sala que se ve a la izquierda) lo cierra */
 $("#quickBackdrop").addEventListener("pointerdown", function () { toggleQuickBar(false); });
 
-/* Altura visible real: con el teclado abierto en el móvil, el
-   juego se encoge a lo que se ve y la caja de escribir queda
-   justo encima del teclado, nunca tapada por él ni por la barra
-   inferior del teléfono */
-function updateViewportHeight() {
+/* Alto estable del juego. En móvil, visualViewport se encoge
+   al abrir el teclado (y en iOS además se desplaza): antes eso
+   encogía toda la escena. Ahora --vvh conserva el alto sin
+   teclado, la sala no se recalcula y la barra de chat se
+   traslada justo encima del teclado con --keyboard-shift. */
+function updateViewportHeight(forceStable) {
   var vv = window.visualViewport;
-  var h = vv ? vv.height : window.innerHeight;
-  document.documentElement.style.setProperty("--vvh", Math.round(h) + "px");
-  document.documentElement.style.setProperty("--vv-top",
-    Math.round(vv ? vv.offsetTop : 0) + "px");
+  var visualH = vv ? vv.height : window.innerHeight;
+  var offsetTop = vv ? vv.offsetTop : 0;
+  var layoutH = window.innerHeight;
+  var width = window.innerWidth;
+  var coarse = window.matchMedia &&
+    window.matchMedia("(pointer: coarse)").matches;
+  if (forceStable || Math.abs(width - stableViewportW) > 2) {
+    stableViewportH = layoutH;
+    stableViewportW = width;
+  }
+  var inset = 0;
+  if (coarse && vv) {
+    inset = Math.max(0, stableViewportH - (visualH + offsetTop));
+    if (inset <= 80) {
+      /* Barra del navegador que aparece/desaparece, no teclado:
+         el alto útil manda y la escena se adapta como siempre */
+      stableViewportH = Math.round(visualH + offsetTop);
+      inset = 0;
+    }
+  } else {
+    stableViewportH = layoutH;
+    stableViewportW = width;
+  }
+  keyboardInset = Math.round(inset);
+  keyboardOpen = keyboardInset > 80;
+  keyboardShift = keyboardOpen ? keyboardInset + Math.round(offsetTop) : 0;
+  var rootStyle = document.documentElement.style;
+  rootStyle.setProperty("--vvh", Math.round(stableViewportH) + "px");
+  rootStyle.setProperty("--vv-top", Math.round(offsetTop) + "px");
+  rootStyle.setProperty("--keyboard-inset", keyboardInset + "px");
+  rootStyle.setProperty("--keyboard-shift", keyboardShift + "px");
+  document.body.classList.toggle("keyboard-open", keyboardOpen);
+  return keyboardOpen;
 }
-updateViewportHeight();
-window.addEventListener("resize", updateViewportHeight);
-window.addEventListener("orientationchange", function () {
-  setTimeout(updateViewportHeight, 60);
-});
+updateViewportHeight(true);
 if (window.visualViewport) {
-  window.visualViewport.addEventListener("resize", updateViewportHeight);
-  window.visualViewport.addEventListener("scroll", updateViewportHeight);
+  window.visualViewport.addEventListener("scroll", function () {
+    updateViewportHeight();
+  });
 }
 $("#chatInput").addEventListener("focus", function () {
   toggleQuickBar(false);
+  setTimeout(updateViewportHeight, 60);
+  setTimeout(updateViewportHeight, 350);
+});
+$("#chatInput").addEventListener("blur", function () {
   setTimeout(updateViewportHeight, 60);
   setTimeout(updateViewportHeight, 350);
 });
@@ -9221,7 +9930,7 @@ function renderPlayerCard() {
   $("#cardKind").textContent = (a.kind === "bot" ? "🐣 Pollito del barrio" : "🟢 Jugador en línea") +
     " · " + (a.zone === "nido"
       ? (a.nestHost === a.id ? "en su nido" : "de visita en un nido")
-      : ZONES[a.zone].name);
+      : a.zone === "faroInt" ? "dentro del Faro" : ZONES[a.zone].name);
   var wearing = accsNames(normalizeAccs(a.accs));
   $("#cardWearing").textContent = "Plumas " + colorOf(a.color).id +
     (wearing.length ? " · con " + wearing.join(" + ") : " · sin accesorios");
@@ -9255,10 +9964,41 @@ function renderPlayerCard() {
   friendBtn.style.display = a.kind === "bot" ? "none" : "";
   $("#cardPostBtn").style.display = a.kind === "bot" ? "none" : "";
   var friend = isFriend(a.name);
-  friendBtn.textContent = friend ? "⭐ Amigo ✓ · Quitar" : "⭐ Añadir amigo";
+  var inReq = a.kind === "remote" ? pendingIn(a.name) : null;
+  var outReq = a.kind === "remote" ? pendingOut(a.name) : null;
+  var cooldown = a.kind === "remote" ? friendCooldownUntil(a.name) : 0;
+  var friendNote = $("#cardFriendNote");
+  friendBtn.disabled = false;
+  if (friend) {
+    friendBtn.textContent = "⭐ Amigo ✓ · Quitar";
+    friendNote.textContent = "Sois amigos: estáis en la lista de los dos.";
+  } else if (inReq) {
+    friendBtn.textContent = "⭐ Aceptar amistad";
+    friendNote.textContent = a.name + " te ha enviado una petición. Si aceptas, estaréis en la lista de los dos; también puedes rechazarla en la app Amigos.";
+  } else if (outReq && outReq.accepted) {
+    friendBtn.textContent = "⭐ Añadir ahora";
+    friendNote.textContent = a.name + " aceptó tu petición. Haz sitio en tu lista si hace falta y añádele.";
+  } else if (outReq) {
+    friendBtn.textContent = "⏳ Petición enviada · Cancelar";
+    friendNote.textContent = "Petición pendiente: seréis amigos cuando " + a.name + " la acepte.";
+  } else if (cooldown) {
+    friendBtn.textContent = "⭐ Espera para pedir amistad";
+    friendBtn.disabled = true;
+    friendNote.textContent = a.name + " rechazó tu petición hace poco; podrás volver a pedírsela dentro de un rato.";
+  } else if (a.kind === "remote" && !versionAtLeast(a.version, 2, 12)) {
+    friendBtn.textContent = "⭐ Añadir amigo";
+    friendNote.textContent = a.name + " tiene una versión antigua que aún no entiende las peticiones de amistad.";
+  } else {
+    friendBtn.textContent = "⭐ Enviar petición de amistad";
+    friendNote.textContent = a.kind === "bot" ? "" :
+      "Solo seréis amigos si " + a.name + " acepta tu petición.";
+  }
   friendBtn.setAttribute("aria-pressed", String(friend));
   friendBtn.setAttribute("aria-label",
-    (friend ? "Quitar a " : "Añadir a ") + a.name + (friend ? " de tu lista de amigos" : " a tu lista de amigos"));
+    friend ? "Quitar a " + a.name + " de tu lista de amigos"
+      : inReq ? "Aceptar la petición de amistad de " + a.name
+      : outReq && !outReq.accepted ? "Cancelar tu petición de amistad a " + a.name
+      : "Enviar una petición de amistad a " + a.name);
 }
 function openPlayerCard(a) {
   cardTargetId = a.id;
@@ -9322,6 +10062,24 @@ $("#cardSnowBtn").addEventListener("click", function () {
 $("#cardFriendBtn").addEventListener("click", function () {
   var a = actors[cardTargetId];
   if (!a) { closePlayerCard(); return; }
+  var outReq = pendingOut(a.name);
+  if (outReq && !outReq.accepted && !isFriend(a.name)) {
+    cancelFriendRequest(a.name);
+    return;
+  }
+  if (outReq && outReq.accepted && !isFriend(a.name)) {
+    if (addFriendRecord(a.name, a.color, a.accs)) {
+      friendReqOut = friendReqOut.filter(function (r) { return r !== outReq; });
+      saveFriendRequests();
+      queueToast("star", "⭐ ¡" + a.name + " y tú sois amigos!",
+        "Ya estáis en la lista de amigos de los dos.", "sparkle");
+    } else {
+      queueToast("star", "⭐ Tu lista está llena",
+        "Quita a algún amigo para añadir a " + a.name + ".", null);
+    }
+    refreshFriendUI();
+    return;
+  }
   toggleFriend(a);
 });
 $("#cardPostBtn").addEventListener("click", function () {
@@ -9878,7 +10636,7 @@ function sfxStep() {
   var t = audioCtx.currentTime + 0.01;
   if (me.zone === "pista") {
     noiseHit(t, 0.2, 0.03, "bandpass", stepSide > 0 ? 2400 : 2900, 1800, "sfx");
-  } else if (me.zone === "cafe" || me.zone === "nido" || me.zone === "disco") {
+  } else if (me.zone === "cafe" || me.zone === "nido" || me.zone === "disco" || me.zone === "faroInt") {
     tone(stepSide > 0 ? 190 : 165, t, 0.09, "sine", 0.05, "sfx", 120);
     noiseHit(t, 0.05, 0.025, "bandpass", 900, 600, "sfx");
   } else {
@@ -10040,6 +10798,7 @@ function musicScheduler() {
     musicStep = (musicStep + 1) % 32;
   }
 }
+MUSIC.faroInt = MUSIC.faro; /* dentro suena la misma calma */
 function startMusic(zoneId) {
   if (!soundOn || !entered || !ensureAudio()) return;
   if (musicZone === zoneId && musicTimer) return;
@@ -10125,7 +10884,7 @@ document.addEventListener("click", function (e) {
   if (btn.classList.contains("action-btn") || btn.classList.contains("quick-chip") ||
       btn.classList.contains("buy-btn") || btn.classList.contains("zone-btn") ||
       btn.classList.contains("sign")) return;
-  if (btn.id === "stallBtn" || btn.id === "petStallBtn" || btn.id === "pondSignBtn" || btn.id === "raceSignBtn" || btn.id === "catchSignBtn" || btn.id === "memorySignBtn" || btn.id === "cafeBtn" || btn.id === "discoBtn" || btn.id === "danceSignBtn" || btn.id === "sledSignBtn" || btn.id === "hideSignBtn") return;
+  if (btn.id === "stallBtn" || btn.id === "petStallBtn" || btn.id === "pondSignBtn" || btn.id === "raceSignBtn" || btn.id === "catchSignBtn" || btn.id === "memorySignBtn" || btn.id === "cafeBtn" || btn.id === "discoBtn" || btn.id === "danceSignBtn" || btn.id === "sledSignBtn" || btn.id === "hideSignBtn" || btn.id === "faroDoorBtn") return;
   sfx("click");
 });
 /* ---------- Barra móvil ordenada ----------
@@ -10181,7 +10940,9 @@ function setZone(zoneId, announce, hostId) {
   $("#decorateBtn").style.display =
     zoneId === "nido" && !nestHostId && !decorateMode ? "" : "none";
   document.querySelectorAll(".map-place").forEach(function (b) {
-    var here = b.dataset.zone === zoneId && !(zoneId === "nido" && nestHostId);
+    var here = (b.dataset.zone === zoneId ||
+      (zoneId === "faroInt" && b.dataset.zone === "faro")) &&
+      !(zoneId === "nido" && nestHostId);
     b.classList.toggle("active", here);
     if (here) b.setAttribute("aria-current", "true");
     else b.removeAttribute("aria-current");
@@ -10203,6 +10964,12 @@ function setZone(zoneId, announce, hostId) {
   $("#danceSignBtn").style.display = zoneId === "disco" ? "" : "none";
   $("#sledSignBtn").style.display = zoneId === "montana" ? "" : "none";
   $("#hideSignBtn").style.display = zoneId === "bosque" ? "" : "none";
+  var faroDoor = $("#faroDoorBtn");
+  faroDoor.style.display =
+    (zoneId === "faro" || zoneId === "faroInt") ? "" : "none";
+  faroDoor.setAttribute("aria-label",
+    zoneId === "faroInt" ? "Salir del Faro" : "Entrar en el Faro");
+  faroDoor.title = zoneId === "faroInt" ? "Salir del Faro" : "Entrar en el Faro";
   if (announce) {
     netSendPresence();
     if (entered) { sfx("travel"); startMusic(zoneId); }
@@ -10385,6 +11152,10 @@ function netSendPresence() {
     /* Mascotas que se quedan en tu nido, para quien te visite */
     homePets: ownHomePets(),
     nest: nestPresenceData(),
+    /* Versión del juego: permite saber si el otro pollito
+       entiende el escondite para 4 y las peticiones de amistad.
+       Las versiones antiguas ignoran este campo. */
+    ver: VERSION,
     nestHost: me.zone === "nido" ? (nestHostId || myId) : null
   });
 }
@@ -10446,7 +11217,7 @@ function verifySignedMessage(msg, pub) {
 }
 var RATE_LIMITS = {
   presence: [4, 0.7], pos: [18, 9], chat: [5, 0.5],
-  action: [6, 1], social: [3, 0.34], bye: [1, 0.1],
+  action: [6, 1], social: [3, 0.34], friend: [6, 0.2], bye: [1, 0.1],
   /* Juegos online: progreso de carrera cada ~250 ms y jugadas */
   game: [36, 9]
 };
@@ -10488,6 +11259,10 @@ function removeRemote(a) {
   delete actors[a.id];
   if (cardTargetId === a.id) closePlayerCard();
   updateStatus();
+  if (typeof refreshNestListIfOpen === "function") refreshNestListIfOpen();
+  if (typeof updateNestRateBox === "function") updateNestRateBox();
+  if (typeof renderFriends === "function" &&
+      $("#friends").classList.contains("show")) renderFriends();
 }
 function createRemote(msg, pub) {
   var x = clamp(msg.x, 5, 95);
@@ -10496,7 +11271,7 @@ function createRemote(msg, pub) {
     id: msg.id, kind: "remote", name: "Pollito", color: "amarillo",
     accs: emptyAccs(), acc: "none",
     zone: msg.zone, x: x, y: y, tx: x, ty: y,
-    pet: null, homePets: [], nest: null, nestHost: null,
+    pet: null, homePets: [], nest: null, nestHost: null, version: "",
     facing: 1, walking: false, sitting: false, vel: 0, dir: "front",
     bubbleUntil: 0, actionUntil: 0, activity: "", lastSeen: Date.now(),
     _pub: pub || null, _pubFp: pub ? pubFingerprint(pub) : null,
@@ -10538,6 +11313,8 @@ function applyPresence(a, msg) {
   var changed = a.name !== newName || a.color !== newColor ||
     JSON.stringify(a.accs) !== JSON.stringify(newAccs);
   a.name = newName;
+  a.version = (typeof msg.ver === "string" &&
+    /^\d+\.\d+(\.\d+)?$/.test(msg.ver)) ? msg.ver : "";
   a.color = newColor;
   a.accs = newAccs;
   a.acc = primaryAcc(newAccs);
@@ -10571,6 +11348,8 @@ function applyPresence(a, msg) {
     a._greeted = true;
     showBubble(a, "¡Hola! 🐣", 2600);
   }
+  if (typeof refreshNestListIfOpen === "function") refreshNestListIfOpen();
+  if (typeof onRemoteSeenForFriends === "function") onRemoteSeenForFriends(a);
 }
 function basicNetMessageOk(msg) {
   if (!msg || typeof msg !== "object" || Array.isArray(msg)) return false;
@@ -10594,25 +11373,35 @@ function basicNetMessageOk(msg) {
     return false;
   if (msg.t === "social") {
     if (!validPlayerId(msg.to)) return false;
-    if (msg.kind !== "confetti" && msg.kind !== "snowball" && msg.kind !== "postcard")
+    if (["confetti", "snowball", "postcard", "friendReq", "friendRes"]
+        .indexOf(msg.kind) < 0)
       return false;
     if (msg.kind === "postcard" &&
         (typeof msg.text !== "string" || !msg.text.trim() || msg.text.length > 160))
       return false;
     if (msg.nest !== undefined && typeof msg.nest !== "boolean") return false;
+    if (msg.kind === "friendReq" || msg.kind === "friendRes") {
+      if (!validPlayerId(msg.reqId)) return false;
+      if (msg.kind === "friendRes" && typeof msg.accepted !== "boolean")
+        return false;
+    }
   }
   if (msg.t === "game") {
     /* Minijuegos online: formato estricto por tipo de jugada.
        Las versiones antiguas ignoran estos mensajes. */
     if (["race", "memory", "dance", "hide"].indexOf(msg.g) < 0) return false;
     if (["seek", "invite", "accept", "lobby", "start", "prog",
-         "flip", "score", "hide", "leave"].indexOf(msg.k) < 0) return false;
+         "flip", "score", "hide", "seeking", "check", "roundEnd",
+         "leave"].indexOf(msg.k) < 0) return false;
     if (msg.to !== undefined && !validPlayerId(msg.to)) return false;
     if (msg.room !== undefined &&
         (typeof msg.room !== "string" ||
          !/^[A-Za-z0-9_-]{6,48}$/.test(msg.room))) return false;
     if (["invite", "accept", "lobby", "start", "prog", "flip", "score",
-         "hide"].indexOf(msg.k) >= 0 && !msg.room) return false;
+         "hide", "seeking", "check", "roundEnd"].indexOf(msg.k) >= 0 &&
+        !msg.room) return false;
+    if ((msg.k === "seeking" || msg.k === "check" ||
+         msg.k === "roundEnd") && msg.g !== "hide") return false;
     if (msg.since !== undefined &&
         (typeof msg.since !== "number" || !isFinite(msg.since))) return false;
     /* «n» también vale para dos cosas: jugadores en la sala
@@ -10627,7 +11416,8 @@ function basicNetMessageOk(msg) {
       if (!msg.players.every(validPlayerId)) return false;
       if (msg.players.indexOf(msg.id) < 0) return false;
       if (msg.k === "start" && msg.players.length < 2) return false;
-      if (msg.g !== "race" && msg.players.length !== 2 &&
+      if (msg.g !== "race" && msg.g !== "hide" &&
+          msg.players.length !== 2 &&
           !(msg.k === "lobby" && msg.players.length === 1)) return false;
     }
     if (msg.k === "start" && msg.deck !== undefined) {
@@ -10656,9 +11446,23 @@ function basicNetMessageOk(msg) {
         (typeof msg.steps !== "string" ||
          !/^[0-3]{16,40}$/.test(msg.steps))) return false;
     if (msg.k === "hide") {
-      if (Math.floor(msg.spot) !== msg.spot || msg.spot < 0 || msg.spot > 7)
+      /* 10 escondites en la versión nueva; la antigua usa 0-7 */
+      if (Math.floor(msg.spot) !== msg.spot || msg.spot < 0 || msg.spot > 9)
         return false;
       if (msg.round !== 1 && msg.round !== 2) return false;
+    }
+    if (msg.k === "seeking" || msg.k === "check" || msg.k === "roundEnd") {
+      if (msg.round !== 1 && msg.round !== 2) return false;
+      if (msg.k !== "roundEnd" &&
+          (Math.floor(msg.tries) !== msg.tries ||
+           msg.tries < 1 || msg.tries > 7)) return false;
+      if (msg.k === "check" &&
+          (Math.floor(msg.spot) !== msg.spot ||
+           msg.spot < 0 || msg.spot > 9)) return false;
+      var idList = msg.k === "seeking" ? msg.absent : msg.foundIds;
+      if (idList !== undefined &&
+          (!Array.isArray(idList) || idList.length > 3 ||
+           !idList.every(validPlayerId))) return false;
     }
     if (msg.k === "seek") {
       /* «seek» vale para dos cosas: buscar rival en la sala de
@@ -10668,7 +11472,7 @@ function basicNetMessageOk(msg) {
          «busco rival» pasaba: nunca se emparejaba nadie. */
       if (msg.g === "hide" && typeof msg.found === "boolean") {
         if (!msg.room) return false;
-        if (Math.floor(msg.tries) !== msg.tries || msg.tries < 1 || msg.tries > 3)
+        if (Math.floor(msg.tries) !== msg.tries || msg.tries < 1 || msg.tries > 7)
           return false;
         if (msg.round !== 1 && msg.round !== 2) return false;
       } else if (typeof msg.since !== "number" || !isFinite(msg.since)) {
@@ -10734,7 +11538,10 @@ function processNetMessage(msg) {
   return auth2.then(function (ok) {
     if (!ok || !entered || actors[msg.id] !== a) return;
     if (alreadySeenSeq(a, msg)) return;
-    if (!takeRateToken(a, msg.t)) return;
+    var rateType = msg.t === "social" &&
+      (msg.kind === "friendReq" || msg.kind === "friendRes")
+      ? "friend" : msg.t;
+    if (!takeRateToken(a, rateType)) return;
     a.lastSeen = Date.now();
     if (msg.t === "bye") {
       removeRemote(a);
@@ -10766,6 +11573,10 @@ function processNetMessage(msg) {
           incomingSnowball(a);
         } else if (msg.kind === "postcard") {
           receivePostcard(a.name, msg.text, msg.nest === true);
+        } else if (msg.kind === "friendReq") {
+          receiveFriendRequest(a, msg.reqId);
+        } else if (msg.kind === "friendRes") {
+          receiveFriendResponse(a, msg.reqId, msg.accepted === true);
         }
       }
     }
@@ -11126,7 +11937,7 @@ requestAnimationFrame(frame);
    hay nadie, la sala de espera lo dice claro y siempre queda la
    opción de jugar con bots o en solitario, o seguir esperando:
    en cuanto entre otro pollito al mismo juego, se une solo. */
-var ONLINE_MAX = { race: 4, memory: 2, dance: 2, hide: 2 };
+var ONLINE_MAX = { race: 4, memory: 2, dance: 2, hide: 4 };
 var lobby = null; /* {game,state,room,hostId,players,since,timers} */
 function lobbyIsWaiting(game) {
   return !!lobby && lobby.game === game &&
@@ -11174,7 +11985,7 @@ function sendSeek() {
   lobbySend(obj);
 }
 function stopLobby(announce) {
-  if (!lobby) return;
+  if (!lobby) { renderLobby(); return; }
   if (announce && lobby.room && lobby.state !== "done") {
     try { lobbySend({ k: "leave", room: lobby.room }); } catch (e) {}
   }
@@ -11182,6 +11993,20 @@ function stopLobby(announce) {
   clearTimeout(lobby.waitTimer);
   clearTimeout(lobby.startTimer);
   lobby = null;
+  /* Sin esto, la caja «Buscando rival en línea…» se quedaba
+     visible al lado de la partida contra bots */
+  renderLobby();
+}
+/* Capacidad real de la sala: si en el Escondite hay un pollito
+   con versión antigua, la sala se queda en 1 contra 1 para no
+   romper su juego; con todos actualizados caben 4. */
+function lobbyCapacity(game) {
+  if (game !== "hide" || !lobby) return ONLINE_MAX[game];
+  var legacy = lobby.players.some(function (id) {
+    return id !== myId && actors[id] &&
+      !versionAtLeast(actors[id].version, 2, 12);
+  });
+  return legacy ? 2 : ONLINE_MAX.hide;
 }
 function becomeHost() {
   lobby.state = "hosting";
@@ -11223,13 +12048,13 @@ function hostBroadcastLobby() {
 }
 function hostMaybeAutoStart() {
   if (!lobby || lobby.state !== "hosting") return;
-  if (lobby.players.length < ONLINE_MAX[lobby.game]) return;
+  if (lobby.players.length < lobbyCapacity(lobby.game)) return;
   /* Sala llena: 1 contra 1 empieza solo tras enseñar al rival;
      la carrera de 4 también sale sola */
   clearTimeout(lobby.startTimer);
   lobby.startTimer = setTimeout(function () {
     if (lobby && lobby.state === "hosting" &&
-        lobby.players.length >= ONLINE_MAX[lobby.game])
+        lobby.players.length >= lobbyCapacity(lobby.game))
       hostStartGame();
   }, 1100);
 }
@@ -11241,7 +12066,11 @@ function hostStartGame() {
   if (game === "memory") extra.deck = shuffledMemoryDeck();
   if (game === "memory") extra.first = pick(players);
   if (game === "dance") extra.steps = danceChart();
-  if (game === "hide") extra.first = myId;
+  /* Escondite: «first» es el primer buscador (versión nueva).
+     Si el rival es antiguo y la sala es 1 contra 1, su versión
+     lo lee como el primer escondido: ambos coinciden en quién
+     se esconde y quién busca en cada ronda. */
+  if (game === "hide") extra.first = pick(players);
   lobby.state = "playing";
   clearInterval(lobby.seekTimer);
   clearTimeout(lobby.startTimer);
@@ -11261,7 +12090,8 @@ function handleGameMessage(a, msg) {
      rival NO es jugada (es sala de espera, más abajo); solo el
      «seek» del Escondite, con su «found», va a la partida. */
   if (msg.k === "prog" || msg.k === "flip" || msg.k === "score" ||
-      msg.k === "hide" ||
+      msg.k === "hide" || msg.k === "seeking" || msg.k === "check" ||
+      msg.k === "roundEnd" ||
       (msg.k === "seek" && msg.g === "hide" &&
        typeof msg.found === "boolean")) {
     handleOnlinePlay(a, msg);
@@ -11294,7 +12124,9 @@ function handleGameMessage(a, msg) {
     if (msg.room) {
       /* Una sala ya creada con sitio: únete directamente */
       if (lobby.state === "seeking" &&
-          (msg.n || 1) < ONLINE_MAX[msg.g])
+          (msg.n || 1) < ONLINE_MAX[msg.g] &&
+          !(msg.g === "hide" && (msg.n || 1) >= 2 &&
+            !versionAtLeast(a.version, 2, 12)))
         becomeGuest(msg.room, a.id);
       return;
     }
@@ -11314,7 +12146,12 @@ function handleGameMessage(a, msg) {
   } else if (msg.k === "accept") {
     if (lobby.state !== "hosting" || msg.room !== lobby.room) return;
     if (lobby.players.indexOf(a.id) >= 0) { hostBroadcastLobby(); return; }
-    if (lobby.players.length >= ONLINE_MAX[lobby.game]) return;
+    if (lobby.players.length >= lobbyCapacity(lobby.game) ||
+        (lobby.game === "hide" && lobby.players.length >= 2 &&
+         !versionAtLeast(a.version, 2, 12))) {
+      lobbySend({ k: "leave", room: lobby.room, to: a.id });
+      return;
+    }
     lobby.players.push(a.id);
     sfx("sparkle");
     hostBroadcastLobby();
@@ -11357,7 +12194,7 @@ function renderLobby() {
     var title = $("#" + game + "LobbyTitle");
     var note = $("#" + game + "LobbyNote");
     var wrap = $("#" + game + "LobbyPlayers");
-    var max = ONLINE_MAX[game];
+    var max = lobbyCapacity(game);
     if (!netOnline) {
       title.textContent = "Sin conexión con la isla";
       note.textContent = game === "race"
@@ -11365,32 +12202,42 @@ function renderLobby() {
         : game === "memory"
           ? "Ahora mismo no hay conexión: puedes jugar en solitario y buscar rival cuando vuelva la red."
           : game === "hide"
-            ? "Ahora mismo no hay conexión: puedes jugar contra un bot y buscar rival cuando vuelva la red."
+            ? "Ahora mismo no hay conexión: puedes jugar con 3 bots y buscar jugadores cuando vuelva la red."
             : "Ahora mismo no hay conexión: puedes bailar contra un bot y buscar rival cuando vuelva la red.";
     } else if (lobby.state === "hosting") {
       title.textContent = game === "race"
         ? "Tu sala de carrera está abierta"
-        : "Tu rival está llegando…";
+        : game === "hide"
+          ? "Tu sala de escondite está abierta"
+          : "Tu rival está llegando…";
       note.textContent = game === "race"
         ? "Eres el anfitrión: pulsa «¡A correr!» cuando estéis todos (máximo 4), o espera a que se una alguien más. También puedes jugar con bots."
-        : "En un momento empieza la partida. ¡Prepárate!";
+        : game === "hide"
+          ? "Eres el anfitrión: pulsa «¡A escondernos!» cuando estéis todos (máximo 4; uno busca y los demás se esconden), o espera a que se una alguien más. También puedes jugar con 3 bots."
+          : "En un momento empieza la partida. ¡Prepárate!";
     } else if (lobby.state === "guest") {
       title.textContent = game === "race"
         ? "Ya estás en la sala de carrera"
-        : "¡Rival encontrado!";
+        : game === "hide"
+          ? "Ya estás en la sala de escondite"
+          : "¡Rival encontrado!";
       note.textContent = game === "race"
         ? "El anfitrión dará la salida en cuanto estéis todos. Si tarda, puedes salirte a jugar con bots."
-        : "En un momento empieza la partida. ¡Prepárate!";
+        : game === "hide"
+          ? "El anfitrión empezará en cuanto estéis todos (máximo 4). Si tarda, puedes salirte a jugar con 3 bots."
+          : "En un momento empieza la partida. ¡Prepárate!";
     } else {
       title.textContent = game === "race"
         ? "Buscando corredores en línea…"
-        : "Buscando rival en línea…";
+        : game === "hide"
+          ? "Buscando pollitos para el escondite…"
+          : "Buscando rival en línea…";
       note.textContent = game === "race"
         ? "En cuanto otro pollito abra la Carrera, se unirá aquí. Puedes seguir esperando o jugar con bots: tú eliges."
         : game === "memory"
           ? "En cuanto otro pollito abra la Memoria, jugaréis 1 contra 1. Si no hay nadie, puedes jugar en solitario o seguir esperando."
           : game === "hide"
-            ? "En cuanto otro pollito abra el Escondite, jugaréis 1 contra 1. Si no hay nadie, puedes jugar contra un bot o seguir esperando."
+            ? "En cuanto otros pollitos abran el Escondite, os uniréis aquí (hasta 4: uno busca y los demás se esconden). Si no hay nadie, puedes jugar con 3 bots o seguir esperando."
             : "En cuanto otro pollito abra el Concurso de baile, bailaréis 1 contra 1. Si no hay nadie, puedes bailar contra un bot o seguir esperando.";
     }
     wrap.innerHTML = "";
@@ -11408,7 +12255,8 @@ function renderLobby() {
     for (var i = lobby.players.length; i < max; i++) {
       var wait = document.createElement("span");
       wait.className = "lobby-chip waiting";
-      wait.textContent = game === "race" ? "🐣 hueco libre" : "🐣 esperando rival…";
+      wait.textContent = (game === "race" || game === "hide")
+        ? "🐣 hueco libre" : "🐣 esperando rival…";
       wrap.appendChild(wait);
     }
   });
@@ -11712,7 +12560,7 @@ function mgSpace() {
   } else if (mgOpen === "sled") {
     sledMainButton();
   } else if (mgOpen === "hide") {
-    if (hide.state === "finished") hideMainButton();
+    if (hide.state === "finished" || hide.mode === "lobby") hideMainButton();
   }
 }
 
@@ -13226,18 +14074,26 @@ function sledMainButton() {
   if (sled.state === "idle" || sled.state === "finished") startSled();
 }
 
-/* ----- 🌲 Escondite (Bosque nevado, 1 contra 1) ----- */
+/* ----- 🌲 Escondite (Bosque nevado, hasta 4) -----
+   Un pollito busca y los demás se esconden a la vez en el
+   claro. Con bots sois 4 (tú y 3 bots); en línea, de 2 a 4
+   jugadores. Si el rival tiene una versión antigua, la sala
+   se queda en 1 contra 1 con el protocolo de siempre. */
 var HIDE_SPOTS = [
-  { emoji: "🌲", name: "Pino" }, { emoji: "🪨", name: "Roca" },
-  { emoji: "☃️", name: "Muñeco" }, { emoji: "⛺", name: "Tienda" },
-  { emoji: "🌿", name: "Arbusto" }, { emoji: "🪵", name: "Tronco" },
-  { emoji: "🍄", name: "Setas" }, { emoji: "❄️", name: "Nieve" }
+  { emoji: "🌲", name: "Pino grande", x: 14, y: 30 },
+  { emoji: "🪨", name: "Roca", x: 38, y: 22 },
+  { emoji: "☃️", name: "Muñeco", x: 62, y: 26 },
+  { emoji: "⛺", name: "Tienda", x: 86, y: 32 },
+  { emoji: "🌿", name: "Arbusto", x: 24, y: 55 },
+  { emoji: "🪵", name: "Tronco", x: 50, y: 50 },
+  { emoji: "🍄", name: "Setas", x: 76, y: 56 },
+  { emoji: "❄️", name: "Montón de nieve", x: 16, y: 82 },
+  { emoji: "🏠", name: "Cabaña", x: 48, y: 80 },
+  { emoji: "🏮", name: "Farola", x: 82, y: 82 }
 ];
-var hide = { state: "idle", mode: "lobby", room: null, rivalId: null,
-  rivalName: "Rival", rivalColor: "amarillo", rivalAccs: null,
-  firstMe: true, round: 1, myScore: 0, rivalScore: 0,
-  mySpot: null, rivalSpot: null, tries: 0, checked: [],
-  timers: [], rewarded: false };
+var hide = { state: "idle", mode: "lobby", room: null, legacy: false,
+  players: [], seekerIdx: 0, round: 1, checked: [], tries: 0,
+  maxTries: 3, timers: [], watchTimer: null, rewarded: false };
 function hideRecordText() {
   return hidePlayed
     ? "Victorias: " + hideWins + " de " + hidePlayed +
@@ -13249,44 +14105,116 @@ function hideTimer(fn, ms) {
   hide.timers.push(t);
   return t;
 }
-function cleanupHide() {
+function clearHideTimers() {
   hide.timers.forEach(clearTimeout);
   hide.timers = [];
+  if (hide.watchTimer) { clearInterval(hide.watchTimer); hide.watchTimer = null; }
+}
+function cleanupHide() {
+  clearHideTimers();
   if (hide.state !== "finished") hide.state = "idle";
 }
-function hideScoreUI() {
-  $("#hideMyScore").textContent = "Tú · " + hide.myScore;
-  $("#hideRivalScore").textContent = hide.rivalName + " · " + hide.rivalScore;
+function hideMe() {
+  return hide.players.filter(function (p) { return p.id === myId; })[0] || null;
 }
-function renderHideBoard(revealSpot, revealWho) {
+function hideSeeker() { return hide.players[hide.seekerIdx] || null; }
+function hideHiders() {
+  var seeker = hideSeeker();
+  return hide.players.filter(function (p) { return p !== seeker; });
+}
+function hideActiveHiders() {
+  return hideHiders().filter(function (p) { return !p.absent; });
+}
+function hideRemaining() {
+  return hideActiveHiders().filter(function (p) { return !p.found; });
+}
+function hideParticipant(id) {
+  return hide.players.filter(function (p) { return p.id === id; })[0] || null;
+}
+function hideMaxTries(activeHiders) {
+  return activeHiders <= 1 ? 3 : activeHiders === 2 ? 5 : 7;
+}
+function renderHidePlayers() {
+  var wrap = $("#hidePlayers");
+  wrap.innerHTML = "";
+  hide.players.forEach(function (p) {
+    var chip = document.createElement("span");
+    var seeker = p === hideSeeker() && hide.mode !== "lobby";
+    chip.className = "hide-player" + (seeker ? " seeker" : "") +
+      (p.found ? " found" : "");
+    var chick = document.createElement("span");
+    chick.className = "hp-chick";
+    chick.setAttribute("aria-hidden", "true");
+    chick.innerHTML = chickSVG(p.color, p.accs, false, 2);
+    var name = document.createElement("span");
+    name.className = "hp-name";
+    name.textContent = p.name + (p.id === myId ? " (tú)" : "");
+    var role = document.createElement("span");
+    role.className = "hp-role";
+    role.textContent = p.absent ? "💨" : p.found ? "✅" :
+      seeker ? "🔎" : hide.mode === "lobby" ? "🐣" : "🙈";
+    role.title = p.absent ? "Se ha ido" : p.found ? "Encontrado" :
+      seeker ? "Busca" : hide.mode === "lobby" ? "En la sala" : "Escondido";
+    var score = document.createElement("span");
+    score.className = "hp-score";
+    score.textContent = p.score;
+    chip.appendChild(chick); chip.appendChild(name);
+    chip.appendChild(role); chip.appendChild(score);
+    wrap.appendChild(chip);
+  });
+}
+function renderHideBoard() {
   var board = $("#hideBoard");
   board.innerHTML = "";
-  HIDE_SPOTS.forEach(function (spot, i) {
+  var spots = hide.legacy ? HIDE_SPOTS.slice(0, 8) : HIDE_SPOTS;
+  var revealAll = hide.state === "roundEnd" || hide.state === "finished";
+  spots.forEach(function (spot, i) {
     var b = document.createElement("button");
     b.type = "button";
     b.className = "hide-spot";
-    if (hide.checked.indexOf(i) >= 0) b.classList.add("checked");
-    if (hide.mySpot === i && hide.state === "waitGuess") b.classList.add("mine");
-    var revealed = revealSpot === i;
-    if (revealed) b.classList.add("found");
-    b.disabled = !(hide.state === "hidePick" || hide.state === "seek") ||
-      hide.checked.indexOf(i) >= 0;
+    b.style.left = spot.x + "%";
+    b.style.top = spot.y + "%";
+    var checked = hide.checked.indexOf(i) >= 0;
+    var here = hideHiders().filter(function (p) {
+      return p.spot === i && !p.absent && (p.found || revealAll);
+    });
+    var meP = hideMe();
+    if (checked && !here.length) b.classList.add("checked");
+    if (here.length) b.classList.add("found");
+    if (meP && meP.spot === i && !meP.found &&
+        (hide.state === "waitGuess" || hide.state === "hidePick"))
+      b.classList.add("mine");
+    b.disabled = !(hide.state === "hidePick" || hide.state === "seek") || checked;
     b.setAttribute("aria-label", spot.name +
-      (hide.checked.indexOf(i) >= 0 ? " (ya mirado, no está)" : ""));
-    if (revealed) {
-      var who = revealWho === "me"
-        ? { color: me.color, accs: me.accs }
-        : { color: hide.rivalColor, accs: hide.rivalAccs || emptyAccs() };
-      b.innerHTML = '<span class="hide-chick" aria-hidden="true">' +
-        chickSVG(who.color, who.accs, false, 2) + "</span><small>¡Aquí!</small>";
+      (here.length ? " (aquí estaba " +
+        here.map(function (p) { return p.name; }).join(" y ") + ")" :
+        checked ? " (ya mirado, no hay nadie)" : ""));
+    if (here.length) {
+      var chicks = document.createElement("span");
+      chicks.className = "hide-found-chicks";
+      chicks.setAttribute("aria-hidden", "true");
+      here.forEach(function (p) {
+        var c = document.createElement("span");
+        c.className = "hide-chick";
+        c.innerHTML = chickSVG(p.color, p.accs, false, 2);
+        chicks.appendChild(c);
+      });
+      var label = document.createElement("small");
+      label.textContent = "¡" + here.map(function (p) {
+        return p.id === myId ? "Tú" : p.name;
+      }).join(" y ") + "!";
+      b.appendChild(chicks); b.appendChild(label);
     } else {
-      b.innerHTML = '<span aria-hidden="true">' + spot.emoji + "</span><small>" +
-        spot.name + "</small>";
+      b.innerHTML = '<span class="hide-emoji" aria-hidden="true">' +
+        spot.emoji + "</span>";
+      var small = document.createElement("small");
+      small.textContent = spot.name;
+      b.appendChild(small);
     }
     b.addEventListener("click", function () { hidePickSpot(i); });
     board.appendChild(b);
   });
-  hideScoreUI();
+  renderHidePlayers();
 }
 function hideStatus(text) { $("#hideStatus").textContent = text; }
 function syncHideLobbyButtons() {
@@ -13294,44 +14222,54 @@ function syncHideLobbyButtons() {
   if (hide.state === "finished") {
     btn.style.display = "";
     btn.textContent = hide.mode === "online"
-      ? "Otra partida en línea" : "Otra partida contra el bot";
+      ? "Otra partida en línea" : "Otra partida con bots";
     alt.style.display = "";
     alt.textContent = hide.mode === "online"
-      ? "🤖 Jugar contra un bot" : "🌐 Buscar rival en línea";
+      ? "🤖 Jugar con 3 bots" : "🌐 Buscar jugadores en línea";
   } else if (hide.mode === "lobby") {
-    btn.style.display = "none";
+    if (lobby && lobby.state === "hosting" && lobby.players.length >= 2) {
+      btn.style.display = "";
+      btn.textContent = "¡A escondernos! (" + lobby.players.length + " pollitos)";
+    } else btn.style.display = "none";
     alt.style.display = "";
-    alt.textContent = "🤖 Jugar contra un bot";
+    alt.textContent = "🤖 Jugar con 3 bots";
   } else {
     btn.style.display = "none";
     alt.style.display = "none";
   }
 }
+function hidePreviewPlayers() {
+  hide.players = [{ id: myId, name: me.name, color: me.color,
+    accs: me.accs, kind: "me", score: 0, spot: null, found: false, absent: false }];
+  hide.seekerIdx = 0;
+}
 function setupHideLobby() {
   cleanupHide();
   hide.mode = "lobby"; hide.state = "lobby"; hide.room = null;
-  hide.rivalName = "Rival"; hide.myScore = 0; hide.rivalScore = 0;
-  hide.round = 1; hide.mySpot = null; hide.rivalSpot = null;
-  hide.checked = []; hide.rewarded = false;
-  renderHideBoard(null);
-  hideStatus("🌲 Escondite 1 contra 1: una ronda te escondes y otra buscas, con 3 intentos. Ganar da 30 ₥.");
+  hide.legacy = false; hide.round = 1; hide.checked = [];
+  hide.tries = 0; hide.maxTries = 3; hide.rewarded = false;
+  hidePreviewPlayers();
+  renderHideBoard();
+  hideStatus("🌲 Escondite hasta 4: en cada ronda uno busca y los demás se esconden en el claro. Ganar da 30 " + MAIZ_SYMBOL + ".");
   renderMgRecords();
   startLobby("hide");
   syncHideLobbyButtons();
 }
-function hideIAmHider() {
-  return hide.round === 1 ? hide.firstMe : !hide.firstMe;
-}
 function beginBotHide() {
   stopLobby(true);
   cleanupHide();
-  var d = pick(BOT_DEFS);
-  hide.mode = "bot"; hide.room = null; hide.rivalId = null;
-  hide.rivalName = d.name; hide.rivalColor = d.color;
-  hide.rivalAccs = normalizeAccs(d.accs);
-  hide.firstMe = false; /* el bot se esconde primero */
-  hide.myScore = 0; hide.rivalScore = 0; hide.round = 1;
-  hide.rewarded = false;
+  var bots = BOT_DEFS.slice()
+    .sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+  hide.mode = "bot"; hide.room = null; hide.legacy = false;
+  hide.players = [{ id: myId, name: me.name, color: me.color,
+    accs: me.accs, kind: "me", score: 0, spot: null, found: false, absent: false }]
+    .concat(bots.map(function (d) {
+      return { id: "bot:" + d.name, name: d.name, color: d.color,
+        accs: normalizeAccs(d.accs), kind: "bot",
+        score: 0, spot: null, found: false, absent: false };
+    }));
+  hide.seekerIdx = Math.floor(Math.random() * hide.players.length);
+  hide.round = 1; hide.rewarded = false;
   syncHideLobbyButtons();
   hideRoundStart();
 }
@@ -13339,153 +14277,302 @@ function beginOnlineHide(players, extra) {
   cleanupHide();
   hide.mode = "online";
   hide.room = lobby ? lobby.room : null;
-  hide.rivalId = players.filter(function (id) { return id !== myId; })[0];
-  var info = lobbyPlayerInfo(hide.rivalId);
-  hide.rivalName = info.name; hide.rivalColor = info.color;
-  hide.rivalAccs = info.accs;
-  hide.firstMe = (extra && extra.first) ? extra.first === myId : false;
-  hide.myScore = 0; hide.rivalScore = 0; hide.round = 1;
-  hide.rewarded = false;
+  var others = players.filter(function (id) { return id !== myId; });
+  hide.legacy = players.length === 2 && others.length === 1 &&
+    !versionAtLeast((actors[others[0]] || {}).version, 2, 12);
+  hide.players = players.map(function (id) {
+    var info = lobbyPlayerInfo(id);
+    return { id: id, name: info.name, color: info.color, accs: info.accs,
+      kind: id === myId ? "me" : "remote",
+      score: 0, spot: null, found: false, absent: false };
+  });
+  var firstId = extra && extra.first ? extra.first : players[0];
+  if (hide.legacy) {
+    /* En la versión antigua «first» es quien se esconde primero */
+    hide.seekerIdx = Math.max(0, players.findIndex(function (id) {
+      return id !== firstId;
+    }));
+  } else {
+    hide.seekerIdx = Math.max(0, players.indexOf(firstId));
+  }
+  hide.round = 1; hide.rewarded = false;
+  renderLobby();
   syncHideLobbyButtons();
+  hideWatchOnline();
   hideRoundStart();
 }
+function hideWatchOnline() {
+  if (hide.watchTimer) clearInterval(hide.watchTimer);
+  hide.watchTimer = setInterval(function () {
+    if (hide.mode !== "online" || hide.state === "finished" ||
+        hide.state === "idle" || hide.state === "lobby") return;
+    hide.players.forEach(function (p) {
+      if (p.kind === "remote" && !actors[p.id] && !p.absent)
+        hidePlayerGone(p);
+    });
+  }, 1500);
+}
+function hidePlayerGone(p) {
+  if (hide.state === "finished" || p.absent) return;
+  if (p === hideSeeker()) {
+    finishHide(true, p.name + " se ha ido…");
+    return;
+  }
+  p.absent = true;
+  renderHideBoard();
+  if (hideSeeker() && hideSeeker().id === myId) {
+    if (hide.state === "waitHiders" &&
+        hideActiveHiders().every(function (h) { return h.spot !== null; }))
+      hideStartSeekingOnline();
+    else if (hide.state === "seek" && !hideRemaining().length)
+      hideRoundEnd();
+    else hideStatus("💨 " + p.name + " se ha ido. Quedan " +
+      hideRemaining().length + " por encontrar.");
+  }
+}
 function hideRoundStart() {
+  clearHideTimers();
+  if (hide.mode === "online") hideWatchOnline();
   hide.checked = []; hide.tries = 0;
-  hide.mySpot = null; hide.rivalSpot = null;
-  if (hideIAmHider()) {
+  hide.players.forEach(function (p) {
+    p.spot = null; p.found = false; p.absent = false;
+  });
+  var seeker = hideSeeker(), meP = hideMe();
+  var spotCount = hide.legacy ? 8 : HIDE_SPOTS.length;
+  hide.maxTries = hideMaxTries(hideHiders().length);
+  syncHideLobbyButtons();
+  if (seeker.id === myId) {
+    if (hide.mode === "bot") {
+      hideHiders().forEach(function (p) {
+        p.spot = Math.floor(Math.random() * spotCount);
+      });
+      hide.state = "seek";
+      renderHideBoard();
+      hideStatus("🔎 Ronda " + hide.round + " de 2: tú buscas. Hay " +
+        hideHiders().length + " pollitos escondidos y tienes " +
+        hide.maxTries + " intentos: toca un sitio para mirar.");
+      hideSeekTimeout();
+    } else {
+      hide.state = "waitHiders";
+      renderHideBoard();
+      hideStatus("🤫 Ronda " + hide.round + " de 2: tú buscarás. " +
+        hideHiders().map(function (p) { return p.name; }).join(", ") +
+        " se están escondiendo…");
+      hideTimer(function () {
+        if (hide.state !== "waitHiders") return;
+        if (hideActiveHiders().some(function (p) { return p.spot !== null; }))
+          hideStartSeekingOnline();
+        else finishHide(true, "Nadie se ha escondido…");
+      }, 40000);
+    }
+  } else {
     hide.state = "hidePick";
-    renderHideBoard(null);
-    hideStatus("🙈 Ronda " + hide.round + " de 2: escóndete tocando un sitio del bosque. " +
-      hide.rivalName + " tendrá 3 intentos para encontrarte.");
+    renderHideBoard();
+    hideStatus("🙈 Ronda " + hide.round + " de 2: " + seeker.name +
+      " busca. Escóndete tocando un sitio del claro; tendrá " +
+      hide.maxTries + " intentos para encontraros.");
     hideTimer(function () {
       if (hide.state === "hidePick")
-        hidePickSpot(Math.floor(Math.random() * HIDE_SPOTS.length));
+        hidePickSpot(Math.floor(Math.random() * spotCount));
     }, 30000);
-  } else if (hide.mode === "bot") {
-    hide.rivalSpot = Math.floor(Math.random() * HIDE_SPOTS.length);
-    hide.state = "seek";
-    renderHideBoard(null);
-    hideStatus("🔎 Ronda " + hide.round + " de 2: " + hide.rivalName +
-      " se ha escondido. Tienes 3 intentos: toca un sitio para mirar.");
-    hideSeekTimeout();
-  } else {
-    hide.state = "waitRivalHide";
-    renderHideBoard(null);
-    hideStatus("🤫 Ronda " + hide.round + " de 2: " + hide.rivalName +
-      " se está escondiendo… ¡prepárate para buscar!");
-    hideTimer(function () {
-      if (hide.state === "waitRivalHide")
-        finishHide(true, hide.rivalName + " no se ha escondido…");
-    }, 50000);
   }
 }
 function hideSeekTimeout() {
   hideTimer(function () {
-    if (hide.state === "seek") hideRoundEnd(false, Math.max(1, hide.tries), true);
-  }, 45000);
+    if (hide.state !== "seek") return;
+    if (hide.mode === "online" && !hide.legacy) hideBroadcastRoundEnd();
+    hideRoundEnd();
+  }, 60000);
+}
+function hideBroadcastRoundEnd() {
+  hide.players.forEach(function (p) {
+    if (p.id !== myId)
+      lobbySend({ k: "roundEnd", room: hide.room, to: p.id, round: hide.round });
+  });
+}
+function hideStartSeekingOnline() {
+  if (hide.state !== "waitHiders") return;
+  var absent = hideHiders().filter(function (p) {
+    return p.absent || p.spot === null;
+  });
+  absent.forEach(function (p) { p.absent = true; });
+  var active = hideActiveHiders();
+  if (!active.length) { finishHide(true, "Nadie se ha escondido…"); return; }
+  hide.maxTries = hideMaxTries(active.length);
+  hide.state = "seek";
+  hide.players.forEach(function (p) {
+    if (p.id !== myId)
+      lobbySend({ k: "seeking", room: hide.room, to: p.id,
+        round: hide.round, tries: hide.maxTries,
+        absent: absent.map(function (x) { return x.id; }) });
+  });
+  renderHideBoard();
+  hideStatus("🔎 ¡A buscar! Hay " + active.length +
+    (active.length === 1 ? " pollito escondido" : " pollitos escondidos") +
+    " y tienes " + hide.maxTries + " intentos.");
+  hideSeekTimeout();
 }
 function hidePickSpot(i) {
   if (hide.state === "hidePick") {
-    hide.mySpot = i;
+    var meP = hideMe(), seeker = hideSeeker();
+    meP.spot = i;
     hide.state = "waitGuess";
-    renderHideBoard(null);
+    renderHideBoard();
     hideStatus("🤫 Escondido tras " + HIDE_SPOTS[i].name + ". " +
-      hide.rivalName + " te busca con 3 intentos…");
+      seeker.name + " os busca con " + hide.maxTries + " intentos…");
     sfx("pop");
     if (hide.mode === "online") {
-      lobbySend({ k: "hide", room: hide.room, to: hide.rivalId,
+      lobbySend({ k: "hide", room: hide.room, to: seeker.id,
         spot: i, round: hide.round });
       hideTimer(function () {
         if (hide.state === "waitGuess")
-          finishHide(true, hide.rivalName + " no te ha buscado…");
-      }, 60000);
+          finishHide(true, seeker.name + " no os ha buscado…");
+      }, 75000);
     } else {
+      /* Los bots escondidos eligen sitio y el bot busca */
+      hideHiders().forEach(function (p) {
+        if (p.kind === "bot" && p.spot === null)
+          p.spot = Math.floor(Math.random() * HIDE_SPOTS.length);
+      });
       hideBotGuesses();
     }
   } else if (hide.state === "seek") {
-    if (hide.checked.indexOf(i) >= 0) return;
-    hide.tries += 1;
-    if (i === hide.rivalSpot) {
-      sfx("fanfare");
-      hideRoundEnd(true, hide.tries, true);
-      return;
-    }
-    hide.checked.push(i);
+    hideCheckSpot(i);
+  }
+}
+function hideHintFor(spotIdx) {
+  var remaining = hideRemaining();
+  if (!remaining.length) return "";
+  var spot = HIDE_SPOTS[spotIdx];
+  var dist = Math.min.apply(null, remaining.map(function (p) {
+    var s = HIDE_SPOTS[p.spot];
+    return Math.abs(s.x - spot.x) + Math.abs(s.y - spot.y);
+  }));
+  return dist <= 28 ? "🔥 ¡Caliente, caliente!" :
+    dist <= 55 ? "🌡️ Templado…" : "🧊 Frío, frío…";
+}
+function hideCheckSpot(i) {
+  if (hide.checked.indexOf(i) >= 0 || hide.state !== "seek") return;
+  hide.tries += 1;
+  hide.checked.push(i);
+  var foundHere = hideRemaining().filter(function (p) { return p.spot === i; });
+  foundHere.forEach(function (p) { p.found = true; });
+  if (hide.mode === "online" && hideSeeker().id === myId && !hide.legacy) {
+    hide.players.forEach(function (p) {
+      if (p.id !== myId)
+        lobbySend({ k: "check", room: hide.room, to: p.id,
+          round: hide.round, spot: i, tries: hide.tries,
+          foundIds: foundHere.map(function (x) { return x.id; }) });
+    });
+  }
+  renderHideBoard();
+  var seeker = hideSeeker();
+  var seekerName = seeker.id === myId ? "Tú miras" : seeker.name + " mira";
+  if (foundHere.length) {
+    sfx("fanfare");
+    hideStatus("🎉 " + seekerName + " tras " + HIDE_SPOTS[i].name +
+      "… ¡" + foundHere.map(function (p) {
+        return p.id === myId ? "te encontró" : "encontró a " + p.name;
+      }).join(" y ") + "! Quedan " + hideRemaining().length +
+      " y " + (hide.maxTries - hide.tries) + " intentos.");
+  } else {
     sfx("popSoft");
-    var dist = Math.abs((i % 4) - (hide.rivalSpot % 4)) +
-      Math.abs(Math.floor(i / 4) - Math.floor(hide.rivalSpot / 4));
-    var hint = dist <= 1 ? "🔥 ¡Caliente, caliente!" :
-      dist <= 2 ? "🌡️ Templado…" : "🧊 Frío, frío…";
-    renderHideBoard(null);
-    if (hide.tries >= 3) { hideRoundEnd(false, 3, true); return; }
-    hideStatus(hint + " No está tras " + HIDE_SPOTS[i].name +
-      ". Te quedan " + (3 - hide.tries) + " intentos.");
+    hideStatus(hideHintFor(i) + " " + seekerName + " tras " +
+      HIDE_SPOTS[i].name + "… no hay nadie. Quedan " +
+      hideRemaining().length + " por encontrar y " +
+      (hide.maxTries - hide.tries) + " intentos.");
+  }
+  if (!hideRemaining().length || hide.tries >= hide.maxTries) {
+    hide.state = "roundEnding";
+    renderHideBoard();
+    hideTimer(function () { hideRoundEnd(); }, 1100);
   }
 }
 function hideBotGuesses() {
   var order = HIDE_SPOTS.map(function (_, i) { return i; })
     .sort(function () { return Math.random() - 0.5; });
   /* El bot busca con algo de puntería, pero no siempre acierta */
-  if (Math.random() < 0.55) {
-    order = order.filter(function (i) { return i !== hide.mySpot; });
-    order.splice(Math.floor(Math.random() * 3), 0, hide.mySpot);
+  if (Math.random() < 0.65) {
+    var spots = hideHiders().map(function (p) { return p.spot; });
+    var lucky = spots[Math.floor(Math.random() * spots.length)];
+    order = order.filter(function (i) { return i !== lucky; });
+    order.splice(Math.floor(Math.random() * 3), 0, lucky);
   }
   var step = 0;
   var guess = function () {
     if (hide.state !== "waitGuess" || hide.mode !== "bot") return;
-    var i = order[step];
+    hide.state = "seek";
+    hideCheckSpot(order[step]);
     step += 1;
-    hide.tries = step;
-    if (i === hide.mySpot) {
-      hideStatus("👀 " + hide.rivalName + " mira tras " + HIDE_SPOTS[i].name + "… ¡te encontró!");
-      hideRoundEnd(true, step, false);
-      return;
+    if (hide.state === "seek") {
+      hide.state = "waitGuess";
+      renderHideBoard();
+      hideTimer(guess, 1150);
     }
-    hide.checked.push(i);
-    renderHideBoard(null);
-    sfx("popSoft");
-    hideStatus("👀 " + hide.rivalName + " mira tras " + HIDE_SPOTS[i].name +
-      "… ¡no estás! Intento " + step + " de 3.");
-    if (step >= 3) { hideRoundEnd(false, 3, false); return; }
-    hideTimer(guess, 1100);
   };
-  hideTimer(guess, 1100);
+  hideTimer(guess, 1150);
 }
-/* iSought: true si quien buscaba eras tú */
-function hideRoundEnd(found, tries, iSought) {
-  if (hide.state === "finished") return;
-  var seekerPts = found ? (4 - tries) * 10 : 0;
-  var hiderPts = found ? (tries - 1) * 5 : 30;
-  if (iSought) { hide.myScore += seekerPts; hide.rivalScore += hiderPts; }
-  else { hide.rivalScore += seekerPts; hide.myScore += hiderPts; }
-  var spot = iSought ? hide.rivalSpot : hide.mySpot;
-  hide.state = "roundEnd";
-  renderHideBoard(spot, iSought ? "rival" : "me");
-  if (hide.mode === "online" && iSought) {
-    lobbySend({ k: "seek", room: hide.room, to: hide.rivalId,
-      found: found, tries: tries, round: hide.round });
+function hideRoundEnd() {
+  if (hide.state === "finished" || hide.state === "roundEnd") return;
+  clearHideTimers();
+  if (hide.mode === "online") hideWatchOnline();
+  var seeker = hideSeeker();
+  var active = hideActiveHiders();
+  var found = active.filter(function (p) { return p.found; });
+  var unfound = active.filter(function (p) { return !p.found; });
+  var seekerPts, summary;
+  if (hide.legacy) {
+    var hider = active[0];
+    var wasFound = !!(hider && hider.found);
+    seekerPts = wasFound ? (4 - Math.max(1, hide.tries)) * 10 : 0;
+    var hiderPts = wasFound ? (Math.max(1, hide.tries) - 1) * 5 : 30;
+    seeker.score += seekerPts;
+    if (hider) hider.score += hiderPts;
+    summary = wasFound
+      ? "🎉 ¡Encontrado en el intento " + hide.tries + "! " +
+        seeker.name + " suma " + seekerPts + " puntos."
+      : "🙈 ¡No apareció! " + (hider ? hider.name : "Quien se escondía") +
+        " suma " + hiderPts + " puntos.";
+    if (hide.mode === "online" && seeker.id === myId && hider) {
+      lobbySend({ k: "seek", room: hide.room, to: hider.id,
+        found: wasFound, tries: Math.max(1, hide.tries), round: hide.round });
+    }
+  } else {
+    seekerPts = found.length * Math.round(30 / Math.max(1, active.length)) +
+      (active.length && !unfound.length ? 10 : 0);
+    seeker.score += seekerPts;
+    found.forEach(function (p) { p.score += 10; });
+    unfound.forEach(function (p) { p.score += 25; });
+    summary = "🔎 " + seeker.name + " encontró a " + found.length +
+      " de " + active.length + " y suma " + seekerPts + " puntos." +
+      (unfound.length
+        ? " Sin encontrar: " + unfound.map(function (p) {
+            return p.id === myId ? "tú" : p.name;
+          }).join(", ") + " (+25)."
+        : " ¡Los encontró a todos! 🎉");
   }
-  var who = iSought ? "Tú" : hide.rivalName;
-  hideStatus(found
-    ? "🎉 " + (iSought ? "¡Encontrado!" : "¡Te encontró!") + " " + who +
-      (iSought ? " sumas " : " suma ") + seekerPts + " puntos (intento " + tries + ")."
-    : "🙈 " + (iSought ? hide.rivalName + " no apareció" : "¡No te encontró!") +
-      " Quien se escondía suma " + hiderPts + " puntos.");
+  hide.state = "roundEnd";
+  renderHideBoard();
+  hideStatus(summary);
   hideTimer(function () {
     if (hide.round >= 2) { finishHide(false); return; }
     hide.round += 1;
+    hide.seekerIdx = (hide.seekerIdx + 1) % hide.players.length;
     hideRoundStart();
-  }, 2400);
+  }, 3000);
 }
 function finishHide(forfeit, msg) {
   if (hide.state === "finished") return;
-  hide.timers.forEach(clearTimeout);
-  hide.timers = [];
+  clearHideTimers();
   hide.state = "finished";
-  var win = forfeit || hide.myScore > hide.rivalScore;
-  var draw = !forfeit && hide.myScore === hide.rivalScore;
+  var meP = hideMe();
+  var myScore = meP ? meP.score : 0;
+  var top = Math.max.apply(null, hide.players.map(function (p) { return p.score; }));
+  var leaders = hide.players.filter(function (p) { return p.score === top; });
+  var win = forfeit || (meP && myScore === top && leaders.length === 1);
+  var draw = !forfeit && meP && myScore === top && leaders.length > 1;
   var prize = win ? 30 : draw ? 20 : 10;
-  renderHideBoard(null);
+  renderHideBoard();
   if (!hide.rewarded) {
     hide.rewarded = true;
     hidePlayed += 1;
@@ -13494,20 +14581,87 @@ function finishHide(forfeit, msg) {
     awardMaiz(prize, false, $("#hideBoard"));
     stampEvent("hide", { win: win });
   }
+  var ranking = hide.players.slice()
+    .sort(function (a, b) { return b.score - a.score; })
+    .map(function (p) {
+      return (p.id === myId ? "Tú" : p.name) + " " + p.score;
+    }).join(" · ");
   hideStatus((msg ? msg + " " : "") + (win
-    ? "🌲 ¡Ganas el Escondite " + hide.myScore + " a " + hide.rivalScore + "! +" + maizAmount(prize)
-    : draw
-      ? "🤝 ¡Empate a " + hide.myScore + " puntos! +" + maizAmount(prize) + " para cada uno."
-      : "🌲 " + hide.rivalName + " gana " + hide.rivalScore + " a " + hide.myScore +
-        ". +" + maizAmount(prize) + " por jugar. ¡La revancha es tuya!"));
+    ? "🌲 ¡Ganas el Escondite! "
+    : draw ? "🤝 ¡Empate en cabeza! "
+    : "🌲 " + leaders[0].name + " gana el Escondite. ") +
+    ranking + ". +" + maizAmount(prize));
   showBubble(me, win ? "🌲 ¡He ganado al Escondite!" : "🌲 ¡Qué escondite!", 3200);
   if (lobby && lobby.game === "hide") stopLobby(false);
   renderMgRecords();
   syncHideLobbyButtons();
 }
 function hideMainButton() {
+  if (hide.mode === "lobby") {
+    if (lobby && lobby.state === "hosting" && lobby.players.length >= 2)
+      hostStartGame();
+    return;
+  }
   if (hide.mode === "online") setupHideLobby();
   else beginBotHide();
+}
+function handleHideOnlinePlay(a, msg) {
+  if (hide.mode !== "online" || hide.room !== msg.room) return;
+  var sender = hideParticipant(a.id), seeker = hideSeeker();
+  if (!sender || msg.round !== hide.round) return;
+  if (msg.k === "hide") {
+    if (seeker.id !== myId || sender === seeker ||
+        hide.state !== "waitHiders") return;
+    sender.spot = msg.spot;
+    if (hideActiveHiders().every(function (p) { return p.spot !== null; }))
+      hideStartSeekingOnline();
+    else hideStatus("🤫 " + sender.name + " ya se ha escondido. Esperando a los demás…");
+  } else if (msg.k === "seeking") {
+    if (sender !== seeker || hide.state !== "waitGuess") return;
+    hide.maxTries = msg.tries;
+    (msg.absent || []).forEach(function (id) {
+      var p = hideParticipant(id);
+      if (p) p.absent = true;
+    });
+    renderHideBoard();
+    hideStatus("🔎 " + seeker.name + " empieza a buscar con " +
+      hide.maxTries + " intentos. ¡Silencio…!");
+  } else if (msg.k === "check") {
+    if (sender !== seeker || hide.state !== "waitGuess") return;
+    if (hide.checked.indexOf(msg.spot) < 0) hide.checked.push(msg.spot);
+    hide.tries = msg.tries;
+    (msg.foundIds || []).forEach(function (id) {
+      var p = hideParticipant(id);
+      if (p && p !== seeker) { p.found = true; p.spot = msg.spot; }
+    });
+    renderHideBoard();
+    var foundHere = (msg.foundIds || []).map(hideParticipant).filter(Boolean);
+    hideStatus(foundHere.length
+      ? "🎉 " + seeker.name + " mira tras " + HIDE_SPOTS[msg.spot].name +
+        "… ¡" + foundHere.map(function (p) {
+          return p.id === myId ? "te encontró" : "encontró a " + p.name;
+        }).join(" y ") + "! Quedan " + hideRemaining().length + "."
+      : "👀 " + seeker.name + " mira tras " + HIDE_SPOTS[msg.spot].name +
+        "… no hay nadie. Quedan " + hideRemaining().length +
+        " por encontrar y " + (hide.maxTries - hide.tries) + " intentos.");
+    if (!hideRemaining().length || hide.tries >= hide.maxTries) {
+      hide.state = "roundEnding";
+      renderHideBoard();
+      hideTimer(function () { hideRoundEnd(); }, 1100);
+    }
+  } else if (msg.k === "roundEnd") {
+    if (sender !== seeker) return;
+    if (hide.state === "waitGuess" || hide.state === "seek" ||
+        hide.state === "roundEnding")
+      hideRoundEnd();
+  } else if (msg.k === "seek" && hide.legacy) {
+    /* Respuesta de la versión antigua: encontró o no, y en cuántos intentos */
+    if (sender !== seeker || hide.state !== "waitGuess") return;
+    hide.tries = msg.tries;
+    var meP = hideMe();
+    if (meP) meP.found = msg.found === true;
+    hideRoundEnd();
+  }
 }
 
 /* ----- Arranque y jugadas de las partidas online ----- */
@@ -13550,20 +14704,8 @@ function handleOnlinePlay(a, msg) {
     if (msg.done) dance.rivalDone = true;
     updateDanceUI();
     if (dance.myDone && dance.rivalDone) finishDance(false);
-  } else if (msg.g === "hide" && msg.k === "hide") {
-    if (hide.mode !== "online" || hide.room !== msg.room) return;
-    if (a.id !== hide.rivalId || hide.state !== "waitRivalHide") return;
-    if (msg.round !== hide.round) return;
-    hide.rivalSpot = msg.spot;
-    hide.state = "seek";
-    renderHideBoard(null);
-    hideStatus("🔎 " + hide.rivalName + " ya se ha escondido. Tienes 3 intentos: toca un sitio para mirar.");
-    hideSeekTimeout();
-  } else if (msg.g === "hide" && msg.k === "seek") {
-    if (hide.mode !== "online" || hide.room !== msg.room) return;
-    if (a.id !== hide.rivalId || hide.state !== "waitGuess") return;
-    if (msg.round !== hide.round) return;
-    hideRoundEnd(msg.found === true, msg.tries, false);
+  } else if (msg.g === "hide") {
+    handleHideOnlinePlay(a, msg);
   }
 }
 function handleOnlineLeave(a, msg) {
@@ -13577,10 +14719,12 @@ function handleOnlineLeave(a, msg) {
       dance.state !== "lobby")
     finishDance(true, dance.rivalName + " se ha ido…");
   else if (msg.g === "hide" && hide.mode === "online" &&
-      hide.room === msg.room && a.id === hide.rivalId &&
+      hide.room === msg.room &&
       hide.state !== "finished" && hide.state !== "idle" &&
-      hide.state !== "lobby")
-    finishHide(true, hide.rivalName + " se ha ido…");
+      hide.state !== "lobby") {
+    var gone = hideParticipant(a.id);
+    if (gone) hidePlayerGone(gone);
+  }
   else if (msg.g === "race" && race.mode === "online" &&
       race.room === msg.room) {
     race.racers.forEach(function (r) {
@@ -14206,6 +15350,19 @@ function renderNestShop() {
     '<div class="mag-furn small">' + furnPoster() + "</div>" +
     '<div class="mag-furn">' + furnSofa() + "</div>" +
     '<div class="mag-furn small">' + furnLampTable() + "</div>";
+  /* Con un estilo de lujo puesto, la pared y el suelo ya tienen
+     sus colores especiales: los colores gratis no se pueden
+     escoger hasta volver al Nido clásico, y los que tenías
+     quedan guardados tal cual. */
+  var luxuryStyle = nestState.style !== "clasico" ? nestStyle(nestState.style) : null;
+  var paintNote = $("#nestPaintNote");
+  if (paintNote) {
+    paintNote.hidden = !luxuryStyle;
+    if (luxuryStyle) paintNote.textContent =
+      "🔒 Con el " + luxuryStyle.name + " puesto, la pared y el suelo ya tienen " +
+      "sus colores especiales, así que los colores gratis están desactivados. " +
+      "Vuelve al Nido clásico para escogerlos otra vez: tus colores quedan guardados.";
+  }
   var walls = $("#wallSwatches");
   walls.innerHTML = "";
   NEST_WALLS.forEach(function (w) {
@@ -14213,16 +15370,22 @@ function renderNestShop() {
     b.type = "button";
     b.className = "paint-swatch" + (nestState.wall === w.id ? " sel" : "");
     b.style.background = w.wall;
-    b.title = "Pared " + w.name.toLowerCase();
-    b.setAttribute("aria-label", "Pintar la pared de color " + w.name.toLowerCase());
+    b.disabled = !!luxuryStyle;
+    b.title = luxuryStyle
+      ? "Pared " + w.name.toLowerCase() + ": desactivada con el " + luxuryStyle.name +
+        " puesto; vuelve al Nido clásico para cambiarla"
+      : "Pared " + w.name.toLowerCase();
+    b.setAttribute("aria-label", luxuryStyle
+      ? "Pared " + w.name.toLowerCase() + ", desactivada: con el " + luxuryStyle.name +
+        " puesto no se escogen los colores gratis; vuelve al Nido clásico para cambiarla"
+      : "Pintar la pared de color " + w.name.toLowerCase());
     b.addEventListener("click", function () {
+      if (nestState.style !== "clasico") return;
       nestState.wall = w.id;
       saveNest();
       refreshNestRoom();
       renderNestShop();
-      nestShopMessage(nestState.style === "clasico"
-        ? "🎨 Pared " + w.name.toLowerCase() + ". ¡Qué bonita queda!"
-        : "🎨 Pared " + w.name.toLowerCase() + " guardada para tu Nido clásico.");
+      nestShopMessage("🎨 Pared " + w.name.toLowerCase() + ". ¡Qué bonita queda!");
       sfx("sparkle");
     });
     walls.appendChild(b);
@@ -14234,16 +15397,22 @@ function renderNestShop() {
     b.type = "button";
     b.className = "paint-swatch" + (nestState.floor === f.id ? " sel" : "");
     b.style.background = f.floor;
-    b.title = f.name;
-    b.setAttribute("aria-label", "Suelo de " + f.name.toLowerCase());
+    b.disabled = !!luxuryStyle;
+    b.title = luxuryStyle
+      ? f.name + ": desactivado con el " + luxuryStyle.name +
+        " puesto; vuelve al Nido clásico para cambiarlo"
+      : f.name;
+    b.setAttribute("aria-label", luxuryStyle
+      ? "Suelo de " + f.name.toLowerCase() + ", desactivado: con el " + luxuryStyle.name +
+        " puesto no se escogen los colores gratis; vuelve al Nido clásico para cambiarlo"
+      : "Suelo de " + f.name.toLowerCase());
     b.addEventListener("click", function () {
+      if (nestState.style !== "clasico") return;
       nestState.floor = f.id;
       saveNest();
       refreshNestRoom();
       renderNestShop();
-      nestShopMessage(nestState.style === "clasico"
-        ? "🪵 Suelo de " + f.name.toLowerCase() + " puesto."
-        : "🪵 Suelo de " + f.name.toLowerCase() + " guardado para tu Nido clásico.");
+      nestShopMessage("🪵 Suelo de " + f.name.toLowerCase() + " puesto.");
       sfx("sparkle");
     });
     floors.appendChild(b);
@@ -14390,7 +15559,9 @@ function nestStyleAction(st, card) {
     saveNest();
     refreshNestRoom();
     renderNestShop();
-    nestShopMessage("🎉 ¡" + st.name + " es tuyo para siempre y ya está puesto! Cierra el catálogo y míralo.");
+    nestShopMessage("🎉 ¡" + st.name + " es tuyo para siempre y ya está puesto! " +
+      "Su pared y su suelo tienen colores especiales: los colores gratis quedan " +
+      "desactivados y guardados para tu Nido clásico.");
     sfx("buy");
     stampEvent("nest");
     return;
@@ -14399,7 +15570,11 @@ function nestStyleAction(st, card) {
   saveNest();
   refreshNestRoom();
   renderNestShop();
-  nestShopMessage(st.emoji + " " + st.name + " puesto. ¡Qué bonito queda tu nido!");
+  nestShopMessage(st.id === "clasico"
+    ? "🏠 Nido clásico puesto, con tus colores de siempre. Ya puedes escoger " +
+      "otra vez los colores gratis de pared y suelo en la portada."
+    : st.emoji + " " + st.name + " puesto. ¡Qué bonito queda tu nido! Sus colores " +
+      "especiales mandan: los gratis quedan desactivados y guardados para el Nido clásico.");
   sfx("sparkle");
 }
 function nestItemAction(item, card, mode) {
@@ -14981,6 +16156,8 @@ $("#enterBtn").addEventListener("click", function () {
   sfx("welcome");
   startMusic(me.zone);
   updateStatus();
+  updateFriendsHint();
+  renderFriendRequestToast();
   connectNet();
   setTimeout(function () { showBubble(me, "¡Hola a todos! 🐣", 3000); }, 500);
   /* Saludo de un bot cercano */
@@ -15253,6 +16430,562 @@ var postcardsState = (function () {
 function saveFriends() { store.set("friends", friendsState); }
 function savePostcards() { store.set("postcards", postcardsState); }
 saveFriends(); savePostcards(); /* partida saneada */
+/* Peticiones de amistad: ser amigo ya no es de un solo lado.
+   Quien pide queda «pendiente» hasta que el otro acepta o
+   rechaza por el relevo; si acepta, ambos se guardan en la
+   lista del otro. Todo se guarda en este dispositivo con
+   claves nuevas, sin tocar la lista de amigos de antes. */
+function cleanFriendReqList(raw, withAccepted) {
+  var out = [], seen = {};
+  if (!Array.isArray(raw)) return out;
+  raw.slice(0, 20).forEach(function (r) {
+    if (!r || typeof r !== "object") return;
+    var name = cleanDisplayName(r.name, "", 16);
+    if (!name || seen[name.toLowerCase()] ||
+        !validPlayerId(r.reqId)) return;
+    if (BOT_DEFS.some(function (d) {
+      return d.name.toLowerCase() === name.toLowerCase();
+    })) return;
+    seen[name.toLowerCase()] = true;
+    var item = { name: name, color: colorOf(r.color).id,
+      accs: normalizeAccs(r.accs), reqId: r.reqId,
+      at: cleanCount(r.at, 9999999999999) };
+    if (withAccepted) item.accepted = r.accepted === true;
+    out.push(item);
+  });
+  return out;
+}
+var friendReqIn = cleanFriendReqList(store.get("friendReqIn", []), false);
+var friendReqOut = cleanFriendReqList(store.get("friendReqOut", []), true);
+var friendResOut = (function () {
+  var raw = store.get("friendResOut", []), out = [], seen = {};
+  if (!Array.isArray(raw)) return out;
+  raw.slice(0, 20).forEach(function (r) {
+    if (!r || typeof r !== "object") return;
+    var name = cleanDisplayName(r.name, "", 16);
+    if (!name || seen[name.toLowerCase()] || !validPlayerId(r.reqId) ||
+        typeof r.accepted !== "boolean") return;
+    seen[name.toLowerCase()] = true;
+    out.push({ name: name, reqId: r.reqId, accepted: r.accepted,
+      at: cleanCount(r.at, 9999999999999) });
+  });
+  return out;
+})();
+var friendDeclines = (function () {
+  var raw = store.get("friendDeclines", []), out = [], seen = {};
+  if (!Array.isArray(raw)) return out;
+  raw.slice(0, 40).forEach(function (r) {
+    if (!r || typeof r !== "object") return;
+    var name = cleanDisplayName(r.name, "", 16);
+    var until = cleanCount(r.until, 9999999999999);
+    if (!name || seen[name.toLowerCase()] || until <= Date.now()) return;
+    seen[name.toLowerCase()] = true;
+    out.push({ name: name, until: until });
+  });
+  return out;
+})();
+/* Estrellitas de nidos: tu nota personal, solo en este dispositivo */
+var nestRatings = (function () {
+  var raw = store.get("nestRatings", {}), out = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  Object.keys(raw).slice(0, 80).forEach(function (key) {
+    var r = raw[key];
+    if (!r || typeof r !== "object") return;
+    var name = cleanDisplayName(r.name, "", 16);
+    var stars = Math.floor(Number(r.stars) || 0);
+    if (!name || name.toLowerCase() !== key || stars < 1 || stars > 5) return;
+    out[key] = { name: name, stars: stars,
+      at: cleanCount(r.at, 9999999999999) };
+  });
+  return out;
+})();
+function saveFriendRequests() {
+  store.set("friendReqIn", friendReqIn);
+  store.set("friendReqOut", friendReqOut);
+  store.set("friendResOut", friendResOut);
+  store.set("friendDeclines", friendDeclines);
+}
+function saveNestRatings() { store.set("nestRatings", nestRatings); }
+saveFriendRequests(); saveNestRatings(); /* saneado */
+function friendKey(name) { return String(name || "").toLowerCase(); }
+function pendingIn(name) {
+  return friendReqIn.filter(function (r) {
+    return friendKey(r.name) === friendKey(name);
+  })[0] || null;
+}
+function pendingOut(name) {
+  return friendReqOut.filter(function (r) {
+    return friendKey(r.name) === friendKey(name);
+  })[0] || null;
+}
+function friendCooldownUntil(name) {
+  var d = friendDeclines.filter(function (x) {
+    return friendKey(x.name) === friendKey(name);
+  })[0];
+  return d && d.until > Date.now() ? d.until : 0;
+}
+function setFriendCooldown(name) {
+  friendDeclines = friendDeclines.filter(function (x) {
+    return friendKey(x.name) !== friendKey(name);
+  });
+  friendDeclines.push({ name: name, until: Date.now() + 10 * 60 * 1000 });
+  friendDeclines = friendDeclines.slice(-40);
+  saveFriendRequests();
+}
+function addFriendRecord(name, color, accs) {
+  var existing = friendsState.filter(function (f) {
+    return friendKey(f.name) === friendKey(name);
+  })[0];
+  if (existing) {
+    existing.color = colorOf(color).id;
+    existing.accs = normalizeAccs(accs);
+    saveFriends();
+    return true;
+  }
+  if (friendsState.length >= 40) return false;
+  friendsState.push({ name: name, color: colorOf(color).id,
+    accs: normalizeAccs(accs), added: Date.now() });
+  saveFriends();
+  stampEvent("friend");
+  return true;
+}
+function refreshFriendUI() {
+  updateFriendsHint();
+  renderFriendRequestToast();
+  if (cardTargetId && actors[cardTargetId]) renderPlayerCard();
+  if ($("#friends").classList.contains("show")) renderFriends();
+}
+function sendFriendMessage(kind, toId, reqId, accepted) {
+  if (!netOnline || !toId || !canSendFriend()) return false;
+  var obj = { t: "social", kind: kind, to: toId, reqId: reqId };
+  if (kind === "friendRes") obj.accepted = accepted === true;
+  netSend(obj);
+  return true;
+}
+function queueFriendResponse(name, reqId, accepted) {
+  var online = onlineActorByName(name);
+  if (online && versionAtLeast(online.version, 2, 12) &&
+      sendFriendMessage("friendRes", online.id, reqId, accepted)) return;
+  friendResOut = friendResOut.filter(function (r) {
+    return friendKey(r.name) !== friendKey(name);
+  });
+  friendResOut.push({ name: name, reqId: reqId,
+    accepted: accepted === true, at: Date.now() });
+  friendResOut = friendResOut.slice(-20);
+  saveFriendRequests();
+}
+function requestFriend(a) {
+  if (!a || a.kind !== "remote") return;
+  if (pendingIn(a.name)) { acceptFriendRequest(a.name); return; }
+  if (pendingOut(a.name)) {
+    queueToast("star", "⏳ Petición ya enviada a " + a.name,
+      "Está pendiente: seréis amigos cuando la acepte. Puedes cancelarla en la app Amigos.", null);
+    return;
+  }
+  var until = friendCooldownUntil(a.name);
+  if (until) {
+    var mins = Math.max(1, Math.ceil((until - Date.now()) / 60000));
+    queueToast("star", "⭐ Espera un poquito",
+      a.name + " rechazó tu petición hace poco. Podrás volver a pedírsela en unos " +
+      mins + (mins === 1 ? " minuto." : " minutos."), null);
+    return;
+  }
+  if (friendsState.length >= 40) {
+    queueToast("star", "⭐ Tu lista está llena",
+      "Quita a algún amigo para hacer sitio a " + a.name + ".", null);
+    return;
+  }
+  if (!versionAtLeast(a.version, 2, 12)) {
+    queueToast("star", "⭐ " + a.name + " tiene una versión antigua",
+      "Su juego aún no entiende las peticiones de amistad. Cuando actualice a la v2.12.0 podrás enviarle una; mientras, salúdale o mándale una postal.", null);
+    return;
+  }
+  if (!netOnline) {
+    queueToast("star", "⭐ Sin conexión con la isla",
+      "La petición necesita el relevo en línea. Inténtalo cuando vuelva la red.", null);
+    return;
+  }
+  var req = { name: a.name, color: a.color, accs: normalizeAccs(a.accs),
+    reqId: "fr" + Date.now().toString(36) +
+      Math.random().toString(36).slice(2, 8),
+    at: Date.now(), accepted: false };
+  if (!sendFriendMessage("friendReq", a.id, req.reqId)) {
+    queueToast("star", "⭐ Espera un poquito",
+      "Has enviado varias peticiones seguidas. Prueba en unos segundos.", null);
+    return;
+  }
+  friendReqOut.push(req);
+  saveFriendRequests();
+  queueToast("star", "⏳ Petición enviada a " + a.name,
+    "Queda pendiente: si la acepta, apareceréis en la lista de amigos de los dos.", "sparkle");
+  refreshFriendUI();
+}
+function cancelFriendRequest(name) {
+  var req = pendingOut(name);
+  if (!req) return;
+  friendReqOut = friendReqOut.filter(function (r) { return r !== req; });
+  saveFriendRequests();
+  queueFriendResponse(name, req.reqId, false);
+  queueToast("star", "⭐ Petición cancelada",
+    "Ya no le pides amistad a " + name + ".", null);
+  refreshFriendUI();
+}
+function acceptFriendRequest(name) {
+  var req = pendingIn(name);
+  if (!req) return;
+  if (!addFriendRecord(req.name, req.color, req.accs)) {
+    queueToast("star", "⭐ Tu lista está llena",
+      "Quita a algún amigo para aceptar a " + req.name + ". Su petición sigue guardada.", null);
+    return;
+  }
+  friendReqIn = friendReqIn.filter(function (r) { return r !== req; });
+  friendReqOut = friendReqOut.filter(function (r) {
+    return friendKey(r.name) !== friendKey(name);
+  });
+  saveFriendRequests();
+  queueFriendResponse(req.name, req.reqId, true);
+  queueToast("star", "⭐ ¡" + req.name + " y tú sois amigos!",
+    "Ya estáis en la lista de amigos de los dos.", "sparkle");
+  var online = onlineActorByName(req.name);
+  if (online) spawnParticles(online, "⭐", 5);
+  refreshFriendUI();
+}
+function rejectFriendRequest(name) {
+  var req = pendingIn(name);
+  if (!req) return;
+  friendReqIn = friendReqIn.filter(function (r) { return r !== req; });
+  saveFriendRequests();
+  setFriendCooldown(req.name);
+  queueFriendResponse(req.name, req.reqId, false);
+  queueToast("star", "⭐ Petición rechazada",
+    req.name + " no se añade a tu lista. Podrá volver a pedírtela dentro de un rato.", null);
+  refreshFriendUI();
+}
+var friendToastDismissed = null;
+function renderFriendRequestToast() {
+  var box = $("#friendRequestToast");
+  if (!box) return;
+  var req = friendReqIn.filter(function (r) {
+    return r.reqId !== friendToastDismissed;
+  })[0];
+  if (!req || !entered) { box.classList.remove("show"); return; }
+  var online = onlineActorByName(req.name);
+  $("#friendRequestThumb").innerHTML = chickSVG(
+    online ? online.color : req.color,
+    online ? online.accs : req.accs, false, 2);
+  $("#friendRequestTitle").textContent =
+    "⭐ " + req.name + " quiere ser tu amigo";
+  $("#friendRequestSub").textContent =
+    "Si aceptas, apareceréis en la lista de amigos de los dos. Si rechazas, no pasa nada." +
+    (friendReqIn.length > 1
+      ? " Tienes " + friendReqIn.length + " peticiones en la app Amigos."
+      : "");
+  $("#friendAcceptBtn").setAttribute("aria-label",
+    "Aceptar la petición de amistad de " + req.name);
+  $("#friendRejectBtn").setAttribute("aria-label",
+    "Rechazar la petición de amistad de " + req.name);
+  box.dataset.reqName = req.name;
+  box.classList.add("show");
+}
+function receiveFriendRequest(a, reqId) {
+  if (!a || a.kind !== "remote" || !validPlayerId(reqId)) return;
+  if (friendCooldownUntil(a.name)) return; /* anti-spam tras rechazar */
+  if (isFriend(a.name)) {
+    /* Ya estaba en tu lista (de antes): su petición se acepta
+       sola para que también aparezcas en la suya */
+    queueFriendResponse(a.name, reqId, true);
+    return;
+  }
+  var existing = pendingIn(a.name);
+  if (existing) {
+    existing.reqId = reqId;
+    existing.color = a.color;
+    existing.accs = normalizeAccs(a.accs);
+    existing.at = Date.now();
+    saveFriendRequests();
+    return; /* duplicada: sin aviso nuevo */
+  }
+  if (friendReqIn.length >= 20) return;
+  friendReqIn.push({ name: a.name, color: a.color,
+    accs: normalizeAccs(a.accs), reqId: reqId, at: Date.now() });
+  saveFriendRequests();
+  sfx("postcard");
+  refreshFriendUI();
+}
+function receiveFriendResponse(a, reqId, accepted) {
+  if (!a || a.kind !== "remote" || !validPlayerId(reqId)) return;
+  var incoming = friendReqIn.filter(function (r) {
+    return r.reqId === reqId && friendKey(r.name) === friendKey(a.name);
+  })[0];
+  if (incoming && !accepted) {
+    /* Canceló su petición antes de que respondieras */
+    friendReqIn = friendReqIn.filter(function (r) { return r !== incoming; });
+    saveFriendRequests();
+    refreshFriendUI();
+    return;
+  }
+  var req = friendReqOut.filter(function (r) {
+    return r.reqId === reqId && friendKey(r.name) === friendKey(a.name);
+  })[0];
+  if (!req) return;
+  if (accepted) {
+    if (!addFriendRecord(a.name, a.color, a.accs)) {
+      req.accepted = true;
+      saveFriendRequests();
+      queueToast("star", "⭐ " + a.name + " aceptó tu petición",
+        "Pero tu lista está llena: quita a algún amigo y añádele desde la app Amigos.", null);
+      refreshFriendUI();
+      return;
+    }
+    friendReqOut = friendReqOut.filter(function (r) { return r !== req; });
+    saveFriendRequests();
+    queueToast("star", "⭐ ¡" + a.name + " aceptó tu petición!",
+      "Ya sois amigos y estáis en la lista de los dos.", "sparkle");
+    spawnParticles(a, "⭐", 5);
+  } else {
+    friendReqOut = friendReqOut.filter(function (r) { return r !== req; });
+    saveFriendRequests();
+    setFriendCooldown(a.name);
+    queueToast("star", "⭐ " + a.name + " no aceptó la petición",
+      "No pasa nada: podéis seguir saludándoos y jugando en la isla.", null);
+  }
+  refreshFriendUI();
+}
+/* Al ver a un pollito: salen respuestas guardadas y se reenvía
+   una vez tu petición pendiente (por si recargaste la página) */
+function onRemoteSeenForFriends(a) {
+  if (!a || a.kind !== "remote" || !versionAtLeast(a.version, 2, 12)) return;
+  var queued = friendResOut.filter(function (r) {
+    return friendKey(r.name) === friendKey(a.name);
+  })[0];
+  if (queued && sendFriendMessage("friendRes", a.id, queued.reqId, queued.accepted)) {
+    friendResOut = friendResOut.filter(function (r) { return r !== queued; });
+    saveFriendRequests();
+  }
+  var out = pendingOut(a.name);
+  if (out && !out.accepted && !a._friendReqResent) {
+    a._friendReqResent = true;
+    sendFriendMessage("friendReq", a.id, out.reqId);
+  }
+}
+function nestRatingFor(name) {
+  var r = nestRatings[friendKey(name)];
+  return r ? r.stars : 0;
+}
+function setNestRating(name, stars) {
+  if (!name || friendKey(name) === friendKey(me.name)) return;
+  nestRatings[friendKey(name)] = { name: name, stars: stars, at: Date.now() };
+  var keys = Object.keys(nestRatings);
+  if (keys.length > 80) delete nestRatings[keys[0]];
+  saveNestRatings();
+  updateNestRateBox();
+  if ($("#friends").classList.contains("show")) renderNestList();
+}
+function nestStarButtons(name, current) {
+  var wrap = document.createElement("span");
+  wrap.className = "nest-stars";
+  var label = document.createElement("span");
+  label.className = "nest-stars-label";
+  label.textContent = current ? "Tu nota:" : "Califica:";
+  wrap.appendChild(label);
+  for (var i = 1; i <= 5; i++) {
+    (function (stars) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "nest-rate-star" + (stars <= current ? " on" : "");
+      b.textContent = "★";
+      b.setAttribute("aria-label",
+        "Poner " + stars + (stars === 1 ? " estrella" : " estrellas") +
+        " al nido de " + name);
+      b.setAttribute("aria-pressed", String(stars === current));
+      b.addEventListener("click", function () { setNestRating(name, stars); });
+      wrap.appendChild(b);
+    })(i);
+  }
+  return wrap;
+}
+function updateNestRateBox() {
+  var box = $("#nestRateBox");
+  if (!box) return;
+  var host = nestHostId ? actors[nestHostId] : null;
+  if (!entered || me.zone !== "nido" || !host || decorateMode) {
+    box.hidden = true;
+    return;
+  }
+  var current = nestRatingFor(host.name);
+  $("#nestRateLabel").textContent = current
+    ? "Tu nota: " + "★".repeat(current)
+    : "Califica este nido";
+  var stars = $("#nestRateStars");
+  stars.innerHTML = "";
+  for (var i = 1; i <= 5; i++) {
+    (function (n) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "nest-rate-star" + (n <= current ? " on" : "");
+      b.textContent = "★";
+      b.setAttribute("aria-label",
+        "Poner " + n + (n === 1 ? " estrella" : " estrellas") +
+        " al nido de " + host.name);
+      b.setAttribute("aria-pressed", String(n === current));
+      b.addEventListener("click", function () {
+        setNestRating(host.name, n);
+        queueToast("star", "⭐ Nido de " + host.name + ": " + "★".repeat(n),
+          "Tu nota personal queda guardada en este dispositivo.", null);
+      });
+      stars.appendChild(b);
+    })(i);
+  }
+  box.hidden = false;
+}
+var nestListSignature = "";
+function nestListRows() {
+  var remotes = Object.keys(actors).map(function (id) { return actors[id]; })
+    .filter(function (a) { return a.kind === "remote" && a.nest; })
+    .sort(function (a, b) {
+      var fa = isFriend(a.name) ? 0 : 1, fb = isFriend(b.name) ? 0 : 1;
+      return fa - fb || a.name.localeCompare(b.name, "es");
+    });
+  return {
+    remotes: remotes,
+    rows: [{ me: true, name: me.name, color: me.color, accs: me.accs,
+      zone: me.zone, nest: nestPresenceData() }].concat(remotes)
+  };
+}
+function nestRowsSignature(rows) {
+  return rows.map(function (a) {
+    return [a.name, a.zone, a.color, JSON.stringify(a.accs || {}),
+      a.nest && a.nest.style,
+      a.nest && a.nest.placed && a.nest.placed.length,
+      nestRatingFor(a.name), isFriend(a.name) ? 1 : 0].join("|");
+  }).join(";");
+}
+function renderNestList() {
+  var list = $("#nestList");
+  if (!list) return;
+  list.innerHTML = "";
+  var data = nestListRows(), remotes = data.remotes, rows = data.rows;
+  rows.forEach(function (a) {
+    var row = document.createElement("div");
+    row.className = "nest-row";
+    var thumb = document.createElement("div");
+    thumb.className = "friend-thumb";
+    thumb.setAttribute("aria-hidden", "true");
+    thumb.innerHTML = chickSVG(a.color, a.accs, false, 2);
+    var info = document.createElement("div");
+    info.className = "friend-info";
+    var nm = document.createElement("div");
+    nm.className = "friend-name";
+    nm.textContent = "🏠 " + a.name + (a.me ? " (tú)" : isFriend(a.name) ? " ⭐" : "");
+    var meta = document.createElement("div");
+    meta.className = "nest-meta";
+    var style = nestStyle(a.nest && a.nest.style);
+    var placed = a.nest && Array.isArray(a.nest.placed) ? a.nest.placed.length : 0;
+    meta.textContent = style.emoji + " " + style.name + " · " +
+      placed + (placed === 1 ? " mueble" : " muebles") + " · " +
+      (a.me ? "tu nido" : a.zone === "nido" ? "en un nido" :
+        a.zone === "faroInt" ? "en el Faro" : ZONES[a.zone].name);
+    info.appendChild(nm); info.appendChild(meta);
+    if (!a.me) info.appendChild(nestStarButtons(a.name, nestRatingFor(a.name)));
+    var btns = document.createElement("div");
+    btns.className = "friend-btns";
+    var visit = document.createElement("button");
+    visit.type = "button"; visit.className = "wardrobe-btn";
+    visit.textContent = a.me ? "🏠 Ir a mi nido" : "🏠 Entrar";
+    visit.setAttribute("aria-label",
+      a.me ? "Ir a tu nido" : "Entrar en el nido de " + a.name);
+    visit.addEventListener("click", function () {
+      closeFriends();
+      if (a.me) setZone("nido", true);
+      else {
+        setZone("nido", true, a.id);
+        queueToast("home", "🏠 Nido de " + a.name,
+          "Estás de visita: califícalo con las estrellitas de abajo o déjale una postal.", null);
+      }
+    });
+    btns.appendChild(visit);
+    row.appendChild(thumb); row.appendChild(info); row.appendChild(btns);
+    list.appendChild(row);
+  });
+  if (!remotes.length) {
+    var empty = document.createElement("p");
+    empty.className = "empty-note";
+    empty.textContent = "Ahora mismo no hay otros jugadores conectados con nido. Cuando entre alguien, su nido aparecerá aquí para visitarlo y calificarlo.";
+    list.appendChild(empty);
+  }
+  nestListSignature = nestRowsSignature(rows);
+}
+function refreshNestListIfOpen() {
+  if (!$("#friends").classList.contains("show")) return;
+  /* Solo se repinta si algo visible cambió: la presencia llega cada pocos
+     segundos y repintar siempre cortaría clics y foco en las estrellitas. */
+  if (nestRowsSignature(nestListRows().rows) === nestListSignature) return;
+  renderNestList();
+}
+function renderFriendRequests() {
+  var inWrap = $("#friendRequestsInWrap"), outWrap = $("#friendRequestsOutWrap");
+  if (!inWrap || !outWrap) return;
+  inWrap.style.display = friendReqIn.length ? "" : "none";
+  outWrap.style.display = friendReqOut.length ? "" : "none";
+  var inList = $("#friendRequestsIn"), outList = $("#friendRequestsOut");
+  inList.innerHTML = ""; outList.innerHTML = "";
+  function rowFor(req, incoming) {
+    var online = onlineActorByName(req.name);
+    var row = document.createElement("div");
+    row.className = "friend-row friend-request-row";
+    var thumb = document.createElement("div");
+    thumb.className = "friend-thumb";
+    thumb.setAttribute("aria-hidden", "true");
+    thumb.innerHTML = chickSVG(online ? online.color : req.color,
+      online ? online.accs : req.accs, false, 2);
+    var info = document.createElement("div");
+    info.className = "friend-info";
+    var nm = document.createElement("div");
+    nm.className = "friend-name";
+    nm.textContent = (incoming ? "⭐ " : "⏳ ") + req.name;
+    var st = document.createElement("div");
+    st.className = "friend-status";
+    st.textContent = incoming
+      ? "Quiere ser tu amigo. Si aceptas, estaréis en la lista de los dos."
+      : req.accepted
+        ? "Aceptó tu petición: haz sitio en tu lista para añadirle."
+        : "Petición pendiente de respuesta" +
+          (online ? " · está en la isla ahora" : " · ahora no está en la isla");
+    info.appendChild(nm); info.appendChild(st);
+    var btns = document.createElement("div");
+    btns.className = "friend-btns";
+    function addBtn(text, fn, label) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "wardrobe-btn"; b.textContent = text;
+      if (label) b.setAttribute("aria-label", label);
+      b.addEventListener("click", fn);
+      btns.appendChild(b);
+    }
+    if (incoming) {
+      addBtn("⭐ Aceptar", function () { acceptFriendRequest(req.name); },
+        "Aceptar la petición de amistad de " + req.name);
+      addBtn("Rechazar", function () { rejectFriendRequest(req.name); },
+        "Rechazar la petición de amistad de " + req.name);
+    } else if (req.accepted) {
+      addBtn("⭐ Añadir ahora", function () {
+        if (addFriendRecord(req.name, req.color, req.accs)) {
+          friendReqOut = friendReqOut.filter(function (r) { return r !== req; });
+          saveFriendRequests();
+          friendsMessage("⭐ " + req.name + " ya está en tu lista de amigos.");
+        } else friendsMessage("Tu lista sigue llena: quita a algún amigo primero.", true);
+        refreshFriendUI();
+      });
+      addBtn("Cancelar", function () { cancelFriendRequest(req.name); });
+    } else {
+      addBtn("Cancelar petición", function () { cancelFriendRequest(req.name); },
+        "Cancelar tu petición de amistad a " + req.name);
+    }
+    row.appendChild(thumb); row.appendChild(info); row.appendChild(btns);
+    return row;
+  }
+  friendReqIn.forEach(function (r) { inList.appendChild(rowFor(r, true)); });
+  friendReqOut.forEach(function (r) { outList.appendChild(rowFor(r, false)); });
+}
 function isFriend(name) {
   return friendsState.some(function (f) {
     return f.name.toLowerCase() === String(name || "").toLowerCase();
@@ -15273,17 +17006,28 @@ function onlineActorByName(name) {
 function updateFriendsHint() {
   var hint = $("#friendsMenuHint");
   var unread = unreadPostcards();
-  if (hint) hint.textContent = unread
-    ? "💌 " + unread + (unread === 1 ? " postal nueva" : " postales")
-    : friendsState.length
-      ? friendsState.length + (friendsState.length === 1 ? " amigo" : " amigos")
-      : "lista y buzón";
+  if (hint) hint.textContent = friendReqIn.length
+    ? "⭐ " + friendReqIn.length +
+      (friendReqIn.length === 1 ? " petición de amistad" : " peticiones de amistad")
+    : unread
+      ? "💌 " + unread + (unread === 1 ? " postal nueva" : " postales")
+      : friendReqOut.length
+        ? "⏳ " + friendReqOut.length +
+          (friendReqOut.length === 1 ? " petición pendiente" : " peticiones pendientes")
+        : friendsState.length
+          ? friendsState.length + (friendsState.length === 1 ? " amigo" : " amigos")
+          : "amigos, nidos y buzón";
   updateNestPostBtn();
 }
 function updateNestPostBtn() {
   var btn = $("#nestPostBtn");
   if (!btn) return;
-  if (!entered || me.zone !== "nido" || decorateMode) { btn.style.display = "none"; return; }
+  btn.classList.toggle("own-unread", !nestHostId);
+  if (!entered || me.zone !== "nido" || decorateMode) {
+    btn.style.display = "none";
+    updateNestRateBox();
+    return;
+  }
   if (nestHostId) {
     btn.style.display = "";
     btn.textContent = "💌 Dejar una postal en este nido";
@@ -15292,6 +17036,7 @@ function updateNestPostBtn() {
     btn.textContent = "💌 Tienes " + unreadPostcards() +
       (unreadPostcards() === 1 ? " postal nueva" : " postales nuevas");
   } else btn.style.display = "none";
+  updateNestRateBox();
 }
 $("#nestPostBtn").addEventListener("click", function () {
   if (nestHostId) {
@@ -15303,33 +17048,20 @@ function toggleFriend(a) {
   if (!a || a.kind === "me") return;
   if (a.kind === "bot") {
     queueToast("star", "🐣 " + a.name + " es del barrio",
-      "Los pollitos del barrio no se añaden como amigos: la lista es para jugadores reales. ¡Salúdale o mándale una postal!", null);
+      "Los pollitos del barrio no se añaden como amigos: la lista es para jugadores reales. ¡Salúdale!", null);
     return;
   }
   if (isFriend(a.name)) {
     friendsState = friendsState.filter(function (f) {
-      return f.name.toLowerCase() !== a.name.toLowerCase();
+      return friendKey(f.name) !== friendKey(a.name);
     });
     saveFriends();
     queueToast("star", "⭐ " + a.name + " ya no está en tu lista",
-      "Puedes volver a añadirle desde su tarjeta cuando quieras.", null);
-  } else {
-    if (friendsState.length >= 40) {
-      queueToast("star", "⭐ Tu lista está llena",
-        "Quita a algún amigo para hacer sitio a " + a.name + ".", null);
-      return;
-    }
-    friendsState.push({ name: a.name, color: a.color,
-      accs: normalizeAccs(a.accs), added: Date.now() });
-    saveFriends();
-    stampEvent("friend");
-    queueToast("star", "⭐ ¡" + a.name + " es tu amigo!",
-      "Está en la app Amigos de tu 📱 PioMóvil, guardado en este dispositivo.", "sparkle");
-    spawnParticles(a, "⭐", 5);
+      "Esto solo quita tu lista. Para volver a ser amigos, envíale una petición y tendrá que aceptarla.", null);
+    refreshFriendUI();
+    return;
   }
-  updateFriendsHint();
-  if (cardTargetId === a.id) renderPlayerCard();
-  if ($("#friends").classList.contains("show")) renderFriends();
+  requestFriend(a);
 }
 function friendsMessage(text, warn) {
   var m = $("#friendsMsg");
@@ -15337,12 +17069,14 @@ function friendsMessage(text, warn) {
   m.className = "panel-msg show" + (warn ? " warn" : "");
 }
 function renderFriends() {
+  renderFriendRequests();
+  renderNestList();
   var list = $("#friendList");
   list.innerHTML = "";
   if (!friendsState.length) {
     var empty = document.createElement("p");
     empty.className = "empty-note";
-    empty.textContent = "Todavía no tienes amigos en la lista. Toca a un jugador real de la isla, abre su tarjeta y pulsa «⭐ Añadir amigo». Los pollitos del barrio no se pueden añadir.";
+    empty.textContent = "Todavía no tienes amigos en la lista. Toca a un jugador real, envíale una petición desde su tarjeta y, si la acepta, apareceréis en la lista de los dos. Los pollitos del barrio no se pueden añadir.";
     list.appendChild(empty);
   }
   friendsState.forEach(function (f) {
@@ -15365,7 +17099,8 @@ function renderFriends() {
     st.className = "friend-status";
     if (online) {
       st.innerHTML = '<span class="on">🟢 En la isla ahora</span> · ' +
-        (online.zone === "nido" ? "en un nido" : ZONES[online.zone].name);
+        (online.zone === "nido" ? "en un nido" :
+          online.zone === "faroInt" ? "en el Faro" : ZONES[online.zone].name);
     } else {
       st.textContent = "⚪ No está en la isla ahora";
     }
@@ -15443,7 +17178,11 @@ function openFriends() {
   savePostcards();
   renderFriends();
   $("#friendsMsg").className = "panel-msg";
-  if (hadUnread) friendsMessage("💌 Aquí están tus postales. ¡Qué bonitas!");
+  if (friendReqIn.length)
+    friendsMessage("⭐ Tienes " + friendReqIn.length +
+      (friendReqIn.length === 1 ? " petición de amistad" : " peticiones de amistad") +
+      " esperando tu respuesta.");
+  else if (hadUnread) friendsMessage("💌 Aquí están tus postales. ¡Qué bonitas!");
   $("#friends").classList.add("show");
   showInPhone("friends", "friendsBtn");
   resetModalScroll("#friends");
@@ -15458,6 +17197,21 @@ function closeFriends(keepPhone) {
 $("#friendsBtn").addEventListener("click", openFriends);
 $("#closeFriends").addEventListener("click", closeFriends);
 $("#friends").addEventListener("click", function (e) { if (e.target === this) closeFriends(); });
+$("#friendAcceptBtn").addEventListener("click", function () {
+  var name = $("#friendRequestToast").dataset.reqName;
+  if (name) acceptFriendRequest(name);
+});
+$("#friendRejectBtn").addEventListener("click", function () {
+  var name = $("#friendRequestToast").dataset.reqName;
+  if (name) rejectFriendRequest(name);
+});
+$("#friendLaterBtn").addEventListener("click", function () {
+  var req = pendingIn($("#friendRequestToast").dataset.reqName || "");
+  friendToastDismissed = req ? req.reqId : null;
+  renderFriendRequestToast();
+  queueToast("star", "⭐ Petición guardada",
+    "Puedes aceptarla o rechazarla cuando quieras en la app Amigos de tu 📱 PioMóvil.", null);
+});
 
 /* Postal: frases bonitas, vista previa y envío */
 var POSTCARD_PHRASES = [
@@ -16138,8 +17892,8 @@ worldEl.addEventListener("pointerdown", function (e) {
      aunque un pollito o una mascota esté justo delante */
   if (e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn," +
       "#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn," +
-      "#sledSignBtn,#hideSignBtn")) return;
-  if (e.target.closest("#decorateBtn,#decorateBar,#snowBtn,#eventChip,#nestPostBtn")) return;
+      "#sledSignBtn,#hideSignBtn,#faroDoorBtn")) return;
+  if (e.target.closest("#decorateBtn,#decorateBar,#snowBtn,#eventChip,#nestPostBtn,#nestRateBox")) return;
   if (tapX < 0 || tapY < 0 || tapX > rect.width || tapY > rect.height) return;
   /* Modo decorar en tu nido: tocar un mueble lo elige y empieza el
      arrastre; tocar el suelo con uno elegido lo coloca ahí */
@@ -16172,7 +17926,7 @@ worldEl.addEventListener("pointerdown", function (e) {
     return;
   }
   if (petOwner) {
-    var pbtn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn");
+    var pbtn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn");
     if (pbtn) {
       var psuppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       pbtn.addEventListener("click", psuppress, { capture: true, once: true });
@@ -16185,7 +17939,7 @@ worldEl.addEventListener("pointerdown", function (e) {
      tarjeta de jugador, sin caminar hasta ahí */
   var hit = actorAtPoint(tapX, tapY);
   if (hit) {
-    var btn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn");
+    var btn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn");
     if (btn) { /* que el clic no abra también la tienda o el juego */
       var suppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       btn.addEventListener("click", suppress, { capture: true, once: true });
@@ -16198,7 +17952,7 @@ worldEl.addEventListener("pointerdown", function (e) {
   }
   if (e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn," +
       "#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn," +
-      "#sledSignBtn,#hideSignBtn")) return;
+      "#sledSignBtn,#hideSignBtn,#faroDoorBtn")) return;
   me.sitting = false; updateSitButton();
   if (roomGeom) {
     /* Tocar el suelo de la sala: se invierte la proyección de
@@ -16219,7 +17973,9 @@ worldEl.addEventListener("pointerdown", function (e) {
    incluido tu propio nido aunque estés de visita en otro */
 function openMap() {
   document.querySelectorAll(".map-place").forEach(function (b) {
-    var here = b.dataset.zone === me.zone && !(me.zone === "nido" && nestHostId);
+    var here = (b.dataset.zone === me.zone ||
+      (me.zone === "faroInt" && b.dataset.zone === "faro")) &&
+      !(me.zone === "nido" && nestHostId);
     b.classList.toggle("active", here);
   });
   $("#islandMap").classList.add("show");
@@ -16242,6 +17998,19 @@ document.querySelectorAll(".map-place").forEach(function (b) {
     if (zone !== me.zone || (zone === "nido" && nestHostId)) setZone(zone, true);
     try { $("#world").focus({ preventScroll: true }); } catch (e) {}
   });
+});
+$("#faroDoorBtn").addEventListener("click", function () {
+  if (me.zone === "faro") {
+    setZone("faroInt", true);
+    me.x = 34; me.y = 86; me.tx = 34; me.ty = 86;
+    netSendPresence();
+    queueToast("lighthouse", "🗼 Dentro del Faro",
+      "Mirador panorámico, lente brillante y escalera de caracol. Sal por la puerta o con el letrero ← Faro.", null);
+  } else if (me.zone === "faroInt") {
+    setZone("faro", true);
+    me.x = 28; me.y = 86; me.tx = 28; me.ty = 86;
+    netSendPresence();
+  }
 });
 $("#signLeft").addEventListener("click", function () { var z = ZONES[me.zone].left; if (z) setZone(z, true); });
 $("#signRight").addEventListener("click", function () { var z = ZONES[me.zone].right; if (z) setZone(z, true); });
