@@ -2917,11 +2917,13 @@
   }
   .in-phone .modal-head{padding:9px 11px;gap:7px}
   .in-phone .modal-head h2{
-    font-size:clamp(18px,5vw,23px);white-space:nowrap;
-    overflow:hidden;text-overflow:ellipsis;
+    font-size:clamp(17px,4.6vw,20px);line-height:1.08;
+    /* Mejor en dos líneas que cortado con «…» («Sellos y m…») */
+    white-space:normal;overflow:visible;text-overflow:clip;
   }
+  .in-phone .modal-back{padding:6px 12px 6px 10px;font-size:14.5px}
   .in-phone .modal-body{padding:12px 12px 16px}
-  .in-phone .modal-balance{padding:4px 11px;font-size:15.5px}
+  .in-phone .modal-balance{padding:4px 9px;font-size:14.5px}
   .in-phone .game-cards{gap:9px}
   .in-phone .game-card{padding:11px 9px 10px}
   .in-phone .game-card .big-btn{min-height:50px;padding:10px 8px;font-size:17px}
@@ -3849,6 +3851,75 @@
     #minigame #sledView>*,#minigame #hideView>*{min-width:0}
   }
 
+  /* ---------- v2.11.1: app Juegos en una sola columna ----------
+     Esta ventana sí puede tener scroll: los 7 juegos van en una
+     columna con título, descripción y récord completos, y el
+     cuerpo desplaza con una barra fina si no caben. Antes, en
+     escritorio pasaba a dos columnas dentro del PioMóvil estrecho
+     y los títulos se cortaban a la inicial. Los minijuegos y sus
+     salas de espera siguen sin scroll, como hasta ahora. */
+  #games .modal-card{display:flex;flex-direction:column;overflow:hidden}
+  #games .modal-head{flex:none}
+  #games .modal-body{
+    flex:1 1 auto;min-height:0;
+    overflow-y:auto;overflow-x:hidden;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;scrollbar-color:#9cc8ee transparent;
+    padding:12px 14px 14px;
+  }
+  #games .modal-body::-webkit-scrollbar{width:6px}
+  #games .modal-body::-webkit-scrollbar-thumb{background:#9cc8ee;border-radius:99px}
+  #games .modal-body::-webkit-scrollbar-track{background:transparent}
+  #games .panel-hint{font-size:13.5px;margin:0 0 10px}
+  #games .game-cards{
+    flex:none;min-height:0;align-content:start;
+    grid-template-columns:minmax(0,1fr);gap:9px;
+  }
+  #games .game-card{
+    grid-template-columns:56px minmax(0,1fr) auto;
+    grid-template-rows:auto auto auto;
+    column-gap:11px;row-gap:2px;
+    padding:11px 12px;border-radius:18px;
+  }
+  #games .game-card:last-child{grid-column:auto}
+  #games .game-card .g-emo{
+    grid-row:1/4;width:56px;height:56px;align-self:center;
+    display:grid;place-items:center;
+  }
+  #games .game-card .g-emo .ico{width:46px;height:46px}
+  #games .game-card h3{
+    font-size:18.5px;line-height:1.15;margin:0;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:break-word;
+  }
+  #games .game-card p{
+    display:block;-webkit-line-clamp:unset;overflow:visible;
+    font-size:13px;line-height:1.38;margin:1px 0 3px;
+  }
+  #games .game-card .g-record{
+    display:inline-block;justify-self:start;
+    font-size:12px;padding:3px 11px;margin:0;
+    white-space:normal;overflow-wrap:break-word;
+  }
+  #games .game-card .big-btn{
+    grid-row:1/4;grid-column:3;align-self:center;
+    width:auto;min-width:92px;min-height:50px;
+    padding:8px 14px;font-size:16px;
+  }
+  #games .mg-record{display:block;margin:10px 0 0;font-size:12.5px}
+  @media (max-width:480px){
+    #games .modal-body{padding:10px 10px 12px}
+    #games .panel-hint{font-size:12.5px;margin-bottom:8px}
+    #games .game-cards{gap:8px}
+    #games .game-card{grid-template-columns:46px minmax(0,1fr) auto;column-gap:9px;padding:9px 10px}
+    #games .game-card .g-emo{width:46px;height:46px}
+    #games .game-card .g-emo .ico{width:38px;height:38px}
+    #games .game-card h3{font-size:17px}
+    #games .game-card p{font-size:12.5px}
+    #games .game-card .g-record{font-size:11.5px;padding:2px 9px}
+    #games .game-card .big-btn{min-width:76px;min-height:46px;padding:7px 10px;font-size:15px}
+  }
+
 </style>
 </head>
 <body>
@@ -4002,7 +4073,7 @@
     <button id="enterBtn" type="button"><span class="ico" data-icon="chick" aria-hidden="true"></span> ¡A jugar!</button>
     <p class="field-note">La plaza es pública, como la del pueblo: usa un apodo y no compartas datos personales (dirección, teléfono, correo ni contraseñas).</p>
     </section>
-    <button id="versionBtn" type="button" title="Ver las novedades de esta versión">v<span id="versionNum">2.9.0</span><span class="new-dot">¡Nuevo!</span></button>
+    <button id="versionBtn" type="button" title="Ver las novedades de esta versión">v<span id="versionNum">2.11.2</span><span class="new-dot">¡Nuevo!</span></button>
 
   </div>
 </div>
@@ -4726,10 +4797,17 @@ var store = {
    El número de versión se ve en la entrada y en el menú, y el
    registro de cambios cuenta qué trae cada versión: así siempre
    sabes si tu navegador cargó la última o una guardada en caché. */
-var VERSION = "2.11.0";
-var VERSION_NAME = "Cuatro sitios nuevos: Faro, Montaña, Granja y Bosque";
+var VERSION = "2.11.2";
+var VERSION_NAME = "Depuración: minijuegos en línea arreglados";
 var CHANGELOG = [
-  { version: "2.11.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+  { version: "2.11.2", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+    ["🌐 Minijuegos en línea, por fin", "había un error escondido: al abrir la Carrera, la Memoria, el Concurso de baile o el Escondite, tu «busco rival» se descartaba por el camino y nunca se emparejaba nadie, aunque hubiera otro pollito esperando en la misma sala. Ya está arreglado: si otro jugador abre el mismo juego, os encontráis en la sala de espera y la partida empieza."],
+    ["🧹 Depuración general", "repaso completo de la isla: los mensajes raros que lleguen por el relevo ya no dan errores, el saldo de «Mi mascota» se actualiza al momento, la misión de visitar zonas cuenta también el Faro, la Montaña, la Granja y el Bosque, los títulos de las apps del PioMóvil ya no se cortan («Minijue…») y en la pizarra de la Cafetería se lee el menú entero. Tu partida guardada no cambia."]
+  ] },
+  { version: "2.11.1", date: "17 de diciembre de 2026", name: "App Juegos en una sola columna", items: [
+    ["🎮 Juegos bien puestos", "la app Juegos del PioMóvil ya no aprieta los 7 juegos en dos columnas con los títulos cortados: van en una sola columna, con el nombre completo, la descripción y tu récord en cada tarjeta, y la ventana hace scroll con una barra fina si no caben. Los minijuegos y sus salas de espera siguen cabiendo sin scroll, como hasta ahora."]
+  ] },
+  { version: "2.11.0", date: "17 de diciembre de 2026", name: "Cuatro sitios nuevos: Faro, Montaña, Granja y Bosque", items: [
     ["🗼 El Faro", "sitio nuevo al oeste de la isla, con su chincheta en el Mapa: una terraza-mirador con telescopio para ver el mar, la aurora de noche y los fuegos de las 21:00 como en ningún sitio. Tiene sello propio, música tranquila y a Marina paseando por allí. Se llega desde la Montaña o tocando su chincheta."],
     ["🏔️ La Montaña y el trineo", "pico nevado con refugio y pista de bajada, entre el Faro y la pista de hielo. Juego nuevo, Bajada en trineo: baja esquivando pinos, rocas y muñecos con el dedo, los botones o ← →, agarra maíces y llega a la meta para ganar 20 ₥ o más. Se entra solo por su cartel TRINEO y tiene sello y misión."],
     ["🌽 La Granja", "granero rojo, silo, espantapájaros y maizal, tras la Cafetería (de ahí salen los muffins). Atrapa el maíz se muda aquí, a su maizal de verdad: se entra por la tablilla MAÍZ. Tula pasea por la granja con su mascota."],
@@ -6064,15 +6142,17 @@ function sceneryCafe() {
     '<circle class="twinkle" cx="' + n1(fx + fw * 0.4) + '" cy="' + n1(fBase - (fBase - fTop) * 0.3) + '" r="2.6" fill="#ffd93b"/>' +
     '<circle class="twinkle" style="animation-delay:.7s" cx="' + n1(fx + fw * 0.6) + '" cy="' + n1(fBase - (fBase - fTop) * 0.36) + '" r="2.2" fill="#ffb52e"/></g>';
   /* Pizarra de menú y estanterías sobre la barra */
-  var mw = Math.min(W * 0.3, H * 0.64), mx = W * 0.96 - mw, my = H * 0.07, mh = FT * 0.4;
+  var mw = Math.min(W * 0.3, H * 0.64), mx = W * 0.96 - mw, my = H * 0.045, mh = FT * 0.38;
   var mfs = clamp(Math.min(W, H) * 0.04, 12, 27);
   s += '<rect x="' + n1(mx) + '" y="' + n1(my) + '" width="' + n1(mw) + '" height="' + n1(mh) + '" rx="14" fill="#2f4f4a" stroke="#8a5a2b" stroke-width="7"/>' +
-    '<text x="' + n1(mx + mw / 2) + '" y="' + n1(my + mfs * 1.5) + '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
+    '<text x="' + n1(mx + mw / 2) + '" y="' + n1(my + mfs * 1.28) + '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
     n1(mfs * 1.25) + '" fill="#ffd93b">MENÚ</text>';
   ["Café con leche", "Chocolate", "Muffin de maíz", "Tarta de nieve"].forEach(function (item, i) {
-    s += '<text x="' + n1(mx + mw * 0.09) + '" y="' + n1(my + mh * (0.42 + i * 0.16)) + '" font-family="Nunito",sans-serif font-weight="800" font-size="' +
+    /* Comprimidos hacia arriba: la barra de enfrente tapaba el
+       último plato («Tarta de ni…») */
+    s += '<text x="' + n1(mx + mw * 0.09) + '" y="' + n1(my + mh * (0.43 + i * 0.135)) + '" font-family="Nunito",sans-serif font-weight="800" font-size="' +
       n1(mfs * 0.82) + '" fill="#ffffff">' + item + '</text>' +
-      '<circle cx="' + n1(mx + mw * 0.9) + '" cy="' + n1(my + mh * (0.42 + i * 0.16) - mfs * 0.28) + '" r="' + n1(mfs * 0.22) + '" fill="#ffd93b"/>';
+      '<circle cx="' + n1(mx + mw * 0.9) + '" cy="' + n1(my + mh * (0.43 + i * 0.135) - mfs * 0.28) + '" r="' + n1(mfs * 0.22) + '" fill="#ffd93b"/>';
   });
   /* Reloj y lámparas colgantes */
   s += '<circle cx="' + n1(W * 0.1275) + '" cy="' + n1(H * 0.075) + '" r="' + n1(Math.min(W, H) * 0.038) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6"/>' +
@@ -8062,7 +8142,7 @@ function ensureMissionToday() {
   stampsState.mission = { date: key, progress: 0, zones: [], claimed: false };
   /* Si ya estás dentro y el reto es visitar zonas, la tuya cuenta */
   if (entered && todayMission().event === "zones" &&
-      (me.zone === "plaza" || me.zone === "tiendas" || me.zone === "cafe" || me.zone === "parque" || me.zone === "pista" || me.zone === "disco"))
+      (me.zone === "plaza" || me.zone === "tiendas" || me.zone === "cafe" || me.zone === "parque" || me.zone === "pista" || me.zone === "disco" || me.zone === "faro" || me.zone === "montana" || me.zone === "granja" || me.zone === "bosque"))
     stampsState.mission.zones.push(me.zone);
   saveStamps();
 }
@@ -8371,7 +8451,7 @@ $("#claimMissionBtn").addEventListener("click", claimMission);
 /* Lo ya conseguido antes de que existiera el álbum entra sin aviso
    y sin fecha inventada: nadie pierde lo que ya había hecho */
 if (fishCount > 0) grantStamp("primer-pez", true);
-if (bestFish && bestFish.maiz >= 10) grantStamp("pez-dorado", true);
+if (bestFish && bestFish.maiz >= 25) grantStamp("pez-dorado", true); /* dorado = 25; el de colores (10) no cuenta */
 if (raceWins > 0) { grantStamp("campeon", true); grantStamp("podio", true); }
 if (ownedItems.length > 0) grantStamp("compra", true);
 if (accsNames(me.accs).length >= 4) grantStamp("look", true);
@@ -10180,7 +10260,12 @@ function encryptPayload(obj) {
   });
 }
 function decryptPayload(str) {
-  var bytes = b64decode(str);
+  /* El tema del relevo es público: puede llegar basura que no
+     sea base64 ni un mensaje nuestro. Se descarta en silencio,
+     sin errores en consola. */
+  var bytes;
+  try { bytes = b64decode(str); } catch (e) { return Promise.resolve(null); }
+  if (bytes.length < 13) return Promise.resolve(null);
   return getKey().then(function (key) {
     return crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.subarray(0, 12) }, key, bytes.subarray(12));
   }).then(function (plain) { return JSON.parse(new TextDecoder().decode(plain)); });
@@ -10521,16 +10606,20 @@ function basicNetMessageOk(msg) {
        Las versiones antiguas ignoran estos mensajes. */
     if (["race", "memory", "dance", "hide"].indexOf(msg.g) < 0) return false;
     if (["seek", "invite", "accept", "lobby", "start", "prog",
-         "flip", "score", "hide", "seek", "leave"].indexOf(msg.k) < 0) return false;
+         "flip", "score", "hide", "leave"].indexOf(msg.k) < 0) return false;
     if (msg.to !== undefined && !validPlayerId(msg.to)) return false;
     if (msg.room !== undefined &&
         (typeof msg.room !== "string" ||
          !/^[A-Za-z0-9_-]{6,48}$/.test(msg.room))) return false;
     if (["invite", "accept", "lobby", "start", "prog", "flip", "score",
-         "hide", "seek"].indexOf(msg.k) >= 0 && !msg.room) return false;
+         "hide"].indexOf(msg.k) >= 0 && !msg.room) return false;
     if (msg.since !== undefined &&
         (typeof msg.since !== "number" || !isFinite(msg.since))) return false;
-    if (msg.n !== undefined &&
+    /* «n» también vale para dos cosas: jugadores en la sala
+       (1-4, en el «seek») y notas juzgadas del baile (0-40, en
+       el «score», validado abajo). Antes se exigía 1-4 siempre
+       y la puntuación del rival se congelaba en la 4ª nota. */
+    if (msg.k === "seek" && msg.n !== undefined &&
         (Math.floor(msg.n) !== msg.n || msg.n < 1 || msg.n > 4)) return false;
     if (msg.k === "lobby" || msg.k === "start") {
       if (!Array.isArray(msg.players) || msg.players.length < 1 ||
@@ -10572,10 +10661,19 @@ function basicNetMessageOk(msg) {
       if (msg.round !== 1 && msg.round !== 2) return false;
     }
     if (msg.k === "seek") {
-      if (typeof msg.found !== "boolean") return false;
-      if (Math.floor(msg.tries) !== msg.tries || msg.tries < 1 || msg.tries > 3)
+      /* «seek» vale para dos cosas: buscar rival en la sala de
+         espera (lleva «since», sin sala aún) y la jugada de buscar
+         en el Escondite (lleva «found/tries/round» y su sala).
+         Antes se validaba siempre como Escondite y ningún
+         «busco rival» pasaba: nunca se emparejaba nadie. */
+      if (msg.g === "hide" && typeof msg.found === "boolean") {
+        if (!msg.room) return false;
+        if (Math.floor(msg.tries) !== msg.tries || msg.tries < 1 || msg.tries > 3)
+          return false;
+        if (msg.round !== 1 && msg.round !== 2) return false;
+      } else if (typeof msg.since !== "number" || !isFinite(msg.since)) {
         return false;
-      if (msg.round !== 1 && msg.round !== 2) return false;
+      }
     }
     if (msg.k === "score") {
       if (Math.floor(msg.s) !== msg.s || msg.s < 0 || msg.s > 10000)
@@ -11159,9 +11257,13 @@ function hostStartGame() {
 }
 function handleGameMessage(a, msg) {
   if (msg.to && msg.to !== myId) return;
-  /* Jugadas de una partida en curso */
+  /* Jugadas de una partida en curso. Ojo: el «seek» de buscar
+     rival NO es jugada (es sala de espera, más abajo); solo el
+     «seek» del Escondite, con su «found», va a la partida. */
   if (msg.k === "prog" || msg.k === "flip" || msg.k === "score" ||
-      msg.k === "hide" || msg.k === "seek") {
+      msg.k === "hide" ||
+      (msg.k === "seek" && msg.g === "hide" &&
+       typeof msg.found === "boolean")) {
     handleOnlinePlay(a, msg);
     return;
   }
@@ -11337,7 +11439,7 @@ var memory = { state: "idle", moves: 0, matched: 0, open: [], lock: false, start
 
 /* Todos los saldos visibles muestran lo mismo */
 function setAllBalances(v) {
-  ["#maizCount", "#mgMaiz", "#gamesMaiz", "#shopMaiz", "#profileMaiz", "#stampsMaiz", "#petMaiz", "#nestMaiz", "#phoneMaiz"]
+  ["#maizCount", "#mgMaiz", "#gamesMaiz", "#shopMaiz", "#profileMaiz", "#stampsMaiz", "#petMaiz", "#petCareMaiz", "#nestMaiz", "#phoneMaiz"]
     .forEach(function (sel) {
       var el = $(sel);
       if (el) el.textContent = v;
@@ -11355,6 +11457,7 @@ function visibleBalanceEl() {
   if ($("#shop").classList.contains("show")) return $("#shopBalance");
   if ($("#profile").classList.contains("show")) return $("#profileMaiz").parentNode;
   if ($("#games").classList.contains("show")) return $("#gamesMaiz").parentNode;
+  if ($("#petCare").classList.contains("show")) return $("#petCareMaiz").parentNode;
   return $("#maizPill");
 }
 /* 🌽 que vuelan en arco hasta el saldo, sin bloquear nada:
