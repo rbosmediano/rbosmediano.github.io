@@ -4799,6 +4799,90 @@
     #carView .mg-record,#skyView .mg-record{display:none}
   }
 
+  /* ---------- v2.16.0: salas entrables claras, tiendas por
+     dentro, accesorios de mascota y coches/saltos a pantalla
+     completa ---------- */
+  .entra-sign{pointer-events:none;filter:drop-shadow(0 2px 3px rgba(23,63,95,.35))}
+  .entra-sign .entra-pill{animation:entraGlow 1.8s ease-in-out infinite}
+  @keyframes entraGlow{
+    0%,100%{opacity:.88}
+    50%{opacity:1}
+  }
+  body.no-anim .entra-sign .entra-pill{animation:none}
+  @media (prefers-reduced-motion:reduce){
+    .entra-sign .entra-pill{animation:none}
+  }
+  #shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,
+  #tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn{
+    position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer;
+  }
+  #shopCatalogBtn:focus-visible,#petCatalogBtn:focus-visible,
+  #petAccCatalogBtn:focus-visible,#tiendaDoorBtn:focus-visible,
+  #mascotasDoorBtn:focus-visible,#discoDoorBtn:focus-visible,
+  #__none:focus-visible{
+    outline:3px solid var(--yellow);outline-offset:-3px;
+  }
+  #world.room-tienda #stage{background:linear-gradient(#ffe3ec,#ffd9e4 56%,#b07a42)}
+  #world.room-mascotasInt #stage{background:linear-gradient(#d9f6f8,#bdeffd 56%,#8a5a2b)}
+  /* Coches y Saltos llenan su ventana, sin huecos blancos:
+     la escena crece con el alto útil y los mandos quedan abajo */
+  #minigame.car-open #carView,#minigame.sky-open #skyView{
+    display:flex!important;flex-direction:column;justify-content:stretch;
+    height:100%;min-height:0;width:100%;
+  }
+  #minigame.car-open #carView>*:first-child,
+  #minigame.sky-open #skyView>*:first-child{margin-top:0}
+  #minigame.car-open #carRecord,#minigame.sky-open #skyRecord{margin-bottom:0}
+  #carScene,#skyScene{
+    flex:1 1 0;min-height:0;height:auto;width:100%;max-width:none;margin:0;
+  }
+  #carJumpBtn{
+    left:50%;transform:translateX(-50%);
+    background:linear-gradient(#fff3b0,#ffd93b);border-color:#a86e04;
+    color:#6b4a08;box-shadow:0 4px 0 #a86e04;
+  }
+  #carJumpBtn.pressed{transform:translateX(-50%) translateY(3px)}
+  @media (max-width:560px){
+    .pedal-btn{width:min(29vw,92px)}
+    #carJumpBtn{width:min(31vw,98px)}
+  }
+  /* Escritorio ancho: como Carrera, escena a la izquierda a
+     todo el alto y estado/botón/récord a la derecha. Dentro
+     del PioMóvil se queda en una columna que llena la pantalla. */
+  @media (min-width:900px) and (min-height:620px){
+    #minigame.car-open:not(.in-phone) #carView,
+    #minigame.sky-open:not(.in-phone) #skyView{
+      display:grid!important;column-gap:18px;row-gap:10px;align-content:stretch;
+      grid-template-columns:minmax(0,1.5fr) minmax(300px,.85fr);
+      grid-template-areas:"scene status" "scene btn" "scene record";
+      grid-template-rows:1fr auto auto;
+    }
+    #minigame.car-open:not(.in-phone) #carScene,
+    #minigame.sky-open:not(.in-phone) #skyScene{
+      grid-area:scene;height:100%;min-height:0;
+    }
+    #carStatus,#skyStatus{grid-area:status;align-self:center;text-align:left;justify-content:flex-start}
+    #carBtn,#skyBtn{grid-area:btn}
+    #carRecord,#skyRecord{grid-area:record;text-align:left;align-self:end}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    #carScene,#skyScene{height:auto;width:100%}
+    #carView .mg-record,#skyView .mg-record{display:none}
+  }
+  /* Catálogo de accesorios para mascotas */
+  #petAccShop .modal-card{max-width:860px;border-color:#14707a;box-shadow:0 20px 48px rgba(10,70,80,.42),0 6px 0 #0f4d57}
+  #petAccShop .modal-head{background:linear-gradient(#35b6c4,#14707a);border-bottom-color:#0f4d57}
+  .pet-acc-intro{margin:0 0 10px;text-align:center;font-weight:900;color:#40566a}
+  .pet-acc-picker{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}
+  .pet-acc-pick{
+    border:3px solid #9fd8e8;border-radius:999px;background:#fff;color:#173f5f;
+    padding:6px 13px;font-family:"Fredoka",sans-serif;font-weight:800;cursor:pointer;
+    box-shadow:0 3px 0 rgba(20,112,122,.35);
+  }
+  .pet-acc-pick.sel{border-color:#14707a;background:#d9f6f8}
+  .pet-acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px}
+  @media (max-width:640px){.pet-acc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -4854,8 +4938,8 @@
     <div id="zoneSign">Plaza central</div>
     <button id="snowBtn" class="world-chip" type="button" aria-pressed="false" title="Guerra de bolas de nieve: actívala y toca cualquier sitio para lanzar ahí; tu pollito se queda quieto" style="display:none">☃️ Bolas</button>
     <button id="eventChip" class="world-chip" type="button" title="Eventos de la isla: aurora de noche y fuegos artificiales a las 21:00" style="display:none"></button>
-    <button id="stallBtn" type="button" aria-label="Abrir el catálogo de la tienda" title="Tienda" style="display:none"></button>
-    <button id="petStallBtn" type="button" aria-label="Abrir el catálogo de mascotas" title="Tienda de mascotas" style="display:none"></button>
+    <button id="stallBtn" type="button" aria-label="Entrar en la Tienda" title="Entrar en la Tienda" style="display:none"></button>
+    <button id="petStallBtn" type="button" aria-label="Entrar en la Tienda de mascotas" title="Entrar en la Tienda de mascotas" style="display:none"></button>
     <button id="pondSignBtn" type="button" aria-label="Pescar en el estanque" title="Pescar" style="display:none"></button>
     <button id="raceSignBtn" type="button" aria-label="Jugar a la Carrera de pollitos" title="Carrera" style="display:none"></button>
     <button id="catchSignBtn" type="button" aria-label="Jugar a Atrapa el maíz en el huerto" title="Atrapa el maíz" style="display:none"></button>
@@ -4873,6 +4957,12 @@
     <button id="cafeCounterBtn" type="button" aria-label="Pedir algo en el mostrador de la Cafetería" title="Pedir en el mostrador" style="display:none"></button>
     <button id="carSignBtn" type="button" aria-label="Jugar a Coches de montaña" title="Coches de montaña" style="display:none"></button>
     <button id="skySignBtn" type="button" aria-label="Jugar a Saltos a la galaxia" title="Saltos a la galaxia" style="display:none"></button>
+    <button id="shopCatalogBtn" type="button" aria-label="Abrir el catálogo de la Tienda" title="Catálogo de la Tienda" style="display:none"></button>
+    <button id="petCatalogBtn" type="button" aria-label="Abrir el catálogo de mascotas" title="Catálogo de mascotas" style="display:none"></button>
+    <button id="petAccCatalogBtn" type="button" aria-label="Abrir el catálogo de accesorios para mascotas" title="Accesorios para mascotas" style="display:none"></button>
+    <button id="tiendaDoorBtn" type="button" aria-label="Salir de la Tienda a la Plaza de tiendas" title="Salir a la Plaza de tiendas" style="display:none"></button>
+    <button id="mascotasDoorBtn" type="button" aria-label="Salir de la Tienda de mascotas a la Plaza de tiendas" title="Salir a la Plaza de tiendas" style="display:none"></button>
+    <button id="discoDoorBtn" type="button" aria-label="Salir de la Discoteca a la Plaza central" title="Salir a la Plaza central" style="display:none"></button>
     <button id="decorateBtn" type="button" style="display:none">🛋️ Decorar mi nido</button>
     <div id="nestRateBox" hidden>
       <span id="nestRateLabel">Sin votos aún</span>
@@ -4980,21 +5070,21 @@
       <div class="help-card"><span class="help-art art-blue" data-icon="chick" aria-hidden="true"></span><b>Toca el suelo</b><span>Tu pollito camina hasta ahí. En la pista, patina.</span></div>
       <div class="help-card"><span class="help-art art-pink" data-icon="fountain" aria-hidden="true"></span><b>Tu PioMóvil</b><span>📱 Ábrelo arriba: cada app se abre dentro del teléfono, con su botón ← Volver.</span></div>
       <div class="help-card"><span class="help-art art-orange" data-icon="chick" aria-hidden="true"></span><b>Tu pollito</b><span>Tócate en la sala para cambiar tu nombre y tu aspecto: cabeza, ojos, cuello, ropa del cuerpo, manos, espalda, plumas y mascota.</span></div>
-      <div class="help-card"><span class="help-art art-pink" data-icon="fountain" aria-hidden="true"></span><b>Mapa</b><span>📱 PioMóvil → Mapa: toca un sitio y vas hasta allí.</span></div>
+      <div class="help-card"><span class="help-art art-pink" data-icon="fountain" aria-hidden="true"></span><b>Mapa y puertas</b><span>📱 PioMóvil → Mapa: toca un sitio y vas hasta allí. Las salas a las que se entra llevan un letrerito <b>ENTRA</b> en la puerta; dentro, la puerta de salida dice <b>SALIR</b>.</span></div>
       <div class="help-card"><span class="help-art art-green" data-icon="chat" aria-hidden="true"></span><b>Habla</b><span>Escribe abajo y pulsa «Decir». En «💬 Social» están saludar, bailar y las frases rápidas.</span></div>
       <div class="help-card"><span class="help-art art-yellow" data-icon="fish" aria-hidden="true"></span><b>Juega y gana <span class="maiz-symbol" aria-hidden="true">M</span></b><span>En la app Juegos elige uno y tu pollito va hasta su sala; allí toca su cartel para jugar. La Carrera, la Memoria, el Concurso de baile y el Escondite son contra otros jugadores en línea.</span></div>
-      <div class="help-card"><span class="help-art art-purple" data-icon="note" aria-hidden="true"></span><b>La Discoteca</b><span>🪩 Entra desde la Plaza central, baila bajo la bola de espejos y compite en el Concurso de baile: sigue las flechas al ritmo. La Cafetería está en la Plaza de tiendas.</span></div>
+      <div class="help-card"><span class="help-art art-purple" data-icon="note" aria-hidden="true"></span><b>La Discoteca</b><span>🪩 Entra desde la Plaza central por su puerta ENTRA, baila bajo la bola de espejos y compite en el Concurso de baile: sigue las flechas al ritmo. Para salir, toca su puerta SALIR. La Cafetería está en la Plaza de tiendas.</span></div>
       <div class="help-card"><span class="help-art art-yellow" data-icon="book" aria-hidden="true"></span><b>La Biblioteca</b><span>📚 Entra tocando su edificio en la Plaza central, siéntate junto a la chimenea y toca el atril de cuentos para leer historietas de la isla.</span></div>
-      <div class="help-card"><span class="help-art art-green" data-icon="coffee" aria-hidden="true"></span><b>Cafetería y asientos</b><span>☕ Toca la pizarra o el mostrador para pedir algo del menú y tomártelo. Toca una silla, un sofá o un banco para sentarte; toca el suelo para levantarte.</span></div>
-      <div class="help-card"><span class="help-art art-orange" data-icon="car" aria-hidden="true"></span><b>Coches de montaña</b><span>🏎️ En la Pista de carreras, sube y baja montañas en solitario: recoge monedas y bidones antes de quedarte sin gasolina.</span></div>
+      <div class="help-card"><span class="help-art art-green" data-icon="coffee" aria-hidden="true"></span><b>Cafetería y asientos</b><span>☕ Entra por su puerta ENTRA en la Plaza de tiendas. Toca la pizarra o el mostrador para pedir algo del menú y tomártelo. Toca una silla, un sofá o un banco para sentarte; toca el suelo para levantarte.</span></div>
+      <div class="help-card"><span class="help-art art-orange" data-icon="car" aria-hidden="true"></span><b>Coches de montaña</b><span>🏎️ En la Pista de carreras, sube y baja montañas suaves en solitario: salta con ↑, W, Espacio o el botón Salto para agarrar monedas y pasar rocas y conos, y recoge bidones antes de quedarte sin gasolina.</span></div>
       <div class="help-card"><span class="help-art art-purple" data-icon="galaxy" aria-hidden="true"></span><b>Saltos a la galaxia</b><span>🚀 Junto al Faro, rebota de plataforma en plataforma hasta la galaxia. Muévete de lado a lado: si te caes, pierdes.</span></div>
-      <div class="help-card"><span class="help-art art-pink" data-icon="bag" aria-hidden="true"></span><b>Compra</b><span>Toca la TIENDA o MASCOTAS en la Plaza de tiendas y hojea su catálogo: hay secciones de ropa para el cuerpo, cosas graciosas para las manos y objetos para la espalda.</span></div>
-      <div class="help-card"><span class="help-art art-orange" data-icon="paw" aria-hidden="true"></span><b>Tu mascota</b><span>Adóptala en su tienda, cuídala en el PioMóvil y te seguirá.</span></div>
+      <div class="help-card"><span class="help-art art-pink" data-icon="bag" aria-hidden="true"></span><b>Compra</b><span>Entra en la TIENDA o en MASCOTAS desde la Plaza de tiendas y toca el catálogo que hay dentro de la sala: ropa para el cuerpo, cosas para las manos, objetos para la espalda y, cada mes, seis objetos de temporada.</span></div>
+      <div class="help-card"><span class="help-art art-orange" data-icon="paw" aria-hidden="true"></span><b>Tu mascota</b><span>Adóptala dentro de la Tienda de mascotas, cuídala en el PioMóvil y te seguirá. En el catálogo de accesorios de esa sala puedes ponerle un solo accesorio a cada mascota.</span></div>
       <div class="help-card"><span class="help-art art-purple" data-icon="home" aria-hidden="true"></span><b>Tu nido</b><span>Decóralo, prueba los estilos de lujo del catálogo y visita el de tus amigos.</span></div>
       <div class="help-card"><span class="help-art art-blue" data-icon="snowball" aria-hidden="true"></span><b>Bolas de nieve</b><span>Activa «☃️ Bolas» y toca cualquier sitio: lanzas ahí y no te mueves.</span></div>
       <div class="help-card"><span class="help-art art-yellow" data-icon="medal" aria-hidden="true"></span><b>Sellos</b><span>Cada sello nuevo, +50 <span class="maiz-symbol" aria-hidden="true">M</span>; la misión del día, +25. En tu 📱 PioMóvil.</span></div>
     </div>
-    <p class="help-note">👆 Toca a otro pollito para saludarlo, enviarle una petición de amistad (solo seréis amigos si la acepta), mandarle una postal o silenciarlo. En el Faro, toca la puerta de la torre para entrar dentro y el cartel SALTOS para rebotar hasta la galaxia. La Pista de carreras está tras la Granja y también en el Mapa.</p>
+    <p class="help-note">👆 Toca a otro pollito para saludarlo, enviarle una petición de amistad (solo seréis amigos si la acepta), mandarle una postal o silenciarlo. En el Faro, toca la puerta ENTRA de la torre para entrar dentro y el cartel SALTOS para rebotar hasta la galaxia. La Tienda y Mascotas se entran desde la Plaza de tiendas; la Biblioteca y la Discoteca, desde la Plaza central. La Pista de carreras está tras la Granja y también en el Mapa.</p>
     <p class="help-note help-safe">🔒 Plaza pública: usa un apodo y no compartas datos personales.</p>
     <button id="closeHelp" type="button">¡A jugar!</button>
     </div>
@@ -5024,7 +5114,7 @@
           <button class="wardrobe-btn" id="removeAccBtn" type="button">Quitar todo</button>
           <button class="wardrobe-btn" id="removeColorBtn" type="button" style="display:none">Quitar color especial</button>
         </div>
-      <p class="panel-hint" id="shopHint">El maíz (<span class="maiz-symbol" aria-hidden="true">M</span>) solo se gana jugando: pesca en el Parque, corre junto a la pista de hielo, atrapa maíz en la Granja, baja en trineo en la Montaña, juega al escondite en el Bosque, a la memoria en la Cafetería y baila en la Discoteca y cumple la misión del día (+25) y consigue sellos (+50 cada uno). Lo comprado es tuyo para siempre y se equipa en su ranura sin quitarte lo demás. En el catálogo tienes secciones de <b>ropa para el cuerpo</b> 👕, de <b>manos</b> 🖐️ con cosas graciosas para la aleta y de <b>espalda</b> 🎒, con mochilas, alas y capa. Y ojo al <b>catálogo mensual</b>: cada mes, tres accesorios de temporada 📅.</p>
+      <p class="panel-hint" id="shopHint">El maíz (<span class="maiz-symbol" aria-hidden="true">M</span>) solo se gana jugando: pesca en el Parque, corre junto a la pista de hielo, atrapa maíz en la Granja, baja en trineo en la Montaña, juega al escondite en el Bosque, a la memoria en la Cafetería y baila en la Discoteca y cumple la misión del día (+25) y consigue sellos (+50 cada uno). Lo comprado es tuyo para siempre y se equipa en su ranura sin quitarte lo demás. En el catálogo tienes secciones de <b>ropa para el cuerpo</b> 👕, de <b>manos</b> 🖐️ con cosas graciosas para la aleta y de <b>espalda</b> 🎒, con mochilas, alas y capa. Y ojo al <b>catálogo mensual</b>: cada mes, seis accesorios de temporada 📅, incluidos uno para el cuerpo, uno para las manos y uno para la espalda.</p>
         <p class="mag-cover-foot">Pulsa «Siguiente» para hojearlo y toca un artículo para comprarlo · precios en <span class="maiz-symbol" aria-hidden="true">M</span></p>
       </section>
       <div id="shopMsg" class="mag-msg" role="status" aria-live="polite"></div>
@@ -5368,7 +5458,7 @@
         <p class="mg-record" id="hideRecord"></p>
       </div>
       <div id="carView" style="display:none">
-        <div id="carScene" class="canvas-game-scene" tabindex="0" role="application" aria-label="Coches de montaña. Mantén el acelerador o la flecha derecha para avanzar y el freno o la flecha izquierda para frenar y dar marcha atrás. Recoge monedas y bidones de gasolina.">
+        <div id="carScene" class="canvas-game-scene" tabindex="0" role="application" aria-label="Coches de montaña. Mantén el acelerador o la flecha derecha para avanzar, el freno o la flecha izquierda para frenar y dar marcha atrás, y salta con la flecha arriba, W, Espacio o el botón Salto para agarrar monedas y pasar obstáculos. Recoge bidones de gasolina.">
           <canvas id="carCanvas" aria-hidden="true"></canvas>
           <div class="game-hud" aria-hidden="true">
             <span id="carDistance">0 m</span>
@@ -5376,6 +5466,7 @@
             <span id="carCoins">🪙 0</span>
           </div>
           <button class="pedal-btn" id="carBrakeBtn" type="button" aria-label="Frenar o dar marcha atrás">🛑 Freno<small>← o A</small></button>
+          <button class="pedal-btn" id="carJumpBtn" type="button" aria-label="Saltar con el coche">⬆️ Salto<small>↑, W o Espacio</small></button>
           <button class="pedal-btn" id="carGasBtn" type="button" aria-label="Acelerar">🏎️ Gas<small>→ o D</small></button>
         </div>
         <div class="mg-status" id="carStatus" role="status" aria-live="polite"></div>
@@ -5423,6 +5514,22 @@
       <div class="pet-grid" id="petGrid"></div>
       <nav class="mag-nav" id="petMagNav" aria-label="Páginas del catálogo de mascotas"></nav>
      </div>
+    </div>
+  </div>
+</div>
+
+<div id="petAccShop" class="modal-wrap sheet-modal" role="dialog" aria-modal="true" aria-labelledby="petAccShopTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="petAccShopTitle"><span class="ico" data-icon="paw" aria-hidden="true"></span> Accesorios para mascotas</h2>
+      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="petAccMaiz">0</span> <span class="maiz-symbol" aria-hidden="true">M</span></span>
+      <button class="modal-close" id="closePetAccShop" type="button" aria-label="Cerrar el catálogo de accesorios para mascotas">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="pet-acc-intro">Un solo accesorio por mascota: al ponerle otro, el anterior se guarda. Lo comprado es tuyo para siempre y se ve en la mascota que te sigue y en las que viven en tu nido.</p>
+      <div class="pet-acc-picker" id="petAccPicker" role="group" aria-label="Elige la mascota a la que poner el accesorio"></div>
+      <div class="panel-msg" id="petAccMsg" role="status" aria-live="polite"></div>
+      <div class="pet-acc-grid" id="petAccGrid"></div>
     </div>
   </div>
 </div>
@@ -5709,10 +5816,6 @@
           <span class="map-pin"><span class="ico" data-icon="fountain" aria-hidden="true"></span></span>
           <span class="map-label">Plaza</span><span class="map-here">Estás aquí</span>
         </button>
-        <button class="map-place place-biblioteca" data-zone="biblioteca" type="button" aria-label="Ir a la Biblioteca">
-          <span class="map-pin"><span class="ico" data-icon="book" aria-hidden="true"></span></span>
-          <span class="map-label">Biblioteca</span><span class="map-here">Estás aquí</span>
-        </button>
         <button class="map-place place-tiendas" data-zone="tiendas" type="button" aria-label="Ir a la Plaza de tiendas">
           <span class="map-pin"><span class="ico" data-icon="bag" aria-hidden="true"></span></span>
           <span class="map-label">Tiendas</span><span class="map-here">Estás aquí</span>
@@ -5720,10 +5823,6 @@
         <button class="map-place place-cafe" data-zone="cafe" type="button">
           <span class="map-pin"><span class="ico" data-icon="coffee" aria-hidden="true"></span></span>
           <span class="map-label">Cafetería</span><span class="map-here">Estás aquí</span>
-        </button>
-        <button class="map-place place-disco" data-zone="disco" type="button">
-          <span class="map-pin"><span class="ico" data-icon="note" aria-hidden="true"></span></span>
-          <span class="map-label">Discoteca</span><span class="map-here">Estás aquí</span>
         </button>
         <button class="map-place place-faro" data-zone="faro" type="button">
           <span class="map-pin"><span class="ico" data-icon="lighthouse" aria-hidden="true"></span></span>
@@ -5750,7 +5849,7 @@
           <span class="map-label">Carreras</span><span class="map-here">Estás aquí</span>
         </button>
       </div>
-      <p class="map-hint">Toca un sitio para ir hasta allí 🐣 La Biblioteca y la Discoteca se entran tocando su edificio en la Plaza 📚🪩 y en Carreras te espera el coche 🏎️</p>
+      <p class="map-hint">Toca un sitio para ir hasta allí 🐣 La Tienda y Mascotas se entran desde la Plaza de tiendas 🛍️🐾; la Biblioteca y la Discoteca, desde la Plaza central 📚🪩. Busca el letrerito ENTRA en sus puertas.</p>
     </div>
   </div>
 </div>
@@ -5841,8 +5940,8 @@ var store = {
    El número de versión se ve en la entrada y en el menú, y el
    registro de cambios cuenta qué trae cada versión: así siempre
    sabes si tu navegador cargó la última o una guardada en caché. */
-var VERSION = "2.15.0";
-var VERSION_NAME = "Café con calma, asientos, coches y saltos al cielo";
+var VERSION = "2.16.0";
+var VERSION_NAME = "Puertas ENTRA, tiendas por dentro y saltos en coche";
 function versionAtLeast(v, major, minor) {
   var m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v || ""));
   if (!m) return false;
@@ -5860,7 +5959,18 @@ function versionAtLeastPatch(v, major, minor, patch) {
     (b === minor && c >= patch)));
 }
 var CHANGELOG = [
-  { version: "2.15.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+  { version: "2.16.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+    ["📱 Salas sin estirar en el móvil", "los fondos de Cafetería, Faro y demás salas conservan en el móvil las proporciones del navegador: ventanas, chimeneas y puertas ya no se estiran en vertical y el suelo se aprovecha para caminar sin deformar el escenario."],
+    ["🚪 Puertas que se entienden", "todas las salas a las que se entra (Tienda, Mascotas, Cafetería, Biblioteca, Discoteca y Faro) llevan un letrerito brillante ENTRA en la puerta, y dentro la salida dice SALIR. La Discoteca ya tiene su puerta visible para volver a la Plaza central."],
+    ["🛍️ Tienda y Mascotas por dentro", "salas nuevas: entra tocando el edificio en la Plaza de tiendas y dentro toca el catálogo para hojearlo. Delante de las tiendas ya no hay puestos tapando las fachadas, sino maceteros de flores y farolas. En el Mapa ya no hay chinchetas de Tienda, Mascotas, Biblioteca ni Discoteca: se llega desde su plaza."],
+    ["🐾 Accesorios para tu mascota", "en la Tienda de mascotas hay un segundo catálogo con lazos, gorras, gafas, bufandas, coronas y más. Cada mascota lleva un solo accesorio, se ve siguiéndote y en tu nido, y los demás jugadores también lo ven."],
+    ["📅 Temporada para cuerpo, manos y espalda", "el catálogo mensual trae ahora seis objetos: los tres de siempre y tres nuevos para las partes nuevas del pollito, un jersey, una estrella brillante para la aleta y unas alas, con los colores de cada mes."],
+    ["🏎️ Coches con salto y obstáculos", "Coches de montaña se ve más ancho y llena su ventana: salta con ↑, W, Espacio o el botón Salto para agarrar las monedas altas y pasar rocas, conos y cajas. Las montañas son más suaves y uniformes."],
+    ["🚀 Saltos a pantalla completa", "Saltos a la galaxia llena su ventana como la Carrera de la pista de hielo, sin huecos en móvil ni en escritorio."],
+    ["⛸️ Pista de hielo despejada", "fuera el banco de la pista y el cartel CARRERA se ha ido más atrás, junto a los pinos."],
+    ["🌐 Compatible con versiones antiguas", "quien aún no haya actualizado no se rompe: no verá las salas nuevas ni los accesorios de mascota hasta actualizar, y tu partida guardada se queda como está."]
+  ] },
+  { version: "2.15.0", date: "17 de diciembre de 2026", name: "Café con calma, asientos, coches y saltos al cielo", items: [
     ["📚 Cuentos todos iguales", "la ventana de los cuentos de la Biblioteca ya no cambia de tamaño según el cuento: estantería, página y botones ocupan siempre el mismo sitio en móvil, escritorio y ventana baja, sin huecos ni cortes."],
     ["🪑 Muebles a tu altura", "los sprites de los escenarios se han ajustado para no estirarse entre navegador y móvil, y sillas, sofás, mesas, estanterías y mostradores guardan la misma escala respecto a tu pollito, también al fondo y en primer plano. La ropa del cuerpo se ha vuelto a ceñir al torso, con mangas cortas en el arranque de las aletas, de frente, de espaldas y sentado."],
     ["☕ Pide en la Cafetería", "toca la pizarra del menú o el mostrador, elige café con leche, chocolate, muffin de maíz o tarta de nieve por unos pocos maíces y tu pollito se lo tomará con su animación. Toca una silla, un sofá, un banco o un puff para sentarte encima; toca el suelo para levantarte."],
@@ -6118,8 +6228,10 @@ var SHOP_ITEMS = [
   { id: "crown",      kind: "acc",   value: "crown",      price: 340, name: "Corona real",        blurb: "La realeza del gallinero" }
 ];
 /* ---------- Catálogo mensual 📅 ----------
-   Cada mes rota la temporada: tres accesorios en la tienda y
-   tres muebles en el catálogo del nido, solo a la venta ese mes. Lo
+   Cada mes rota la temporada: seis accesorios en la tienda
+   (cabeza, ojos, cuello y, desde la v2.16.0, también cuerpo,
+   manos y espalda) y tres muebles en el catálogo del nido,
+   solo a la venta ese mes. Lo
    comprado es tuyo para siempre y se sigue pudiendo poner y
    colocar los demás meses. Los accesorios de temporada se dibujan
    con formas genéricas (gorro, flor, hoja…) en sus colores. */
@@ -6313,6 +6425,42 @@ var SEASONAL_EXTRA = [
       { id: "poster-navidad", base: "poster", price: 130, tint: "hue-rotate(128deg)", u: 0.72, v: 0.42,
         name: "Cuadro Navidad", blurb: "El estanque nevado de diciembre" } ] }
 ];
+/* Tres objetos de temporada para las partes nuevas del pollito
+   (v2.16.0): un jersey para el cuerpo, una estrella brillante
+   para las manos y unas alas para la espalda, cada mes con su
+   nombre y los colores del tema. Precios de temporada, algo
+   por encima de los de cabeza por ser piezas grandes. */
+var SEASONAL_NEW_PARTS = [
+  { body: "Jersey aurora", hands: "Copo brillante", back: "Alas aurora" },
+  { body: "Jersey enamorado", hands: "Corazón brillante", back: "Alas de corazón" },
+  { body: "Jersey de primavera", hands: "Flor brillante", back: "Alas de primavera" },
+  { body: "Chubasquero de charcos", hands: "Gota brillante", back: "Alas de lluvia" },
+  { body: "Jersey de mayo", hands: "Flor de mayo brillante", back: "Alas de mayo" },
+  { body: "Camiseta de verano", hands: "Sol brillante", back: "Alas de verano" },
+  { body: "Jersey de fuegos", hands: "Estrella de fuegos", back: "Alas de fuegos" },
+  { body: "Jersey galaxia", hands: "Estrella galaxia", back: "Alas galaxia" },
+  { body: "Jersey de otoño", hands: "Hoja brillante", back: "Alas de otoño" },
+  { body: "Jersey calabaza", hands: "Calabaza brillante", back: "Alas calabaza" },
+  { body: "Jersey acogedor", hands: "Estrella acogedora", back: "Alas acogedoras" },
+  { body: "Jersey de Navidad", hands: "Estrella de Navidad", back: "Alas de Navidad" }
+];
+SEASONAL.forEach(function (def, m) {
+  var names = SEASONAL_NEW_PARTS[m];
+  var c1 = def.acc.c1, c2 = def.acc.c2;
+  SEASONAL_EXTRA[m].accs.push(
+    { id: "temporada-cuerpo-" + m, slot: "body", shape: "seasonbody",
+      icon: "sweater", price: 165, name: names.body,
+      blurb: "Ropa de temporada de " + MONTH_NAMES[m] + ", para el cuerpo",
+      c1: c1, c2: c2 },
+    { id: "temporada-manos-" + m, slot: "hands", shape: "seasonhand",
+      icon: "wand", price: 145, name: names.hands,
+      blurb: "Brilla en tu aleta, solo en " + MONTH_NAMES[m],
+      c1: c1, c2: c2 },
+    { id: "temporada-espalda-" + m, slot: "back", shape: "seasonback",
+      icon: "wings", price: 215, name: names.back,
+      blurb: "Alas de temporada de " + MONTH_NAMES[m] + ", para la espalda",
+      c1: c1, c2: c2 });
+});
 function seasonalAccs(def, m) {
   return [def.acc].concat((SEASONAL_EXTRA[m] || {}).accs || []);
 }
@@ -6598,7 +6746,19 @@ function bodyClothesSVG(id, back) {
         '" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>';
   }
   var s = "";
-  if (id === "camiseta-rayas") {
+  var season = SEASONAL_ACC[id];
+  if (season && season.shape === "seasonbody") {
+    /* Jersey de temporada: prenda del mes con franjas, cuello
+       alto y estrella en el pecho (o en la espalda) */
+    s += base(season.c1) + garmentHem(season.c2) +
+      '<path d="M24 91 Q60 99 96 91 L97 98 Q60 106 23 98 Z" fill="' + season.c2 + '"/>' +
+      '<polygon points="' + starPoints(60, 103, 10, 4.4) + '" fill="' + season.c2 +
+      '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M39 ' + (back ? "69" : "72") + ' Q60 ' + (back ? "76" : "81") + ' 81 ' + (back ? "69" : "72") +
+      ' L80 79 Q60 86 40 79 Z" fill="' + season.c2 + '" stroke="' + INK +
+      '" stroke-width="2.8" stroke-linejoin="round"/>' +
+      garmentOutline(back);
+  } else if (id === "camiseta-rayas") {
     s += base("#2a9d8f") +
       '<path d="M23.5 89.5 Q60 97.5 96.5 89.5 L97.5 96 Q60 104 22.5 96 Z" fill="#ffffff"/>' +
       '<path d="M25.5 103.5 Q60 111.5 94.5 103.5 C92 110 86 116 77 120 Q60 112.5 43 120 C34 116 28 110 25.5 103.5 Z" fill="#ffd93b"/>' +
@@ -6698,6 +6858,11 @@ function bodySleevesSVG(id) {
     "chaqueta-vaquera": ["#2b84d8", "#1b6ac9"],
     "traje-elegante": ["#334155", "#1e293b"]
   }[id];
+  if (!cols) {
+    var season = SEASONAL_ACC[id];
+    if (season && season.shape === "seasonbody")
+      cols = [season.c1, season.c2];
+  }
   if (!cols) return "";
   /* Manga corta en el hombro: asoma por fuera del cuerpo y la
      aleta (dibujada después) sale de ella sin quedar tapada */
@@ -6718,7 +6883,18 @@ function bodySleevesSVG(id) {
 function handItemSVG(id) {
   if (!id) return "";
   var s = '<g class="hand-item">';
-  if (id === "globo-rojo") {
+  var season = SEASONAL_ACC[id];
+  if (season && season.shape === "seasonhand") {
+    /* Estrella brillante de temporada en la aleta */
+    s += '<path d="M95.5 115 L108 82" stroke="#8a5a2b" stroke-width="6.5" stroke-linecap="round"/>' +
+      '<polygon points="' + starPoints(111, 68, 15, 6.6) + '" fill="' + season.c1 +
+      '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<circle cx="111" cy="68" r="4" fill="' + season.c2 + '" stroke="' + INK + '" stroke-width="2.2"/>' +
+      '<path d="M92 54 v9 M87.5 58.5 h9 M122 88 v8 M118 92 h8" stroke="' + season.c2 +
+      '" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="97" cy="42" r="2.8" fill="' + season.c1 + '"/>' +
+      '<circle cx="121" cy="46" r="2.4" fill="' + season.c2 + '"/>';
+  } else if (id === "globo-rojo") {
     s += '<path d="M102 104 C96 90 109 78 103 59" fill="none" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round"/>' +
       '<ellipse cx="103" cy="40" rx="15" ry="18" fill="#e63946" stroke="' + INK + '" stroke-width="3.2"/>' +
       '<ellipse cx="97.5" cy="32" rx="4.6" ry="7.5" transform="rotate(-18 97.5 32)" fill="#ffb3c1"/>' +
@@ -6776,7 +6952,18 @@ function handItemSVG(id) {
    sobre la ropa pero bajo las alitas). */
 function backBehindSVG(id, back) {
   var s = "";
-  if (id === "backpack" && !back) {
+  var season = SEASONAL_ACC[id];
+  if (season && season.shape === "seasonback") {
+    /* Alas de temporada en los colores del mes */
+    s += '<path d="M58 80 C40 36 2 22 -10 42 C0 46 -3 58 6 62 C-4 67 0 79 11 79 C3 89 16 102 34 99 C50 95 57 89 58 80 Z" fill="' +
+      season.c1 + '" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<path d="M62 80 C80 36 118 22 130 42 C120 46 123 58 114 62 C124 67 120 79 109 79 C117 89 104 102 86 99 C70 95 63 89 62 80 Z" fill="' +
+      season.c1 + '" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<path d="M48 70 C35 50 18 40 4 43 M48 85 C35 74 20 70 9 73 M72 70 C85 50 102 40 116 43 M72 85 C85 74 100 70 111 73" fill="none" stroke="' +
+      season.c2 + '" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<circle cx="14" cy="56" r="4.4" fill="' + season.c2 + '"/>' +
+      '<circle cx="106" cy="56" r="4.4" fill="' + season.c2 + '"/>';
+  } else if (id === "backpack" && !back) {
     s += '<rect x="12" y="56" width="96" height="62" rx="24" fill="#2a9d8f" stroke="' + INK + '" stroke-width="3.5"/>' +
       '<rect x="12" y="56" width="96" height="20" rx="10" fill="#21867a"/>';
   } else if (id === "mochila-maiz") {
@@ -6818,6 +7005,11 @@ function backOverSVG(id, back) {
         '<path d="M85 62 Q89 92 82 116" fill="none" stroke="' + strap + '" stroke-width="8" stroke-linecap="round"/>';
       if (id === "mochila-cohete")
         s += '<rect x="51" y="94" width="18" height="11" rx="4" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.6"/>';
+    } else if (SEASONAL_ACC[id] && SEASONAL_ACC[id].shape === "seasonback") {
+      var harnessS = SEASONAL_ACC[id].c2;
+      s += '<path d="M36 66 Q33 92 39 112 M84 66 Q87 92 81 112" fill="none" stroke="' + harnessS + '" stroke-width="5.5" stroke-linecap="round"/>' +
+        '<polygon points="' + starPoints(60, 96, 7, 3.1) + '" fill="' + harnessS +
+        '" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>';
     } else if (id === "alas-mariposa" || id === "alas-angel") {
       var harness = id === "alas-mariposa" ? "#9b72cf" : "#f2c14e";
       s += '<path d="M36 66 Q33 92 39 112 M84 66 Q87 92 81 112" fill="none" stroke="' + harness + '" stroke-width="5.5" stroke-linecap="round"/>';
@@ -6852,6 +7044,12 @@ function backOverSVG(id, back) {
   } else if (id === "alas-mariposa") {
     s += '<ellipse cx="60" cy="90" rx="7.5" ry="17" fill="#6d4fa1" stroke="' + INK + '" stroke-width="3"/>' +
       '<circle cx="60" cy="72" r="5.5" fill="#9b72cf" stroke="' + INK + '" stroke-width="2.6"/>';
+  } else if (SEASONAL_ACC[id] && SEASONAL_ACC[id].shape === "seasonback") {
+    var seasonB = SEASONAL_ACC[id];
+    s += '<path d="M60 68 C52 82 52 100 60 112 C68 100 68 82 60 68 Z" fill="' + seasonB.c2 +
+      '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<polygon points="' + starPoints(60, 90, 8, 3.6) + '" fill="' + seasonB.c1 +
+      '" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>';
   } else if (id === "alas-angel") {
     s += '<path d="M60 70 C52 84 52 100 60 112 C68 100 68 84 60 70 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
       '<path d="M60 78 V104" stroke="#bcd9f2" stroke-width="3" stroke-linecap="round"/>';
@@ -7164,7 +7362,123 @@ function petBubbleText(def) {
   return { dog: "¡Guau! 💛", cat: "¡Miau! 💛",
     penguin: "¡A deslizar! 💛", owl: "¡Uhuu! 💛" }[def.kind] || "💛";
 }
-function penguinSVG(d, frame) {
+
+/* ---------- Accesorios para mascotas (v2.16.0) ----------
+   Un solo accesorio por mascota, comprado para siempre en el
+   catálogo de la Tienda de mascotas. Se dibuja sobre cualquier
+   especie (perro, gato, pingüino o búho) y viaja en presencia
+   como pet.acc: las versiones antiguas lo ignoran sin romperse
+   y un id desconocido se dibuja sin accesorio. */
+var PET_ACC_DEFS = [
+  { id: "lazo-mascota", name: "Lazo rosa", emoji: "🎀", price: 45,
+    blurb: "Un lacito para la oreja, la aleta o el penacho" },
+  { id: "flor-mascota", name: "Flor de nieve", emoji: "🌸", price: 50,
+    blurb: "La primera flor de la isla, para tu mascota" },
+  { id: "gorra-mascota", name: "Gorra de explorador", emoji: "🧢", price: 60,
+    blurb: "Para explorar la isla con estilo" },
+  { id: "gafas-mascota", name: "Gafas de sol", emoji: "🕶️", price: 70,
+    blurb: "Demasiado guapo para la nieve" },
+  { id: "bufanda-mascota", name: "Bufanda arcoíris", emoji: "🧣", price: 75,
+    blurb: "Todos los colores, bien calentita" },
+  { id: "cascabel-mascota", name: "Collar con cascabel", emoji: "🔔", price: 80,
+    blurb: "Tilín, tilín… se le oye venir" },
+  { id: "mochila-mascota", name: "Mochilita de maíz", emoji: "🎒", price: 95,
+    blurb: "Para llevar sus galletas de maíz" },
+  { id: "alas-mascota", name: "Alitas de mariposa", emoji: "🦋", price: 120,
+    blurb: "Moradas y rosas, con lunares" },
+  { id: "corona-mascota", name: "Corona real", emoji: "👑", price: 140,
+    blurb: "La realeza de las mascotas" }
+];
+function petAccDef(id) {
+  for (var i = 0; i < PET_ACC_DEFS.length; i++)
+    if (PET_ACC_DEFS[i].id === id) return PET_ACC_DEFS[i];
+  return null;
+}
+function cleanPetAcc(id) { return petAccDef(id) ? id : ""; }
+/* Puntos de anclaje por especie en el lienzo 100×92 de la mascota */
+function petAccAnchors(kind) {
+  if (kind === "penguin")
+    return { topX: 69, topY: 17, capY: 13, eyeY: 30, neckY: 50 };
+  if (kind === "owl")
+    return { topX: 70, topY: 20, capY: 16, eyeY: 38, neckY: 54 };
+  return { topX: 71, topY: 15, capY: 9, eyeY: 33, neckY: 57 };
+}
+function petAccBehindSVG(accId, kind) {
+  if (accId === "alas-mascota") {
+    return '<path d="M48 52 C30 26 4 22 3 38 C2 52 26 58 47 58 Z" fill="#b388e6" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M52 52 C70 26 96 22 97 38 C98 52 74 58 53 58 Z" fill="#b388e6" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M47 62 C26 56 6 62 9 74 C12 85 36 81 48 70 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M53 62 C74 56 94 62 91 74 C88 85 64 81 52 70 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<circle cx="15" cy="40" r="4.6" fill="#ffd93b"/><circle cx="85" cy="40" r="4.6" fill="#ffd93b"/>';
+  }
+  if (accId === "mochila-mascota") {
+    return '<rect x="6" y="42" width="88" height="44" rx="18" fill="#ffd93b" stroke="' + INK + '" stroke-width="3.2"/>' +
+      '<path d="M14 52 v26 M86 52 v26" stroke="#f5b921" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<ellipse cx="14" cy="38" rx="7" ry="13" transform="rotate(-28 14 38)" fill="#4caf2e" stroke="' + INK + '" stroke-width="2.6"/>' +
+      '<ellipse cx="86" cy="38" rx="7" ry="13" transform="rotate(28 86 38)" fill="#6fce7e" stroke="' + INK + '" stroke-width="2.6"/>';
+  }
+  return "";
+}
+function petAccFrontSVG(accId, kind) {
+  var a = petAccAnchors(kind), s = "";
+  if (accId === "lazo-mascota") {
+    s += '<ellipse cx="' + (a.topX - 10) + '" cy="' + a.topY + '" rx="11" ry="7" transform="rotate(-24 ' +
+      (a.topX - 10) + ' ' + a.topY + ')" fill="#ff5d8f" stroke="' + INK + '" stroke-width="2.8"/>' +
+      '<ellipse cx="' + (a.topX + 10) + '" cy="' + a.topY + '" rx="11" ry="7" transform="rotate(24 ' +
+      (a.topX + 10) + ' ' + a.topY + ')" fill="#ff5d8f" stroke="' + INK + '" stroke-width="2.8"/>' +
+      '<circle cx="' + a.topX + '" cy="' + a.topY + '" r="5" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6"/>';
+  } else if (accId === "flor-mascota") {
+    for (var i = 0; i < 5; i++) {
+      var ang = i / 5 * Math.PI * 2 - Math.PI / 2;
+      s += '<circle cx="' + (a.topX + Math.cos(ang) * 8).toFixed(1) + '" cy="' +
+        (a.topY + Math.sin(ang) * 8).toFixed(1) + '" r="6.6" fill="#ff8fab" stroke="' + INK + '" stroke-width="2.5"/>';
+    }
+    s += '<circle cx="' + a.topX + '" cy="' + a.topY + '" r="5" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.5"/>';
+  } else if (accId === "gorra-mascota") {
+    s += '<path d="M26 ' + (a.capY + 15) + ' A25 21 0 0 1 74 ' + (a.capY + 15) + ' Z" fill="#2b84d8" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<ellipse cx="76" cy="' + (a.capY + 17) + '" rx="15" ry="5" fill="#155aab" stroke="' + INK + '" stroke-width="2.8"/>' +
+      '<path d="M38 ' + (a.capY + 4) + ' Q50 ' + (a.capY - 2) + ' 62 ' + (a.capY + 4) + '" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="' + (a.capY - 4) + '" r="4" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/>';
+  } else if (accId === "corona-mascota") {
+    s += '<path d="M32 ' + (a.capY + 14) + ' L34 ' + (a.capY - 8) + ' L44 ' + (a.capY + 4) + ' L50 ' +
+      (a.capY - 12) + ' L56 ' + (a.capY + 4) + ' L66 ' + (a.capY - 8) + ' L68 ' + (a.capY + 14) +
+      ' Z" fill="#ffd93b" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="' + (a.capY + 7) + '" r="3.6" fill="#e63946"/>' +
+      '<circle cx="39" cy="' + (a.capY + 8) + '" r="2.8" fill="#2b84d8"/>' +
+      '<circle cx="61" cy="' + (a.capY + 8) + '" r="2.8" fill="#4caf2e"/>';
+  } else if (accId === "gafas-mascota") {
+    s += '<path d="M24 ' + (a.eyeY - 4) + ' H76" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<rect x="26" y="' + (a.eyeY - 7) + '" width="21" height="15" rx="7" fill="#26313d" stroke="' + INK + '" stroke-width="3"/>' +
+      '<rect x="53" y="' + (a.eyeY - 7) + '" width="21" height="15" rx="7" fill="#26313d" stroke="' + INK + '" stroke-width="3"/>' +
+      '<path d="M31 ' + (a.eyeY - 3) + ' l7 7 M58 ' + (a.eyeY - 3) + ' l7 7" stroke="#bdeffd" stroke-width="3" stroke-linecap="round"/>';
+  } else if (accId === "bufanda-mascota") {
+    var cols = ["#e63946", "#f28c28", "#ffd93b", "#4caf2e", "#2b84d8"];
+    s += '<path d="M27 ' + a.neckY + ' Q50 ' + (a.neckY + 10) + ' 73 ' + a.neckY + ' L73 ' +
+      (a.neckY + 9) + ' Q50 ' + (a.neckY + 19) + ' 27 ' + (a.neckY + 9) + ' Z" fill="#e63946" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+    cols.forEach(function (c, i) {
+      s += '<path d="M' + (34 + i * 8) + ' ' + (a.neckY + 3 + Math.sin(i) * 1.5) + ' v7" stroke="' + c +
+        '" stroke-width="5" stroke-linecap="round"/>';
+    });
+    s += '<path d="M64 ' + (a.neckY + 8) + ' L70 ' + (a.neckY + 26) + ' L58 ' + (a.neckY + 27) +
+      ' L56 ' + (a.neckY + 10) + ' Z" fill="#2b84d8" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<path d="M59 ' + (a.neckY + 27) + ' v5 M64 ' + (a.neckY + 27) + ' v5 M69 ' + (a.neckY + 26) + ' v5" stroke="#ffd93b" stroke-width="2.6" stroke-linecap="round"/>';
+  } else if (accId === "cascabel-mascota") {
+    s += '<path d="M28 ' + a.neckY + ' Q50 ' + (a.neckY + 10) + ' 72 ' + a.neckY + ' L72 ' +
+      (a.neckY + 7) + ' Q50 ' + (a.neckY + 17) + ' 28 ' + (a.neckY + 7) + ' Z" fill="#7d54b8" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="' + (a.neckY + 15) + '" r="7.5" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.8"/>' +
+      '<path d="M44 ' + (a.neckY + 17) + ' h12 M50 ' + (a.neckY + 17) + ' v5" stroke="#a86e04" stroke-width="2.4" stroke-linecap="round"/>';
+  } else if (accId === "mochila-mascota") {
+    s += '<path d="M31 ' + (a.neckY - 8) + ' Q28 ' + (a.neckY + 12) + ' 34 ' + (a.neckY + 26) +
+      ' M69 ' + (a.neckY - 8) + ' Q72 ' + (a.neckY + 12) + ' 66 ' + (a.neckY + 26) +
+      '" fill="none" stroke="#4caf2e" stroke-width="6" stroke-linecap="round"/>';
+  } else if (accId === "alas-mascota") {
+    s += '<path d="M32 ' + (a.neckY - 6) + ' Q30 ' + (a.neckY + 12) + ' 35 ' + (a.neckY + 24) +
+      ' M68 ' + (a.neckY - 6) + ' Q70 ' + (a.neckY + 12) + ' 65 ' + (a.neckY + 24) +
+      '" fill="none" stroke="#9b72cf" stroke-width="4.6" stroke-linecap="round"/>';
+  }
+  return s;
+}
+function penguinSVG(d, frame, accId) {
   var slide = frame === 0 || frame === 1, sitting = frame === 3;
   var tilt = frame === 0 ? -13 : frame === 1 ? 9 : 0;
   var s = '<svg viewBox="0 0 100 92" aria-hidden="true">';
@@ -7173,6 +7487,7 @@ function penguinSVG(d, frame) {
       '<circle cx="14" cy="80" r="6"/><circle cx="24" cy="86" r="4.6"/>' +
       '<circle cx="86" cy="82" r="5.2"/><circle cx="77" cy="87" r="3.8"/></g>';
   s += '<g transform="rotate(' + tilt + ' 50 58)">';
+  s += petAccBehindSVG(accId, "penguin");
   /* Aletas: hacia atrás al deslizarse, abiertas al sentarse */
   var flip = slide ? "M22 52 Q6 62 8 76 Q20 72 27 62 Z" : "M23 50 Q8 58 12 74 Q24 68 28 58 Z";
   var flipR = slide ? "M78 52 Q94 62 92 76 Q80 72 73 62 Z" : "M77 50 Q92 58 88 74 Q76 68 72 58 Z";
@@ -7200,12 +7515,14 @@ function penguinSVG(d, frame) {
   s += '<path d="M30 50 Q50 59 70 50 L70 57 Q50 66 30 57 Z" fill="' + (d.scarf || "#2b84d8") +
     '" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
     '<circle cx="50" cy="61" r="5" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/>';
+  s += petAccFrontSVG(accId, "penguin");
   return s + "</g></svg>";
 }
-function owlSVG(d, frame) {
+function owlSVG(d, frame, accId) {
   var flap = frame === 0 || frame === 1, sitting = frame === 3;
   var wingUp = frame === 0;
   var s = '<svg viewBox="0 0 100 92" aria-hidden="true">';
+  s += petAccBehindSVG(accId, "owl");
   /* Alas: aleteando al volar, plegadas al posarse */
   var wl = flap
     ? (wingUp ? "M24 46 Q2 30 4 12 Q22 22 30 38 Z" : "M24 52 Q4 56 6 74 Q22 68 29 58 Z")
@@ -7234,15 +7551,17 @@ function owlSVG(d, frame) {
     '<ellipse cx="27" cy="50" rx="5.6" ry="3.6" fill="#ff9db8" opacity=".55"/>' +
     '<ellipse cx="73" cy="50" rx="5.6" ry="3.6" fill="#ff9db8" opacity=".55"/>' +
     '<polygon points="45,48 55,48 50,55" fill="#f28c28" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>';
+  s += petAccFrontSVG(accId, "owl");
   return s + "</svg>";
 }
-function petSVG(petId, frame) {
+function petSVG(petId, frame, accId) {
   var d = petDef(petId) || PET_DEFS[0];
-  if (d.kind === "penguin") return penguinSVG(d, frame);
-  if (d.kind === "owl") return owlSVG(d, frame);
+  if (d.kind === "penguin") return penguinSVG(d, frame, accId);
+  if (d.kind === "owl") return owlSVG(d, frame, accId);
   var dog = d.kind === "dog", sitting = frame === 3;
   var pawL = frame === 0 ? 82 : 86, pawR = frame === 1 ? 82 : 86;
   var s = '<svg viewBox="0 0 100 92" aria-hidden="true">';
+  s += petAccBehindSVG(accId, d.kind);
   /* Cola contenta asomando por un lado */
   if (dog) {
     s += '<path class="pet-tail" d="M76 66 Q94 60 92 42 Q90 34 84 38 Q78 52 68 58 Z" fill="' + d.dark +
@@ -7315,6 +7634,7 @@ function petSVG(petId, frame) {
     '" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
     '<circle cx="50" cy="67" r="5" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/>' +
     '<path d="M47.5 67 h5" stroke="#b97a08" stroke-width="2" stroke-linecap="round"/>';
+  s += petAccFrontSVG(accId, d.kind);
   return s + "</svg>";
 }
 
@@ -7348,7 +7668,7 @@ function n1(v) { return Math.round(v * 10) / 10; }
 
 /* Piezas comunes del fondo */
 function skyAndSnow(id) {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop;
   return '<defs>' +
     '<linearGradient id="sky' + id + '" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="#4db2ef"/><stop offset=".7" stop-color="#8fd8f2"/><stop offset="1" stop-color="#cdeffd"/></linearGradient>' +
@@ -7356,20 +7676,20 @@ function skyAndSnow(id) {
     '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9edfb"/></linearGradient></defs>' +
     '<rect width="' + W + '" height="' + H + '" fill="url(#sky' + id + ')"/>' +
     /* Sol sonriente y nubes redondas */
-    '<g transform="translate(' + n1(W * 0.9) + ' ' + n1(H * 0.13) + ') scale(' + n1(Math.min(1.2, Math.min(W, H) / 340)) + ')">' +
+    '<g transform="translate(' + n1(W * 0.9) + ' ' + n1(DH * 0.13) + ') scale(' + n1(Math.min(1.2, Math.min(W, DH) / 340)) + ')">' +
     '<g stroke="#f5b921" stroke-width="7" stroke-linecap="round"><path d="M0 -52 V-38 M0 38 V52 M-52 0 H-38 M38 0 H52 M-37 -37 L-27 -27 M27 27 L37 37 M37 -37 L27 -27 M-27 27 L-37 37"/></g>' +
     '<circle r="34" fill="#ffd93b" stroke="' + INK + '" stroke-width="4"/>' +
     '<circle cx="-11" cy="-4" r="4" fill="' + INK + '"/><circle cx="11" cy="-4" r="4" fill="' + INK + '"/>' +
     '<path d="M-13 9 Q0 20 13 9" fill="none" stroke="' + INK + '" stroke-width="4.5" stroke-linecap="round"/></g>' +
-    cloudAt(W * 0.15, H * 0.12, Math.min(1.05, Math.min(W, H) / 330)) +
-    cloudAt(W * 0.56, H * 0.09, Math.min(0.8, Math.min(W, H) / 430)) +
-    cloudAt(W * 0.76, H * 0.22, Math.min(0.62, Math.min(W, H) / 540)) +
+    cloudAt(W * 0.15, DH * 0.12, Math.min(1.05, Math.min(W, DH) / 330)) +
+    cloudAt(W * 0.56, DH * 0.09, Math.min(0.8, Math.min(W, DH) / 430)) +
+    cloudAt(W * 0.76, DH * 0.22, Math.min(0.62, Math.min(W, DH) / 540)) +
     /* Montañas nevadas al fondo */
-    '<polygon points="' + (-W * 0.05) + ',' + FT + ' ' + W * 0.16 + ',' + H * 0.16 + ' ' + W * 0.38 + ',' + FT + '" fill="#a8cdea"/>' +
-    '<polygon points="' + W * 0.3 + ',' + FT + ' ' + W * 0.52 + ',' + H * 0.2 + ' ' + W * 0.72 + ',' + FT + '" fill="#93bde0"/>' +
-    '<polygon points="' + W * 0.62 + ',' + FT + ' ' + W * 0.85 + ',' + H * 0.14 + ' ' + W * 1.05 + ',' + FT + '" fill="#a8cdea"/>' +
-    '<polygon points="' + W * 0.115 + ',' + H * 0.245 + ' ' + W * 0.16 + ',' + H * 0.16 + ' ' + W * 0.205 + ',' + H * 0.245 + ' ' + W * 0.18 + ',' + H * 0.225 + ' ' + W * 0.16 + ',' + H * 0.25 + ' ' + W * 0.14 + ',' + H * 0.225 + '" fill="#ffffff"/>' +
-    '<polygon points="' + W * 0.805 + ',' + H * 0.225 + ' ' + W * 0.85 + ',' + H * 0.14 + ' ' + W * 0.895 + ',' + H * 0.225 + ' ' + W * 0.87 + ',' + H * 0.205 + ' ' + W * 0.85 + ',' + H * 0.23 + ' ' + W * 0.83 + ',' + H * 0.205 + '" fill="#ffffff"/>';
+    '<polygon points="' + (-W * 0.05) + ',' + FT + ' ' + W * 0.16 + ',' + DH * 0.16 + ' ' + W * 0.38 + ',' + FT + '" fill="#a8cdea"/>' +
+    '<polygon points="' + W * 0.3 + ',' + FT + ' ' + W * 0.52 + ',' + DH * 0.2 + ' ' + W * 0.72 + ',' + FT + '" fill="#93bde0"/>' +
+    '<polygon points="' + W * 0.62 + ',' + FT + ' ' + W * 0.85 + ',' + DH * 0.14 + ' ' + W * 1.05 + ',' + FT + '" fill="#a8cdea"/>' +
+    '<polygon points="' + W * 0.115 + ',' + DH * 0.245 + ' ' + W * 0.16 + ',' + DH * 0.16 + ' ' + W * 0.205 + ',' + DH * 0.245 + ' ' + W * 0.18 + ',' + DH * 0.225 + ' ' + W * 0.16 + ',' + DH * 0.25 + ' ' + W * 0.14 + ',' + DH * 0.225 + '" fill="#ffffff"/>' +
+    '<polygon points="' + W * 0.805 + ',' + DH * 0.225 + ' ' + W * 0.85 + ',' + DH * 0.14 + ' ' + W * 0.895 + ',' + DH * 0.225 + ' ' + W * 0.87 + ',' + DH * 0.205 + ' ' + W * 0.85 + ',' + DH * 0.23 + ' ' + W * 0.83 + ',' + DH * 0.205 + '" fill="#ffffff"/>';
 }
 function cloudAt(x, y, k) {
   return '<g transform="translate(' + n1(x) + ' ' + n1(y) + ') scale(' + n1(k) + ')" fill="#ffffff" stroke="' + INK + '" stroke-width="3.4">' +
@@ -7446,8 +7766,39 @@ function updateClockHands() {
 }
 setInterval(updateClockHands, 1000);
 
+/* Letrero luminoso de puerta: «ENTRA ↓» en los edificios a los
+   que se puede entrar y «← SALIR» en las puertas de salida de
+   los interiores. Mismo estilo en toda la isla, con un brillo
+   suave que pulsa (se apaga con «sin animaciones»). */
+function entraSign(cx, cy, label, bg) {
+  var g = roomGeom, fs = clamp(g.chickW * 0.26, 10.5, 18);
+  var w = fs * (label.length * 0.68 + 1.7), h = fs * 1.5;
+  cx = clamp(cx, w / 2 + 3, g.w - w / 2 - 3);
+  return '<g class="entra-sign"><rect class="entra-pill" x="' + n1(cx - w / 2) + '" y="' + n1(cy - h / 2) +
+    '" width="' + n1(w) + '" height="' + n1(h) + '" rx="' + n1(h / 2) + '" fill="' + bg +
+    '" stroke="#ffffff" stroke-width="3"/>' +
+    '<text x="' + n1(cx) + '" y="' + n1(cy + fs * 0.37) + '" text-anchor="middle" ' +
+    'font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' + n1(fs) +
+    '" fill="#ffffff">' + label + '</text></g>';
+}
+/* Puerta de salida de un interior: arco con ventanita, pomo y
+   letrero «← SALIR» encima. x/w/base en píxeles de la sala. */
+function exitDoorSVG(x, w, base, color) {
+  var g = roomGeom, h = g.chickW * 136 / 120 * 2.25, top = base - h;
+  return '<g><path d="M' + n1(x) + ' ' + n1(base) + ' V' + n1(top + w / 2) +
+    ' A' + n1(w / 2) + ' ' + n1(w / 2) + ' 0 0 1 ' + n1(x + w) + ' ' + n1(top + w / 2) +
+    ' V' + n1(base) + ' Z" fill="' + color + '" stroke="' + INK + '" stroke-width="4"/>' +
+    '<circle cx="' + n1(x + w / 2) + '" cy="' + n1(top + h * 0.3) + '" r="' + n1(w * 0.17) +
+    '" fill="#bdeffd" stroke="' + INK + '" stroke-width="3"/>' +
+    '<path d="M' + n1(x + w / 2) + ' ' + n1(top + h * 0.3 - w * 0.17) + ' V' + n1(top + h * 0.3 + w * 0.17) +
+    ' M' + n1(x + w / 2 - w * 0.17) + ' ' + n1(top + h * 0.3) + ' H' + n1(x + w / 2 + w * 0.17) +
+    '" stroke="' + INK + '" stroke-width="2.4"/>' +
+    '<circle cx="' + n1(x + w * 0.8) + '" cy="' + n1(top + h * 0.58) + '" r="4.2" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/></g>' +
+    entraSign(x + w / 2, top - clamp(g.chickW * 0.26, 10.5, 18) * 0.95, "← SALIR", "#155aab");
+}
+
 /* ---------- Plaza: el Town de la isla ---------- */
-function building(x, w, top, base, wall, roof, sign, signBg, door) {
+function building(x, w, top, base, wall, roof, sign, signBg, door, enterable) {
   var g = roomGeom, cw = g.chickW, ch = cw * 136 / 120;
   var fs = clamp(cw * 0.31, 13, 27);
   var winW = Math.min(w * 0.24, cw * 0.8), winH = Math.min((base - top) * 0.42, ch * 1.02);
@@ -7485,51 +7836,52 @@ function building(x, w, top, base, wall, roof, sign, signBg, door) {
     '<rect x="' + n1(x + w / 2 - Math.min(w * 0.82, fs * (sign.length * 0.74 + 2.4)) / 2) + '" y="' + n1(top + (base - top) * 0.05) + '" width="' + n1(Math.min(w * 0.82, fs * (sign.length * 0.74 + 2.4))) + '" height="' + n1(fs * 1.65) +
       '" rx="' + n1(fs * 0.5) + '" fill="' + signBg + '" stroke="' + INK + '" stroke-width="3.6"/>' +
     '<text x="' + n1(x + w / 2) + '" y="' + n1(top + (base - top) * 0.05 + fs * 1.18) + '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" ' +
-      'font-weight="800" font-size="' + n1(fs) + '" fill="#ffffff">' + sign + '</text></g>';
+      'font-weight="800" font-size="' + n1(fs) + '" fill="#ffffff">' + sign + '</text>' +
+    (enterable ? entraSign(x + w / 2, base - doorH * 0.66, "ENTRA ↓", signBg) : "") + '</g>';
 }
 function sceneryPlaza() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += skyAndSnow("P");
   /* Torre del reloj en el centro, como el Town */
-  var tw = clamp(g.chickW * 1.55, 54, 132), tx = W * 0.5 - tw / 2, tTop = H * 0.17, tBase = FT + FH * 0.03;
+  var tw = clamp(g.chickW * 1.55, 54, 132), tx = W * 0.5 - tw / 2, tTop = DH * 0.17, tBase = FT + FH * 0.03;
   s += '<rect x="' + n1(tx) + '" y="' + n1(tTop) + '" width="' + n1(tw) + '" height="' + n1(tBase - tTop) + '" rx="8" fill="#ffe3ba" stroke="' + INK + '" stroke-width="4"/>' +
-    '<polygon points="' + n1(tx - tw * 0.12) + ',' + n1(tTop + 4) + ' ' + n1(tx + tw / 2) + ',' + n1(tTop - H * 0.11) + ' ' + n1(tx + tw * 1.12) + ',' + n1(tTop + 4) +
+    '<polygon points="' + n1(tx - tw * 0.12) + ',' + n1(tTop + 4) + ' ' + n1(tx + tw / 2) + ',' + n1(tTop - DH * 0.11) + ' ' + n1(tx + tw * 1.12) + ',' + n1(tTop + 4) +
     '" fill="#2b84d8" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
-    '<path d="M' + n1(tx + tw * 0.28) + ' ' + n1(tTop - H * 0.062) + ' Q' + n1(tx + tw / 2) + ' ' + n1(tTop - H * 0.1) + ' ' + n1(tx + tw * 0.72) + ' ' + n1(tTop - H * 0.062) +
-    ' L' + n1(tx + tw * 0.6) + ' ' + n1(tTop - H * 0.045) + ' Q' + n1(tx + tw / 2) + ' ' + n1(tTop - H * 0.07) + ' ' + n1(tx + tw * 0.4) + ' ' + n1(tTop - H * 0.045) + ' Z" fill="#ffffff"/>' +
-    '<path d="M' + n1(tx + tw / 2) + ' ' + n1(tTop - H * 0.11) + ' V' + n1(tTop - H * 0.155) + '" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/>' +
-    '<polygon points="' + n1(tx + tw / 2) + ',' + n1(tTop - H * 0.155) + ' ' + n1(tx + tw / 2 + Math.min(W, H) * 0.045) + ',' + n1(tTop - H * 0.14) + ' ' +
-    n1(tx + tw / 2) + ',' + n1(tTop - H * 0.122) + '" fill="#e63946" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-    '<circle cx="' + n1(tx + tw / 2) + '" cy="' + n1(tTop + (tBase - tTop) * 0.24) + '" r="' + n1(Math.min(tw * 0.34, H * 0.078)) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6"/>' +
-    clockHands(tx + tw / 2, tTop + (tBase - tTop) * 0.24, Math.min(tw * 0.34, H * 0.078)) +
+    '<path d="M' + n1(tx + tw * 0.28) + ' ' + n1(tTop - DH * 0.062) + ' Q' + n1(tx + tw / 2) + ' ' + n1(tTop - DH * 0.1) + ' ' + n1(tx + tw * 0.72) + ' ' + n1(tTop - DH * 0.062) +
+    ' L' + n1(tx + tw * 0.6) + ' ' + n1(tTop - DH * 0.045) + ' Q' + n1(tx + tw / 2) + ' ' + n1(tTop - DH * 0.07) + ' ' + n1(tx + tw * 0.4) + ' ' + n1(tTop - DH * 0.045) + ' Z" fill="#ffffff"/>' +
+    '<path d="M' + n1(tx + tw / 2) + ' ' + n1(tTop - DH * 0.11) + ' V' + n1(tTop - DH * 0.155) + '" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<polygon points="' + n1(tx + tw / 2) + ',' + n1(tTop - DH * 0.155) + ' ' + n1(tx + tw / 2 + Math.min(W, DH) * 0.045) + ',' + n1(tTop - DH * 0.14) + ' ' +
+    n1(tx + tw / 2) + ',' + n1(tTop - DH * 0.122) + '" fill="#e63946" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+    '<circle cx="' + n1(tx + tw / 2) + '" cy="' + n1(tTop + (tBase - tTop) * 0.24) + '" r="' + n1(Math.min(tw * 0.34, DH * 0.078)) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6"/>' +
+    clockHands(tx + tw / 2, tTop + (tBase - tTop) * 0.24, Math.min(tw * 0.34, DH * 0.078)) +
     '<path d="M' + n1(tx + tw * 0.24) + ' ' + n1(tBase) + ' V' + n1(tBase - (tBase - tTop) * 0.3) + ' A' + n1(tw * 0.26) + ' ' + n1(tw * 0.26) +
     ' 0 0 1 ' + n1(tx + tw * 0.76) + ' ' + n1(tBase - (tBase - tTop) * 0.3) + ' V' + n1(tBase) + ' Z" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3.4"/>';
-  s += building(-W * 0.015, W * 0.345, H * 0.27, FT + FH * 0.035, "#dbeafe", "#2b84d8", "BIBLIOTECA", "#155aab", "#6e4a22");
-  s += building(W * 0.67, W * 0.345, H * 0.27, FT + FH * 0.035, "#e6d9fb", "#7d54b8", "DISCOTECA", "#5b2ea6", "#341763");
+  s += building(-W * 0.015, W * 0.345, DH * 0.27, FT + FH * 0.035, "#dbeafe", "#2b84d8", "BIBLIOTECA", "#155aab", "#6e4a22", true);
+  s += building(W * 0.67, W * 0.345, DH * 0.27, FT + FH * 0.035, "#e6d9fb", "#7d54b8", "DISCOTECA", "#5b2ea6", "#341763", true);
   /* Bombillitas de colores bajo el letrero de la discoteca */
   for (var bulb = 0; bulb < 7; bulb++) {
     var bulbCols = ["#ff5d8f", "#ffd93b", "#5db2f0", "#7ed957", "#ff8fab", "#b388e6", "#ffb52e"];
     s += '<circle class="twinkle" style="animation-delay:' + (bulb * 0.21) + 's" cx="' +
-      n1(W * (0.715 + bulb * 0.042)) + '" cy="' + n1(H * 0.415) + '" r="' + n1(Math.min(W, H) * 0.011 + 2) +
+      n1(W * (0.715 + bulb * 0.042)) + '" cy="' + n1(DH * 0.415) + '" r="' + n1(Math.min(W, DH) * 0.011 + 2) +
       '" fill="' + bulbCols[bulb] + '" stroke="' + INK + '" stroke-width="2"/>';
   }
-  s += '<text x="' + n1(W * 0.842) + '" y="' + n1(H * 0.245) + '" text-anchor="middle" font-size="' +
-    n1(clamp(Math.min(W, H) * 0.055, 18, 38)) + '">🪩</text>';
-  s += bunting(W * 0.345, W * 0.445, H * 0.3, H * 0.035, Math.min(W, H) * 0.035);
-  s += bunting(W * 0.555, W * 0.67, H * 0.3, H * 0.035, Math.min(W, H) * 0.035);
+  s += '<text x="' + n1(W * 0.842) + '" y="' + n1(DH * 0.245) + '" text-anchor="middle" font-size="' +
+    n1(clamp(Math.min(W, DH) * 0.055, 18, 38)) + '">🪩</text>';
+  s += bunting(W * 0.345, W * 0.445, DH * 0.3, DH * 0.035, Math.min(W, DH) * 0.035);
+  s += bunting(W * 0.555, W * 0.67, DH * 0.3, DH * 0.035, Math.min(W, DH) * 0.035);
   /* Suelo nevado con plaza de adoquines */
   s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + n1(FH) + '" fill="url(#snowP)"/>' +
     '<path d="M0 ' + n1(FT) + ' Q' + n1(W * 0.25) + ' ' + n1(FT - FH * 0.05) + ' ' + n1(W * 0.5) + ' ' + n1(FT) +
     ' Q' + n1(W * 0.75) + ' ' + n1(FT + FH * 0.05) + ' ' + W + ' ' + n1(FT) + ' V' + n1(FT + FH * 0.09) +
     ' Q' + n1(W * 0.5) + ' ' + n1(FT + FH * 0.15) + ' 0 ' + n1(FT + FH * 0.09) + ' Z" fill="#ffffff"/>' +
-    '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.6) + '" rx="' + n1(W * 0.45) + '" ry="' + n1(FH * 0.36) + '" fill="#c9d9e8" stroke="#9fc6e8" stroke-width="4"/>' +
-    '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.6) + '" rx="' + n1(W * 0.36) + '" ry="' + n1(FH * 0.27) + '" fill="none" stroke="#a9c6de" stroke-width="3.4"/>' +
-    '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.6) + '" rx="' + n1(W * 0.24) + '" ry="' + n1(FH * 0.17) + '" fill="none" stroke="#a9c6de" stroke-width="3.4"/>';
+    '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.6) + '" rx="' + n1(W * 0.45) + '" ry="' + n1(DFH * 0.36) + '" fill="#c9d9e8" stroke="#9fc6e8" stroke-width="4"/>' +
+    '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.6) + '" rx="' + n1(W * 0.36) + '" ry="' + n1(DFH * 0.27) + '" fill="none" stroke="#a9c6de" stroke-width="3.4"/>' +
+    '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.6) + '" rx="' + n1(W * 0.24) + '" ry="' + n1(DFH * 0.17) + '" fill="none" stroke="#a9c6de" stroke-width="3.4"/>';
   for (var i = 0; i < 14; i++) {
     var a = i / 14 * Math.PI * 2;
-    s += '<path d="M' + n1(W * 0.5 + Math.cos(a) * W * 0.3) + ' ' + n1(FT + FH * 0.6 + Math.sin(a) * FH * 0.22) +
-      ' L' + n1(W * 0.5 + Math.cos(a) * W * 0.42) + ' ' + n1(FT + FH * 0.6 + Math.sin(a) * FH * 0.33) + '" stroke="#a9c6de" stroke-width="3"/>';
+    s += '<path d="M' + n1(W * 0.5 + Math.cos(a) * W * 0.3) + ' ' + n1(FT + FH * 0.6 + Math.sin(a) * DFH * 0.22) +
+      ' L' + n1(W * 0.5 + Math.cos(a) * W * 0.42) + ' ' + n1(FT + FH * 0.6 + Math.sin(a) * DFH * 0.33) + '" stroke="#a9c6de" stroke-width="3"/>';
   }
   s += snowSparkles(7, 16);
   return s + "</svg>";
@@ -7537,28 +7889,28 @@ function sceneryPlaza() {
 
 /* ---------- Plaza de tiendas: tienda y mascotas ---------- */
 function sceneryTiendas() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += skyAndSnow("T");
   /* Tres edificios con lógica: la tienda a la izquierda, las
      mascotas en el centro y la cafetería al lado, a la derecha.
      Cada uno se toca para abrir su catálogo o entrar. */
-  s += building(-W * 0.01, W * 0.30, H * 0.27, FT + FH * 0.035, "#ffd9e4", "#e6396b", "TIENDA", "#b01e4b", "#8a5a2b");
-  s += building(W * 0.35, W * 0.30, H * 0.27, FT + FH * 0.035, "#d9f6f8", "#1f9aaa", "MASCOTAS", "#14707a", "#6e4a22");
-  s += building(W * 0.71, W * 0.30, H * 0.27, FT + FH * 0.035, "#d9f2e2", "#2e8b57", "CAFETERÍA", "#1f6e4a", "#6e4a22");
-  s += bunting(W * 0.29, W * 0.35, H * 0.3, H * 0.035, Math.min(W, H) * 0.035);
-  s += bunting(W * 0.65, W * 0.71, H * 0.3, H * 0.035, Math.min(W, H) * 0.035);
+  s += building(-W * 0.01, W * 0.30, DH * 0.27, FT + FH * 0.035, "#ffd9e4", "#e6396b", "TIENDA", "#b01e4b", "#8a5a2b", true);
+  s += building(W * 0.35, W * 0.30, DH * 0.27, FT + FH * 0.035, "#d9f6f8", "#1f9aaa", "MASCOTAS", "#14707a", "#6e4a22", true);
+  s += building(W * 0.71, W * 0.30, DH * 0.27, FT + FH * 0.035, "#d9f2e2", "#2e8b57", "CAFETERÍA", "#1f6e4a", "#6e4a22", true);
+  s += bunting(W * 0.29, W * 0.35, DH * 0.3, DH * 0.035, Math.min(W, DH) * 0.035);
+  s += bunting(W * 0.65, W * 0.71, DH * 0.3, DH * 0.035, Math.min(W, DH) * 0.035);
   /* Suelo nevado con calle de adoquines y huellitas hacia mascotas */
   s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + n1(FH) + '" fill="url(#snowT)"/>' +
     '<path d="M0 ' + n1(FT) + ' Q' + n1(W * 0.25) + ' ' + n1(FT - FH * 0.05) + ' ' + n1(W * 0.5) + ' ' + n1(FT) +
     ' Q' + n1(W * 0.75) + ' ' + n1(FT + FH * 0.05) + ' ' + W + ' ' + n1(FT) + ' V' + n1(FT + FH * 0.09) +
     ' Q' + n1(W * 0.5) + ' ' + n1(FT + FH * 0.15) + ' 0 ' + n1(FT + FH * 0.09) + ' Z" fill="#ffffff"/>' +
-    '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.46) + '" ry="' + n1(FH * 0.37) + '" fill="#e8d9e8" stroke="#c9a8d8" stroke-width="4"/>' +
-    '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.37) + '" ry="' + n1(FH * 0.28) + '" fill="none" stroke="#cdb2dd" stroke-width="3.4"/>' +
-    '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.25) + '" ry="' + n1(FH * 0.18) + '" fill="none" stroke="#cdb2dd" stroke-width="3.4"/>';
+    '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.46) + '" ry="' + n1(DFH * 0.37) + '" fill="#e8d9e8" stroke="#c9a8d8" stroke-width="4"/>' +
+    '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.37) + '" ry="' + n1(DFH * 0.28) + '" fill="none" stroke="#cdb2dd" stroke-width="3.4"/>' +
+    '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.25) + '" ry="' + n1(DFH * 0.18) + '" fill="none" stroke="#cdb2dd" stroke-width="3.4"/>';
   for (var i = 0; i < 5; i++) {
     var px = W * (0.42 + i * 0.04), py = FT + FH * (0.88 - i * 0.09);
-    s += '<g fill="#9fd8e8" opacity=".85"><ellipse cx="' + n1(px) + '" cy="' + n1(py) + '" rx="' + n1(W * 0.011) + '" ry="' + n1(FH * 0.02) + '"/>' +
+    s += '<g fill="#9fd8e8" opacity=".85"><ellipse cx="' + n1(px) + '" cy="' + n1(py) + '" rx="' + n1(W * 0.011) + '" ry="' + n1(DFH * 0.02) + '"/>' +
       '<circle cx="' + n1(px - W * 0.012) + '" cy="' + n1(py - FH * 0.028) + '" r="' + n1(W * 0.005) + '"/>' +
       '<circle cx="' + n1(px) + '" cy="' + n1(py - FH * 0.034) + '" r="' + n1(W * 0.005) + '"/>' +
       '<circle cx="' + n1(px + W * 0.012) + '" cy="' + n1(py - FH * 0.028) + '" r="' + n1(W * 0.005) + '"/></g>';
@@ -7570,7 +7922,7 @@ function sceneryTiendas() {
 
 /* ---------- Biblioteca: interior acogedor de cuentos ---------- */
 function sceneryBiblioteca() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += '<defs><linearGradient id="wallB" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="#f7e8cb"/><stop offset="1" stop-color="#ecd3a8"/></linearGradient>' +
@@ -7580,13 +7932,13 @@ function sceneryBiblioteca() {
   /* Papel pintado de estrellitas suaves */
   for (var r = 0; r < 5; r++) for (var c = 0; c < 14; c++) {
     s += '<circle cx="' + n1(W * (0.035 + c * 0.07 + (r % 2) * 0.032)) + '" cy="' + n1(FT * (0.09 + r * 0.17)) +
-      '" r="' + n1(Math.min(W, H) * 0.005 + 1.4) + '" fill="#d9b96a" opacity=".5"/>';
+      '" r="' + n1(Math.min(W, DH) * 0.005 + 1.4) + '" fill="#d9b96a" opacity=".5"/>';
   }
   /* Zócalo de madera oscura */
-  s += '<rect x="0" y="' + n1(FT - H * 0.11) + '" width="' + W + '" height="' + n1(H * 0.11 + 2) + '" fill="#7a4d24"/>' +
-    '<rect x="0" y="' + n1(FT - H * 0.11) + '" width="' + W + '" height="7" fill="#5d3c17"/>';
+  s += '<rect x="0" y="' + n1(FT - DH * 0.11) + '" width="' + W + '" height="' + n1(DH * 0.11 + 2) + '" fill="#7a4d24"/>' +
+    '<rect x="0" y="' + n1(FT - DH * 0.11) + '" width="' + W + '" height="7" fill="#5d3c17"/>';
   for (var pp = 1; pp < 14; pp++) {
-    s += '<path d="M' + n1(W * pp / 14) + ' ' + n1(FT - H * 0.1) + ' V' + n1(FT) + '" stroke="#65401d" stroke-width="3"/>';
+    s += '<path d="M' + n1(W * pp / 14) + ' ' + n1(FT - DH * 0.1) + ' V' + n1(FT) + '" stroke="#65401d" stroke-width="3"/>';
   }
   /* Puerta de salida a la Plaza, a la izquierda */
   var dx = W * 0.022, dw = Math.max(W * 0.082, 52), dBase = FT + FH * 0.07, dTop = dBase - g.chickW * 136 / 120 * 2.25;
@@ -7598,10 +7950,7 @@ function sceneryBiblioteca() {
     '<path d="M' + n1(dx + dw / 2) + ' ' + n1(dTop + dw * 0.51) + ' V' + n1(dTop + dw * 0.93) + ' M' + n1(dx + dw * 0.29) + ' ' + n1(dTop + dw * 0.72) +
     ' H' + n1(dx + dw * 0.71) + '" stroke="' + INK + '" stroke-width="2.6"/>' +
     '<circle cx="' + n1(dx + dw * 0.82) + '" cy="' + n1(dBase - (dBase - dTop) * 0.38) + '" r="4.4" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
-    '<rect x="' + n1(dx + dw / 2 - dw * 0.52) + '" y="' + n1(dTop - H * 0.055) + '" width="' + n1(dw * 1.04) + '" height="' + n1(H * 0.042) +
-    '" rx="' + n1(H * 0.02) + '" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3"/>' +
-    '<text x="' + n1(dx + dw / 2) + '" y="' + n1(dTop - H * 0.055 + H * 0.03) + '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
-    n1(clamp(Math.min(W, H) * 0.03, 11, 20)) + '" fill="#fff8e6">PLAZA</text></g>';
+    '</g>' + entraSign(dx + dw / 2, dTop - clamp(g.chickW * 0.26, 10.5, 18) * 0.95, "← SALIR", "#155aab");
   /* Estanterías llenas de libros de colores */
   var bookCols = ["#e63946", "#2b84d8", "#4caf2e", "#ffd93b", "#ff5d8f", "#9b72cf", "#2a9d8f", "#f28c28"];
   function shelfUnit(x, w, seed) {
@@ -7628,14 +7977,14 @@ function sceneryBiblioteca() {
       out += '<rect x="' + n1(x + 9) + '" y="' + n1(shelfY - 7) + '" width="' + n1(w - 18) + '" height="8" rx="3.5" fill="#b07a42" stroke="' + INK + '" stroke-width="2.4"/>';
     }
     /* Remate con nieve de mentira y una plantita */
-    out += '<path d="M' + n1(x + 4) + ' ' + n1(top + 3) + ' Q' + n1(x + w / 2) + ' ' + n1(top - H * 0.022) + ' ' + n1(x + w - 4) + ' ' + n1(top + 3) +
+    out += '<path d="M' + n1(x + 4) + ' ' + n1(top + 3) + ' Q' + n1(x + w / 2) + ' ' + n1(top - DH * 0.022) + ' ' + n1(x + w - 4) + ' ' + n1(top + 3) +
       ' L' + n1(x + w - 12) + ' ' + n1(top + 9) + ' Q' + n1(x + w / 2) + ' ' + n1(top + 1) + ' ' + n1(x + 12) + ' ' + n1(top + 9) + ' Z" fill="#ffffff"/>';
     return out;
   }
   var shelfW = clamp(g.chickW * 2.1, 76, 190);
   s += shelfUnit(W * 0.24 - shelfW / 2, shelfW, 3) + shelfUnit(W * 0.46 - shelfW / 2, shelfW, 17);
   /* Ventanal con nieve entre las estanterías y la chimenea */
-  var ww = clamp(g.chickW * 1.55, 58, 132), wx = W * 0.645 - ww / 2, wy = H * 0.075, wh = Math.min(FT * 0.5, g.chickW * 136 / 120 * 1.9);
+  var ww = clamp(g.chickW * 1.55, 58, 132), wx = W * 0.645 - ww / 2, wy = DH * 0.075, wh = Math.min(FT * 0.5, g.chickW * 136 / 120 * 1.9);
   s += '<g><path d="M' + n1(wx) + ' ' + n1(wy + wh) + ' V' + n1(wy + ww / 2) + ' A' + n1(ww / 2) + ' ' + n1(ww / 2) +
     ' 0 0 1 ' + n1(wx + ww) + ' ' + n1(wy + ww / 2) + ' V' + n1(wy + wh) + ' Z" fill="#bdeffd" stroke="' + INK + '" stroke-width="4"/>' +
     pineAt(wx + ww * 0.3, wy + wh * 0.98, wh * 0.56, true) + pineAt(wx + ww * 0.72, wy + wh * 0.98, wh * 0.42, false) +
@@ -7648,9 +7997,9 @@ function sceneryBiblioteca() {
     ' L' + n1(wx + ww * 0.8) + ' ' + n1(wy + wh * 0.74) + ' Q' + n1(wx + ww * 0.77) + ' ' + n1(wy + wh * 0.3) + ' ' + n1(wx + ww * 0.87) + ' ' + n1(wy - 5) + ' Z" fill="#1f6e4a" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
     '<rect x="' + n1(wx - 6) + '" y="' + n1(wy + wh) + '" width="' + n1(ww + 12) + '" height="9" rx="4.5" fill="#8a5a2b" stroke="' + INK + '" stroke-width="2.8"/></g>';
   /* Chimenea a la derecha, con fuego vivo y reloj encima */
-  var fw = clamp(g.chickW * 2.15, 86, 190), fx = W * 0.978 - fw, fTop = FT * 0.36, fBase = FT + FH * 0.09;
-  s += '<circle cx="' + n1(fx + fw / 2) + '" cy="' + n1(H * 0.105) + '" r="' + n1(Math.min(W, H) * 0.04) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6"/>' +
-    clockHands(fx + fw / 2, H * 0.105, Math.min(W, H) * 0.04);
+  var fw = clamp(g.chickW * 2.15, 86, 190), fx = W * 0.978 - fw, fBase = FT + FH * 0.09, fTop = Math.max(FT * 0.36, fBase - g.chickW * 136 / 120 * 2.9);
+  s += '<circle cx="' + n1(fx + fw / 2) + '" cy="' + n1(DH * 0.105) + '" r="' + n1(Math.min(W, DH) * 0.04) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6"/>' +
+    clockHands(fx + fw / 2, DH * 0.105, Math.min(W, DH) * 0.04);
   s += '<g><rect x="' + n1(fx) + '" y="' + n1(fTop) + '" width="' + n1(fw) + '" height="' + n1(fBase - fTop) + '" rx="10" fill="#c96f4a" stroke="' + INK + '" stroke-width="4"/>';
   for (var br = 0; br < 5; br++) {
     s += '<path d="M' + n1(fx + 4) + ' ' + n1(fTop + (fBase - fTop) * (0.15 + br * 0.18)) + ' H' + n1(fx + fw - 4) + '" stroke="#a8542f" stroke-width="3"/>';
@@ -7673,13 +8022,13 @@ function sceneryBiblioteca() {
     ' L' + n1(fx + fw * 0.66) + ' ' + n1(fBase - 6) + '" stroke="#6e4a22" stroke-width="7" stroke-linecap="round"/></g>';
   /* Lámparas cálidas y guirnalda */
   [0.24, 0.46].forEach(function (lx) {
-    var lw = Math.min(W, H) * 0.07;
-    s += '<path d="M' + n1(W * lx) + ' 0 V' + n1(H * 0.045) + '" stroke="' + INK + '" stroke-width="3.4"/>' +
-      '<circle cx="' + n1(W * lx) + '" cy="' + n1(H * 0.045 + lw * 0.72) + '" r="' + n1(lw * 0.95) + '" fill="#ffe9a8" opacity=".45"/>' +
-      '<path d="M' + n1(W * lx - lw) + ' ' + n1(H * 0.045 + lw * 0.85) + ' L' + n1(W * lx - lw * 0.4) + ' ' + n1(H * 0.045) +
-      ' H' + n1(W * lx + lw * 0.4) + ' L' + n1(W * lx + lw) + ' ' + n1(H * 0.045 + lw * 0.85) + ' Q' + n1(W * lx) + ' ' + n1(H * 0.045 + lw * 1.1) + ' ' +
-      n1(W * lx - lw) + ' ' + n1(H * 0.045 + lw * 0.85) + ' Z" fill="#1f6e4a" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
-      '<circle cx="' + n1(W * lx) + '" cy="' + n1(H * 0.045 + lw * 0.92) + '" r="' + n1(lw * 0.3) + '" fill="#fff3b0" stroke="' + INK + '" stroke-width="2.6"/>';
+    var lw = Math.min(W, DH) * 0.07;
+    s += '<path d="M' + n1(W * lx) + ' 0 V' + n1(DH * 0.045) + '" stroke="' + INK + '" stroke-width="3.4"/>' +
+      '<circle cx="' + n1(W * lx) + '" cy="' + n1(DH * 0.045 + lw * 0.72) + '" r="' + n1(lw * 0.95) + '" fill="#ffe9a8" opacity=".45"/>' +
+      '<path d="M' + n1(W * lx - lw) + ' ' + n1(DH * 0.045 + lw * 0.85) + ' L' + n1(W * lx - lw * 0.4) + ' ' + n1(DH * 0.045) +
+      ' H' + n1(W * lx + lw * 0.4) + ' L' + n1(W * lx + lw) + ' ' + n1(DH * 0.045 + lw * 0.85) + ' Q' + n1(W * lx) + ' ' + n1(DH * 0.045 + lw * 1.1) + ' ' +
+      n1(W * lx - lw) + ' ' + n1(DH * 0.045 + lw * 0.85) + ' Z" fill="#1f6e4a" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<circle cx="' + n1(W * lx) + '" cy="' + n1(DH * 0.045 + lw * 0.92) + '" r="' + n1(lw * 0.3) + '" fill="#fff3b0" stroke="' + INK + '" stroke-width="2.6"/>';
   });
   /* Suelo de madera con alfombra burdeos de lectura */
   s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + n1(FH) + '" fill="url(#floorB)"/>';
@@ -7689,15 +8038,15 @@ function sceneryBiblioteca() {
   [0.2, 0.45, 0.72].forEach(function (fy) {
     s += '<path d="M0 ' + n1(FT + FH * fy) + ' H' + W + '" stroke="#7a4d24" stroke-width="3" opacity=".7"/>';
   });
-  s += '<ellipse cx="' + n1(W * 0.47) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.34) + '" ry="' + n1(FH * 0.33) + '" fill="#8e2f45" stroke="#6e2236" stroke-width="4"/>' +
-    '<ellipse cx="' + n1(W * 0.47) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.28) + '" ry="' + n1(FH * 0.26) + '" fill="none" stroke="#e8b4c0" stroke-width="3.4" stroke-dasharray="10 8"/>' +
-    '<ellipse cx="' + n1(W * 0.47) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.13) + '" ry="' + n1(FH * 0.12) + '" fill="#e8b4c0" opacity=".75"/>';
+  s += '<ellipse cx="' + n1(W * 0.47) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.34) + '" ry="' + n1(DFH * 0.33) + '" fill="#8e2f45" stroke="#6e2236" stroke-width="4"/>' +
+    '<ellipse cx="' + n1(W * 0.47) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.28) + '" ry="' + n1(DFH * 0.26) + '" fill="none" stroke="#e8b4c0" stroke-width="3.4" stroke-dasharray="10 8"/>' +
+    '<ellipse cx="' + n1(W * 0.47) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.13) + '" ry="' + n1(DFH * 0.12) + '" fill="#e8b4c0" opacity=".75"/>';
   return s + "</svg>";
 }
 
 /* ---------- Cafetería: interior acogedor con chimenea ---------- */
 function sceneryCafe() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += '<defs><linearGradient id="wallC" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="#ffe9c9"/><stop offset="1" stop-color="#ffd9a8"/></linearGradient>' +
@@ -7707,17 +8056,17 @@ function sceneryCafe() {
   /* Papel pintado de puntitos */
   for (var r = 0; r < 6; r++) for (var c = 0; c < 16; c++) {
     s += '<circle cx="' + n1(W * (0.03 + c * 0.062 + (r % 2) * 0.03)) + '" cy="' + n1(FT * (0.08 + r * 0.15)) +
-      '" r="' + n1(Math.min(W, H) * 0.006 + 1.6) + '" fill="#f2c184" opacity=".55"/>';
+      '" r="' + n1(Math.min(W, DH) * 0.006 + 1.6) + '" fill="#f2c184" opacity=".55"/>';
   }
   /* Zócalo de madera */
-  s += '<rect x="0" y="' + n1(FT - H * 0.13) + '" width="' + W + '" height="' + n1(H * 0.13 + 2) + '" fill="#b07a42"/>' +
-    '<rect x="0" y="' + n1(FT - H * 0.13) + '" width="' + W + '" height="7" fill="#8a5a2b"/>';
+  s += '<rect x="0" y="' + n1(FT - DH * 0.13) + '" width="' + W + '" height="' + n1(DH * 0.13 + 2) + '" fill="#b07a42"/>' +
+    '<rect x="0" y="' + n1(FT - DH * 0.13) + '" width="' + W + '" height="7" fill="#8a5a2b"/>';
   for (var p = 1; p < 12; p++) {
-    s += '<path d="M' + n1(W * p / 12) + ' ' + n1(FT - H * 0.12) + ' V' + n1(FT) + '" stroke="#96683a" stroke-width="3"/>';
+    s += '<path d="M' + n1(W * p / 12) + ' ' + n1(FT - DH * 0.12) + ' V' + n1(FT) + '" stroke="#96683a" stroke-width="3"/>';
   }
   /* Ventanas con nieve fuera y cortinas */
   function cafeWindow(x, w) {
-    var y = H * 0.1, h = FT * 0.52;
+    var y = DH * 0.1, h = FT * 0.52;
     return '<g><path d="M' + n1(x) + ' ' + n1(y + h) + ' V' + n1(y + w / 2) + ' A' + n1(w / 2) + ' ' + n1(w / 2) +
       ' 0 0 1 ' + n1(x + w) + ' ' + n1(y + w / 2) + ' V' + n1(y + h) + ' Z" fill="#bdeffd" stroke="' + INK + '" stroke-width="4"/>' +
       pineAt(x + w * 0.3, y + h * 0.97, h * 0.55, true) + pineAt(x + w * 0.72, y + h * 0.97, h * 0.42, false) +
@@ -7733,7 +8082,7 @@ function sceneryCafe() {
   var winW2 = clamp(g.chickW * 1.65, 62, 140);
   s += cafeWindow(W * 0.3 - winW2 / 2, winW2) + cafeWindow(W * 0.5 - winW2 / 2, winW2);
   /* Chimenea a la izquierda, con fuego vivo */
-  var fw = clamp(g.chickW * 1.95, 80, 168), fx = Math.max(W * 0.035, W * 0.1275 - fw / 2), fTop = FT * 0.34, fBase = FT + FH * 0.1;
+  var fw = clamp(g.chickW * 1.95, 80, 168), fx = Math.max(W * 0.035, W * 0.1275 - fw / 2), fBase = FT + FH * 0.1, fTop = Math.max(FT * 0.34, fBase - g.chickW * 136 / 120 * 2.9);
   s += '<g><rect x="' + n1(fx) + '" y="' + n1(fTop) + '" width="' + n1(fw) + '" height="' + n1(fBase - fTop) + '" rx="10" fill="#c96f4a" stroke="' + INK + '" stroke-width="4"/>';
   for (var br = 0; br < 5; br++) {
     s += '<path d="M' + n1(fx + 4) + ' ' + n1(fTop + (fBase - fTop) * (0.14 + br * 0.18)) + ' H' + n1(fx + fw - 4) + '" stroke="#a8542f" stroke-width="3"/>';
@@ -7766,7 +8115,7 @@ function sceneryCafe() {
     '<circle class="twinkle" style="animation-delay:.7s" cx="' + n1(fx + fw * 0.6) + '" cy="' + n1(fBase - (fBase - fTop) * 0.36) + '" r="2.2" fill="#ffb52e"/></g>';
   /* Pizarra de menú y estanterías sobre la barra */
   var mw = clamp(g.chickW * 3.9, 168, 330), mh = clamp(g.chickW * 136 / 120 * 1.42, 70, 132);
-  var mx = clamp(W * 0.79 - mw / 2, 8, W - mw - 8), my = H * 0.085;
+  var mx = clamp(W * 0.79 - mw / 2, 8, W - mw - 8), my = DH * 0.085;
   var mfs = clamp(g.chickW * 0.27, 11, 22);
   s += '<rect x="' + n1(mx) + '" y="' + n1(my) + '" width="' + n1(mw) + '" height="' + n1(mh) + '" rx="14" fill="#2f4f4a" stroke="#8a5a2b" stroke-width="7"/>' +
     '<text x="' + n1(mx + mw / 2) + '" y="' + n1(my + mfs * 1.28) + '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
@@ -7779,18 +8128,18 @@ function sceneryCafe() {
       n1(mfs * 0.82) + '" fill="#ffd93b">' + item[1] + '</text>';
   });
   /* Reloj y lámparas colgantes */
-  s += '<circle cx="' + n1(W * 0.1275) + '" cy="' + n1(H * 0.075) + '" r="' + n1(Math.min(W, H) * 0.038) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6"/>' +
-    clockHands(W * 0.1275, H * 0.075, Math.min(W, H) * 0.038);
+  s += '<circle cx="' + n1(W * 0.1275) + '" cy="' + n1(DH * 0.075) + '" r="' + n1(Math.min(W, DH) * 0.038) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6"/>' +
+    clockHands(W * 0.1275, DH * 0.075, Math.min(W, DH) * 0.038);
   [0.16, 0.445].forEach(function (lx) {
-    var lw = Math.min(W, H) * 0.075;
-    s += '<path d="M' + n1(W * lx) + ' 0 V' + n1(H * 0.09) + '" stroke="' + INK + '" stroke-width="3.4"/>' +
-      '<circle cx="' + n1(W * lx) + '" cy="' + n1(H * 0.09 + lw * 0.72) + '" r="' + n1(lw * 0.95) + '" fill="#ffe9a8" opacity=".45"/>' +
-      '<path d="M' + n1(W * lx - lw) + ' ' + n1(H * 0.09 + lw * 0.85) + ' L' + n1(W * lx - lw * 0.4) + ' ' + n1(H * 0.09) +
-      ' H' + n1(W * lx + lw * 0.4) + ' L' + n1(W * lx + lw) + ' ' + n1(H * 0.09 + lw * 0.85) + ' Q' + n1(W * lx) + ' ' + n1(H * 0.09 + lw * 1.1) + ' ' +
-      n1(W * lx - lw) + ' ' + n1(H * 0.09 + lw * 0.85) + ' Z" fill="#e6396b" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
-      '<circle cx="' + n1(W * lx) + '" cy="' + n1(H * 0.09 + lw * 0.92) + '" r="' + n1(lw * 0.3) + '" fill="#fff3b0" stroke="' + INK + '" stroke-width="2.6"/>';
+    var lw = Math.min(W, DH) * 0.075;
+    s += '<path d="M' + n1(W * lx) + ' 0 V' + n1(DH * 0.09) + '" stroke="' + INK + '" stroke-width="3.4"/>' +
+      '<circle cx="' + n1(W * lx) + '" cy="' + n1(DH * 0.09 + lw * 0.72) + '" r="' + n1(lw * 0.95) + '" fill="#ffe9a8" opacity=".45"/>' +
+      '<path d="M' + n1(W * lx - lw) + ' ' + n1(DH * 0.09 + lw * 0.85) + ' L' + n1(W * lx - lw * 0.4) + ' ' + n1(DH * 0.09) +
+      ' H' + n1(W * lx + lw * 0.4) + ' L' + n1(W * lx + lw) + ' ' + n1(DH * 0.09 + lw * 0.85) + ' Q' + n1(W * lx) + ' ' + n1(DH * 0.09 + lw * 1.1) + ' ' +
+      n1(W * lx - lw) + ' ' + n1(DH * 0.09 + lw * 0.85) + ' Z" fill="#e6396b" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<circle cx="' + n1(W * lx) + '" cy="' + n1(DH * 0.09 + lw * 0.92) + '" r="' + n1(lw * 0.3) + '" fill="#fff3b0" stroke="' + INK + '" stroke-width="2.6"/>';
   });
-  s += bunting(W * 0.03, W * 0.97, H * 0.025, H * 0.03, Math.min(W, H) * 0.032);
+  s += bunting(W * 0.03, W * 0.97, DH * 0.025, DH * 0.03, Math.min(W, DH) * 0.032);
   /* Suelo de madera con alfombra */
   s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + n1(FH) + '" fill="url(#floorC)"/>';
   for (var pl = -6; pl <= 6; pl++) {
@@ -7799,16 +8148,16 @@ function sceneryCafe() {
   [0.18, 0.42, 0.7].forEach(function (fy) {
     s += '<path d="M0 ' + n1(FT + FH * fy) + ' H' + W + '" stroke="#96683a" stroke-width="3" opacity=".7"/>';
   });
-  s += '<ellipse cx="' + n1(W * 0.46) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.33) + '" ry="' + n1(FH * 0.32) + '" fill="#e6396b" stroke="#b01e4b" stroke-width="4"/>' +
-    '<ellipse cx="' + n1(W * 0.46) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.27) + '" ry="' + n1(FH * 0.25) + '" fill="none" stroke="#ffd9e4" stroke-width="3.4" stroke-dasharray="10 8"/>' +
-    '<ellipse cx="' + n1(W * 0.46) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.13) + '" ry="' + n1(FH * 0.12) + '" fill="#ffd9e4" opacity=".8"/>';
+  s += '<ellipse cx="' + n1(W * 0.46) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.33) + '" ry="' + n1(DFH * 0.32) + '" fill="#e6396b" stroke="#b01e4b" stroke-width="4"/>' +
+    '<ellipse cx="' + n1(W * 0.46) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.27) + '" ry="' + n1(DFH * 0.25) + '" fill="none" stroke="#ffd9e4" stroke-width="3.4" stroke-dasharray="10 8"/>' +
+    '<ellipse cx="' + n1(W * 0.46) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.13) + '" ry="' + n1(DFH * 0.12) + '" fill="#ffd9e4" opacity=".8"/>';
   return s + "</svg>";
 }
 
 
 /* ---------- Discoteca: pista de baile y neones ---------- */
 function sceneryDisco() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += '<defs><linearGradient id="wallD" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="#3b1d6e"/><stop offset="1" stop-color="#24104a"/></linearGradient>' +
@@ -7822,14 +8171,14 @@ function sceneryDisco() {
       '" cy="' + n1(sy) + '" r="' + (1.6 + st % 3) + '" fill="#ffe9a8"/>';
   }
   /* Neón «¡A BAILAR!» a la izquierda y notas a la derecha */
-  var nfs = clamp(Math.min(W, H) * 0.052, 17, 36);
-  s += '<g class="neon-sign"><rect x="' + n1(W * 0.035) + '" y="' + n1(H * 0.09) + '" width="' + n1(nfs * 6.4) +
+  var nfs = clamp(Math.min(W, DH) * 0.052, 17, 36);
+  s += '<g class="neon-sign"><rect x="' + n1(W * 0.035) + '" y="' + n1(DH * 0.09) + '" width="' + n1(nfs * 6.4) +
     '" height="' + n1(nfs * 1.9) + '" rx="' + n1(nfs * 0.55) + '" fill="rgba(20,8,48,.72)" stroke="#ff5d8f" stroke-width="4"/>' +
-    '<text x="' + n1(W * 0.035 + nfs * 3.2) + '" y="' + n1(H * 0.09 + nfs * 1.32) + '" text-anchor="middle" ' +
+    '<text x="' + n1(W * 0.035 + nfs * 3.2) + '" y="' + n1(DH * 0.09 + nfs * 1.32) + '" text-anchor="middle" ' +
     'font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' + n1(nfs) + '" fill="#ffd9e4">¡A BAILAR!</text></g>';
-  s += '<text x="' + n1(W * 0.9) + '" y="' + n1(H * 0.17) + '" text-anchor="middle" font-size="' +
+  s += '<text x="' + n1(W * 0.9) + '" y="' + n1(DH * 0.17) + '" text-anchor="middle" font-size="' +
     n1(nfs * 1.25) + '">🎵</text>' +
-    '<text x="' + n1(W * 0.83) + '" y="' + n1(H * 0.27) + '" text-anchor="middle" font-size="' +
+    '<text x="' + n1(W * 0.83) + '" y="' + n1(DH * 0.27) + '" text-anchor="middle" font-size="' +
     n1(nfs) + '">🎶</text>';
   /* Altavoces grandes a los lados */
   [0.055, 0.945].forEach(function (fx) {
@@ -7842,7 +8191,7 @@ function sceneryDisco() {
       '<circle cx="' + n1(W * fx) + '" cy="' + n1(sy2 + sh * 0.72) + '" r="' + n1(sw * 0.17) + '" fill="#5db2f0"/></g>';
   });
   /* Haces de luz desde la bola de espejos */
-  var bx = W * 0.5, by = H * 0.155, br = Math.min(W, H) * 0.075;
+  var bx = W * 0.5, by = DH * 0.155, br = Math.min(W, DH) * 0.075;
   s += '<polygon class="disco-beam" points="' + n1(bx) + ',' + n1(by) + ' ' + n1(W * 0.08) + ',' + n1(FT + FH * 0.3) +
     ' ' + n1(W * 0.3) + ',' + n1(FT + FH * 0.34) + '" fill="#ff5d8f"/>' +
     '<polygon class="disco-beam" style="animation-delay:.7s" points="' + n1(bx) + ',' + n1(by) + ' ' +
@@ -7863,7 +8212,7 @@ function sceneryDisco() {
   s += '<circle cx="' + n1(bx - br * 0.34) + '" cy="' + n1(by - br * 0.36) + '" r="' + n1(br * 0.17) + '" fill="#ffffff"/>' +
     '<circle class="twinkle" cx="' + n1(bx + br * 0.42) + '" cy="' + n1(by + br * 0.2) + '" r="3.4" fill="#ffd93b"/></g>';
   /* Guirnalda de bombillas de colores */
-  s += bunting(W * 0.03, W * 0.97, H * 0.03, H * 0.028, Math.min(W, H) * 0.03);
+  s += bunting(W * 0.03, W * 0.97, DH * 0.03, DH * 0.028, Math.min(W, DH) * 0.03);
   /* Pista de baile de cuadros de colores */
   s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + n1(FH) + '" fill="url(#floorD)"/>';
   var tileCols = ["#ff5d8f", "#5db2f0", "#ffd93b", "#7ed957", "#b388e6", "#ffb52e"];
@@ -7879,18 +8228,20 @@ function sceneryDisco() {
   }
   s += '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.58) + '" rx="' + n1(W * 0.4) + '" ry="' +
     n1(FH * 0.4) + '" fill="none" stroke="#b388e6" stroke-width="3.4" opacity=".55"/>';
+  /* Puerta de salida a la Plaza central, como en las demás salas */
+  s += exitDoorSVG(W * 0.115, Math.max(W * 0.082, 52), FT + FH * 0.07, "#7d54b8");
   return s + "</svg>";
 }
 
 /* ---------- Parque: estanque helado y pinos nevados ---------- */
 function sceneryParque() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += skyAndSnow("Q");
   /* Bosque de pinos al fondo */
   var forest = [[0.02, 0.27], [0.1, 0.35], [0.19, 0.26], [0.3, 0.34], [0.4, 0.24], [0.5, 0.32],
     [0.6, 0.25], [0.7, 0.34], [0.8, 0.26], [0.9, 0.36], [0.98, 0.28]];
-  forest.forEach(function (t, i) { s += pineAt(W * t[0], FT + FH * 0.04, H * t[1], i % 2 === 0); });
+  forest.forEach(function (t, i) { s += pineAt(W * t[0], FT + FH * 0.04, DH * t[1], i % 2 === 0); });
   /* Suelo nevado, camino y valla */
   s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + n1(FH) + '" fill="url(#snowQ)"/>' +
     '<path d="M0 ' + n1(FT) + ' Q' + n1(W * 0.3) + ' ' + n1(FT - FH * 0.06) + ' ' + n1(W * 0.55) + ' ' + n1(FT) +
@@ -7901,7 +8252,7 @@ function sceneryParque() {
     ' L' + n1(W * 0.86) + ' ' + H + ' Q' + n1(W * 0.66) + ' ' + n1(FT + FH * 0.42) + ' ' + n1(W * 0.58) + ' ' + n1(FT + FH * 0.04) + ' Z" fill="#e3d5b8" stroke="#c9b58c" stroke-width="3.4"/>';
   for (var st = 0; st < 7; st++) {
     var sy = FT + FH * (0.12 + st * 0.13), sx = W * (0.52 + st * 0.026 + (st % 2) * 0.045);
-    s += '<ellipse cx="' + n1(sx) + '" cy="' + n1(sy) + '" rx="' + n1(W * (0.028 + st * 0.006)) + '" ry="' + n1(FH * 0.032) +
+    s += '<ellipse cx="' + n1(sx) + '" cy="' + n1(sy) + '" rx="' + n1(W * (0.028 + st * 0.006)) + '" ry="' + n1(DFH * 0.032) +
       '" fill="#d5c29c" stroke="#bfa87e" stroke-width="2.6"/>';
   }
   /* Valla de madera con hueco en el camino */
@@ -7916,7 +8267,7 @@ function sceneryParque() {
       '<ellipse cx="' + n1(fx2) + '" cy="' + n1(FT - FH * 0.015) + '" rx="7" ry="4" fill="#ffffff"/>';
   }
   /* Estanque helado para pescar, con agujero en el hielo */
-  var pc = roomPoint(0.26, 0.7), prx = W * 0.215, pry = FH * 0.3;
+  var pc = roomPoint(0.26, 0.7), prx = W * 0.215, pry = DFH * 0.3;
   /* Igual que la meta de la Plaza: restar el desplazamiento de la
      sala, que el SVG ya lleva, para que el estanque se dibuje
      justo donde está su zona tocable también en pantallas anchas */
@@ -7936,7 +8287,7 @@ function sceneryParque() {
     '<ellipse class="pond-ripple" style="animation-delay:1.6s" cx="' + n1(pc.x + prx * 0.18) + '" cy="' + n1(pc.y + pry * 0.08) + '" rx="' + n1(prx * 0.24) + '" ry="' + n1(pry * 0.28) + '" fill="none" stroke="#dff3ff" stroke-width="3"/>' +
     '<ellipse class="pond-ripple" style="animation-delay:.8s" cx="' + n1(pc.x - prx * 0.45) + '" cy="' + n1(pc.y + pry * 0.42) + '" rx="' + n1(prx * 0.13) + '" ry="' + n1(pry * 0.15) + '" fill="none" stroke="#ffffff" stroke-width="2.8"/>' +
     /* Patito sobre el hielo */
-    '<g transform="translate(' + n1(pc.x - prx * 0.52) + ' ' + n1(pc.y - pry * 0.42) + ') scale(' + n1(Math.min(W, H) / 620) + ')">' +
+    '<g transform="translate(' + n1(pc.x - prx * 0.52) + ' ' + n1(pc.y - pry * 0.42) + ') scale(' + n1(Math.min(W, DH) / 620) + ')">' +
     '<ellipse cx="0" cy="0" rx="26" ry="17" fill="#ffffff" stroke="' + INK + '" stroke-width="3.4"/>' +
     '<path d="M-24 -4 Q-34 -14 -28 -20 Q-18 -14 -16 -6 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
     '<circle cx="20" cy="-16" r="13" fill="#ffffff" stroke="' + INK + '" stroke-width="3.4"/>' +
@@ -7950,31 +8301,31 @@ function sceneryParque() {
 
 /* ---------- Pista de hielo: a patinar con inercia ❄️ ---------- */
 function sceneryPista() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += skyAndSnow("I");
   /* Bosque nevado al fondo */
   var forest = [[0.02, 0.3], [0.11, 0.38], [0.2, 0.27], [0.31, 0.35], [0.42, 0.25],
     [0.58, 0.25], [0.69, 0.35], [0.8, 0.27], [0.89, 0.38], [0.98, 0.3]];
-  forest.forEach(function (t, i) { s += pineAt(W * t[0], FT + FH * 0.05, H * t[1], i % 2 === 0); });
+  forest.forEach(function (t, i) { s += pineAt(W * t[0], FT + FH * 0.05, DH * t[1], i % 2 === 0); });
   /* Guirnalda de luces sobre la pista */
-  s += bunting(W * 0.03, W * 0.97, H * 0.06, H * 0.045, Math.min(W, H) * 0.034);
+  s += bunting(W * 0.03, W * 0.97, DH * 0.06, DH * 0.045, Math.min(W, DH) * 0.034);
   [0.16, 0.3, 0.44, 0.56, 0.7, 0.84].forEach(function (fx, i) {
-    var ly = H * 0.06 + H * 0.045 * 2 * 2 * fx * (1 - fx) + Math.min(W, H) * 0.04;
+    var ly = DH * 0.06 + DH * 0.045 * 2 * 2 * fx * (1 - fx) + Math.min(W, DH) * 0.04;
     s += '<circle class="twinkle" style="animation-delay:' + (i * 0.27).toFixed(2) +
-      's" cx="' + n1(W * fx) + '" cy="' + n1(ly) + '" r="' + n1(Math.min(W, H) * 0.014 + 2) +
+      's" cx="' + n1(W * fx) + '" cy="' + n1(ly) + '" r="' + n1(Math.min(W, DH) * 0.014 + 2) +
       '" fill="' + ["#ffd93b", "#ff8fab", "#8fd8f2"][i % 3] + '"/>';
   });
   /* Letrero de la pista */
-  var fs = clamp(Math.min(W, H) * 0.042, 13, 30);
+  var fs = clamp(Math.min(W, DH) * 0.042, 13, 30);
   var signW = fs * 9.6;
-  s += '<rect x="' + n1(W * 0.5 - signW / 2) + '" y="' + n1(H * 0.13) + '" width="' + n1(signW) +
+  s += '<rect x="' + n1(W * 0.5 - signW / 2) + '" y="' + n1(DH * 0.13) + '" width="' + n1(signW) +
     '" height="' + n1(fs * 1.7) + '" rx="' + n1(fs * 0.55) + '" fill="#1b6ac9" stroke="' + INK + '" stroke-width="4"/>' +
-    '<path d="M' + n1(W * 0.5 - signW / 2 + 8) + ' ' + n1(H * 0.13 + 5) + ' Q' + n1(W * 0.5) + ' ' +
-    n1(H * 0.13 - 4) + ' ' + n1(W * 0.5 + signW / 2 - 8) + ' ' + n1(H * 0.13 + 5) +
-    ' L' + n1(W * 0.5 + signW / 2 - 16) + ' ' + n1(H * 0.13 + 12) + ' Q' + n1(W * 0.5) + ' ' +
-    n1(H * 0.13 + 4) + ' ' + n1(W * 0.5 - signW / 2 + 16) + ' ' + n1(H * 0.13 + 12) + ' Z" fill="#ffffff"/>' +
-    '<text x="' + n1(W * 0.5) + '" y="' + n1(H * 0.13 + fs * 1.22) + '" text-anchor="middle" ' +
+    '<path d="M' + n1(W * 0.5 - signW / 2 + 8) + ' ' + n1(DH * 0.13 + 5) + ' Q' + n1(W * 0.5) + ' ' +
+    n1(DH * 0.13 - 4) + ' ' + n1(W * 0.5 + signW / 2 - 8) + ' ' + n1(DH * 0.13 + 5) +
+    ' L' + n1(W * 0.5 + signW / 2 - 16) + ' ' + n1(DH * 0.13 + 12) + ' Q' + n1(W * 0.5) + ' ' +
+    n1(DH * 0.13 + 4) + ' ' + n1(W * 0.5 - signW / 2 + 16) + ' ' + n1(DH * 0.13 + 12) + ' Z" fill="#ffffff"/>' +
+    '<text x="' + n1(W * 0.5) + '" y="' + n1(DH * 0.13 + fs * 1.22) + '" text-anchor="middle" ' +
     'font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' + n1(fs) +
     '" fill="#ffffff">❄ PISTA DE HIELO ❄</text>';
   /* Nieve alrededor y la pista ovalada de hielo */
@@ -7982,7 +8333,7 @@ function sceneryPista() {
     '<path d="M0 ' + n1(FT) + ' Q' + n1(W * 0.3) + ' ' + n1(FT - FH * 0.05) + ' ' + n1(W * 0.55) + ' ' + n1(FT) +
     ' Q' + n1(W * 0.8) + ' ' + n1(FT + FH * 0.05) + ' ' + W + ' ' + n1(FT) + ' V' + n1(FT + FH * 0.09) +
     ' Q' + n1(W * 0.5) + ' ' + n1(FT + FH * 0.15) + ' 0 ' + n1(FT + FH * 0.09) + ' Z" fill="#ffffff"/>';
-  var icy = FT + FH * 0.55, irx = W * 0.47, iry = FH * 0.42;
+  var icy = FT + FH * 0.55, irx = W * 0.47, iry = DFH * 0.42;
   s += '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(icy) + '" rx="' + n1(irx * 1.03) + '" ry="' + n1(iry * 1.06) +
     '" fill="#ffffff"/>' +
     '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(icy) + '" rx="' + n1(irx) + '" ry="' + n1(iry) +
@@ -8035,7 +8386,7 @@ function sceneryPista() {
 
 /* ---------- Faro: mirador sobre el mar ---------- */
 function sceneryFaro() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += skyAndSnow("F");
   /* Mar al fondo con olitas */
@@ -8047,28 +8398,28 @@ function sceneryFaro() {
       n1(W * 0.02) + ' -7 ' + n1(W * 0.04) + ' 0" fill="none" stroke="#dff3ff" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>';
   }
   /* Torre del faro a la izquierda, con su haz de luz */
-  var lx = W * 0.17, lw = clamp(g.chickW * 1.85, 74, 158), lTop = H * 0.16, lBase = FT + FH * 0.07;
-  s += '<polygon class="lighthouse-beam" points="' + n1(lx + lw * 0.32) + ',' + n1(lTop + H * 0.015) + ' ' +
-    n1(W * 0.98) + ',' + n1(H * 0.02) + ' ' + n1(W * 0.98) + ',' + n1(H * 0.3) + '" fill="#fff3b0"/>';
-  s += '<polygon points="' + n1(lx - lw / 2) + ',' + n1(lBase) + ' ' + n1(lx - lw * 0.34) + ',' + n1(lTop + H * 0.07) +
-    ' ' + n1(lx + lw * 0.34) + ',' + n1(lTop + H * 0.07) + ' ' + n1(lx + lw / 2) + ',' + n1(lBase) +
+  var lx = W * 0.17, lw = clamp(g.chickW * 1.85, 74, 158), lTop = DH * 0.16, lBase = FT + FH * 0.07;
+  s += '<polygon class="lighthouse-beam" points="' + n1(lx + lw * 0.32) + ',' + n1(lTop + DH * 0.015) + ' ' +
+    n1(W * 0.98) + ',' + n1(DH * 0.02) + ' ' + n1(W * 0.98) + ',' + n1(DH * 0.3) + '" fill="#fff3b0"/>';
+  s += '<polygon points="' + n1(lx - lw / 2) + ',' + n1(lBase) + ' ' + n1(lx - lw * 0.34) + ',' + n1(lTop + DH * 0.07) +
+    ' ' + n1(lx + lw * 0.34) + ',' + n1(lTop + DH * 0.07) + ' ' + n1(lx + lw / 2) + ',' + n1(lBase) +
     '" fill="#ffffff" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>';
   [0.3, 0.58].forEach(function (f) {
-    var y0 = lTop + H * 0.07 + (lBase - lTop - H * 0.07) * f, hh = (lBase - lTop) * 0.17;
+    var y0 = lTop + DH * 0.07 + (lBase - lTop - DH * 0.07) * f, hh = (lBase - lTop) * 0.17;
     var hw0 = lw * (0.34 + 0.16 * f), hw1 = lw * (0.34 + 0.16 * (f + 0.17));
     s += '<polygon points="' + n1(lx - hw0) + ',' + n1(y0) + ' ' + n1(lx + hw0) + ',' + n1(y0) + ' ' +
       n1(lx + hw1) + ',' + n1(y0 + hh) + ' ' + n1(lx - hw1) + ',' + n1(y0 + hh) + '" fill="#e63946"/>';
   });
   s += '<rect x="' + n1(lx - lw * 0.42) + '" y="' + n1(lTop) + '" width="' + n1(lw * 0.84) + '" height="' +
-    n1(H * 0.075) + '" rx="7" fill="#ffd93b" stroke="' + INK + '" stroke-width="3.8"/>' +
-    '<circle cx="' + n1(lx) + '" cy="' + n1(lTop + H * 0.037) + '" r="' + n1(Math.min(W, H) * 0.026) + '" fill="#fff8d6" stroke="#d98e04" stroke-width="3"/>' +
-    '<polygon points="' + n1(lx - lw * 0.55) + ',' + n1(lTop) + ' ' + n1(lx) + ',' + n1(lTop - H * 0.075) + ' ' +
+    n1(DH * 0.075) + '" rx="7" fill="#ffd93b" stroke="' + INK + '" stroke-width="3.8"/>' +
+    '<circle cx="' + n1(lx) + '" cy="' + n1(lTop + DH * 0.037) + '" r="' + n1(Math.min(W, DH) * 0.026) + '" fill="#fff8d6" stroke="#d98e04" stroke-width="3"/>' +
+    '<polygon points="' + n1(lx - lw * 0.55) + ',' + n1(lTop) + ' ' + n1(lx) + ',' + n1(lTop - DH * 0.075) + ' ' +
     n1(lx + lw * 0.55) + ',' + n1(lTop) + '" fill="#e63946" stroke="' + INK + '" stroke-width="3.8" stroke-linejoin="round"/>' +
-    '<path d="M' + n1(lx - lw * 0.3) + ' ' + n1(lTop - H * 0.045) + ' Q' + n1(lx) + ' ' + n1(lTop - H * 0.075) +
-    ' ' + n1(lx + lw * 0.3) + ' ' + n1(lTop - H * 0.045) + ' L' + n1(lx + lw * 0.2) + ' ' + n1(lTop - H * 0.02) +
-    ' Q' + n1(lx) + ' ' + n1(lTop - H * 0.04) + ' ' + n1(lx - lw * 0.2) + ' ' + n1(lTop - H * 0.02) + ' Z" fill="#ffffff"/>' +
-    '<path d="M' + n1(lx - lw * 0.16) + ' ' + n1(lBase) + ' V' + n1(lBase - H * 0.11) + ' A' + n1(lw * 0.16) + ' ' +
-    n1(lw * 0.16) + ' 0 0 1 ' + n1(lx + lw * 0.16) + ' ' + n1(lBase - H * 0.11) + ' V' + n1(lBase) +
+    '<path d="M' + n1(lx - lw * 0.3) + ' ' + n1(lTop - DH * 0.045) + ' Q' + n1(lx) + ' ' + n1(lTop - DH * 0.075) +
+    ' ' + n1(lx + lw * 0.3) + ' ' + n1(lTop - DH * 0.045) + ' L' + n1(lx + lw * 0.2) + ' ' + n1(lTop - DH * 0.02) +
+    ' Q' + n1(lx) + ' ' + n1(lTop - DH * 0.04) + ' ' + n1(lx - lw * 0.2) + ' ' + n1(lTop - DH * 0.02) + ' Z" fill="#ffffff"/>' +
+    '<path d="M' + n1(lx - lw * 0.16) + ' ' + n1(lBase) + ' V' + n1(lBase - DH * 0.11) + ' A' + n1(lw * 0.16) + ' ' +
+    n1(lw * 0.16) + ' 0 0 1 ' + n1(lx + lw * 0.16) + ' ' + n1(lBase - DH * 0.11) + ' V' + n1(lBase) +
     ' Z" fill="#6e4a22" stroke="' + INK + '" stroke-width="3.4"/>';
   /* Terraza-mirador de piedra con barandilla */
   s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + FH + '" fill="#c9d9e8"/>';
@@ -8086,15 +8437,8 @@ function sceneryFaro() {
     s += '<path d="M' + n1(rx) + ' ' + n1(FT + FH * 0.02) + ' V' + n1(FT + FH * 0.14) + '" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>';
   }
   /* Cartelito en la puerta: dentro también hay faro */
-  var fsDoor = clamp(Math.min(W, H) * 0.03, 10, 20);
-  s += '<rect x="' + n1(lx - fsDoor * 2.1) + '" y="' + n1(lBase - H * 0.175) +
-    '" width="' + n1(fsDoor * 4.2) + '" height="' + n1(fsDoor * 1.45) +
-    '" rx="' + n1(fsDoor * 0.45) + '" fill="#e63946" stroke="' + INK +
-    '" stroke-width="3.2"/>' +
-    '<text x="' + n1(lx) + '" y="' + n1(lBase - H * 0.175 + fsDoor * 1.02) +
-    '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
-    n1(fsDoor) + '" fill="#ffffff">ENTRA</text>';
-  var fs2 = clamp(Math.min(W, H) * 0.034, 11, 24);
+  s += entraSign(lx, lBase - DH * 0.155, "ENTRA ↓", "#e63946");
+  var fs2 = clamp(Math.min(W, DH) * 0.034, 11, 24);
   s += '<rect x="' + n1(W * 0.64 - fs2 * 3.4) + '" y="' + n1(FT - fs2 * 1.9) + '" width="' + n1(fs2 * 6.8) +
     '" height="' + n1(fs2 * 1.55) + '" rx="' + n1(fs2 * 0.5) + '" fill="#155aab" stroke="' + INK + '" stroke-width="3.4"/>' +
     '<text x="' + n1(W * 0.64) + '" y="' + n1(FT - fs2 * 0.82) + '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
@@ -8105,7 +8449,7 @@ function sceneryFaro() {
 
 /* ---------- Interior del Faro: mirador y lente ---------- */
 function sceneryFaroInterior() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += '<defs>' +
     '<linearGradient id="faroIntWall" x1="0" y1="0" x2="0" y2="1">' +
@@ -8124,34 +8468,34 @@ function sceneryFaroInterior() {
       ' Q' + n1(W * 0.5) + ' ' + n1(FT * (f + 0.2)) + ' 0 ' + n1(FT * (f + 0.13)) +
       ' Z" fill="#e63946" opacity=".82"/>';
   });
-  s += '<path d="M0 0 H' + W + ' V' + n1(H * 0.045) + ' Q' + n1(W * 0.5) + ' ' +
-    n1(H * 0.1) + ' 0 ' + n1(H * 0.045) + ' Z" fill="#8a5a2b"/>';
+  s += '<path d="M0 0 H' + W + ' V' + n1(DH * 0.045) + ' Q' + n1(W * 0.5) + ' ' +
+    n1(DH * 0.1) + ' 0 ' + n1(DH * 0.045) + ' Z" fill="#8a5a2b"/>';
   /* Gran ventana-mirador: mar, isla, montaña y plaza a lo lejos */
-  var wx0 = W * 0.34, wx1 = W * 0.9, wy0 = H * 0.09, wy1 = FT - H * 0.035;
-  s += '<path d="M' + n1(wx0) + ' ' + n1(wy1) + ' V' + n1(wy0 + H * 0.12) +
+  var wx0 = W * 0.34, wx1 = W * 0.9, wy1 = FT - DH * 0.035, wy0 = Math.max(DH * 0.09, wy1 - W * 0.44);
+  s += '<path d="M' + n1(wx0) + ' ' + n1(wy1) + ' V' + n1(wy0 + DH * 0.12) +
     ' Q' + n1(wx0) + ' ' + n1(wy0) + ' ' + n1((wx0 + wx1) / 2) + ' ' + n1(wy0) +
-    ' Q' + n1(wx1) + ' ' + n1(wy0) + ' ' + n1(wx1) + ' ' + n1(wy0 + H * 0.12) +
+    ' Q' + n1(wx1) + ' ' + n1(wy0) + ' ' + n1(wx1) + ' ' + n1(wy0 + DH * 0.12) +
     ' V' + n1(wy1) + ' Z" fill="url(#faroIntSky)" stroke="' + INK + '" stroke-width="5"/>';
-  s += '<circle cx="' + n1(W * 0.8) + '" cy="' + n1(H * 0.19) + '" r="' +
-    n1(Math.min(W, H) * 0.035) + '" fill="#ffd93b" stroke="#d98e04" stroke-width="3.5"/>';
-  s += '<polygon points="' + n1(W * 0.42) + ',' + n1(FT - H * 0.16) + ' ' +
-    n1(W * 0.55) + ',' + n1(H * 0.24) + ' ' + n1(W * 0.68) + ',' +
-    n1(FT - H * 0.16) + '" fill="#bcd9f2" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
-    '<polygon points="' + n1(W * 0.55) + ',' + n1(H * 0.24) + ' ' +
-    n1(W * 0.585) + ',' + n1(H * 0.315) + ' ' + n1(W * 0.55) + ',' +
-    n1(H * 0.345) + ' ' + n1(W * 0.518) + ',' + n1(H * 0.31) + '" fill="#ffffff"/>';
-  s += '<path d="M' + n1(wx0 + 8) + ' ' + n1(FT - H * 0.13) + ' Q' + n1(W * 0.55) + ' ' +
-    n1(FT - H * 0.22) + ' ' + n1(wx1 - 8) + ' ' + n1(FT - H * 0.13) +
+  s += '<circle cx="' + n1(W * 0.8) + '" cy="' + n1(DH * 0.19) + '" r="' +
+    n1(Math.min(W, DH) * 0.035) + '" fill="#ffd93b" stroke="#d98e04" stroke-width="3.5"/>';
+  s += '<polygon points="' + n1(W * 0.42) + ',' + n1(FT - DH * 0.16) + ' ' +
+    n1(W * 0.55) + ',' + n1(DH * 0.24) + ' ' + n1(W * 0.68) + ',' +
+    n1(FT - DH * 0.16) + '" fill="#bcd9f2" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+    '<polygon points="' + n1(W * 0.55) + ',' + n1(DH * 0.24) + ' ' +
+    n1(W * 0.585) + ',' + n1(DH * 0.315) + ' ' + n1(W * 0.55) + ',' +
+    n1(DH * 0.345) + ' ' + n1(W * 0.518) + ',' + n1(DH * 0.31) + '" fill="#ffffff"/>';
+  s += '<path d="M' + n1(wx0 + 8) + ' ' + n1(FT - DH * 0.13) + ' Q' + n1(W * 0.55) + ' ' +
+    n1(FT - DH * 0.22) + ' ' + n1(wx1 - 8) + ' ' + n1(FT - DH * 0.13) +
     ' L' + n1(wx1 - 8) + ' ' + n1(wy1 - 4) + ' L' + n1(wx0 + 8) + ' ' +
     n1(wy1 - 4) + ' Z" fill="#ffffff" opacity=".92"/>';
   [[0.46, 0.16], [0.72, 0.13], [0.82, 0.17]].forEach(function (pt) {
-    var px = W * pt[0], py = FT - H * pt[1], ps = Math.min(W, H) * 0.045;
+    var px = W * pt[0], py = FT - DH * pt[1], ps = Math.min(W, DH) * 0.045;
     s += '<polygon points="' + n1(px) + ',' + n1(py - ps) + ' ' + n1(px + ps * 0.55) +
       ',' + n1(py) + ' ' + n1(px - ps * 0.55) + ',' + n1(py) +
       '" fill="#2e8b57" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>';
   });
   for (var wv = 0; wv < 5; wv++) {
-    var wvx = W * (0.4 + wv * 0.1), wvy = FT - H * (0.075 + (wv % 2) * 0.025);
+    var wvx = W * (0.4 + wv * 0.1), wvy = FT - DH * (0.075 + (wv % 2) * 0.025);
     s += '<path d="M' + n1(wvx) + ' ' + n1(wvy) + ' q' + n1(W * 0.016) + ' -6 ' +
       n1(W * 0.032) + ' 0 q' + n1(W * 0.016) + ' -6 ' + n1(W * 0.032) +
       ' 0" fill="none" stroke="#dff3ff" stroke-width="3" stroke-linecap="round" opacity=".9"/>';
@@ -8161,7 +8505,7 @@ function sceneryFaroInterior() {
     ' M' + n1(wx0 + 4) + ' ' + n1((wy0 + wy1) / 2) + ' H' + n1(wx1 - 4) +
     '" stroke="#6e4a22" stroke-width="6" stroke-linecap="round"/>';
   /* Lente del faro brillando a la izquierda de la ventana */
-  var lensX = W * 0.255, lensY = H * 0.27, lensR = Math.min(W, H) * 0.085;
+  var lensX = W * 0.255, lensY = DH * 0.27, lensR = Math.min(W, DH) * 0.085;
   s += '<circle cx="' + n1(lensX) + '" cy="' + n1(lensY) + '" r="' + n1(lensR * 1.45) +
     '" fill="#fff3b0" opacity=".55"/>' +
     '<circle cx="' + n1(lensX) + '" cy="' + n1(lensY) + '" r="' + n1(lensR) +
@@ -8170,49 +8514,43 @@ function sceneryFaroInterior() {
     '" fill="#fff8d6" stroke="#d98e04" stroke-width="3.5"/>' +
     '<circle cx="' + n1(lensX) + '" cy="' + n1(lensY) + '" r="' + n1(lensR * 0.3) +
     '" fill="#ffffff"/>' +
-    '<path d="M' + n1(lensX) + ' ' + n1(lensY + lensR) + ' V' + n1(FT - H * 0.02) +
+    '<path d="M' + n1(lensX) + ' ' + n1(lensY + lensR) + ' V' + n1(FT - DH * 0.02) +
     '" stroke="#6e4a22" stroke-width="7" stroke-linecap="round"/>';
   /* Escalera de caracol decorativa a la derecha */
   for (var st = 0; st < 6; st++) {
-    var sx = W * (0.925 - st * 0.012), sy = FT - H * (0.04 + st * 0.075);
+    var sx = W * (0.925 - st * 0.012), sy = FT - DH * (0.04 + st * 0.075);
     s += '<rect x="' + n1(sx - W * 0.045) + '" y="' + n1(sy) + '" width="' +
-      n1(W * 0.09) + '" height="' + n1(Math.max(7, H * 0.018)) +
+      n1(W * 0.09) + '" height="' + n1(Math.max(7, DH * 0.018)) +
       '" rx="5" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3"/>';
   }
-  s += '<path d="M' + n1(W * 0.955) + ' ' + n1(FT) + ' V' + n1(H * 0.14) +
+  s += '<path d="M' + n1(W * 0.955) + ' ' + n1(FT) + ' V' + n1(DH * 0.14) +
     '" stroke="#6e4a22" stroke-width="6" stroke-linecap="round"/>';
   /* Puerta de salida a la izquierda */
-  var dx0 = W * 0.055, dx1 = W * 0.175, dy0 = H * 0.24, dy1 = FT + FH * 0.08;
-  s += '<path d="M' + n1(dx0) + ' ' + n1(dy1) + ' V' + n1(dy0 + H * 0.08) +
+  var dx0 = W * 0.055, dx1 = W * 0.175, dy1 = FT + FH * 0.08, dy0 = Math.max(DH * 0.24, dy1 - g.chickW * 136 / 120 * 2.5);
+  s += '<path d="M' + n1(dx0) + ' ' + n1(dy1) + ' V' + n1(dy0 + DH * 0.08) +
     ' Q' + n1(dx0) + ' ' + n1(dy0) + ' ' + n1((dx0 + dx1) / 2) + ' ' + n1(dy0) +
-    ' Q' + n1(dx1) + ' ' + n1(dy0) + ' ' + n1(dx1) + ' ' + n1(dy0 + H * 0.08) +
+    ' Q' + n1(dx1) + ' ' + n1(dy0) + ' ' + n1(dx1) + ' ' + n1(dy0 + DH * 0.08) +
     ' V' + n1(dy1) + ' Z" fill="#6e4a22" stroke="' + INK + '" stroke-width="4.5"/>' +
     '<path d="M' + n1((dx0 + dx1) / 2) + ' ' + n1(dy0 + 8) + ' V' + n1(dy1 - 6) +
     '" stroke="#4a2c14" stroke-width="3.4"/>' +
     '<circle cx="' + n1(dx1 - W * 0.018) + '" cy="' + n1((dy0 + dy1) / 2) +
-    '" r="' + n1(Math.min(W, H) * 0.014) + '" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.8"/>';
-  var fsOut = clamp(Math.min(W, H) * 0.028, 10, 19);
-  s += '<rect x="' + n1((dx0 + dx1) / 2 - fsOut * 2.2) + '" y="' + n1(dy0 - fsOut * 1.75) +
-    '" width="' + n1(fsOut * 4.4) + '" height="' + n1(fsOut * 1.45) +
-    '" rx="' + n1(fsOut * 0.45) + '" fill="#155aab" stroke="' + INK + '" stroke-width="3.2"/>' +
-    '<text x="' + n1((dx0 + dx1) / 2) + '" y="' + n1(dy0 - fsOut * 0.72) +
-    '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
-    n1(fsOut) + '" fill="#ffffff">SALIR</text>';
+    '" r="' + n1(Math.min(W, DH) * 0.014) + '" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.8"/>';
+  s += entraSign((dx0 + dx1) / 2, dy0 - clamp(g.chickW * 0.26, 10.5, 18) * 0.95, "← SALIR", "#155aab");
   /* Mapa del farero y lucecitas */
-  s += '<rect x="' + n1(W * 0.205) + '" y="' + n1(H * 0.43) + '" width="' + n1(W * 0.11) +
-    '" height="' + n1(H * 0.16) + '" rx="8" fill="#eaf5ff" stroke="#6e4a22" stroke-width="4"/>' +
-    '<path d="M' + n1(W * 0.22) + ' ' + n1(H * 0.55) + ' Q' + n1(W * 0.26) + ' ' +
-    n1(H * 0.47) + ' ' + n1(W * 0.3) + ' ' + n1(H * 0.55) +
+  s += '<rect x="' + n1(W * 0.205) + '" y="' + n1(DH * 0.43) + '" width="' + n1(W * 0.11) +
+    '" height="' + n1(DH * 0.16) + '" rx="8" fill="#eaf5ff" stroke="#6e4a22" stroke-width="4"/>' +
+    '<path d="M' + n1(W * 0.22) + ' ' + n1(DH * 0.55) + ' Q' + n1(W * 0.26) + ' ' +
+    n1(DH * 0.47) + ' ' + n1(W * 0.3) + ' ' + n1(DH * 0.55) +
     '" fill="none" stroke="#2b84d8" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="2 7"/>' +
-    '<circle cx="' + n1(W * 0.235) + '" cy="' + n1(H * 0.5) + '" r="5" fill="#e63946"/>';
-  s += '<path d="M' + n1(W * 0.2) + ' ' + n1(H * 0.1) + ' Q' + n1(W * 0.55) + ' ' +
-    n1(H * 0.18) + ' ' + n1(W * 0.93) + ' ' + n1(H * 0.09) +
+    '<circle cx="' + n1(W * 0.235) + '" cy="' + n1(DH * 0.5) + '" r="5" fill="#e63946"/>';
+  s += '<path d="M' + n1(W * 0.2) + ' ' + n1(DH * 0.1) + ' Q' + n1(W * 0.55) + ' ' +
+    n1(DH * 0.18) + ' ' + n1(W * 0.93) + ' ' + n1(DH * 0.09) +
     '" fill="none" stroke="#6e4a22" stroke-width="3"/>';
   for (var li = 0; li < 9; li++) {
     var lx2 = W * (0.24 + li * 0.082);
-    var ly2 = H * (0.125 + Math.sin(li / 8 * Math.PI) * 0.035);
+    var ly2 = DH * (0.125 + Math.sin(li / 8 * Math.PI) * 0.035);
     s += '<circle cx="' + n1(lx2) + '" cy="' + n1(ly2) + '" r="' +
-      n1(Math.min(W, H) * 0.011) + '" fill="' +
+      n1(Math.min(W, DH) * 0.011) + '" fill="' +
       ["#ffd93b", "#ff8fab", "#8fd8f2"][li % 3] + '" stroke="#6e4a22" stroke-width="2"/>';
   }
   /* Suelo de madera y alfombra redonda */
@@ -8224,18 +8562,18 @@ function sceneryFaroInterior() {
     s += '<path d="M0 ' + n1(FT + FH * fy) + ' H' + W + '" stroke="#6e4a22" stroke-width="3.2" opacity=".55"/>';
   });
   s += '<ellipse cx="' + n1(W * 0.52) + '" cy="' + n1(FT + FH * 0.58) + '" rx="' +
-    n1(W * 0.3) + '" ry="' + n1(FH * 0.3) + '" fill="#e6396b" opacity=".88"/>' +
+    n1(W * 0.3) + '" ry="' + n1(DFH * 0.3) + '" fill="#e6396b" opacity=".88"/>' +
     '<ellipse cx="' + n1(W * 0.52) + '" cy="' + n1(FT + FH * 0.58) + '" rx="' +
-    n1(W * 0.24) + '" ry="' + n1(FH * 0.22) + '" fill="#ff8fab"/>' +
+    n1(W * 0.24) + '" ry="' + n1(DFH * 0.22) + '" fill="#ff8fab"/>' +
     '<ellipse cx="' + n1(W * 0.52) + '" cy="' + n1(FT + FH * 0.58) + '" rx="' +
-    n1(W * 0.16) + '" ry="' + n1(FH * 0.14) + '" fill="#ffd9e4"/>';
+    n1(W * 0.16) + '" ry="' + n1(DFH * 0.14) + '" fill="#ffd9e4"/>';
   return s + "</svg>";
 }
 
 
 /* ---------- Pista de carreras: circuito nevado ---------- */
 function sceneryCircuito() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += skyAndSnow("C");
   /* Colinas y grada pequeña al fondo */
@@ -8255,14 +8593,14 @@ function sceneryCircuito() {
         '" stroke="' + INK + '" stroke-width="2.2"/>';
     }
   }
-  s += '</g>' + bunting(W * 0.04, W * 0.34, H * 0.24, H * 0.035, clamp(g.chickW * 0.34, 14, 28)) +
-    bunting(W * 0.66, W * 0.96, H * 0.24, H * 0.035, clamp(g.chickW * 0.34, 14, 28));
+  s += '</g>' + bunting(W * 0.04, W * 0.34, DH * 0.24, DH * 0.035, clamp(g.chickW * 0.34, 14, 28)) +
+    bunting(W * 0.66, W * 0.96, DH * 0.24, DH * 0.035, clamp(g.chickW * 0.34, 14, 28));
   /* Suelo nevado y óvalo de asfalto con bordillos */
   s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + FH + '" fill="url(#snowC)"/>' +
     '<path d="M0 ' + n1(FT) + ' Q' + n1(W * 0.3) + ' ' + n1(FT - FH * 0.05) + ' ' + n1(W * 0.55) + ' ' + n1(FT) +
     ' Q' + n1(W * 0.8) + ' ' + n1(FT + FH * 0.05) + ' ' + W + ' ' + n1(FT) + ' V' + n1(FT + FH * 0.09) +
     ' Q' + n1(W * 0.5) + ' ' + n1(FT + FH * 0.15) + ' 0 ' + n1(FT + FH * 0.09) + ' Z" fill="#ffffff"/>';
-  var cx = W * 0.5, cy = FT + FH * 0.56, rx = W * 0.42, ry = FH * 0.4;
+  var cx = W * 0.5, cy = FT + FH * 0.56, rx = W * 0.42, ry = DFH * 0.4;
   s += '<ellipse cx="' + n1(cx) + '" cy="' + n1(cy) + '" rx="' + n1(rx) + '" ry="' + n1(ry) +
     '" fill="#3a4756" stroke="#ffffff" stroke-width="' + n1(clamp(g.chickW * 0.16, 7, 13)) + '"/>' +
     '<ellipse cx="' + n1(cx) + '" cy="' + n1(cy) + '" rx="' + n1(rx) + '" ry="' + n1(ry) +
@@ -8292,24 +8630,24 @@ function sceneryCircuito() {
 
 /* ---------- Montaña: pico, refugio y pista de trineo ---------- */
 function sceneryMontana() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += skyAndSnow("M");
   /* Picos nevados al fondo */
-  s += '<polygon points="' + n1(W * 0.3) + ',' + n1(FT + FH * 0.05) + ' ' + n1(W * 0.56) + ',' + n1(H * 0.05) +
+  s += '<polygon points="' + n1(W * 0.3) + ',' + n1(FT + FH * 0.05) + ' ' + n1(W * 0.56) + ',' + n1(DH * 0.05) +
     ' ' + n1(W * 0.84) + ',' + n1(FT + FH * 0.05) + '" fill="#bcd9f2" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
-    '<polygon points="' + n1(W * 0.56) + ',' + n1(H * 0.05) + ' ' + n1(W * 0.64) + ',' + n1(H * 0.2) + ' ' +
-    n1(W * 0.56) + ',' + n1(H * 0.26) + ' ' + n1(W * 0.48) + ',' + n1(H * 0.19) + '" fill="#ffffff"/>' +
-    '<polygon points="' + n1(W * 0.72) + ',' + n1(FT + FH * 0.05) + ' ' + n1(W * 0.9) + ',' + n1(H * 0.18) +
+    '<polygon points="' + n1(W * 0.56) + ',' + n1(DH * 0.05) + ' ' + n1(W * 0.64) + ',' + n1(DH * 0.2) + ' ' +
+    n1(W * 0.56) + ',' + n1(DH * 0.26) + ' ' + n1(W * 0.48) + ',' + n1(DH * 0.19) + '" fill="#ffffff"/>' +
+    '<polygon points="' + n1(W * 0.72) + ',' + n1(FT + FH * 0.05) + ' ' + n1(W * 0.9) + ',' + n1(DH * 0.18) +
     ' ' + n1(W * 1.04) + ',' + n1(FT + FH * 0.05) + '" fill="#a9cdec" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
-    '<polygon points="' + n1(W * 0.9) + ',' + n1(H * 0.18) + ' ' + n1(W * 0.95) + ',' + n1(H * 0.27) + ' ' +
-    n1(W * 0.9) + ',' + n1(H * 0.31) + ' ' + n1(W * 0.85) + ',' + n1(H * 0.26) + '" fill="#ffffff"/>' +
-    '<path d="M' + n1(W * 0.56) + ' ' + n1(H * 0.05) + ' V' + n1(H * 0.005) + '" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/>' +
-    '<polygon points="' + n1(W * 0.56) + ',' + n1(H * 0.005) + ' ' + n1(W * 0.56 + Math.min(W, H) * 0.045) + ',' +
-    n1(H * 0.025) + ' ' + n1(W * 0.56) + ',' + n1(H * 0.045) + '" fill="#e63946" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>';
+    '<polygon points="' + n1(W * 0.9) + ',' + n1(DH * 0.18) + ' ' + n1(W * 0.95) + ',' + n1(DH * 0.27) + ' ' +
+    n1(W * 0.9) + ',' + n1(DH * 0.31) + ' ' + n1(W * 0.85) + ',' + n1(DH * 0.26) + '" fill="#ffffff"/>' +
+    '<path d="M' + n1(W * 0.56) + ' ' + n1(DH * 0.05) + ' V' + n1(DH * 0.005) + '" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<polygon points="' + n1(W * 0.56) + ',' + n1(DH * 0.005) + ' ' + n1(W * 0.56 + Math.min(W, DH) * 0.045) + ',' +
+    n1(DH * 0.025) + ' ' + n1(W * 0.56) + ',' + n1(DH * 0.045) + '" fill="#e63946" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>';
   /* Refugio de montaña a la izquierda */
-  s += building(W * 0.015, W * 0.27, H * 0.32, FT + FH * 0.035, "#ffe3ba", "#8a5a2b", "REFUGIO", "#6e4a22", "#4a2c14");
-  s += bunting(W * 0.29, W * 0.42, H * 0.3, H * 0.03, Math.min(W, H) * 0.032);
+  s += building(W * 0.015, W * 0.27, DH * 0.32, FT + FH * 0.035, "#ffe3ba", "#8a5a2b", "REFUGIO", "#6e4a22", "#4a2c14");
+  s += bunting(W * 0.29, W * 0.42, DH * 0.3, DH * 0.03, Math.min(W, DH) * 0.032);
   /* Suelo nevado con la pista de trineo serpenteando */
   s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + FH + '" fill="url(#snowM)"/>' +
     '<path d="M0 ' + n1(FT) + ' Q' + n1(W * 0.3) + ' ' + n1(FT - FH * 0.05) + ' ' + n1(W * 0.55) + ' ' + n1(FT) +
@@ -8322,7 +8660,7 @@ function sceneryMontana() {
     n1(W * 0.76) + ' ' + n1(FT + FH * 0.02) + ' Z" fill="#dff2ff" stroke="#9fd0f5" stroke-width="4"/>';
   /* Banderitas de la pista */
   [[0.52, 0.16], [0.46, 0.42], [0.66, 0.62], [0.6, 0.86]].forEach(function (pt, i) {
-    var fx = W * pt[0], fy = FT + FH * pt[1], fh = Math.min(W, H) * 0.07;
+    var fx = W * pt[0], fy = FT + FH * pt[1], fh = Math.min(W, DH) * 0.07;
     s += '<path d="M' + n1(fx) + ' ' + n1(fy) + ' V' + n1(fy - fh) + '" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round"/>' +
       '<polygon points="' + n1(fx) + ',' + n1(fy - fh) + ' ' + n1(fx + fh * 0.85) + ',' + n1(fy - fh * 0.78) +
       ' ' + n1(fx) + ',' + n1(fy - fh * 0.55) + '" fill="' + (i % 2 ? "#2b84d8" : "#e63946") +
@@ -8334,11 +8672,11 @@ function sceneryMontana() {
 
 /* ---------- Granja: granero, silo y maizal ---------- */
 function sceneryGranja() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += skyAndSnow("G");
   /* Silo tras el granero */
-  var sx = W * 0.435, sw = W * 0.085, sTop = H * 0.2, sBase = FT + FH * 0.04;
+  var sx = W * 0.435, sw = W * 0.085, sTop = DH * 0.2, sBase = FT + FH * 0.04;
   s += '<rect x="' + n1(sx) + '" y="' + n1(sTop) + '" width="' + n1(sw) + '" height="' + n1(sBase - sTop) +
     '" fill="#d7e6f2" stroke="' + INK + '" stroke-width="3.8"/>' +
     '<path d="M' + n1(sx - 3) + ' ' + n1(sTop) + ' A' + n1(sw / 2 + 3) + ' ' + n1(sw * 0.42) + ' 0 0 1 ' +
@@ -8347,15 +8685,15 @@ function sceneryGranja() {
     s += '<path d="M' + n1(sx) + ' ' + n1(sTop + (sBase - sTop) * f) + ' H' + n1(sx + sw) + '" stroke="#a9c6de" stroke-width="3.4"/>';
   });
   /* Granero rojo */
-  var bx = W * 0.07, bw = W * 0.35, bTop = H * 0.34, bBase = FT + FH * 0.04;
+  var bx = W * 0.07, bw = W * 0.35, bTop = DH * 0.34, bBase = FT + FH * 0.04;
   s += '<rect x="' + n1(bx) + '" y="' + n1(bTop) + '" width="' + n1(bw) + '" height="' + n1(bBase - bTop) +
     '" rx="9" fill="#e63946" stroke="' + INK + '" stroke-width="4"/>' +
-    '<polygon points="' + n1(bx - bw * 0.06) + ',' + n1(bTop + 4) + ' ' + n1(bx + bw * 0.18) + ',' + n1(bTop - H * 0.13) +
-    ' ' + n1(bx + bw * 0.82) + ',' + n1(bTop - H * 0.13) + ' ' + n1(bx + bw * 1.06) + ',' + n1(bTop + 4) +
+    '<polygon points="' + n1(bx - bw * 0.06) + ',' + n1(bTop + 4) + ' ' + n1(bx + bw * 0.18) + ',' + n1(bTop - DH * 0.13) +
+    ' ' + n1(bx + bw * 0.82) + ',' + n1(bTop - DH * 0.13) + ' ' + n1(bx + bw * 1.06) + ',' + n1(bTop + 4) +
     '" fill="#8a5a2b" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
-    '<path d="M' + n1(bx + bw * 0.2) + ' ' + n1(bTop - H * 0.115) + ' Q' + n1(bx + bw / 2) + ' ' + n1(bTop - H * 0.15) +
-    ' ' + n1(bx + bw * 0.8) + ' ' + n1(bTop - H * 0.115) + ' L' + n1(bx + bw * 0.74) + ' ' + n1(bTop - H * 0.07) +
-    ' Q' + n1(bx + bw / 2) + ' ' + n1(bTop - H * 0.1) + ' ' + n1(bx + bw * 0.26) + ' ' + n1(bTop - H * 0.07) + ' Z" fill="#ffffff"/>' +
+    '<path d="M' + n1(bx + bw * 0.2) + ' ' + n1(bTop - DH * 0.115) + ' Q' + n1(bx + bw / 2) + ' ' + n1(bTop - DH * 0.15) +
+    ' ' + n1(bx + bw * 0.8) + ' ' + n1(bTop - DH * 0.115) + ' L' + n1(bx + bw * 0.74) + ' ' + n1(bTop - DH * 0.07) +
+    ' Q' + n1(bx + bw / 2) + ' ' + n1(bTop - DH * 0.1) + ' ' + n1(bx + bw * 0.26) + ' ' + n1(bTop - DH * 0.07) + ' Z" fill="#ffffff"/>' +
     '<rect x="' + n1(bx + bw * 0.36) + '" y="' + n1(bTop + (bBase - bTop) * 0.34) + '" width="' + n1(bw * 0.28) +
     '" height="' + n1((bBase - bTop) * 0.66) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.8"/>' +
     '<path d="M' + n1(bx + bw * 0.36) + ' ' + n1(bTop + (bBase - bTop) * 0.34) + ' L' + n1(bx + bw * 0.64) + ' ' + n1(bBase) +
@@ -8363,10 +8701,10 @@ function sceneryGranja() {
     '" stroke="#e63946" stroke-width="4"/>' +
     '<rect x="' + n1(bx + bw * 0.42) + '" y="' + n1(bTop + (bBase - bTop) * 0.07) + '" width="' + n1(bw * 0.16) +
     '" height="' + n1((bBase - bTop) * 0.18) + '" rx="5" fill="#ffd93b" stroke="' + INK + '" stroke-width="3.2"/>';
-  var fs3 = clamp(Math.min(W, H) * 0.036, 12, 26);
-  s += '<rect x="' + n1(bx + bw / 2 - fs3 * 3.1) + '" y="' + n1(bTop - H * 0.055) + '" width="' + n1(fs3 * 6.2) +
+  var fs3 = clamp(Math.min(W, DH) * 0.036, 12, 26);
+  s += '<rect x="' + n1(bx + bw / 2 - fs3 * 3.1) + '" y="' + n1(bTop - DH * 0.055) + '" width="' + n1(fs3 * 6.2) +
     '" height="' + n1(fs3 * 1.6) + '" rx="' + n1(fs3 * 0.5) + '" fill="#6e4a22" stroke="' + INK + '" stroke-width="3.4"/>' +
-    '<text x="' + n1(bx + bw / 2) + '" y="' + n1(bTop - H * 0.055 + fs3 * 1.18) + '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
+    '<text x="' + n1(bx + bw / 2) + '" y="' + n1(bTop - DH * 0.055 + fs3 * 1.18) + '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
     n1(fs3) + '" fill="#ffffff">GRANJA</text>';
   /* Valla y suelo con surcos del maizal a la derecha */
   s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + FH + '" fill="url(#snowG)"/>' +
@@ -8397,12 +8735,12 @@ function sceneryGranja() {
 
 /* ---------- Bosque nevado: pinos y fogata ---------- */
 function sceneryBosque() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += skyAndSnow("B");
   var forest = [[0.01, 0.42], [0.09, 0.52], [0.18, 0.4], [0.27, 0.5], [0.37, 0.38],
     [0.47, 0.48], [0.57, 0.39], [0.67, 0.5], [0.77, 0.4], [0.87, 0.52], [0.96, 0.42]];
-  forest.forEach(function (t, i) { s += pineAt(W * t[0], FT + FH * 0.05, H * t[1], i % 2 === 0); });
+  forest.forEach(function (t, i) { s += pineAt(W * t[0], FT + FH * 0.05, DH * t[1], i % 2 === 0); });
   s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + FH + '" fill="url(#snowB)"/>' +
     '<path d="M0 ' + n1(FT) + ' Q' + n1(W * 0.3) + ' ' + n1(FT - FH * 0.05) + ' ' + n1(W * 0.55) + ' ' + n1(FT) +
     ' Q' + n1(W * 0.8) + ' ' + n1(FT + FH * 0.05) + ' ' + W + ' ' + n1(FT) + ' V' + n1(FT + FH * 0.09) +
@@ -8474,7 +8812,7 @@ function nestStyleWallDecor(id, W, H, FT) {
   return s;
 }
 function nestStyleFloorDecor(id, W, H, FT) {
-  var FH = H - FT, s = "";
+  var FH = H - FT, DFH = (roomGeom.dh || H) - FT, s = "";
   if (id === "hielo") {
     /* Grietas y brillos en el hielo */
     [[0.2,0.3,0.34,0.55],[0.66,0.24,0.8,0.5],[0.42,0.62,0.58,0.86]].forEach(function (ln) {
@@ -8483,18 +8821,18 @@ function nestStyleFloorDecor(id, W, H, FT) {
         '" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".8"/>';
     });
     s += '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.55) + '" rx="' + n1(W * 0.3) +
-      '" ry="' + n1(FH * 0.2) + '" fill="#ffffff" opacity=".28"/>';
+      '" ry="' + n1(DFH * 0.2) + '" fill="#ffffff" opacity=".28"/>';
   } else if (id === "aurora") {
     /* Resplandor cálido en el centro, como luz de chimenea */
     s += '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.52) + '" rx="' + n1(W * 0.34) +
-      '" ry="' + n1(FH * 0.26) + '" fill="#ffb52e" opacity=".22"/>' +
+      '" ry="' + n1(DFH * 0.26) + '" fill="#ffb52e" opacity=".22"/>' +
       '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.52) + '" rx="' + n1(W * 0.22) +
-      '" ry="' + n1(FH * 0.16) + '" fill="#ffd93b" opacity=".18"/>';
+      '" ry="' + n1(DFH * 0.16) + '" fill="#ffd93b" opacity=".18"/>';
   }
   return s;
 }
 function sceneryNido() {
-  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
   var data = currentNestData();
   var style = nestStyle(data.style);
   /* El clásico usa tus colores; los de lujo, los suyos */
@@ -8521,9 +8859,9 @@ function sceneryNido() {
         '" stroke="' + arcStroke + '" stroke-width="3.4" opacity="' + arcOpacity + '"/>';
     }
   }
-  s += nestStyleWallDecor(style.id, W, H, FT);
+  s += nestStyleWallDecor(style.id, W, DH, FT);
   /* Ventana redonda con nieve y un pino fuera */
-  var wx = W * 0.5, wy = FT * 0.4, wr = Math.min(W, H) * 0.115;
+  var wx = W * 0.5, wy = FT * 0.4, wr = Math.min(W, DH) * 0.115;
   s += '<circle cx="' + n1(wx) + '" cy="' + n1(wy) + '" r="' + n1(wr * 1.14) + '" fill="#8a5a2b" stroke="' + INK + '" stroke-width="4"/>' +
     '<circle cx="' + n1(wx) + '" cy="' + n1(wy) + '" r="' + n1(wr) + '" fill="#bdeffd"/>' +
     pineAt(wx - wr * 0.38, wy + wr * 0.92, wr * 1.25, true) +
@@ -8543,12 +8881,12 @@ function sceneryNido() {
   /* Guirnaldas de bienvenida (sin letrero: ya está el superior);
      en el Nido aurora ya están sus lucecitas */
   if (style.id !== "aurora") {
-    s += bunting(W * 0.04, W * 0.4, H * 0.045, H * 0.03, Math.min(W, H) * 0.032);
-    s += bunting(W * 0.6, W * 0.96, H * 0.045, H * 0.03, Math.min(W, H) * 0.032);
+    s += bunting(W * 0.04, W * 0.4, DH * 0.045, DH * 0.03, Math.min(W, DH) * 0.032);
+    s += bunting(W * 0.6, W * 0.96, DH * 0.045, DH * 0.03, Math.min(W, DH) * 0.032);
   }
   /* Zócalo y suelo pintable */
-  s += '<rect x="0" y="' + n1(FT - H * 0.055) + '" width="' + W + '" height="' + n1(H * 0.055 + 2) + '" fill="' + wall.trim + '"/>' +
-    '<rect x="0" y="' + n1(FT - H * 0.055) + '" width="' + W + '" height="6" fill="#ffffff" opacity=".8"/>' +
+  s += '<rect x="0" y="' + n1(FT - DH * 0.055) + '" width="' + W + '" height="' + n1(DH * 0.055 + 2) + '" fill="' + wall.trim + '"/>' +
+    '<rect x="0" y="' + n1(FT - DH * 0.055) + '" width="' + W + '" height="6" fill="#ffffff" opacity=".8"/>' +
     '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + n1(FH) + '" fill="url(#floorN)"/>';
   if (floor.id === "hielo") {
     [0.22, 0.48, 0.76].forEach(function (fy) {
@@ -8572,6 +8910,94 @@ function sceneryNido() {
     });
   }
   s += nestStyleFloorDecor(style.id, W, H, FT);
+  return s + "</svg>";
+}
+
+/* ---------- Tienda: interior con estanterías y catálogo ---------- */
+function sceneryTienda() {
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+  s += '<defs><linearGradient id="wallT" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#ffe3ee"/><stop offset="1" stop-color="#ffc9da"/></linearGradient>' +
+    '<linearGradient id="floorT" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#e8b07d"/><stop offset="1" stop-color="#c98d54"/></linearGradient></defs>' +
+    '<rect width="' + W + '" height="' + n1(FT + 2) + '" fill="url(#wallT)"/>';
+  s += bunting(W * 0.04, W * 0.96, DH * 0.04, DH * 0.03, Math.min(W, DH) * 0.032);
+  /* Estanterías con gorros, jerséis y cajas de colores */
+  var cols = ["#e63946", "#ffd93b", "#2b84d8", "#4caf2e", "#ff5d8f", "#b388e6", "#f28c28", "#1f9aaa"];
+  [0.46, 0.69, 0.92].forEach(function (fy, row) {
+    var sy = FT * fy, x0 = W * 0.3, x1 = W * 0.94;
+    s += '<rect x="' + n1(x0) + '" y="' + n1(sy) + '" width="' + n1(x1 - x0) + '" height="9" rx="4.5" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3"/>';
+    for (var i = 0; i < 6; i++) {
+      var ix = x0 + (x1 - x0) * (0.08 + i * 0.165), c = cols[(row * 3 + i) % cols.length];
+      var ih = clamp(g.chickW * 0.62, 26, 54), iw = ih * 0.82;
+      if ((row + i) % 3 === 0)
+        s += '<path d="M' + n1(ix - iw / 2) + ' ' + n1(sy) + ' A' + n1(iw / 2) + ' ' + n1(ih * 0.72) + ' 0 0 1 ' + n1(ix + iw / 2) + ' ' + n1(sy) + ' Z" fill="' + c + '" stroke="' + INK + '" stroke-width="3"/>' +
+          '<circle cx="' + n1(ix) + '" cy="' + n1(sy - ih * 0.72) + '" r="5" fill="#ffffff" stroke="' + INK + '" stroke-width="2.4"/>';
+      else if ((row + i) % 3 === 1)
+        s += '<rect x="' + n1(ix - iw / 2) + '" y="' + n1(sy - ih) + '" width="' + n1(iw) + '" height="' + n1(ih) + '" rx="7" fill="' + c + '" stroke="' + INK + '" stroke-width="3"/>' +
+          '<path d="M' + n1(ix - iw / 2) + ' ' + n1(sy - ih * 0.62) + ' H' + n1(ix + iw / 2) + '" stroke="#ffffff" stroke-width="5"/>';
+      else
+        s += '<circle cx="' + n1(ix) + '" cy="' + n1(sy - ih * 0.42) + '" r="' + n1(ih * 0.42) + '" fill="' + c + '" stroke="' + INK + '" stroke-width="3"/>' +
+          '<polygon points="' + starPoints(ix, sy - ih * 0.42, ih * 0.2, ih * 0.09) + '" fill="#ffffff"/>';
+    }
+  });
+  /* Ventana redonda con nieve a la izquierda de las estanterías */
+  var wx = W * 0.17, wy = DH * 0.24, wr = Math.min(W, DH) * 0.085;
+  s += '<circle cx="' + n1(wx) + '" cy="' + n1(wy) + '" r="' + n1(wr * 1.14) + '" fill="#8a5a2b" stroke="' + INK + '" stroke-width="4"/>' +
+    '<circle cx="' + n1(wx) + '" cy="' + n1(wy) + '" r="' + n1(wr) + '" fill="#bdeffd"/>' +
+    pineAt(wx - wr * 0.3, wy + wr * 0.9, wr * 1.2, true) +
+    '<ellipse cx="' + n1(wx) + '" cy="' + n1(wy + wr * 0.92) + '" rx="' + n1(wr * 0.95) + '" ry="' + n1(wr * 0.3) + '" fill="#ffffff"/>' +
+    '<path d="M' + n1(wx) + ' ' + n1(wy - wr) + ' V' + n1(wy + wr) + ' M' + n1(wx - wr) + ' ' + n1(wy) + ' H' + n1(wx + wr) + '" stroke="#8a5a2b" stroke-width="4"/>';
+  /* Suelo de madera y alfombra */
+  s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + n1(FH) + '" fill="url(#floorT)"/>';
+  for (var pl = 1; pl < 9; pl++)
+    s += '<path d="M' + n1(W * pl / 9) + ' ' + n1(FT) + ' L' + n1(W * (pl / 9 + (pl - 4.5) * 0.018)) + ' ' + H + '" stroke="#a06a35" stroke-width="3.2" opacity=".65"/>';
+  s += '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.32) + '" ry="' + n1(DFH * 0.3) + '" fill="#e6396b" opacity=".85"/>' +
+    '<ellipse cx="' + n1(W * 0.5) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.25) + '" ry="' + n1(DFH * 0.22) + '" fill="#ff8fab"/>';
+  s += exitDoorSVG(W * 0.035, Math.max(W * 0.082, 52), FT + FH * 0.07, "#8a5a2b");
+  return s + "</svg>";
+}
+/* ---------- Tienda de mascotas: interior con casitas y huellas ---------- */
+function sceneryMascotasInt() {
+  var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+  s += '<defs><linearGradient id="wallM" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#d9f6f8"/><stop offset="1" stop-color="#a8e6ea"/></linearGradient>' +
+    '<linearGradient id="floorM" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#e8d9b8"/><stop offset="1" stop-color="#cbb27f"/></linearGradient></defs>' +
+    '<rect width="' + W + '" height="' + n1(FT + 2) + '" fill="url(#wallM)"/>';
+  s += bunting(W * 0.04, W * 0.96, DH * 0.04, DH * 0.03, Math.min(W, DH) * 0.032);
+  /* Huellas en la pared */
+  [[0.3, 0.16], [0.45, 0.26], [0.62, 0.15], [0.78, 0.27], [0.9, 0.16]].forEach(function (pt) {
+    var px = W * pt[0], py = DH * pt[1] + FT * 0.18, pr = Math.min(W, DH) * 0.02;
+    s += '<g fill="#1f9aaa" opacity=".55"><ellipse cx="' + n1(px) + '" cy="' + n1(py) + '" rx="' + n1(pr * 1.15) + '" ry="' + n1(pr * 0.9) + '"/>' +
+      '<circle cx="' + n1(px - pr * 1.25) + '" cy="' + n1(py - pr * 1.1) + '" r="' + n1(pr * 0.5) + '"/>' +
+      '<circle cx="' + n1(px) + '" cy="' + n1(py - pr * 1.45) + '" r="' + n1(pr * 0.5) + '"/>' +
+      '<circle cx="' + n1(px + pr * 1.25) + '" cy="' + n1(py - pr * 1.1) + '" r="' + n1(pr * 0.5) + '"/></g>';
+  });
+  /* Ventana redonda a la izquierda */
+  var wx = W * 0.17, wy = DH * 0.24, wr = Math.min(W, DH) * 0.085;
+  s += '<circle cx="' + n1(wx) + '" cy="' + n1(wy) + '" r="' + n1(wr * 1.14) + '" fill="#14707a" stroke="' + INK + '" stroke-width="4"/>' +
+    '<circle cx="' + n1(wx) + '" cy="' + n1(wy) + '" r="' + n1(wr) + '" fill="#bdeffd"/>' +
+    pineAt(wx - wr * 0.3, wy + wr * 0.9, wr * 1.2, true) +
+    '<ellipse cx="' + n1(wx) + '" cy="' + n1(wy + wr * 0.92) + '" rx="' + n1(wr * 0.95) + '" ry="' + n1(wr * 0.3) + '" fill="#ffffff"/>' +
+    '<path d="M' + n1(wx) + ' ' + n1(wy - wr) + ' V' + n1(wy + wr) + ' M' + n1(wx - wr) + ' ' + n1(wy) + ' H' + n1(wx + wr) + '" stroke="#14707a" stroke-width="4"/>';
+  /* Suelo y alfombra con huella */
+  s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + n1(FH) + '" fill="url(#floorM)"/>';
+  for (var pl = 1; pl < 9; pl++)
+    s += '<path d="M' + n1(W * pl / 9) + ' ' + n1(FT) + ' L' + n1(W * (pl / 9 + (pl - 4.5) * 0.018)) + ' ' + H + '" stroke="#a68a54" stroke-width="3.2" opacity=".6"/>';
+  s += '<ellipse cx="' + n1(W * 0.53) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.34) + '" ry="' + n1(DFH * 0.3) + '" fill="#1f9aaa" opacity=".8"/>' +
+    '<ellipse cx="' + n1(W * 0.53) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.27) + '" ry="' + n1(DFH * 0.22) + '" fill="#7fd4dc"/>';
+  /* Casitas y cuencos de colores al fondo */
+  var cols = ["#e63946", "#2b84d8", "#f28c28", "#4caf2e"];
+  for (var i = 0; i < 4; i++) {
+    var hx = W * (0.34 + i * 0.17), hw = clamp(g.chickW * 1.15, 46, 96), hh = hw * 0.92, hb = FT + FH * 0.05;
+    s += '<polygon points="' + n1(hx - hw * 0.58) + ',' + n1(hb - hh * 0.62) + ' ' + n1(hx) + ',' + n1(hb - hh) + ' ' + n1(hx + hw * 0.58) + ',' + n1(hb - hh * 0.62) + '" fill="' + cols[i] + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
+      '<rect x="' + n1(hx - hw / 2) + '" y="' + n1(hb - hh * 0.62) + '" width="' + n1(hw) + '" height="' + n1(hh * 0.62) + '" rx="7" fill="#fff3d9" stroke="' + INK + '" stroke-width="3.6"/>' +
+      '<path d="M' + n1(hx - hw * 0.2) + ' ' + n1(hb) + ' V' + n1(hb - hh * 0.34) + ' A' + n1(hw * 0.2) + ' ' + n1(hw * 0.2) + ' 0 0 1 ' + n1(hx + hw * 0.2) + ' ' + n1(hb - hh * 0.34) + ' V' + n1(hb) + ' Z" fill="#6e4a22" stroke="' + INK + '" stroke-width="3.2"/>';
+  }
+  s += exitDoorSVG(W * 0.035, Math.max(W * 0.082, 52), FT + FH * 0.07, "#14707a");
   return s + "</svg>";
 }
 
@@ -9088,6 +9514,45 @@ function furnCone() {
     '<path d="M34 24 Q45 16 56 24 L52 34 Q45 28 38 34 Z" fill="#ffffff"/>';
   return s + "</svg>";
 }
+/* Atril con el catálogo abierto: se toca dentro de la sala
+   para hojearlo (Tienda, Mascotas y accesorios de mascota). */
+function furnCatalogStand(label, color, glyph) {
+  return function furnCatalogStand() {
+    var s = '<svg viewBox="0 0 170 150" aria-hidden="true">' + groundShadow(85, 140, 62);
+    s += '<path d="M52 138 L72 92 M118 138 L98 92" stroke="#6e4a22" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M40 140 H66 M104 140 H130" stroke="#6e4a22" stroke-width="8" stroke-linecap="round"/>' +
+      /* Revista abierta */
+      '<path d="M22 44 Q52 32 85 44 L85 104 Q52 92 22 104 Z" fill="#fff8e6" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M148 44 Q118 32 85 44 L85 104 Q118 92 148 104 Z" fill="#fff3d9" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M85 44 V104" stroke="#c9b58c" stroke-width="3.4"/>' +
+      '<circle cx="52" cy="66" r="13" fill="' + color + '" opacity=".85"/>' +
+      '<rect x="104" y="54" width="28" height="22" rx="6" fill="' + color + '" opacity=".65"/>' +
+      '<path d="M34 90 Q52 84 74 88 M96 90 Q118 84 136 88" fill="none" stroke="#c9b58c" stroke-width="3.4" stroke-linecap="round"/>' +
+      /* Letrero del catálogo */
+      '<rect x="14" y="4" width="142" height="32" rx="13" fill="' + color + '" stroke="' + INK + '" stroke-width="4.2"/>' +
+      '<text x="85" y="28" text-anchor="middle" textLength="126" lengthAdjust="spacingAndGlyphs" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="18" fill="#ffffff">' + glyph + ' ' + label + '</text>' +
+      '<circle cx="150" cy="6" r="11" fill="#ffd93b" stroke="#a86e04" stroke-width="3"/>' +
+      '<polygon points="146.5,0.5 146.5,11.5 156.5,6" fill="#6b4a08"/>';
+    return s + "</svg>";
+  };
+}
+/* Macetero de flores con nieve: adorna el frente de las tiendas
+   sin tapar las fachadas ni las puertas ENTRA. */
+function furnFlowerBox() {
+  var s = '<svg viewBox="0 0 150 90" aria-hidden="true">' + groundShadow(75, 82, 58);
+  s += '<path d="M18 52 H132 L124 80 H26 Z" fill="#8a5a2b" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<rect x="12" y="42" width="126" height="14" rx="7" fill="#a06a35" stroke="' + INK + '" stroke-width="3.6"/>';
+  [[34,"#ff5d8f"],[58,"#ffd93b"],[82,"#b388e6"],[106,"#ff8fab"],[46,"#5db2f0"],[94,"#e63946"]].forEach(function (f) {
+    s += '<path d="M' + f[0] + ' 44 V30" stroke="#2e8b57" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="' + (f[0] - 7) + '" cy="24" r="7" fill="' + f[1] + '"/>' +
+      '<circle cx="' + (f[0] + 7) + '" cy="24" r="7" fill="' + f[1] + '"/>' +
+      '<circle cx="' + f[0] + '" cy="16" r="7.5" fill="' + f[1] + '"/>' +
+      '<circle cx="' + f[0] + '" cy="23" r="4" fill="#fff3b0"/>';
+  });
+  s += '<path d="M20 46 Q45 38 70 44 Q100 38 130 45 L128 52 Q75 44 22 52 Z" fill="#ffffff" opacity=".9"/>';
+  return s + "</svg>";
+}
+
 var FURNITURE = [
   { u: 0.155, v: 0.36, w: 0.14, svg: furnBush },
   { u: 0.5, v: 0.42, w: 0.3, svg: furnFountain },
@@ -9130,15 +9595,14 @@ var FURNITURE_PISTA = [
   { u: 0.945, v: 0.3, w: 0.06, svg: furnLamp },
   { u: 0.13, v: 0.16, w: 0.1, svg: furnPine },
   { u: 0.87, v: 0.16, w: 0.1, svg: furnPine },
-  { u: 0.1, v: 0.82, w: 0.17, svg: furnBench },
   { u: 0.9, v: 0.8, w: 0.1, svg: furnSnowman },
   { u: 0.9, v: 0.45, w: 0.1, svg: furnSignpost("PATINA", "#1b6ac9", false, "⛸️") },
-  { u: 0.14, v: 0.62, w: 0.155, svg: furnSignpost("CARRERA", "#e07b1f", true, "🏁"), cls: "game-sign" }
+  { u: 0.14, v: 0.36, w: 0.155, svg: furnSignpost("CARRERA", "#e07b1f", true, "🏁"), cls: "game-sign" }
 ];
 var FURNITURE_TIENDAS = [
-  { u: 0.14, v: 0.42, w: 0.21, svg: furnStall },
-  { u: 0.5, v: 0.44, w: 0.17, svg: furnPetHouse },
-  { u: 0.855, v: 0.46, w: 0.17, svg: furnTable },
+  { u: 0.14, v: 0.42, w: 0.17, svg: furnFlowerBox },
+  { u: 0.5, v: 0.44, w: 0.17, svg: furnFlowerBox },
+  { u: 0.855, v: 0.46, w: 0.17, svg: furnFlowerBox },
   { u: 0.32, v: 0.76, w: 0.18, svg: furnBench },
   { u: 0.68, v: 0.76, w: 0.18, svg: furnBench },
   { u: 0.045, v: 0.58, w: 0.055, svg: furnLamp },
@@ -9215,8 +9679,20 @@ var FURNITURE_CIRCUITO = [
   { u: 0.92, v: 0.18, w: 0.11, svg: furnPine },
   { u: 0.9, v: 0.68, w: 0.12, svg: furnCrate }
 ];
-var FURNITURE_BY_ZONE = { plaza: FURNITURE, tiendas: FURNITURE_TIENDAS, cafe: FURNITURE_CAFE, parque: FURNITURE_PARQUE, pista: FURNITURE_PISTA, disco: FURNITURE_DISCO, faro: FURNITURE_FARO, faroInt: FURNITURE_FARO_INT, montana: FURNITURE_MONTANA, granja: FURNITURE_GRANJA, bosque: FURNITURE_BOSQUE, biblioteca: FURNITURE_BIBLIOTECA, circuito: FURNITURE_CIRCUITO, nido: [] };
-var ROOM_SCENERY = { plaza: sceneryPlaza, tiendas: sceneryTiendas, cafe: sceneryCafe, parque: sceneryParque, pista: sceneryPista, disco: sceneryDisco, faro: sceneryFaro, faroInt: sceneryFaroInterior, montana: sceneryMontana, granja: sceneryGranja, bosque: sceneryBosque, biblioteca: sceneryBiblioteca, circuito: sceneryCircuito, nido: sceneryNido };
+var FURNITURE_TIENDA = [
+  { u: 0.5, v: 0.74, w: 0.2, svg: furnCatalogStand("CATÁLOGO", "#b01e4b", "🛍️"), cls: "game-sign" },
+  { u: 0.9, v: 0.5, w: 0.085, svg: furnPlant },
+  { u: 0.82, v: 0.86, w: 0.19, svg: furnBench },
+  { u: 0.16, v: 0.9, w: 0.13, svg: furnPuff }
+];
+var FURNITURE_MASCOTAS_INT = [
+  { u: 0.38, v: 0.74, w: 0.2, svg: furnCatalogStand("MASCOTAS", "#14707a", "🐾"), cls: "game-sign" },
+  { u: 0.68, v: 0.74, w: 0.2, svg: furnCatalogStand("ACCESORIOS", "#7d54b8", "🎀"), cls: "game-sign" },
+  { u: 0.92, v: 0.55, w: 0.085, svg: furnPlant },
+  { u: 0.14, v: 0.9, w: 0.13, svg: furnPuff }
+];
+var FURNITURE_BY_ZONE = { plaza: FURNITURE, tiendas: FURNITURE_TIENDAS, cafe: FURNITURE_CAFE, parque: FURNITURE_PARQUE, pista: FURNITURE_PISTA, disco: FURNITURE_DISCO, faro: FURNITURE_FARO, faroInt: FURNITURE_FARO_INT, montana: FURNITURE_MONTANA, granja: FURNITURE_GRANJA, bosque: FURNITURE_BOSQUE, biblioteca: FURNITURE_BIBLIOTECA, circuito: FURNITURE_CIRCUITO, tienda: FURNITURE_TIENDA, mascotasInt: FURNITURE_MASCOTAS_INT, nido: [] };
+var ROOM_SCENERY = { plaza: sceneryPlaza, tiendas: sceneryTiendas, cafe: sceneryCafe, parque: sceneryParque, pista: sceneryPista, disco: sceneryDisco, faro: sceneryFaro, faroInt: sceneryFaroInterior, montana: sceneryMontana, granja: sceneryGranja, bosque: sceneryBosque, biblioteca: sceneryBiblioteca, circuito: sceneryCircuito, tienda: sceneryTienda, mascotasInt: sceneryMascotasInt, nido: sceneryNido };
 
 
 /* Escala de muebles en alturas de pollito (v2.15.0): cada
@@ -9237,7 +9713,7 @@ var FURN_FIT = {
   furnPoster: { w: 2.1 }, furnShelf: { h: 2.05 }, furnFireplace: { h: 2.1 },
   furnCampfire: { h: 1.2 }, furnTent: { h: 1.95 }, furnHayBale: { h: 1.1 },
   furnScarecrow: { h: 2.0 }, furnTelescope: { h: 1.65 }, furnRock: { h: 1.0 },
-  furnCrate: { h: 1.1 }, furnBookStand: { h: 1.55 }, furnTyres: { h: 0.95 },
+  furnCrate: { h: 1.1 }, furnBookStand: { h: 1.55 }, furnCatalogStand: { h: 1.55 }, furnFlowerBox: { h: 0.72 }, furnTyres: { h: 0.95 },
   furnCone: { h: 0.78 },
   furnBench: { h: 0.95, seat: { spots: [{ dx: -0.42, dy: -0.012, lift: 0.34 }, { dx: 0.42, dy: -0.012, lift: 0.34 }] } },
   furnSofa: { h: 1.34, seat: { spots: [{ dx: -0.5, dy: -0.012, lift: 0.42 }, { dx: 0.5, dy: -0.012, lift: 0.42 }] } },
@@ -9330,8 +9806,8 @@ function positionRoomButtons(zoneId) {
      delantero (puesto, casita, mesa, muñeco) lo tapa: tocar ese
      objeto no abre nada, solo hace caminar al pollito. */
   function placeBuilding(btn, x0f, x1f, front) {
-    var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
-    var x0 = W * x0f, x1 = W * x1f, y0 = H * 0.195, y1 = FT + FH * 0.045;
+    var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
+    var x0 = W * x0f, x1 = W * x1f, y0 = (g.dh || H) * 0.195, y1 = FT + FH * 0.045;
     var pts = [[x0, y0], [x1, y0], [x1, y1]];
     if (front) {
       var fw = furnitureWidthFor(front.fit, front.v, front.vw, front.vh), fh = fw * front.vh / front.vw;
@@ -9350,15 +9826,26 @@ function positionRoomButtons(zoneId) {
         (pt[1] / H * 100).toFixed(2) + "%";
     }).join(",") + ")";
   }
+  /* Botón invisible sobre una puerta de salida dibujada con
+     exitDoorSVG en x = xf·W (incluye su letrero SALIR). */
+  function placeDoor(btn, xf) {
+    var g = roomGeom, base = g.floorTop + (g.h - g.floorTop) * 0.07;
+    var top = base - g.chickW * 136 / 120 * 2.25 - clamp(g.chickW * 0.26, 10.5, 18) * 1.8;
+    btn.style.clipPath = "none";
+    btn.style.left = (g.w * xf - 6) + "px";
+    btn.style.top = top + "px";
+    btn.style.width = (Math.max(g.w * 0.082, 52) + 12) + "px";
+    btn.style.height = (base - top) + "px";
+  }
   if (zoneId === "tiendas") {
-    /* Cada edificio abre lo suyo tocando el edificio mismo, no
-       el puesto, la casita ni la mesa de delante */
+    /* Cada edificio se entra tocándolo a él, no el macetero
+       de flores que tiene delante */
     placeBuilding($("#stallBtn"), -0.01, 0.29,
-      { u: 0.14, v: 0.42, fit: "furnStall", vw: 210, vh: 185 });
+      { u: 0.14, v: 0.42, fit: "furnFlowerBox", vw: 150, vh: 90 });
     placeBuilding($("#petStallBtn"), 0.35, 0.65,
-      { u: 0.5, v: 0.44, fit: "furnPetHouse", vw: 190, vh: 170 });
+      { u: 0.5, v: 0.44, fit: "furnFlowerBox", vw: 150, vh: 90 });
     placeBuilding($("#cafeBtn"), 0.71, 1.01,
-      { u: 0.855, v: 0.46, fit: "furnTable", vw: 180, vh: 140 });
+      { u: 0.855, v: 0.46, fit: "furnFlowerBox", vw: 150, vh: 90 });
   } else if (zoneId === "plaza") {
     /* Los edificios de la Biblioteca (izquierda) y la
        Discoteca (derecha) se entran tocándolos */
@@ -9373,13 +9860,13 @@ function positionRoomButtons(zoneId) {
     var door = $("#bibliotecaDoorBtn");
     door.style.clipPath = "none";
     door.style.left = (g3.w * 0.012) + "px";
-    door.style.top = (g3.h * 0.13) + "px";
+    door.style.top = ((g3.dh || g3.h) * 0.13) + "px";
     door.style.width = Math.max(58, g3.w * 0.115) + "px";
-    door.style.height = (g3.floorTop + (g3.h - g3.floorTop) * 0.09 - g3.h * 0.13) + "px";
+    door.style.height = (g3.floorTop + (g3.h - g3.floorTop) * 0.09 - (g3.dh || g3.h) * 0.13) + "px";
     placeBoard($("#bookStandBtn"), 0.68, 0.76, "furnBookStand", 170, 150, 22, 2, 126, 104);
   } else if (zoneId === "pista") {
     /* El cartel CARRERA junto a la pista de hielo */
-    placeBoard($("#raceSignBtn"), 0.14, 0.62, "furnSignpost", 120, 92, 4, 2, 112, 44);
+    placeBoard($("#raceSignBtn"), 0.14, 0.36, "furnSignpost", 120, 92, 4, 2, 112, 44);
   } else if (zoneId === "cafe") {
     /* El caballete MEMORIA junto a las mesas abre la memoria */
     placeBoard($("#memorySignBtn"), 0.74, 0.8, "furnMemorySign", 150, 126, 6, 2, 138, 78);
@@ -9396,7 +9883,7 @@ function positionRoomButtons(zoneId) {
     var menuBtn = $("#cafeMenuBtn");
     menuBtn.style.clipPath = "none";
     menuBtn.style.left = mx2 + "px";
-    menuBtn.style.top = (gc.h * 0.085) + "px";
+    menuBtn.style.top = ((gc.dh || gc.h) * 0.085) + "px";
     menuBtn.style.width = mw2 + "px";
     menuBtn.style.height = mh2 + "px";
     var counterBtn = $("#cafeCounterBtn");
@@ -9414,6 +9901,15 @@ function positionRoomButtons(zoneId) {
   } else if (zoneId === "disco") {
     /* El neón BAILE de la pared abre el Concurso de baile */
     placeBoard($("#danceSignBtn"), 0.5, 0.27, "furnDanceSign", 170, 96, 2, 4, 166, 88);
+    placeDoor($("#discoDoorBtn"), 0.115);
+  } else if (zoneId === "tienda") {
+    /* El catálogo se hojea tocando su atril dentro de la sala */
+    placeBoard($("#shopCatalogBtn"), 0.5, 0.74, "furnCatalogStand", 170, 150, 10, 2, 150, 106);
+    placeDoor($("#tiendaDoorBtn"), 0.035);
+  } else if (zoneId === "mascotasInt") {
+    placeBoard($("#petCatalogBtn"), 0.38, 0.74, "furnCatalogStand", 170, 150, 10, 2, 150, 106);
+    placeBoard($("#petAccCatalogBtn"), 0.68, 0.74, "furnCatalogStand", 170, 150, 10, 2, 150, 106);
+    placeDoor($("#mascotasDoorBtn"), 0.035);
   } else if (zoneId === "montana") {
     /* El cartel TRINEO junto a la pista de bajada */
     placeBoard($("#sledSignBtn"), 0.84, 0.82, "furnSignpost", 120, 92, 4, 2, 112, 44);
@@ -9430,12 +9926,12 @@ function positionRoomButtons(zoneId) {
     var g2 = roomGeom, W2 = g2.w, H2 = g2.h, FT2 = g2.floorTop, FH2 = H2 - FT2;
     var btn = $("#faroDoorBtn"), bx, by, bw, bh;
     if (zoneId === "faro") {
-      var lx = W2 * 0.17, lw = Math.min(W2 * 0.13, H2 * 0.24);
+      var lx = W2 * 0.17, lw = Math.min(W2 * 0.13, (g2.dh || H2) * 0.24);
       var lBase = FT2 + FH2 * 0.07;
-      bw = Math.max(56, lw * 0.42); bh = Math.max(68, H2 * 0.16);
+      bw = Math.max(56, lw * 0.42); bh = Math.max(68, (g2.dh || H2) * 0.16);
       bx = lx - bw / 2; by = lBase - bh;
     } else {
-      bx = W2 * 0.04; by = H2 * 0.2;
+      bx = W2 * 0.04; by = Math.max((g2.dh || H2) * 0.2, FT2 + FH2 * 0.08 - g2.chickW * 136 / 120 * 2.5);
       bw = Math.max(64, W2 * 0.15); bh = FT2 + FH2 * 0.08 - by;
     }
     btn.style.clipPath = "none";
@@ -9447,7 +9943,7 @@ function layoutRoom(zoneId) {
   var gameEl = $("#game"), stage = $("#stage");
   var gr = gameEl.getBoundingClientRect(), wr = worldEl.getBoundingClientRect();
   if (!gr.width || !gr.height || !stage) return;
-  var floorFrac = { plaza: 0.52, tiendas: 0.52, cafe: 0.56, parque: 0.5, pista: 0.5, disco: 0.54, faro: 0.52, faroInt: 0.56, montana: 0.5, granja: 0.52, bosque: 0.5, biblioteca: 0.56, circuito: 0.5, nido: 0.54 }[zoneId] || 0.52;
+  var floorFrac = { plaza: 0.52, tiendas: 0.52, cafe: 0.56, parque: 0.5, pista: 0.5, disco: 0.54, faro: 0.52, faroInt: 0.56, montana: 0.5, granja: 0.52, bosque: 0.5, biblioteca: 0.56, circuito: 0.5, nido: 0.54, tienda: 0.56, mascotasInt: 0.56 }[zoneId] || 0.52;
   /* Encuadre tipo Club Penguin en navegador: la sala es un
      escenario enmarcado con proporción controlada (entre 0,80
      y 1,68), centrado sobre el azul de la página y con la
@@ -9481,10 +9977,16 @@ function layoutRoom(zoneId) {
      avisos se abren justo encima de ella */
   var dockClear = (dockEl ? dockEl.offsetHeight : 68) + 18;
   rootStyle.setProperty("--dock-clear", dockClear + "px");
-  var floorTop = h * floorFrac;
+  /* Altura de diseño: en móvil vertical el escenario es muy alto
+     y los fondos se estiraban (ventanas y puertas altísimas). La
+     pared y el fondo se dibujan como en navegador, con una altura
+     de diseño proporcional al ancho; el suelo sí aprovecha todo
+     el alto de la pantalla para caminar. En navegador dh = h. */
+  var dh = Math.min(h, Math.round(w / 0.82));
+  var floorTop = dh * floorFrac;
   var floorBottom = h - clamp(h * 0.05, 20, 36);
   var chickW = clamp(Math.min(w * 0.098, h * 0.148), 40, 82);
-  roomGeom = { w: w, h: h, vw: w, vh: h,
+  roomGeom = { w: w, h: h, dh: dh, vw: w, vh: h,
     ox: 0, oy: 0,
     floorTop: floorTop, floorBottom: floorBottom,
     base: clamp(chickW * 13.5, Math.min(w * 0.94, 420), 1250),
@@ -9522,12 +10024,12 @@ var ZONES = {
       { x: 43.7, y: 79.9, rx: 5, ry: 1.8 }, { x: 69.8, y: 90.2, rx: 6, ry: 2.2 }],
     left: "bosque", right: "plaza" },
   pista: { name: "Pista de hielo", minY: 56,
-    /* solo los bordes: farolas, pinos, banco, muñeco y cartel.
+    /* solo los bordes: farolas, pinos, muñeco y carteles.
        El centro queda libre para patinar con inercia. */
     obstacles: [{ x: 9.95, y: 67.4, rx: 3.4, ry: 2 }, { x: 90.05, y: 67.4, rx: 3.4, ry: 2 },
       { x: 16.7, y: 62.1, rx: 5, ry: 2.2 }, { x: 83.3, y: 62.1, rx: 5, ry: 2.2 },
-      { x: 14, y: 87.2, rx: 7, ry: 2.6 }, { x: 86, y: 86.4, rx: 5.5, ry: 2.6 },
-      { x: 86, y: 73.1, rx: 4, ry: 1.8 }, { x: 17.6, y: 79.6, rx: 5, ry: 1.8 }],
+      { x: 86, y: 86.4, rx: 5.5, ry: 2.6 },
+      { x: 86, y: 73.1, rx: 4, ry: 1.8 }, { x: 17.6, y: 69.7, rx: 5, ry: 1.8 }],
     left: "montana", right: "bosque" },
   plaza: { name: "Plaza central", minY: 58,
     /* fuente, arbusto, muñeco de nieve y bancos */
@@ -9536,10 +10038,9 @@ var ZONES = {
       { x: 67.1, y: 83.2, rx: 8, ry: 2.8 }],
     left: "parque", right: "tiendas" },
   tiendas: { name: "Plaza de tiendas", minY: 58,
-    /* puesto de la tienda, casita de mascotas, mesa de la
-       cafetería, bancos y farolas */
-    obstacles: [{ x: 17.6, y: 73.1, rx: 9, ry: 3.6 }, { x: 50, y: 73.8, rx: 7.5, ry: 3.4 },
-      { x: 82, y: 74.6, rx: 7.5, ry: 3.2 },
+    /* maceteros de flores delante de cada tienda, bancos y farolas */
+    obstacles: [{ x: 17.6, y: 73.1, rx: 7, ry: 2.6 }, { x: 50, y: 73.8, rx: 7, ry: 2.6 },
+      { x: 82, y: 74.6, rx: 7, ry: 2.6 },
       { x: 33.8, y: 85.4, rx: 8, ry: 2.8 }, { x: 66.2, y: 85.4, rx: 8, ry: 2.8 },
       { x: 9, y: 78.9, rx: 3.2, ry: 2 }, { x: 91, y: 78.9, rx: 3.2, ry: 2 }],
     left: "plaza", right: "cafe" },
@@ -9599,12 +10100,22 @@ var ZONES = {
       { x: 10.9, y: 91.3, rx: 4, ry: 2.2 }, { x: 82, y: 66, rx: 11, ry: 3 },
       { x: 24, y: 63, rx: 10, ry: 2.4 }, { x: 44, y: 63, rx: 10, ry: 2.4 }],
     left: "plaza", right: null },
+  tienda: { name: "La Tienda", minY: 60,
+    /* atril del catálogo, planta, banco y puff */
+    obstacles: [{ x: 50, y: 85.2, rx: 7, ry: 2.4 }, { x: 86, y: 77, rx: 4, ry: 2 },
+      { x: 78.8, y: 89.2, rx: 8, ry: 2.8 }, { x: 19.4, y: 90.6, rx: 6, ry: 2.4 }],
+    left: "tiendas", right: null },
+  mascotasInt: { name: "Tienda de mascotas", minY: 60,
+    /* dos atriles de catálogo, planta y puff */
+    obstacles: [{ x: 39.2, y: 85.2, rx: 7, ry: 2.4 }, { x: 66.2, y: 85.2, rx: 7, ry: 2.4 },
+      { x: 87.8, y: 78.7, rx: 4, ry: 2.2 }, { x: 17.6, y: 90.6, rx: 6, ry: 2.4 }],
+    left: "tiendas", right: null },
   nido: { name: "Mi nido", minY: 58,
     /* sin obstáculos: tus muebles decoran, no bloquean */
     obstacles: [],
     left: "plaza", right: null }
 };
-var ZONE_LABEL = { parque: "Parque", plaza: "Plaza", tiendas: "Plaza de tiendas", cafe: "Cafetería", pista: "Pista de hielo", disco: "Discoteca", faro: "Faro", faroInt: "Interior del Faro", montana: "Montaña", granja: "Granja", bosque: "Bosque", biblioteca: "Biblioteca", circuito: "Carreras", nido: "Mi nido" };
+var ZONE_LABEL = { parque: "Parque", plaza: "Plaza", tiendas: "Plaza de tiendas", cafe: "Cafetería", pista: "Pista de hielo", disco: "Discoteca", faro: "Faro", faroInt: "Interior del Faro", montana: "Montaña", granja: "Granja", bosque: "Bosque", biblioteca: "Biblioteca", circuito: "Carreras", tienda: "Tienda", mascotasInt: "Mascotas", nido: "Mi nido" };
 
 /* ---------- Estado ---------- */
 var myId = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -9767,7 +10278,7 @@ function petDef(id) {
 }
 var petsState = (function () {
   var raw = store.get("pets", null);
-  var st = { owned: {}, active: null };
+  var st = { owned: {}, active: null, accOwned: [] };
   if (raw && typeof raw === "object") {
     if (raw.owned && typeof raw.owned === "object") {
       Object.keys(raw.owned).forEach(function (id) {
@@ -9780,11 +10291,23 @@ var petsState = (function () {
         });
         st.owned[id] = { name: cleanDisplayName(
             raw.owned[id] && raw.owned[id].name, def.defName, 12),
+          acc: cleanPetAcc(raw.owned[id] && raw.owned[id].acc),
           care: { hearts: cleanCount(rawCare.hearts),
             fed: cleanCount(rawCare.fed), tricks: tricks } };
       });
     }
     if (typeof raw.active === "string" && st.owned[raw.active]) st.active = raw.active;
+    if (Array.isArray(raw.accOwned))
+      raw.accOwned.forEach(function (id) {
+        if (petAccDef(id) && st.accOwned.indexOf(id) < 0)
+          st.accOwned.push(id);
+      });
+    /* Si una mascota ya lleva un accesorio, es tuyo aunque la
+       lista de comprados viniera dañada: nadie pierde lo suyo */
+    Object.keys(st.owned).forEach(function (id) {
+      var acc = st.owned[id].acc;
+      if (acc && st.accOwned.indexOf(acc) < 0) st.accOwned.push(acc);
+    });
   }
   return st;
 })();
@@ -9793,13 +10316,15 @@ savePets(); /* partida saneada */
 /* La mascota que te sigue ahora mismo (solo una) o null */
 function activePet() {
   if (!petsState.active || !petsState.owned[petsState.active]) return null;
-  return { id: petsState.active, name: petsState.owned[petsState.active].name };
+  return { id: petsState.active, name: petsState.owned[petsState.active].name,
+    acc: cleanPetAcc(petsState.owned[petsState.active].acc) };
 }
 /* Mascota que viene de otro jugador: solo id conocido y nombre corto */
 function normalizePet(raw) {
   if (!raw || typeof raw !== "object" || !petDef(raw.id)) return null;
   return { id: raw.id,
-    name: cleanDisplayName(raw.name, petDef(raw.id).defName, 12) };
+    name: cleanDisplayName(raw.name, petDef(raw.id).defName, 12),
+    acc: cleanPetAcc(raw.acc) };
 }
 me.pet = activePet();
 
@@ -10309,6 +10834,7 @@ function stampEvent(type, data) {
   } else if (type === "zone") {
     /* El interior cuenta como Faro, no como zona extra */
     if (data.zone === "faroInt") data.zone = "faro";
+    if (data.zone === "tienda" || data.zone === "mascotasInt") data.zone = "tiendas";
     /* Cuentan las zonas de la isla; tu nido es tu casa */
     if (data.zone === "plaza" || data.zone === "tiendas" || data.zone === "cafe" ||
         data.zone === "parque" || data.zone === "pista" || data.zone === "disco" ||
@@ -10672,10 +11198,10 @@ function updatePet(a, now, dt) {
   var frame = ps.walking && animationsOn
     ? Math.floor(now / (def.kind === "owl" ? 130 : 170)) % 2
     : ps.sitting ? 3 : 2;
-  var key = a.pet.id + "|" + frame;
+  var key = a.pet.id + "|" + (a.pet.acc || "") + "|" + frame;
   if (ps._key !== key) {
     ps._key = key;
-    a.petBodyEl.innerHTML = petSVG(a.pet.id, frame);
+    a.petBodyEl.innerHTML = petSVG(a.pet.id, frame, a.pet.acc);
   }
   if (a.petNameEl.textContent !== a.pet.name) a.petNameEl.textContent = a.pet.name;
   a.petEl.classList.toggle("walking", !!ps.walking && animationsOn);
@@ -10744,7 +11270,8 @@ function petAtPoint(tapX, tapY) {
 function ownHomePets() {
   return Object.keys(petsState.owned)
     .filter(function (id) { return id !== petsState.active; })
-    .map(function (id) { return { id: id, name: petsState.owned[id].name }; });
+    .map(function (id) { return { id: id, name: petsState.owned[id].name,
+        acc: cleanPetAcc(petsState.owned[id].acc) }; });
 }
 function normalizeHomePets(raw, activeId) {
   if (!Array.isArray(raw)) return [];
@@ -10787,7 +11314,7 @@ function syncHomePets() {
         '<div class="pet-shadow"></div><div class="pet-body"></div>';
       actorsEl.appendChild(el);
       st = homePetStates[key] = {
-        key: key, id: pet.id, name: pet.name, own: cur.own,
+        key: key, id: pet.id, name: pet.name, acc: pet.acc || "", own: cur.own,
         el: el, bubbleEl: el.querySelector(".pet-bubble"),
         nameEl: el.querySelector(".pet-name"),
         bodyEl: el.querySelector(".pet-body"),
@@ -10798,6 +11325,7 @@ function syncHomePets() {
       };
     }
     st.name = pet.name;
+    st.acc = pet.acc || "";
     st.own = cur.own;
   });
   Object.keys(homePetStates).forEach(function (key) {
@@ -10860,10 +11388,10 @@ function updateHomePets(now, dt) {
     var frame = st.walking && animationsOn
       ? Math.floor(now / (homeDef.kind === "owl" ? 130 : 170)) % 2
       : (st.mode === "sit" || st.mode === "sleep") && homeDef.kind !== "owl" ? 3 : 2;
-    var frameKey = st.id + "|" + frame;
+    var frameKey = st.id + "|" + (st.acc || "") + "|" + frame;
     if (st._key !== frameKey) {
       st._key = frameKey;
-      st.bodyEl.innerHTML = petSVG(st.id, frame);
+      st.bodyEl.innerHTML = petSVG(st.id, frame, st.acc);
     }
     if (st.nameEl.textContent !== st.name) st.nameEl.textContent = st.name;
     st.el.classList.toggle("walking", !!st.walking && animationsOn);
@@ -10924,8 +11452,8 @@ function interactHomePet(st) {
 /* ---------- Bots del barrio ---------- */
 var BOT_DEFS = [
   { name: "Plumita", color: "rosa",    accs: { head: "bow", body: "vestido-fiesta", hands: "globo-rojo" }, zone: "plaza" },
-  { name: "Tito",    color: "celeste", accs: { head: "cap", body: "camiseta-rayas", back: "mochila-cohete" }, zone: "tiendas", pet: { id: "toby", name: "Bobby" } },
-  { name: "Lola",    color: "crema",   accs: { head: "straw", neck: "scarf" },               zone: "cafe", pet: { id: "nieve", name: "Copito" }, seat: { x: 23.5, y: 83.4, lift: 0.36 } },
+  { name: "Tito",    color: "celeste", accs: { head: "cap", body: "camiseta-rayas", back: "mochila-cohete" }, zone: "tiendas", pet: { id: "toby", name: "Bobby", acc: "gorra-mascota" } },
+  { name: "Lola",    color: "crema",   accs: { head: "straw", neck: "scarf" },               zone: "cafe", pet: { id: "nieve", name: "Copito", acc: "lazo-mascota" }, seat: { x: 23.5, y: 83.4, lift: 0.36 } },
   { name: "Coco",    color: "naranja", accs: { head: "party", eyes: "glasses", body: "traje-elegante", hands: "varita-magica" }, zone: "disco", pet: { id: "buho", name: "Ulu" }, seat: { x: 14.9, y: 81.4, lift: 0.36 } },
   { name: "Nube",    color: "menta",   accs: { eyes: "starshades", back: "alas-angel" },      zone: "parque" },
   { name: "Pío",     color: "amarillo",accs: { head: "cap", neck: "scarf", back: "backpack" }, zone: "parque" },
@@ -10937,7 +11465,9 @@ var BOT_DEFS = [
   { name: "Pina",    color: "menta",   accs: { head: "bow", body: "sudadera", back: "alas-mariposa" }, zone: "bosque" },
   { name: "Luna",    color: "lila",    accs: { eyes: "glasses", body: "jersey-lana", hands: "libro-cuentos" }, zone: "biblioteca", sitting: true, seat: { x: 26.1, y: 86.8, lift: 0.36 } },
   { name: "Teo",     color: "celeste", accs: { head: "cap", body: "camiseta-rayas", hands: "espada-pirata" }, zone: "biblioteca" },
-  { name: "Turbo",   color: "naranja", accs: { head: "cap", body: "sudadera" }, zone: "circuito" }
+  { name: "Turbo",   color: "naranja", accs: { head: "cap", body: "sudadera" }, zone: "circuito" },
+  { name: "Mía",     color: "rosa",    accs: { head: "bow", body: "vestido-fiesta", hands: "varita-magica" }, zone: "tienda" },
+  { name: "Roco",    color: "menta",   accs: { neck: "scarf", back: "mochila-maiz" }, zone: "mascotasInt", pet: { id: "toby", name: "Rocky", acc: "bufanda-mascota" } }
 ];
 var BOT_PHRASES = [
   "¡Pío pío! 🐣", "Hoy se gana maíz pescando 🎣", "Me encanta esta plaza 💛",
@@ -11009,7 +11539,7 @@ function botThink(a, now) {
   } else if (r < 0.9) {
     a.sitting = true; a.seatLift = 0; a.tx = a.x; a.ty = a.y;
   } else { /* cambiar de zona de vez en cuando */
-    var zones = ["parque", "plaza", "tiendas", "cafe", "pista", "disco", "faro", "montana", "granja", "bosque", "biblioteca", "circuito"]; /* los bots no entran en tu nido */
+    var zones = ["parque", "plaza", "tiendas", "cafe", "pista", "disco", "faro", "montana", "granja", "bosque", "biblioteca", "circuito", "tienda", "mascotasInt"]; /* los bots no entran en tu nido */
     a.zone = pick(zones);
     a.x = rand(20, 80); a.y = rand(72, 90); a.tx = a.x; a.ty = a.y; a.sitting = false; a.seatLift = 0;
     clampToZone(a); pushOutOfObstacles(a, a.zone); clampToZone(a);
@@ -11581,8 +12111,10 @@ function renderPlayerCard() {
     (wearing.length ? " · con " + wearing.join(" + ") : " · sin accesorios");
   var petDefCard = a.pet ? petDef(a.pet.id) : null;
   var homeNames = (a.homePets || []).map(function (p) { return p.name; });
+  var petAccCard = a.pet && petAccDef(a.pet.acc);
   $("#cardPet").textContent = (petDefCard
-    ? petEmoji(petDefCard) + " " + a.pet.name + " le sigue a todas partes"
+    ? petEmoji(petDefCard) + " " + a.pet.name + " le sigue a todas partes" +
+      (petAccCard ? " con " + petAccCard.name.toLowerCase() : "")
     : "") + (homeNames.length
     ? (petDefCard ? " · " : "🏠 ") + "En su nido: " + homeNames.join(", ")
     : "");
@@ -12091,7 +12623,15 @@ function closeShop() {
   $("#shop").classList.remove("show");
   $("#menuBtn").focus();
 }
-$("#stallBtn").addEventListener("click", openShop);
+/* Se entra tocando el edificio; el catálogo se abre dentro */
+$("#stallBtn").addEventListener("click", function () { setZone("tienda", true); });
+$("#petStallBtn").addEventListener("click", function () { setZone("mascotasInt", true); });
+$("#shopCatalogBtn").addEventListener("click", openShop);
+$("#petCatalogBtn").addEventListener("click", openPetShop);
+$("#petAccCatalogBtn").addEventListener("click", openPetAccShop);
+$("#tiendaDoorBtn").addEventListener("click", function () { setZone("tiendas", true); });
+$("#mascotasDoorBtn").addEventListener("click", function () { setZone("tiendas", true); });
+$("#discoDoorBtn").addEventListener("click", function () { setZone("plaza", true); });
 $("#closeShop").addEventListener("click", closeShop);
 $("#shop").addEventListener("click", function (e) { if (e.target === this) closeShop(); });
 document.addEventListener("keydown", function (e) {
@@ -12103,6 +12643,7 @@ document.addEventListener("keydown", function (e) {
   else if ($("#islandMap").classList.contains("show")) closeMap();
   else if ($("#news").classList.contains("show")) closeNews();
   else if ($("#playerCard").classList.contains("show")) closePlayerCard();
+  else if ($("#petAccShop").classList.contains("show")) closePetAccShop();
   else if ($("#petShop").classList.contains("show")) closePetShop();
   else if ($("#nestShop").classList.contains("show")) closeNestShop();
   else if ($("#stamps").classList.contains("show")) closeStamps();
@@ -12647,7 +13188,9 @@ function musicScheduler() {
     musicStep = (musicStep + 1) % 32;
   }
 }
-MUSIC.faroInt = MUSIC.faro; /* dentro suena la misma calma */
+MUSIC.faroInt = MUSIC.faro;
+MUSIC.tienda = MUSIC.tiendas; /* dentro suena la misma alegría */
+MUSIC.mascotasInt = MUSIC.tiendas; /* dentro suena la misma calma */
 function startMusic(zoneId) {
   if (!soundOn || !entered || !ensureAudio()) return;
   startSilentAudio();
@@ -12741,7 +13284,7 @@ document.addEventListener("click", function (e) {
   if (btn.classList.contains("action-btn") || btn.classList.contains("quick-chip") ||
       btn.classList.contains("buy-btn") || btn.classList.contains("zone-btn") ||
       btn.classList.contains("sign")) return;
-  if (btn.id === "stallBtn" || btn.id === "petStallBtn" || btn.id === "pondSignBtn" || btn.id === "raceSignBtn" || btn.id === "catchSignBtn" || btn.id === "memorySignBtn" || btn.id === "cafeBtn" || btn.id === "discoBtn" || btn.id === "danceSignBtn" || btn.id === "sledSignBtn" || btn.id === "hideSignBtn" || btn.id === "faroDoorBtn" || btn.id === "bibliotecaBtn" || btn.id === "bibliotecaDoorBtn" || btn.id === "bookStandBtn" || btn.id === "cafeMenuBtn" || btn.id === "cafeCounterBtn" || btn.id === "carSignBtn" || btn.id === "skySignBtn") return;
+  if (btn.id === "stallBtn" || btn.id === "petStallBtn" || btn.id === "pondSignBtn" || btn.id === "raceSignBtn" || btn.id === "catchSignBtn" || btn.id === "memorySignBtn" || btn.id === "cafeBtn" || btn.id === "discoBtn" || btn.id === "danceSignBtn" || btn.id === "sledSignBtn" || btn.id === "hideSignBtn" || btn.id === "faroDoorBtn" || btn.id === "bibliotecaBtn" || btn.id === "bibliotecaDoorBtn" || btn.id === "bookStandBtn" || btn.id === "cafeMenuBtn" || btn.id === "cafeCounterBtn" || btn.id === "carSignBtn" || btn.id === "skySignBtn" || btn.id === "shopCatalogBtn" || btn.id === "petCatalogBtn" || btn.id === "petAccCatalogBtn" || btn.id === "tiendaDoorBtn" || btn.id === "mascotasDoorBtn" || btn.id === "discoDoorBtn") return;
   sfx("click");
 });
 /* ---------- Barra móvil ordenada ----------
@@ -12799,7 +13342,9 @@ function setZone(zoneId, announce, hostId) {
     zoneId === "nido" && !nestHostId && !decorateMode ? "" : "none";
   document.querySelectorAll(".map-place").forEach(function (b) {
     var here = (b.dataset.zone === zoneId ||
-      (zoneId === "faroInt" && b.dataset.zone === "faro")) &&
+      (zoneId === "faroInt" && b.dataset.zone === "faro") ||
+      ((zoneId === "tienda" || zoneId === "mascotasInt") && b.dataset.zone === "tiendas") ||
+      ((zoneId === "biblioteca" || zoneId === "disco") && b.dataset.zone === "plaza")) &&
       !(zoneId === "nido" && nestHostId);
     b.classList.toggle("active", here);
     if (here) b.setAttribute("aria-current", "true");
@@ -12829,6 +13374,12 @@ function setZone(zoneId, announce, hostId) {
   $("#cafeCounterBtn").style.display = zoneId === "cafe" ? "" : "none";
   $("#carSignBtn").style.display = zoneId === "circuito" ? "" : "none";
   $("#skySignBtn").style.display = zoneId === "faro" ? "" : "none";
+  $("#shopCatalogBtn").style.display = zoneId === "tienda" ? "" : "none";
+  $("#tiendaDoorBtn").style.display = zoneId === "tienda" ? "" : "none";
+  $("#petCatalogBtn").style.display = zoneId === "mascotasInt" ? "" : "none";
+  $("#petAccCatalogBtn").style.display = zoneId === "mascotasInt" ? "" : "none";
+  $("#mascotasDoorBtn").style.display = zoneId === "mascotasInt" ? "" : "none";
+  $("#discoDoorBtn").style.display = zoneId === "disco" ? "" : "none";
   var faroDoor = $("#faroDoorBtn");
   faroDoor.style.display =
     (zoneId === "faro" || zoneId === "faroInt") ? "" : "none";
@@ -13014,7 +13565,7 @@ function netSendPresence() {
     /* Mascota que te sigue (solo una) y decoración de tu nido,
        para que puedan visitarte y verla. Las versiones antiguas
        ignoran estos campos sin romperse. */
-    pet: me.pet ? { id: me.pet.id, name: me.pet.name } : null,
+    pet: me.pet ? { id: me.pet.id, name: me.pet.name, acc: me.pet.acc || "" } : null,
     /* Mascotas que se quedan en tu nido, para quien te visite */
     homePets: ownHomePets(),
     nest: nestPresenceData(),
@@ -14237,7 +14788,7 @@ var memory = { state: "idle", moves: 0, matched: 0, open: [], lock: false, start
 
 /* Todos los saldos visibles muestran lo mismo */
 function setAllBalances(v) {
-  ["#maizCount", "#mgMaiz", "#gamesMaiz", "#shopMaiz", "#profileMaiz", "#stampsMaiz", "#petMaiz", "#petCareMaiz", "#nestMaiz", "#phoneMaiz", "#cafeMaiz"]
+  ["#maizCount", "#mgMaiz", "#gamesMaiz", "#shopMaiz", "#profileMaiz", "#stampsMaiz", "#petMaiz", "#petAccMaiz", "#petCareMaiz", "#nestMaiz", "#phoneMaiz", "#cafeMaiz"]
     .forEach(function (sel) {
       var el = $(sel);
       if (el) el.textContent = v;
@@ -14650,7 +15201,8 @@ function mgSpace() {
   } else if (mgOpen === "hide") {
     if (hide.state === "finished" || hide.mode === "lobby") hideMainButton();
   } else if (mgOpen === "car") {
-    carMainButton();
+    if (carGame.state === "running") carJump();
+    else carMainButton();
   } else if (mgOpen === "sky") {
     skyMainButton();
   }
@@ -16172,18 +16724,31 @@ function sledMainButton() {
    gasta, las monedas suman y los bidones te dan más viaje.
    Premio una sola vez por partida, como en los demás juegos. */
 var carGame = { state: "idle", x: 0, y: 0, vx: 0, vy: 0, angle: 0,
-  fuel: 100, coins: 0, keys: { gas: false, brake: false },
+  fuel: 100, coins: 0, keys: { gas: false, brake: false, jump: false },
   raf: null, lastFrame: 0, rewarded: false, stopFor: 0, camY: 0,
-  takenCoins: {}, takenFuel: {}, wheel: 0 };
+  takenCoins: {}, takenFuel: {}, wheel: 0, air: false, crashCd: 0 };
 function carRecordText() {
   return carPlayed
     ? "Récord: " + carBest + " m · Viajes: " + carPlayed
     : "Aún sin conducir: ¡la Pista de carreras te espera! 🏎️";
 }
 function carTerrain(x) {
+  /* Montañas suaves y uniformes: dos ondas largas, sin dientes */
   var amp = clamp(x / 180, 0.3, 1);
-  return (Math.sin(x * 0.045) * 3.8 + Math.sin(x * 0.013 + 1.7) * 7.5 +
-    Math.sin(x * 0.11) * 0.9) * amp;
+  return (Math.sin(x * 0.035) * 3.4 + Math.sin(x * 0.011 + 1.7) * 5.8) * amp;
+}
+/* Obstáculos del recorrido: roca, cono y caja, siempre en el
+   mismo sitio. Se pasan saltando; si chocas, frenas de golpe. */
+function carObstacle(i) {
+  return { x: 120 + i * 85 + ((i * 53) % 29), type: i % 3 };
+}
+function carJump() {
+  var g = carGame;
+  if (g.state !== "running" || g.air) return;
+  if (g.y > carTerrain(g.x) + 0.75) return;
+  g.air = true;
+  g.vy = 10.8 + Math.min(2, Math.abs(g.vx) * 0.12);
+  sfx("pop");
 }
 function carSlope(x) {
   return (carTerrain(x + 0.6) - carTerrain(x - 0.6)) / 1.2;
@@ -16211,11 +16776,11 @@ function setupCar() {
   carGame.x = 0; carGame.y = carTerrain(0) + 0.55;
   carGame.vx = 0; carGame.vy = 0; carGame.angle = 0;
   carGame.fuel = 100; carGame.coins = 0; carGame.rewarded = false;
-  carGame.takenCoins = {}; carGame.takenFuel = {};
+  carGame.takenCoins = {}; carGame.takenFuel = {}; carGame.air = false; carGame.crashCd = 0;
   carGame.camY = carGame.y;
   carHud();
   $("#carStatus").textContent =
-    "🏎️ Sube y baja montañas con el gas (→ o D) y el freno (← o A). La gasolina se gasta: recoge 🪙 monedas y ⛽ bidones. Llegar a 250 m ya da 20 ₥ o más.";
+    "🏎️ Gas con → o D y freno con ← o A. Salta con ↑, W, Espacio o el botón Salto para agarrar las 🪙 monedas altas y pasar rocas, conos y cajas. Recoge ⛽ bidones: llegar a 250 m ya da 20 ₥ o más.";
   var btn = $("#carBtn");
   btn.disabled = false;
   btn.textContent = "¡A conducir! 🏎️";
@@ -16225,9 +16790,10 @@ function setupCar() {
 function cleanupCar() {
   if (carGame.raf) cancelAnimationFrame(carGame.raf);
   carGame.raf = null;
-  carGame.keys.gas = false; carGame.keys.brake = false;
+  carGame.keys.gas = false; carGame.keys.brake = false; carGame.keys.jump = false;
   $("#carGasBtn").classList.remove("pressed");
   $("#carBrakeBtn").classList.remove("pressed");
+  $("#carJumpBtn").classList.remove("pressed");
 }
 function startCar() {
   cleanupCar();
@@ -16235,7 +16801,7 @@ function startCar() {
   carGame.x = 0; carGame.y = carTerrain(0) + 0.55;
   carGame.vx = 0; carGame.vy = 0; carGame.angle = 0;
   carGame.fuel = 100; carGame.coins = 0; carGame.rewarded = false;
-  carGame.stopFor = 0; carGame.takenCoins = {}; carGame.takenFuel = {};
+  carGame.stopFor = 0; carGame.takenCoins = {}; carGame.takenFuel = {}; carGame.air = false; carGame.crashCd = 0;
   carGame.camY = carGame.y;
   carGame.lastFrame = performance.now();
   carHud();
@@ -16257,7 +16823,8 @@ function carFrame(now) {
   var g = carGame;
   var slope = carSlope(g.x);
   var ground = carTerrain(g.x) + 0.55;
-  var grounded = g.y <= ground + 0.03;
+  var grounded = !g.air && g.y <= ground + 0.03;
+  if (g.crashCd > 0) g.crashCd -= dt;
   if (g.fuel > 0) {
     g.fuel -= dt * (2.7 + (g.keys.gas ? 2.1 : 0));
     if (g.fuel <= 0) {
@@ -16288,6 +16855,21 @@ function carFrame(now) {
   if (g.y <= ground) {
     g.y = ground;
     g.vy = g.vx * carSlope(g.x);
+    g.air = false;
+  }
+  /* Choque con un obstáculo si vas bajo: frenazo y rebote */
+  var oi = Math.max(0, Math.floor((g.x - 120) / 85));
+  for (var o = oi; o <= oi + 1; o++) {
+    var ob = carObstacle(o);
+    if (g.crashCd <= 0 && Math.abs(ob.x - g.x) < 1.15 &&
+        g.y < carTerrain(ob.x) + 1.5) {
+      g.crashCd = 1.2;
+      g.vx *= 0.32;
+      g.vy = Math.max(g.vy, 4.6);
+      g.air = true;
+      sfx("splat");
+      $("#carStatus").textContent = "💥 ¡Ay! Salta con ↑ o el botón Salto para pasar los obstáculos.";
+    }
   }
   g.wheel += g.vx * dt * 2.2;
   /* Monedas en arco y bidones de gasolina */
@@ -16298,7 +16880,7 @@ function carFrame(now) {
       var key = i + ":" + c;
       if (g.takenCoins[key]) continue;
       var cx = gx + c * 1.7;
-      var cy = carTerrain(cx) + 1.5 + Math.sin(c / 4 * Math.PI) * 1.1;
+      var cy = carTerrain(cx) + 1.9 + Math.sin(c / 4 * Math.PI) * 1.7;
       if (Math.abs(cx - g.x) < 1.25 && Math.abs(cy - g.y) < 1.45) {
         g.takenCoins[key] = true;
         g.coins += 1;
@@ -16365,12 +16947,12 @@ function drawCar(now) {
   var fit = fitCanvas($("#carCanvas"), $("#carScene"));
   if (!fit) return;
   var ctx = fit.ctx, w = fit.w, h = fit.h, g = carGame;
-  var scale = clamp(w / 36, 13, 27);
+  var scale = clamp(w / 52, 9, 20);
   var camX = g.x - (w * 0.34) / scale;
   g.camY += (g.y - g.camY) * 0.08;
   var baseY = h * 0.66;
   function sx(wx) { return (wx - camX) * scale; }
-  function sy(wy) { return baseY - (wy - g.camY) * scale * 1.3; }
+  function sy(wy) { return baseY - (wy - g.camY) * scale * 1.15; }
   var sky = ctx.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, "#4db2ef");
   sky.addColorStop(0.65, "#a8e2fa");
@@ -16446,6 +17028,46 @@ function drawCar(now) {
     ctx.font = "800 13px Fredoka, sans-serif";
     ctx.fillText((sg * 100) + " m", sxx, syy - 44);
   }
+  /* Obstáculos: rocas, conos y cajas sobre la pista */
+  var oi2 = Math.max(0, Math.floor((camX - 120) / 85));
+  for (var o2 = oi2; o2 <= oi2 + 3; o2++) {
+    var ob2 = carObstacle(o2), ox = sx(ob2.x);
+    if (ox < -50 || ox > w + 50) continue;
+    var oy = sy(carTerrain(ob2.x));
+    ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    if (ob2.type === 0) {
+      ctx.fillStyle = "#8d9aa8";
+      ctx.beginPath();
+      ctx.moveTo(ox - 19, oy); ctx.lineTo(ox - 12, oy - 22);
+      ctx.lineTo(ox + 2, oy - 31); ctx.lineTo(ox + 16, oy - 18);
+      ctx.lineTo(ox + 19, oy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(ox - 8, oy - 25); ctx.lineTo(ox + 2, oy - 31);
+      ctx.lineTo(ox + 11, oy - 22); ctx.lineTo(ox, oy - 20);
+      ctx.closePath(); ctx.fill();
+    } else if (ob2.type === 1) {
+      ctx.fillStyle = "#f28c28";
+      ctx.beginPath();
+      ctx.moveTo(ox, oy - 36); ctx.lineTo(ox + 15, oy - 4);
+      ctx.lineTo(ox - 15, oy - 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(ox - 9, oy - 20, 18, 7);
+      ctx.fillStyle = "#e07b1f";
+      ctx.fillRect(ox - 18, oy - 5, 36, 6);
+      ctx.strokeRect(ox - 18, oy - 5, 36, 6);
+    } else {
+      ctx.fillStyle = "#c98d54";
+      ctx.fillRect(ox - 17, oy - 32, 34, 32);
+      ctx.strokeRect(ox - 17, oy - 32, 34, 32);
+      ctx.beginPath();
+      ctx.moveTo(ox - 17, oy - 32); ctx.lineTo(ox + 17, oy);
+      ctx.moveTo(ox + 17, oy - 32); ctx.lineTo(ox - 17, oy);
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(ox - 17, oy - 36, 34, 6);
+    }
+  }
   /* Monedas y bidones */
   var gi = Math.max(0, Math.floor((camX - 55) / 52));
   for (var i = gi; i <= gi + 3; i++) {
@@ -16455,7 +17077,7 @@ function drawCar(now) {
       var cx = gx + c * 1.7;
       var cxx = sx(cx);
       if (cxx < -20 || cxx > w + 20) continue;
-      var cyy = sy(carTerrain(cx) + 1.5 + Math.sin(c / 4 * Math.PI) * 1.1) +
+      var cyy = sy(carTerrain(cx) + 1.9 + Math.sin(c / 4 * Math.PI) * 1.7) +
         Math.sin(now / 280 + c) * 2;
       ctx.fillStyle = "#ffd93b";
       ctx.strokeStyle = "#a86e04"; ctx.lineWidth = 2.5;
@@ -16468,7 +17090,7 @@ function drawCar(now) {
   var fi = Math.max(0, Math.floor((camX - 190) / 230));
   for (var f = fi; f <= fi + 2; f++) {
     if (g.takenFuel[f]) continue;
-    var fx = 165 + f * 185, fxx = sx(fx);
+    var fx = 190 + f * 230, fxx = sx(fx);
     if (fxx < -40 || fxx > w + 40) continue;
     var fyy = sy(carTerrain(fx) + 1) + Math.sin(now / 320) * 2;
     ctx.font = "30px sans-serif";
@@ -16479,6 +17101,8 @@ function drawCar(now) {
   ctx.save();
   ctx.translate(carX, carY);
   ctx.rotate(-g.angle);
+  var carK = clamp(scale / 15, 0.74, 1.12);
+  ctx.scale(carK, carK);
   var col = colorOf(me.color);
   /* carrocería */
   ctx.fillStyle = "#e63946";
@@ -16802,11 +17426,12 @@ function drawSky(now) {
       : pl.type === "moving" ? "#ffd9a8" : "#ffffff";
     ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(px, py, pw, 13, 6.5);
-    else ctx.rect(px, py, pw, 13);
+    var pth = clamp(h / 38, 11, 18);
+    if (ctx.roundRect) ctx.roundRect(px, py, pw, pth, pth / 2);
+    else ctx.rect(px, py, pw, pth);
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = "rgba(127,182,221,.8)";
-    ctx.fillRect(px + 4, py + 9, pw - 8, 3);
+    ctx.fillRect(px + 4, py + pth - 4, pw - 8, 3);
     if (pl.type === "spring") {
       ctx.font = "17px sans-serif";
       ctx.textAlign = "center";
@@ -16818,8 +17443,9 @@ function drawSky(now) {
   var stretch = clamp(1 + g.vy * 0.012, 0.82, 1.22);
   var col = colorOf(me.color);
   ctx.save();
-  ctx.translate(chickX, chickY - 17 * stretch);
-  ctx.scale(g.facing, stretch);
+  var chickK = clamp(Math.min(w, h) / 340, 0.85, 1.5);
+  ctx.translate(chickX, chickY - 17 * stretch * chickK);
+  ctx.scale(g.facing * chickK, stretch * chickK);
   ctx.fillStyle = col.body;
   ctx.strokeStyle = INK; ctx.lineWidth = 3;
   ctx.beginPath();
@@ -17599,6 +18225,19 @@ function bindHold(btn, obj, prop) {
   btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 }
 bindHold($("#carGasBtn"), carGame.keys, "gas");
+(function () {
+  var btn = $("#carJumpBtn");
+  btn.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    btn.classList.add("pressed");
+    carJump();
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
+    btn.addEventListener(ev, function () { btn.classList.remove("pressed"); });
+  });
+  btn.addEventListener("click", function () { carJump(); });
+  btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+})();
 bindHold($("#carBrakeBtn"), carGame.keys, "brake");
 bindHold($("#skyLeftBtn"), skyGame.keys, "left");
 bindHold($("#skyRightBtn"), skyGame.keys, "right");
@@ -17927,7 +18566,7 @@ function renderProfile(fromOpen) {
   wrap.appendChild(pTitle);
   var pNote = document.createElement("p");
   pNote.className = "slot-note";
-  pNote.textContent = "Solo una mascota te sigue a la vez; las demás se quedan viviendo en tu nido, donde puedes tocarlas para que se vengan contigo. Adopta perritos, gatos, pingüinos y búhos tocando el edificio MASCOTAS de la Plaza de tiendas.";
+  pNote.textContent = "Solo una mascota te sigue a la vez; las demás se quedan viviendo en tu nido, donde puedes tocarlas para que se vengan contigo. Adopta perritos, gatos, pingüinos y búhos entrando en la Tienda de mascotas de la Plaza de tiendas y tocando su catálogo; allí también está el de accesorios.";
   wrap.appendChild(pNote);
   var ownedPetIds = Object.keys(petsState.owned);
   if (!ownedPetIds.length) {
@@ -17945,7 +18584,7 @@ function renderProfile(fromOpen) {
       card.className = "shop-item" + (active ? " equipped" : "");
       var label = active ? "Contigo ✓ · Dejar de seguirme" : "Que me siga";
       card.innerHTML =
-        '<div class="thumb pet-thumb" aria-hidden="true">' + petSVG(id, 2) + "</div>" +
+        '<div class="thumb pet-thumb" aria-hidden="true">' + petSVG(id, 2, petsState.owned[id].acc) + "</div>" +
         '<div class="iname"></div>' +
         '<span class="item-tag">' + (petEmoji(def) + " " + petKindLabel(def)) + "</span>" +
         '<button type="button" class="buy-btn ' + (active ? "equipped" : "owned") +
@@ -18039,7 +18678,7 @@ function renderPetShop() {
     '<span class="mag-sticker">¡Adóptame!</span>' +
     '<div class="mag-chick">' + chickSVG(me.color, me.accs, false, 2) + "</div>" +
     (me.pet
-      ? '<div class="mag-pet">' + petSVG(me.pet.id, 2) + "</div>"
+      ? '<div class="mag-pet">' + petSVG(me.pet.id, 2, me.pet.acc) + "</div>"
       : '<div class="mag-pet">' + petSVG("pingu", 2) + "</div>" +
         '<div class="mag-pet">' + petSVG("buho", 2) + "</div>");
   var top = $("#petShopTop");
@@ -18092,7 +18731,7 @@ function renderPetShop() {
     else if (afford) { label = "Adoptar · " + def.price + " maíces"; labelHTML = "Adoptar · " + maizAmountHTML(def.price); cls = "buy-btn"; }
     else { label = "Te faltan " + (def.price - maizTotal) + " maíces"; labelHTML = "Te faltan " + maizAmountHTML(def.price - maizTotal); cls = "buy-btn cant"; }
     card.innerHTML =
-      '<div class="thumb pet-thumb" aria-hidden="true">' + petSVG(def.id, 2) + "</div>" +
+      '<div class="thumb pet-thumb" aria-hidden="true">' + petSVG(def.id, 2, owned ? petsState.owned[def.id].acc : "") + "</div>" +
       '<div class="iname"></div><div class="iblurb"></div>' +
       '<div class="iprice">' + (owned ? "Adoptado ✓" : maizAmountHTML(def.price)) + "</div>" +
       '<div class="pet-name-wrap"><label class="pet-name-label" for="pet-name-' + def.id + '">Su nombre</label>' +
@@ -18152,7 +18791,8 @@ function adoptOrEquipPet(def, card, input) {
   }
   /* Adopción: se descuenta una sola vez y te sigue al momento */
   maizTotal -= def.price;
-  petsState.owned[def.id] = { name: name };
+  petsState.owned[def.id] = { name: name, acc: "",
+    care: { hearts: 0, fed: 0, tricks: {} } };
   saveMaiz();
   updateCounters();
   equipPet(def.id);
@@ -18177,9 +18817,164 @@ function closePetShop() {
   $("#petShop").classList.remove("show");
   $("#menuBtn").focus();
 }
-$("#petStallBtn").addEventListener("click", openPetShop);
 $("#closePetShop").addEventListener("click", closePetShop);
 $("#petShop").addEventListener("click", function (e) { if (e.target === this) closePetShop(); });
+/* ---------- Catálogo de accesorios para mascotas 🐾 ----------
+   Vive dentro de la Tienda de mascotas: eliges a qué mascota
+   se lo pones (una sola pieza por mascota; poner otra guarda
+   la anterior) y lo comprado es tuyo para siempre. */
+var petAccTargetId = null;
+function petAccShopMessage(text, warn) {
+  var m = $("#petAccMsg");
+  m.textContent = text;
+  m.className = "panel-msg show" + (warn ? " warn" : "");
+}
+function renderPetAccShop() {
+  $("#petAccMaiz").textContent = maizTotal;
+  var ownedIds = Object.keys(petsState.owned);
+  if (!petAccTargetId || !petsState.owned[petAccTargetId])
+    petAccTargetId = petsState.active && petsState.owned[petsState.active]
+      ? petsState.active : (ownedIds[0] || null);
+  var picker = $("#petAccPicker");
+  picker.innerHTML = "";
+  if (!ownedIds.length) {
+    var note = document.createElement("span");
+    note.className = "pet-acc-intro";
+    note.textContent = "Todavía no tienes mascota: adopta una en el catálogo de mascotas de esta misma sala y vuelve a por su accesorio 🐾";
+    picker.appendChild(note);
+  } else {
+    ownedIds.forEach(function (id) {
+      var def = petDef(id);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pet-acc-pick" + (id === petAccTargetId ? " sel" : "");
+      b.textContent = petEmoji(def) + " " + petsState.owned[id].name +
+        (id === petsState.active ? " · contigo" : " · en casa");
+      b.setAttribute("aria-pressed", String(id === petAccTargetId));
+      b.addEventListener("click", function () {
+        petAccTargetId = id;
+        renderPetAccShop();
+        sfx("click");
+      });
+      picker.appendChild(b);
+    });
+  }
+  var targetId = petAccTargetId;
+  var target = targetId ? petsState.owned[targetId] : null;
+  var previewId = targetId || "toby";
+  var grid = $("#petAccGrid");
+  grid.innerHTML = "";
+  function accCard(def) {
+    var owned = def ? petsState.accOwned.indexOf(def.id) >= 0 : true;
+    var equipped = target
+      ? (def ? target.acc === def.id : !target.acc)
+      : false;
+    var afford = def ? maizTotal >= def.price : true;
+    var card = document.createElement("div");
+    card.className = "shop-item" + (equipped ? " equipped" : "");
+    var label, labelHTML = null, cls;
+    if (!target) { label = "Adopta una mascota primero"; cls = "buy-btn cant"; }
+    else if (equipped && def) { label = "Puesto ✓ · Quitárselo"; cls = "buy-btn equipped"; }
+    else if (equipped) { label = "Sin accesorio ✓"; cls = "buy-btn equipped"; }
+    else if (!def) { label = "Quitárselo"; cls = "buy-btn owned"; }
+    else if (owned) { label = "Ponérselo a " + target.name; cls = "buy-btn owned"; }
+    else if (afford) {
+      label = "Comprar y ponérselo · " + def.price + " maíces";
+      labelHTML = "Comprar y ponérselo · " + maizAmountHTML(def.price);
+      cls = "buy-btn";
+    } else {
+      label = "Te faltan " + (def.price - maizTotal) + " maíces";
+      labelHTML = "Te faltan " + maizAmountHTML(def.price - maizTotal);
+      cls = "buy-btn cant";
+    }
+    card.innerHTML =
+      '<div class="thumb pet-thumb" aria-hidden="true">' +
+        petSVG(previewId, 2, def ? def.id : "") + "</div>" +
+      '<div class="iname"></div><div class="iblurb"></div>' +
+      '<div class="iprice">' +
+        (!def ? "Gratis" : owned ? "Tuyo ✓" : maizAmountHTML(def.price)) +
+      '</div><button type="button" class="' + cls + '"></button>';
+    card.querySelector(".iname").textContent = def
+      ? def.emoji + " " + def.name : "🐾 Sin accesorio";
+    card.querySelector(".iblurb").textContent = def
+      ? def.blurb : "Tal cual es, sin nada puesto";
+    var btn = card.querySelector(".buy-btn");
+    btn.innerHTML = labelHTML || label;
+    btn.setAttribute("aria-label", label +
+      (def ? ": " + def.name : "") +
+      (target ? " para " + target.name : ""));
+    if (!target || (equipped && !def)) btn.disabled = true;
+    btn.addEventListener("click", function () {
+      buyOrEquipPetAcc(def, card);
+    });
+    grid.appendChild(card);
+  }
+  accCard(null);
+  PET_ACC_DEFS.forEach(accCard);
+}
+function buyOrEquipPetAcc(def, card) {
+  var targetId = petAccTargetId;
+  var target = targetId ? petsState.owned[targetId] : null;
+  if (!target) {
+    petAccShopMessage("Adopta primero una mascota en el catálogo de al lado 🐾", true);
+    return;
+  }
+  if (!def || target.acc === (def && def.id)) {
+    target.acc = "";
+    savePets();
+    me.pet = activePet();
+    netSendPresence();
+    renderPetAccShop();
+    petAccShopMessage(target.name + " se queda sin accesorio, tal cual es 💛");
+    sfx("pop");
+    return;
+  }
+  var owned = petsState.accOwned.indexOf(def.id) >= 0;
+  if (!owned) {
+    if (maizTotal < def.price) {
+      petAccShopMessage("Te faltan " + maizAmount(def.price - maizTotal) +
+        " para " + def.name.toLowerCase() + ". Gana maíces jugando y vuelve pronto.", true);
+      if (card && animationsOn) {
+        card.classList.remove("denied");
+        void card.offsetWidth;
+        card.classList.add("denied");
+      }
+      return;
+    }
+    maizTotal -= def.price;
+    petsState.accOwned.push(def.id);
+    saveMaiz();
+    updateCounters();
+  }
+  target.acc = def.id;
+  savePets();
+  me.pet = activePet();
+  netSendPresence();
+  renderPetAccShop();
+  petAccShopMessage((owned ? "¡" : "🎉 ¡Comprado! ") + target.name +
+    " lleva ahora " + def.name.toLowerCase() + " " + def.emoji +
+    " Solo un accesorio por mascota: el anterior queda guardado.");
+  sfx(owned ? "pop" : "buy");
+  showBubble(me, def.emoji + " ¡" + target.name + " está guapísimo!", 3000);
+}
+function openPetAccShop() {
+  petAccTargetId = petsState.active && petsState.owned[petsState.active]
+    ? petsState.active : petAccTargetId;
+  renderPetAccShop();
+  $("#petAccMsg").className = "panel-msg";
+  $("#petAccShop").classList.add("show");
+  resetModalScroll("#petAccShop");
+  $("#closePetAccShop").focus();
+}
+function closePetAccShop() {
+  $("#petAccShop").classList.remove("show");
+  $("#menuBtn").focus();
+}
+$("#closePetAccShop").addEventListener("click", closePetAccShop);
+$("#petAccShop").addEventListener("click", function (e) {
+  if (e.target === this) closePetAccShop();
+});
+
 
 /* ---------- Catálogo y modo decorar del nido 🛋️ ---------- */
 function nestShopMessage(text, warn) {
@@ -18871,7 +19666,7 @@ function closeTopMenu(returnFocus) {
 function goToTiendas(buildingLabel) {
   if (me.zone !== "tiendas" || nestHostId) setZone("tiendas", true);
   queueToast("bag", "🛍️ Plaza de tiendas",
-    "Toca el edificio de " + buildingLabel + " para abrir su catálogo.", "sparkle");
+    "Entra por la puerta ENTRA de " + buildingLabel + " y toca el catálogo de dentro.", "sparkle");
   try { $("#world").focus({ preventScroll: true }); } catch (e) {}
 }
 $("#menuBtn").addEventListener("click", function () {
@@ -20579,7 +21374,7 @@ function renderPetCare() {
   stage.className = "pet-stage";
   stage.id = "petStage";
   stage.setAttribute("aria-hidden", "true");
-  stage.innerHTML = petSVG(me.pet.id, 2);
+  stage.innerHTML = petSVG(me.pet.id, 2, me.pet.acc);
   var name = document.createElement("div");
   name.className = "pet-name-big";
   name.textContent = (petEmoji(def) + " ") + me.pet.name;
@@ -21049,7 +21844,7 @@ worldEl.addEventListener("pointerdown", function (e) {
      aunque un pollito o una mascota esté justo delante */
   if (e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn," +
       "#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn," +
-      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn")) return;
+      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn")) return;
   if (e.target.closest("#decorateBtn,#decorateBar,#snowBtn,#eventChip,#nestPostBtn,#nestRateBox")) return;
   if (tapX < 0 || tapY < 0 || tapX > rect.width || tapY > rect.height) return;
   /* Modo decorar en tu nido: tocar un mueble lo elige y empieza el
@@ -21083,7 +21878,7 @@ worldEl.addEventListener("pointerdown", function (e) {
     return;
   }
   if (petOwner) {
-    var pbtn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn");
+    var pbtn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn");
     if (pbtn) {
       var psuppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       pbtn.addEventListener("click", psuppress, { capture: true, once: true });
@@ -21096,7 +21891,7 @@ worldEl.addEventListener("pointerdown", function (e) {
      tarjeta de jugador, sin caminar hasta ahí */
   var hit = actorAtPoint(tapX, tapY);
   if (hit) {
-    var btn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn");
+    var btn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn");
     if (btn) { /* que el clic no abra también la tienda o el juego */
       var suppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       btn.addEventListener("click", suppress, { capture: true, once: true });
@@ -21109,7 +21904,7 @@ worldEl.addEventListener("pointerdown", function (e) {
   }
   if (e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn," +
       "#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn," +
-      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn")) return;
+      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn")) return;
   /* Tocar una silla, un sofá o un banco: a sentarse encima */
   if (!decorateMode) {
     var seat = findSeatAt(tapX, tapY);
@@ -21242,8 +22037,11 @@ document.addEventListener("keydown", function (e) {
     if (mgOpen === "car" &&
         ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown",
          "a", "A", "d", "D", "w", "W", "s", "S"].indexOf(e.key) >= 0) {
-      if (e.key === "ArrowRight" || e.key === "ArrowUp" ||
-          e.key === "d" || e.key === "D" || e.key === "w" || e.key === "W") {
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+        carGame.keys.jump = true;
+        $("#carJumpBtn").classList.add("pressed");
+        if (!e.repeat) carJump();
+      } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
         carGame.keys.gas = true;
         $("#carGasBtn").classList.add("pressed");
       } else {
@@ -21284,6 +22082,7 @@ document.addEventListener("keydown", function (e) {
   if ($("#games").classList.contains("show") || $("#shop").classList.contains("show") ||
       $("#profile").classList.contains("show") || $("#help").classList.contains("show") ||
       $("#stamps").classList.contains("show") || $("#petShop").classList.contains("show") ||
+      $("#petAccShop").classList.contains("show") ||
       $("#nestShop").classList.contains("show") || $("#friends").classList.contains("show") ||
       $("#postcard").classList.contains("show") || $("#petCare").classList.contains("show") ||
       $("#news").classList.contains("show") ||
@@ -21312,7 +22111,11 @@ document.addEventListener("keyup", function (e) {
     skyGame.keys.left = false;
     $("#skyLeftBtn").classList.remove("pressed");
   }
-  if (["ArrowRight", "ArrowUp", "d", "D", "w", "W"].indexOf(e.key) >= 0) {
+  if (["ArrowUp", "w", "W"].indexOf(e.key) >= 0) {
+    carGame.keys.jump = false;
+    $("#carJumpBtn").classList.remove("pressed");
+  }
+  if (["ArrowRight", "d", "D"].indexOf(e.key) >= 0) {
     carGame.keys.gas = false;
     $("#carGasBtn").classList.remove("pressed");
     skyGame.keys.right = false;
