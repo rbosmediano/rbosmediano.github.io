@@ -2009,15 +2009,15 @@
   /* ---------- Mi pollito: vestidor por partes ----------
      Tarjeta estilo Club Penguin: tu pollito en grande en el
      centro y los botones de cada parte alrededor (cabeza,
-     ojos, cuello, espalda, plumas y mascota). Al elegir una
-     parte solo se ven sus accesorios debajo. */
+     ojos, cuello, cuerpo, espalda, plumas y mascota). Al
+     elegir una parte solo se ven sus accesorios debajo. */
   #profile .modal-card{max-width:860px}
   #profileTop{
     display:grid;grid-template-columns:minmax(300px,1.15fr) minmax(220px,.85fr);
     gap:16px;align-items:stretch;padding:14px;
   }
   #profileStage{
-    position:relative;min-height:318px;border-radius:20px;overflow:hidden;
+    position:relative;min-height:392px;border-radius:20px;overflow:hidden;
     background:
       radial-gradient(90% 30% at 50% 108%,#ffffff 58%,rgba(255,255,255,0) 59%),
       linear-gradient(#8fd8f2 0%,#cdeffd 56%,#ffffff 57%,#e3f2fd 100%);
@@ -2025,7 +2025,7 @@
   }
   #profilePreview{
     position:absolute;left:50%;bottom:7%;transform:translateX(-50%);
-    width:min(196px,52%);filter:drop-shadow(0 12px 10px rgba(23,63,95,.25));
+    width:min(190px,50%);filter:drop-shadow(0 12px 10px rgba(23,63,95,.25));
   }
   #profileInfo{display:flex;flex-direction:column;justify-content:center;min-width:0}
   #profileHint{font-size:13.5px;font-weight:800;color:var(--muted);line-height:1.5;margin:12px 2px 0}
@@ -2053,24 +2053,51 @@
     line-height:18px;box-shadow:0 2px 5px rgba(44,122,30,.45);
   }
   .slot-pos-head{top:12px;left:12px}
-  .slot-pos-eyes{top:50%;left:12px;transform:translateY(-50%)}
-  .slot-pos-eyes:active{transform:translateY(calc(-50% + 2px))}
+  .slot-pos-eyes{top:112px;left:12px}
+  .slot-pos-body{top:212px;left:12px}
   .slot-pos-plumas{bottom:12px;left:12px}
   .slot-pos-neck{top:12px;right:12px}
-  .slot-pos-back{top:50%;right:12px;transform:translateY(-50%)}
-  .slot-pos-back:active{transform:translateY(calc(-50% + 2px))}
+  .slot-pos-back{top:112px;right:12px}
   .slot-pos-mascota{bottom:12px;right:12px}
   .profile-cat-head{margin-top:17px}
   .profile-cat-head .slot-title{margin:0}
+  /* Modo admin: opción discreta al final de Mi pollito */
+  #adminBox{margin-top:22px;padding-top:12px;border-top:2px dashed #c8d8e4;text-align:center}
+  #adminToggleBtn{
+    border:2px solid #c8d8e4;background:transparent;color:var(--muted);
+    border-radius:999px;padding:6px 14px;min-height:38px;
+    font-family:"Nunito",sans-serif;font-size:12.5px;font-weight:900;cursor:pointer;
+  }
+  #adminToggleBtn[aria-expanded="true"]{background:#eef4f9;color:var(--blue-d)}
+  #adminPanel{margin-top:10px}
+  #adminStatus{font-size:13px;font-weight:900;color:var(--muted);margin:0 0 9px}
+  #adminStatus.on{color:#2c5a1e}
+  #adminForm{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+  #adminForm label{font-size:13px;font-weight:900;color:var(--muted)}
+  #adminCode{
+    width:104px;min-height:44px;text-align:center;text-transform:uppercase;
+    font-family:"Fredoka",sans-serif;font-size:18px;font-weight:700;letter-spacing:3px;
+    color:var(--text);background:#fff;border:3px solid #9fd0f5;border-radius:14px;padding:6px 8px;
+  }
+  #adminActivateBtn,#adminOffBtn{
+    border:3px solid var(--blue-d);background:linear-gradient(#ffffff,#dcefff);
+    color:var(--blue-d);border-radius:999px;padding:8px 18px;min-height:44px;
+    font-family:"Fredoka",sans-serif;font-size:15px;font-weight:700;cursor:pointer;
+  }
+  #adminOffBtn{border-color:#c8d8e4;background:#fff;color:var(--muted)}
+  #adminMsg{font-size:13px;font-weight:900;color:var(--muted);margin:9px 0 0;min-height:18px}
+  #adminMsg.warn{color:#b03a2e}
   @media (max-width:640px){
     #profileTop{grid-template-columns:minmax(0,1fr);gap:12px;padding:11px}
-    #profileStage{min-height:292px}
-    #profilePreview{width:min(168px,46%);bottom:6%}
+    #profileStage{min-height:368px}
+    #profilePreview{width:min(164px,45%);bottom:6%}
     .slot-btn{width:76px;font-size:12.5px;padding:6px 3px 5px;border-radius:15px}
     .slot-btn .ico{width:24px;height:24px}
     .slot-btn small{font-size:9.5px}
     .slot-pos-head,.slot-pos-neck{top:9px}
-    .slot-pos-head,.slot-pos-eyes,.slot-pos-plumas{left:9px}
+    .slot-pos-eyes,.slot-pos-back{top:104px}
+    .slot-pos-body{top:199px}
+    .slot-pos-head,.slot-pos-eyes,.slot-pos-body,.slot-pos-plumas{left:9px}
     .slot-pos-neck,.slot-pos-back,.slot-pos-mascota{right:9px}
     .slot-pos-plumas,.slot-pos-mascota{bottom:9px}
     #profileInfo{justify-content:flex-start}
@@ -2078,9 +2105,14 @@
   }
   @media (orientation:landscape) and (max-height:560px){
     #profileTop{grid-template-columns:minmax(290px,1.1fr) minmax(210px,.9fr);padding:10px 12px}
-    #profileStage{min-height:252px}
+    #profileStage{min-height:340px}
     #profilePreview{width:min(150px,46%)}
-    .slot-btn{width:76px;font-size:12.5px}
+    .slot-btn{width:72px;font-size:12px;padding:5px 3px}
+    .slot-btn .ico{width:22px;height:22px}
+    .slot-pos-head,.slot-pos-neck{top:8px}
+    .slot-pos-eyes,.slot-pos-back{top:92px}
+    .slot-pos-body{top:176px}
+    .slot-pos-plumas,.slot-pos-mascota{bottom:8px}
   }
 
   /* ---------- Header y footer a todo lo ancho (v2.2.0) ----------
@@ -4356,6 +4388,178 @@
     #raceView .lane{min-height:58px}
   }
 
+  /* ---------- v2.12.1: trineo y memoria bien encajados,
+     silenciar en su hueco y teclado que no se cierra ----------
+     Trineo: una regla antigua (dos id) ganaba a la de
+     escritorio y la escena quedaba con alto fijo y filas
+     fantasma, con huecos arriba y abajo. Memoria: el tablero
+     se estiraba a todo el alto y las cartas salían deformes.
+     Ahora la escena llena su fila y el tablero conserva su
+     proporción cuadrada en móvil, ventana media y escritorio. */
+  /* Tarjeta de jugador: los botones se reparten de dos en dos
+     sin huecos; «Silenciar» ocupa el hueco junto a «Enviar
+     postal» y «Visitar su nido» cierra a todo lo ancho. Si
+     algún botón se oculta (bot, otra zona…), el que quede
+     solo en su fila se estira y no deja agujeros. */
+  #cardBtns{display:flex;flex-wrap:wrap;gap:10px}
+  #cardBtns .big-btn{flex:1 1 calc(50% - 5px);min-width:0}
+  #cardBtns #cardVisitBtn{flex-basis:100%}
+  /* Teclado: sin transición que pelee con el desplazamiento
+     que hace iOS al abrirlo (eso cerraba el teclado) */
+  body.keyboard-open #dock{transition:none}
+  /* Estrellitas: voto bloqueado y recuento (media · votos) */
+  .nest-rate-star:disabled{cursor:default;opacity:1}
+  .nest-tally{
+    font-size:12px;font-weight:900;color:#8a5a08;white-space:nowrap;
+    margin-left:4px;
+  }
+  #nestRateBox{max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:flex-end}
+  #nestRateLabel{white-space:normal;text-align:right}
+
+  /* Memoria en móvil: tablero cuadrado según el ancho y el
+     alto que dejan estado, sala de espera y botones */
+  #minigame #memoryGrid{
+    flex:none;height:auto;aspect-ratio:1/1;align-self:center;
+    width:min(520px,100%,calc(94dvh - 262px));
+    max-height:none;margin-inline:auto;
+  }
+  #minigame #memoryView.lobby-open #memoryGrid{
+    width:min(500px,100%,calc(94dvh - 438px));
+    min-width:0;
+  }
+  #minigame #memoryView>*:first-child{margin-top:auto}
+  /* Trineo en móvil: la escena llena todo el alto que sobra */
+  #minigame #sledScene{
+    flex:1 1 0;height:auto;min-height:200px;width:100%;
+  }
+  @media (orientation:landscape) and (max-height:560px) and (max-width:679px){
+    /* Memoria apaisada baja: 6×2 apaisado, sin deformar */
+    #minigame #memoryGrid{
+      aspect-ratio:13/5;
+      width:min(660px,100%,calc((94dvh - 168px) * 2.6));
+    }
+    #minigame #memoryView.lobby-open #memoryGrid{
+      width:min(660px,100%,calc((94dvh - 322px) * 2.6));
+    }
+    #minigame #sledScene{min-height:0}
+  }
+  /* Ventana media y escritorio: Memoria con tablero a la
+     izquierda y mandos a la derecha a cualquier alto (antes
+     las zonas de la rejilla solo existían hasta 850px de alto
+     y en pantallas altas se colocaban solas), y Trineo con la
+     escena a todo lo ancho como Pesca y Atrapa el maíz. */
+  @media (min-width:680px){
+    #minigame #memoryView{
+      display:grid;column-gap:18px;row-gap:10px;align-content:stretch;
+      grid-template-columns:minmax(0,1.08fr) minmax(262px,.92fr);
+      grid-template-areas:"board status" "board lobby" "board btn" "board alt" "board record";
+      grid-template-rows:auto auto auto auto minmax(0,1fr);
+    }
+    #minigame #memoryView #memoryGrid,
+    #minigame #memoryView.lobby-open #memoryGrid{
+      grid-area:board;grid-row:1/-1;align-self:center;justify-self:center;
+      width:min(100%,calc(94dvh - 168px));height:auto;margin:0;
+    }
+    #memoryStatus{grid-area:status;align-self:center}
+    #memoryLobby{grid-area:lobby}
+    #memoryBtn{grid-area:btn;margin-top:0}
+    #memorySoloBtn{grid-area:alt}
+    #memoryRecord{grid-area:record;align-self:end;text-align:left}
+    #minigame #memoryView .mg-lobby,
+    #minigame #memoryView .big-btn,
+    #minigame #memoryView .mg-alt-btn{width:100%;max-width:none}
+    #minigame #sledView{
+      display:grid;column-gap:18px;row-gap:10px;align-content:stretch;
+      grid-template-columns:minmax(0,1fr) minmax(250px,360px);
+      grid-template-areas:"scene scene" "status btn" "record record";
+      grid-template-rows:minmax(0,1fr) auto auto;
+    }
+    #minigame #sledScene{
+      grid-area:scene;grid-row:1;align-self:stretch;
+      width:100%;height:100%;min-height:0;margin:0;
+    }
+    #sledStatus{grid-area:status;text-align:left;justify-content:flex-start;min-height:0}
+    #sledBtn{grid-area:btn;align-self:center;width:100%}
+    #sledRecord{grid-area:record;text-align:left;margin-top:0}
+  }
+  @media (min-width:900px) and (min-height:620px){
+    #minigame #memoryView{
+      grid-template-columns:minmax(0,1.45fr) minmax(320px,.85fr);
+      column-gap:20px;
+    }
+    #minigame #memoryView #memoryGrid,
+    #minigame #memoryView.lobby-open #memoryGrid{
+      width:min(100%,calc(94dvh - 150px));
+    }
+    #minigame #sledView{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}
+    #sledChick{width:clamp(96px,15dvh,140px)}
+    .sled-item{font-size:clamp(40px,7dvh,58px)}
+  }
+
+  /* Mapa esparcido: los 11 lugares repartidos por toda la
+     isla, aprovechando bordes y fondo del dibujo, con aire
+     entre chinchetas y etiquetas en móvil y escritorio. */
+  .place-faro{left:8%;top:22%}
+  .place-montana{left:26%;top:12%}
+  .place-granja{left:90%;top:16%}
+  .place-pista{left:11%;top:50%}
+  .place-parque{left:38%;top:32%}
+  .place-tiendas{left:66%;top:26%}
+  .place-bosque{left:24%;top:78%}
+  .place-plaza{left:50%;top:58%}
+  .place-cafe{left:88%;top:52%}
+  .place-disco{left:60%;top:86%}
+  .place-nido{left:86%;top:84%}
+  .place-faro .map-label,.place-pista .map-label,
+  .place-bosque .map-label{transform:translateX(10px)}
+  .place-granja .map-label,.place-cafe .map-label,
+  .place-nido .map-label{transform:translateX(-10px)}
+  .place-tiendas .map-label{transform:translateX(-6px)}
+  .in-phone .place-faro{left:15%;top:12%}
+  .in-phone .place-montana{left:48%;top:9%}
+  .in-phone .place-granja{left:83%;top:13%}
+  .in-phone .place-pista{left:15%;top:31%}
+  .in-phone .place-parque{left:48%;top:27%}
+  .in-phone .place-tiendas{left:82%;top:32%}
+  .in-phone .place-bosque{left:15%;top:52%}
+  .in-phone .place-plaza{left:48%;top:48%}
+  .in-phone .place-cafe{left:83%;top:53%}
+  .in-phone .place-disco{left:25%;top:80%}
+  .in-phone .place-nido{left:73%;top:82%}
+  .in-phone .place-tiendas .map-label{transform:translateX(-16px)}
+  .in-phone .place-granja .map-label,
+  .in-phone .place-cafe .map-label{transform:translateX(-8px)}
+  .in-phone .place-faro .map-label,.in-phone .place-pista .map-label,
+  .in-phone .place-bosque .map-label{transform:translateX(8px)}
+  @media (max-aspect-ratio:1/1){
+    .place-faro{left:15%;top:12%}
+    .place-montana{left:48%;top:9%}
+    .place-granja{left:83%;top:13%}
+    .place-pista{left:15%;top:31%}
+    .place-parque{left:48%;top:27%}
+    .place-tiendas{left:82%;top:32%}
+    .place-bosque{left:15%;top:52%}
+    .place-plaza{left:48%;top:48%}
+    .place-cafe{left:83%;top:53%}
+    .place-disco{left:25%;top:80%}
+    .place-nido{left:73%;top:82%}
+    .place-tiendas .map-label{transform:translateX(-16px)}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .place-faro{left:8%;top:22%}
+    .in-phone .place-montana{left:26%;top:12%}
+    .in-phone .place-granja{left:90%;top:16%}
+    .in-phone .place-pista{left:11%;top:50%}
+    .in-phone .place-parque{left:38%;top:32%}
+    .in-phone .place-tiendas{left:66%;top:26%}
+    .in-phone .place-bosque{left:24%;top:78%}
+    .in-phone .place-plaza{left:50%;top:58%}
+    .in-phone .place-cafe{left:88%;top:52%}
+    .in-phone .place-disco{left:60%;top:86%}
+    .in-phone .place-nido{left:86%;top:84%}
+    .in-phone .place-tiendas .map-label{transform:translateX(-6px)}
+  }
+
 </style>
 </head>
 <body>
@@ -4509,12 +4713,12 @@
       <button class="chip" data-acc="scarf" type="button"><span class="ico" data-icon="scarf" aria-hidden="true"></span> Bufanda</button>
       <button class="chip" data-acc="glasses" type="button"><span class="ico" data-icon="glasses" aria-hidden="true"></span> Gafas</button>
     </div>
-    <p class="field-note">Puedes combinar uno de cada tipo (cabeza, ojos, cuello, espalda). Tocando a tu pollito en la sala te pones y te quitas todo lo que tengas.</p>
+    <p class="field-note">Puedes combinar uno de cada tipo (cabeza, ojos, cuello, cuerpo y espalda). Tocando a tu pollito en la sala te pones y te quitas todo lo que tengas.</p>
 
     <button id="enterBtn" type="button"><span class="ico" data-icon="chick" aria-hidden="true"></span> ¡A jugar!</button>
     <p class="field-note">La plaza es pública, como la del pueblo: usa un apodo y no compartas datos personales (dirección, teléfono, correo ni contraseñas).</p>
     </section>
-    <button id="versionBtn" type="button" title="Ver las novedades de esta versión">v<span id="versionNum">2.12.0</span><span class="new-dot">¡Nuevo!</span></button>
+    <button id="versionBtn" type="button" title="Ver las novedades de esta versión">v<span id="versionNum">2.12.1</span><span class="new-dot">¡Nuevo!</span></button>
 
   </div>
 </div>
@@ -4529,12 +4733,12 @@
     <div class="help-grid">
       <div class="help-card"><span class="help-art art-blue" data-icon="chick" aria-hidden="true"></span><b>Toca el suelo</b><span>Tu pollito camina hasta ahí. En la pista, patina.</span></div>
       <div class="help-card"><span class="help-art art-pink" data-icon="fountain" aria-hidden="true"></span><b>Tu PioMóvil</b><span>📱 Ábrelo arriba: cada app se abre dentro del teléfono, con su botón ← Volver.</span></div>
-      <div class="help-card"><span class="help-art art-orange" data-icon="chick" aria-hidden="true"></span><b>Tu pollito</b><span>Tócate en la sala para cambiar tu nombre y tu aspecto.</span></div>
+      <div class="help-card"><span class="help-art art-orange" data-icon="chick" aria-hidden="true"></span><b>Tu pollito</b><span>Tócate en la sala para cambiar tu nombre y tu aspecto: cabeza, ojos, cuello, ropa del cuerpo, espalda, plumas y mascota.</span></div>
       <div class="help-card"><span class="help-art art-pink" data-icon="fountain" aria-hidden="true"></span><b>Mapa</b><span>📱 PioMóvil → Mapa: toca un sitio y vas hasta allí.</span></div>
       <div class="help-card"><span class="help-art art-green" data-icon="chat" aria-hidden="true"></span><b>Habla</b><span>Escribe abajo y pulsa «Decir». En «💬 Social» están saludar, bailar y las frases rápidas.</span></div>
       <div class="help-card"><span class="help-art art-yellow" data-icon="fish" aria-hidden="true"></span><b>Juega y gana <span class="maiz-symbol" aria-hidden="true">M</span></b><span>En la app Juegos elige uno y tu pollito va hasta su sala; allí toca su cartel para jugar. La Carrera, la Memoria, el Concurso de baile y el Escondite son contra otros jugadores en línea.</span></div>
       <div class="help-card"><span class="help-art art-purple" data-icon="note" aria-hidden="true"></span><b>La Discoteca</b><span>🪩 Entra desde la Plaza central, baila bajo la bola de espejos y compite en el Concurso de baile: sigue las flechas al ritmo. La Cafetería está en la Plaza de tiendas.</span></div>
-      <div class="help-card"><span class="help-art art-pink" data-icon="bag" aria-hidden="true"></span><b>Compra</b><span>Toca la TIENDA o MASCOTAS en la Plaza de tiendas y hojea su catálogo.</span></div>
+      <div class="help-card"><span class="help-art art-pink" data-icon="bag" aria-hidden="true"></span><b>Compra</b><span>Toca la TIENDA o MASCOTAS en la Plaza de tiendas y hojea su catálogo: hay sección de ropa para el cuerpo y otra para la espalda, con mochilas, alas y capa.</span></div>
       <div class="help-card"><span class="help-art art-orange" data-icon="paw" aria-hidden="true"></span><b>Tu mascota</b><span>Adóptala en su tienda, cuídala en el PioMóvil y te seguirá.</span></div>
       <div class="help-card"><span class="help-art art-purple" data-icon="home" aria-hidden="true"></span><b>Tu nido</b><span>Decóralo, prueba los estilos de lujo del catálogo y visita el de tus amigos.</span></div>
       <div class="help-card"><span class="help-art art-blue" data-icon="snowball" aria-hidden="true"></span><b>Bolas de nieve</b><span>Activa «☃️ Bolas» y toca cualquier sitio: lanzas ahí y no te mueves.</span></div>
@@ -4559,7 +4763,7 @@
       <section class="mag-cover active" id="shopCover" aria-label="Portada del catálogo de la tienda">
         <span class="mag-kicker" id="shopMagMonth">Catálogo del mes</span>
         <div class="mag-title">¡A lucirse!</div>
-        <p class="mag-sub">Sombreros, gafas, bufandas y plumas de colores</p>
+        <p class="mag-sub">Sombreros, gafas, bufandas, ropa, mochilas, alas y plumas de colores</p>
         <div class="mag-art">
           <span class="mag-sticker">¡Nuevo<br>catálogo!</span>
           <div class="mag-chick" id="shopPreview" aria-hidden="true"></div>
@@ -4570,7 +4774,7 @@
           <button class="wardrobe-btn" id="removeAccBtn" type="button">Quitar todo</button>
           <button class="wardrobe-btn" id="removeColorBtn" type="button" style="display:none">Quitar color especial</button>
         </div>
-      <p class="panel-hint" id="shopHint">El maíz (<span class="maiz-symbol" aria-hidden="true">M</span>) solo se gana jugando: pesca en el Parque, corre junto a la pista de hielo, atrapa maíz en la Granja, baja en trineo en la Montaña, juega al escondite en el Bosque, a la memoria en la Cafetería y baila en la Discoteca y cumple la misión del día (+25) y consigue sellos (+50 cada uno). Lo comprado es tuyo para siempre y se equipa en su ranura. Y ojo al <b>catálogo mensual</b>: cada mes, tres accesorios de temporada 📅.</p>
+      <p class="panel-hint" id="shopHint">El maíz (<span class="maiz-symbol" aria-hidden="true">M</span>) solo se gana jugando: pesca en el Parque, corre junto a la pista de hielo, atrapa maíz en la Granja, baja en trineo en la Montaña, juega al escondite en el Bosque, a la memoria en la Cafetería y baila en la Discoteca y cumple la misión del día (+25) y consigue sellos (+50 cada uno). Lo comprado es tuyo para siempre y se equipa en su ranura sin quitarte lo demás. En el catálogo tienes sección de <b>ropa para el cuerpo</b> 👕 y de <b>espalda</b> 🎒, con mochilas, alas y capa. Y ojo al <b>catálogo mensual</b>: cada mes, tres accesorios de temporada 📅.</p>
         <p class="mag-cover-foot">Pulsa «Siguiente» para hojearlo y toca un artículo para comprarlo · precios en <span class="maiz-symbol" aria-hidden="true">M</span></p>
       </section>
       <div id="shopMsg" class="mag-msg" role="status" aria-live="polite"></div>
@@ -4601,11 +4805,24 @@
           </div>
           <p id="profileBalance"></p>
           <p id="profileStats"></p>
-          <p id="profileHint">Elige una parte de tu pollito —cabeza, ojos, cuello o espalda— y debajo solo saldrán los accesorios de esa parte. Puedes llevar uno de cada tipo a la vez.</p>
+          <p id="profileHint">Elige una parte de tu pollito —cabeza, ojos, cuello, cuerpo o espalda— y debajo solo saldrán los accesorios de esa parte. Puedes llevar uno de cada tipo a la vez: por ejemplo, gorra, gafas, bufanda, jersey y alas.</p>
         </div>
       </div>
       <div id="profileMsg" role="status" aria-live="polite"></div>
       <div id="profileSlots"></div>
+      <div id="adminBox">
+        <button id="adminToggleBtn" type="button" aria-expanded="false" aria-controls="adminPanel">🔧 Modo admin</button>
+        <div id="adminPanel" hidden>
+          <p id="adminStatus"></p>
+          <form id="adminForm">
+            <label for="adminCode">Código de 4 caracteres</label>
+            <input id="adminCode" type="password" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código admin de 4 caracteres">
+            <button id="adminActivateBtn" type="submit">Activar</button>
+          </form>
+          <button id="adminOffBtn" type="button" hidden>Desactivar modo admin</button>
+          <p id="adminMsg" role="status" aria-live="polite"></p>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -4634,8 +4851,8 @@
         <button class="big-btn blue" id="cardSnowBtn" type="button">☃️ Bola de nieve</button>
         <button class="big-btn" id="cardFriendBtn" type="button" aria-pressed="false">⭐ Añadir amigo</button>
         <button class="big-btn blue" id="cardPostBtn" type="button">💌 Enviar postal</button>
-        <button class="big-btn blue" id="cardVisitBtn" type="button" style="display:none">🏠 Visitar su nido</button>
         <button class="big-btn mute" id="cardMuteBtn" type="button" aria-pressed="false">🔇 Silenciar</button>
+        <button class="big-btn blue" id="cardVisitBtn" type="button" style="display:none">🏠 Visitar su nido</button>
       </div>
     </div>
   </div>
@@ -4986,7 +5203,7 @@
         <div id="friendRequestsOut"></div>
       </div>
       <h3 class="slot-title">🏠 Nidos en la isla ahora</h3>
-      <p class="nest-list-note">Entra en el nido de cualquier jugador conectado y ponle estrellitas. Tu calificación es <b>tu nota personal</b>: se guarda solo en este dispositivo, no se publica ni se comparte con la isla.</p>
+      <p class="nest-list-note">Entra en el nido de cualquier jugador conectado y vota con estrellitas: <b>solo se puede votar una vez</b> y tu voto queda marcado y bloqueado. Cada nido enseña su media y su número de votos. El recuento se comparte por el relevo entre quienes coinciden en la isla, así que es el que ha llegado a este dispositivo: si el dueño o algún votante no ha coincidido contigo, puede faltar algún voto hasta que os encontréis.</p>
       <div id="nestList"></div>
       <h3 class="slot-title">⭐ Mis amigos</h3>
       <div id="friendList"></div>
@@ -5276,16 +5493,41 @@ var store = {
    El número de versión se ve en la entrada y en el menú, y el
    registro de cambios cuenta qué trae cada versión: así siempre
    sabes si tu navegador cargó la última o una guardada en caché. */
-var VERSION = "2.12.0";
-var VERSION_NAME = "Escritorio a lo grande, escondite para 4 y faro entrable";
+var VERSION = "2.13.0";
+var VERSION_NAME = "Ropa para el cuerpo y más objetos de espalda";
 function versionAtLeast(v, major, minor) {
   var m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v || ""));
   if (!m) return false;
   return Number(m[1]) > major ||
     (Number(m[1]) === major && Number(m[2]) >= minor);
 }
+/* Igual, pero contando el tercer número: el aviso de «te he
+   quitado de mi lista» nació en la 2.12.1 y la 2.12.0 lo
+   ignora, así que no basta con mirar 2.12. */
+function versionAtLeastPatch(v, major, minor, patch) {
+  var m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v || ""));
+  if (!m) return false;
+  var a = Number(m[1]), b = Number(m[2]), c = Number(m[3] || 0);
+  return a > major || (a === major && (b > minor ||
+    (b === minor && c >= patch)));
+}
 var CHANGELOG = [
-  { version: "2.12.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+  { version: "2.13.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+    ["👕 Ropa para el cuerpo", "sección nueva en la tienda y en «Mi pollito»: camiseta de rayas, jersey de lana, sudadera con capucha, vestido de fiesta, chaqueta vaquera y traje elegante. La ropa se ve puesta en todas las salas, en tu tarjeta de jugador y la ven los demás jugadores; se combina con gorra, gafas, bufanda y lo de la espalda sin quitarte nada."],
+    ["🎒 Más objetos de espalda", "además de la mochila aventurera de siempre: mochila de maíz, mochila cohete, alas de mariposa, capa de héroe y alas de ángel, cada una en su página de la sección de espalda del catálogo. De frente asoman por los lados y de espaldas se ven enteras."],
+    ["🐣 Vestidor con cuerpo", "al tocar tu pollito hay un botón nuevo, «Cuerpo», junto a cabeza, ojos, cuello, espalda, plumas y mascota. Comprar equipa la prenda en su hueco al momento, como el resto, y el sello «Look completo» ahora pide llevar algo en las 5 ranuras a la vez."],
+    ["🌐 Compatible con versiones antiguas", "quien aún no haya actualizado no se rompe: verá tu pollito con el accesorio principal de siempre y simplemente no verá la ropa ni los objetos nuevos de espalda hasta actualizar."]
+  ] },
+  { version: "2.12.1", date: "17 de diciembre de 2026", name: "Trineo y memoria encajados, música en el móvil y amistad mutua", items: [
+    ["🛷 Trineo y Memoria bien encajados", "la Bajada en trineo y la Memoria de la isla ya llenan bien su ventana en escritorio y en móvil, sin huecos, sin cortes y sin scroll: la escena del trineo ocupa todo su sitio y el tablero de la Memoria conserva su forma sin deformar las cartas, también con la sala de espera abierta."],
+    ["🔇 Silenciar en su hueco", "en la tarjeta de jugador, el botón «Silenciar» ya no queda abajo del todo: ocupa el hueco libre junto a «Enviar postal» y la tarjeta queda compacta y bien puesta."],
+    ["🎵 Música en el móvil", "en iPhone la música por zona arranca de verdad al entrar: el sonido se desbloquea con el primer toque, se reanuda al volver a la pestaña y suena aunque tengas el interruptor de silencio puesto, como en cualquier juego."],
+    ["⌨️ Teclado que no se cierra", "al escribir en el chat en móvil, el teclado ya no desaparece solo: se queda abierto mientras escribes, con la caja visible encima y la escena sin encoger, y solo se cierra al enviar o al tocar fuera."],
+    ["⭐ Quitar amigos, mutuo", "si quitas a un amigo de tu lista, se le avisa por el relevo y también desapareces de la suya, igual que la amistad es mutua al aceptarse. Si no está en la isla, el aviso queda guardado y se entrega en cuanto coincidan los dos en línea; hasta ese momento seguirás en su lista, porque el relevo no guarda avisos para quien está fuera. Con versiones antiguas el aviso no llega hasta que actualicen."],
+    ["🗺️ Mapa esparcido", "los lugares del Mapa están más separados y repartidos por toda la isla, aprovechando mejor el dibujo: chinchetas y etiquetas sin pegarse ni solaparse en móvil ni en escritorio, con tu «Estás aquí» bien claro."],
+    ["🏠 Estrellitas con recuento", "al votar un nido se ve su media y su número de votos, en la lista de nidos y al visitarlo, y no se puede volver a votar: tu voto queda marcado y bloqueado también tras recargar. Los votos se comparten por el relevo entre quienes coinciden en la isla, así que el recuento es el que ha llegado a tu dispositivo: si el dueño o algún votante no ha coincidido contigo, puede faltar algún voto hasta que os encontréis. Tus notas de antes cuentan como tu voto."]
+  ] },
+  { version: "2.12.0", date: "17 de diciembre de 2026", name: "Escritorio a lo grande, escondite para 4 y faro entrable", items: [
     ["🪟 Escritorio a lo grande", "en navegador, las ventanas de los minijuegos y los catálogos aprovechan bien la pantalla: el juego llena su ventana sin grandes huecos vacíos arriba y abajo. Y al jugar contra bots o en solitario, la búsqueda de partida en línea desaparece de verdad y solo se ve tu partida."],
     ["🌲 Escondite para 4", "el Escondite se rediseña como un claro del bosque nevado con pinos, roca, tienda, cabaña y farola. Juegan hasta 4 pollitos entre jugadores y bots: en cada ronda solo uno busca y tiene que encontrar a todos los demás. Sin jugadores, te acompañan 3 bots."],
     ["⭐ Amistad con permiso", "añadir a un amigo ya no es de un solo lado: le llega una petición clara para aceptar o rechazar. Si la acepta, aparecéis en la lista de los dos; si la rechaza, no. Tu petición queda como pendiente hasta que responda, sin duplicados ni spam. Los pollitos del barrio siguen sin poder ser amigos, y tu lista guardada de antes se queda como está."],
@@ -5459,6 +5701,7 @@ var canSendChat = makeTokenBucket(5, 0.5);
 var canSendAction = makeTokenBucket(6, 1);
 var canSendSocial = makeTokenBucket(3, 0.34);
 var canSendFriend = makeTokenBucket(6, 0.2);
+var canSendNestVote = makeTokenBucket(10, 0.5);
 
 /* ---------- Aspecto ---------- */
 var COLORS = [
@@ -5484,6 +5727,19 @@ var SHOP_ITEMS = [
   { id: "rainbow",    kind: "acc",   value: "rainbow",    price: 80, name: "Bufanda arcoíris",   blurb: "Todos los colores a la vez" },
   { id: "backpack",   kind: "acc",   value: "backpack",   price: 105, name: "Mochila aventurera", blurb: "Para guardar tus maíces y tus tesoros" },
   { id: "party",      kind: "acc",   value: "party",      price: 125, name: "Gorro de fiesta",    blurb: "¡Que empiece la fiesta!" },
+  /* Ropa para el cuerpo 👕 (ranura nueva «body») */
+  { id: "camiseta-rayas", kind: "acc", value: "camiseta-rayas", price: 65,  name: "Camiseta de rayas",   blurb: "Verde y blanca, fresquita para pasear" },
+  { id: "jersey-lana",    kind: "acc", value: "jersey-lana",    price: 95,  name: "Jersey de lana",      blurb: "Rojo y calentito, tejido por la abuela pollita" },
+  { id: "sudadera",       kind: "acc", value: "sudadera",       price: 125, name: "Sudadera con capucha", blurb: "Morada, con bolsillo para guardar maíces" },
+  { id: "vestido-fiesta", kind: "acc", value: "vestido-fiesta", price: 155, name: "Vestido de fiesta",   blurb: "Rosa con lazo, listo para la Discoteca" },
+  { id: "chaqueta-vaquera", kind: "acc", value: "chaqueta-vaquera", price: 175, name: "Chaqueta vaquera", blurb: "Azul tejano con pespuntes de verdad" },
+  { id: "traje-elegante", kind: "acc", value: "traje-elegante", price: 230, name: "Traje elegante",      blurb: "Con pajarita roja: el más guapo de la isla" },
+  /* Más objetos de espalda 🎒 */
+  { id: "mochila-maiz",   kind: "acc", value: "mochila-maiz",   price: 120, name: "Mochila de maíz",     blurb: "Amarilla como un maíz recién cogido de la Granja" },
+  { id: "mochila-cohete", kind: "acc", value: "mochila-cohete", price: 165, name: "Mochila cohete",      blurb: "Para despegar… de mentira, que no vuela" },
+  { id: "alas-mariposa",  kind: "acc", value: "alas-mariposa",  price: 190, name: "Alas de mariposa",    blurb: "Moradas y rosas, con lunares" },
+  { id: "capa-heroe",     kind: "acc", value: "capa-heroe",     price: 210, name: "Capa de héroe",       blurb: "Roja con estrella dorada: a rescatar maíces" },
+  { id: "alas-angel",     kind: "acc", value: "alas-angel",     price: 260, name: "Alas de ángel",       blurb: "Blancas y suaves como la nieve recién caída" },
   { id: "lila",       kind: "color", value: "lila",       price: 140, name: "Plumas lila",        blurb: "Un color de ensueño" },
   { id: "dorado",     kind: "color", value: "dorado",     price: 240, name: "Plumas doradas",     blurb: "Brillan como el sol de mediodía" },
   { id: "crown",      kind: "acc",   value: "crown",      price: 340, name: "Corona real",        blurb: "La realeza del gallinero" }
@@ -5712,20 +5968,31 @@ SEASONAL.forEach(function (def, m) {
 var ACC_NAMES = {
   none: "sin accesorio", cap: "gorra", bow: "lazo", scarf: "bufanda", glasses: "gafas de sol",
   straw: "sombrero de paja", starshades: "gafas de estrella", rainbow: "bufanda arcoíris",
-  backpack: "mochila aventurera", party: "gorro de fiesta", crown: "corona real"
+  backpack: "mochila aventurera", party: "gorro de fiesta", crown: "corona real",
+  "camiseta-rayas": "camiseta de rayas", "jersey-lana": "jersey de lana",
+  sudadera: "sudadera con capucha", "vestido-fiesta": "vestido de fiesta",
+  "chaqueta-vaquera": "chaqueta vaquera", "traje-elegante": "traje elegante",
+  "mochila-maiz": "mochila de maíz", "mochila-cohete": "mochila cohete",
+  "alas-mariposa": "alas de mariposa", "capa-heroe": "capa de héroe",
+  "alas-angel": "alas de ángel"
 };
 var SHOP_ACC_IDS = SHOP_ITEMS.filter(function (i) { return i.kind === "acc"; })
   .map(function (i) { return i.value; });
 
 /* ---------- Ranuras de accesorios (uno por tipo) ---------- */
 /* Se pueden llevar varios a la vez de tipos distintos (sombrero +
-   gafas + bufanda + mochila), pero nunca dos del mismo tipo: equipar
-   otro de la misma ranura sustituye al anterior. */
+   gafas + bufanda + ropa + mochila o alas), pero nunca dos del
+   mismo tipo: equipar otro de la misma ranura sustituye al
+   anterior. La ranura «body» (ropa del cuerpo) llegó en la
+   v2.13.0: las partidas guardadas de antes simplemente no la
+   traen y se completa vacía, y las versiones antiguas ignoran
+   el hueco y los objetos nuevos sin romperse. */
 var SLOT_DEFS = [
   { id: "head", label: "Cabeza",  emoji: "🎩", note: "Gorras, lazos, sombreros y coronas: solo uno en la cabeza." },
   { id: "eyes", label: "Ojos",    emoji: "🕶️", note: "Unas gafas cada vez, que con dos no se ve nada." },
   { id: "neck", label: "Cuello",  emoji: "🧣", note: "Una bufanda basta para ir calentito." },
-  { id: "back", label: "Espalda", emoji: "🎒", note: "La mochila va detrás, asomando por los lados." }
+  { id: "body", label: "Cuerpo",  emoji: "👕", note: "Camisetas, jerseys, vestidos y trajes: una prenda cada vez, combinable con todo lo demás." },
+  { id: "back", label: "Espalda", emoji: "🎒", note: "Mochilas, alas y capa van detrás, asomando por los lados." }
 ];
 var ACC_INFO = {
   cap:        { slot: "head", name: "Gorra",              emoji: "🧢" },
@@ -5737,7 +6004,18 @@ var ACC_INFO = {
   starshades: { slot: "eyes", name: "Gafas de estrella",  emoji: "⭐", shop: true },
   scarf:      { slot: "neck", name: "Bufanda",            emoji: "🧣" },
   rainbow:    { slot: "neck", name: "Bufanda arcoíris",   emoji: "🌈", shop: true },
-  backpack:   { slot: "back", name: "Mochila aventurera", emoji: "🎒", shop: true }
+  backpack:   { slot: "back", name: "Mochila aventurera", emoji: "🎒", shop: true },
+  "camiseta-rayas":   { slot: "body", name: "Camiseta de rayas",    emoji: "👕", shop: true },
+  "jersey-lana":      { slot: "body", name: "Jersey de lana",       emoji: "🧶", shop: true },
+  sudadera:           { slot: "body", name: "Sudadera con capucha", emoji: "👕", shop: true },
+  "vestido-fiesta":   { slot: "body", name: "Vestido de fiesta",    emoji: "👗", shop: true },
+  "chaqueta-vaquera": { slot: "body", name: "Chaqueta vaquera",     emoji: "🧥", shop: true },
+  "traje-elegante":   { slot: "body", name: "Traje elegante",       emoji: "🤵", shop: true },
+  "mochila-maiz":     { slot: "back", name: "Mochila de maíz",      emoji: "🌽", shop: true },
+  "mochila-cohete":   { slot: "back", name: "Mochila cohete",       emoji: "🚀", shop: true },
+  "alas-mariposa":    { slot: "back", name: "Alas de mariposa",     emoji: "🦋", shop: true },
+  "capa-heroe":       { slot: "back", name: "Capa de héroe",        emoji: "🦸", shop: true },
+  "alas-angel":       { slot: "back", name: "Alas de ángel",        emoji: "🪽", shop: true }
 };
 /* Los accesorios de temporada entran en su ranura como los demás:
    se pueden combinar y los ven también los demás jugadores. */
@@ -5748,7 +6026,7 @@ SEASONAL.forEach(function (def, m) {
     ACC_NAMES[acc.id] = acc.name.toLowerCase();
   });
 });
-function emptyAccs() { return { head: "", eyes: "", neck: "", back: "" }; }
+function emptyAccs() { return { head: "", eyes: "", neck: "", body: "", back: "" }; }
 /* Acepta el formato antiguo (un solo accesorio, texto) y el nuevo
    (objeto por ranuras). Valores desconocidos o de otra ranura se
    descartan: un remoto raro se dibuja sin romperse. */
@@ -5768,7 +6046,7 @@ function normalizeAccs(input) {
    el de cabeza si lo hay, y si no el primero que lleves. */
 function primaryAcc(accs) {
   accs = normalizeAccs(accs);
-  return accs.head || accs.eyes || accs.neck || accs.back || "none";
+  return accs.head || accs.eyes || accs.neck || accs.body || accs.back || "none";
 }
 function accsNames(accs) {
   accs = normalizeAccs(accs);
@@ -5879,7 +6157,8 @@ function seasonalAccSVG(accId, back) {
    Club Penguin pero despeinado: cuerpo ovalado, ojos grandes, pico
    y patitas naranjas, alitas y mechón. Contornos gruesos y suaves,
    colores planos. Es el mismo pollito en salas, menú, tienda,
-   perfil y minijuegos; de espaldas se ve la colita y la mochila.
+   perfil y minijuegos; de espaldas se ve la colita, la ropa y
+   lo que lleve en la espalda (mochila, alas o capa).
    frame: 0 y 1 son los pasos al caminar, 2 es quieto. */
 var INK = "#173f5f";
 function shadeHex(hex, f) {
@@ -5897,16 +6176,193 @@ function starPoints(cx, cy, rOut, rIn) {
   }
   return pts.join(" ");
 }
+
+/* ---------- Ropa del cuerpo (ranura «body», v2.13.0) ----------
+   Se dibuja sobre el torso y bajo las alitas, la bufanda y la
+   cara: de frente con sus detalles (bolsillo, pajarita, lazo) y
+   de espaldas con la costura o el lazo trasero. */
+function bodyClothesSVG(id, back) {
+  if (!id) return "";
+  var torso = "M24 86 Q60 76 96 86 C100 104 88 123 60 124 C32 123 20 104 24 86 Z";
+  function base(fill, path) {
+    return '<path d="' + (path || torso) + '" fill="' + fill + '" stroke="' + INK +
+      '" stroke-width="3.4" stroke-linejoin="round"/>';
+  }
+  var s = "";
+  if (id === "camiseta-rayas") {
+    s += base("#2a9d8f") +
+      '<path d="M22.5 96 Q60 88 97.5 96 L98.3 103 Q60 95 21.7 103 Z" fill="#ffffff"/>' +
+      '<path d="M23.5 110 Q60 102 96.5 110 C94 117 87 121.5 79 123.4 Q60 116.5 41 123.4 C33 121.5 26 117 23.5 110 Z" fill="#ffd93b"/>' +
+      '<path d="M43 81.5 Q60 89.5 77 81.5 L77 87.5 Q60 95.5 43 87.5 Z" fill="#21867a" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>';
+  } else if (id === "jersey-lana") {
+    s += base("#e63946") +
+      '<path d="M41 80.5 Q60 88.5 79 80.5 L79 88 Q60 96 41 88 Z" fill="#c92a3a" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<path d="M25 113 Q60 106 95 113 C92 119 85 122.5 76 123.8 Q60 118 44 123.8 C35 122.5 28 119 25 113 Z" fill="#c92a3a"/>';
+    [44, 60, 76].forEach(function (cx, i) {
+      s += '<polygon points="' + cx + ',96 ' + (cx + 7) + ',104 ' + cx + ',112 ' + (cx - 7) +
+        ',104" fill="' + (i === 1 ? "#ffd93b" : "#fff3b0") + '" stroke="#a31f30" stroke-width="2.2" stroke-linejoin="round"/>';
+    });
+    s += '<path d="M34 92 V112 M86 92 V112" stroke="#c92a3a" stroke-width="3" stroke-linecap="round" opacity=".7"/>';
+  } else if (id === "sudadera") {
+    /* Capucha tras la cabeza; de espaldas se ve entera */
+    s += '<path d="M33 90 Q30 66 60 65 Q90 66 87 90 Q60 79 33 90 Z" fill="#7c4dbd" stroke="' + INK +
+      '" stroke-width="3.2" stroke-linejoin="round"/>' + base("#9b72cf");
+    if (back) {
+      s += '<path d="M38 84 Q60 74 82 84 Q78 96 60 97 Q42 96 38 84 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>';
+    } else {
+      s += '<path d="M50 84 L46 99 M70 84 L74 99" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>' +
+        '<circle cx="46" cy="101" r="3" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
+        '<circle cx="74" cy="101" r="3" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
+        '<path d="M42 107 H78 L73 121 H47 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>';
+    }
+    s += '<path d="M25 115 Q60 108 95 115 C92 120 85 122.8 76 123.8 Q60 118.5 44 123.8 C35 122.8 28 120 25 115 Z" fill="#7c4dbd"/>';
+  } else if (id === "vestido-fiesta") {
+    s += base("#ff5d8f", "M33 84 Q60 76 87 84 L103 115 Q60 128 17 115 Z") +
+      '<path d="M28.5 96 Q60 89.5 91.5 96 L94.5 103.5 Q60 97 25.5 103.5 Z" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<circle cx="38" cy="110" r="3.4" fill="#ffffff" opacity=".9"/><circle cx="60" cy="114" r="3.4" fill="#ffffff" opacity=".9"/>' +
+      '<circle cx="82" cy="110" r="3.4" fill="#ffffff" opacity=".9"/><circle cx="49" cy="118" r="3" fill="#ffe3ec"/>' +
+      '<circle cx="71" cy="118" r="3" fill="#ffe3ec"/>' +
+      '<path d="M20 114 Q28 121 36 115 Q44 122 52 116 Q60 122 68 116 Q76 122 84 115 Q92 121 100 114" fill="none" stroke="#e6396b" stroke-width="3.4" stroke-linecap="round"/>';
+    if (back) {
+      s += '<ellipse cx="48" cy="99" rx="11" ry="7" transform="rotate(-22 48 99)" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6"/>' +
+        '<ellipse cx="72" cy="99" rx="11" ry="7" transform="rotate(22 72 99)" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6"/>' +
+        '<circle cx="60" cy="100" r="5" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/>';
+    } else {
+      s += '<path d="M44 81 Q60 88.5 76 81 Q68 90 60 90 Q52 90 44 81 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>';
+    }
+  } else if (id === "chaqueta-vaquera") {
+    s += base("#2b84d8");
+    if (back) {
+      s += '<path d="M26 95 Q60 87 94 95" fill="none" stroke="#ffd93b" stroke-width="2.8" stroke-dasharray="5 4" stroke-linecap="round"/>' +
+        '<path d="M60 84 V122" stroke="#1b6ac9" stroke-width="3.4"/>' +
+        '<path d="M25 114 Q60 107 95 114" fill="none" stroke="#ffd93b" stroke-width="2.8" stroke-dasharray="5 4" stroke-linecap="round"/>';
+    } else {
+      s += '<path d="M46 81 L60 110 L74 81 Q60 87.5 46 81 Z" fill="#fff3b0" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M46 81 L38 92 L48 96 L54 86 Z M74 81 L82 92 L72 96 L66 86 Z" fill="#1b6ac9" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M34 104 h13 v10 h-13 Z M73 104 h13 v10 H73 Z" fill="#1b6ac9" stroke="#ffd93b" stroke-width="2.4" stroke-dasharray="4 3"/>' +
+        '<circle cx="52" cy="112" r="2.6" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>' +
+        '<circle cx="68" cy="112" r="2.6" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>';
+    }
+  } else if (id === "traje-elegante") {
+    s += base("#334155");
+    if (back) {
+      s += '<path d="M60 84 V116" stroke="#1e293b" stroke-width="3.4"/>' +
+        '<path d="M52 116 L60 123 L68 116" fill="none" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>';
+    } else {
+      s += '<path d="M47 81 L60 113 L73 81 Q60 87.5 47 81 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M47 81 L37 93 L49 99 L55 86 Z M73 81 L83 93 L71 99 L65 86 Z" fill="#1e293b" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<polygon points="60,89 47,83 47,95" fill="#e63946" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<polygon points="60,89 73,83 73,95" fill="#e63946" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<circle cx="60" cy="89" r="3.6" fill="#c92a3a" stroke="' + INK + '" stroke-width="2.2"/>' +
+        '<path d="M78 103 l8 -3 v7 h-8 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<circle cx="60" cy="116" r="2.8" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>';
+    }
+  }
+  return s;
+}
+
+/* ---------- Objetos de espalda (ranura «back») ----------
+   Dos capas: la de detrás del cuerpo (asoma por los lados de
+   frente; alas y capa se ven siempre) y la de encima (correas y
+   broche de frente; mochila, cohete o capa enteros de espaldas,
+   sobre la ropa pero bajo las alitas). */
+function backBehindSVG(id, back) {
+  var s = "";
+  if (id === "backpack" && !back) {
+    s += '<rect x="12" y="56" width="96" height="62" rx="24" fill="#2a9d8f" stroke="' + INK + '" stroke-width="3.5"/>' +
+      '<rect x="12" y="56" width="96" height="20" rx="10" fill="#21867a"/>';
+  } else if (id === "mochila-maiz") {
+    s += '<ellipse cx="13" cy="47" rx="10" ry="19" transform="rotate(-30 13 47)" fill="#4caf2e" stroke="' + INK + '" stroke-width="3"/>' +
+      '<ellipse cx="107" cy="47" rx="10" ry="19" transform="rotate(30 107 47)" fill="#6fce7e" stroke="' + INK + '" stroke-width="3"/>' +
+      '<rect x="7" y="56" width="106" height="62" rx="25" fill="#ffd93b" stroke="' + INK + '" stroke-width="3.5"/>' +
+      '<path d="M15 68 v38 M105 68 v38" stroke="#f5b921" stroke-width="4" stroke-linecap="round"/>';
+  } else if (id === "mochila-cohete") {
+    s += '<rect x="7" y="50" width="23" height="60" rx="11.5" fill="#dbe7f3" stroke="' + INK + '" stroke-width="3.4"/>' +
+      '<rect x="90" y="50" width="23" height="60" rx="11.5" fill="#dbe7f3" stroke="' + INK + '" stroke-width="3.4"/>' +
+      '<path d="M7 62 a11.5 11.5 0 0 1 23 0 Z M90 62 a11.5 11.5 0 0 1 23 0 Z" fill="#e63946"/>' +
+      '<polygon points="10,104 2,122 16,116" fill="#e63946" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<polygon points="110,104 118,122 104,116" fill="#e63946" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>';
+  } else if (id === "alas-mariposa") {
+    s += '<path d="M58 76 C34 32 -12 24 -14 50 C-15 73 24 86 57 87 Z" fill="#b388e6" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<path d="M62 76 C86 32 132 24 134 50 C135 73 96 86 63 87 Z" fill="#b388e6" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<path d="M57 90 C25 83 -8 93 -4 112 C0 129 40 123 58 104 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<path d="M63 90 C95 83 128 93 124 112 C120 129 80 123 62 104 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<circle cx="8" cy="52" r="7" fill="#ffd93b"/><circle cx="112" cy="52" r="7" fill="#ffd93b"/>' +
+      '<circle cx="14" cy="108" r="5.5" fill="#ffffff"/><circle cx="106" cy="108" r="5.5" fill="#ffffff"/>';
+  } else if (id === "alas-angel") {
+    s += '<path d="M58 82 C41 38 2 24 -10 44 C0 48 -3 59 6 63 C-4 68 0 80 11 80 C3 90 16 103 34 100 C50 96 57 90 58 82 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<path d="M62 82 C79 38 118 24 130 44 C120 48 123 59 114 63 C124 68 120 80 109 80 C117 90 104 103 86 100 C70 96 63 90 62 82 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<path d="M48 72 C35 52 18 42 4 45 M48 87 C35 76 20 72 9 75 M72 72 C85 52 102 42 116 45 M72 87 C85 76 100 72 111 75" fill="none" stroke="#bcd9f2" stroke-width="3" stroke-linecap="round"/>';
+  } else if (id === "capa-heroe" && !back) {
+    s += '<path d="M37 68 C10 84 -2 110 4 132 Q24 123 42 131 L45 79 Z" fill="#e63946" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<path d="M83 68 C110 84 122 110 116 132 Q96 123 78 131 L75 79 Z" fill="#e63946" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<path d="M18 87 C10 103 9 117 13 127 M102 87 C110 103 111 117 107 127" fill="none" stroke="#c92a3a" stroke-width="3.4" stroke-linecap="round"/>';
+  }
+  return s;
+}
+function backOverSVG(id, back) {
+  var s = "";
+  if (!back) {
+    /* Correas o broche sobre el pecho, encima de la ropa */
+    if (id === "backpack" || id === "mochila-maiz" || id === "mochila-cohete") {
+      var strap = id === "backpack" ? "#21867a" : id === "mochila-maiz" ? "#4caf2e" : "#e63946";
+      s += '<path d="M35 62 Q31 92 38 116" fill="none" stroke="' + strap + '" stroke-width="8" stroke-linecap="round"/>' +
+        '<path d="M85 62 Q89 92 82 116" fill="none" stroke="' + strap + '" stroke-width="8" stroke-linecap="round"/>';
+      if (id === "mochila-cohete")
+        s += '<rect x="51" y="94" width="18" height="11" rx="4" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.6"/>';
+    } else if (id === "alas-mariposa" || id === "alas-angel") {
+      var harness = id === "alas-mariposa" ? "#9b72cf" : "#f2c14e";
+      s += '<path d="M36 66 Q33 92 39 112 M84 66 Q87 92 81 112" fill="none" stroke="' + harness + '" stroke-width="5.5" stroke-linecap="round"/>';
+    } else if (id === "capa-heroe") {
+      s += '<path d="M37 83 Q60 96 83 83" fill="none" stroke="#f5b921" stroke-width="4.4" stroke-linecap="round"/>' +
+        '<circle cx="37" cy="83" r="5.4" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.6"/>' +
+        '<circle cx="83" cy="83" r="5.4" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.6"/>';
+    }
+    return s;
+  }
+  /* De espaldas: el objeto entero, sobre la ropa */
+  if (id === "backpack") {
+    s += '<rect x="31" y="54" width="58" height="60" rx="17" fill="#2a9d8f" stroke="' + INK + '" stroke-width="3.5"/>' +
+      '<path d="M31 74 Q60 88 89 74 L89 62 Q89 54 81 54 L39 54 Q31 54 31 62 Z" fill="#21867a" stroke="' + INK + '" stroke-width="3"/>' +
+      '<rect x="45" y="88" width="30" height="19" rx="8" fill="#ffd93b" stroke="' + INK + '" stroke-width="3"/>' +
+      '<circle cx="60" cy="80" r="4.5" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.6"/>';
+  } else if (id === "mochila-maiz") {
+    s += '<ellipse cx="42" cy="48" rx="8" ry="15" transform="rotate(-24 42 48)" fill="#4caf2e" stroke="' + INK + '" stroke-width="3"/>' +
+      '<ellipse cx="78" cy="48" rx="8" ry="15" transform="rotate(24 78 48)" fill="#6fce7e" stroke="' + INK + '" stroke-width="3"/>' +
+      '<rect x="31" y="54" width="58" height="60" rx="19" fill="#ffd93b" stroke="' + INK + '" stroke-width="3.5"/>' +
+      '<path d="M45 58 V110 M60 56 V112 M75 58 V110 M34 72 H86 M33 88 H87 M36 102 H84" stroke="#f5b921" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<rect x="45" y="90" width="30" height="17" rx="8" fill="#4caf2e" stroke="' + INK + '" stroke-width="3"/>';
+  } else if (id === "mochila-cohete") {
+    s += '<rect x="31" y="50" width="21" height="60" rx="10.5" fill="#dbe7f3" stroke="' + INK + '" stroke-width="3.4"/>' +
+      '<rect x="68" y="50" width="21" height="60" rx="10.5" fill="#dbe7f3" stroke="' + INK + '" stroke-width="3.4"/>' +
+      '<path d="M31 63 a10.5 10.5 0 0 1 21 0 Z M68 63 a10.5 10.5 0 0 1 21 0 Z" fill="#e63946"/>' +
+      '<rect x="47" y="58" width="26" height="48" rx="11" fill="#e63946" stroke="' + INK + '" stroke-width="3.4"/>' +
+      '<circle cx="60" cy="76" r="8" fill="#bdeffd" stroke="' + INK + '" stroke-width="3"/>' +
+      '<polygon points="34,102 24,121 40,114" fill="#f28c28" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<polygon points="86,102 96,121 80,114" fill="#f28c28" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<path d="M38 110 h7 M75 110 h7" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>';
+  } else if (id === "alas-mariposa") {
+    s += '<ellipse cx="60" cy="90" rx="7.5" ry="17" fill="#6d4fa1" stroke="' + INK + '" stroke-width="3"/>' +
+      '<circle cx="60" cy="72" r="5.5" fill="#9b72cf" stroke="' + INK + '" stroke-width="2.6"/>';
+  } else if (id === "alas-angel") {
+    s += '<path d="M60 70 C52 84 52 100 60 112 C68 100 68 84 60 70 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M60 78 V104" stroke="#bcd9f2" stroke-width="3" stroke-linecap="round"/>';
+  } else if (id === "capa-heroe") {
+    s += '<path d="M34 72 Q60 62 86 72 C94 94 92 114 84 126 Q72 118 60 126 Q48 118 36 126 C28 114 26 94 34 72 Z" fill="#e63946" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
+      '<path d="M44 76 C40 94 41 110 45 120 M76 76 C80 94 79 110 75 120" fill="none" stroke="#c92a3a" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<polygon points="' + starPoints(60, 96, 14, 6.2) + '" fill="#ffd93b" stroke="#b97a08" stroke-width="2.8" stroke-linejoin="round"/>';
+  }
+  return s;
+}
+
 function chickSVG(colorId, accsInput, back, frame) {
   var c = colorOf(colorId), accs = normalizeAccs(accsInput);
   var dark = shadeHex(c.wing, 0.82), s = "";
   var footL = frame === 0 ? 121 : 127, footR = frame === 1 ? 121 : 127;
   s += '<svg viewBox="0 0 120 136" aria-hidden="true">';
-  /* Mochila: asoma por los lados (de frente) o llena la espalda */
-  if (accs.back === "backpack" && !back) {
-    s += '<rect x="12" y="56" width="96" height="62" rx="24" fill="#2a9d8f" stroke="' + INK + '" stroke-width="3.5"/>' +
-      '<rect x="12" y="56" width="96" height="20" rx="10" fill="#21867a"/>';
-  }
+  /* Espalda, capa trasera: mochilas y cohete asoman por los
+     lados, las alas se despliegan y la capa fluye por detrás */
+  s += backBehindSVG(accs.back, back);
   /* Colita de espaldas */
   if (back) {
     s += '<path d="M44 116 Q38 132 30 134 Q44 130 50 122 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
@@ -5931,13 +6387,11 @@ function chickSVG(colorId, accsInput, back, frame) {
     s += '<path d="M40 66 Q60 76 80 66 M38 84 Q60 95 82 84 M42 101 Q60 110 78 101" fill="none" stroke="' + dark +
       '" stroke-width="3.2" stroke-linecap="round" opacity=".65"/>';
   }
-  /* Mochila de espaldas, bien visible */
-  if (accs.back === "backpack" && back) {
-    s += '<rect x="31" y="54" width="58" height="60" rx="17" fill="#2a9d8f" stroke="' + INK + '" stroke-width="3.5"/>' +
-      '<path d="M31 74 Q60 88 89 74 L89 62 Q89 54 81 54 L39 54 Q31 54 31 62 Z" fill="#21867a" stroke="' + INK + '" stroke-width="3"/>' +
-      '<rect x="45" y="88" width="30" height="19" rx="8" fill="#ffd93b" stroke="' + INK + '" stroke-width="3"/>' +
-      '<circle cx="60" cy="80" r="4.5" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.6"/>';
-  }
+  /* Ropa del cuerpo sobre el torso (bajo alitas, bufanda y
+     cara) y, de espaldas, el objeto de espalda entero sobre
+     la ropa: mochila, cohete, capa o el centro de las alas */
+  s += bodyClothesSVG(accs.body, back);
+  if (back) s += backOverSVG(accs.back, true);
   /* LAS DOS alitas, sobre el cuerpo y bien visibles siempre:
      de frente y de espaldas, quieto, caminando, saludando (una
      saluda y la otra se ve), bailando, sentado y con accesorios.
@@ -5945,10 +6399,9 @@ function chickSVG(colorId, accsInput, back, frame) {
   s += '<path class="wing wing-l" d="M31 68 C16 74 8 94 12 112 C13.5 119 20 121 25 116 C33 108 36 88 34 74 C33.4 69.5 33 67.4 31 68 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
     '<path class="wing wing-r" d="M89 68 C104 74 112 94 108 112 C106.5 119 100 121 95 116 C87 108 84 88 86 74 C86.6 69.5 87 67.4 89 68 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
     '<path d="M24 82 C20 92 19 102 21 110 M96 82 C100 92 101 102 99 110" fill="none" stroke="' + dark + '" stroke-width="2.8" stroke-linecap="round" opacity=".7"/>';
-  if (accs.back === "backpack" && !back) {
-    /* Correas sobre el pecho */
-    s += '<path d="M35 62 Q31 92 38 116" fill="none" stroke="#21867a" stroke-width="8" stroke-linecap="round"/>' +
-      '<path d="M85 62 Q89 92 82 116" fill="none" stroke="#21867a" stroke-width="8" stroke-linecap="round"/>';
+  if (!back) {
+    /* Correas, arnés o broche de la capa sobre el pecho */
+    s += backOverSVG(accs.back, false);
   }
   if (!back) {
     /* Ojos grandes, mofletes y pico */
@@ -6090,6 +6543,17 @@ var ICONS = {
   barn: '<rect x="9" y="20" width="30" height="23" fill="#e63946" stroke="' + INK + '" stroke-width="2.8"/><polygon points="6,21 15,9 33,9 42,21" fill="#b01e4b" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><rect x="18" y="28" width="12" height="15" fill="#ffffff" stroke="' + INK + '" stroke-width="2.6"/><path d="M18 28 l12 15 M30 28 L18 43" stroke="#e63946" stroke-width="2.6"/><rect x="20" y="14" width="8" height="7" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/><path d="M5 43 h38" stroke="#2e8b57" stroke-width="3.6" stroke-linecap="round"/>',
   sled: '<path d="M8 34 Q8 42 17 42 H40" fill="none" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><path d="M13 33 h27 M18 33 v7 M33 33 v7" stroke="#b07a42" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="25" cy="23" rx="10" ry="11" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.6"/><circle cx="21.5" cy="20" r="1.8" fill="' + INK + '"/><circle cx="28.5" cy="20" r="1.8" fill="' + INK + '"/><path d="M21 25 Q25 23 29 25 Q27.5 29 25 29.4 Q22.5 29 21 25 Z" fill="#f59e0b" stroke="' + INK + '" stroke-width="2"/><path d="M6 14 h9 M3 21 h10 M7 28 h8" stroke="#5db2f0" stroke-width="3.4" stroke-linecap="round"/>',
   hide: '<polygon points="24,4 38,24 10,24" fill="#1f6e4a" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><polygon points="24,14 41,38 7,38" fill="#2e8b57" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M14 20 Q24 14 34 20 L30 13 Q24 10 18 13 Z" fill="#fff"/><ellipse cx="24" cy="33" rx="7.5" ry="8" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/><circle cx="21.5" cy="31" r="1.6" fill="' + INK + '"/><circle cx="26.5" cy="31" r="1.6" fill="' + INK + '"/><path d="M21 35 Q24 33.4 27 35 Q25.8 38 24 38.3 Q22.2 38 21 35 Z" fill="#f59e0b"/>',
+  shirt: '<path d="M17 8 L7 16 L12 24 L16 21 V41 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2 -2 V21 l4 3 5 -8 L31 8 Q24 14 17 8 Z" fill="#2a9d8f" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M16 28 h16 M16 35 h16" stroke="#ffffff" stroke-width="3.6"/>',
+  sweater: '<path d="M17 8 L7 16 L12 24 L16 21 V41 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2 -2 V21 l4 3 5 -8 L31 8 Q24 14 17 8 Z" fill="#e63946" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><polygon points="24,24 29,30 24,36 19,30" fill="#ffd93b" stroke="#a31f30" stroke-width="2" stroke-linejoin="round"/><path d="M17 9 Q24 14 31 9" fill="none" stroke="#c92a3a" stroke-width="3.4"/>',
+  hoodie: '<path d="M15 14 Q15 5 24 5 Q33 5 33 14" fill="none" stroke="#7c4dbd" stroke-width="5" stroke-linecap="round"/><path d="M17 11 L7 18 L12 26 L16 23 V41 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2 -2 V23 l4 3 5 -8 L31 11 Q24 16 17 11 Z" fill="#9b72cf" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M18 34 h12 l-2 8 h-8 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M21 17 l-1 6 M27 17 l1 6" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>',
+  dress: '<path d="M18 6 h12 l-2 11 9 22 a2 2 0 0 1 -2 3 H13 a2 2 0 0 1 -2 -3 l9 -22 Z" fill="#ff5d8f" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M19.5 17 h9 l1.2 5 H18.3 Z" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/><circle cx="19" cy="31" r="2.4" fill="#fff"/><circle cx="29" cy="34" r="2.4" fill="#fff"/><circle cx="24" cy="27" r="2.2" fill="#ffe3ec"/>',
+  jacket: '<path d="M17 8 L7 16 L12 24 L16 21 V41 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2 -2 V21 l4 3 5 -8 L31 8 Q24 14 17 8 Z" fill="#2b84d8" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M19 9 L24 20 L29 9 Q24 13 19 9 Z" fill="#fff3b0" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 20 V42" stroke="#1b6ac9" stroke-width="3"/><path d="M17 32 h5 M26 32 h5" stroke="#ffd93b" stroke-width="2.6" stroke-dasharray="3 2.4" stroke-linecap="round"/>',
+  suit: '<path d="M17 8 L7 16 L12 24 L16 21 V41 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2 -2 V21 l4 3 5 -8 L31 8 Q24 14 17 8 Z" fill="#334155" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M19 9 L24 24 L29 9 Q24 13 19 9 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/><polygon points="24,15 17,11.5 17,18.5" fill="#e63946" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/><polygon points="24,15 31,11.5 31,18.5" fill="#e63946" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="15" r="2.2" fill="#c92a3a"/>',
+  cornpack: '<ellipse cx="13" cy="14" rx="5" ry="10" transform="rotate(-26 13 14)" fill="#4caf2e" stroke="' + INK + '" stroke-width="2.4"/><ellipse cx="35" cy="14" rx="5" ry="10" transform="rotate(26 35 14)" fill="#6fce7e" stroke="' + INK + '" stroke-width="2.4"/><rect x="11" y="13" width="26" height="31" rx="11" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.8"/><path d="M19 16 v25 M24 15 v27 M29 16 v25 M13 24 h22 M13 33 h22" stroke="#f5b921" stroke-width="2.6"/><rect x="17" y="33" width="14" height="9" rx="4" fill="#4caf2e" stroke="' + INK + '" stroke-width="2.4"/>',
+  rocket: '<rect x="9" y="10" width="11" height="29" rx="5.5" fill="#dbe7f3" stroke="' + INK + '" stroke-width="2.6"/><rect x="28" y="10" width="11" height="29" rx="5.5" fill="#dbe7f3" stroke="' + INK + '" stroke-width="2.6"/><path d="M9 17 a5.5 5.5 0 0 1 11 0 Z M28 17 a5.5 5.5 0 0 1 11 0 Z" fill="#e63946"/><rect x="18" y="15" width="12" height="25" rx="6" fill="#e63946" stroke="' + INK + '" stroke-width="2.6"/><circle cx="24" cy="25" r="4" fill="#bdeffd" stroke="' + INK + '" stroke-width="2.2"/><polygon points="11,36 5,45 14,41" fill="#f28c28" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/><polygon points="37,36 43,45 34,41" fill="#f28c28" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>',
+  butterfly: '<path d="M23 22 C14 8 4 7 4 16 C4 24 13 26 23 25 Z" fill="#b388e6" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M25 22 C34 8 44 7 44 16 C44 24 35 26 25 25 Z" fill="#b388e6" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 27 C13 25 6 30 9 37 C12 43 20 38 23 32 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M25 27 C35 25 42 30 39 37 C36 43 28 38 25 32 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="24" cy="27" rx="3.4" ry="11" fill="#6d4fa1" stroke="' + INK + '" stroke-width="2.2"/><circle cx="13" cy="16" r="2.8" fill="#ffd93b"/><circle cx="35" cy="16" r="2.8" fill="#ffd93b"/>',
+  cape: '<path d="M15 8 Q24 4 33 8 C38 20 37 34 33 43 Q28.5 39 24 43 Q19.5 39 15 43 C11 34 10 20 15 8 Z" fill="#e63946" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><polygon points="' + starPoints(24, 24, 8, 3.6) + '" fill="#ffd93b" stroke="#b97a08" stroke-width="2" stroke-linejoin="round"/><circle cx="15" cy="8" r="3.4" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/><circle cx="33" cy="8" r="3.4" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>',
+  wings: '<path d="M23 26 C15 11 5 7 3 14 C7 17 6 21 10 23 C6 26 9 31 14 30 C11 35 17 38 23 34 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M25 26 C33 11 43 7 45 14 C41 17 42 21 38 23 C42 26 39 31 34 30 C37 35 31 38 25 34 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M18 24 C14 18 10 15 7 16 M30 24 C34 18 38 15 41 16" fill="none" stroke="#bcd9f2" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="24" cy="40" rx="7" ry="4.6" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/>',
   home: '<path d="M7 24 L24 8 L41 24" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21 V40 a2 2 0 0 0 2 2 h20 a2 2 0 0 0 2 -2 V21" fill="#ffe3ba" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M20 42 V30 a4 4 0 0 1 8 0 v12" fill="#8a5a2b" stroke="' + INK + '" stroke-width="2.6"/><path d="M9 20 Q24 8 39 20 L36 24 Q24 14 12 24 Z" fill="#fff"/>'
 };
 function iconSVG(name) {
@@ -6097,8 +6561,14 @@ function iconSVG(name) {
 }
 var ACC_ICON = { cap: "cap", bow: "bow", straw: "hat", party: "confetti",
   crown: "crown", glasses: "glasses", starshades: "star", scarf: "scarf",
-  rainbow: "rainbow", backpack: "pack" };
-var SLOT_ICON = { head: "cap", eyes: "glasses", neck: "scarf", back: "pack" };
+  rainbow: "rainbow", backpack: "pack",
+  "camiseta-rayas": "shirt", "jersey-lana": "sweater", sudadera: "hoodie",
+  "vestido-fiesta": "dress", "chaqueta-vaquera": "jacket",
+  "traje-elegante": "suit", "mochila-maiz": "cornpack",
+  "mochila-cohete": "rocket", "alas-mariposa": "butterfly",
+  "capa-heroe": "cape", "alas-angel": "wings" };
+var SLOT_ICON = { head: "cap", eyes: "glasses", neck: "scarf",
+  body: "shirt", back: "pack" };
 SEASONAL.forEach(function (def, m) {
   seasonalAccs(def, m).forEach(function (acc) { ACC_ICON[acc.id] = acc.icon; });
 });
@@ -8648,7 +9118,7 @@ var STAMP_DEFS = [
   { id: "compra", icon: "bag", color: "#e6396b", bg: "#ffe3ec",
     name: "De compras", hint: "Compra un accesorio o un color en la tienda." },
   { id: "look", icon: "glasses", color: "#2b84d8", bg: "#e3f1fd",
-    name: "Look completo", hint: "Lleva un accesorio en las 4 ranuras a la vez." },
+    name: "Look completo", hint: "Lleva algo en las 5 ranuras a la vez: cabeza, ojos, cuello, cuerpo y espalda." },
   { id: "mision", icon: "medal", color: "#6d4fa1", bg: "#f1eafd",
     name: "Misión cumplida", hint: "Completa y reclama la misión del día." },
   { id: "mascota", icon: "paw", color: "#14707a", bg: "#ddf3f5",
@@ -8974,7 +9444,7 @@ function stampEvent(type, data) {
   } else if (type === "buy") {
     grantStamp("compra");
   } else if (type === "slots") {
-    if (data.count >= 4) grantStamp("look");
+    if (data.count >= 5) grantStamp("look");
   } else if (type === "missionClaim") {
     grantStamp("mision");
   } else if (type === "pet") {
@@ -9120,7 +9590,7 @@ if (fishCount > 0) grantStamp("primer-pez", true);
 if (bestFish && bestFish.maiz >= 25) grantStamp("pez-dorado", true); /* dorado = 25; el de colores (10) no cuenta */
 if (raceWins > 0) { grantStamp("campeon", true); grantStamp("podio", true); }
 if (ownedItems.length > 0) grantStamp("compra", true);
-if (accsNames(me.accs).length >= 4) grantStamp("look", true);
+if (accsNames(me.accs).length >= 5) grantStamp("look", true);
 if (Object.keys(petsState.owned).length > 0) grantStamp("mascota", true);
 Object.keys(petsState.owned).forEach(function (id) {
   var kd = petDef(id) && petDef(id).kind;
@@ -9181,7 +9651,7 @@ function createActorEl(a) {
    con pasitos de patitas al caminar. Solo se redibuja si cambia algo. */
 function updateActorLook(a, frame) {
   var accs = normalizeAccs(a.accs || a.acc);
-  var base = a.color + "|" + accs.head + "," + accs.eyes + "," + accs.neck + "," + accs.back;
+  var base = a.color + "|" + accs.head + "," + accs.eyes + "," + accs.neck + "," + accs.body + "," + accs.back;
   var key = "cp|" + base + "|" + (a.dir || "front") + "|" + frame;
   if (a._lookKey === key) return;
   a._lookKey = key;
@@ -9533,18 +10003,18 @@ function interactHomePet(st) {
 
 /* ---------- Bots del barrio ---------- */
 var BOT_DEFS = [
-  { name: "Plumita", color: "rosa",    accs: { head: "bow", neck: "rainbow" },              zone: "plaza" },
-  { name: "Tito",    color: "celeste", accs: { head: "cap", back: "backpack" },              zone: "tiendas", pet: { id: "toby", name: "Bobby" } },
+  { name: "Plumita", color: "rosa",    accs: { head: "bow", body: "vestido-fiesta" },         zone: "plaza" },
+  { name: "Tito",    color: "celeste", accs: { head: "cap", body: "camiseta-rayas", back: "mochila-cohete" }, zone: "tiendas", pet: { id: "toby", name: "Bobby" } },
   { name: "Lola",    color: "crema",   accs: { head: "straw", neck: "scarf" },               zone: "cafe", pet: { id: "nieve", name: "Copito" } },
-  { name: "Coco",    color: "naranja", accs: { head: "party", eyes: "glasses" },             zone: "disco", pet: { id: "buho", name: "Ulu" } },
-  { name: "Nube",    color: "menta",   accs: { eyes: "starshades" },                         zone: "parque" },
+  { name: "Coco",    color: "naranja", accs: { head: "party", eyes: "glasses", body: "traje-elegante" }, zone: "disco", pet: { id: "buho", name: "Ulu" } },
+  { name: "Nube",    color: "menta",   accs: { eyes: "starshades", back: "alas-angel" },      zone: "parque" },
   { name: "Pío",     color: "amarillo",accs: { head: "cap", neck: "scarf", back: "backpack" }, zone: "parque" },
   { name: "Copito",  color: "celeste", accs: { head: "cap", neck: "scarf" },                zone: "pista" },
   { name: "Brisa",   color: "rosa",    accs: { head: "bow", eyes: "starshades" },           zone: "pista", pet: { id: "pingu", name: "Desliz" } },
-  { name: "Marina",  color: "celeste", accs: { eyes: "glasses", neck: "scarf" },            zone: "faro" },
+  { name: "Marina",  color: "celeste", accs: { eyes: "glasses", neck: "scarf", body: "jersey-lana" }, zone: "faro" },
   { name: "Pico",    color: "crema",   accs: { head: "cap", neck: "scarf" },                zone: "montana" },
-  { name: "Tula",    color: "rosa",    accs: { head: "straw" },                              zone: "granja", pet: { id: "nieve", name: "Mota" } },
-  { name: "Pina",    color: "menta",   accs: { head: "bow", back: "backpack" },              zone: "bosque" }
+  { name: "Tula",    color: "rosa",    accs: { head: "straw", body: "chaqueta-vaquera", back: "mochila-maiz" }, zone: "granja", pet: { id: "nieve", name: "Mota" } },
+  { name: "Pina",    color: "menta",   accs: { head: "bow", body: "sudadera", back: "alas-mariposa" }, zone: "bosque" }
 ];
 var BOT_PHRASES = [
   "¡Pío pío! 🐣", "Hoy se gana maíz pescando 🎣", "Me encanta esta plaza 💛",
@@ -9867,7 +10337,18 @@ $("#quickBackdrop").addEventListener("pointerdown", function () { toggleQuickBar
    al abrir el teclado (y en iOS además se desplaza): antes eso
    encogía toda la escena. Ahora --vvh conserva el alto sin
    teclado, la sala no se recalcula y la barra de chat se
-   traslada justo encima del teclado con --keyboard-shift. */
+   traslada justo encima del teclado con --keyboard-shift.
+   v2.12.1: el desplazamiento era inset + offsetTop y además
+   todo el juego se movía con --vv-top; en iOS eso peleaba con
+   el desplazamiento que hace Safari para enseñar la caja, la
+   caja salía de la zona visible y el teclado se cerraba solo
+   al escribir. Ahora el juego no se mueve, la barra sube
+   exactamente lo que tapa el teclado (inset) y el alto
+   estable no se toca mientras la caja tiene el foco, para que
+   los valores intermedios de la animación del teclado no lo
+   dejen encogido. El teclado solo se cierra al enviar o al
+   tocar fuera de la barra. */
+var chatFocused = false;
 function updateViewportHeight(forceStable) {
   var vv = window.visualViewport;
   var visualH = vv ? vv.height : window.innerHeight;
@@ -9883,9 +10364,11 @@ function updateViewportHeight(forceStable) {
   var inset = 0;
   if (coarse && vv) {
     inset = Math.max(0, stableViewportH - (visualH + offsetTop));
-    if (inset <= 80) {
+    if (inset <= 80 && !chatFocused && !keyboardOpen) {
       /* Barra del navegador que aparece/desaparece, no teclado:
-         el alto útil manda y la escena se adapta como siempre */
+         el alto útil manda y la escena se adapta como siempre.
+         Con la caja enfocada no se toca: son los pasos
+         intermedios de la animación del teclado. */
       stableViewportH = Math.round(visualH + offsetTop);
       inset = 0;
     }
@@ -9895,10 +10378,10 @@ function updateViewportHeight(forceStable) {
   }
   keyboardInset = Math.round(inset);
   keyboardOpen = keyboardInset > 80;
-  keyboardShift = keyboardOpen ? keyboardInset + Math.round(offsetTop) : 0;
+  keyboardShift = keyboardOpen ? keyboardInset : 0;
   var rootStyle = document.documentElement.style;
   rootStyle.setProperty("--vvh", Math.round(stableViewportH) + "px");
-  rootStyle.setProperty("--vv-top", Math.round(offsetTop) + "px");
+  rootStyle.setProperty("--vv-top", "0px");
   rootStyle.setProperty("--keyboard-inset", keyboardInset + "px");
   rootStyle.setProperty("--keyboard-shift", keyboardShift + "px");
   document.body.classList.toggle("keyboard-open", keyboardOpen);
@@ -9906,18 +10389,36 @@ function updateViewportHeight(forceStable) {
 }
 updateViewportHeight(true);
 if (window.visualViewport) {
+  var vvScrollQueued = false;
   window.visualViewport.addEventListener("scroll", function () {
-    updateViewportHeight();
+    if (vvScrollQueued) return;
+    vvScrollQueued = true;
+    requestAnimationFrame(function () {
+      vvScrollQueued = false;
+      updateViewportHeight();
+    });
   });
 }
 $("#chatInput").addEventListener("focus", function () {
+  chatFocused = true;
   toggleQuickBar(false);
   setTimeout(updateViewportHeight, 60);
   setTimeout(updateViewportHeight, 350);
 });
 $("#chatInput").addEventListener("blur", function () {
+  chatFocused = false;
   setTimeout(updateViewportHeight, 60);
   setTimeout(updateViewportHeight, 350);
+});
+/* Tocar «Decir» o «Social» no debe robar el foco a la caja:
+   sin esto, iOS cierra el teclado en cuanto tocas el botón.
+   El clic sigue llegando igual (enviar / abrir Social). */
+["#sendBtn", "#quickBtn"].forEach(function (sel) {
+  var btn = $(sel);
+  if (!btn) return;
+  btn.addEventListener("pointerdown", function (e) {
+    if (chatFocused) e.preventDefault();
+  });
 });
 
 /* ---------- Tarjeta de jugador ---------- */
@@ -10234,19 +10735,30 @@ function renderShop() {
   $("#removeColorBtn").style.display = colorOf(me.color).shop ? "" : "none";
   var grid = $("#shopGrid");
   grid.innerHTML = "";
-  /* Catálogo mensual: lo de este mes primero, luego lo de siempre
-     y al final lo de temporada que ya es tuyo de otros meses */
+  /* Catálogo por secciones: lo de este mes primero, luego la
+     ropa del cuerpo y lo de la espalda (cada sección empieza
+     página nueva en la revista), después lo de siempre y al
+     final lo de temporada que ya es tuyo de otros meses */
   var season = currentSeason();
   $("#shopMagMonth").textContent = "📅 " + season.monthName + " · " + season.emoji + " " + season.theme;
+  function slotOfItem(i) {
+    return i.kind === "acc" && ACC_INFO[i.value] ? ACC_INFO[i.value].slot : "";
+  }
   var shopList = SHOP_ITEMS_ALL.filter(function (i) { return i.seasonal === season.month; })
-    .concat(SHOP_ITEMS)
+    .concat(SHOP_ITEMS.filter(function (i) { return slotOfItem(i) === "body"; }))
+    .concat(SHOP_ITEMS.filter(function (i) { return slotOfItem(i) === "back"; }))
+    .concat(SHOP_ITEMS.filter(function (i) {
+      return slotOfItem(i) !== "body" && slotOfItem(i) !== "back";
+    }))
     .concat(SHOP_ITEMS_ALL.filter(function (i) {
       return i.seasonal !== undefined && i.seasonal !== season.month && isOwned(i);
     }));
   var shopSection = "";
   shopList.forEach(function (item) {
     var section = item.seasonal === season.month ? "season"
-      : item.seasonal !== undefined ? "owned" : "regular";
+      : item.seasonal !== undefined ? "owned"
+      : slotOfItem(item) === "body" ? "body"
+      : slotOfItem(item) === "back" ? "back" : "regular";
     if (section !== shopSection) {
       shopSection = section;
       var head = document.createElement("div");
@@ -10254,6 +10766,12 @@ function renderShop() {
       if (section === "season")
         head.innerHTML = "📅 " + season.monthName.charAt(0).toUpperCase() + season.monthName.slice(1) + " " + season.emoji + " " + season.theme +
           "<small>Solo este mes · lo comprado es tuyo para siempre</small>";
+      else if (section === "body")
+        head.innerHTML = "👕 Ropa para el cuerpo" +
+          "<small>Camisetas, jerseys, vestidos y trajes: se combinan con gorra, gafas, bufanda y espalda.</small>";
+      else if (section === "back")
+        head.innerHTML = "🎒 Para la espalda" +
+          "<small>Mochilas, alas y capa: de frente asoman por los lados y de espaldas se ven enteras.</small>";
       else if (section === "owned")
         head.innerHTML = "📅 De temporada, ya tuyo" +
           "<small>Lo compraste en su mes y sigue siendo tuyo.</small>";
@@ -10488,10 +11006,81 @@ function ensureAudio() {
       var data = noiseBuf.getChannelData(0);
       for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     }
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    /* iOS deja el contexto en "suspended" al nacer y en
+       "interrupted" tras llamadas, Siri o cambiar de app:
+       hay que reanudar en ambos casos, no solo en suspended.
+       Sin esto la música no arrancaba en el iPhone aunque los
+       efectos (que reintentan en cada toque) sí sonaran. */
+    if (audioCtx.state !== "running" && audioCtx.state !== "closed") {
+      var resumed = audioCtx.resume();
+      if (resumed && resumed.catch) resumed.catch(function () {});
+    }
     return true;
   } catch (e) { return false; }
 }
+/* iPhone con el interruptor de silencio puesto: Safari silencia
+   WebAudio salvo que la sesión de audio sea de «reproducción».
+   Un <audio> silencioso en bucle, arrancado con el gesto de
+   entrar, cambia la sesión y la música suena como en cualquier
+   juego. Solo en iOS; si el sonido está apagado, no se reproduce. */
+var silentAudioEl = null;
+var isIOSDevice = /iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function silentWavUri() {
+  var rate = 8000, seconds = 1, samples = rate * seconds;
+  var bytes = new Uint8Array(44 + samples * 2);
+  var view = new DataView(bytes.buffer);
+  function writeText(offset, text) {
+    for (var i = 0; i < text.length; i++)
+      bytes[offset + i] = text.charCodeAt(i);
+  }
+  writeText(0, "RIFF"); view.setUint32(4, 36 + samples * 2, true);
+  writeText(8, "WAVEfmt "); view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  writeText(36, "data"); view.setUint32(40, samples * 2, true);
+  var binary = "";
+  for (var j = 0; j < bytes.length; j += 8192)
+    binary += String.fromCharCode.apply(null,
+      bytes.subarray(j, Math.min(j + 8192, bytes.length)));
+  return "data:audio/wav;base64," + btoa(binary);
+}
+function startSilentAudio() {
+  if (!isIOSDevice || !soundOn) return;
+  try {
+    if (!silentAudioEl) {
+      silentAudioEl = document.createElement("audio");
+      silentAudioEl.setAttribute("playsinline", "");
+      silentAudioEl.loop = true;
+      silentAudioEl.preload = "auto";
+      silentAudioEl.src = silentWavUri();
+    }
+    if (silentAudioEl.paused) {
+      var played = silentAudioEl.play();
+      if (played && played.catch) played.catch(function () {});
+    }
+  } catch (e) {}
+}
+function stopSilentAudio() {
+  try {
+    if (silentAudioEl && !silentAudioEl.paused) silentAudioEl.pause();
+  } catch (e) {}
+}
+/* Desbloqueo con cualquier gesto: el primer toque crea y
+   reanuda el contexto (en la portada ya, para que al entrar
+   la música arranque al momento) y, si ya estás en la isla y
+   la música se había parado al volver de otra app, la retoma. */
+function unlockAudioFromGesture() {
+  if (!soundOn) return;
+  startSilentAudio();
+  if (!ensureAudio()) return;
+  if (entered && (!musicTimer ||
+      (audioCtx && audioCtx.state !== "running")))
+    startMusic(me.zone);
+}
+document.addEventListener("pointerdown", unlockAudioFromGesture, true);
+document.addEventListener("touchend", unlockAudioFromGesture, true);
 function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 /* Una nota con envolvente suave. dest: "music" o "sfx". */
 function tone(freq, at, dur, type, peak, dest, slideTo) {
@@ -10801,10 +11390,16 @@ function musicScheduler() {
 MUSIC.faroInt = MUSIC.faro; /* dentro suena la misma calma */
 function startMusic(zoneId) {
   if (!soundOn || !entered || !ensureAudio()) return;
-  if (musicZone === zoneId && musicTimer) return;
+  startSilentAudio();
+  /* Si el contexto quedó suspendido/interrumpido (volver de
+     otra app en iOS), el temporizador sigue vivo pero no suena
+     nada: no vale el «ya está sonando», hay que reanudar. */
+  if (musicZone === zoneId && musicTimer &&
+      audioCtx.state === "running") return;
   var token = ++musicToken;
   var begin = function () {
     if (token !== musicToken || !soundOn || !entered) return;
+    ensureAudio();
     musicZone = zoneId;
     musicStep = 0;
     musicNextAt = audioCtx.currentTime + 0.06;
@@ -10852,6 +11447,7 @@ $("#soundBtn").addEventListener("click", function () {
   store.set("sound", soundOn);
   applySoundSetting();
   if (soundOn) {
+    startSilentAudio();
     ensureAudio();
     if (audioCtx && masterGain) {
       try {
@@ -10864,6 +11460,7 @@ $("#soundBtn").addEventListener("click", function () {
     if (entered) startMusic(me.zone);
   } else {
     stopMusic();
+    stopSilentAudio();
     if (audioCtx && masterGain) {
       try {
         masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
@@ -11140,7 +11737,7 @@ function netSendPresence() {
     /* Conjunto equipado por ranuras (nuevo) + accesorio principal
        (antiguo): un jugador con la versión anterior ve al menos
        el de cabeza y no se rompe. */
-    accs: { head: me.accs.head, eyes: me.accs.eyes, neck: me.accs.neck, back: me.accs.back },
+    accs: { head: me.accs.head, eyes: me.accs.eyes, neck: me.accs.neck, body: me.accs.body, back: me.accs.back },
     acc: primaryAcc(me.accs),
     zone: me.zone, x: +me.x.toFixed(1), y: +me.y.toFixed(1),
     facing: me.facing, sitting: me.sitting,
@@ -11373,14 +11970,42 @@ function basicNetMessageOk(msg) {
     return false;
   if (msg.t === "social") {
     if (!validPlayerId(msg.to)) return false;
-    if (["confetti", "snowball", "postcard", "friendReq", "friendRes"]
+    if (["confetti", "snowball", "postcard", "friendReq", "friendRes",
+         "friendRemove", "nestVote", "nestVotes"]
         .indexOf(msg.kind) < 0)
       return false;
     if (msg.kind === "postcard" &&
         (typeof msg.text !== "string" || !msg.text.trim() || msg.text.length > 160))
       return false;
     if (msg.nest !== undefined && typeof msg.nest !== "boolean") return false;
-    if (msg.kind === "friendReq" || msg.kind === "friendRes") {
+    if (msg.kind === "nestVote") {
+      /* Voto a un nido: dueño por nombre y 1-5 estrellas */
+      if (typeof msg.owner !== "string" || !msg.owner.trim() ||
+          msg.owner.length > 32) return false;
+      if (Math.floor(msg.stars) !== msg.stars ||
+          msg.stars < 1 || msg.stars > 5) return false;
+    }
+    if (msg.kind === "nestVotes") {
+      /* Recuento que comparte un pollito: lista acotada de votos
+         {dueño, votante, estrellas, cuándo} para fusionar con el
+         tuyo sin contar dos veces al mismo votante */
+      if (!Array.isArray(msg.votes) || msg.votes.length > 40)
+        return false;
+      for (var vi = 0; vi < msg.votes.length; vi++) {
+        var v = msg.votes[vi];
+        if (!v || typeof v !== "object" || Array.isArray(v) ||
+            typeof v.owner !== "string" || !v.owner.trim() ||
+            v.owner.length > 32 ||
+            typeof v.voter !== "string" || !v.voter.trim() ||
+            v.voter.length > 32 ||
+            Math.floor(v.stars) !== v.stars ||
+            v.stars < 1 || v.stars > 5 ||
+            typeof v.at !== "number" || !isFinite(v.at) ||
+            v.at < 0 || v.at > Date.now() + 5 * 60 * 1000) return false;
+      }
+    }
+    if (msg.kind === "friendReq" || msg.kind === "friendRes" ||
+        msg.kind === "friendRemove") {
       if (!validPlayerId(msg.reqId)) return false;
       if (msg.kind === "friendRes" && typeof msg.accepted !== "boolean")
         return false;
@@ -11539,7 +12164,9 @@ function processNetMessage(msg) {
     if (!ok || !entered || actors[msg.id] !== a) return;
     if (alreadySeenSeq(a, msg)) return;
     var rateType = msg.t === "social" &&
-      (msg.kind === "friendReq" || msg.kind === "friendRes")
+      (msg.kind === "friendReq" || msg.kind === "friendRes" ||
+       msg.kind === "friendRemove" || msg.kind === "nestVote" ||
+       msg.kind === "nestVotes")
       ? "friend" : msg.t;
     if (!takeRateToken(a, rateType)) return;
     a.lastSeen = Date.now();
@@ -11564,7 +12191,15 @@ function processNetMessage(msg) {
          versiones anteriores ignoran estos mensajes, y aquí solo
          se aceptan con firma (o de versiones antiguas, con los
          límites anti-spam de siempre) y sin estar silenciado. */
-      if (msg.to === myId && !isMutedActor(a)) {
+      /* El aviso de baja y los votos de nido se aplican aunque
+         tengas silenciado a quien los manda: no enseñan texto
+         suyo, solo mantienen tu lista y el recuento al día. */
+      if (msg.to === myId && (msg.kind === "friendRemove" ||
+          msg.kind === "nestVote" || msg.kind === "nestVotes")) {
+        if (msg.kind === "friendRemove") receiveFriendRemoval(a);
+        else if (msg.kind === "nestVote") receiveNestVote(a, msg);
+        else receiveNestVotes(a, msg);
+      } else if (msg.to === myId && !isMutedActor(a)) {
         if (msg.kind === "confetti" && actorVisible(a)) {
           spawnParticles(me, "🎉", 6);
           spawnParticles(me, "✨", 4);
@@ -12405,6 +13040,128 @@ function awardMaiz(n, silent, sourceEl) {
     setAllBalances(maizTotal);
     if (!silent) sfx("coin");
   }
+}
+/* ---------- Modo admin (solo en este dispositivo) ----------
+   Se activa con un código de 4 caracteres desde el final de
+   «Mi pollito» y queda guardado en este dispositivo hasta
+   desactivarlo ahí mismo. Con el modo activo, el comando de
+   chat /admin-coins +cantidad añade maíces sin enviarse a los
+   demás; sin el modo, ese comando no hace nada. El código no
+   se escribe en ningún texto visible del juego. Es una puerta
+   discreta para las monedas locales de este dispositivo, no
+   una credencial de ninguna cuenta ni de ningún servidor: el
+   saldo ya vive solo en el navegador de cada jugador. En la
+   página no viaja el código, solo su huella PBKDF2 con sal:
+   comprobarlo cuesta lo suyo y leer el código fuente no lo
+   revela. */
+var ADMIN_COIN_CAP = 100000;
+var adminMode = store.get("adminMode", false) === true;
+var ADMIN_VERIFIER = {
+  salt: "hcmaCROunsXNXaYRh5zFZg==",
+  hash: "69QiVt7z4g8Z1P04DLic2St1gtjQLFBPn4tUaHWYfx8=",
+  iterations: 600000
+};
+function adminB64Bytes(b64) {
+  var bin = atob(b64), out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function adminCodeOk(value) {
+  var code = String(value || "").trim().toUpperCase();
+  if (!window.crypto || !crypto.subtle || !window.TextEncoder)
+    return Promise.resolve(null); /* sin WebCrypto no se puede comprobar */
+  return crypto.subtle.importKey("raw",
+      new TextEncoder().encode(code), "PBKDF2", false, ["deriveBits"])
+    .then(function (key) {
+      return crypto.subtle.deriveBits({
+        name: "PBKDF2", hash: "SHA-256",
+        salt: adminB64Bytes(ADMIN_VERIFIER.salt),
+        iterations: ADMIN_VERIFIER.iterations
+      }, key, 256);
+    })
+    .then(function (bits) {
+      var got = new Uint8Array(bits),
+          want = adminB64Bytes(ADMIN_VERIFIER.hash), diff = 0;
+      for (var i = 0; i < want.length; i++) diff |= got[i] ^ want[i];
+      return diff === 0;
+    })
+    .catch(function () { return null; });
+}
+function renderAdminBox(message, warn) {
+  var status = $("#adminStatus"), form = $("#adminForm"),
+      offBtn = $("#adminOffBtn"), msg = $("#adminMsg");
+  if (!status || !form || !offBtn || !msg) return;
+  status.textContent = adminMode
+    ? "Modo admin activo en este dispositivo."
+    : "Modo admin desactivado.";
+  status.className = adminMode ? "on" : "";
+  form.hidden = adminMode;
+  offBtn.hidden = !adminMode;
+  msg.textContent = message || "";
+  msg.className = warn ? "warn" : "";
+}
+function setAdminMode(on, message) {
+  adminMode = !!on;
+  store.set("adminMode", adminMode);
+  renderAdminBox(message || (adminMode
+    ? "Modo admin activado en este dispositivo."
+    : "Modo admin desactivado en este dispositivo."));
+}
+$("#adminToggleBtn").addEventListener("click", function () {
+  var panel = $("#adminPanel");
+  var show = panel.hidden;
+  panel.hidden = !show;
+  this.setAttribute("aria-expanded", String(show));
+  if (show) {
+    renderAdminBox("");
+    if (!adminMode) $("#adminCode").focus();
+  }
+});
+$("#adminForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var input = $("#adminCode"), btn = $("#adminActivateBtn");
+  var value = input.value;
+  input.value = "";
+  btn.disabled = true;
+  renderAdminBox("Comprobando el código…");
+  adminCodeOk(value).then(function (ok) {
+    btn.disabled = false;
+    if (ok === true) {
+      setAdminMode(true);
+      sfx("sparkle");
+    } else if (ok === false) {
+      renderAdminBox("Código no válido.", true);
+      input.focus();
+    } else {
+      renderAdminBox("Este navegador no puede comprobar el código.", true);
+    }
+  });
+});
+$("#adminOffBtn").addEventListener("click", function () {
+  setAdminMode(false);
+});
+renderAdminBox("");
+/* Devuelve true si el texto era el comando admin (se consume
+   siempre y nunca viaja como chat). Sin modo admin no hace
+   nada: ni monedas ni aviso. */
+function handleAdminChatCommand(rawText) {
+  var text = String(rawText || "").trim();
+  if (!/^\/admin-coins(?:\s|$)/i.test(text)) return false;
+  if (!adminMode) return true;
+  var m = /^\/admin-coins\s+\+(\d+)$/i.exec(text);
+  var amount = m ? parseInt(m[1], 10) : 0;
+  if (!m || !(amount >= 1) || amount > ADMIN_COIN_CAP) {
+    queueToast("corn", "Comando admin no válido",
+      "Escribe /admin-coins +cantidad, con un número entero entre 1 y " +
+      ADMIN_COIN_CAP + ".", null);
+    return true;
+  }
+  var before = maizTotal;
+  awardMaiz(amount);
+  var added = maizTotal - before;
+  queueToast("corn", "🌽 +" + added + (added === 1 ? " maíz" : " maíces") + " (admin)",
+    "Saldo actualizado: " + maizAmount(maizTotal) + ".", null);
+  return true;
 }
 function fishRecordText() {
   var t = "Peces pescados: " + fishCount;
@@ -15799,12 +16556,12 @@ function buildCoverChicks() {
   if (!host || host.children.length) return;
   var flock = [
     { color: "celeste", accs: { eyes: "glasses" }, left: 10, bottom: 34, w: 15, say: "" },
-    { color: "rosa", accs: { head: "bow" }, left: 25, bottom: 8, w: 19, say: "¡Hola!" },
+    { color: "rosa", accs: { head: "bow", body: "vestido-fiesta" }, left: 25, bottom: 8, w: 19, say: "¡Hola!" },
     { color: "amarillo", accs: { head: "cap", neck: "scarf" }, left: 45, bottom: 16, w: 23, say: "¡Pío!" },
     { color: "menta", accs: { head: "straw" }, left: 63, bottom: 6, w: 18, say: "" },
     { color: "naranja", accs: { head: "party" }, left: 78, bottom: 30, w: 15, say: "🎉" },
-    { color: "crema", accs: { neck: "rainbow" }, left: 90, bottom: 10, w: 17, say: "" },
-    { color: "lila", accs: { head: "crown" }, left: 35, bottom: 42, w: 12, say: "" }
+    { color: "crema", accs: { neck: "rainbow", back: "alas-mariposa" }, left: 90, bottom: 10, w: 17, say: "" },
+    { color: "lila", accs: { head: "crown", body: "traje-elegante", back: "capa-heroe" }, left: 35, bottom: 42, w: 12, say: "" }
   ];
   flock.forEach(function (c, i) {
     var el = document.createElement("div");
@@ -16149,6 +16906,7 @@ $("#enterBtn").addEventListener("click", function () {
   gameEl.setAttribute("aria-hidden", "false");
   entered = true;
   byeSent = false;
+  seedMyVotesInTally();
   try { $("#world").focus({ preventScroll: true }); } catch (e) {}
   brokerIdx = 0;
   setZone("plaza", false);
@@ -16174,6 +16932,7 @@ $("#exitBtn").addEventListener("click", function () {
   entered = false;
   setSnowballMode(false, false);
   stopMusic();
+  stopSilentAudio();
   setDecorateMode(false);
   closeTopMenu(false);
   closePlayerCard();
@@ -16471,6 +17230,24 @@ var friendResOut = (function () {
   });
   return out;
 })();
+/* Avisos de «te he quitado de mi lista» pendientes de entregar:
+   si la otra persona no está en la isla, el aviso se guarda aquí
+   y sale en cuanto coincidan los dos en línea (el relevo no
+   guarda mensajes para quien está fuera). */
+var friendRemoveOut = (function () {
+  var raw = store.get("friendRemoveOut", []), out = [], seen = {};
+  if (!Array.isArray(raw)) return out;
+  raw.slice(0, 20).forEach(function (r) {
+    if (!r || typeof r !== "object") return;
+    var name = cleanDisplayName(r.name, "", 16);
+    if (!name || seen[name.toLowerCase()] || !validPlayerId(r.reqId))
+      return;
+    seen[name.toLowerCase()] = true;
+    out.push({ name: name, reqId: r.reqId,
+      at: cleanCount(r.at, 9999999999999) });
+  });
+  return out;
+})();
 var friendDeclines = (function () {
   var raw = store.get("friendDeclines", []), out = [], seen = {};
   if (!Array.isArray(raw)) return out;
@@ -16484,7 +17261,13 @@ var friendDeclines = (function () {
   });
   return out;
 })();
-/* Estrellitas de nidos: tu nota personal, solo en este dispositivo */
+/* Estrellitas de nidos: nestRatings guarda TU voto a cada nido
+   (uno por nido, bloqueado al votar) y nestVoteTally el
+   recuento que conoces: votos por dueño y votante, compartidos
+   por el relevo entre quienes coinciden en línea. Sin servidor,
+   el recuento es el que ha llegado a este dispositivo: si el
+   dueño o algún votante no ha coincidido contigo, sus votos
+   pueden faltar hasta que os encontréis en la isla. */
 var nestRatings = (function () {
   var raw = store.get("nestRatings", {}), out = {};
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
@@ -16503,10 +17286,39 @@ function saveFriendRequests() {
   store.set("friendReqIn", friendReqIn);
   store.set("friendReqOut", friendReqOut);
   store.set("friendResOut", friendResOut);
+  store.set("friendRemoveOut", friendRemoveOut);
   store.set("friendDeclines", friendDeclines);
 }
 function saveNestRatings() { store.set("nestRatings", nestRatings); }
-saveFriendRequests(); saveNestRatings(); /* saneado */
+var nestVoteTally = (function () {
+  var raw = store.get("nestVoteTally", {}), out = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  Object.keys(raw).slice(0, 80).forEach(function (key) {
+    var entry = raw[key];
+    if (!entry || typeof entry !== "object" ||
+        !entry.votes || typeof entry.votes !== "object" ||
+        Array.isArray(entry.votes)) return;
+    var owner = cleanDisplayName(entry.name, "", 16);
+    if (!owner || owner.toLowerCase() !== key) return;
+    var votes = {};
+    Object.keys(entry.votes).slice(0, 100).forEach(function (vKey) {
+      var v = entry.votes[vKey];
+      if (!v || typeof v !== "object") return;
+      var voter = cleanDisplayName(v.name, "", 16);
+      var stars = Math.floor(Number(v.stars) || 0);
+      if (!voter || voter.toLowerCase() !== vKey ||
+          voter.toLowerCase() === key || stars < 1 || stars > 5)
+        return;
+      votes[vKey] = { name: voter, stars: stars,
+        at: cleanCount(v.at, 9999999999999) };
+    });
+    if (Object.keys(votes).length)
+      out[key] = { name: owner, votes: votes };
+  });
+  return out;
+})();
+function saveNestVoteTally() { store.set("nestVoteTally", nestVoteTally); }
+saveFriendRequests(); saveNestRatings(); saveNestVoteTally(); /* saneado */
 function friendKey(name) { return String(name || "").toLowerCase(); }
 function pendingIn(name) {
   return friendReqIn.filter(function (r) {
@@ -16532,7 +17344,17 @@ function setFriendCooldown(name) {
   friendDeclines = friendDeclines.slice(-40);
   saveFriendRequests();
 }
+function clearQueuedFriendRemoval(name) {
+  var before = friendRemoveOut.length;
+  friendRemoveOut = friendRemoveOut.filter(function (r) {
+    return friendKey(r.name) !== friendKey(name);
+  });
+  if (friendRemoveOut.length !== before) saveFriendRequests();
+}
 function addFriendRecord(name, color, accs) {
+  /* Si volvéis a ser amigos, un aviso de baja aún sin entregar
+     ya no debe salir: os borraría la amistad nueva. */
+  clearQueuedFriendRemoval(name);
   var existing = friendsState.filter(function (f) {
     return friendKey(f.name) === friendKey(name);
   })[0];
@@ -16573,6 +17395,61 @@ function queueFriendResponse(name, reqId, accepted) {
     accepted: accepted === true, at: Date.now() });
   friendResOut = friendResOut.slice(-20);
   saveFriendRequests();
+}
+/* Quitar a un amigo es mutuo, como aceptarlo: se avisa por el
+   relevo para que también desaparezcas de su lista. Si no está
+   en la isla (o su versión aún no entiende el aviso), el aviso
+   queda guardado y se entrega en cuanto coincidáis en línea;
+   el relevo no guarda mensajes para quien está fuera, así que
+   hasta ese momento seguirás en su lista. Las versiones
+   antiguas ignoran el aviso sin romperse. */
+function queueFriendRemoval(name) {
+  var online = onlineActorByName(name);
+  var reqId = "fr" + Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 8);
+  if (online && versionAtLeastPatch(online.version, 2, 12, 1) &&
+      sendFriendMessage("friendRemove", online.id, reqId))
+    return "sent";
+  friendRemoveOut = friendRemoveOut.filter(function (r) {
+    return friendKey(r.name) !== friendKey(name);
+  });
+  friendRemoveOut.push({ name: name, reqId: reqId, at: Date.now() });
+  friendRemoveOut = friendRemoveOut.slice(-20);
+  saveFriendRequests();
+  return "queued";
+}
+function removeFriendMutual(name) {
+  friendsState = friendsState.filter(function (f) {
+    return friendKey(f.name) !== friendKey(name);
+  });
+  saveFriends();
+  friendReqIn = friendReqIn.filter(function (r) {
+    return friendKey(r.name) !== friendKey(name);
+  });
+  friendReqOut = friendReqOut.filter(function (r) {
+    return friendKey(r.name) !== friendKey(name);
+  });
+  saveFriendRequests();
+  return queueFriendRemoval(name);
+}
+function receiveFriendRemoval(a) {
+  if (!a || a.kind !== "remote") return;
+  var wasFriend = isFriend(a.name);
+  friendsState = friendsState.filter(function (f) {
+    return friendKey(f.name) !== friendKey(a.name);
+  });
+  friendReqIn = friendReqIn.filter(function (r) {
+    return friendKey(r.name) !== friendKey(a.name);
+  });
+  friendReqOut = friendReqOut.filter(function (r) {
+    return friendKey(r.name) !== friendKey(a.name);
+  });
+  saveFriends();
+  saveFriendRequests();
+  if (wasFriend)
+    queueToast("star", "⭐ " + a.name + " te ha quitado de su lista",
+      "Ya no estáis en la lista de amigos de ninguno de los dos. Podéis seguir jugando y saludándoos en la isla.", null);
+  refreshFriendUI();
 }
 function requestFriend(a) {
   if (!a || a.kind !== "remote") return;
@@ -16755,6 +17632,20 @@ function receiveFriendResponse(a, reqId, accepted) {
    una vez tu petición pendiente (por si recargaste la página) */
 function onRemoteSeenForFriends(a) {
   if (!a || a.kind !== "remote" || !versionAtLeast(a.version, 2, 12)) return;
+  /* Aviso de baja guardado: sale en cuanto coincidís en línea
+     y su versión ya lo entiende (2.12.1 o más) */
+  if (versionAtLeastPatch(a.version, 2, 12, 1)) {
+    var removal = friendRemoveOut.filter(function (r) {
+      return friendKey(r.name) === friendKey(a.name);
+    })[0];
+    if (removal &&
+        sendFriendMessage("friendRemove", a.id, removal.reqId)) {
+      friendRemoveOut = friendRemoveOut.filter(function (r) {
+        return r !== removal;
+      });
+      saveFriendRequests();
+    }
+  }
   var queued = friendResOut.filter(function (r) {
     return friendKey(r.name) === friendKey(a.name);
   })[0];
@@ -16767,26 +17658,154 @@ function onRemoteSeenForFriends(a) {
     a._friendReqResent = true;
     sendFriendMessage("friendReq", a.id, out.reqId);
   }
+  /* Recuento de votos de nidos: al coincidir con alguien se
+     comparte una vez lo que cada uno conoce y se fusiona sin
+     duplicar votantes. */
+  if (!a._nestVotesShared) {
+    a._nestVotesShared = true;
+    seedMyVotesInTally();
+    shareNestVotesTo(a);
+  }
 }
 function nestRatingFor(name) {
   var r = nestRatings[friendKey(name)];
   return r ? r.stars : 0;
 }
+/* Tus votos de antes (guardados como nota personal) cuentan
+   también en el recuento, como voto tuyo. */
+function seedMyVotesInTally() {
+  var changed = false;
+  Object.keys(nestRatings).forEach(function (key) {
+    var r = nestRatings[key];
+    if (recordNestVote(r.name, me.name, r.stars, r.at || Date.now()))
+      changed = true;
+  });
+  if (changed) saveNestVoteTally();
+  return changed;
+}
+function recordNestVote(owner, voter, stars, at) {
+  owner = cleanDisplayName(owner, "", 16);
+  voter = cleanDisplayName(voter, "", 16);
+  stars = Math.floor(Number(stars) || 0);
+  at = cleanCount(at, 9999999999999) || Date.now();
+  if (!owner || !voter || stars < 1 || stars > 5 ||
+      friendKey(owner) === friendKey(voter)) return false;
+  var oKey = friendKey(owner), vKey = friendKey(voter);
+  var entry = nestVoteTally[oKey];
+  if (!entry) {
+    if (Object.keys(nestVoteTally).length >= 80) return false;
+    entry = nestVoteTally[oKey] = { name: owner, votes: {} };
+  }
+  var existing = entry.votes[vKey];
+  if (existing) {
+    /* Un voto por votante: si llega otra versión del mismo
+       voto, manda la más antigua, la primera que dio. */
+    if (at >= existing.at) return false;
+    entry.votes[vKey] = { name: voter, stars: stars, at: at };
+    return true;
+  }
+  if (Object.keys(entry.votes).length >= 100) return false;
+  entry.votes[vKey] = { name: voter, stars: stars, at: at };
+  return true;
+}
+function nestTallyFor(name) {
+  var entry = nestVoteTally[friendKey(name)];
+  var sum = 0, count = 0;
+  if (entry) Object.keys(entry.votes).forEach(function (vKey) {
+    sum += entry.votes[vKey].stars;
+    count++;
+  });
+  return { sum: sum, count: count,
+    avg: count ? sum / count : 0 };
+}
+function nestTallyText(name) {
+  var t = nestTallyFor(name);
+  if (!t.count) return "Sin votos aún";
+  return "★ " + t.avg.toFixed(1).replace(".", ",") + " · " +
+    t.count + (t.count === 1 ? " voto" : " votos");
+}
+function nestVoteRecords() {
+  var records = [];
+  Object.keys(nestVoteTally).forEach(function (oKey) {
+    var entry = nestVoteTally[oKey];
+    Object.keys(entry.votes).forEach(function (vKey) {
+      var v = entry.votes[vKey];
+      records.push({ owner: entry.name, voter: v.name,
+        stars: v.stars, at: v.at });
+    });
+  });
+  records.sort(function (a, b) { return b.at - a.at; });
+  return records.slice(0, 40);
+}
+function shareNestVotesTo(a) {
+  if (!a || a.kind !== "remote" || !netOnline ||
+      !versionAtLeastPatch(a.version, 2, 12, 1)) return false;
+  var records = nestVoteRecords();
+  if (!records.length || !canSendNestVote()) return false;
+  netSend({ t: "social", kind: "nestVotes", to: a.id, votes: records });
+  return true;
+}
+function broadcastNestVotes() {
+  Object.keys(actors).map(function (id) { return actors[id]; })
+    .filter(function (a) { return a.kind === "remote"; })
+    .slice(0, 12)
+    .forEach(function (a) { shareNestVotesTo(a); });
+}
+function refreshNestVoteUI() {
+  updateNestRateBox();
+  if ($("#friends").classList.contains("show")) renderNestList();
+}
+function receiveNestVote(a, msg) {
+  if (!a || a.kind !== "remote") return;
+  var changed = recordNestVote(msg.owner, a.name, msg.stars, Date.now());
+  if (!changed) return;
+  saveNestVoteTally();
+  if (friendKey(msg.owner) === friendKey(me.name))
+    queueToast("star", "⭐ " + a.name + " ha votado tu nido",
+      "Te ha puesto " + "★".repeat(msg.stars) + ". Tu nido va " +
+      nestTallyText(me.name) + " en el recuento que conoce este dispositivo.",
+      "sparkle");
+  refreshNestVoteUI();
+  broadcastNestVotes();
+}
+function receiveNestVotes(a, msg) {
+  if (!a || a.kind !== "remote" || !Array.isArray(msg.votes)) return;
+  var changed = false;
+  msg.votes.forEach(function (v) {
+    if (recordNestVote(v.owner, v.voter, v.stars, v.at)) changed = true;
+  });
+  if (!changed) return;
+  saveNestVoteTally();
+  refreshNestVoteUI();
+}
+/* Votar un nido: una sola vez. Tu voto queda marcado y
+   bloqueado en este dispositivo (también tras recargar), entra
+   en el recuento y se comparte con el dueño y con quienes
+   estén conectados para que su recuento lo incluya. */
 function setNestRating(name, stars) {
-  if (!name || friendKey(name) === friendKey(me.name)) return;
-  nestRatings[friendKey(name)] = { name: name, stars: stars, at: Date.now() };
+  if (!name || friendKey(name) === friendKey(me.name)) return false;
+  if (nestRatingFor(name)) return false; /* ya votado: bloqueado */
+  nestRatings[friendKey(name)] =
+    { name: name, stars: stars, at: Date.now() };
   var keys = Object.keys(nestRatings);
   if (keys.length > 80) delete nestRatings[keys[0]];
   saveNestRatings();
-  updateNestRateBox();
-  if ($("#friends").classList.contains("show")) renderNestList();
+  recordNestVote(name, me.name, stars, Date.now());
+  saveNestVoteTally();
+  var owner = onlineActorByName(name);
+  if (owner && netOnline && canSendNestVote())
+    netSend({ t: "social", kind: "nestVote", to: owner.id,
+      owner: name, stars: stars });
+  broadcastNestVotes();
+  refreshNestVoteUI();
+  return true;
 }
 function nestStarButtons(name, current) {
   var wrap = document.createElement("span");
   wrap.className = "nest-stars";
   var label = document.createElement("span");
   label.className = "nest-stars-label";
-  label.textContent = current ? "Tu nota:" : "Califica:";
+  label.textContent = current ? "Tu voto:" : "Califica:";
   wrap.appendChild(label);
   for (var i = 1; i <= 5; i++) {
     (function (stars) {
@@ -16794,14 +17813,29 @@ function nestStarButtons(name, current) {
       b.type = "button";
       b.className = "nest-rate-star" + (stars <= current ? " on" : "");
       b.textContent = "★";
-      b.setAttribute("aria-label",
-        "Poner " + stars + (stars === 1 ? " estrella" : " estrellas") +
-        " al nido de " + name);
+      if (current) {
+        /* Ya votado: tu voto queda marcado y bloqueado */
+        b.disabled = true;
+        b.setAttribute("aria-label",
+          "Ya votaste el nido de " + name + " con " + current +
+          (current === 1 ? " estrella" : " estrellas") +
+          ". No se puede volver a votar.");
+      } else {
+        b.setAttribute("aria-label",
+          "Votar " + stars + (stars === 1 ? " estrella" : " estrellas") +
+          " al nido de " + name + ". Solo se puede votar una vez.");
+        b.addEventListener("click", function () {
+          setNestRating(name, stars);
+        });
+      }
       b.setAttribute("aria-pressed", String(stars === current));
-      b.addEventListener("click", function () { setNestRating(name, stars); });
       wrap.appendChild(b);
     })(i);
   }
+  var tally = document.createElement("span");
+  tally.className = "nest-tally";
+  tally.textContent = nestTallyText(name);
+  wrap.appendChild(tally);
   return wrap;
 }
 function updateNestRateBox() {
@@ -16814,8 +17848,8 @@ function updateNestRateBox() {
   }
   var current = nestRatingFor(host.name);
   $("#nestRateLabel").textContent = current
-    ? "Tu nota: " + "★".repeat(current)
-    : "Califica este nido";
+    ? nestTallyText(host.name) + " · Tu voto " + "★".repeat(current)
+    : "Califica este nido · " + nestTallyText(host.name);
   var stars = $("#nestRateStars");
   stars.innerHTML = "";
   for (var i = 1; i <= 5; i++) {
@@ -16824,15 +17858,26 @@ function updateNestRateBox() {
       b.type = "button";
       b.className = "nest-rate-star" + (n <= current ? " on" : "");
       b.textContent = "★";
-      b.setAttribute("aria-label",
-        "Poner " + n + (n === 1 ? " estrella" : " estrellas") +
-        " al nido de " + host.name);
+      if (current) {
+        b.disabled = true;
+        b.setAttribute("aria-label",
+          "Ya votaste este nido con " + current +
+          (current === 1 ? " estrella" : " estrellas") +
+          ". No se puede volver a votar.");
+      } else {
+        b.setAttribute("aria-label",
+          "Votar " + n + (n === 1 ? " estrella" : " estrellas") +
+          " al nido de " + host.name + ". Solo se puede votar una vez.");
+        b.addEventListener("click", function () {
+          if (setNestRating(host.name, n))
+            queueToast("star",
+              "⭐ Nido de " + host.name + ": " + "★".repeat(n),
+              "Tu voto queda bloqueado y entra en el recuento: " +
+              nestTallyText(host.name) +
+              ". Se comparte con quienes estén conectados.", null);
+        });
+      }
       b.setAttribute("aria-pressed", String(n === current));
-      b.addEventListener("click", function () {
-        setNestRating(host.name, n);
-        queueToast("star", "⭐ Nido de " + host.name + ": " + "★".repeat(n),
-          "Tu nota personal queda guardada en este dispositivo.", null);
-      });
       stars.appendChild(b);
     })(i);
   }
@@ -16857,7 +17902,8 @@ function nestRowsSignature(rows) {
     return [a.name, a.zone, a.color, JSON.stringify(a.accs || {}),
       a.nest && a.nest.style,
       a.nest && a.nest.placed && a.nest.placed.length,
-      nestRatingFor(a.name), isFriend(a.name) ? 1 : 0].join("|");
+      nestRatingFor(a.name), nestTallyText(a.name),
+      isFriend(a.name) ? 1 : 0].join("|");
   }).join(";");
 }
 function renderNestList() {
@@ -16887,6 +17933,18 @@ function renderNestList() {
         a.zone === "faroInt" ? "en el Faro" : ZONES[a.zone].name);
     info.appendChild(nm); info.appendChild(meta);
     if (!a.me) info.appendChild(nestStarButtons(a.name, nestRatingFor(a.name)));
+    else {
+      var ownTally = document.createElement("span");
+      ownTally.className = "nest-stars";
+      var ownLabel = document.createElement("span");
+      ownLabel.className = "nest-stars-label";
+      ownLabel.textContent = "Votos de tu nido:";
+      var ownText = document.createElement("span");
+      ownText.className = "nest-tally";
+      ownText.textContent = nestTallyText(a.name);
+      ownTally.appendChild(ownLabel); ownTally.appendChild(ownText);
+      info.appendChild(ownTally);
+    }
     var btns = document.createElement("div");
     btns.className = "friend-btns";
     var visit = document.createElement("button");
@@ -17052,12 +18110,12 @@ function toggleFriend(a) {
     return;
   }
   if (isFriend(a.name)) {
-    friendsState = friendsState.filter(function (f) {
-      return friendKey(f.name) !== friendKey(a.name);
-    });
-    saveFriends();
+    var removal = removeFriendMutual(a.name);
     queueToast("star", "⭐ " + a.name + " ya no está en tu lista",
-      "Esto solo quita tu lista. Para volver a ser amigos, envíale una petición y tendrá que aceptarla.", null);
+      removal === "sent"
+        ? "También desapareces de su lista: la amistad es mutua al aceptarla y al quitarla. Para volver a ser amigos, envíale una petición y tendrá que aceptarla."
+        : "Se le avisará para que también desaparezcas de su lista en cuanto coincidan los dos en la isla; hasta entonces seguirás en la suya, porque el relevo no guarda avisos para quien está fuera. Para volver a ser amigos, envíale una petición y tendrá que aceptarla.",
+      null);
     refreshFriendUI();
     return;
   }
@@ -17134,11 +18192,13 @@ function renderFriends() {
     remove.textContent = "Quitar";
     remove.setAttribute("aria-label", "Quitar a " + f.name + " de tu lista de amigos");
     remove.addEventListener("click", function () {
-      friendsState = friendsState.filter(function (x) { return x !== f; });
-      saveFriends();
+      var removal = removeFriendMutual(f.name);
       updateFriendsHint();
       renderFriends();
-      friendsMessage(f.name + " ya no está en tu lista de amigos.");
+      friendsMessage(f.name + " ya no está en tu lista de amigos." +
+        (removal === "sent"
+          ? " También desapareces de la suya."
+          : " Se le avisará para que también desaparezcas de la suya en cuanto coincidan los dos en la isla; hasta entonces seguirás en su lista."));
     });
     btns.appendChild(remove);
     row.appendChild(thumb); row.appendChild(info); row.appendChild(btns);
@@ -18030,6 +19090,12 @@ document.querySelectorAll(".action-btn").forEach(function (b) {
 $("#chatbar").addEventListener("submit", function (e) {
   e.preventDefault();
   var input = $("#chatInput");
+  /* Comando admin: se consume aquí y nunca se envía como chat */
+  if (handleAdminChatCommand(input.value)) {
+    input.value = "";
+    input.blur();
+    return;
+  }
   var text = filterText(input.value).trim().slice(0, 80);
   if (!text) return;
   if (!canSendChat()) {
@@ -18189,9 +19255,15 @@ window.addEventListener("pagehide", sendBye);
 window.addEventListener("beforeunload", sendBye);
 document.addEventListener("visibilitychange", function () {
   if (document.hidden) {
-    if (audioCtx && audioCtx.state === "running") audioCtx.suspend();
+    if (audioCtx && audioCtx.state === "running") {
+      var suspended = audioCtx.suspend();
+      if (suspended && suspended.catch) suspended.catch(function () {});
+    }
   } else {
     if (entered && netOnline) netSendPresence();
+    /* Al volver, iOS puede no dejar reanudar sin un toque:
+       se intenta ya y, si no, el primer toque lo retoma
+       (unlockAudioFromGesture). */
     if (entered && soundOn && ensureAudio()) startMusic(me.zone);
   }
 });
