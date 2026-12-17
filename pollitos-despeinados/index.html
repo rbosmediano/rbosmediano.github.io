@@ -4560,6 +4560,111 @@
     .in-phone .place-tiendas .map-label{transform:translateX(-6px)}
   }
 
+  /* ---------- v2.14.0: ropa a medida, Manos, votos pequeños
+     arriba a la derecha y la Biblioteca ---------- */
+  /* Lo que llevas en la aleta se mueve con ella al saludar,
+     bailar, caminar, reír y sentarse: el giro nace en el
+     agarre (102,104 del dibujo del pollito). */
+  .hand-item{transform-box:view-box;transform-origin:102px 104px}
+  .actor.walking .hand-item{animation:handSway .36s ease-in-out infinite}
+  @keyframes handSway{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-6deg)}}
+  .actor.waving .hand-item{animation:handWave .42s ease-in-out 4}
+  @keyframes handWave{0%,100%{transform:rotate(-58deg)}50%{transform:rotate(-88deg)}}
+  .actor.dancing .hand-item{animation:handDance .45s ease-in-out infinite}
+  @keyframes handDance{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-42deg)}}
+  .actor.laughing .hand-item{animation:handLaugh .18s ease-in-out infinite}
+  @keyframes handLaugh{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-12deg)}}
+  .actor.sitting .hand-item{transform:rotate(-14deg)}
+  body.no-anim .hand-item{animation:none!important}
+  @media (prefers-reduced-motion:reduce){.hand-item{animation:none!important}}
+  /* Vestidor con 8 partes: cuatro botones a cada lado */
+  .slot-pos-head{top:12px;left:12px}
+  .slot-pos-eyes{top:102px;left:12px}
+  .slot-pos-body{top:192px;left:12px}
+  .slot-pos-plumas{bottom:12px;left:12px}
+  .slot-pos-neck{top:12px;right:12px}
+  .slot-pos-hands{top:102px;right:12px}
+  .slot-pos-back{top:192px;right:12px}
+  .slot-pos-mascota{bottom:12px;right:12px}
+  @media (max-width:640px){
+    .slot-pos-head,.slot-pos-neck{top:9px}
+    .slot-pos-eyes,.slot-pos-hands{top:94px}
+    .slot-pos-body,.slot-pos-back{top:179px}
+    .slot-pos-head,.slot-pos-eyes,.slot-pos-body,.slot-pos-plumas{left:9px}
+    .slot-pos-neck,.slot-pos-hands,.slot-pos-back,.slot-pos-mascota{right:9px}
+    .slot-pos-plumas,.slot-pos-mascota{bottom:9px}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .slot-pos-head,.slot-pos-neck{top:8px}
+    .slot-pos-eyes,.slot-pos-hands{top:86px}
+    .slot-pos-body,.slot-pos-back{top:164px}
+    .slot-pos-plumas,.slot-pos-mascota{bottom:8px}
+  }
+  /* Votos del nido visitado: cajita pequeña arriba a la
+     derecha, solo puntuación y número de votos, con las
+     estrellitas discretas debajo para votar una vez. */
+  #nestRateBox{
+    top:10px;right:10px;bottom:auto;left:auto;z-index:60;
+    flex-direction:column;align-items:flex-end;gap:0;
+    padding:5px 8px 4px;border-radius:16px;border-width:2.5px;
+    font-size:12.5px;line-height:1.15;max-width:calc(100% - 20px);
+  }
+  #nestRateLabel{white-space:nowrap;text-align:right}
+  #nestRateStars{display:flex;align-items:center}
+  #nestRateBox .nest-rate-star{width:25px;height:25px;font-size:18px}
+  @media (max-width:700px) and (orientation:portrait){
+    #nestRateBox{top:8px;right:8px;padding:4px 7px 3px;font-size:11.5px}
+    #nestRateBox .nest-rate-star{width:23px;height:23px;font-size:16.5px}
+  }
+  /* Biblioteca: edificio entrable, puerta de salida y atril
+     de cuentos, como el resto de edificios y carteles */
+  #bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn{
+    position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer;
+  }
+  #bibliotecaBtn:focus-visible,#bibliotecaDoorBtn:focus-visible,#bookStandBtn:focus-visible{
+    outline:3px solid var(--yellow);outline-offset:-3px;
+  }
+  #world.room-biblioteca #stage{background:linear-gradient(#f3e2c7,#e8cfa3 56%,#8a5a2b)}
+  .place-biblioteca{--place:#8a5a2b;--place-soft:#f7ead2;left:36%;top:56%}
+  .place-biblioteca .map-label{transform:translateX(-6px)}
+  .in-phone .place-biblioteca{left:48%;top:67%}
+  .in-phone .place-biblioteca .map-label{transform:none}
+  @media (max-aspect-ratio:1/1){
+    .place-biblioteca{left:48%;top:67%}
+    .place-biblioteca .map-label{transform:none}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .place-biblioteca{left:36%;top:56%}
+    .in-phone .place-biblioteca .map-label{transform:translateX(-6px)}
+  }
+  /* Libro de cuentos de la Biblioteca */
+  #libraryBook .modal-card{max-width:640px;border-color:#8a5a2b;box-shadow:0 20px 48px rgba(80,45,5,.45),0 6px 0 #6e4a22}
+  #libraryBook .modal-head{background:linear-gradient(#b07a42,#8a5a2b);border-bottom-color:#6e4a22}
+  .book-shelf{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:13px}
+  .book-spine{
+    flex:1 1 118px;min-height:52px;border:3px solid var(--blue-d);border-radius:13px;
+    padding:7px 9px;font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px;
+    line-height:1.15;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer;
+    box-shadow:0 3px 0 rgba(0,0,0,.3),inset 4px 0 0 rgba(255,255,255,.35);
+  }
+  .book-spine.sel{outline:3.5px solid #ffd93b;outline-offset:1px}
+  .book-page{
+    background:linear-gradient(#fffaf0,#fff3d6);border:3.5px solid #d9b96a;border-radius:18px;
+    padding:17px 19px 15px;box-shadow:inset 0 0 0 4px #fffdf6,0 4px 0 rgba(138,90,43,.35);
+  }
+  .book-page h3{margin:0 0 4px;font-family:"Fredoka",sans-serif;font-size:23px;color:#6e4a22;line-height:1.15}
+  .book-author{margin:0 0 11px;font-size:13px;font-weight:900;color:#a07a3f}
+  .book-page p{margin:0 0 10px;font-size:16.5px;font-weight:700;line-height:1.55;color:#4a3319}
+  .book-page p:last-child{margin-bottom:2px}
+  .book-nav{display:flex;gap:10px;margin-top:14px}
+  .book-nav .big-btn{flex:1;min-height:48px}
+  @media (max-width:560px){
+    .book-spine{flex-basis:calc(50% - 4px);font-size:13.5px;min-height:48px}
+    .book-page{padding:14px 15px 12px}
+    .book-page h3{font-size:20px}
+    .book-page p{font-size:15.5px}
+  }
+
 </style>
 </head>
 <body>
@@ -4622,15 +4727,18 @@
     <button id="catchSignBtn" type="button" aria-label="Jugar a Atrapa el maíz en el huerto" title="Atrapa el maíz" style="display:none"></button>
     <button id="memorySignBtn" type="button" aria-label="Jugar a Memoria de la isla" title="Memoria de la isla" style="display:none"></button>
     <button id="cafeBtn" type="button" aria-label="Entrar en la Cafetería" title="Cafetería" style="display:none"></button>
+    <button id="bibliotecaBtn" type="button" aria-label="Entrar en la Biblioteca" title="Biblioteca" style="display:none"></button>
     <button id="discoBtn" type="button" aria-label="Entrar en la Discoteca" title="Discoteca" style="display:none"></button>
     <button id="danceSignBtn" type="button" aria-label="Jugar al Concurso de baile" title="Concurso de baile" style="display:none"></button>
     <button id="sledSignBtn" type="button" aria-label="Jugar a la Bajada en trineo" title="Bajada en trineo" style="display:none"></button>
     <button id="hideSignBtn" type="button" aria-label="Jugar al Escondite" title="Escondite" style="display:none"></button>
     <button id="faroDoorBtn" type="button" aria-label="Entrar en el Faro" title="Entrar en el Faro" style="display:none"></button>
+    <button id="bibliotecaDoorBtn" type="button" aria-label="Salir de la Biblioteca a la Plaza central" title="Salir a la Plaza" style="display:none"></button>
+    <button id="bookStandBtn" type="button" aria-label="Abrir los cuentos de la Biblioteca" title="Cuentos de la isla" style="display:none"></button>
     <button id="decorateBtn" type="button" style="display:none">🛋️ Decorar mi nido</button>
     <div id="nestRateBox" hidden>
-      <span id="nestRateLabel">Califica este nido</span>
-      <span id="nestRateStars" role="group" aria-label="Tu calificación de este nido, de 1 a 5 estrellas"></span>
+      <span id="nestRateLabel">Sin votos aún</span>
+      <span id="nestRateStars" role="group" aria-label="Vota este nido con estrellitas, de 1 a 5. Solo se puede votar una vez."></span>
     </div>
     <button id="nestPostBtn" type="button" style="display:none">💌 Dejar una postal en este nido</button>
     <div id="decorateBar" role="toolbar" aria-label="Modo decorar">
@@ -4713,7 +4821,7 @@
       <button class="chip" data-acc="scarf" type="button"><span class="ico" data-icon="scarf" aria-hidden="true"></span> Bufanda</button>
       <button class="chip" data-acc="glasses" type="button"><span class="ico" data-icon="glasses" aria-hidden="true"></span> Gafas</button>
     </div>
-    <p class="field-note">Puedes combinar uno de cada tipo (cabeza, ojos, cuello, cuerpo y espalda). Tocando a tu pollito en la sala te pones y te quitas todo lo que tengas.</p>
+    <p class="field-note">Puedes combinar uno de cada tipo (cabeza, ojos, cuello, cuerpo, manos y espalda). Tocando a tu pollito en la sala te pones y te quitas todo lo que tengas.</p>
 
     <button id="enterBtn" type="button"><span class="ico" data-icon="chick" aria-hidden="true"></span> ¡A jugar!</button>
     <p class="field-note">La plaza es pública, como la del pueblo: usa un apodo y no compartas datos personales (dirección, teléfono, correo ni contraseñas).</p>
@@ -4733,12 +4841,13 @@
     <div class="help-grid">
       <div class="help-card"><span class="help-art art-blue" data-icon="chick" aria-hidden="true"></span><b>Toca el suelo</b><span>Tu pollito camina hasta ahí. En la pista, patina.</span></div>
       <div class="help-card"><span class="help-art art-pink" data-icon="fountain" aria-hidden="true"></span><b>Tu PioMóvil</b><span>📱 Ábrelo arriba: cada app se abre dentro del teléfono, con su botón ← Volver.</span></div>
-      <div class="help-card"><span class="help-art art-orange" data-icon="chick" aria-hidden="true"></span><b>Tu pollito</b><span>Tócate en la sala para cambiar tu nombre y tu aspecto: cabeza, ojos, cuello, ropa del cuerpo, espalda, plumas y mascota.</span></div>
+      <div class="help-card"><span class="help-art art-orange" data-icon="chick" aria-hidden="true"></span><b>Tu pollito</b><span>Tócate en la sala para cambiar tu nombre y tu aspecto: cabeza, ojos, cuello, ropa del cuerpo, manos, espalda, plumas y mascota.</span></div>
       <div class="help-card"><span class="help-art art-pink" data-icon="fountain" aria-hidden="true"></span><b>Mapa</b><span>📱 PioMóvil → Mapa: toca un sitio y vas hasta allí.</span></div>
       <div class="help-card"><span class="help-art art-green" data-icon="chat" aria-hidden="true"></span><b>Habla</b><span>Escribe abajo y pulsa «Decir». En «💬 Social» están saludar, bailar y las frases rápidas.</span></div>
       <div class="help-card"><span class="help-art art-yellow" data-icon="fish" aria-hidden="true"></span><b>Juega y gana <span class="maiz-symbol" aria-hidden="true">M</span></b><span>En la app Juegos elige uno y tu pollito va hasta su sala; allí toca su cartel para jugar. La Carrera, la Memoria, el Concurso de baile y el Escondite son contra otros jugadores en línea.</span></div>
       <div class="help-card"><span class="help-art art-purple" data-icon="note" aria-hidden="true"></span><b>La Discoteca</b><span>🪩 Entra desde la Plaza central, baila bajo la bola de espejos y compite en el Concurso de baile: sigue las flechas al ritmo. La Cafetería está en la Plaza de tiendas.</span></div>
-      <div class="help-card"><span class="help-art art-pink" data-icon="bag" aria-hidden="true"></span><b>Compra</b><span>Toca la TIENDA o MASCOTAS en la Plaza de tiendas y hojea su catálogo: hay sección de ropa para el cuerpo y otra para la espalda, con mochilas, alas y capa.</span></div>
+      <div class="help-card"><span class="help-art art-yellow" data-icon="book" aria-hidden="true"></span><b>La Biblioteca</b><span>📚 Entra tocando su edificio en la Plaza central, siéntate junto a la chimenea y toca el atril de cuentos para leer historietas de la isla.</span></div>
+      <div class="help-card"><span class="help-art art-pink" data-icon="bag" aria-hidden="true"></span><b>Compra</b><span>Toca la TIENDA o MASCOTAS en la Plaza de tiendas y hojea su catálogo: hay secciones de ropa para el cuerpo, cosas graciosas para las manos y objetos para la espalda.</span></div>
       <div class="help-card"><span class="help-art art-orange" data-icon="paw" aria-hidden="true"></span><b>Tu mascota</b><span>Adóptala en su tienda, cuídala en el PioMóvil y te seguirá.</span></div>
       <div class="help-card"><span class="help-art art-purple" data-icon="home" aria-hidden="true"></span><b>Tu nido</b><span>Decóralo, prueba los estilos de lujo del catálogo y visita el de tus amigos.</span></div>
       <div class="help-card"><span class="help-art art-blue" data-icon="snowball" aria-hidden="true"></span><b>Bolas de nieve</b><span>Activa «☃️ Bolas» y toca cualquier sitio: lanzas ahí y no te mueves.</span></div>
@@ -4763,7 +4872,7 @@
       <section class="mag-cover active" id="shopCover" aria-label="Portada del catálogo de la tienda">
         <span class="mag-kicker" id="shopMagMonth">Catálogo del mes</span>
         <div class="mag-title">¡A lucirse!</div>
-        <p class="mag-sub">Sombreros, gafas, bufandas, ropa, mochilas, alas y plumas de colores</p>
+        <p class="mag-sub">Sombreros, gafas, bufandas, ropa, cosas para las manos, mochilas, alas y plumas de colores</p>
         <div class="mag-art">
           <span class="mag-sticker">¡Nuevo<br>catálogo!</span>
           <div class="mag-chick" id="shopPreview" aria-hidden="true"></div>
@@ -4774,7 +4883,7 @@
           <button class="wardrobe-btn" id="removeAccBtn" type="button">Quitar todo</button>
           <button class="wardrobe-btn" id="removeColorBtn" type="button" style="display:none">Quitar color especial</button>
         </div>
-      <p class="panel-hint" id="shopHint">El maíz (<span class="maiz-symbol" aria-hidden="true">M</span>) solo se gana jugando: pesca en el Parque, corre junto a la pista de hielo, atrapa maíz en la Granja, baja en trineo en la Montaña, juega al escondite en el Bosque, a la memoria en la Cafetería y baila en la Discoteca y cumple la misión del día (+25) y consigue sellos (+50 cada uno). Lo comprado es tuyo para siempre y se equipa en su ranura sin quitarte lo demás. En el catálogo tienes sección de <b>ropa para el cuerpo</b> 👕 y de <b>espalda</b> 🎒, con mochilas, alas y capa. Y ojo al <b>catálogo mensual</b>: cada mes, tres accesorios de temporada 📅.</p>
+      <p class="panel-hint" id="shopHint">El maíz (<span class="maiz-symbol" aria-hidden="true">M</span>) solo se gana jugando: pesca en el Parque, corre junto a la pista de hielo, atrapa maíz en la Granja, baja en trineo en la Montaña, juega al escondite en el Bosque, a la memoria en la Cafetería y baila en la Discoteca y cumple la misión del día (+25) y consigue sellos (+50 cada uno). Lo comprado es tuyo para siempre y se equipa en su ranura sin quitarte lo demás. En el catálogo tienes secciones de <b>ropa para el cuerpo</b> 👕, de <b>manos</b> 🖐️ con cosas graciosas para la aleta y de <b>espalda</b> 🎒, con mochilas, alas y capa. Y ojo al <b>catálogo mensual</b>: cada mes, tres accesorios de temporada 📅.</p>
         <p class="mag-cover-foot">Pulsa «Siguiente» para hojearlo y toca un artículo para comprarlo · precios en <span class="maiz-symbol" aria-hidden="true">M</span></p>
       </section>
       <div id="shopMsg" class="mag-msg" role="status" aria-live="polite"></div>
@@ -4805,7 +4914,7 @@
           </div>
           <p id="profileBalance"></p>
           <p id="profileStats"></p>
-          <p id="profileHint">Elige una parte de tu pollito —cabeza, ojos, cuello, cuerpo o espalda— y debajo solo saldrán los accesorios de esa parte. Puedes llevar uno de cada tipo a la vez: por ejemplo, gorra, gafas, bufanda, jersey y alas.</p>
+          <p id="profileHint">Elige una parte de tu pollito —cabeza, ojos, cuello, cuerpo, manos o espalda— y debajo solo saldrán los accesorios de esa parte. Puedes llevar uno de cada tipo a la vez: por ejemplo, gorra, gafas, bufanda, jersey, globo y alas.</p>
         </div>
       </div>
       <div id="profileMsg" role="status" aria-live="polite"></div>
@@ -5402,6 +5511,10 @@
           <span class="map-pin"><span class="ico" data-icon="fountain" aria-hidden="true"></span></span>
           <span class="map-label">Plaza</span><span class="map-here">Estás aquí</span>
         </button>
+        <button class="map-place place-biblioteca" data-zone="biblioteca" type="button" aria-label="Ir a la Biblioteca">
+          <span class="map-pin"><span class="ico" data-icon="book" aria-hidden="true"></span></span>
+          <span class="map-label">Biblioteca</span><span class="map-here">Estás aquí</span>
+        </button>
         <button class="map-place place-tiendas" data-zone="tiendas" type="button" aria-label="Ir a la Plaza de tiendas">
           <span class="map-pin"><span class="ico" data-icon="bag" aria-hidden="true"></span></span>
           <span class="map-label">Tiendas</span><span class="map-here">Estás aquí</span>
@@ -5435,7 +5548,24 @@
           <span class="map-label">Mi nido</span><span class="map-here">Estás aquí</span>
         </button>
       </div>
-      <p class="map-hint">Toca un sitio para ir hasta allí 🐣 En el Faro, toca su puerta para entrar dentro 🗼</p>
+      <p class="map-hint">Toca un sitio para ir hasta allí 🐣 La Biblioteca y la Discoteca se entran tocando su edificio en la Plaza 📚🪩</p>
+    </div>
+  </div>
+</div>
+
+<div id="libraryBook" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="libraryBookTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="libraryBookTitle">📚 Cuentos de la isla</h2>
+      <button class="modal-close" id="closeLibraryBook" type="button" aria-label="Cerrar el libro de cuentos">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="book-shelf" id="bookShelf" role="group" aria-label="Elige un cuento"></div>
+      <article class="book-page" id="bookPage" aria-live="polite"></article>
+      <div class="book-nav">
+        <button class="big-btn" id="bookPrevBtn" type="button">← Cuento anterior</button>
+        <button class="big-btn" id="bookNextBtn" type="button">Cuento siguiente →</button>
+      </div>
     </div>
   </div>
 </div>
@@ -5493,8 +5623,8 @@ var store = {
    El número de versión se ve en la entrada y en el menú, y el
    registro de cambios cuenta qué trae cada versión: así siempre
    sabes si tu navegador cargó la última o una guardada en caché. */
-var VERSION = "2.13.0";
-var VERSION_NAME = "Ropa para el cuerpo y más objetos de espalda";
+var VERSION = "2.14.0";
+var VERSION_NAME = "Ropa a medida, manos graciosas y la Biblioteca";
 function versionAtLeast(v, major, minor) {
   var m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v || ""));
   if (!m) return false;
@@ -5512,6 +5642,13 @@ function versionAtLeastPatch(v, major, minor, patch) {
     (b === minor && c >= patch)));
 }
 var CHANGELOG = [
+  { version: "2.14.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+    ["👕 Ropa rediseñada a medida", "cada prenda del cuerpo se ha vuelto a dibujar siguiendo la curva del pollito: escote bajo el pico, mangas en el arranque de las aletas, dobladillo pegado a la barriga y detalles de frente y de espaldas. Ya no flota ni tapa las aletas, quieto, caminando, bailando o sentado."],
+    ["🖐️ Sección Manos", "hueco nuevo para llevar cosas graciosas en la aleta: helado de maíz, globo rojo, libro de cuentos, espada pirata, cazamariposas, escudo de pollito y varita mágica. Están en su sección de la tienda y en «Mi pollito», se combinan con todo lo demás, se mueven contigo al saludar y bailar, y los demás jugadores los ven. El sello «Look completo» ahora pide las 6 ranuras."],
+    ["⭐ Votos pequeños arriba", "al visitar el nido de otro jugador, su puntuación y su número de votos se ven en una cajita pequeña en la esquina superior derecha, sin textos de más. Las estrellitas para votar una sola vez quedan discretas justo debajo."],
+    ["📚 La Biblioteca, entrable", "toca el edificio de la Biblioteca en la Plaza central y entra: estanterías llenas de libros, chimenea, sillones, ventanal nevado, música tranquila y pollitos leyendo. Toca el atril de cuentos para abrir historietas cortas de la isla, y busca su chincheta nueva en el Mapa. Leer tu primer cuento da el sello «¡A leer!»."],
+    ["🌐 Compatible con versiones antiguas", "quien aún no haya actualizado no se rompe: verá tu pollito con el accesorio principal de siempre y simplemente no verá lo de las manos ni podrá entrar en la Biblioteca hasta actualizar."]
+  ] },
   { version: "2.13.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
     ["👕 Ropa para el cuerpo", "sección nueva en la tienda y en «Mi pollito»: camiseta de rayas, jersey de lana, sudadera con capucha, vestido de fiesta, chaqueta vaquera y traje elegante. La ropa se ve puesta en todas las salas, en tu tarjeta de jugador y la ven los demás jugadores; se combina con gorra, gafas, bufanda y lo de la espalda sin quitarte nada."],
     ["🎒 Más objetos de espalda", "además de la mochila aventurera de siempre: mochila de maíz, mochila cohete, alas de mariposa, capa de héroe y alas de ángel, cada una en su página de la sección de espalda del catálogo. De frente asoman por los lados y de espaldas se ven enteras."],
@@ -5734,6 +5871,15 @@ var SHOP_ITEMS = [
   { id: "vestido-fiesta", kind: "acc", value: "vestido-fiesta", price: 155, name: "Vestido de fiesta",   blurb: "Rosa con lazo, listo para la Discoteca" },
   { id: "chaqueta-vaquera", kind: "acc", value: "chaqueta-vaquera", price: 175, name: "Chaqueta vaquera", blurb: "Azul tejano con pespuntes de verdad" },
   { id: "traje-elegante", kind: "acc", value: "traje-elegante", price: 230, name: "Traje elegante",      blurb: "Con pajarita roja: el más guapo de la isla" },
+  /* Para las manos 🖐️ (ranura nueva «hands»): cosas graciosas
+     para llevar en la aleta, combinables con todo lo demás */
+  { id: "helado-maiz",    kind: "acc", value: "helado-maiz",    price: 60,  name: "Helado de maíz",    blurb: "De maíz dulce, con su cucurucho. ¡No se derrite ni en la nieve!" },
+  { id: "globo-rojo",     kind: "acc", value: "globo-rojo",     price: 70,  name: "Globo rojo",        blurb: "Flota a tu lado y se balancea cuando caminas" },
+  { id: "libro-cuentos",  kind: "acc", value: "libro-cuentos",  price: 85,  name: "Libro de cuentos",  blurb: "Para leer en la Biblioteca… o donde te pille" },
+  { id: "espada-pirata",  kind: "acc", value: "espada-pirata",  price: 95,  name: "Espada pirata",     blurb: "De juguete, para conquistar la isla a base de cosquillas" },
+  { id: "cazamariposas",  kind: "acc", value: "cazamariposas",  price: 105, name: "Cazamariposas",     blurb: "En invierno caza copos de nieve, que también vale" },
+  { id: "escudo-pollito", kind: "acc", value: "escudo-pollito", price: 120, name: "Escudo de pollito", blurb: "Con tu cara pintada: imposible no tomarte en serio" },
+  { id: "varita-magica",  kind: "acc", value: "varita-magica",  price: 140, name: "Varita mágica",     blurb: "Abracadabra… ¡maíz! (casi siempre funciona)" },
   /* Más objetos de espalda 🎒 */
   { id: "mochila-maiz",   kind: "acc", value: "mochila-maiz",   price: 120, name: "Mochila de maíz",     blurb: "Amarilla como un maíz recién cogido de la Granja" },
   { id: "mochila-cohete", kind: "acc", value: "mochila-cohete", price: 165, name: "Mochila cohete",      blurb: "Para despegar… de mentira, que no vuela" },
@@ -5974,7 +6120,11 @@ var ACC_NAMES = {
   "chaqueta-vaquera": "chaqueta vaquera", "traje-elegante": "traje elegante",
   "mochila-maiz": "mochila de maíz", "mochila-cohete": "mochila cohete",
   "alas-mariposa": "alas de mariposa", "capa-heroe": "capa de héroe",
-  "alas-angel": "alas de ángel"
+  "alas-angel": "alas de ángel",
+  "helado-maiz": "helado de maíz", "globo-rojo": "globo rojo",
+  "libro-cuentos": "libro de cuentos", "espada-pirata": "espada pirata",
+  cazamariposas: "cazamariposas", "escudo-pollito": "escudo de pollito",
+  "varita-magica": "varita mágica"
 };
 var SHOP_ACC_IDS = SHOP_ITEMS.filter(function (i) { return i.kind === "acc"; })
   .map(function (i) { return i.value; });
@@ -5984,14 +6134,16 @@ var SHOP_ACC_IDS = SHOP_ITEMS.filter(function (i) { return i.kind === "acc"; })
    gafas + bufanda + ropa + mochila o alas), pero nunca dos del
    mismo tipo: equipar otro de la misma ranura sustituye al
    anterior. La ranura «body» (ropa del cuerpo) llegó en la
-   v2.13.0: las partidas guardadas de antes simplemente no la
-   traen y se completa vacía, y las versiones antiguas ignoran
-   el hueco y los objetos nuevos sin romperse. */
+   v2.13.0 y la «hands» (manos) en la v2.14.0: las partidas
+   guardadas de antes simplemente no las traen y se completan
+   vacías, y las versiones antiguas ignoran los huecos y los
+   objetos nuevos sin romperse. */
 var SLOT_DEFS = [
   { id: "head", label: "Cabeza",  emoji: "🎩", note: "Gorras, lazos, sombreros y coronas: solo uno en la cabeza." },
   { id: "eyes", label: "Ojos",    emoji: "🕶️", note: "Unas gafas cada vez, que con dos no se ve nada." },
   { id: "neck", label: "Cuello",  emoji: "🧣", note: "Una bufanda basta para ir calentito." },
   { id: "body", label: "Cuerpo",  emoji: "👕", note: "Camisetas, jerseys, vestidos y trajes: una prenda cada vez, combinable con todo lo demás." },
+  { id: "hands", label: "Manos",  emoji: "🖐️", note: "Cosas graciosas para llevar en la aleta: una cada vez, y se mueve contigo al saludar y bailar." },
   { id: "back", label: "Espalda", emoji: "🎒", note: "Mochilas, alas y capa van detrás, asomando por los lados." }
 ];
 var ACC_INFO = {
@@ -6015,7 +6167,14 @@ var ACC_INFO = {
   "mochila-cohete":   { slot: "back", name: "Mochila cohete",       emoji: "🚀", shop: true },
   "alas-mariposa":    { slot: "back", name: "Alas de mariposa",     emoji: "🦋", shop: true },
   "capa-heroe":       { slot: "back", name: "Capa de héroe",        emoji: "🦸", shop: true },
-  "alas-angel":       { slot: "back", name: "Alas de ángel",        emoji: "🪽", shop: true }
+  "alas-angel":       { slot: "back", name: "Alas de ángel",        emoji: "🪽", shop: true },
+  "helado-maiz":      { slot: "hands", name: "Helado de maíz",      emoji: "🍦", shop: true },
+  "globo-rojo":       { slot: "hands", name: "Globo rojo",          emoji: "🎈", shop: true },
+  "libro-cuentos":    { slot: "hands", name: "Libro de cuentos",    emoji: "📖", shop: true },
+  "espada-pirata":    { slot: "hands", name: "Espada pirata",       emoji: "⚔️", shop: true },
+  cazamariposas:      { slot: "hands", name: "Cazamariposas",       emoji: "🦋", shop: true },
+  "escudo-pollito":   { slot: "hands", name: "Escudo de pollito",   emoji: "🛡️", shop: true },
+  "varita-magica":    { slot: "hands", name: "Varita mágica",       emoji: "🪄", shop: true }
 };
 /* Los accesorios de temporada entran en su ranura como los demás:
    se pueden combinar y los ven también los demás jugadores. */
@@ -6026,7 +6185,7 @@ SEASONAL.forEach(function (def, m) {
     ACC_NAMES[acc.id] = acc.name.toLowerCase();
   });
 });
-function emptyAccs() { return { head: "", eyes: "", neck: "", body: "", back: "" }; }
+function emptyAccs() { return { head: "", eyes: "", neck: "", body: "", hands: "", back: "" }; }
 /* Acepta el formato antiguo (un solo accesorio, texto) y el nuevo
    (objeto por ranuras). Valores desconocidos o de otra ranura se
    descartan: un remoto raro se dibuja sin romperse. */
@@ -6046,7 +6205,7 @@ function normalizeAccs(input) {
    el de cabeza si lo hay, y si no el primero que lleves. */
 function primaryAcc(accs) {
   accs = normalizeAccs(accs);
-  return accs.head || accs.eyes || accs.neck || accs.body || accs.back || "none";
+  return accs.head || accs.eyes || accs.neck || accs.body || accs.hands || accs.back || "none";
 }
 function accsNames(accs) {
   accs = normalizeAccs(accs);
@@ -6177,88 +6336,207 @@ function starPoints(cx, cy, rOut, rIn) {
   return pts.join(" ");
 }
 
-/* ---------- Ropa del cuerpo (ranura «body», v2.13.0) ----------
-   Se dibuja sobre el torso y bajo las alitas, la bufanda y la
-   cara: de frente con sus detalles (bolsillo, pajarita, lazo) y
-   de espaldas con la costura o el lazo trasero. */
+/* ---------- Ropa del cuerpo (ranura «body») ----------
+   Rediseñada a medida en la v2.14.0: cada prenda sigue la
+   curva del cuerpo redondo (escote justo bajo el pico de
+   frente y más alto de espaldas, costados pegados a la
+   barriga y dobladillo siguiendo el bajo), con mangas en el
+   arranque de las aletas (bodySleevesSVG, sobre las aletas)
+   para que se vea puesta y no flotando. Las aletas quedan
+   siempre visibles por fuera de la prenda. */
+function garmentPath(back) {
+  return back
+    ? "M26 79 Q60 86 94 79 C99 89 100 102 94 112 C86 121 74 125 60 125 C46 125 34 121 26 112 C20 102 21 89 26 79 Z"
+    : "M26 81 Q60 92 94 81 C99 90 100 102 94 112 C86 121 74 125 60 125 C46 125 34 121 26 112 C20 102 21 90 26 81 Z";
+}
+function garmentHem(fill) {
+  return '<path d="M27.5 110.5 Q60 121 92.5 110.5 C89 117.5 80 122.5 69 124.4 Q60 121.5 51 124.4 C40 122.5 31 117.5 27.5 110.5 Z" fill="' + fill + '"/>';
+}
+function garmentOutline(back) {
+  return '<path d="' + garmentPath(back) + '" fill="none" stroke="' + INK +
+    '" stroke-width="3.4" stroke-linejoin="round"/>';
+}
 function bodyClothesSVG(id, back) {
   if (!id) return "";
-  var torso = "M24 86 Q60 76 96 86 C100 104 88 123 60 124 C32 123 20 104 24 86 Z";
-  function base(fill, path) {
-    return '<path d="' + (path || torso) + '" fill="' + fill + '" stroke="' + INK +
+  function base(fill) {
+    return '<path d="' + garmentPath(back) + '" fill="' + fill + '" stroke="' + INK +
       '" stroke-width="3.4" stroke-linejoin="round"/>';
+  }
+  function collar(fill) {
+    return back
+      ? '<path d="M38 81.5 Q60 87.5 82 81.5 L81 87.5 Q60 93 39 87.5 Z" fill="' + fill +
+        '" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>'
+      : '<path d="M38 85.5 Q60 92.5 82 85.5 L80 91.5 Q60 98 40 91.5 Z" fill="' + fill +
+        '" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>';
   }
   var s = "";
   if (id === "camiseta-rayas") {
     s += base("#2a9d8f") +
-      '<path d="M22.5 96 Q60 88 97.5 96 L98.3 103 Q60 95 21.7 103 Z" fill="#ffffff"/>' +
-      '<path d="M23.5 110 Q60 102 96.5 110 C94 117 87 121.5 79 123.4 Q60 116.5 41 123.4 C33 121.5 26 117 23.5 110 Z" fill="#ffd93b"/>' +
-      '<path d="M43 81.5 Q60 89.5 77 81.5 L77 87.5 Q60 95.5 43 87.5 Z" fill="#21867a" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>';
+      '<path d="M22.5 96.5 Q60 103.5 97.5 96.5 L98 102.5 Q60 109.5 22 102.5 Z" fill="#ffffff"/>' +
+      '<path d="M24.5 108.5 Q60 115.5 95.5 108.5 C93 114 87 119 78 122 Q60 115.5 42 122 C33 119 27 114 24.5 108.5 Z" fill="#ffd93b"/>' +
+      collar("#21867a") + garmentOutline(back);
   } else if (id === "jersey-lana") {
-    s += base("#e63946") +
-      '<path d="M41 80.5 Q60 88.5 79 80.5 L79 88 Q60 96 41 88 Z" fill="#c92a3a" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-      '<path d="M25 113 Q60 106 95 113 C92 119 85 122.5 76 123.8 Q60 118 44 123.8 C35 122.5 28 119 25 113 Z" fill="#c92a3a"/>';
-    [44, 60, 76].forEach(function (cx, i) {
-      s += '<polygon points="' + cx + ',96 ' + (cx + 7) + ',104 ' + cx + ',112 ' + (cx - 7) +
-        ',104" fill="' + (i === 1 ? "#ffd93b" : "#fff3b0") + '" stroke="#a31f30" stroke-width="2.2" stroke-linejoin="round"/>';
+    s += base("#e63946") + garmentHem("#c92a3a") +
+      '<path d="M36 114 Q60 121 84 114 M44 116.5 V121 M60 118 V123 M76 116.5 V121" fill="none" stroke="#a31f30" stroke-width="2.6" stroke-linecap="round"/>';
+    [42, 60, 78].forEach(function (cx, i) {
+      s += '<polygon points="' + cx + ',96 ' + (cx + 7) + ',105 ' + cx + ',114 ' + (cx - 7) +
+        ',105" fill="' + (i === 1 ? "#ffd93b" : "#fff3b0") + '" stroke="#a31f30" stroke-width="2.2" stroke-linejoin="round"/>';
     });
-    s += '<path d="M34 92 V112 M86 92 V112" stroke="#c92a3a" stroke-width="3" stroke-linecap="round" opacity=".7"/>';
+    /* Cuello alto de lana, pegado bajo el pico */
+    s += '<path d="M37 ' + (back ? "80" : "83") + ' Q60 ' + (back ? "87" : "91") + ' 83 ' + (back ? "80" : "83") +
+      ' L82 90 Q60 97 38 90 Z" fill="#c92a3a" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<path d="M46 85.5 V91 M60 87.5 V93.5 M74 85.5 V91" stroke="#a31f30" stroke-width="2.6" stroke-linecap="round"/>' +
+      garmentOutline(back);
   } else if (id === "sudadera") {
-    /* Capucha tras la cabeza; de espaldas se ve entera */
-    s += '<path d="M33 90 Q30 66 60 65 Q90 66 87 90 Q60 79 33 90 Z" fill="#7c4dbd" stroke="' + INK +
-      '" stroke-width="3.2" stroke-linejoin="round"/>' + base("#9b72cf");
-    if (back) {
-      s += '<path d="M38 84 Q60 74 82 84 Q78 96 60 97 Q42 96 38 84 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>';
-    } else {
-      s += '<path d="M50 84 L46 99 M70 84 L74 99" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>' +
-        '<circle cx="46" cy="101" r="3" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
-        '<circle cx="74" cy="101" r="3" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
-        '<path d="M42 107 H78 L73 121 H47 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>';
+    if (!back) {
+      /* Capucha caída alrededor del cuello, enmarcando la cara */
+      s += '<path d="M29 88 C22 70 38 59 60 59 C82 59 98 70 91 88 C85 78 74 73 60 73 C46 73 35 78 29 88 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>';
     }
-    s += '<path d="M25 115 Q60 108 95 115 C92 120 85 122.8 76 123.8 Q60 118.5 44 123.8 C35 122.8 28 120 25 115 Z" fill="#7c4dbd"/>';
+    s += base("#9b72cf") + garmentHem("#7c4dbd");
+    if (back) {
+      /* La capucha, recogida sobre la espalda */
+      s += '<path d="M37 83 Q60 74 83 83 Q81 103 60 105 Q39 103 37 83 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M44 86 Q60 80 76 86 Q74 97 60 98 Q46 97 44 86 Z" fill="#6d3fb0"/>';
+    } else {
+      s += '<path d="M50 90 L46 103 M70 90 L74 103" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>' +
+        '<circle cx="46" cy="105" r="3" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
+        '<circle cx="74" cy="105" r="3" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
+        '<path d="M43 108 H77 L72 120.5 Q60 123 48 120.5 Z" fill="#7c4dbd" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M43 108 L50 114 M77 108 L70 114" stroke="#5e3496" stroke-width="2.6" stroke-linecap="round"/>';
+    }
+    s += garmentOutline(back);
   } else if (id === "vestido-fiesta") {
-    s += base("#ff5d8f", "M33 84 Q60 76 87 84 L103 115 Q60 128 17 115 Z") +
-      '<path d="M28.5 96 Q60 89.5 91.5 96 L94.5 103.5 Q60 97 25.5 103.5 Z" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-      '<circle cx="38" cy="110" r="3.4" fill="#ffffff" opacity=".9"/><circle cx="60" cy="114" r="3.4" fill="#ffffff" opacity=".9"/>' +
-      '<circle cx="82" cy="110" r="3.4" fill="#ffffff" opacity=".9"/><circle cx="49" cy="118" r="3" fill="#ffe3ec"/>' +
-      '<circle cx="71" cy="118" r="3" fill="#ffe3ec"/>' +
-      '<path d="M20 114 Q28 121 36 115 Q44 122 52 116 Q60 122 68 116 Q76 122 84 115 Q92 121 100 114" fill="none" stroke="#e6396b" stroke-width="3.4" stroke-linecap="round"/>';
+    var skirt = "M34 80 Q60 88 86 80 L96 103 Q105 115 100.5 119 Q60 128.5 19.5 119 Q15 115 24 103 Z";
+    /* Tirantes sobre los hombros */
+    s += '<path d="M35 82 L37 70 L46 72 L44 84 Z M85 82 L83 70 L74 72 L76 84 Z" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="' + skirt + '" fill="#ff5d8f" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<path d="M28.5 95 Q60 88.5 91.5 95 L94.5 102.5 Q60 96 25.5 102.5 Z" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<circle cx="37" cy="111" r="3.4" fill="#ffffff" opacity=".92"/><circle cx="60" cy="115" r="3.4" fill="#ffffff" opacity=".92"/>' +
+      '<circle cx="83" cy="111" r="3.4" fill="#ffffff" opacity=".92"/><circle cx="48" cy="119" r="3" fill="#ffe3ec"/>' +
+      '<circle cx="72" cy="119" r="3" fill="#ffe3ec"/>' +
+      '<path d="M22 117.5 Q29 123.5 36 118.5 Q43 124 50 119.5 Q60 124.5 70 119.5 Q77 124 84 118.5 Q91 123.5 98 117.5" fill="none" stroke="#e6396b" stroke-width="3.4" stroke-linecap="round"/>';
     if (back) {
-      s += '<ellipse cx="48" cy="99" rx="11" ry="7" transform="rotate(-22 48 99)" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6"/>' +
-        '<ellipse cx="72" cy="99" rx="11" ry="7" transform="rotate(22 72 99)" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6"/>' +
-        '<circle cx="60" cy="100" r="5" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/>';
+      /* Lazo grande en la cintura, por detrás */
+      s += '<ellipse cx="47" cy="98.5" rx="11.5" ry="7" transform="rotate(-22 47 98.5)" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6"/>' +
+        '<ellipse cx="73" cy="98.5" rx="11.5" ry="7" transform="rotate(22 73 98.5)" fill="#e6396b" stroke="' + INK + '" stroke-width="2.6"/>' +
+        '<circle cx="60" cy="99.5" r="5" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/>';
     } else {
-      s += '<path d="M44 81 Q60 88.5 76 81 Q68 90 60 90 Q52 90 44 81 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>';
+      /* Cuello de encaje blanco siguiendo el escote */
+      s += '<path d="M42 82.5 Q60 89.5 78 82.5 Q73 90 67 87.5 Q60 92 53 87.5 Q47 90 42 82.5 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>';
     }
+    s += '<path d="' + skirt + '" fill="none" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>';
   } else if (id === "chaqueta-vaquera") {
-    s += base("#2b84d8");
+    s += base("#2b84d8") + garmentHem("#1b6ac9");
     if (back) {
-      s += '<path d="M26 95 Q60 87 94 95" fill="none" stroke="#ffd93b" stroke-width="2.8" stroke-dasharray="5 4" stroke-linecap="round"/>' +
-        '<path d="M60 84 V122" stroke="#1b6ac9" stroke-width="3.4"/>' +
-        '<path d="M25 114 Q60 107 95 114" fill="none" stroke="#ffd93b" stroke-width="2.8" stroke-dasharray="5 4" stroke-linecap="round"/>';
+      s += '<path d="M27 94 Q60 86.5 93 94" fill="none" stroke="#ffd93b" stroke-width="2.8" stroke-dasharray="5 4" stroke-linecap="round"/>' +
+        '<path d="M60 83 V121" stroke="#1b6ac9" stroke-width="3.4"/>' +
+        '<path d="M52 84 V120 M68 84 V120" stroke="#ffd93b" stroke-width="2.4" stroke-dasharray="5 4"/>';
     } else {
-      s += '<path d="M46 81 L60 110 L74 81 Q60 87.5 46 81 Z" fill="#fff3b0" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-        '<path d="M46 81 L38 92 L48 96 L54 86 Z M74 81 L82 92 L72 96 L66 86 Z" fill="#1b6ac9" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-        '<path d="M34 104 h13 v10 h-13 Z M73 104 h13 v10 H73 Z" fill="#1b6ac9" stroke="#ffd93b" stroke-width="2.4" stroke-dasharray="4 3"/>' +
-        '<circle cx="52" cy="112" r="2.6" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>' +
-        '<circle cx="68" cy="112" r="2.6" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>';
+      s += '<path d="M44 82 Q60 90 76 82 L66.5 117 Q60 120 53.5 117 Z" fill="#fff3b0" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M44 82 L34 92 L46 97 L52 86 Z M76 82 L86 92 L74 97 L68 86 Z" fill="#1b6ac9" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M44 82 Q60 89 76 82 L74 87 Q60 93 46 87 Z" fill="#155aab"/>' +
+        '<path d="M32 104 h13 v10.5 q-6.5 2 -13 0 Z M75 104 h13 v10.5 q-6.5 2 -13 0 Z" fill="#1b6ac9" stroke="#ffd93b" stroke-width="2.4" stroke-dasharray="4 3"/>' +
+        '<circle cx="50" cy="110" r="2.7" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>' +
+        '<circle cx="70" cy="110" r="2.7" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>';
     }
+    s += garmentOutline(back);
   } else if (id === "traje-elegante") {
-    s += base("#334155");
+    s += base("#334155") + garmentHem("#1e293b");
     if (back) {
-      s += '<path d="M60 84 V116" stroke="#1e293b" stroke-width="3.4"/>' +
-        '<path d="M52 116 L60 123 L68 116" fill="none" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>';
+      s += '<path d="M60 82 V115" stroke="#1e293b" stroke-width="3.4"/>' +
+        '<path d="M51 115 L60 123 L69 115" fill="none" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M34 90 Q60 83.5 86 90" fill="none" stroke="#475569" stroke-width="3"/>';
     } else {
-      s += '<path d="M47 81 L60 113 L73 81 Q60 87.5 47 81 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
-        '<path d="M47 81 L37 93 L49 99 L55 86 Z M73 81 L83 93 L71 99 L65 86 Z" fill="#1e293b" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-        '<polygon points="60,89 47,83 47,95" fill="#e63946" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<polygon points="60,89 73,83 73,95" fill="#e63946" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<circle cx="60" cy="89" r="3.6" fill="#c92a3a" stroke="' + INK + '" stroke-width="2.2"/>' +
-        '<path d="M78 103 l8 -3 v7 h-8 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>' +
-        '<circle cx="60" cy="116" r="2.8" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>';
+      s += '<path d="M45 82 Q60 89.5 75 82 L63.5 113 Q60 115 56.5 113 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M45 82 L35 94 L48 100 L54 86 Z M75 82 L85 94 L72 100 L66 86 Z" fill="#1e293b" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<polygon points="60,88.5 48,83 48,94" fill="#e63946" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<polygon points="60,88.5 72,83 72,94" fill="#e63946" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<circle cx="60" cy="88.5" r="3.4" fill="#c92a3a" stroke="' + INK + '" stroke-width="2.2"/>' +
+        '<path d="M79 102 l8.5 -3.5 v7.5 h-8.5 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<circle cx="60" cy="117.5" r="2.8" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>';
     }
+    s += garmentOutline(back);
   }
   return s;
+}
+/* Mangas cortas sobre el arranque de las aletas: la prenda
+   «abraza» la aleta y la punta queda fuera, bien visible.
+   El vestido lleva tirantes en vez de mangas. */
+function bodySleevesSVG(id) {
+  var cols = {
+    "camiseta-rayas": ["#2a9d8f", "#ffffff"],
+    "jersey-lana": ["#e63946", "#c92a3a"],
+    sudadera: ["#9b72cf", "#7c4dbd"],
+    "chaqueta-vaquera": ["#2b84d8", "#1b6ac9"],
+    "traje-elegante": ["#334155", "#1e293b"]
+  }[id];
+  if (!cols) return "";
+  return '<path d="M36 73 C26 74 18.5 83.5 18.5 94 C18.5 101.5 25 106 31.5 102.5 C36.5 95 38.5 82.5 36 73 Z" fill="' + cols[0] +
+    '" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+    '<path d="M84 73 C94 74 101.5 83.5 101.5 94 C101.5 101.5 95 106 88.5 102.5 C83.5 95 81.5 82.5 84 73 Z" fill="' + cols[0] +
+    '" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+    '<path d="M19.5 93 Q26 100 33 96.5 L31.5 102.5 Q25 106 18.8 100.5 Z" fill="' + cols[1] + '"/>' +
+    '<path d="M100.5 93 Q94 100 87 96.5 L88.5 102.5 Q95 106 101.2 100.5 Z" fill="' + cols[1] + '"/>';
+}
+
+/* ---------- Manos (ranura «hands», v2.14.0) ----------
+   Cosas graciosas llevadas en la aleta derecha: el agarre
+   está en (102,104), bajo la punta de la aleta, y el grupo
+   gira con ella al saludar, bailar, caminar o sentarse
+   (ver .hand-item). De frente y de espaldas se ve igual,
+   asomando por el costado. */
+function handItemSVG(id) {
+  if (!id) return "";
+  var s = '<g class="hand-item">';
+  if (id === "globo-rojo") {
+    s += '<path d="M102 104 C96 90 109 78 103 59" fill="none" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<ellipse cx="103" cy="40" rx="15" ry="18" fill="#e63946" stroke="' + INK + '" stroke-width="3.2"/>' +
+      '<ellipse cx="97.5" cy="32" rx="4.6" ry="7.5" transform="rotate(-18 97.5 32)" fill="#ffb3c1"/>' +
+      '<polygon points="103,57 98.5,63 107.5,63" fill="#c92a3a" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>';
+  } else if (id === "espada-pirata") {
+    s += '<polygon points="100,102 108.5,97.5 118,58 111.5,55 102.5,94" fill="#dbe7f3" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M106 95 L114.5 61" stroke="#9fc6e8" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<path d="M93.5 97.5 L110.5 108.5" stroke="#f5b921" stroke-width="6.5" stroke-linecap="round"/>' +
+      '<path d="M102 104 L95 114" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/>' +
+      '<circle cx="93.5" cy="115.5" r="4.2" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/>';
+  } else if (id === "helado-maiz") {
+    s += '<polygon points="93,101 111,101 102,123" fill="#e0a458" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M96.5 106 L107.5 106 M98.5 112 L105.5 112 M97 102 L104 118 M107 102 L100 118" stroke="#b97a3a" stroke-width="2.2"/>' +
+      '<circle cx="94" cy="94" r="9.5" fill="#ff8fab" stroke="' + INK + '" stroke-width="3"/>' +
+      '<circle cx="110" cy="94" r="9.5" fill="#fff3d6" stroke="' + INK + '" stroke-width="3"/>' +
+      '<circle cx="102" cy="85" r="9" fill="#ffd93b" stroke="' + INK + '" stroke-width="3"/>' +
+      '<path d="M97 82 l3 3 M106 80 l-3 3 M92 92 l3.4 1.4 M110 90 l-3.4 1.4" stroke="#e6396b" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<circle cx="102" cy="73.5" r="4.4" fill="#e63946" stroke="' + INK + '" stroke-width="2.4"/>' +
+      '<path d="M102 70 Q106 64 110 63" fill="none" stroke="#2e8b57" stroke-width="2.8" stroke-linecap="round"/>';
+  } else if (id === "libro-cuentos") {
+    s += '<g transform="rotate(-13 102 104)">' +
+      '<rect x="87" y="76" width="31" height="40" rx="4.5" fill="#1f6e4a" stroke="' + INK + '" stroke-width="3.2"/>' +
+      '<rect x="92" y="80.5" width="22.5" height="31" rx="2.5" fill="#fff8e6"/>' +
+      '<path d="M96 88 h15 M96 94.5 h15 M96 101 h10" stroke="#c9b58c" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<polygon points="' + starPoints(103, 84.5, 5.4, 2.4) + '" fill="#ffd93b" stroke="#b97a08" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<path d="M110 76 v13 l-3.4 -3 -3.4 3 V76 Z" fill="#e63946" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/></g>';
+  } else if (id === "cazamariposas") {
+    s += '<path d="M102 104 L92.5 119" stroke="#8a5a2b" stroke-width="6.5" stroke-linecap="round"/>' +
+      '<ellipse cx="104" cy="75" rx="14.5" ry="21" transform="rotate(16 104 75)" fill="rgba(189,239,255,.55)" stroke="#9b72cf" stroke-width="4"/>' +
+      '<path d="M96 60 Q104 75 112 90 M112 60 Q104 75 96 90 M91 75 H117" fill="none" stroke="#c3a6e8" stroke-width="2.2"/>' +
+      '<ellipse cx="98" cy="68" rx="6" ry="4.4" transform="rotate(-30 98 68)" fill="#ff8fab" stroke="' + INK + '" stroke-width="2.2"/>' +
+      '<ellipse cx="110" cy="68" rx="6" ry="4.4" transform="rotate(30 110 68)" fill="#ff8fab" stroke="' + INK + '" stroke-width="2.2"/>' +
+      '<ellipse cx="104" cy="71" rx="2.6" ry="5.4" fill="#6d4fa1"/>';
+  } else if (id === "escudo-pollito") {
+    s += '<path d="M87.5 73 Q102 66.5 116.5 73 L116.5 91 Q116.5 108 102 116.5 Q87.5 108 87.5 91 Z" fill="#2b84d8" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<path d="M92.5 77.5 Q102 73 111.5 77.5 L111.5 90.5 Q111.5 103 102 109.5 Q92.5 103 92.5 90.5 Z" fill="#fff3d6" stroke="#f5b921" stroke-width="3" stroke-linejoin="round"/>' +
+      '<circle cx="97" cy="89" r="2.7" fill="' + INK + '"/><circle cx="107" cy="89" r="2.7" fill="' + INK + '"/>' +
+      '<path d="M97.5 94.5 Q102 92.5 106.5 94.5 Q105 99 102 99.4 Q99 99 97.5 94.5 Z" fill="#f59e0b" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M98 80 Q100 74 104 79" fill="none" stroke="#f5b921" stroke-width="3" stroke-linecap="round"/>';
+  } else if (id === "varita-magica") {
+    s += '<path d="M95.5 115 L109.5 77" stroke="#8a5a2b" stroke-width="6.5" stroke-linecap="round"/>' +
+      '<path d="M99 103 L104 90" stroke="#ffd93b" stroke-width="3" stroke-linecap="round"/>' +
+      '<polygon points="' + starPoints(112, 65, 13.5, 6) + '" fill="#ffd93b" stroke="#b97a08" stroke-width="3" stroke-linejoin="round"/>' +
+      '<circle cx="112" cy="65" r="3.2" fill="#ff8fab"/>' +
+      '<path d="M94 58 v9 M89.5 62.5 h9 M118 84 v8 M114 88 h8" stroke="#ff8fab" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="99" cy="44" r="2.8" fill="#5db2f0"/><circle cx="118" cy="47" r="2.4" fill="#7ed957"/>';
+  }
+  return s + "</g>";
 }
 
 /* ---------- Objetos de espalda (ranura «back») ----------
@@ -6396,9 +6674,15 @@ function chickSVG(colorId, accsInput, back, frame) {
      de frente y de espaldas, quieto, caminando, saludando (una
      saluda y la otra se ve), bailando, sentado y con accesorios.
      Van tras la mochila de espaldas y antes de bufanda y cara. */
-  s += '<path class="wing wing-l" d="M31 68 C16 74 8 94 12 112 C13.5 119 20 121 25 116 C33 108 36 88 34 74 C33.4 69.5 33 67.4 31 68 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
-    '<path class="wing wing-r" d="M89 68 C104 74 112 94 108 112 C106.5 119 100 121 95 116 C87 108 84 88 86 74 C86.6 69.5 87 67.4 89 68 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
+  s += '<path class="wing wing-l" d="M31 68 C16 74 8 94 12 112 C13.5 119 20 121 25 116 C33 108 36 88 34 74 C33.4 69.5 33 67.4 31 68 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>';
+  s += '<path class="wing wing-r" d="M89 68 C104 74 112 94 108 112 C106.5 119 100 121 95 116 C87 108 84 88 86 74 C86.6 69.5 87 67.4 89 68 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
     '<path d="M24 82 C20 92 19 102 21 110 M96 82 C100 92 101 102 99 110" fill="none" stroke="' + dark + '" stroke-width="2.8" stroke-linecap="round" opacity=".7"/>';
+  /* Lo de las manos va DELANTE de la punta de la aleta
+     derecha, como agarrado en la manita, y gira con ella
+     (ver .hand-item); tras la aleta quedaba tapado */
+  s += handItemSVG(accs.hands);
+  /* Mangas de la ropa sobre el arranque de las aletas */
+  s += bodySleevesSVG(accs.body);
   if (!back) {
     /* Correas, arnés o broche de la capa sobre el pecho */
     s += backOverSVG(accs.back, false);
@@ -6554,6 +6838,13 @@ var ICONS = {
   butterfly: '<path d="M23 22 C14 8 4 7 4 16 C4 24 13 26 23 25 Z" fill="#b388e6" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M25 22 C34 8 44 7 44 16 C44 24 35 26 25 25 Z" fill="#b388e6" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 27 C13 25 6 30 9 37 C12 43 20 38 23 32 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M25 27 C35 25 42 30 39 37 C36 43 28 38 25 32 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="24" cy="27" rx="3.4" ry="11" fill="#6d4fa1" stroke="' + INK + '" stroke-width="2.2"/><circle cx="13" cy="16" r="2.8" fill="#ffd93b"/><circle cx="35" cy="16" r="2.8" fill="#ffd93b"/>',
   cape: '<path d="M15 8 Q24 4 33 8 C38 20 37 34 33 43 Q28.5 39 24 43 Q19.5 39 15 43 C11 34 10 20 15 8 Z" fill="#e63946" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><polygon points="' + starPoints(24, 24, 8, 3.6) + '" fill="#ffd93b" stroke="#b97a08" stroke-width="2" stroke-linejoin="round"/><circle cx="15" cy="8" r="3.4" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/><circle cx="33" cy="8" r="3.4" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>',
   wings: '<path d="M23 26 C15 11 5 7 3 14 C7 17 6 21 10 23 C6 26 9 31 14 30 C11 35 17 38 23 34 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M25 26 C33 11 43 7 45 14 C41 17 42 21 38 23 C42 26 39 31 34 30 C37 35 31 38 25 34 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M18 24 C14 18 10 15 7 16 M30 24 C34 18 38 15 41 16" fill="none" stroke="#bcd9f2" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="24" cy="40" rx="7" ry="4.6" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/>',
+  book: '<path d="M24 13 C19 8.5 11 7.5 6 9.5 V39 C11 37 19 38 24 42.5 C29 38 37 37 42 39 V9.5 C37 7.5 29 8.5 24 13 Z" fill="#fff8e6" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 13 V42.5" stroke="#d9b96a" stroke-width="3"/><path d="M10.5 15.5 Q16 14 20.5 16.5 M10.5 22 Q16 20.5 20.5 23 M27.5 16.5 Q32 14 37.5 15.5 M27.5 23 Q32 20.5 37.5 22" fill="none" stroke="#c9b58c" stroke-width="2.6" stroke-linecap="round"/><path d="M33 9.5 v11 l-3.2 -2.8 L26.6 20.5 V10.8" fill="#e63946" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>',
+  sword: '<polygon points="15,33 20,28 40,8 43,5 45,7 42,10 22,30" fill="#dbe7f3" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 26 L22 36" stroke="#f5b921" stroke-width="5.5" stroke-linecap="round"/><path d="M16 32 L7 41" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><circle cx="6" cy="42" r="3.6" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>',
+  balloon: '<path d="M24 44 C20 38 28 34 24 29" fill="none" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="24" cy="17" rx="13" ry="15" fill="#e63946" stroke="' + INK + '" stroke-width="2.8"/><ellipse cx="19" cy="11" rx="3.8" ry="6" transform="rotate(-18 19 11)" fill="#ffb3c1"/><polygon points="24,31.5 20.5,36 27.5,36" fill="#c92a3a" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>',
+  icecream: '<polygon points="14,26 34,26 24,45" fill="#e0a458" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M17.5 31 h13 M20 36.5 h8 M18 27 L26 42 M30 27 L22 42" stroke="#b97a3a" stroke-width="2.2"/><circle cx="15" cy="21" r="8" fill="#ff8fab" stroke="' + INK + '" stroke-width="2.6"/><circle cx="33" cy="21" r="8" fill="#fff3d6" stroke="' + INK + '" stroke-width="2.6"/><circle cx="24" cy="14" r="8" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.6"/><circle cx="24" cy="4.5" r="3.6" fill="#e63946" stroke="' + INK + '" stroke-width="2.2"/>',
+  net: '<path d="M27 30 L13 44" stroke="#8a5a2b" stroke-width="5.5" stroke-linecap="round"/><ellipse cx="31" cy="17" rx="13" ry="16" transform="rotate(24 31 17)" fill="rgba(189,239,255,.55)" stroke="#9b72cf" stroke-width="3.6"/><path d="M24 6 Q31 17 38 28 M38 6 Q31 17 24 28 M19 17 H43" fill="none" stroke="#c3a6e8" stroke-width="2.2"/><ellipse cx="25" cy="14" rx="5.4" ry="4" transform="rotate(-30 25 14)" fill="#ff8fab" stroke="' + INK + '" stroke-width="2"/><ellipse cx="36" cy="14" rx="5.4" ry="4" transform="rotate(30 36 14)" fill="#ff8fab" stroke="' + INK + '" stroke-width="2"/><ellipse cx="30.5" cy="16.5" rx="2.3" ry="4.8" fill="#6d4fa1"/>',
+  shield: '<path d="M10 10 Q24 4 38 10 V24 Q38 37 24 44 Q10 37 10 24 Z" fill="#2b84d8" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M15 14.5 Q24 10.5 33 14.5 V23.5 Q33 33 24 38.5 Q15 33 15 23.5 Z" fill="#fff3d6" stroke="#f5b921" stroke-width="2.8" stroke-linejoin="round"/><circle cx="19.5" cy="22" r="2.4" fill="' + INK + '"/><circle cx="28.5" cy="22" r="2.4" fill="' + INK + '"/><path d="M20 27 Q24 25 28 27 Q26.8 31.4 24 31.8 Q21.2 31.4 20 27 Z" fill="#f59e0b" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/>',
+  wand: '<path d="M10 42 L29 23" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M15 36 L21 30" stroke="#ffd93b" stroke-width="3" stroke-linecap="round"/><polygon points="' + starPoints(35, 15, 12.5, 5.6) + '" fill="#ffd93b" stroke="#b97a08" stroke-width="2.8" stroke-linejoin="round"/><circle cx="35" cy="15" r="3" fill="#ff8fab"/><path d="M12 12 v8 M8 16 h8 M42 32 v7 M38.5 35.5 h7" stroke="#ff8fab" stroke-width="3" stroke-linecap="round"/>',
   home: '<path d="M7 24 L24 8 L41 24" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21 V40 a2 2 0 0 0 2 2 h20 a2 2 0 0 0 2 -2 V21" fill="#ffe3ba" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M20 42 V30 a4 4 0 0 1 8 0 v12" fill="#8a5a2b" stroke="' + INK + '" stroke-width="2.6"/><path d="M9 20 Q24 8 39 20 L36 24 Q24 14 12 24 Z" fill="#fff"/>'
 };
 function iconSVG(name) {
@@ -6566,9 +6857,13 @@ var ACC_ICON = { cap: "cap", bow: "bow", straw: "hat", party: "confetti",
   "vestido-fiesta": "dress", "chaqueta-vaquera": "jacket",
   "traje-elegante": "suit", "mochila-maiz": "cornpack",
   "mochila-cohete": "rocket", "alas-mariposa": "butterfly",
-  "capa-heroe": "cape", "alas-angel": "wings" };
+  "capa-heroe": "cape", "alas-angel": "wings",
+  "helado-maiz": "icecream", "globo-rojo": "balloon",
+  "libro-cuentos": "book", "espada-pirata": "sword",
+  cazamariposas: "net", "escudo-pollito": "shield",
+  "varita-magica": "wand" };
 var SLOT_ICON = { head: "cap", eyes: "glasses", neck: "scarf",
-  body: "shirt", back: "pack" };
+  body: "shirt", hands: "hand", back: "pack" };
 SEASONAL.forEach(function (def, m) {
   seasonalAccs(def, m).forEach(function (acc) { ACC_ICON[acc.id] = acc.icon; });
 });
@@ -7035,6 +7330,133 @@ function sceneryTiendas() {
       '<circle cx="' + n1(px + W * 0.012) + '" cy="' + n1(py - FH * 0.028) + '" r="' + n1(W * 0.005) + '"/></g>';
   }
   s += snowSparkles(11, 16);
+  return s + "</svg>";
+}
+
+
+/* ---------- Biblioteca: interior acogedor de cuentos ---------- */
+function sceneryBiblioteca() {
+  var g = roomGeom, W = g.w, H = g.h, FT = g.floorTop, FH = H - FT;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+  s += '<defs><linearGradient id="wallB" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#f7e8cb"/><stop offset="1" stop-color="#ecd3a8"/></linearGradient>' +
+    '<linearGradient id="floorB" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#b07a42"/><stop offset="1" stop-color="#8a5a2b"/></linearGradient></defs>' +
+    '<rect width="' + W + '" height="' + n1(FT + 2) + '" fill="url(#wallB)"/>';
+  /* Papel pintado de estrellitas suaves */
+  for (var r = 0; r < 5; r++) for (var c = 0; c < 14; c++) {
+    s += '<circle cx="' + n1(W * (0.035 + c * 0.07 + (r % 2) * 0.032)) + '" cy="' + n1(FT * (0.09 + r * 0.17)) +
+      '" r="' + n1(Math.min(W, H) * 0.005 + 1.4) + '" fill="#d9b96a" opacity=".5"/>';
+  }
+  /* Zócalo de madera oscura */
+  s += '<rect x="0" y="' + n1(FT - H * 0.11) + '" width="' + W + '" height="' + n1(H * 0.11 + 2) + '" fill="#7a4d24"/>' +
+    '<rect x="0" y="' + n1(FT - H * 0.11) + '" width="' + W + '" height="7" fill="#5d3c17"/>';
+  for (var pp = 1; pp < 14; pp++) {
+    s += '<path d="M' + n1(W * pp / 14) + ' ' + n1(FT - H * 0.1) + ' V' + n1(FT) + '" stroke="#65401d" stroke-width="3"/>';
+  }
+  /* Puerta de salida a la Plaza, a la izquierda */
+  var dx = W * 0.022, dw = Math.max(W * 0.082, 52), dTop = H * 0.19, dBase = FT + FH * 0.07;
+  s += '<g><path d="M' + n1(dx) + ' ' + n1(dBase) + ' V' + n1(dTop + dw / 2) + ' A' + n1(dw / 2) + ' ' + n1(dw / 2) +
+    ' 0 0 1 ' + n1(dx + dw) + ' ' + n1(dTop + dw / 2) + ' V' + n1(dBase) + ' Z" fill="#6e4a22" stroke="' + INK + '" stroke-width="4"/>' +
+    '<path d="M' + n1(dx + dw * 0.16) + ' ' + n1(dBase) + ' V' + n1(dTop + dw * 0.62) + ' A' + n1(dw * 0.34) + ' ' + n1(dw * 0.34) +
+    ' 0 0 1 ' + n1(dx + dw * 0.84) + ' ' + n1(dTop + dw * 0.62) + ' V' + n1(dBase) + '" fill="none" stroke="#54370f" stroke-width="3.4"/>' +
+    '<circle cx="' + n1(dx + dw / 2) + '" cy="' + n1(dTop + dw * 0.72) + '" r="' + n1(dw * 0.21) + '" fill="#bdeffd" stroke="' + INK + '" stroke-width="3.2"/>' +
+    '<path d="M' + n1(dx + dw / 2) + ' ' + n1(dTop + dw * 0.51) + ' V' + n1(dTop + dw * 0.93) + ' M' + n1(dx + dw * 0.29) + ' ' + n1(dTop + dw * 0.72) +
+    ' H' + n1(dx + dw * 0.71) + '" stroke="' + INK + '" stroke-width="2.6"/>' +
+    '<circle cx="' + n1(dx + dw * 0.82) + '" cy="' + n1(dBase - (dBase - dTop) * 0.38) + '" r="4.4" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
+    '<rect x="' + n1(dx + dw / 2 - dw * 0.52) + '" y="' + n1(dTop - H * 0.055) + '" width="' + n1(dw * 1.04) + '" height="' + n1(H * 0.042) +
+    '" rx="' + n1(H * 0.02) + '" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3"/>' +
+    '<text x="' + n1(dx + dw / 2) + '" y="' + n1(dTop - H * 0.055 + H * 0.03) + '" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' +
+    n1(clamp(Math.min(W, H) * 0.03, 11, 20)) + '" fill="#fff8e6">PLAZA</text></g>';
+  /* Estanterías llenas de libros de colores */
+  var bookCols = ["#e63946", "#2b84d8", "#4caf2e", "#ffd93b", "#ff5d8f", "#9b72cf", "#2a9d8f", "#f28c28"];
+  function shelfUnit(x, w, seed) {
+    var top = H * 0.065, base = FT + FH * 0.045, out = "";
+    out += '<rect x="' + n1(x) + '" y="' + n1(top) + '" width="' + n1(w) + '" height="' + n1(base - top) +
+      '" rx="9" fill="#8a5a2b" stroke="' + INK + '" stroke-width="4"/>' +
+      '<rect x="' + n1(x + 7) + '" y="' + n1(top + 7) + '" width="' + n1(w - 14) + '" height="' + n1(base - top - 14) + '" fill="#5d3c17"/>';
+    var rows = 4, rowH = (base - top - 14) / rows;
+    for (var row = 0; row < rows; row++) {
+      var shelfY = top + 7 + rowH * (row + 1);
+      var bx = x + 13;
+      var i = 0;
+      while (bx < x + w - 24) {
+        var bw = 9 + ((seed + row * 13 + i * 37) % 8);
+        var bh = rowH * (0.62 + ((seed + row * 7 + i * 29) % 20) / 100);
+        if ((seed + row * 3 + i) % 11 === 5) { bx += bw + 7; i++; continue; } /* hueco con aire */
+        var lean = (seed + row + i) % 13 === 7;
+        out += '<rect x="' + n1(bx) + '" y="' + n1(shelfY - 6 - bh) + '" width="' + n1(bw) + '" height="' + n1(bh) +
+          '" rx="2.4" transform="rotate(' + (lean ? -9 : 0) + ' ' + n1(bx + bw / 2) + ' ' + n1(shelfY - 6) + ')" fill="' +
+          bookCols[(seed + row * 3 + i) % bookCols.length] + '" stroke="' + INK + '" stroke-width="2"/>' +
+          '<path d="M' + n1(bx + 2.4) + ' ' + n1(shelfY - 6 - bh + 6) + ' H' + n1(bx + bw - 2.4) + '" stroke="#ffffff" stroke-width="2.2" opacity=".75"/>';
+        bx += bw + 2.6; i++;
+      }
+      out += '<rect x="' + n1(x + 9) + '" y="' + n1(shelfY - 7) + '" width="' + n1(w - 18) + '" height="8" rx="3.5" fill="#b07a42" stroke="' + INK + '" stroke-width="2.4"/>';
+    }
+    /* Remate con nieve de mentira y una plantita */
+    out += '<path d="M' + n1(x + 4) + ' ' + n1(top + 3) + ' Q' + n1(x + w / 2) + ' ' + n1(top - H * 0.022) + ' ' + n1(x + w - 4) + ' ' + n1(top + 3) +
+      ' L' + n1(x + w - 12) + ' ' + n1(top + 9) + ' Q' + n1(x + w / 2) + ' ' + n1(top + 1) + ' ' + n1(x + 12) + ' ' + n1(top + 9) + ' Z" fill="#ffffff"/>';
+    return out;
+  }
+  s += shelfUnit(W * 0.132, W * 0.205, 3) + shelfUnit(W * 0.352, W * 0.205, 17);
+  /* Ventanal con nieve entre las estanterías y la chimenea */
+  var wx = W * 0.582, ww = Math.min(W * 0.128, H * 0.3), wy = H * 0.075, wh = FT * 0.58;
+  s += '<g><path d="M' + n1(wx) + ' ' + n1(wy + wh) + ' V' + n1(wy + ww / 2) + ' A' + n1(ww / 2) + ' ' + n1(ww / 2) +
+    ' 0 0 1 ' + n1(wx + ww) + ' ' + n1(wy + ww / 2) + ' V' + n1(wy + wh) + ' Z" fill="#bdeffd" stroke="' + INK + '" stroke-width="4"/>' +
+    pineAt(wx + ww * 0.3, wy + wh * 0.98, wh * 0.56, true) + pineAt(wx + ww * 0.72, wy + wh * 0.98, wh * 0.42, false) +
+    '<ellipse cx="' + n1(wx + ww / 2) + '" cy="' + n1(wy + wh) + '" rx="' + n1(ww * 0.52) + '" ry="' + n1(wh * 0.09) + '" fill="#ffffff"/>' +
+    '<path d="M' + n1(wx + ww / 2) + ' ' + n1(wy + 5) + ' V' + n1(wy + wh) + ' M' + n1(wx + 4) + ' ' + n1(wy + wh * 0.55) + ' H' + n1(wx + ww - 4) +
+    '" stroke="' + INK + '" stroke-width="3"/>' +
+    '<path d="M' + n1(wx - ww * 0.07) + ' ' + n1(wy - 5) + ' Q' + n1(wx + ww * 0.15) + ' ' + n1(wy + wh * 0.42) + ' ' + n1(wx + ww * 0.01) + ' ' + n1(wy + wh * 0.74) +
+    ' L' + n1(wx + ww * 0.2) + ' ' + n1(wy + wh * 0.74) + ' Q' + n1(wx + ww * 0.23) + ' ' + n1(wy + wh * 0.3) + ' ' + n1(wx + ww * 0.13) + ' ' + n1(wy - 5) + ' Z" fill="#1f6e4a" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M' + n1(wx + ww * 1.07) + ' ' + n1(wy - 5) + ' Q' + n1(wx + ww * 0.85) + ' ' + n1(wy + wh * 0.42) + ' ' + n1(wx + ww * 0.99) + ' ' + n1(wy + wh * 0.74) +
+    ' L' + n1(wx + ww * 0.8) + ' ' + n1(wy + wh * 0.74) + ' Q' + n1(wx + ww * 0.77) + ' ' + n1(wy + wh * 0.3) + ' ' + n1(wx + ww * 0.87) + ' ' + n1(wy - 5) + ' Z" fill="#1f6e4a" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<rect x="' + n1(wx - 6) + '" y="' + n1(wy + wh) + '" width="' + n1(ww + 12) + '" height="9" rx="4.5" fill="#8a5a2b" stroke="' + INK + '" stroke-width="2.8"/></g>';
+  /* Chimenea a la derecha, con fuego vivo y reloj encima */
+  var fw = Math.min(W * 0.235, H * 0.52), fx = W * 0.978 - fw, fTop = FT * 0.36, fBase = FT + FH * 0.09;
+  s += '<circle cx="' + n1(fx + fw / 2) + '" cy="' + n1(H * 0.105) + '" r="' + n1(Math.min(W, H) * 0.04) + '" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6"/>' +
+    clockHands(fx + fw / 2, H * 0.105, Math.min(W, H) * 0.04);
+  s += '<g><rect x="' + n1(fx) + '" y="' + n1(fTop) + '" width="' + n1(fw) + '" height="' + n1(fBase - fTop) + '" rx="10" fill="#c96f4a" stroke="' + INK + '" stroke-width="4"/>';
+  for (var br = 0; br < 5; br++) {
+    s += '<path d="M' + n1(fx + 4) + ' ' + n1(fTop + (fBase - fTop) * (0.15 + br * 0.18)) + ' H' + n1(fx + fw - 4) + '" stroke="#a8542f" stroke-width="3"/>';
+  }
+  s += '<rect x="' + n1(fx - fw * 0.05) + '" y="' + n1(fTop - 9) + '" width="' + n1(fw * 1.1) + '" height="14" rx="7" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3.4"/>' +
+    '<path d="M' + n1(fx) + ' ' + n1(fTop + 9) + ' Q' + n1(fx + fw / 2) + ' ' + n1(fTop + 32) + ' ' + n1(fx + fw) + ' ' + n1(fTop + 9) +
+    '" fill="none" stroke="#2e8b57" stroke-width="6" stroke-linecap="round"/>' +
+    '<circle cx="' + n1(fx + fw * 0.25) + '" cy="' + n1(fTop + 18) + '" r="4.5" fill="#e63946"/><circle cx="' + n1(fx + fw * 0.5) + '" cy="' + n1(fTop + 22) +
+    '" r="4.5" fill="#ffd93b"/><circle cx="' + n1(fx + fw * 0.75) + '" cy="' + n1(fTop + 18) + '" r="4.5" fill="#2b84d8"/>' +
+    '<path d="M' + n1(fx + fw * 0.17) + ' ' + n1(fBase) + ' V' + n1(fBase - (fBase - fTop) * 0.44) + ' A' + n1(fw * 0.33) + ' ' + n1(fw * 0.33) +
+    ' 0 0 1 ' + n1(fx + fw * 0.83) + ' ' + n1(fBase - (fBase - fTop) * 0.44) + ' V' + n1(fBase) + ' Z" fill="#4a2c14" stroke="' + INK + '" stroke-width="3.6"/>' +
+    '<ellipse class="fire-glow" cx="' + n1(fx + fw / 2) + '" cy="' + n1(fBase - (fBase - fTop) * 0.2) + '" rx="' + n1(fw * 0.42) + '" ry="' + n1((fBase - fTop) * 0.3) + '" fill="#ffb52e"/>' +
+     '<path class="flame" d="M' + n1(fx + fw * 0.33) + ' ' + n1(fBase - 10) + ' Q' + n1(fx + fw * 0.36) + ' ' + n1(fBase - (fBase - fTop) * 0.36) + ' ' +
+    n1(fx + fw * 0.5) + ' ' + n1(fBase - (fBase - fTop) * 0.54) + ' Q' + n1(fx + fw * 0.64) + ' ' + n1(fBase - (fBase - fTop) * 0.36) + ' ' +
+    n1(fx + fw * 0.67) + ' ' + n1(fBase - 10) + ' Q' + n1(fx + fw / 2) + ' ' + n1(fBase - 2) + ' ' + n1(fx + fw * 0.33) + ' ' + n1(fBase - 10) + ' Z" fill="#f28c28"/>' +
+    '<path class="flame" style="animation-delay:.18s" d="M' + n1(fx + fw * 0.42) + ' ' + n1(fBase - 9) + ' Q' + n1(fx + fw * 0.44) + ' ' + n1(fBase - (fBase - fTop) * 0.29) + ' ' +
+    n1(fx + fw * 0.52) + ' ' + n1(fBase - (fBase - fTop) * 0.42) + ' Q' + n1(fx + fw * 0.62) + ' ' + n1(fBase - (fBase - fTop) * 0.27) + ' ' +
+    n1(fx + fw * 0.6) + ' ' + n1(fBase - 9) + ' Q' + n1(fx + fw / 2) + ' ' + n1(fBase - 3) + ' ' + n1(fx + fw * 0.42) + ' ' + n1(fBase - 9) + ' Z" fill="#ffd93b"/>' +
+    '<path d="M' + n1(fx + fw * 0.3) + ' ' + n1(fBase - 7) + ' L' + n1(fx + fw * 0.68) + ' ' + n1(fBase - 13) + ' M' + n1(fx + fw * 0.34) + ' ' + n1(fBase - 14) +
+    ' L' + n1(fx + fw * 0.66) + ' ' + n1(fBase - 6) + '" stroke="#6e4a22" stroke-width="7" stroke-linecap="round"/></g>';
+  /* Lámparas cálidas y guirnalda */
+  [0.24, 0.46].forEach(function (lx) {
+    var lw = Math.min(W, H) * 0.07;
+    s += '<path d="M' + n1(W * lx) + ' 0 V' + n1(H * 0.045) + '" stroke="' + INK + '" stroke-width="3.4"/>' +
+      '<circle cx="' + n1(W * lx) + '" cy="' + n1(H * 0.045 + lw * 0.72) + '" r="' + n1(lw * 0.95) + '" fill="#ffe9a8" opacity=".45"/>' +
+      '<path d="M' + n1(W * lx - lw) + ' ' + n1(H * 0.045 + lw * 0.85) + ' L' + n1(W * lx - lw * 0.4) + ' ' + n1(H * 0.045) +
+      ' H' + n1(W * lx + lw * 0.4) + ' L' + n1(W * lx + lw) + ' ' + n1(H * 0.045 + lw * 0.85) + ' Q' + n1(W * lx) + ' ' + n1(H * 0.045 + lw * 1.1) + ' ' +
+      n1(W * lx - lw) + ' ' + n1(H * 0.045 + lw * 0.85) + ' Z" fill="#1f6e4a" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+      '<circle cx="' + n1(W * lx) + '" cy="' + n1(H * 0.045 + lw * 0.92) + '" r="' + n1(lw * 0.3) + '" fill="#fff3b0" stroke="' + INK + '" stroke-width="2.6"/>';
+  });
+  /* Suelo de madera con alfombra burdeos de lectura */
+  s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + n1(FH) + '" fill="url(#floorB)"/>';
+  for (var pl = -6; pl <= 6; pl++) {
+    s += '<path d="M' + n1(W * (0.5 + pl * 0.045)) + ' ' + n1(FT) + ' L' + n1(W * (0.5 + pl * 0.13)) + ' ' + H + '" stroke="#7a4d24" stroke-width="3"/>';
+  }
+  [0.2, 0.45, 0.72].forEach(function (fy) {
+    s += '<path d="M0 ' + n1(FT + FH * fy) + ' H' + W + '" stroke="#7a4d24" stroke-width="3" opacity=".7"/>';
+  });
+  s += '<ellipse cx="' + n1(W * 0.47) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.34) + '" ry="' + n1(FH * 0.33) + '" fill="#8e2f45" stroke="#6e2236" stroke-width="4"/>' +
+    '<ellipse cx="' + n1(W * 0.47) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.28) + '" ry="' + n1(FH * 0.26) + '" fill="none" stroke="#e8b4c0" stroke-width="3.4" stroke-dasharray="10 8"/>' +
+    '<ellipse cx="' + n1(W * 0.47) + '" cy="' + n1(FT + FH * 0.62) + '" rx="' + n1(W * 0.13) + '" ry="' + n1(FH * 0.12) + '" fill="#e8b4c0" opacity=".75"/>';
   return s + "</svg>";
 }
 
@@ -8334,6 +8756,25 @@ function furnCrate() {
     '<ellipse cx="106" cy="38" rx="12" ry="18" transform="rotate(20 106 38)" fill="#ffd93b" stroke="#b97a08" stroke-width="3.2"/>';
   return s + "</svg>";
 }
+/* Atril de cuentos de la Biblioteca: tócalo y se abre el libro */
+function furnBookStand() {
+  var s = '<svg viewBox="0 0 170 150" aria-hidden="true">' + groundShadow(85, 142, 62);
+  s += '<path d="M62 92 L48 140 M108 92 L122 140 M85 96 V140" stroke="#6e4a22" stroke-width="9" stroke-linecap="round"/>' +
+    '<path d="M54 122 H116" stroke="#6e4a22" stroke-width="7" stroke-linecap="round"/>' +
+    /* Libro abierto enorme sobre el atril */
+    '<path d="M85 44 C70 32 48 30 34 38 V92 C48 84 70 86 85 98 C100 86 122 84 136 92 V38 C122 30 100 32 85 44 Z" fill="#fff8e6" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M85 44 V98" stroke="#d9b96a" stroke-width="3.6"/>' +
+    '<path d="M44 48 Q62 42 77 50 M44 60 Q62 54 77 62 M44 72 Q62 66 77 74 M93 50 Q108 42 126 48 M93 62 Q108 54 126 60 M93 74 Q108 66 126 72" fill="none" stroke="#c9b58c" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<polygon points="' + starPoints(60, 52, 7, 3.1) + '" fill="#ffd93b" stroke="#b97a08" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M34 92 Q48 84 70 86 L85 98 L100 86 Q122 84 136 92 L132 100 Q108 92 85 106 Q62 92 38 100 Z" fill="#1f6e4a" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
+    '<path d="M118 40 v20 l-5 -4.4 L108 60 V42" fill="#e63946" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+    /* Letrero CUENTOS, como los carteles de los minijuegos */
+     '<rect x="21" y="4" width="128" height="30" rx="12" fill="#fff8e6" stroke="#8a5a2b" stroke-width="4.2"/>' +
+    '<text x="85" y="27" text-anchor="middle" textLength="108" lengthAdjust="spacingAndGlyphs" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="18" fill="#6e4a22">📚 CUENTOS</text>' +
+    '<circle cx="138" cy="6" r="11" fill="#ffd93b" stroke="#a86e04" stroke-width="3"/>' +
+    '<polygon points="134.5,0.5 134.5,11.5 144.5,6" fill="#6b4a08"/>';
+  return s + "</svg>";
+}
 var FURNITURE = [
   { u: 0.155, v: 0.36, w: 0.14, svg: furnBush },
   { u: 0.5, v: 0.42, w: 0.3, svg: furnFountain },
@@ -8440,8 +8881,16 @@ var FURNITURE_FARO_INT = [
   { u: 0.25, v: 0.9, w: 0.13, svg: furnCrate },
   { u: 0.88, v: 0.35, w: 0.17, svg: furnShelf }
 ];
-var FURNITURE_BY_ZONE = { plaza: FURNITURE, tiendas: FURNITURE_TIENDAS, cafe: FURNITURE_CAFE, parque: FURNITURE_PARQUE, pista: FURNITURE_PISTA, disco: FURNITURE_DISCO, faro: FURNITURE_FARO, faroInt: FURNITURE_FARO_INT, montana: FURNITURE_MONTANA, granja: FURNITURE_GRANJA, bosque: FURNITURE_BOSQUE, nido: [] };
-var ROOM_SCENERY = { plaza: sceneryPlaza, tiendas: sceneryTiendas, cafe: sceneryCafe, parque: sceneryParque, pista: sceneryPista, disco: sceneryDisco, faro: sceneryFaro, faroInt: sceneryFaroInterior, montana: sceneryMontana, granja: sceneryGranja, bosque: sceneryBosque, nido: sceneryNido };
+var FURNITURE_BIBLIOTECA = [
+  { u: 0.33, v: 0.8, w: 0.25, svg: furnSofa },
+  { u: 0.56, v: 0.9, w: 0.15, svg: furnPuff },
+  { u: 0.68, v: 0.76, w: 0.18, svg: furnBookStand, cls: "game-sign" },
+  { u: 0.135, v: 0.74, w: 0.07, svg: furnLampTable },
+  { u: 0.065, v: 0.92, w: 0.075, svg: furnPlant },
+  { u: 0.93, v: 0.94, w: 0.08, svg: furnPlant }
+];
+var FURNITURE_BY_ZONE = { plaza: FURNITURE, tiendas: FURNITURE_TIENDAS, cafe: FURNITURE_CAFE, parque: FURNITURE_PARQUE, pista: FURNITURE_PISTA, disco: FURNITURE_DISCO, faro: FURNITURE_FARO, faroInt: FURNITURE_FARO_INT, montana: FURNITURE_MONTANA, granja: FURNITURE_GRANJA, bosque: FURNITURE_BOSQUE, biblioteca: FURNITURE_BIBLIOTECA, nido: [] };
+var ROOM_SCENERY = { plaza: sceneryPlaza, tiendas: sceneryTiendas, cafe: sceneryCafe, parque: sceneryParque, pista: sceneryPista, disco: sceneryDisco, faro: sceneryFaro, faroInt: sceneryFaroInterior, montana: sceneryMontana, granja: sceneryGranja, bosque: sceneryBosque, biblioteca: sceneryBiblioteca, nido: sceneryNido };
 
 function clearFurniture() {
   document.querySelectorAll("#actors .furniture").forEach(function (el) { el.remove(); });
@@ -8532,9 +8981,23 @@ function positionRoomButtons(zoneId) {
     placeBuilding($("#cafeBtn"), 0.71, 1.01,
       { u: 0.855, v: 0.46, w: 0.17, vw: 180, vh: 140 });
   } else if (zoneId === "plaza") {
-    /* El edificio de la Discoteca, a la derecha, se entra tocándolo */
+    /* Los edificios de la Biblioteca (izquierda) y la
+       Discoteca (derecha) se entran tocándolos */
+    placeBuilding($("#bibliotecaBtn"), -0.015, 0.33,
+      { u: 0.155, v: 0.36, w: 0.14, vw: 135, vh: 85 });
     placeBuilding($("#discoBtn"), 0.67, 1.015,
       { u: 0.845, v: 0.34, w: 0.115, vw: 120, vh: 160 });
+  } else if (zoneId === "biblioteca") {
+    /* La puerta de la izquierda sale a la Plaza y el atril
+       de cuentos abre el libro de historietas */
+    var g3 = roomGeom;
+    var door = $("#bibliotecaDoorBtn");
+    door.style.clipPath = "none";
+    door.style.left = (g3.w * 0.012) + "px";
+    door.style.top = (g3.h * 0.13) + "px";
+    door.style.width = Math.max(58, g3.w * 0.115) + "px";
+    door.style.height = (g3.floorTop + (g3.h - g3.floorTop) * 0.09 - g3.h * 0.13) + "px";
+    placeBoard($("#bookStandBtn"), 0.68, 0.76, 0.18, 170, 150, 22, 2, 126, 104);
   } else if (zoneId === "pista") {
     /* El cartel CARRERA junto a la pista de hielo */
     placeBoard($("#raceSignBtn"), 0.14, 0.62, 0.155, 120, 92, 4, 2, 112, 44);
@@ -8579,7 +9042,7 @@ function layoutRoom(zoneId) {
   var gameEl = $("#game"), stage = $("#stage");
   var gr = gameEl.getBoundingClientRect(), wr = worldEl.getBoundingClientRect();
   if (!gr.width || !gr.height || !stage) return;
-  var floorFrac = { plaza: 0.52, tiendas: 0.52, cafe: 0.56, parque: 0.5, pista: 0.5, disco: 0.54, faro: 0.52, faroInt: 0.56, montana: 0.5, granja: 0.52, bosque: 0.5, nido: 0.54 }[zoneId] || 0.52;
+  var floorFrac = { plaza: 0.52, tiendas: 0.52, cafe: 0.56, parque: 0.5, pista: 0.5, disco: 0.54, faro: 0.52, faroInt: 0.56, montana: 0.5, granja: 0.52, bosque: 0.5, biblioteca: 0.56, nido: 0.54 }[zoneId] || 0.52;
   /* Encuadre tipo Club Penguin en navegador: la sala es un
      escenario enmarcado con proporción controlada (entre 0,80
      y 1,68), centrado sobre el azul de la página y con la
@@ -8714,12 +9177,20 @@ var ZONES = {
       { x: 88.7, y: 78.7, rx: 4, ry: 2.2 }, { x: 27.5, y: 90.6, rx: 6, ry: 2.6 },
       { x: 84.2, y: 71.9, rx: 7, ry: 2.6 }],
     left: "faro", right: null },
+  biblioteca: { name: "La Biblioteca", minY: 60,
+    /* sofá, puff, atril de cuentos, lámpara, planta,
+       chimenea y estanterías */
+    obstacles: [{ x: 34.7, y: 87.2, rx: 11, ry: 3 }, { x: 55.4, y: 90.6, rx: 7, ry: 2.6 },
+      { x: 66.2, y: 85.8, rx: 7, ry: 2.4 }, { x: 17.2, y: 85.2, rx: 3.4, ry: 2 },
+      { x: 10.9, y: 91.3, rx: 4, ry: 2.2 }, { x: 82, y: 66, rx: 11, ry: 3 },
+      { x: 24, y: 63, rx: 10, ry: 2.4 }, { x: 44, y: 63, rx: 10, ry: 2.4 }],
+    left: "plaza", right: null },
   nido: { name: "Mi nido", minY: 58,
     /* sin obstáculos: tus muebles decoran, no bloquean */
     obstacles: [],
     left: "plaza", right: null }
 };
-var ZONE_LABEL = { parque: "Parque", plaza: "Plaza", tiendas: "Plaza de tiendas", cafe: "Cafetería", pista: "Pista de hielo", disco: "Discoteca", faro: "Faro", faroInt: "Interior del Faro", montana: "Montaña", granja: "Granja", bosque: "Bosque", nido: "Mi nido" };
+var ZONE_LABEL = { parque: "Parque", plaza: "Plaza", tiendas: "Plaza de tiendas", cafe: "Cafetería", pista: "Pista de hielo", disco: "Discoteca", faro: "Faro", faroInt: "Interior del Faro", montana: "Montaña", granja: "Granja", bosque: "Bosque", biblioteca: "Biblioteca", nido: "Mi nido" };
 
 /* ---------- Estado ---------- */
 var myId = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -9102,7 +9573,7 @@ var STAMP_DEFS = [
   { id: "podio", icon: "star", color: "#f5a623", bg: "#fff3d6",
     name: "Al podio", hint: "Queda entre los 3 primeros en una carrera." },
   { id: "explorador", icon: "tree", color: "#2c7a1e", bg: "#e6f6df",
-    name: "Explorador", hint: "Visita 8 zonas de la isla: hay plazas, Parque, pista, Discoteca, Faro, Montaña, Granja y Bosque." },
+    name: "Explorador", hint: "Visita 8 zonas de la isla: hay plazas, Parque, pista, Discoteca, Biblioteca, Faro, Montaña, Granja y Bosque." },
   { id: "saludo", icon: "hand", color: "#f28c28", bg: "#ffedd9",
     name: "¡Hola, pollito!", hint: "Saluda a los pollitos: pulsa Saludar o toca a uno y salúdalo." },
   { id: "baile", icon: "note", color: "#9b72cf", bg: "#f1eafd",
@@ -9118,7 +9589,7 @@ var STAMP_DEFS = [
   { id: "compra", icon: "bag", color: "#e6396b", bg: "#ffe3ec",
     name: "De compras", hint: "Compra un accesorio o un color en la tienda." },
   { id: "look", icon: "glasses", color: "#2b84d8", bg: "#e3f1fd",
-    name: "Look completo", hint: "Lleva algo en las 5 ranuras a la vez: cabeza, ojos, cuello, cuerpo y espalda." },
+    name: "Look completo", hint: "Lleva algo en las 6 ranuras a la vez: cabeza, ojos, cuello, cuerpo, manos y espalda." },
   { id: "mision", icon: "medal", color: "#6d4fa1", bg: "#f1eafd",
     name: "Misión cumplida", hint: "Completa y reclama la misión del día." },
   { id: "mascota", icon: "paw", color: "#14707a", bg: "#ddf3f5",
@@ -9164,7 +9635,9 @@ var STAMP_DEFS = [
   { id: "trineo", icon: "sled", color: "#2b84d8", bg: "#e3f1fd",
     name: "¡A toda velocidad!", hint: "Llega a la meta en la Bajada en trineo de la Montaña." },
   { id: "escondite", icon: "hide", color: "#1f6e4a", bg: "#dcf2e4",
-    name: "¡Te encontré!", hint: "Gana una partida al Escondite en el Bosque nevado." }
+    name: "¡Te encontré!", hint: "Gana una partida al Escondite en el Bosque nevado." },
+  { id: "lector", icon: "book", color: "#8a5a2b", bg: "#f7ead2",
+    name: "¡A leer!", hint: "Lee un cuento en el atril de la Biblioteca, en la Plaza central." }
 ];
 var MISSION_DEFS = [
   { event: "fish", icon: "fish", goal: 3, reward: 25,
@@ -9247,7 +9720,7 @@ var stampsState = (function () {
       return list.filter(function (z, idx) {
         return list.indexOf(z) === idx &&
           (z === "plaza" || z === "tiendas" || z === "cafe" || z === "parque" || z === "pista" || z === "disco" ||
-          z === "faro" || z === "montana" || z === "granja" || z === "bosque");
+          z === "faro" || z === "montana" || z === "granja" || z === "bosque" || z === "biblioteca");
       });
     };
     if (raw.earned && typeof raw.earned === "object" && !Array.isArray(raw.earned)) {
@@ -9276,7 +9749,7 @@ function ensureMissionToday() {
   stampsState.mission = { date: key, progress: 0, zones: [], claimed: false };
   /* Si ya estás dentro y el reto es visitar zonas, la tuya cuenta */
   if (entered && todayMission().event === "zones" &&
-      (me.zone === "plaza" || me.zone === "tiendas" || me.zone === "cafe" || me.zone === "parque" || me.zone === "pista" || me.zone === "disco" || me.zone === "faro" || me.zone === "faroInt" || me.zone === "montana" || me.zone === "granja" || me.zone === "bosque"))
+      (me.zone === "plaza" || me.zone === "tiendas" || me.zone === "cafe" || me.zone === "parque" || me.zone === "pista" || me.zone === "disco" || me.zone === "faro" || me.zone === "faroInt" || me.zone === "montana" || me.zone === "granja" || me.zone === "bosque" || me.zone === "biblioteca"))
     stampsState.mission.zones.push(me.zone === "faroInt" ? "faro" : me.zone);
   saveStamps();
 }
@@ -9406,7 +9879,7 @@ function stampEvent(type, data) {
     if (data.zone === "plaza" || data.zone === "tiendas" || data.zone === "cafe" ||
         data.zone === "parque" || data.zone === "pista" || data.zone === "disco" ||
         data.zone === "faro" || data.zone === "montana" || data.zone === "granja" ||
-        data.zone === "bosque") {
+        data.zone === "bosque" || data.zone === "biblioteca") {
       if (data.zone === "faro") grantStamp("faro");
       if (stampsState.visited.indexOf(data.zone) < 0) {
         stampsState.visited.push(data.zone);
@@ -9443,8 +9916,10 @@ function stampEvent(type, data) {
     if (data.zone === "cafe") grantStamp("cafe");
   } else if (type === "buy") {
     grantStamp("compra");
+  } else if (type === "book") {
+    grantStamp("lector");
   } else if (type === "slots") {
-    if (data.count >= 5) grantStamp("look");
+    if (data.count >= 6) grantStamp("look");
   } else if (type === "missionClaim") {
     grantStamp("mision");
   } else if (type === "pet") {
@@ -9590,7 +10065,7 @@ if (fishCount > 0) grantStamp("primer-pez", true);
 if (bestFish && bestFish.maiz >= 25) grantStamp("pez-dorado", true); /* dorado = 25; el de colores (10) no cuenta */
 if (raceWins > 0) { grantStamp("campeon", true); grantStamp("podio", true); }
 if (ownedItems.length > 0) grantStamp("compra", true);
-if (accsNames(me.accs).length >= 5) grantStamp("look", true);
+if (accsNames(me.accs).length >= 6) grantStamp("look", true);
 if (Object.keys(petsState.owned).length > 0) grantStamp("mascota", true);
 Object.keys(petsState.owned).forEach(function (id) {
   var kd = petDef(id) && petDef(id).kind;
@@ -9651,7 +10126,7 @@ function createActorEl(a) {
    con pasitos de patitas al caminar. Solo se redibuja si cambia algo. */
 function updateActorLook(a, frame) {
   var accs = normalizeAccs(a.accs || a.acc);
-  var base = a.color + "|" + accs.head + "," + accs.eyes + "," + accs.neck + "," + accs.body + "," + accs.back;
+  var base = a.color + "|" + accs.head + "," + accs.eyes + "," + accs.neck + "," + accs.body + "," + accs.hands + "," + accs.back;
   var key = "cp|" + base + "|" + (a.dir || "front") + "|" + frame;
   if (a._lookKey === key) return;
   a._lookKey = key;
@@ -10003,10 +10478,10 @@ function interactHomePet(st) {
 
 /* ---------- Bots del barrio ---------- */
 var BOT_DEFS = [
-  { name: "Plumita", color: "rosa",    accs: { head: "bow", body: "vestido-fiesta" },         zone: "plaza" },
+  { name: "Plumita", color: "rosa",    accs: { head: "bow", body: "vestido-fiesta", hands: "globo-rojo" }, zone: "plaza" },
   { name: "Tito",    color: "celeste", accs: { head: "cap", body: "camiseta-rayas", back: "mochila-cohete" }, zone: "tiendas", pet: { id: "toby", name: "Bobby" } },
   { name: "Lola",    color: "crema",   accs: { head: "straw", neck: "scarf" },               zone: "cafe", pet: { id: "nieve", name: "Copito" } },
-  { name: "Coco",    color: "naranja", accs: { head: "party", eyes: "glasses", body: "traje-elegante" }, zone: "disco", pet: { id: "buho", name: "Ulu" } },
+  { name: "Coco",    color: "naranja", accs: { head: "party", eyes: "glasses", body: "traje-elegante", hands: "varita-magica" }, zone: "disco", pet: { id: "buho", name: "Ulu" } },
   { name: "Nube",    color: "menta",   accs: { eyes: "starshades", back: "alas-angel" },      zone: "parque" },
   { name: "Pío",     color: "amarillo",accs: { head: "cap", neck: "scarf", back: "backpack" }, zone: "parque" },
   { name: "Copito",  color: "celeste", accs: { head: "cap", neck: "scarf" },                zone: "pista" },
@@ -10014,7 +10489,9 @@ var BOT_DEFS = [
   { name: "Marina",  color: "celeste", accs: { eyes: "glasses", neck: "scarf", body: "jersey-lana" }, zone: "faro" },
   { name: "Pico",    color: "crema",   accs: { head: "cap", neck: "scarf" },                zone: "montana" },
   { name: "Tula",    color: "rosa",    accs: { head: "straw", body: "chaqueta-vaquera", back: "mochila-maiz" }, zone: "granja", pet: { id: "nieve", name: "Mota" } },
-  { name: "Pina",    color: "menta",   accs: { head: "bow", body: "sudadera", back: "alas-mariposa" }, zone: "bosque" }
+  { name: "Pina",    color: "menta",   accs: { head: "bow", body: "sudadera", back: "alas-mariposa" }, zone: "bosque" },
+  { name: "Luna",    color: "lila",    accs: { eyes: "glasses", body: "jersey-lana", hands: "libro-cuentos" }, zone: "biblioteca", sitting: true },
+  { name: "Teo",     color: "celeste", accs: { head: "cap", body: "camiseta-rayas", hands: "espada-pirata" }, zone: "biblioteca" }
 ];
 var BOT_PHRASES = [
   "¡Pío pío! 🐣", "Hoy se gana maíz pescando 🎣", "Me encanta esta plaza 💛",
@@ -10039,7 +10516,11 @@ var BOT_PHRASES = [
   "El maizal de la Granja está llenito 🌽",
   "Atrapa el maíz ahora es en la Granja 🌽",
   "¿Escondite en el Bosque nevado? 🌲",
-  "La fogata del Bosque calienta de maravilla 🔥"
+  "La fogata del Bosque calienta de maravilla 🔥",
+  "En la Biblioteca hay cuentos de la isla 📚",
+  "Shhh… que estoy leyendo 📖",
+  "¡Tengo una espada pirata de juguete! ⚔️",
+  "Mi globo rojo me sigue a todas partes 🎈"
 ];
 function spawnBots() {
   BOT_DEFS.forEach(function (d, i) {
@@ -10047,7 +10528,7 @@ function spawnBots() {
       id: "bot" + i, kind: "bot", name: d.name, color: d.color,
       accs: normalizeAccs(d.accs), acc: primaryAcc(d.accs), zone: d.zone,
       pet: d.pet || null, nest: null, nestHost: null,
-      x: rand(18, 82), y: rand(68, 90), tx: 0, ty: 0, facing: 1, walking: false, sitting: false, vel: 0, reactUntil: 0,
+      x: rand(18, 82), y: rand(68, 90), tx: 0, ty: 0, facing: 1, walking: false, sitting: !!d.sitting, vel: 0, reactUntil: 0,
       bubbleUntil: 0, actionUntil: 0, nextThink: performance.now() + rand(800, 5000)
     };
     a.tx = a.x; a.ty = a.y;
@@ -10073,7 +10554,7 @@ function botThink(a, now) {
   } else if (r < 0.9) {
     a.sitting = true; a.tx = a.x; a.ty = a.y;
   } else { /* cambiar de zona de vez en cuando */
-    var zones = ["parque", "plaza", "tiendas", "cafe", "pista", "disco", "faro", "montana", "granja", "bosque"]; /* los bots no entran en tu nido */
+    var zones = ["parque", "plaza", "tiendas", "cafe", "pista", "disco", "faro", "montana", "granja", "bosque", "biblioteca"]; /* los bots no entran en tu nido */
     a.zone = pick(zones);
     a.x = rand(20, 80); a.y = rand(72, 90); a.tx = a.x; a.ty = a.y; a.sitting = false;
     clampToZone(a); pushOutOfObstacles(a, a.zone); clampToZone(a);
@@ -10746,9 +11227,11 @@ function renderShop() {
   }
   var shopList = SHOP_ITEMS_ALL.filter(function (i) { return i.seasonal === season.month; })
     .concat(SHOP_ITEMS.filter(function (i) { return slotOfItem(i) === "body"; }))
+    .concat(SHOP_ITEMS.filter(function (i) { return slotOfItem(i) === "hands"; }))
     .concat(SHOP_ITEMS.filter(function (i) { return slotOfItem(i) === "back"; }))
     .concat(SHOP_ITEMS.filter(function (i) {
-      return slotOfItem(i) !== "body" && slotOfItem(i) !== "back";
+      return slotOfItem(i) !== "body" && slotOfItem(i) !== "hands" &&
+        slotOfItem(i) !== "back";
     }))
     .concat(SHOP_ITEMS_ALL.filter(function (i) {
       return i.seasonal !== undefined && i.seasonal !== season.month && isOwned(i);
@@ -10758,6 +11241,7 @@ function renderShop() {
     var section = item.seasonal === season.month ? "season"
       : item.seasonal !== undefined ? "owned"
       : slotOfItem(item) === "body" ? "body"
+      : slotOfItem(item) === "hands" ? "hands"
       : slotOfItem(item) === "back" ? "back" : "regular";
     if (section !== shopSection) {
       shopSection = section;
@@ -10768,7 +11252,10 @@ function renderShop() {
           "<small>Solo este mes · lo comprado es tuyo para siempre</small>";
       else if (section === "body")
         head.innerHTML = "👕 Ropa para el cuerpo" +
-          "<small>Camisetas, jerseys, vestidos y trajes: se combinan con gorra, gafas, bufanda y espalda.</small>";
+          "<small>Camisetas, jerseys, vestidos y trajes a medida: se combinan con gorra, gafas, bufanda, manos y espalda.</small>";
+      else if (section === "hands")
+        head.innerHTML = "🖐️ Para las manos" +
+          "<small>Cosas graciosas para llevar en la aleta: se combinan con la ropa y con todo lo demás.</small>";
       else if (section === "back")
         head.innerHTML = "🎒 Para la espalda" +
           "<small>Mochilas, alas y capa: de frente asoman por los lados y de espaldas se ven enteras.</small>";
@@ -10946,7 +11433,8 @@ $("#closeShop").addEventListener("click", closeShop);
 $("#shop").addEventListener("click", function (e) { if (e.target === this) closeShop(); });
 document.addEventListener("keydown", function (e) {
   if (e.key !== "Escape") return;
-  if ($("#postcard").classList.contains("show")) closePostcard();
+  if ($("#libraryBook").classList.contains("show")) closeLibraryBook();
+  else if ($("#postcard").classList.contains("show")) closePostcard();
   else if ($("#friends").classList.contains("show")) closeFriends();
   else if ($("#petCare").classList.contains("show")) closePetCare();
   else if ($("#islandMap").classList.contains("show")) closeMap();
@@ -10972,6 +11460,96 @@ $("#removeColorBtn").addEventListener("click", function () {
   equipColorById(baseColor);
   renderShop();
   shopMessage("De vuelta a tus plumas " + baseColor + " de siempre.");
+});
+
+/* ---------- Biblioteca: cuentos de la isla 📚 ----------
+   Historietas cortitas escritas por los pollitos del barrio.
+   Se abren tocando el atril de la Biblioteca; leer la primera
+   da el sello «¡A leer!». */
+var LIBRARY_STORIES = [
+  { title: "El maíz que quería volar", author: "por Tula, de la Granja", color: "#d98e04",
+    pages: [
+      "En la Granja vivía un maíz llamado Maicito que cada mañana miraba a los búhos volar sobre el maizal. «Yo también quiero ver la isla desde arriba», suspiraba, moviendo sus hojitas verdes.",
+      "Un día de viento, el espantapájaros le prestó su sombrero de paja. Maicito se agarró fuerte, el viento sopló… ¡y salió volando como un globito amarillo! Vio la pista de hielo, el Faro y hasta su propia casa, pequeñita como un juguete.",
+      "Al caer sobre la nieve de la Plaza, todos los pollitos aplaudieron. Desde entonces, Maicito vive en la Biblioteca, contando su viaje a quien quiera escuchar. Y dicen que, si sopla el viento, todavía se le mueven las hojitas de alegría."] },
+  { title: "La aurora y el faro", author: "por Marina, guardiana del Faro", color: "#2c7a5e",
+    pages: [
+      "Cada noche, el Faro encendía su luz y barría el mar con un rayo dorado. «Sin mí, los barcos se perderían», decía muy orgulloso. La aurora, que bailaba en el cielo verde y morada, le guiñaba un ojo sin decir nada.",
+      "Una noche de tormenta de nieve, la luz del Faro se apagó de golpe. ¡Pluf! Todo quedó oscuro… hasta que la aurora bajó bailando y pintó el cielo entero de colores, guiando a los barcos mejor que nunca.",
+      "Cuando volvió la luz, el Faro dio las gracias con tres destellos. Desde entonces son amigos: él cuida el mar y ella cuida el cielo. Si vas al mirador después de las 22:00, los verás trabajar juntos."] },
+  { title: "La bola de nieve gigante", author: "por Copito, campeón de la pista", color: "#2b84d8",
+    pages: [
+      "Copito hizo una bola de nieve en lo alto de la Montaña. Era pequeña, redondita y perfecta para una guerra de bolas. Pero se le escapó de las aletas… y empezó a rodar cuesta abajo.",
+      "Rodando, rodando, la bola creció y creció: pasó junto al refugio, esquivó tres pinos, saludó a un muñeco de nieve y llegó a la pista de hielo tan grande como una casa. Todos los pollitos patinaron a su alrededor, riendo.",
+      "¿Y sabéis qué hicieron? Le pusieron ojos de carbón, una zanahoria por pico y una bufanda arcoíris. Todavía sigue allí, en la pista, esperando a que vayas a patinar con ella."] },
+  { title: "El mapa de las huellitas", author: "por Luna, la bibliotecaria", color: "#6d4fa1",
+    pages: [
+      "Una mañana, Pío encontró unas huellitas en la nieve de la Plaza. Eran pequeñitas, de tres dedos, y llevaban… ¿a dónde? Pío se puso su gorra de explorador y las siguió.",
+      "Las huellitas cruzaron el Parque, rodearon el estanque helado, pasaron por la Plaza de tiendas y subieron hasta la puerta de la Biblioteca. Dentro, junto a la chimenea, dormía una mascota con las patitas mojadas y un libro abierto del revés.",
+      "Pío le dio la vuelta al libro y se sentó a leerle un cuento. Desde aquel día, en la Biblioteca siempre hay un sillón libre junto al fuego, por si llegan huellitas nuevas."] }
+];
+var libraryStoryIdx = 0;
+function renderLibraryBook() {
+  var shelf = $("#bookShelf");
+  shelf.innerHTML = "";
+  LIBRARY_STORIES.forEach(function (story, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "book-spine" + (i === libraryStoryIdx ? " sel" : "");
+    b.style.background = "linear-gradient(" + story.color + "," + story.color + "dd)";
+    b.textContent = story.title;
+    b.setAttribute("aria-pressed", String(i === libraryStoryIdx));
+    b.setAttribute("aria-label", "Leer el cuento «" + story.title + "»");
+    b.addEventListener("click", function () {
+      libraryStoryIdx = i;
+      renderLibraryBook();
+      sfx("click");
+    });
+    shelf.appendChild(b);
+  });
+  var story = LIBRARY_STORIES[libraryStoryIdx];
+  var page = $("#bookPage");
+  page.innerHTML = "";
+  var h = document.createElement("h3");
+  h.textContent = story.title;
+  var author = document.createElement("p");
+  author.className = "book-author";
+  author.textContent = story.author + " · cuento " + (libraryStoryIdx + 1) +
+    " de " + LIBRARY_STORIES.length;
+  page.appendChild(h);
+  page.appendChild(author);
+  story.pages.forEach(function (text) {
+    var p = document.createElement("p");
+    p.textContent = text;
+    page.appendChild(p);
+  });
+  $("#bookPrevBtn").disabled = libraryStoryIdx === 0;
+  $("#bookNextBtn").disabled = libraryStoryIdx === LIBRARY_STORIES.length - 1;
+}
+function openLibraryBook() {
+  renderLibraryBook();
+  $("#libraryBook").classList.add("show");
+  resetModalScroll("#libraryBook");
+  $("#closeLibraryBook").focus();
+  sfx("sparkle");
+  stampEvent("book");
+}
+function closeLibraryBook() {
+  $("#libraryBook").classList.remove("show");
+  $("#menuBtn").focus();
+}
+$("#bookStandBtn").addEventListener("click", openLibraryBook);
+$("#closeLibraryBook").addEventListener("click", closeLibraryBook);
+$("#libraryBook").addEventListener("click", function (e) {
+  if (e.target === this) closeLibraryBook();
+});
+$("#bookPrevBtn").addEventListener("click", function () {
+  if (libraryStoryIdx > 0) { libraryStoryIdx--; renderLibraryBook(); sfx("click"); }
+});
+$("#bookNextBtn").addEventListener("click", function () {
+  if (libraryStoryIdx < LIBRARY_STORIES.length - 1) {
+    libraryStoryIdx++; renderLibraryBook(); sfx("click");
+  }
 });
 
 /* ---------- Sonido y música (WebAudio, sin archivos) ----------
@@ -11225,7 +11803,7 @@ function sfxStep() {
   var t = audioCtx.currentTime + 0.01;
   if (me.zone === "pista") {
     noiseHit(t, 0.2, 0.03, "bandpass", stepSide > 0 ? 2400 : 2900, 1800, "sfx");
-  } else if (me.zone === "cafe" || me.zone === "nido" || me.zone === "disco" || me.zone === "faroInt") {
+  } else if (me.zone === "cafe" || me.zone === "nido" || me.zone === "disco" || me.zone === "faroInt" || me.zone === "biblioteca") {
     tone(stepSide > 0 ? 190 : 165, t, 0.09, "sine", 0.05, "sfx", 120);
     noiseHit(t, 0.05, 0.025, "bandpass", 900, 600, "sfx");
   } else {
@@ -11331,6 +11909,16 @@ var MUSIC = {
              77, 81, 84, 81, 77, 0, 74, 0,
              74, 79, 83, 79, 81, 0, 79, 74,
              76, 0, 72, 0, 74, 0, 72, 0]
+  },
+  biblioteca: {
+    bpm: 68, wave: "sine", melGain: 0.068, padGain: 0.034, bassGain: 0.058,
+    swing: 0.045, crackle: true,
+    roots: [45, 41, 43, 48],
+    chords: [[57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65], [60, 64, 67, 71]],
+    melody: [72, 0, 0, 76, 0, 0, 74, 0,
+             69, 0, 0, 72, 0, 0, 0, 0,
+             71, 0, 0, 74, 0, 0, 72, 0,
+             76, 0, 0, 72, 0, 0, 0, 0]
   },
   bosque: {
     bpm: 84, wave: "sine", melGain: 0.07, padGain: 0.032, bassGain: 0.06,
@@ -11481,7 +12069,7 @@ document.addEventListener("click", function (e) {
   if (btn.classList.contains("action-btn") || btn.classList.contains("quick-chip") ||
       btn.classList.contains("buy-btn") || btn.classList.contains("zone-btn") ||
       btn.classList.contains("sign")) return;
-  if (btn.id === "stallBtn" || btn.id === "petStallBtn" || btn.id === "pondSignBtn" || btn.id === "raceSignBtn" || btn.id === "catchSignBtn" || btn.id === "memorySignBtn" || btn.id === "cafeBtn" || btn.id === "discoBtn" || btn.id === "danceSignBtn" || btn.id === "sledSignBtn" || btn.id === "hideSignBtn" || btn.id === "faroDoorBtn") return;
+  if (btn.id === "stallBtn" || btn.id === "petStallBtn" || btn.id === "pondSignBtn" || btn.id === "raceSignBtn" || btn.id === "catchSignBtn" || btn.id === "memorySignBtn" || btn.id === "cafeBtn" || btn.id === "discoBtn" || btn.id === "danceSignBtn" || btn.id === "sledSignBtn" || btn.id === "hideSignBtn" || btn.id === "faroDoorBtn" || btn.id === "bibliotecaBtn" || btn.id === "bibliotecaDoorBtn" || btn.id === "bookStandBtn") return;
   sfx("click");
 });
 /* ---------- Barra móvil ordenada ----------
@@ -11558,6 +12146,9 @@ function setZone(zoneId, announce, hostId) {
   $("#memorySignBtn").style.display = zoneId === "cafe" ? "" : "none";
   $("#cafeBtn").style.display = zoneId === "tiendas" ? "" : "none";
   $("#discoBtn").style.display = zoneId === "plaza" ? "" : "none";
+  $("#bibliotecaBtn").style.display = zoneId === "plaza" ? "" : "none";
+  $("#bibliotecaDoorBtn").style.display = zoneId === "biblioteca" ? "" : "none";
+  $("#bookStandBtn").style.display = zoneId === "biblioteca" ? "" : "none";
   $("#danceSignBtn").style.display = zoneId === "disco" ? "" : "none";
   $("#sledSignBtn").style.display = zoneId === "montana" ? "" : "none";
   $("#hideSignBtn").style.display = zoneId === "bosque" ? "" : "none";
@@ -11737,7 +12328,7 @@ function netSendPresence() {
     /* Conjunto equipado por ranuras (nuevo) + accesorio principal
        (antiguo): un jugador con la versión anterior ve al menos
        el de cabeza y no se rompe. */
-    accs: { head: me.accs.head, eyes: me.accs.eyes, neck: me.accs.neck, body: me.accs.body, back: me.accs.back },
+    accs: { head: me.accs.head, eyes: me.accs.eyes, neck: me.accs.neck, body: me.accs.body, hands: me.accs.hands, back: me.accs.back },
     acc: primaryAcc(me.accs),
     zone: me.zone, x: +me.x.toFixed(1), y: +me.y.toFixed(1),
     facing: me.facing, sitting: me.sitting,
@@ -15581,6 +16172,8 @@ $("#hideBotBtn").addEventListener("click", function () {
 })();
 $("#cafeBtn").addEventListener("click", function () { setZone("cafe", true); });
 $("#discoBtn").addEventListener("click", function () { setZone("disco", true); });
+$("#bibliotecaBtn").addEventListener("click", function () { setZone("biblioteca", true); });
+$("#bibliotecaDoorBtn").addEventListener("click", function () { setZone("plaza", true); });
 $("#closeMg").addEventListener("click", closeMinigame);
 $("#minigame").addEventListener("click", function (e) { if (e.target === this) closeMinigame(); });
 document.addEventListener("keydown", function (e) {
@@ -17803,10 +18396,6 @@ function setNestRating(name, stars) {
 function nestStarButtons(name, current) {
   var wrap = document.createElement("span");
   wrap.className = "nest-stars";
-  var label = document.createElement("span");
-  label.className = "nest-stars-label";
-  label.textContent = current ? "Tu voto:" : "Califica:";
-  wrap.appendChild(label);
   for (var i = 1; i <= 5; i++) {
     (function (stars) {
       var b = document.createElement("button");
@@ -17847,9 +18436,9 @@ function updateNestRateBox() {
     return;
   }
   var current = nestRatingFor(host.name);
-  $("#nestRateLabel").textContent = current
-    ? nestTallyText(host.name) + " · Tu voto " + "★".repeat(current)
-    : "Califica este nido · " + nestTallyText(host.name);
+  /* Solo la puntuación y cuántos votos tiene, en pequeñito
+     arriba a la derecha; las estrellitas de debajo votan. */
+  $("#nestRateLabel").textContent = nestTallyText(host.name);
   var stars = $("#nestRateStars");
   stars.innerHTML = "";
   for (var i = 1; i <= 5; i++) {
@@ -17872,7 +18461,7 @@ function updateNestRateBox() {
           if (setNestRating(host.name, n))
             queueToast("star",
               "⭐ Nido de " + host.name + ": " + "★".repeat(n),
-              "Tu voto queda bloqueado y entra en el recuento: " +
+              "Queda bloqueado y entra en el recuento: " +
               nestTallyText(host.name) +
               ". Se comparte con quienes estén conectados.", null);
         });
@@ -17936,13 +18525,10 @@ function renderNestList() {
     else {
       var ownTally = document.createElement("span");
       ownTally.className = "nest-stars";
-      var ownLabel = document.createElement("span");
-      ownLabel.className = "nest-stars-label";
-      ownLabel.textContent = "Votos de tu nido:";
       var ownText = document.createElement("span");
       ownText.className = "nest-tally";
       ownText.textContent = nestTallyText(a.name);
-      ownTally.appendChild(ownLabel); ownTally.appendChild(ownText);
+      ownTally.appendChild(ownText);
       info.appendChild(ownTally);
     }
     var btns = document.createElement("div");
@@ -17958,7 +18544,7 @@ function renderNestList() {
       else {
         setZone("nido", true, a.id);
         queueToast("home", "🏠 Nido de " + a.name,
-          "Estás de visita: califícalo con las estrellitas de abajo o déjale una postal.", null);
+          "Estás de visita: califícalo con las estrellitas de arriba a la derecha o déjale una postal.", null);
       }
     });
     btns.appendChild(visit);
@@ -18952,7 +19538,7 @@ worldEl.addEventListener("pointerdown", function (e) {
      aunque un pollito o una mascota esté justo delante */
   if (e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn," +
       "#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn," +
-      "#sledSignBtn,#hideSignBtn,#faroDoorBtn")) return;
+      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn")) return;
   if (e.target.closest("#decorateBtn,#decorateBar,#snowBtn,#eventChip,#nestPostBtn,#nestRateBox")) return;
   if (tapX < 0 || tapY < 0 || tapX > rect.width || tapY > rect.height) return;
   /* Modo decorar en tu nido: tocar un mueble lo elige y empieza el
@@ -18986,7 +19572,7 @@ worldEl.addEventListener("pointerdown", function (e) {
     return;
   }
   if (petOwner) {
-    var pbtn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn");
+    var pbtn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn");
     if (pbtn) {
       var psuppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       pbtn.addEventListener("click", psuppress, { capture: true, once: true });
@@ -18999,7 +19585,7 @@ worldEl.addEventListener("pointerdown", function (e) {
      tarjeta de jugador, sin caminar hasta ahí */
   var hit = actorAtPoint(tapX, tapY);
   if (hit) {
-    var btn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn");
+    var btn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn");
     if (btn) { /* que el clic no abra también la tienda o el juego */
       var suppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       btn.addEventListener("click", suppress, { capture: true, once: true });
@@ -19012,7 +19598,7 @@ worldEl.addEventListener("pointerdown", function (e) {
   }
   if (e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#raceSignBtn," +
       "#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn," +
-      "#sledSignBtn,#hideSignBtn,#faroDoorBtn")) return;
+      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn")) return;
   me.sitting = false; updateSitButton();
   if (roomGeom) {
     /* Tocar el suelo de la sala: se invierte la proyección de
