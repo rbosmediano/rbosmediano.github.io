@@ -37,6 +37,16 @@
   button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
   .ico{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.28em;flex:none}
   .ico svg{width:100%;height:100%;display:block}
+  /* Símbolo del maíz: una M con doble trazo horizontal, como el €.
+     Se usa tras las cantidades (27 M) en saldos, precios y premios. */
+  .maiz-symbol{position:relative;display:inline-block;padding:0 .05em;
+    font-family:"Fredoka",sans-serif;font-weight:800;line-height:1;letter-spacing:0}
+  .maiz-symbol::before,.maiz-symbol::after{content:"";position:absolute;
+    left:-.09em;right:-.09em;height:.1em;border-radius:999px;background:currentColor;
+    pointer-events:none}
+  .maiz-symbol::before{top:.36em}
+  .maiz-symbol::after{top:.58em}
+  .maiz-amount{white-space:nowrap}
 
   /* ---------- Layout del juego ---------- */
   #game{position:fixed;left:0;right:0;top:0;transform:translateY(var(--vv-top,0px));
@@ -79,6 +89,13 @@
   #actors,#particles{position:absolute;inset:0;pointer-events:none;z-index:45}
   .furniture{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
   .furniture svg{display:block;width:100%;height:auto;overflow:visible}
+  /* Carteles de minijuego: brillo suave para encontrarlos de un vistazo */
+  .furniture.game-sign svg{animation:gameSignGlow 1.8s ease-in-out infinite alternate}
+  @keyframes gameSignGlow{
+    from{filter:drop-shadow(0 3px 3px rgba(23,63,95,.28))}
+    to{filter:drop-shadow(0 0 10px rgba(255,181,46,.95)) drop-shadow(0 3px 3px rgba(23,63,95,.28))}
+  }
+  @media (prefers-reduced-motion:reduce){.furniture.game-sign svg{animation:none}}
   .sign{
     position:absolute;bottom:12px;z-index:60;border:3px solid #6e4a22;
     background:linear-gradient(#b07a42,#8a5a2b);color:#fff8e6;border-radius:14px;
@@ -105,8 +122,8 @@
   .dest-marker.done{transition:opacity .3s;opacity:0}
   .foot-puff{position:absolute;z-index:7;pointer-events:none;width:26px;height:11px;border-radius:50%;
     background:radial-gradient(ellipse,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);transform:translate(-50%,-50%)}
-  #stallBtn,#pondBtn,#pondSignBtn,#trackBtn{position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer}
-  #stallBtn:focus-visible,#pondBtn:focus-visible,#pondSignBtn:focus-visible,#trackBtn:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+  #stallBtn,#pondBtn,#pondSignBtn,#trackBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn{position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer}
+  #stallBtn:focus-visible,#pondBtn:focus-visible,#pondSignBtn:focus-visible,#trackBtn:focus-visible,#raceSignBtn:focus-visible,#catchSignBtn:focus-visible,#memorySignBtn:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
 
   /* ---------- Pollitos cartoon ---------- */
   .actor{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
@@ -595,13 +612,37 @@
   /* Atrapa el maíz: lluvia de maíces en el Parque */
   #catchScene{
     position:relative;height:clamp(280px,44vh,380px);max-width:580px;margin:0 auto;
-    border-radius:22px;overflow:hidden;border:4px solid var(--blue);touch-action:manipulation;
+    border-radius:22px;overflow:hidden;border:4px solid var(--blue);touch-action:none;
+    cursor:ew-resize;user-select:none;-webkit-user-select:none;
     background:linear-gradient(#8fd8f2 0 58%,#b8e6a3 58.5%,#7ed957 78%,#4caf2e 100%);
   }
+  #catchScene:focus-visible{outline:3px solid #ffd93b;outline-offset:2px}
   #catchScene .sun{position:absolute;top:12px;left:18px;width:52px;height:52px}
   #catchScene .cloud{position:absolute;top:16px;right:26px;width:84px;height:42px;opacity:.95}
-  #catchChick{position:absolute;left:50%;bottom:8px;width:92px;transform:translateX(-50%);z-index:2;pointer-events:none}
-  #catchChick svg{width:100%;height:auto;display:block;overflow:visible}
+  #catchChick{position:absolute;left:0;bottom:8px;width:92px;z-index:3;pointer-events:none;will-change:transform}
+  #catchChick::before{content:"";position:absolute;left:50%;bottom:-4px;width:96px;height:20px;
+    transform:translateX(-50%);border-radius:50%;background:rgba(23,63,95,.22);z-index:0}
+  #catchChickArt{position:relative;z-index:1;transition:transform .12s ease}
+  #catchChickArt.face-left{transform:scaleX(-1)}
+  #catchChick.moving #catchChickArt{animation:catchWaddle .28s ease-in-out infinite}
+  #catchChick.moving #catchChickArt.face-left{animation:catchWaddleLeft .28s ease-in-out infinite}
+  @keyframes catchWaddle{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-4px)}}
+  @keyframes catchWaddleLeft{0%,100%{transform:scaleX(-1) rotate(-5deg) translateY(0)}50%{transform:scaleX(-1) rotate(5deg) translateY(-4px)}}
+  #catchChickArt svg{width:100%;height:auto;display:block;overflow:visible}
+  #catchBasket{position:absolute;left:50%;bottom:-3px;width:64px;z-index:2;transform:translateX(-50%)}
+  #catchBasket svg{width:100%;height:auto;display:block;overflow:visible}
+  .catch-move-btn{
+    position:absolute;bottom:12px;z-index:7;width:52px;height:52px;border-radius:50%;
+    border:3.5px solid var(--blue-d);background:rgba(255,255,255,.92);color:var(--blue-d);
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:25px;line-height:1;
+    box-shadow:0 4px 0 var(--blue-d),inset 0 2px 0 #fff;touch-action:none;
+  }
+  .catch-move-btn:active,.catch-move-btn.on{background:linear-gradient(#ffd93b,#ffb52e);color:#6b4a08;transform:translateY(2px);box-shadow:0 2px 0 var(--blue-d)}
+  #catchLeftBtn{left:12px}
+  #catchRightBtn{right:12px}
+  @media (prefers-reduced-motion:reduce){
+    #catchChick.moving #catchChickArt,#catchChick.moving #catchChickArt.face-left{animation:none}
+  }
   #catchTimer{
     position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;
     width:min(300px,52%);height:17px;border:3px solid var(--blue-d);border-radius:999px;
@@ -609,10 +650,10 @@
   }
   #catchTimerFill{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(#ffd93b,#f5a623)}
   .falling-corn{
-    position:absolute;top:-64px;z-index:4;width:58px;height:58px;padding:0;
-    background:none;border:0;box-shadow:none;font-size:42px;line-height:1;cursor:pointer;
-    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-    filter:drop-shadow(0 4px 4px rgba(23,63,95,.35));
+    position:absolute;left:0;top:0;z-index:4;width:58px;height:58px;padding:0;
+    display:grid;place-items:center;pointer-events:none;
+    background:none;border:0;box-shadow:none;font-size:42px;line-height:1;
+    filter:drop-shadow(0 4px 4px rgba(23,63,95,.35));will-change:transform;
   }
   .falling-corn.golden{font-size:50px;filter:drop-shadow(0 0 9px rgba(255,201,20,.95)) saturate(1.5)}
   .catch-pop{
@@ -2787,6 +2828,168 @@
     .mag-page .shop-item:not(.featured) .iname{font-size:15px}
     .mag-page .shop-item:not(.featured) .iblurb{font-size:11.5px}
   }
+
+  /* ---------- v2.5.0: apps dentro del PioMóvil, sin fila de
+     viajes en móvil y mapa más bonito ---------- */
+
+  /* En móvil ya no hay lista de botones bajo la burbuja de chat:
+     se viaja con el Mapa del PioMóvil y los letreros de la sala.
+     El panel de controles reparte su alto entre chat y acciones. */
+  #dockZones{display:none!important}
+  @media (max-width:700px) and (orientation:portrait){
+    #dock{
+      grid-template-areas:"chat chat" "left right";
+      grid-template-rows:auto auto;align-content:center;gap:12px;
+    }
+    #dock .action-btn{min-height:80px}
+  }
+  @media (max-width:400px) and (orientation:portrait){
+    #dock .action-btn{min-height:74px}
+  }
+
+  /* Nueve apps en tres columnas: ni Mi pollito ni las tiendas
+     viven ya en el teléfono */
+  .app-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px}
+  .app-icon{width:66px;height:66px}
+  @media (max-height:640px){
+    .app-grid{gap:13px 8px}
+    .app-icon{width:56px;height:56px}
+  }
+
+  /* La app abierta vive dentro de la pantalla del teléfono:
+     el marco, el notch, la hora y la barrita de inicio siguen
+     visibles, y el teléfono crece un poco para que quepa bien */
+  .phone{transition:width .32s ease,height .32s ease}
+  .phone.app-open{
+    width:min(484px,calc(100vw - 20px));
+    height:min(804px,calc(100dvh - 20px));
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .phone.app-open{width:min(576px,calc(100vw - 20px));height:calc(100dvh - 16px)}
+  }
+  #topMenu.app-open .phone-screen{padding:12px 12px 8px;overflow:hidden}
+  #topMenu.app-open .phone-widget,#topMenu.app-open .app-grid{display:none}
+  #phoneAppSlot{display:none}
+  #topMenu.app-open #phoneAppSlot{
+    display:flex;flex:1 1 auto;min-height:0;margin-top:10px;
+  }
+  .in-phone{
+    position:relative!important;inset:auto!important;z-index:auto!important;
+    flex:1 1 auto;min-height:0;width:100%;
+    background:transparent!important;padding:0!important;
+    align-items:stretch!important;justify-content:stretch!important;
+    animation:phoneAppIn .26s ease;
+  }
+  @keyframes phoneAppIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+  .in-phone .modal-card,#help.in-phone #helpCard{
+    width:100%!important;max-width:none!important;
+    height:100%!important;max-height:none!important;
+    border-width:4px;border-radius:30px;
+    box-shadow:0 12px 26px rgba(10,45,80,.38),inset 0 2px 0 rgba(255,255,255,.6);
+  }
+  .in-phone .modal-head{padding:9px 11px;gap:7px}
+  .in-phone .modal-head h2{
+    font-size:clamp(18px,5vw,23px);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  .in-phone .modal-body{padding:12px 12px 16px}
+  .in-phone .modal-balance{padding:4px 11px;font-size:15.5px}
+  .in-phone .game-cards{gap:9px}
+  .in-phone .game-card{padding:11px 9px 10px}
+  .in-phone .game-card .big-btn{min-height:50px;padding:10px 8px;font-size:17px}
+  .in-phone .game-card .g-record{padding:3px 10px;margin-bottom:8px}
+  .in-phone .game-card .g-emo .ico{width:48px;height:48px}
+  .in-phone .game-card h3{font-size:17.5px}
+  .in-phone .game-card p{font-size:12.5px}
+  .in-phone .help-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .in-phone #stampGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .in-phone .stamp-card{padding:12px 8px 10px}
+  .in-phone .stamp-medal{width:62px;height:62px}
+  .in-phone .stamp-medal .ico{width:42px;height:42px}
+  .in-phone .stamp-name{font-size:14.5px}
+  .in-phone .stamp-hint{font-size:11.5px}
+  .in-phone .news-hero .news-chick{width:58px}
+  .in-phone .friend-row{flex-wrap:wrap}
+  .in-phone #fishScene{height:clamp(228px,36dvh,318px)}
+  .in-phone #catchScene{height:clamp(258px,40dvh,360px)}
+  @media (prefers-reduced-motion:reduce){
+    .phone{transition:none}
+    .in-phone{animation:none}
+  }
+  body.no-anim .phone{transition:none}
+  body.no-anim .in-phone{animation:none}
+
+  /* Mapa más bonito: cada sitio con su color, chincheta con
+     punta, etiqueta a juego y brújula; el sitio donde estás
+     late en dorado */
+  .island-map{
+    background:
+      radial-gradient(circle at 88% 6%,rgba(255,243,176,.9) 0 26px,rgba(255,243,176,0) 58px),
+      linear-gradient(#6ec3f5,#2b84d8);
+  }
+  .map-compass{
+    position:absolute;top:10px;right:10px;z-index:4;width:52px;height:52px;
+    border-radius:50%;background:rgba(255,255,255,.92);
+    border:3.5px solid var(--blue-d);box-shadow:0 4px 0 rgba(23,63,95,.3);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:var(--blue-d);pointer-events:none;line-height:1;
+  }
+  .map-compass span{font-family:"Fredoka",sans-serif;font-weight:800;font-size:14px}
+  .map-compass i{font-style:normal;font-size:15px;color:#e63946;transform:rotate(-90deg);margin-top:1px}
+  .map-place{--place:#2b84d8;--place-soft:#eaf5ff}
+  .place-pista{--place:#2b84d8;--place-soft:#dff2ff}
+  .place-parque{--place:#2e8b57;--place-soft:#e2f5e7}
+  .place-plaza{--place:#e07b1f;--place-soft:#fff0dd}
+  .place-tiendas{--place:#e6396b;--place-soft:#ffe3ec}
+  .place-cafe{--place:#8a5a2b;--place-soft:#f7ead9}
+  .place-nido{--place:#7d54b8;--place-soft:#f1eafd}
+  .map-pin{
+    position:relative;border-color:var(--place);
+    background:linear-gradient(#ffffff,var(--place-soft));
+    box-shadow:0 5px 0 rgba(23,63,95,.32),inset 0 3px 0 #fff;
+  }
+  .map-pin::after{
+    content:"";position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);
+    border:7px solid transparent;border-top:10px solid var(--place);border-bottom:0;
+    filter:drop-shadow(0 2px 1px rgba(23,63,95,.3));
+  }
+  .map-label{border-color:var(--place);color:var(--place);margin-top:7px}
+  .map-place.active .map-pin{
+    border-color:#a86e04;background:linear-gradient(#fff8d6,#ffd93b);
+    animation:mapHere 1.15s ease-in-out infinite alternate;
+  }
+  .map-place.active .map-pin::after{border-top-color:#a86e04}
+  .map-place.active .map-label{
+    background:linear-gradient(#ffd93b,#ffb52e);border-color:#a86e04;color:#6b4a08;
+  }
+  @keyframes mapHere{from{transform:scale(1.08) translateY(0)}to{transform:scale(1.16) translateY(-4px)}}
+  .place-cafe{top:57%}
+  .place-nido{top:78%}
+  /* Las etiquetas de los bordes se meten hacia dentro para que
+     nunca se corten, también dentro del PioMóvil */
+  .place-pista .map-label,.place-parque .map-label{transform:translateX(13px)}
+  .place-cafe .map-label{transform:translateX(-15px)}
+  .place-tiendas .map-label,.place-nido .map-label{transform:translateX(-5px)}
+  .in-phone .map-body{padding:9px 9px 10px}
+  .in-phone .island-map{min-height:0;border-radius:22px}
+  .in-phone .map-place{min-width:78px;padding:2px}
+  .in-phone .map-pin{width:54px;height:54px;border-width:3.5px}
+  .in-phone .map-pin .ico{width:37px;height:37px}
+  .in-phone .map-label{font-size:12.5px;padding:2px 9px;border-width:2.5px}
+  .in-phone .map-compass{width:44px;height:44px;top:8px;right:8px}
+  .in-phone .map-hint{font-size:13.5px;margin-top:8px}
+  /* Dentro del teléfono el mapa es vertical, también en
+     escritorio: el arte apaisado se estrecharía */
+  .in-phone .map-art{display:none}
+  .in-phone .map-art-portrait{display:block}
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .map-art{display:block}
+    .in-phone .map-art-portrait{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .map-place.active .map-pin{animation:none}
+  }
+  body.no-anim .map-place.active .map-pin{animation:none}
 </style>
 </head>
 <body>
@@ -2806,13 +3009,10 @@
             <div class="phone-widget">
               <div class="phone-hello" id="phoneHello">¡Hola, pollito!</div>
               <div class="phone-date" id="phoneDate"></div>
-              <span class="phone-balance" title="Tus maíces">🌽 <span id="phoneMaiz">0</span> maíces</span>
+              <span class="phone-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="phoneMaiz">0</span> <span class="maiz-symbol" aria-hidden="true">M</span></span>
             </div>
             <div class="app-grid">
               <button class="app-btn" id="mapBtn" type="button" role="menuitem"><span class="app-icon app-map" aria-hidden="true">🗺️</span><span class="app-label">Mapa</span><small>elige dónde ir</small></button>
-              <button class="app-btn" id="profileBtn" type="button" role="menuitem"><span class="app-icon app-profile" aria-hidden="true"><span class="ico" data-icon="chick"></span></span><span class="app-label">Mi pollito</span><small>tu aspecto</small></button>
-              <button class="app-btn" id="shopBtn" type="button" role="menuitem"><span class="app-icon app-shop" aria-hidden="true"><span class="ico" data-icon="bag"></span></span><span class="app-label">Tienda</span><small>gasta maíces</small></button>
-              <button class="app-btn" id="petShopBtn" type="button" role="menuitem"><span class="app-icon app-pets" aria-hidden="true"><span class="ico" data-icon="paw"></span></span><span class="app-label">Mascotas</span><small>adopta una</small></button>
               <button class="app-btn" id="gamesBtn" type="button" role="menuitem"><span class="app-icon app-games" aria-hidden="true"><span class="ico" data-icon="pad"></span></span><span class="app-label">Juegos</span><small>gana maíces</small></button>
               <button class="app-btn" id="stampsBtn" type="button" role="menuitem"><span class="app-icon app-stamps" aria-hidden="true"><span class="ico" data-icon="medal"></span></span><span class="app-label">Sellos</span><small id="stampsMenuHint">álbum y reto diario</small></button>
               <button class="app-btn" id="friendsBtn" type="button" role="menuitem"><span class="app-icon app-friends" aria-hidden="true">💌</span><span class="app-label">Amigos</span><small id="friendsMenuHint">lista y buzón</small></button>
@@ -2822,13 +3022,14 @@
               <button class="app-btn" id="animBtn" type="button" role="menuitem" aria-pressed="true" title="Activar o desactivar animaciones"></button>
               <button class="app-btn" id="exitBtn" type="button" role="menuitem" title="Salir a la pantalla inicial"><span class="app-icon app-exit" aria-hidden="true">🚪</span><span class="app-label">Salir</span><small>a la entrada</small></button>
             </div>
+            <div id="phoneAppSlot"></div>
             <button class="phone-home" id="phoneHomeBtn" type="button" aria-label="Cerrar el PioMóvil"><span aria-hidden="true"></span></button>
           </div>
         </div>
       </div>
     </div>
     <div class="spacer"></div>
-    <span class="pill" id="maizPill" title="Maíces: la moneda oficial. Se ganan en los minijuegos y con la misión del día"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="maizCount">0</span></span>
+    <span class="pill" id="maizPill" title="Maíces: la moneda oficial, con su símbolo de M de doble trazo. Se ganan en los minijuegos y con la misión del día"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="maizCount">0</span> <span class="maiz-symbol" aria-hidden="true">M</span></span>
     <button id="soundBtn" type="button" aria-pressed="true" aria-label="Silenciar el sonido" title="Sonido: música y efectos"><span class="ico" data-icon="soundOn" aria-hidden="true"></span><span class="sound-label">Sonido</span></button>
     <span class="pill" id="status"><span class="dot"></span><span id="statusText">Conectando…</span></span>
   </div>
@@ -2842,13 +3043,16 @@
     <div id="particles"></div>
     <canvas id="fxCanvas" aria-hidden="true"></canvas>
     <div id="zoneSign">Plaza central</div>
-    <button id="snowBtn" class="world-chip" type="button" aria-pressed="false" title="Guerra de bolas de nieve: actívala y toca a un pollito para lanzarle una bola" style="display:none">☃️ Bolas</button>
+    <button id="snowBtn" class="world-chip" type="button" aria-pressed="false" title="Guerra de bolas de nieve: actívala y toca cualquier sitio para lanzar ahí; tu pollito se queda quieto" style="display:none">☃️ Bolas</button>
     <button id="eventChip" class="world-chip" type="button" title="Eventos de la isla: aurora de noche y fuegos artificiales a las 21:00" style="display:none"></button>
     <button id="stallBtn" type="button" aria-label="Abrir el catálogo de la tienda" title="Tienda" style="display:none"></button>
     <button id="petStallBtn" type="button" aria-label="Abrir el catálogo de mascotas" title="Tienda de mascotas" style="display:none"></button>
     <button id="pondBtn" type="button" aria-label="Pescar en el estanque" title="Pescar" style="display:none"></button>
     <button id="pondSignBtn" type="button" aria-label="Pescar en el estanque" title="Pescar" style="display:none"></button>
     <button id="trackBtn" type="button" aria-label="Carrera de pollitos" title="Carrera" style="display:none"></button>
+    <button id="raceSignBtn" type="button" aria-label="Jugar a la Carrera de pollitos" title="Carrera" style="display:none"></button>
+    <button id="catchSignBtn" type="button" aria-label="Jugar a Atrapa el maíz en el huerto" title="Atrapa el maíz" style="display:none"></button>
+    <button id="memorySignBtn" type="button" aria-label="Jugar a Memoria de la isla" title="Memoria de la isla" style="display:none"></button>
     <button id="decorateBtn" type="button" style="display:none">🛋️ Decorar mi nido</button>
     <button id="nestPostBtn" type="button" style="display:none">💌 Dejar una postal en este nido</button>
     <div id="decorateBar" role="toolbar" aria-label="Modo decorar">
@@ -2867,7 +3071,7 @@
     <div id="quickHead"><span class="ico" data-icon="chat" aria-hidden="true"></span> ¿Qué quieres decir?
       <button id="quickClose" type="button" aria-label="Cerrar Social">✕</button>
     </div>
-    <button id="quickSnowBtn" type="button" aria-pressed="false">☃️ Guerra de bolas de nieve<small>Tócala y luego toca a un pollito o a un bot para lanzarle una bola</small></button>
+    <button id="quickSnowBtn" type="button" aria-pressed="false">☃️ Guerra de bolas de nieve<small>Tócala y luego toca cualquier sitio para lanzar ahí; no te moverás</small></button>
     <div id="quickChips" role="group" aria-label="Elige una frase"></div>
   </div>
   <!-- Barra flotante sobre el escenario: tres acciones a cada
@@ -2888,14 +3092,6 @@
       <button class="action-btn" data-action="heart" type="button"><span class="emo"><span class="ico" data-icon="heart" aria-hidden="true"></span></span>Corazón</button>
       <button class="action-btn" data-action="confetti" type="button"><span class="emo"><span class="ico" data-icon="confetti" aria-hidden="true"></span></span>Confeti</button>
     </div>
-    <nav id="dockZones" aria-label="Viajar a otra zona">
-      <button class="zone-btn" data-zone="parque" type="button"><span class="ico" data-icon="tree" aria-hidden="true"></span> Parque</button>
-      <button class="zone-btn active" data-zone="plaza" type="button"><span class="ico" data-icon="fountain" aria-hidden="true"></span> Plaza</button>
-      <button class="zone-btn" data-zone="tiendas" type="button"><span class="ico" data-icon="bag" aria-hidden="true"></span> Tiendas</button>
-      <button class="zone-btn" data-zone="cafe" type="button"><span class="ico" data-icon="coffee" aria-hidden="true"></span> Café</button>
-      <button class="zone-btn" data-zone="pista" type="button">❄️ Pista</button>
-      <button class="zone-btn" data-zone="nido" type="button"><span class="ico" data-icon="home" aria-hidden="true"></span> Nido</button>
-    </nav>
   </div>
 </div>
 
@@ -2934,12 +3130,12 @@
       <button class="chip" data-acc="scarf" type="button"><span class="ico" data-icon="scarf" aria-hidden="true"></span> Bufanda</button>
       <button class="chip" data-acc="glasses" type="button"><span class="ico" data-icon="glasses" aria-hidden="true"></span> Gafas</button>
     </div>
-    <p class="field-note">Puedes combinar uno de cada tipo (cabeza, ojos, cuello, espalda). En «Mi pollito» te pones y te quitas todo lo que tengas.</p>
+    <p class="field-note">Puedes combinar uno de cada tipo (cabeza, ojos, cuello, espalda). Tocando a tu pollito en la sala te pones y te quitas todo lo que tengas.</p>
 
     <button id="enterBtn" type="button"><span class="ico" data-icon="chick" aria-hidden="true"></span> ¡A jugar!</button>
     <p class="field-note">La plaza es pública, como la del pueblo: usa un apodo y no compartas datos personales (dirección, teléfono, correo ni contraseñas).</p>
     </section>
-    <button id="versionBtn" type="button" title="Ver las novedades de esta versión">v<span id="versionNum">2.4.0</span><span class="new-dot">¡Nuevo!</span></button>
+    <button id="versionBtn" type="button" title="Ver las novedades de esta versión">v<span id="versionNum">2.7.0</span><span class="new-dot">¡Nuevo!</span></button>
 
   </div>
 </div>
@@ -2947,21 +3143,22 @@
 <div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div id="helpCard">
     <div class="modal-head">
-      <h2 id="helpTitle">Cómo jugar en Pio Island</h2>
+      <h2 id="helpTitle">Cómo jugar</h2>
       <button class="modal-close" id="closeHelpX" type="button" aria-label="Cerrar la ayuda">✕</button>
     </div>
     <div class="modal-body" id="helpBody">
     <div class="help-grid">
       <div class="help-card"><span class="help-art art-blue" data-icon="chick" aria-hidden="true"></span><b>Toca el suelo</b><span>Tu pollito camina hasta ahí. En la pista, patina.</span></div>
-      <div class="help-card"><span class="help-art art-pink" data-icon="fountain" aria-hidden="true"></span><b>Tu PioMóvil</b><span>📱 Ábrelo arriba: cada app es una sección, con su botón ← Volver.</span></div>
+      <div class="help-card"><span class="help-art art-pink" data-icon="fountain" aria-hidden="true"></span><b>Tu PioMóvil</b><span>📱 Ábrelo arriba: cada app se abre dentro del teléfono, con su botón ← Volver.</span></div>
+      <div class="help-card"><span class="help-art art-orange" data-icon="chick" aria-hidden="true"></span><b>Tu pollito</b><span>Tócate en la sala para cambiar tu nombre y tu aspecto.</span></div>
       <div class="help-card"><span class="help-art art-pink" data-icon="fountain" aria-hidden="true"></span><b>Mapa</b><span>📱 PioMóvil → Mapa: toca un sitio y vas hasta allí.</span></div>
       <div class="help-card"><span class="help-art art-green" data-icon="chat" aria-hidden="true"></span><b>Habla</b><span>Escribe abajo o pulsa «💬 Social».</span></div>
-      <div class="help-card"><span class="help-art art-yellow" data-icon="fish" aria-hidden="true"></span><b>Juega y gana 🌽</b><span>Pesca, corre, atrapa maíz y juega a la memoria.</span></div>
-      <div class="help-card"><span class="help-art art-pink" data-icon="bag" aria-hidden="true"></span><b>Compra</b><span>Catálogos revista en la Plaza de tiendas.</span></div>
-      <div class="help-card"><span class="help-art art-orange" data-icon="paw" aria-hidden="true"></span><b>Tu mascota</b><span>Adóptala, cuídala y te seguirá.</span></div>
+      <div class="help-card"><span class="help-art art-yellow" data-icon="fish" aria-hidden="true"></span><b>Juega y gana <span class="maiz-symbol" aria-hidden="true">M</span></b><span>Pesca, corre, atrapa maíz y juega a la memoria.</span></div>
+      <div class="help-card"><span class="help-art art-pink" data-icon="bag" aria-hidden="true"></span><b>Compra</b><span>Toca la TIENDA o MASCOTAS en la Plaza de tiendas y hojea su catálogo.</span></div>
+      <div class="help-card"><span class="help-art art-orange" data-icon="paw" aria-hidden="true"></span><b>Tu mascota</b><span>Adóptala en su tienda, cuídala en el PioMóvil y te seguirá.</span></div>
       <div class="help-card"><span class="help-art art-purple" data-icon="home" aria-hidden="true"></span><b>Tu nido</b><span>Decóralo y visita el de tus amigos.</span></div>
-      <div class="help-card"><span class="help-art art-blue" data-icon="snowball" aria-hidden="true"></span><b>Bolas de nieve</b><span>Activa «☃️ Bolas» y toca a un pollito.</span></div>
-      <div class="help-card"><span class="help-art art-yellow" data-icon="medal" aria-hidden="true"></span><b>Sellos</b><span>Misión del día y álbum en tu 📱 PioMóvil.</span></div>
+      <div class="help-card"><span class="help-art art-blue" data-icon="snowball" aria-hidden="true"></span><b>Bolas de nieve</b><span>Activa «☃️ Bolas» y toca cualquier sitio: lanzas ahí y no te mueves.</span></div>
+      <div class="help-card"><span class="help-art art-yellow" data-icon="medal" aria-hidden="true"></span><b>Sellos</b><span>Cada sello nuevo, +50 <span class="maiz-symbol" aria-hidden="true">M</span>; la misión del día, +25. En tu 📱 PioMóvil.</span></div>
     </div>
     <p class="help-note">👆 Toca a otro pollito para saludarlo, hacerte su amigo, enviarle una postal o silenciarlo.</p>
     <p class="help-note help-safe">🔒 Plaza pública: usa un apodo y no compartas datos personales.</p>
@@ -2974,7 +3171,7 @@
   <div id="shopCard">
     <div id="shopHead">
       <h2 id="shopTitle"><span class="ico" data-icon="bag" aria-hidden="true"></span> Tienda</h2>
-      <span id="shopBalance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="shopMaiz">0</span></span>
+      <span id="shopBalance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="shopMaiz">0</span> <span class="maiz-symbol" aria-hidden="true">M</span></span>
       <button id="closeShop" type="button" aria-label="Cerrar la tienda">✕</button>
     </div>
     <div id="shopBody">
@@ -2993,8 +3190,8 @@
           <button class="wardrobe-btn" id="removeAccBtn" type="button">Quitar todo</button>
           <button class="wardrobe-btn" id="removeColorBtn" type="button" style="display:none">Quitar color especial</button>
         </div>
-      <p class="panel-hint" id="shopHint">El maíz solo se gana jugando: pesca y atrapa maíz en el Parque, corre en la Plaza, juega a la memoria en la Cafetería y cumple la misión del día. Lo comprado es tuyo para siempre y se equipa en su ranura. Y ojo al <b>catálogo mensual</b>: cada mes, tres accesorios de temporada 📅.</p>
-        <p class="mag-cover-foot">Pulsa «Siguiente» para hojearlo y toca un artículo para comprarlo 🌽</p>
+      <p class="panel-hint" id="shopHint">El maíz (<span class="maiz-symbol" aria-hidden="true">M</span>) solo se gana jugando: pesca y atrapa maíz en el Parque, corre en la Plaza, juega a la memoria en la Cafetería y cumple la misión del día (+25) y consigue sellos (+50 cada uno). Lo comprado es tuyo para siempre y se equipa en su ranura. Y ojo al <b>catálogo mensual</b>: cada mes, tres accesorios de temporada 📅.</p>
+        <p class="mag-cover-foot">Pulsa «Siguiente» para hojearlo y toca un artículo para comprarlo · precios en <span class="maiz-symbol" aria-hidden="true">M</span></p>
       </section>
       <div id="shopMsg" class="mag-msg" role="status" aria-live="polite"></div>
       <div id="shopGrid"></div>
@@ -3008,7 +3205,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h2 id="profileTitle"><span class="ico" data-icon="chick" aria-hidden="true"></span> Mi pollito</h2>
-      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="profileMaiz">0</span></span>
+      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="profileMaiz">0</span> <span class="maiz-symbol" aria-hidden="true">M</span></span>
       <button class="modal-close" id="closeProfile" type="button" aria-label="Cerrar mi perfil">✕</button>
     </div>
     <div class="modal-body">
@@ -3067,7 +3264,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h2 id="gamesTitle"><span class="ico" data-icon="pad" aria-hidden="true"></span> Minijuegos</h2>
-      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="gamesMaiz">0</span></span>
+      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="gamesMaiz">0</span> <span class="maiz-symbol" aria-hidden="true">M</span></span>
       <button class="modal-close" id="closeGames" type="button" aria-label="Cerrar los minijuegos">✕</button>
     </div>
     <div class="modal-body">
@@ -3075,28 +3272,28 @@
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="fish" aria-hidden="true"></span></div>
           <h3>Pesca en el estanque</h3>
-          <p>En el Parque. Espera a que pique y toca en el momento justo: pececito 2 🌽, de colores 4 y dorado 10.</p>
+          <p>En el Parque. Espera a que pique y toca en el momento justo: pececito 5 <span class="maiz-symbol" aria-hidden="true">M</span>, de colores 10 <span class="maiz-symbol" aria-hidden="true">M</span> y dorado 25 <span class="maiz-symbol" aria-hidden="true">M</span>.</p>
           <span class="g-record" id="hubFishRecord"></span>
           <button class="big-btn blue" id="hubFishBtn" type="button"><span class="ico" data-icon="fish" aria-hidden="true"></span> A pescar</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="flag" aria-hidden="true"></span></div>
           <h3>Carrera de pollitos</h3>
-          <p>En la Plaza, contra tres pollitos. Toca «¡Corre!» rapidísimo: premios de 10/6/3/1 🌽 según el puesto.</p>
+          <p>En la Plaza, contra tres pollitos. Toca «¡Corre!» rapidísimo: premios de 25/15/10/5 <span class="maiz-symbol" aria-hidden="true">M</span> según el puesto.</p>
           <span class="g-record" id="hubRaceRecord"></span>
           <button class="big-btn" id="hubRaceBtn" type="button"><span class="ico" data-icon="flag" aria-hidden="true"></span> A correr</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="corn" aria-hidden="true"></span></div>
           <h3>Atrapa el maíz</h3>
-          <p>En el Parque llueven maíces 🌽: toca los que puedas en 20 segundos. El dorado vale 2; hasta 15 🌽.</p>
+          <p>En el Parque llueven maíces 🌽: mueve a tu pollito de lado a lado —arrastrando en pantalla táctil o con ← →— para agarrarlos. Cada maíz atrapado son 2 <span class="maiz-symbol" aria-hidden="true">M</span> y el dorado vale doble: hasta 40 <span class="maiz-symbol" aria-hidden="true">M</span>.</p>
           <span class="g-record" id="hubCatchRecord"></span>
           <button class="big-btn" id="hubCatchBtn" type="button"><span class="ico" data-icon="corn" aria-hidden="true"></span> ¡A atrapar!</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="star" aria-hidden="true"></span></div>
           <h3>Memoria de la isla</h3>
-          <p>En la Cafetería: voltea cartas y encuentra las 6 parejas. Menos intentos, más 🌽: hasta 14.</p>
+          <p>En la Cafetería: voltea cartas y encuentra las 6 parejas. Completarla da de 20 a 35 <span class="maiz-symbol" aria-hidden="true">M</span> según los intentos: hasta 35 <span class="maiz-symbol" aria-hidden="true">M</span>.</p>
           <span class="g-record" id="hubMemoryRecord"></span>
           <button class="big-btn blue" id="hubMemoryBtn" type="button"><span class="ico" data-icon="star" aria-hidden="true"></span> A recordar</button>
         </div>
@@ -3110,7 +3307,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h2 id="stampsTitle"><span class="ico" data-icon="medal" aria-hidden="true"></span> Sellos y misión</h2>
-      <span class="modal-balance" id="stampsBalance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="stampsMaiz">0</span></span>
+      <span class="modal-balance" id="stampsBalance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="stampsMaiz">0</span> <span class="maiz-symbol" aria-hidden="true">M</span></span>
       <button class="modal-close" id="closeStamps" type="button" aria-label="Cerrar los sellos">✕</button>
     </div>
     <div class="modal-body">
@@ -3135,7 +3332,7 @@
         <h3>🏅 Álbum de sellos</h3>
         <span class="album-count" id="albumCount">0 de 0</span>
       </div>
-      <p class="album-note">Cada sello se consigue jugando y socializando en la isla. Los de colores ya son tuyos, con su fecha; los grises te cuentan cómo conseguirlos. Se guardan en este dispositivo.</p>
+      <p class="album-note">Cada sello nuevo te da <b>+50 <span class="maiz-symbol" aria-hidden="true">M</span></b> y se consigue jugando y socializando en la isla. Los de colores ya son tuyos, con su fecha; los grises te cuentan cómo conseguirlos. Se guardan en este dispositivo.</p>
       <div class="progress-track" role="progressbar" id="albumProgress" aria-label="Sellos conseguidos" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
         <div class="progress-fill" id="albumFill"></div>
       </div>
@@ -3148,7 +3345,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h2 id="mgTitle"><span class="ico" data-icon="fish" aria-hidden="true"></span> Pesca</h2>
-      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="mgMaiz">0</span></span>
+      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="mgMaiz">0</span> <span class="maiz-symbol" aria-hidden="true">M</span></span>
       <button class="modal-close" id="closeMg" type="button" aria-label="Cerrar el minijuego">✕</button>
     </div>
     <div class="modal-body">
@@ -3181,11 +3378,16 @@
         <p class="mg-record" id="raceRecord"></p>
       </div>
       <div id="catchView" style="display:none">
-        <div id="catchScene" aria-label="Lluvia de maíces. Toca cada maíz antes de que caiga al suelo.">
+        <div id="catchScene" tabindex="0" role="application" aria-label="Lluvia de maíces. Mueve a tu pollito de lado a lado arrastrando con el dedo o el ratón, con los botones de flecha o con las flechas izquierda y derecha del teclado, para agarrar los maíces que caen.">
           <span class="sun ico" data-icon="sun" aria-hidden="true"></span>
           <span class="cloud ico" data-icon="cloud" aria-hidden="true"></span>
-          <div id="catchChick" aria-hidden="true"></div>
+          <div id="catchChick" aria-hidden="true">
+            <div id="catchChickArt"></div>
+            <div id="catchBasket"><svg viewBox="0 0 90 58" aria-hidden="true"><path d="M14 18 H76 L68 50 Q67 55 61 55 H29 Q23 55 22 50 Z" fill="#c98d54" stroke="#6e4a22" stroke-width="4" stroke-linejoin="round"/><path d="M18 31 H72 M21 43 H69 M34 18 L37 55 M56 18 L53 55" stroke="#96683a" stroke-width="3.4"/><rect x="8" y="10" width="74" height="13" rx="6.5" fill="#a06a35" stroke="#6e4a22" stroke-width="3.6"/><ellipse cx="45" cy="10" rx="10" ry="13" fill="#ffd93b" stroke="#b97a08" stroke-width="3"/><path d="M38 2 Q30 -6 27 2 Q34 6 40 12 M52 2 Q60 -6 63 2 Q56 6 50 12" fill="#4caf2e" stroke="#2c7a1e" stroke-width="2.6" stroke-linejoin="round"/></svg></div>
+          </div>
           <div id="catchTimer" aria-hidden="true"><i id="catchTimerFill"></i></div>
+          <button class="catch-move-btn" id="catchLeftBtn" type="button" aria-label="Mover el pollito a la izquierda">←</button>
+          <button class="catch-move-btn" id="catchRightBtn" type="button" aria-label="Mover el pollito a la derecha">→</button>
         </div>
         <div class="mg-status" id="catchStatus" role="status" aria-live="polite"></div>
         <button class="big-btn" id="catchBtn" type="button">Empezar: ¡que llueva maíz!</button>
@@ -3206,7 +3408,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h2 id="petShopTitle"><span class="ico" data-icon="paw" aria-hidden="true"></span> Tienda de mascotas</h2>
-      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="petMaiz">0</span></span>
+      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="petMaiz">0</span> <span class="maiz-symbol" aria-hidden="true">M</span></span>
       <button class="modal-close" id="closePetShop" type="button" aria-label="Cerrar la tienda de mascotas">✕</button>
     </div>
     <div class="modal-body">
@@ -3232,7 +3434,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h2 id="nestShopTitle"><span class="ico" data-icon="home" aria-hidden="true"></span> Catálogo del nido</h2>
-      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="nestMaiz">0</span></span>
+      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="nestMaiz">0</span> <span class="maiz-symbol" aria-hidden="true">M</span></span>
       <button class="modal-close" id="closeNestShop" type="button" aria-label="Cerrar el catálogo del nido">✕</button>
     </div>
     <div class="modal-body">
@@ -3253,7 +3455,7 @@
             <div class="swatch-row" id="floorSwatches"></div>
           </div>
         </div>
-        <p class="mag-cover-foot">Pulsa «Siguiente» para hojearlo y toca un mueble para comprarlo 🌽</p>
+        <p class="mag-cover-foot">Pulsa «Siguiente» para hojearlo y toca un mueble para comprarlo · precios en <span class="maiz-symbol" aria-hidden="true">M</span></p>
       </section>
       <div class="panel-msg mag-msg" id="nestShopMsg" role="status" aria-live="polite"></div>
       <div class="nest-grid" id="nestGrid"></div>
@@ -3307,7 +3509,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <h2 id="petCareTitle"><span class="ico" data-icon="paw" aria-hidden="true"></span> Mi mascota</h2>
-      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="petCareMaiz">0</span></span>
+      <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="petCareMaiz">0</span> <span class="maiz-symbol" aria-hidden="true">M</span></span>
       <button class="modal-close" id="closePetCare" type="button" aria-label="Cerrar mi mascota">✕</button>
     </div>
     <div class="modal-body">
@@ -3335,10 +3537,34 @@
             </linearGradient>
           </defs>
           <rect width="800" height="520" fill="url(#mapSea)"/>
+          <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".55">
+            <path d="M28 92 q16-12 32 0 q16 12 32 0"/><path d="M690 66 q16-12 32 0 q16 12 32 0"/>
+            <path d="M36 452 q16-12 32 0 q16 12 32 0"/><path d="M668 462 q16-12 32 0 q16 12 32 0"/>
+            <path d="M330 498 q16-12 32 0 q16 12 32 0"/><path d="M96 44 q14-10 28 0 q14 10 28 0"/>
+          </g>
+          <path d="M70 312 Q60 162 210 117 Q330 67 470 92 Q650 82 725 192 Q775 297 700 402 Q610 497 430 482 Q250 507 140 432 Q75 387 70 312 Z"
+            fill="#155aab" opacity=".35"/>
           <path d="M70 300 Q60 150 210 105 Q330 55 470 80 Q650 70 725 180 Q775 285 700 390 Q610 485 430 470 Q250 495 140 420 Q75 375 70 300 Z"
-            fill="url(#mapSnow)" stroke="#155aab" stroke-width="7" stroke-linejoin="round"/>
-          <path d="M130 125 Q180 300 360 255 Q520 215 555 200 Q640 180 685 300 Q660 385 575 405"
-            fill="none" stroke="#f2c184" stroke-width="17" stroke-linecap="round" stroke-dasharray="2 26"/>
+            fill="url(#mapSnow)" stroke="#f2c184" stroke-width="15" stroke-linejoin="round"/>
+          <path d="M70 300 Q60 150 210 105 Q330 55 470 80 Q650 70 725 180 Q775 285 700 390 Q610 485 430 470 Q250 495 140 420 Q75 375 70 300 Z"
+            fill="none" stroke="#155aab" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M128 118 Q150 215 145 305 Q245 335 368 252 Q475 185 577 165 Q655 200 691 285 Q640 355 562 390"
+            fill="none" stroke="#eebd85" stroke-width="17" stroke-linecap="round" opacity=".85"/>
+          <path d="M128 118 Q150 215 145 305 Q245 335 368 252 Q475 185 577 165 Q655 200 691 285 Q640 355 562 390"
+            fill="none" stroke="#fff8e6" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 15"/>
+          <g stroke="#173f5f" stroke-width="3.5" stroke-linejoin="round">
+            <polygon points="318,128 352,74 386,128" fill="#bcd9f2"/>
+            <polygon points="352,74 368,98 352,108 337,97" fill="#ffffff" stroke="none"/>
+            <polygon points="372,132 400,88 428,132" fill="#9fc6e8"/>
+            <polygon points="400,88 412,107 400,115 389,106" fill="#ffffff" stroke="none"/>
+          </g>
+          <g stroke="#173f5f" stroke-width="3.5" stroke-linejoin="round">
+            <polygon points="716,168 724,104 740,104 748,168" fill="#ffffff"/>
+            <polygon points="720,138 744,138 746,154 718,154" fill="#e63946"/>
+            <rect x="720" y="88" width="24" height="17" rx="3" fill="#ffd93b"/>
+            <polygon points="717,88 732,72 747,88" fill="#e63946"/>
+          </g>
+          <path d="M720 96 L668 78 L668 116 Z" fill="#fff3b0" opacity=".55"/>
           <ellipse cx="128" cy="118" rx="76" ry="42" fill="#bdeffd" stroke="#5db2f0" stroke-width="5"/>
           <path d="M82 118 q22-16 44 0 q22 16 44 0" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
           <ellipse cx="145" cy="305" rx="70" ry="36" fill="#8fd8f2" stroke="#2b84d8" stroke-width="5"/>
@@ -3370,11 +3596,33 @@
           </g>
         </svg>
         <svg class="map-art map-art-portrait" viewBox="0 0 400 700" preserveAspectRatio="none" aria-hidden="true">
-          <rect width="400" height="700" fill="#4db2ef"/>
+          <defs>
+            <linearGradient id="mapSeaP" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6ec3f5"/><stop offset="1" stop-color="#2b84d8"/>
+            </linearGradient>
+            <linearGradient id="mapSnowP" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcefff"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="700" fill="url(#mapSeaP)"/>
+          <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".55">
+            <path d="M18 120 q14-11 28 0 q14 11 28 0"/><path d="M318 96 q14-11 28 0 q14 11 28 0"/>
+            <path d="M22 612 q14-11 28 0 q14 11 28 0"/><path d="M300 652 q14-11 28 0 q14 11 28 0"/>
+          </g>
+          <path d="M52 362 Q42 182 140 117 Q235 57 315 117 Q372 182 360 342 Q368 512 300 612 Q215 692 125 637 Q55 577 52 362 Z"
+            fill="#155aab" opacity=".35"/>
           <path d="M52 350 Q42 170 140 105 Q235 45 315 105 Q372 170 360 330 Q368 500 300 600 Q215 680 125 625 Q55 565 52 350 Z"
-            fill="#ffffff" stroke="#155aab" stroke-width="7" stroke-linejoin="round"/>
-          <path d="M64 190 Q90 330 184 350 Q255 300 280 255 Q320 330 340 420 Q320 520 280 565"
-            fill="none" stroke="#f2c184" stroke-width="15" stroke-linecap="round" stroke-dasharray="2 24"/>
+            fill="url(#mapSnowP)" stroke="#f2c184" stroke-width="14" stroke-linejoin="round"/>
+          <path d="M52 350 Q42 170 140 105 Q235 45 315 105 Q372 170 360 330 Q368 500 300 600 Q215 680 125 625 Q55 565 52 350 Z"
+            fill="none" stroke="#155aab" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M64 168 Q78 300 72 434 Q132 422 184 350 Q242 278 278 220 Q332 300 344 405 Q322 512 280 585"
+            fill="none" stroke="#eebd85" stroke-width="16" stroke-linecap="round" opacity=".85"/>
+          <path d="M64 168 Q78 300 72 434 Q132 422 184 350 Q242 278 278 220 Q332 300 344 405 Q322 512 280 585"
+            fill="none" stroke="#fff8e6" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 15"/>
+          <g stroke="#173f5f" stroke-width="3.5" stroke-linejoin="round">
+            <polygon points="168,150 198,102 228,150" fill="#bcd9f2"/>
+            <polygon points="198,102 211,123 198,132 186,122" fill="#ffffff" stroke="none"/>
+          </g>
           <ellipse cx="64" cy="168" rx="52" ry="40" fill="#bdeffd" stroke="#5db2f0" stroke-width="5"/>
           <ellipse cx="72" cy="434" rx="50" ry="34" fill="#8fd8f2" stroke="#2b84d8" stroke-width="5"/>
           <g fill="#2e8b57" stroke="#173f5f" stroke-width="3" stroke-linejoin="round">
@@ -3395,6 +3643,7 @@
           <circle cx="52" cy="56" r="26" fill="#ffd93b" stroke="#d98e04" stroke-width="5"/>
           <g fill="#ffffff"><ellipse cx="300" cy="48" rx="48" ry="18"/><ellipse cx="335" cy="39" rx="32" ry="15"/></g>
         </svg>
+        <div class="map-compass" aria-hidden="true"><span>N</span><i>➤</i></div>
         <button class="map-place place-pista" data-zone="pista" type="button">
           <span class="map-pin"><span class="ico" data-icon="snow" aria-hidden="true"></span></span>
           <span class="map-label">Pista de hielo</span><span class="map-here">Estás aquí</span>
@@ -3466,13 +3715,33 @@ var store = {
    El número de versión se ve en la entrada y en el menú, y el
    registro de cambios cuenta qué trae cada versión: así siempre
    sabes si tu navegador cargó la última o una guardada en caché. */
-var VERSION = "2.4.0";
-var VERSION_NAME = "PioMóvil y dos juegos nuevos";
+var VERSION = "2.7.0";
+var VERSION_NAME = "Economía equilibrada";
 var CHANGELOG = [
-  { version: "2.4.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+  { version: "2.7.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+    ["🛍️ Precios más altos", "todo cuesta más: tienda, mascotas y nido, unas tres veces más (mascotas desde 105 ₥, corona real 340 ₥), y los objetos de temporada son los más exclusivos, desde 100 ₥: el gorro de Papá Noel, 130 ₥. Tu saldo y lo ya comprado no se tocan."],
+    ["🏅 Sellos con premio", "cada sello nuevo que consigas te da +50 ₥ al momento, además de quedarse en tu álbum. Los que ya tenías no se pagan dos veces."],
+    ["🎯 Misión del día", "completar y reclamar la misión diaria ahora da +25 ₥, sea cual sea el reto del día."],
+    ["🎮 Minijuegos que pagan", "ganar da mínimo 20 ₥: carrera 25/15/10/5 según el puesto, Memoria de 20 a 35 según los intentos, Atrapa el maíz 2 ₥ por maíz (el dorado, doble) hasta 40, y en la pesca pececito 5, de colores 10 y ¡el pez dorado 25!"]
+  ] },
+  { version: "2.6.0", date: "17 de diciembre de 2026", name: "Precios, símbolo maíz, bolas y minijuegos", items: [
+    ["🛍️ Precios más altos", "todo lo que se puede comprar cuesta otro 50 % más, redondeando hacia arriba: gorro de Papá Noel 27 ₥, mascotas desde 35 ₥ y corona real 113 ₥. Tu saldo y lo ya comprado no se tocan."],
+    ["₥ Símbolo del maíz", "la moneda ya tiene símbolo propio: una M con doble trazo, como el €. Lo verás tras tu saldo, en las etiquetas de precio y en los premios de los minijuegos."],
+    ["☃️ Bolas a cualquier sitio", "con «☃️ Bolas» activado, toca cualquier sitio de la sala y la bola vuela hasta ahí, no solo a pollitos y bots. Mientras tanto tu pollito se queda quieto: no camina ni patina hasta que desactivas el modo."],
+    ["🎮 Minijuegos señalizados", "cada minijuego tiene su cartel grande y brillante en su sala: CARRERA junto a la meta de la Plaza, PESCA y el huerto de MAÍZ en el Parque y MEMORIA en la Cafetería. Toca el cartel y a jugar."],
+    ["🌽 Atrapa el maíz moviéndote", "ya no se tocan los maíces: mueve a tu pollito de lado a lado para agarrarlos con su cesta, arrastrando con el dedo o el ratón, con los botones ← → o con las flechas del teclado."]
+  ] },
+  { version: "2.5.0", date: "17 de diciembre de 2026", name: "Apps dentro del PioMóvil", items: [
+    ["📱 Apps dentro del móvil", "al tocar una app del PioMóvil, su contenido se abre dentro de la pantalla del teléfono, con su marco, su hora y su barrita de inicio. «← Volver» regresa a las apps y la ✕ cierra del todo."],
+    ["🛍️ Catálogos en su tienda", "la tienda y las mascotas ya no están en el PioMóvil: sus catálogos solo se abren tocando sus edificios, TIENDA y MASCOTAS, en la Plaza de tiendas."],
+    ["🐣 Mi pollito, tocándote", "«Mi pollito» tampoco es ya una app: toca a tu pollito en la sala y se abre tu vestidor por partes, como siempre."],
+    ["🧹 Barra móvil limpia", "en el móvil ya no aparece la lista de botones de viajes debajo de la burbuja de chat: se viaja con el Mapa del PioMóvil y los letreros de cada sala."],
+    ["🗺️ Mapa más bonito", "la isla del mapa tiene playa, sendero entre sitios, montañas, faro y brújula, y cada sitio lleva su chincheta de color. El sitio donde estás late en dorado."]
+  ] },
+  { version: "2.4.0", date: "17 de diciembre de 2026", name: "PioMóvil y dos juegos nuevos", items: [
     ["📱 Tu PioMóvil", "adiós al menú: ahora tienes un teléfono móvil con tus apps. Mapa, Mi pollito, Tienda, Mascotas, Juegos, Sellos, Amigos, Mi mascota, Novedades y Cómo jugar, cada uno en su app, con tu saldo de maíces en la pantalla de inicio."],
     ["↩️ Botón de volver", "cada app del PioMóvil lleva su botón «← Volver» en la cabecera: regresas a la pantalla de apps sin salir a la sala. La ✕ sigue cerrando del todo, y en los minijuegos «Volver» te lleva a la lista de Juegos."],
-    ["🌽 Atrapa el maíz", "minijuego nuevo en el Parque: llueven maíces durante 20 segundos y hay que tocarlos antes de que caigan. El dorado vale 2 y puedes ganar hasta 15 maíces."],
+    ["🌽 Atrapa el maíz", "minijuego nuevo en el Parque: llueven maíces durante 20 segundos y mueves a tu pollito de lado a lado para agarrarlos. El dorado vale 2 y puedes ganar hasta 15 maíces."],
     ["🃏 Memoria de la isla", "minijuego nuevo en la Cafetería: encuentra las 6 parejas volteando cartas. Cuantos menos intentos, más maíces: hasta 14. El tablero se adapta a tu pantalla y cabe entero, sin hacer scroll."],
     ["🏅 Sellos y misiones", "tres sellos nuevos (Lluvia de maíz, ¡Qué memoria! y Memoria perfecta) y misiones del día de los juegos nuevos."],
     ["🛍️ Precios ajustados", "los objetos cuestan un poco más de maíces que antes, para que cada compra se saboree y apetezca seguir jugando a los minijuegos. Lo ya comprado sigue siendo tuyo."]
@@ -3592,14 +3861,14 @@ function colorOf(id) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i].id 
    bufanda, gafas), que siguen siendo gratis. La moneda oficial es el
    maíz 🌽 y solo se gana jugando (pesca, carrera y misión del día). */
 var SHOP_ITEMS = [
-  { id: "straw",      kind: "acc",   value: "straw",      price: 8,  name: "Sombrero de paja",   blurb: "Para pasear al sol sin despeinarse más" },
-  { id: "starshades", kind: "acc",   value: "starshades", price: 12,  name: "Gafas de estrella",  blurb: "Brilla como una estrella de la plaza" },
-  { id: "rainbow",    kind: "acc",   value: "rainbow",    price: 18, name: "Bufanda arcoíris",   blurb: "Todos los colores a la vez" },
-  { id: "backpack",   kind: "acc",   value: "backpack",   price: 23, name: "Mochila aventurera", blurb: "Para guardar tus maíces y tus tesoros" },
-  { id: "party",      kind: "acc",   value: "party",      price: 27, name: "Gorro de fiesta",    blurb: "¡Que empiece la fiesta!" },
-  { id: "lila",       kind: "color", value: "lila",       price: 30, name: "Plumas lila",        blurb: "Un color de ensueño" },
-  { id: "dorado",     kind: "color", value: "dorado",     price: 53, name: "Plumas doradas",     blurb: "Brillan como el sol de mediodía" },
-  { id: "crown",      kind: "acc",   value: "crown",      price: 75, name: "Corona real",        blurb: "La realeza del gallinero" }
+  { id: "straw",      kind: "acc",   value: "straw",      price: 35,  name: "Sombrero de paja",   blurb: "Para pasear al sol sin despeinarse más" },
+  { id: "starshades", kind: "acc",   value: "starshades", price: 55,  name: "Gafas de estrella",  blurb: "Brilla como una estrella de la plaza" },
+  { id: "rainbow",    kind: "acc",   value: "rainbow",    price: 80, name: "Bufanda arcoíris",   blurb: "Todos los colores a la vez" },
+  { id: "backpack",   kind: "acc",   value: "backpack",   price: 105, name: "Mochila aventurera", blurb: "Para guardar tus maíces y tus tesoros" },
+  { id: "party",      kind: "acc",   value: "party",      price: 125, name: "Gorro de fiesta",    blurb: "¡Que empiece la fiesta!" },
+  { id: "lila",       kind: "color", value: "lila",       price: 140, name: "Plumas lila",        blurb: "Un color de ensueño" },
+  { id: "dorado",     kind: "color", value: "dorado",     price: 240, name: "Plumas doradas",     blurb: "Brillan como el sol de mediodía" },
+  { id: "crown",      kind: "acc",   value: "crown",      price: 340, name: "Corona real",        blurb: "La realeza del gallinero" }
 ];
 /* ---------- Catálogo mensual 📅 ----------
    Cada mes rota la temporada: tres accesorios en la tienda y
@@ -3611,64 +3880,64 @@ var MONTH_NAMES = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
   "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 var SEASONAL = [
   { theme: "Hielo y auroras", emoji: "❄️",
-    acc: { id: "gorro-hielo", slot: "head", shape: "beanie", icon: "cap", price: 15,
+    acc: { id: "gorro-hielo", slot: "head", shape: "beanie", icon: "cap", price: 110,
       name: "Gorro de hielo", blurb: "Azul hielo con pompón de nieve", c1: "#5db2f0", c2: "#ffffff" },
-    furn: { id: "alfombra-aurora", base: "alfombra", price: 18, tint: "hue-rotate(150deg)",
+    furn: { id: "alfombra-aurora", base: "alfombra", price: 130, tint: "hue-rotate(150deg)",
       name: "Alfombra aurora", blurb: "Verde y azul como el cielo de noche" } },
   { theme: "Corazones", emoji: "💗",
-    acc: { id: "corazon-pelo", slot: "head", shape: "heartpin", icon: "heart", price: 15,
+    acc: { id: "corazon-pelo", slot: "head", shape: "heartpin", icon: "heart", price: 110,
       name: "Corazón en el pelo", blurb: "Para pollitos enamorados del invierno", c1: "#ff5d8f", c2: "#e6396b" },
-    furn: { id: "puff-corazon", base: "puff", price: 20, tint: "hue-rotate(55deg) saturate(1.3)",
+    furn: { id: "puff-corazon", base: "puff", price: 145, tint: "hue-rotate(55deg) saturate(1.3)",
       name: "Puff corazón", blurb: "Rosa y mullido para dos" } },
   { theme: "Primavera", emoji: "🌸",
-    acc: { id: "flor-primavera", slot: "head", shape: "flower", icon: "bow", price: 14,
+    acc: { id: "flor-primavera", slot: "head", shape: "flower", icon: "bow", price: 105,
       name: "Flor de primavera", blurb: "La primera flor de la isla", c1: "#ff8fab", c2: "#ffd93b" },
-    furn: { id: "planta-flor", base: "planta", price: 14, tint: "hue-rotate(45deg) saturate(1.25)",
+    furn: { id: "planta-flor", base: "planta", price: 105, tint: "hue-rotate(45deg) saturate(1.25)",
       name: "Planta en flor", blurb: "Flores rosas en tu iglú" } },
   { theme: "Lluvia y charcos", emoji: "🌧️",
-    acc: { id: "paraguas", slot: "head", shape: "umbrella", icon: "rainbow", price: 18,
+    acc: { id: "paraguas", slot: "head", shape: "umbrella", icon: "rainbow", price: 130,
       name: "Paraguas arcoíris", blurb: "Que llueva, que llueva…", c1: "#e63946", c2: "#ffd93b" },
-    furn: { id: "lampara-charco", base: "lampara", price: 18, tint: "hue-rotate(175deg)",
+    furn: { id: "lampara-charco", base: "lampara", price: 130, tint: "hue-rotate(175deg)",
       name: "Lámpara charco", blurb: "Azul como un charco con sol" } },
   { theme: "Flores de mayo", emoji: "🌼",
-    acc: { id: "corona-flores", slot: "head", shape: "flowercrown", icon: "bow", price: 18,
+    acc: { id: "corona-flores", slot: "head", shape: "flowercrown", icon: "bow", price: 130,
       name: "Corona de flores", blurb: "Realeza del prado nevado", c1: "#ff8fab", c2: "#ffd93b" },
-    furn: { id: "alfombra-prado", base: "alfombra", price: 18, tint: "hue-rotate(95deg)",
+    furn: { id: "alfombra-prado", base: "alfombra", price: 130, tint: "hue-rotate(95deg)",
       name: "Alfombra prado", blurb: "Verde hierba para las patitas" } },
   { theme: "Verano", emoji: "☀️",
-    acc: { id: "gafas-corazon", slot: "eyes", shape: "heartshades", icon: "heart", price: 18,
+    acc: { id: "gafas-corazon", slot: "eyes", shape: "heartshades", icon: "heart", price: 130,
       name: "Gafas de corazón", blurb: "Sol, nieve y mucho estilo", c1: "#ff5d8f", c2: "#e6396b" },
-    furn: { id: "poster-playa", base: "poster", price: 17, tint: "hue-rotate(35deg) saturate(1.2)",
+    furn: { id: "poster-playa", base: "poster", price: 125, tint: "hue-rotate(35deg) saturate(1.2)",
       name: "Cuadro de playa", blurb: "El estanque en verano, en tu pared" } },
   { theme: "Fuegos artificiales", emoji: "🎆",
-    acc: { id: "gorro-estrella", slot: "head", shape: "starhat", icon: "star", price: 18,
+    acc: { id: "gorro-estrella", slot: "head", shape: "starhat", icon: "star", price: 130,
       name: "Gorro de estrella", blurb: "Brilla como los fuegos de las 21:00", c1: "#3a4a8a", c2: "#ffd93b" },
-    furn: { id: "lampara-fuegos", base: "lampara", price: 20, tint: "hue-rotate(255deg)",
+    furn: { id: "lampara-fuegos", base: "lampara", price: 145, tint: "hue-rotate(255deg)",
       name: "Lámpara fuegos", blurb: "Morada y festiva" } },
   { theme: "Estrellas", emoji: "🌌",
-    acc: { id: "diadema-estrella", slot: "head", shape: "starband", icon: "star", price: 17,
+    acc: { id: "diadema-estrella", slot: "head", shape: "starband", icon: "star", price: 125,
       name: "Diadema de estrella", blurb: "Una estrella para tu mechón", c1: "#ffd93b", c2: "#9b72cf" },
-    furn: { id: "puff-galaxia", base: "puff", price: 20, tint: "hue-rotate(45deg)",
+    furn: { id: "puff-galaxia", base: "puff", price: 145, tint: "hue-rotate(45deg)",
       name: "Puff galaxia", blurb: "Azul noche para soñar" } },
   { theme: "Otoño", emoji: "🍂",
-    acc: { id: "hoja-otono", slot: "head", shape: "leaf", icon: "tree", price: 14,
+    acc: { id: "hoja-otono", slot: "head", shape: "leaf", icon: "tree", price: 105,
       name: "Hoja de otoño", blurb: "Naranja como las tardes de septiembre", c1: "#f28c28", c2: "#c96a12" },
-    furn: { id: "alfombra-hojas", base: "alfombra", price: 18, tint: "hue-rotate(38deg)",
+    furn: { id: "alfombra-hojas", base: "alfombra", price: 130, tint: "hue-rotate(38deg)",
       name: "Alfombra de hojas", blurb: "Crujiente y calentita" } },
   { theme: "Calabazas", emoji: "🎃",
-    acc: { id: "gorro-calabaza", slot: "head", shape: "pumpkin", icon: "confetti", price: 18,
+    acc: { id: "gorro-calabaza", slot: "head", shape: "pumpkin", icon: "confetti", price: 130,
       name: "Gorro calabaza", blurb: "¡Truco o maíz!", c1: "#f28c28", c2: "#2e8b57" },
-    furn: { id: "lampara-calabaza", base: "lampara", price: 20, tint: "hue-rotate(32deg) saturate(1.3)",
+    furn: { id: "lampara-calabaza", base: "lampara", price: 145, tint: "hue-rotate(32deg) saturate(1.3)",
       name: "Lámpara calabaza", blurb: "Luz naranja de octubre" } },
   { theme: "Acogedor", emoji: "🧣",
-    acc: { id: "bufanda-calida", slot: "neck", shape: "scarf2", icon: "scarf", price: 17,
+    acc: { id: "bufanda-calida", slot: "neck", shape: "scarf2", icon: "scarf", price: 125,
       name: "Bufanda cálida", blurb: "A rayas, como el chocolate caliente", c1: "#c96f4a", c2: "#ffd93b" },
-    furn: { id: "sofa-acogedor", base: "sofa", price: 27, tint: "hue-rotate(120deg) saturate(1.1)",
+    furn: { id: "sofa-acogedor", base: "sofa", price: 195, tint: "hue-rotate(120deg) saturate(1.1)",
       name: "Sofá acogedor", blurb: "Para mantita, libro y mascota" } },
   { theme: "Navidad", emoji: "🎄",
-    acc: { id: "gorro-noel", slot: "head", shape: "santa", icon: "cap", price: 18,
+    acc: { id: "gorro-noel", slot: "head", shape: "santa", icon: "cap", price: 130,
       name: "Gorro de Papá Noel", blurb: "Ho, ho, ho… ¡y a repartir maíces!", c1: "#e63946", c2: "#ffffff" },
-    furn: { id: "alfombra-navidad", base: "alfombra", price: 20, tint: "hue-rotate(128deg)",
+    furn: { id: "alfombra-navidad", base: "alfombra", price: 145, tint: "hue-rotate(128deg)",
       name: "Alfombra de Navidad", blurb: "Verde pino con estrella dorada" } }
 ];
 /* Dos objetos más por catálogo de temporada (v2.3.0): cada mes
@@ -3677,124 +3946,124 @@ var SEASONAL = [
    en su mes y lo comprado es tuyo para siempre. */
 var SEASONAL_EXTRA = [
   { accs: [
-      { id: "bufanda-aurora", slot: "neck", shape: "scarf2", icon: "scarf", price: 17,
+      { id: "bufanda-aurora", slot: "neck", shape: "scarf2", icon: "scarf", price: 125,
         name: "Bufanda aurora", blurb: "Verde y azul como el cielo de noche", c1: "#2e8b57", c2: "#5db2f0" },
-      { id: "gafas-hielo", slot: "eyes", shape: "heartshades", icon: "glasses", price: 18,
+      { id: "gafas-hielo", slot: "eyes", shape: "heartshades", icon: "glasses", price: 130,
         name: "Gafas de hielo", blurb: "Corazones azules para días de nieve", c1: "#5db2f0", c2: "#155aab" } ],
     furns: [
-      { id: "lampara-aurora", base: "lampara", price: 18, tint: "hue-rotate(150deg)", u: 0.88, v: 0.6,
+      { id: "lampara-aurora", base: "lampara", price: 130, tint: "hue-rotate(150deg)", u: 0.88, v: 0.6,
         name: "Lámpara aurora", blurb: "Luz verde de noche boreal" },
-      { id: "puff-nieve", base: "puff", price: 17, tint: "hue-rotate(170deg) saturate(.7)", u: 0.68, v: 0.74,
+      { id: "puff-nieve", base: "puff", price: 125, tint: "hue-rotate(170deg) saturate(.7)", u: 0.68, v: 0.74,
         name: "Puff de nieve", blurb: "Blanco y mullido como una bola de nieve" } ] },
   { accs: [
-      { id: "bufanda-enamorada", slot: "neck", shape: "scarf2", icon: "scarf", price: 17,
+      { id: "bufanda-enamorada", slot: "neck", shape: "scarf2", icon: "scarf", price: 125,
         name: "Bufanda enamorada", blurb: "Rosa y roja, bien calentita", c1: "#ff5d8f", c2: "#e63946" },
-      { id: "flor-corazon", slot: "head", shape: "flower", icon: "heart", price: 15,
+      { id: "flor-corazon", slot: "head", shape: "flower", icon: "heart", price: 110,
         name: "Flor corazón", blurb: "Una flor rosa para tu mechón", c1: "#e6396b", c2: "#ffd9e4" } ],
     furns: [
-      { id: "alfombra-corazones", base: "alfombra", price: 18, tint: "hue-rotate(55deg) saturate(1.3)", u: 0.5, v: 0.8,
+      { id: "alfombra-corazones", base: "alfombra", price: 130, tint: "hue-rotate(55deg) saturate(1.3)", u: 0.5, v: 0.8,
         name: "Alfombra corazones", blurb: "Rosa para las patitas enamoradas" },
-      { id: "poster-corazon", base: "poster", price: 17, tint: "hue-rotate(55deg) saturate(1.25)", u: 0.72, v: 0.42,
+      { id: "poster-corazon", base: "poster", price: 125, tint: "hue-rotate(55deg) saturate(1.25)", u: 0.72, v: 0.42,
         name: "Cuadro corazón", blurb: "El estanque en rosa, en tu pared" } ] },
   { accs: [
-      { id: "bufanda-primavera", slot: "neck", shape: "scarf2", icon: "scarf", price: 15,
+      { id: "bufanda-primavera", slot: "neck", shape: "scarf2", icon: "scarf", price: 110,
         name: "Bufanda primavera", blurb: "Rosa y verde brote", c1: "#ff8fab", c2: "#7ed957" },
-      { id: "diadema-brote", slot: "head", shape: "starband", icon: "bow", price: 15,
+      { id: "diadema-brote", slot: "head", shape: "starband", icon: "bow", price: 110,
         name: "Diadema brote", blurb: "Una estrellita verde en la cabeza", c1: "#7ed957", c2: "#ff8fab" } ],
     furns: [
-      { id: "alfombra-flores", base: "alfombra", price: 17, tint: "hue-rotate(45deg) saturate(1.25)", u: 0.5, v: 0.8,
+      { id: "alfombra-flores", base: "alfombra", price: 125, tint: "hue-rotate(45deg) saturate(1.25)", u: 0.5, v: 0.8,
         name: "Alfombra de flores", blurb: "Primavera bajo las patitas" },
-      { id: "puff-primavera", base: "puff", price: 17, tint: "hue-rotate(45deg)", u: 0.68, v: 0.74,
+      { id: "puff-primavera", base: "puff", price: 125, tint: "hue-rotate(45deg)", u: 0.68, v: 0.74,
         name: "Puff primavera", blurb: "Rosa como los primeros brotes" } ] },
   { accs: [
-      { id: "bufanda-charco", slot: "neck", shape: "scarf2", icon: "scarf", price: 17,
+      { id: "bufanda-charco", slot: "neck", shape: "scarf2", icon: "scarf", price: 125,
         name: "Bufanda charco", blurb: "Azul lluvia con rayas de sol", c1: "#2b84d8", c2: "#ffd93b" },
-      { id: "gorro-lluvia", slot: "head", shape: "beanie", icon: "cap", price: 15,
+      { id: "gorro-lluvia", slot: "head", shape: "beanie", icon: "cap", price: 110,
         name: "Gorro de lluvia", blurb: "Amarillo para saltar charcos", c1: "#ffd93b", c2: "#2b84d8" } ],
     furns: [
-      { id: "alfombra-charco", base: "alfombra", price: 17, tint: "hue-rotate(175deg)", u: 0.5, v: 0.8,
+      { id: "alfombra-charco", base: "alfombra", price: 125, tint: "hue-rotate(175deg)", u: 0.5, v: 0.8,
         name: "Alfombra charco", blurb: "Azul como un charco con sol" },
-      { id: "cuenco-lluvia", base: "cuenco", price: 9, tint: "hue-rotate(175deg)", u: 0.74, v: 0.88,
+      { id: "cuenco-lluvia", base: "cuenco", price: 100, tint: "hue-rotate(175deg)", u: 0.74, v: 0.88,
         name: "Cuenco lluvia", blurb: "Azul para tu mascota" } ] },
   { accs: [
-      { id: "bufanda-prado", slot: "neck", shape: "scarf2", icon: "scarf", price: 17,
+      { id: "bufanda-prado", slot: "neck", shape: "scarf2", icon: "scarf", price: 125,
         name: "Bufanda prado", blurb: "Verde hierba y amarillo flor", c1: "#4caf2e", c2: "#ffd93b" },
-      { id: "flor-amarilla", slot: "head", shape: "flower", icon: "bow", price: 14,
+      { id: "flor-amarilla", slot: "head", shape: "flower", icon: "bow", price: 105,
         name: "Flor amarilla", blurb: "La flor más alegre de mayo", c1: "#ffd93b", c2: "#f28c28" } ],
     furns: [
-      { id: "planta-mayo", base: "planta", price: 14, tint: "hue-rotate(95deg)", u: 0.12, v: 0.56,
+      { id: "planta-mayo", base: "planta", price: 105, tint: "hue-rotate(95deg)", u: 0.12, v: 0.56,
         name: "Planta de mayo", blurb: "Verde prado en tu iglú" },
-      { id: "mesa-prado", base: "mesa", price: 18, tint: "hue-rotate(95deg)", u: 0.36, v: 0.68,
+      { id: "mesa-prado", base: "mesa", price: 130, tint: "hue-rotate(95deg)", u: 0.36, v: 0.68,
         name: "Mesa prado", blurb: "Para merendar entre flores" } ] },
   { accs: [
-      { id: "bufanda-sol", slot: "neck", shape: "scarf2", icon: "scarf", price: 17,
+      { id: "bufanda-sol", slot: "neck", shape: "scarf2", icon: "scarf", price: 125,
         name: "Bufanda de sol", blurb: "Amarilla y naranja de verano", c1: "#ffd93b", c2: "#f28c28" },
-      { id: "diadema-sol", slot: "head", shape: "starband", icon: "star", price: 17,
+      { id: "diadema-sol", slot: "head", shape: "starband", icon: "star", price: 125,
         name: "Diadema de sol", blurb: "Un sol pequeñito para tu mechón", c1: "#ffd93b", c2: "#f28c28" } ],
     furns: [
-      { id: "alfombra-sol", base: "alfombra", price: 18, tint: "hue-rotate(35deg) saturate(1.2)", u: 0.5, v: 0.8,
+      { id: "alfombra-sol", base: "alfombra", price: 130, tint: "hue-rotate(35deg) saturate(1.2)", u: 0.5, v: 0.8,
         name: "Alfombra de sol", blurb: "Calentita como la arena" },
-      { id: "puff-playa", base: "puff", price: 18, tint: "hue-rotate(35deg)", u: 0.68, v: 0.74,
+      { id: "puff-playa", base: "puff", price: 130, tint: "hue-rotate(35deg)", u: 0.68, v: 0.74,
         name: "Puff playa", blurb: "Para tumbarse al sol de mentira" } ] },
   { accs: [
-      { id: "bufanda-fuegos", slot: "neck", shape: "scarf2", icon: "scarf", price: 18,
+      { id: "bufanda-fuegos", slot: "neck", shape: "scarf2", icon: "scarf", price: 130,
         name: "Bufanda fuegos", blurb: "Morada y dorada de fiesta", c1: "#9b72cf", c2: "#ffd93b" },
-      { id: "diadema-fuegos", slot: "head", shape: "starband", icon: "fireworks", price: 18,
+      { id: "diadema-fuegos", slot: "head", shape: "starband", icon: "fireworks", price: 130,
         name: "Diadema fuegos", blurb: "Brilla como los de las 21:00", c1: "#ff5d8f", c2: "#3a4a8a" } ],
     furns: [
-      { id: "alfombra-fuegos", base: "alfombra", price: 20, tint: "hue-rotate(255deg)", u: 0.5, v: 0.8,
+      { id: "alfombra-fuegos", base: "alfombra", price: 145, tint: "hue-rotate(255deg)", u: 0.5, v: 0.8,
         name: "Alfombra fuegos", blurb: "Morada y festiva" },
-      { id: "poster-fuegos", base: "poster", price: 18, tint: "hue-rotate(255deg)", u: 0.72, v: 0.42,
+      { id: "poster-fuegos", base: "poster", price: 130, tint: "hue-rotate(255deg)", u: 0.72, v: 0.42,
         name: "Cuadro fuegos", blurb: "Fuegos artificiales en tu pared" } ] },
   { accs: [
-      { id: "bufanda-galaxia", slot: "neck", shape: "scarf2", icon: "scarf", price: 18,
+      { id: "bufanda-galaxia", slot: "neck", shape: "scarf2", icon: "scarf", price: 130,
         name: "Bufanda galaxia", blurb: "Azul noche con rayas de estrella", c1: "#3a4a8a", c2: "#ffd93b" },
-      { id: "gorro-galaxia", slot: "head", shape: "starhat", icon: "star", price: 18,
+      { id: "gorro-galaxia", slot: "head", shape: "starhat", icon: "star", price: 130,
         name: "Gorro galaxia", blurb: "Morado con estrella dorada", c1: "#6d4fa1", c2: "#ffd93b" } ],
     furns: [
-      { id: "alfombra-galaxia", base: "alfombra", price: 20, tint: "hue-rotate(45deg)", u: 0.5, v: 0.8,
+      { id: "alfombra-galaxia", base: "alfombra", price: 145, tint: "hue-rotate(45deg)", u: 0.5, v: 0.8,
         name: "Alfombra galaxia", blurb: "Azul noche para soñar" },
-      { id: "lampara-estrella", base: "lampara", price: 18, tint: "hue-rotate(45deg)", u: 0.88, v: 0.6,
+      { id: "lampara-estrella", base: "lampara", price: 130, tint: "hue-rotate(45deg)", u: 0.88, v: 0.6,
         name: "Lámpara estrella", blurb: "Luz suave de agosto" } ] },
   { accs: [
-      { id: "bufanda-otono", slot: "neck", shape: "scarf2", icon: "scarf", price: 17,
+      { id: "bufanda-otono", slot: "neck", shape: "scarf2", icon: "scarf", price: 125,
         name: "Bufanda otoño", blurb: "Naranja y marrón de hojas", c1: "#f28c28", c2: "#8a5a2b" },
-      { id: "flor-otono", slot: "head", shape: "flower", icon: "tree", price: 14,
+      { id: "flor-otono", slot: "head", shape: "flower", icon: "tree", price: 105,
         name: "Flor de otoño", blurb: "Naranja como las tardes de septiembre", c1: "#f28c28", c2: "#ffd93b" } ],
     furns: [
-      { id: "puff-hojas", base: "puff", price: 17, tint: "hue-rotate(38deg)", u: 0.68, v: 0.74,
+      { id: "puff-hojas", base: "puff", price: 125, tint: "hue-rotate(38deg)", u: 0.68, v: 0.74,
         name: "Puff de hojas", blurb: "Crujiente y mullido" },
-      { id: "planta-otono", base: "planta", price: 14, tint: "hue-rotate(38deg) saturate(1.2)", u: 0.12, v: 0.56,
+      { id: "planta-otono", base: "planta", price: 105, tint: "hue-rotate(38deg) saturate(1.2)", u: 0.12, v: 0.56,
         name: "Planta de otoño", blurb: "Hojas naranjas en tu iglú" } ] },
   { accs: [
-      { id: "bufanda-calabaza", slot: "neck", shape: "scarf2", icon: "scarf", price: 17,
+      { id: "bufanda-calabaza", slot: "neck", shape: "scarf2", icon: "scarf", price: 125,
         name: "Bufanda calabaza", blurb: "Naranja y verde de octubre", c1: "#f28c28", c2: "#2e8b57" },
-      { id: "diadema-calabaza", slot: "head", shape: "starband", icon: "confetti", price: 17,
+      { id: "diadema-calabaza", slot: "head", shape: "starband", icon: "confetti", price: 125,
         name: "Diadema calabaza", blurb: "Una estrella naranja de Halloween", c1: "#f28c28", c2: "#3a2a4a" } ],
     furns: [
-      { id: "alfombra-calabaza", base: "alfombra", price: 18, tint: "hue-rotate(32deg) saturate(1.3)", u: 0.5, v: 0.8,
+      { id: "alfombra-calabaza", base: "alfombra", price: 130, tint: "hue-rotate(32deg) saturate(1.3)", u: 0.5, v: 0.8,
         name: "Alfombra calabaza", blurb: "Naranja de octubre" },
-      { id: "poster-calabaza", base: "poster", price: 17, tint: "hue-rotate(32deg) saturate(1.3)", u: 0.72, v: 0.42,
+      { id: "poster-calabaza", base: "poster", price: 125, tint: "hue-rotate(32deg) saturate(1.3)", u: 0.72, v: 0.42,
         name: "Cuadro calabaza", blurb: "¡Truco o maíz, en tu pared!" } ] },
   { accs: [
-      { id: "gorro-acogedor", slot: "head", shape: "beanie", icon: "cap", price: 17,
+      { id: "gorro-acogedor", slot: "head", shape: "beanie", icon: "cap", price: 125,
         name: "Gorro acogedor", blurb: "Marrón chocolate con pompón crema", c1: "#c96f4a", c2: "#fff1c9" },
-      { id: "gafas-chocolate", slot: "eyes", shape: "heartshades", icon: "coffee", price: 18,
+      { id: "gafas-chocolate", slot: "eyes", shape: "heartshades", icon: "coffee", price: 130,
         name: "Gafas chocolate", blurb: "Corazones marrones de cafetería", c1: "#8a5a2b", c2: "#5d3c17" } ],
     furns: [
-      { id: "alfombra-acogedora", base: "alfombra", price: 18, tint: "hue-rotate(120deg) saturate(1.1)", u: 0.5, v: 0.8,
+      { id: "alfombra-acogedora", base: "alfombra", price: 130, tint: "hue-rotate(120deg) saturate(1.1)", u: 0.5, v: 0.8,
         name: "Alfombra acogedora", blurb: "Para mantita y libro" },
-      { id: "chimenea-acogedora", base: "chimenea", price: 33, tint: "hue-rotate(120deg)", u: 0.16, v: 0.5,
+      { id: "chimenea-acogedora", base: "chimenea", price: 240, tint: "hue-rotate(120deg)", u: 0.16, v: 0.5,
         name: "Chimenea acogedora", blurb: "Fuego vivo de noviembre" } ] },
   { accs: [
-      { id: "bufanda-navidad", slot: "neck", shape: "scarf2", icon: "scarf", price: 18,
+      { id: "bufanda-navidad", slot: "neck", shape: "scarf2", icon: "scarf", price: 130,
         name: "Bufanda Navidad", blurb: "Roja y verde pino", c1: "#e63946", c2: "#2e8b57" },
-      { id: "diadema-navidad", slot: "head", shape: "starband", icon: "star", price: 18,
+      { id: "diadema-navidad", slot: "head", shape: "starband", icon: "star", price: 130,
         name: "Diadema Navidad", blurb: "La estrella del árbol, en tu cabeza", c1: "#ffd93b", c2: "#2e8b57" } ],
     furns: [
-      { id: "puff-navidad", base: "puff", price: 20, tint: "hue-rotate(128deg)", u: 0.68, v: 0.74,
+      { id: "puff-navidad", base: "puff", price: 145, tint: "hue-rotate(128deg)", u: 0.68, v: 0.74,
         name: "Puff Navidad", blurb: "Verde pino y mullido" },
-      { id: "poster-navidad", base: "poster", price: 18, tint: "hue-rotate(128deg)", u: 0.72, v: 0.42,
+      { id: "poster-navidad", base: "poster", price: 130, tint: "hue-rotate(128deg)", u: 0.72, v: 0.42,
         name: "Cuadro Navidad", blurb: "El estanque nevado de diciembre" } ] }
 ];
 function seasonalAccs(def, m) {
@@ -4211,6 +4480,15 @@ SEASONAL.forEach(function (def, m) {
   seasonalAccs(def, m).forEach(function (acc) { ACC_ICON[acc.id] = acc.icon; });
 });
 function icoSpan(name) { return '<span class="ico" aria-hidden="true">' + iconSVG(name) + "</span>"; }
+/* Símbolo del maíz: M con doble trazo, como el €. En texto plano
+   (bocadillos y avisos) se escribe ₥; en la interfaz se dibuja
+   con .maiz-symbol para que se vea igual en todos los dispositivos. */
+var MAIZ_SYMBOL = "₥";
+var MAIZ_SYMBOL_HTML = '<span class="maiz-symbol" aria-hidden="true">M</span>';
+function maizAmount(n) { return n + " " + MAIZ_SYMBOL; }
+function maizAmountHTML(n) {
+  return '<span class="maiz-amount">' + n + " " + MAIZ_SYMBOL_HTML + "</span>";
+}
 function paintIcons() {
   document.querySelectorAll("[data-icon]").forEach(function (el) {
     el.innerHTML = iconSVG(el.dataset.icon);
@@ -5109,17 +5387,62 @@ function furnSwing() {
   });
   return s + "</svg>";
 }
-function furnSignpost(text, color) {
+function furnSignpost(text, color, game) {
   return function () {
+    var fs = text.length <= 5 ? 20 : text.length <= 7 ? 17 : 15;
     var s = '<svg viewBox="0 0 115 145" aria-hidden="true">' + groundShadow(57, 138, 38);
     s += '<rect x="51" y="42" width="13" height="94" rx="5" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3.4"/>' +
       '<ellipse cx="57" cy="136" rx="30" ry="9" fill="#ffffff" stroke="#bcd9f2" stroke-width="3"/>' +
       '<rect x="6" y="8" width="103" height="42" rx="14" fill="#ffffff" stroke="' + color + '" stroke-width="5"/>' +
       '<path d="M10 12 Q57 2 105 12 L102 20 Q57 11 13 20 Z" fill="#eaf5ff"/>' +
-      '<text x="57" y="38" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="23" fill="' + color + '">' + text + '</text>' +
+      '<text x="57" y="38" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="' + fs + '" fill="' + color + '">' + text + '</text>' +
       '<circle cx="17" cy="29" r="3.4" fill="' + color + '"/><circle cx="98" cy="29" r="3.4" fill="' + color + '"/>';
+    if (game) {
+      /* Insignia de «a jugar» sobre la esquina del cartel */
+      s += '<circle cx="101" cy="8" r="15" fill="#ffd93b" stroke="#a86e04" stroke-width="3.6"/>' +
+        '<polygon points="96,0 96,16 110,8" fill="#6b4a08"/>';
+    }
     return s + "</svg>";
   };
+}
+/* Huerto de maíz del Parque: aquí se juega a Atrapa el maíz */
+function furnCornPatch() {
+  var s = '<svg viewBox="0 0 240 180" aria-hidden="true">' + groundShadow(120, 170, 104);
+  s += '<ellipse cx="120" cy="158" rx="112" ry="24" fill="#8a5a2b" stroke="#6e4a22" stroke-width="4"/>' +
+    '<ellipse cx="120" cy="152" rx="98" ry="19" fill="#a06a35"/>' +
+    '<path d="M34 156 Q120 140 206 156 M48 166 Q120 154 192 166" fill="none" stroke="#6e4a22" stroke-width="3.4" stroke-linecap="round"/>';
+  [38, 72, 168, 202].forEach(function (x, i) {
+    var top = i % 2 ? 58 : 46;
+    s += '<path d="M' + x + ' 158 Q' + (x - 4) + ' 108 ' + x + ' ' + top + '" fill="none" stroke="#2e8b57" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M' + x + ' 128 Q' + (x - 30) + ' 112 ' + (x - 38) + ' 88 Q' + (x - 12) + ' 98 ' + x + ' 116 Z" fill="#4caf2e" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M' + x + ' 112 Q' + (x + 30) + ' 98 ' + (x + 38) + ' 74 Q' + (x + 12) + ' 84 ' + x + ' 100 Z" fill="#6fce7e" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<ellipse cx="' + (x + (i % 2 ? -13 : 13)) + '" cy="' + (top + 34) + '" rx="13" ry="24" transform="rotate(' + (i % 2 ? -18 : 18) + ' ' +
+        (x + (i % 2 ? -13 : 13)) + ' ' + (top + 34) + ')" fill="#ffd93b" stroke="#b97a08" stroke-width="3.4"/>' +
+      '<path d="M' + (x + (i % 2 ? -13 : 13)) + ' ' + (top + 14) + ' V' + (top + 54) + '" stroke="#f5b921" stroke-width="3"/>';
+  });
+  s += '<rect x="113" y="48" width="14" height="104" rx="6" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3.4"/>' +
+    '<rect x="62" y="6" width="116" height="46" rx="15" fill="#fff8e6" stroke="#d98e04" stroke-width="5"/>' +
+    '<path d="M66 10 Q120 0 174 10 L171 18 Q120 9 69 18 Z" fill="#ffffff"/>' +
+    '<text x="120" y="39" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="27" fill="#b97a08">MAÍZ</text>' +
+    '<circle cx="176" cy="7" r="16" fill="#ffd93b" stroke="#a86e04" stroke-width="3.6"/>' +
+    '<polygon points="170,-1 170,15 185,7" fill="#6b4a08"/>';
+  return s + "</svg>";
+}
+/* Caballete de Memoria en la Cafetería, junto a las mesas */
+function furnMemorySign() {
+  var s = '<svg viewBox="0 0 180 170" aria-hidden="true">' + groundShadow(90, 162, 70);
+  s += '<path d="M42 68 L28 158 M138 68 L152 158" stroke="#8a5a2b" stroke-width="11" stroke-linecap="round"/>' +
+    '<path d="M36 126 H144" stroke="#8a5a2b" stroke-width="8" stroke-linecap="round"/>' +
+    '<rect x="15" y="10" width="150" height="76" rx="17" fill="#ffffff" stroke="#9b72cf" stroke-width="5"/>' +
+    '<rect x="31" y="24" width="34" height="46" rx="8" transform="rotate(-8 48 47)" fill="#5db2f0" stroke="' + INK + '" stroke-width="3.2"/>' +
+    '<polygon points="' + starPoints(48, 47, 12, 5.4) + '" fill="#ffd93b" stroke="#b97a08" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<rect x="72" y="24" width="34" height="46" rx="8" transform="rotate(7 89 47)" fill="#ff8fab" stroke="' + INK + '" stroke-width="3.2"/>' +
+    '<path d="M89 60 C76 50 79 37 86 39 C89 40 89 43 89 44 C89 43 89 40 92 39 C99 37 102 50 89 60 Z" fill="#ffffff"/>' +
+    '<text x="126" y="43" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="17" fill="#6d4fa1">ME-</text>' +
+    '<text x="126" y="64" text-anchor="middle" font-family="Luckiest Guy,sans-serif" font-weight="800" font-size="17" fill="#6d4fa1">MORIA</text>' +
+    '<circle cx="162" cy="11" r="16" fill="#ffd93b" stroke="#a86e04" stroke-width="3.6"/>' +
+    '<polygon points="156,3 156,19 171,11" fill="#6b4a08"/>';
+  return s + "</svg>";
 }
 function furnReeds() {
   var s = '<svg viewBox="0 0 95 115" aria-hidden="true">' + groundShadow(47, 108, 38);
@@ -5241,6 +5564,7 @@ var FURNITURE = [
   { u: 0.845, v: 0.34, w: 0.115, svg: furnSnowman },
   { u: 0.28, v: 0.68, w: 0.19, svg: furnBench },
   { u: 0.69, v: 0.7, w: 0.19, svg: furnBench },
+  { u: 0.77, v: 0.82, w: 0.21, svg: furnSignpost("CARRERA", "#e07b1f", true), cls: "game-sign" },
   { u: 0.065, v: 0.54, w: 0.06, svg: furnLamp },
   { u: 0.935, v: 0.54, w: 0.06, svg: furnLamp },
   { u: 0.04, v: 0.16, w: 0.115, svg: furnPine },
@@ -5251,6 +5575,7 @@ var FURNITURE_CAFE = [
   { u: 0.32, v: 0.48, w: 0.21, svg: furnTable },
   { u: 0.6, v: 0.68, w: 0.22, svg: furnTable },
   { u: 0.86, v: 0.54, w: 0.205, svg: furnTable },
+  { u: 0.72, v: 0.78, w: 0.26, svg: furnMemorySign, cls: "game-sign" },
   { u: 0.16, v: 0.66, w: 0.29, svg: furnSofa },
   { u: 0.045, v: 0.34, w: 0.085, svg: furnPlant },
   { u: 0.955, v: 0.36, w: 0.085, svg: furnPlant }
@@ -5266,7 +5591,8 @@ var FURNITURE_PARQUE = [
   { u: 0.38, v: 0.42, w: 0.06, svg: furnLamp },
   { u: 0.45, v: 0.6, w: 0.085, svg: furnReeds },
   { u: 0.07, v: 0.56, w: 0.085, svg: furnReeds },
-  { u: 0.44, v: 0.76, w: 0.12, svg: furnSignpost("PESCA", "#1b6ac9") },
+  { u: 0.43, v: 0.63, w: 0.19, svg: furnSignpost("PESCA", "#1b6ac9", true), cls: "game-sign" },
+  { u: 0.71, v: 0.93, w: 0.31, svg: furnCornPatch, cls: "game-sign" },
   { u: 0.55, v: 0.92, w: 0.13, svg: furnBush },
   { u: 0.95, v: 0.92, w: 0.13, svg: furnBush }
 ];
@@ -5323,7 +5649,7 @@ function buildFurniture(zoneId) {
   (FURNITURE_BY_ZONE[zoneId] || FURNITURE).forEach(function (f) {
     if (!f._html) f._html = f.svg();
     var el = document.createElement("div");
-    el.className = "furniture";
+    el.className = "furniture" + (f.cls ? " " + f.cls : "");
     el.innerHTML = f._html;
     var p = roomPoint(f.u, f.v);
     el.style.width = (f.w * roomGeom.base) + "px";
@@ -5333,6 +5659,18 @@ function buildFurniture(zoneId) {
   });
 }
 function positionRoomButtons(zoneId) {
+  /* Botón invisible justo sobre la tablilla de un cartel-mueble:
+     u/v es su base, w su ancho en fracción de la sala y board la
+     tablilla dentro de su viewBox */
+  function placeBoard(btn, u, v, w, viewW, viewH, bx, by, bw, bh) {
+    var signW = w * roomGeom.base, signH = signW * viewH / viewW;
+    var sp = roomPoint(u, v);
+    btn.style.clipPath = "none";
+    btn.style.left = (sp.x - signW / 2 + signW * bx / viewW) + "px";
+    btn.style.top = (sp.y - signH + signH * by / viewH) + "px";
+    btn.style.width = (signW * bw / viewW) + "px";
+    btn.style.height = (signH * bh / viewH) + "px";
+  }
   /* Botones invisibles recortados a la forma real del puesto, la
      línea de meta y el estanque, para no tapar el suelo caminable */
   function placeClip(btn, pts) {
@@ -5362,6 +5700,11 @@ function positionRoomButtons(zoneId) {
       roomPoint(0.6, 0.86), roomPoint(0.985, 0.86),
       roomPoint(0.985, 1.02), roomPoint(0.6, 1.02)
     ]);
+    /* Y el cartel CARRERA sobre la meta también abre la carrera */
+    placeBoard($("#raceSignBtn"), 0.77, 0.82, 0.21, 115, 145, 6, 8, 103, 42);
+  } else if (zoneId === "cafe") {
+    /* El caballete MEMORIA junto a las mesas abre la memoria */
+    placeBoard($("#memorySignBtn"), 0.72, 0.78, 0.26, 180, 170, 15, 10, 150, 76);
   } else if (zoneId === "parque") {
     /* El estanque helado también se toca para pescar. La zona
        tocable es exactamente el óvalo dibujado (centro u 0.26,
@@ -5378,17 +5721,11 @@ function positionRoomButtons(zoneId) {
       pts.push(roomPoint(0.26 + Math.cos(a) * du, 0.7 + Math.sin(a) * dv));
     }
     placeClip($("#pondBtn"), pts);
-    /* Y el cartel «PESCA» junto al estanque también abre la pesca:
-       botón invisible justo sobre su tablilla (mueble u 0.44,
-       v 0.76, ancho 0.12·base, tablilla x 6..109 / y 8..50 de
-       su viewBox 115×145) */
-    var signW = 0.12 * roomGeom.base, signH = signW * 145 / 115;
-    var sp = roomPoint(0.44, 0.76), sb = $("#pondSignBtn");
-    sb.style.clipPath = "none";
-    sb.style.left = (sp.x - signW / 2 + signW * 6 / 115) + "px";
-    sb.style.top = (sp.y - signH + signH * 8 / 145) + "px";
-    sb.style.width = (signW * 103 / 115) + "px";
-    sb.style.height = (signH * 42 / 145) + "px";
+    /* Y el cartel «PESCA» junto al estanque también abre la pesca */
+    placeBoard($("#pondSignBtn"), 0.43, 0.63, 0.19, 115, 145, 6, 8, 103, 42);
+    /* El huerto con el cartel MAÍZ abre Atrapa el maíz: se toca
+       la tablilla o el propio huerto */
+    placeBoard($("#catchSignBtn"), 0.71, 0.93, 0.31, 240, 180, 8, 0, 224, 180);
   }
 }
 function layoutRoom(zoneId) {
@@ -5462,7 +5799,7 @@ var ZONES = {
       { x: 12.2, y: 62.8, rx: 5.5, ry: 2.4 }, { x: 48.2, y: 61.3, rx: 5.5, ry: 2.4 },
       { x: 90.5, y: 62.1, rx: 5.5, ry: 2.4 }, { x: 61.7, y: 68.2, rx: 5.5, ry: 2.6 },
       { x: 55.4, y: 78, rx: 8, ry: 2.8 }, { x: 84.2, y: 84.1, rx: 8, ry: 2.8 },
-      { x: 44.6, y: 84.9, rx: 4, ry: 1.8 }],
+      { x: 43.7, y: 79.9, rx: 5, ry: 1.8 }, { x: 68.9, y: 91.3, rx: 10.5, ry: 2.4 }],
     left: "pista", right: "plaza" },
   pista: { name: "Pista de hielo", minY: 56,
     /* solo los bordes: farolas, pinos, banco, muñeco y cartel.
@@ -5476,7 +5813,7 @@ var ZONES = {
     /* fuente, arbusto, muñeco de nieve y bancos */
     obstacles: [{ x: 50, y: 73.1, rx: 13, ry: 5 }, { x: 19, y: 71, rx: 6, ry: 2.6 },
       { x: 81.1, y: 70.2, rx: 6, ry: 3 }, { x: 30.2, y: 82.5, rx: 8, ry: 2.8 },
-      { x: 67.1, y: 83.2, rx: 8, ry: 2.8 }],
+      { x: 67.1, y: 83.2, rx: 8, ry: 2.8 }, { x: 74.3, y: 87.5, rx: 5.5, ry: 1.8 }],
     left: "parque", right: "tiendas" },
   tiendas: { name: "Plaza de tiendas", minY: 58,
     /* puesto de la tienda, casita de mascotas, bancos y farolas */
@@ -5488,7 +5825,8 @@ var ZONES = {
     /* barra, chimenea, tres mesas y sofá */
     obstacles: [{ x: 71.6, y: 70, rx: 16, ry: 3.2 }, { x: 14, y: 67, rx: 9, ry: 2.6 },
       { x: 33.8, y: 78.4, rx: 8, ry: 2.8 }, { x: 59, y: 84.4, rx: 8, ry: 2.8 },
-      { x: 82.4, y: 80.2, rx: 8, ry: 2.8 }, { x: 19.4, y: 83.8, rx: 10, ry: 3 }],
+      { x: 82.4, y: 80.2, rx: 8, ry: 2.8 }, { x: 19.4, y: 83.8, rx: 10, ry: 3 },
+      { x: 69.8, y: 87.4, rx: 7, ry: 2.2 }],
     left: "tiendas", right: null },
   nido: { name: "Mi nido", minY: 58,
     /* sin obstáculos: tus muebles decoran, no bloquean */
@@ -5536,7 +5874,7 @@ var bestFish = (function () {
   var maiz = Number(typeof raw.maiz === "number" ? raw.maiz : raw.coins);
   var name = cleanDisplayName(raw.name, "", 40);
   if (!name || !isFinite(maiz)) return null;
-  return { name: name, maiz: clamp(Math.floor(maiz), 0, 10),
+  return { name: name, maiz: clamp(Math.floor(maiz), 0, 25),
     emoji: typeof raw.emoji === "string" ? raw.emoji.slice(0, 8) : "" };
 })();
 var raceWins = cleanCount(store.get("raceWins", 0));
@@ -5582,28 +5920,28 @@ SHOP_ITEMS_ALL.forEach(function (item) {
    presencia viaja {id, nombre}: las versiones antiguas lo ignoran
    sin romperse. */
 var PET_DEFS = [
-  { id: "toby",  kind: "dog", price: 23, defName: "Toby",  label: "Perrito marrón",
+  { id: "toby",  kind: "dog", price: 105, defName: "Toby",  label: "Perrito marrón",
     blurb: "Fiel, alegre y siempre con la cola contenta",
     body: "#c98d54", dark: "#8a5a2b", belly: "#f3e0c2", pattern: "spot" },
-  { id: "luna",  kind: "dog", price: 27, defName: "Luna",  label: "Perrita crema",
+  { id: "luna",  kind: "dog", price: 125, defName: "Luna",  label: "Perrita crema",
     blurb: "Dulce como un muffin de la cafetería",
     body: "#f2d492", dark: "#d9a84e", belly: "#fff6e0", pattern: "plain" },
-  { id: "rocky", kind: "dog", price: 33, defName: "Rocky", label: "Perrito gris",
+  { id: "rocky", kind: "dog", price: 150, defName: "Rocky", label: "Perrito gris",
     blurb: "Valiente explorador de la isla nevada",
     body: "#9fb3c4", dark: "#5b7d94", belly: "#e6eef5", pattern: "spot" },
-  { id: "miel",  kind: "dog", price: 38, defName: "Miel",  label: "Perrita dorada",
+  { id: "miel",  kind: "dog", price: 170, defName: "Miel",  label: "Perrita dorada",
     blurb: "Brilla casi tanto como tus plumas doradas",
     body: "#f5b921", dark: "#c47f06", belly: "#ffe9a8", pattern: "plain" },
-  { id: "michi", kind: "cat", price: 23, defName: "Michi", label: "Gato naranja",
+  { id: "michi", kind: "cat", price: 105, defName: "Michi", label: "Gato naranja",
     blurb: "Ronronea en cuanto le acaricias",
     body: "#f59e4c", dark: "#c96a12", belly: "#ffe3ba", pattern: "stripes" },
-  { id: "nieve", kind: "cat", price: 27, defName: "Nieve", label: "Gata blanca",
+  { id: "nieve", kind: "cat", price: 125, defName: "Nieve", label: "Gata blanca",
     blurb: "Blanca como la nieve de la plaza",
     body: "#ffffff", dark: "#c9d9e8", belly: "#ffffff", pattern: "plain" },
-  { id: "sombra", kind: "cat", price: 33, defName: "Sombra", label: "Gato negro",
+  { id: "sombra", kind: "cat", price: 150, defName: "Sombra", label: "Gato negro",
     blurb: "Elegante y un poquito misterioso",
     body: "#3a4756", dark: "#1d2733", belly: "#5b6b7d", pattern: "plain" },
-  { id: "tigre", kind: "cat", price: 38, defName: "Tigre", label: "Gato atigrado",
+  { id: "tigre", kind: "cat", price: 170, defName: "Tigre", label: "Gato atigrado",
     blurb: "Un tigre en miniatura, pero muy cariñoso",
     body: "#d9a05b", dark: "#8a5a2b", belly: "#f7e8cf", pattern: "stripes" }
 ];
@@ -5675,17 +6013,17 @@ function nestFloor(id) {
   return NEST_FLOORS[0];
 }
 var NEST_ITEMS = [
-  { id: "alfombra",   price: 9,  name: "Alfombra redonda", blurb: "Suavecita para las patitas", w: 0.36, u: 0.5,  v: 0.78, flat: true, svg: function () { return furnRug(); } },
-  { id: "cuenco",     price: 6,  name: "Cuenco de mascota", blurb: "Para tu perrito o tu gato", w: 0.11, u: 0.72, v: 0.86, svg: function () { return furnBowl(); } },
-  { id: "planta",     price: 8,  name: "Planta alegre",     blurb: "Un poco de verde en el iglú", w: 0.095, u: 0.1, v: 0.55, svg: function () { return furnPlant(); } },
-  { id: "lampara",    price: 12,  name: "Lámpara cálida",    blurb: "Luz acogedora para leer", w: 0.09, u: 0.88, v: 0.6, svg: function () { return furnLampTable(); } },
-  { id: "poster",     price: 11,  name: "Cuadro del estanque", blurb: "El Parque, colgado en tu pared", w: 0.17, u: 0.28, v: 0.45, flat: true, wall: true, svg: function () { return furnPoster(); } },
-  { id: "puff",       price: 14,  name: "Puff mullido",      blurb: "Para sentarse a descansar", w: 0.16, u: 0.68, v: 0.72, svg: function () { return furnPuff(); } },
-  { id: "mesa",       price: 15, name: "Mesa de café",      blurb: "Como las de la cafetería", w: 0.23, u: 0.36, v: 0.66, svg: function () { return furnTable(); } },
-  { id: "estanteria", price: 18, name: "Estantería",        blurb: "Libros y tesoros bien guardados", w: 0.2, u: 0.86, v: 0.42, svg: function () { return furnShelf(); } },
-  { id: "cama",       price: 21, name: "Cama nido",         blurb: "Un nido dentro de tu nido", w: 0.27, u: 0.2, v: 0.82, svg: function () { return furnBed(); } },
-  { id: "sofa",       price: 24, name: "Sofá turquesa",     blurb: "Para ti y para tu mascota", w: 0.31, u: 0.58, v: 0.58, svg: function () { return furnSofa(); } },
-  { id: "chimenea",   price: 30, name: "Chimenea",          blurb: "Fuego vivo y calor de hogar", w: 0.25, u: 0.14, v: 0.48, svg: function () { return furnFireplace(); } }
+  { id: "alfombra",   price: 40,  name: "Alfombra redonda", blurb: "Suavecita para las patitas", w: 0.36, u: 0.5,  v: 0.78, flat: true, svg: function () { return furnRug(); } },
+  { id: "cuenco",     price: 25,  name: "Cuenco de mascota", blurb: "Para tu perrito o tu gato", w: 0.11, u: 0.72, v: 0.86, svg: function () { return furnBowl(); } },
+  { id: "planta",     price: 35,  name: "Planta alegre",     blurb: "Un poco de verde en el iglú", w: 0.095, u: 0.1, v: 0.55, svg: function () { return furnPlant(); } },
+  { id: "lampara",    price: 55,  name: "Lámpara cálida",    blurb: "Luz acogedora para leer", w: 0.09, u: 0.88, v: 0.6, svg: function () { return furnLampTable(); } },
+  { id: "poster",     price: 50,  name: "Cuadro del estanque", blurb: "El Parque, colgado en tu pared", w: 0.17, u: 0.28, v: 0.45, flat: true, wall: true, svg: function () { return furnPoster(); } },
+  { id: "puff",       price: 65,  name: "Puff mullido",      blurb: "Para sentarse a descansar", w: 0.16, u: 0.68, v: 0.72, svg: function () { return furnPuff(); } },
+  { id: "mesa",       price: 70, name: "Mesa de café",      blurb: "Como las de la cafetería", w: 0.23, u: 0.36, v: 0.66, svg: function () { return furnTable(); } },
+  { id: "estanteria", price: 80, name: "Estantería",        blurb: "Libros y tesoros bien guardados", w: 0.2, u: 0.86, v: 0.42, svg: function () { return furnShelf(); } },
+  { id: "cama",       price: 95, name: "Cama nido",         blurb: "Un nido dentro de tu nido", w: 0.27, u: 0.2, v: 0.82, svg: function () { return furnBed(); } },
+  { id: "sofa",       price: 110, name: "Sofá turquesa",     blurb: "Para ti y para tu mascota", w: 0.31, u: 0.58, v: 0.58, svg: function () { return furnSofa(); } },
+  { id: "chimenea",   price: 135, name: "Chimenea",          blurb: "Fuego vivo y calor de hogar", w: 0.25, u: 0.14, v: 0.48, svg: function () { return furnFireplace(); } }
 ];
 /* Muebles de temporada: mismo mueble base con el tinte del mes.
    nestItem los reconoce todo el año para que lo comprado en su mes
@@ -5798,11 +6136,12 @@ var actors = {};        /* id -> actor (me, bots, remotos) */
    clave anterior, ni el saldo ni las compras. La recompensa de la
    misión se marca como reclamada ANTES de sumar los maíces, para
    que recargar o tocar dos veces nunca la duplique. */
+var STAMP_REWARD = 50; /* cada sello nuevo paga 50 ₥, una sola vez */
 var STAMP_DEFS = [
   { id: "primer-pez", icon: "fish", color: "#2b84d8", bg: "#e3f1fd",
     name: "Primer pez", hint: "Pesca tu primer pez en el estanque del Parque." },
   { id: "pez-dorado", icon: "crown", color: "#d98e04", bg: "#fff3d6",
-    name: "Pez dorado", hint: "Pesca el pez dorado: vale 10 maíces." },
+    name: "Pez dorado", hint: "Pesca el pez dorado: vale 25 maíces." },
   { id: "campeon", icon: "flag", color: "#e63946", bg: "#ffe3e6",
     name: "¡Campeón!", hint: "Gana una carrera de pollitos en la Plaza." },
   { id: "podio", icon: "star", color: "#f5a623", bg: "#fff3d6",
@@ -5859,31 +6198,31 @@ var STAMP_DEFS = [
     name: "Memoria perfecta", hint: "Completa la Memoria de la isla en 9 intentos o menos." }
 ];
 var MISSION_DEFS = [
-  { event: "fish", icon: "fish", goal: 3, reward: 8,
+  { event: "fish", icon: "fish", goal: 3, reward: 25,
     text: "Pesca 3 peces en el estanque del Parque 🎣", unit: "peces pescados hoy" },
-  { event: "race", icon: "flag", goal: 2, reward: 8,
+  { event: "race", icon: "flag", goal: 2, reward: 25,
     text: "Corre 2 carreras en la Plaza 🏁", unit: "carreras corridas hoy" },
-  { event: "zones", icon: "tree", goal: 3, reward: 6,
+  { event: "zones", icon: "tree", goal: 3, reward: 25,
     text: "Visita 3 zonas distintas de la isla 🗺️", unit: "zonas visitadas hoy" },
-  { event: "dancePlaza", icon: "note", goal: 2, reward: 6,
+  { event: "dancePlaza", icon: "note", goal: 2, reward: 25,
     text: "Baila 2 veces en la Plaza 🎵", unit: "bailes en la Plaza hoy" },
-  { event: "confetti", icon: "confetti", goal: 2, reward: 5,
+  { event: "confetti", icon: "confetti", goal: 2, reward: 25,
     text: "Lanza confeti 2 veces 🎉", unit: "confetis lanzados hoy" },
-  { event: "quick", icon: "chat", goal: 2, reward: 5,
+  { event: "quick", icon: "chat", goal: 2, reward: 25,
     text: "Di 2 frases rápidas con 💬 Social", unit: "frases rápidas hoy" },
-  { event: "wave", icon: "hand", goal: 2, reward: 6,
+  { event: "wave", icon: "hand", goal: 2, reward: 25,
     text: "Saluda 2 veces a los pollitos 👋", unit: "saludos hoy" },
-  { event: "skate", icon: "snow", goal: 1, reward: 6,
+  { event: "skate", icon: "snow", goal: 1, reward: 25,
     text: "Patina en la pista de hielo, tras el Parque ❄️", unit: "patinajes hoy" },
-  { event: "snowball", icon: "snowball", goal: 5, reward: 7,
+  { event: "snowball", icon: "snowball", goal: 5, reward: 25,
     text: "Acierta 5 bolas de nieve a pollitos o bots ☃️", unit: "bolas acertadas hoy" },
-  { event: "petcare", icon: "paw", goal: 3, reward: 6,
+  { event: "petcare", icon: "paw", goal: 3, reward: 25,
     text: "Cuida a tu mascota 3 veces: comer, caricias o trucos 🐾", unit: "cuidados hoy" },
-  { event: "postcard", icon: "mail", goal: 1, reward: 5,
+  { event: "postcard", icon: "mail", goal: 1, reward: 25,
     text: "Envía una postal a un pollito 💌", unit: "postales enviadas hoy" },
-  { event: "catch", icon: "corn", goal: 15, reward: 8,
+  { event: "catch", icon: "corn", goal: 15, reward: 25,
     text: "Atrapa 15 maíces en Atrapa el maíz 🌽", unit: "maíces atrapados hoy" },
-  { event: "memory", icon: "star", goal: 1, reward: 7,
+  { event: "memory", icon: "star", goal: 1, reward: 25,
     text: "Completa la Memoria de la isla en la Cafetería 🃏", unit: "memorias completadas hoy" }
 ];
 function stampDef(id) {
@@ -5984,7 +6323,7 @@ function updateMissionIndicator() {
   if (badge) badge.classList.toggle("show", ready);
   var hint = $("#stampsMenuHint");
   if (hint) {
-    hint.textContent = ready ? "¡Reclamar! 🌽"
+    hint.textContent = ready ? "¡Reclamar! " + MAIZ_SYMBOL
       : stampsState.mission.claimed ? "hecha hoy ✓"
       : "reto diario";
     hint.classList.toggle("claimable", ready);
@@ -6033,7 +6372,11 @@ function grantStamp(id, retro) {
   stampsState.earned[id] = retro ? "" : todayKey();
   saveStamps();
   if (!retro) {
-    queueToast(def.icon, "🏅 ¡Sello conseguido!",
+    /* El premio se suma una sola vez: el sello ya quedó guardado
+       arriba, así que recargar nunca lo vuelve a pagar. Los
+       sellos retroactivos (de antes del álbum) no pagan. */
+    awardMaiz(STAMP_REWARD);
+    queueToast(def.icon, "🏅 ¡Sello conseguido! +" + maizAmount(STAMP_REWARD),
       "«" + def.name + "» ya está en tu álbum de sellos.", "stamp");
   }
   if ($("#stamps").classList.contains("show")) renderStamps();
@@ -6058,7 +6401,7 @@ function missionProgressEvent(type, zoneId, amount) {
   if ($("#stamps").classList.contains("show")) renderStamps();
   if (before < def.goal && after >= def.goal) {
     queueToast("medal", "🎯 ¡Misión del día completada!",
-      "Reclama tus " + def.reward + " 🌽 en la app Sellos de tu 📱 PioMóvil.", "stamp");
+      "Reclama tus " + maizAmount(def.reward) + " en la app Sellos de tu 📱 PioMóvil.", "stamp");
   }
 }
 /* Todo lo que puede dar un sello o avanzar la misión pasa por aquí */
@@ -6155,7 +6498,7 @@ function renderStamps() {
   $("#stampsMaiz").textContent = maizTotal;
   $("#missionIcon").innerHTML = iconSVG(def.icon);
   $("#missionDate").textContent = fmtMissionDate(stampsState.mission.date);
-  $("#missionReward").textContent = "🌽 +" + def.reward + " maíces";
+  $("#missionReward").innerHTML = "+" + maizAmountHTML(def.reward);
   $("#missionText").textContent = def.text;
   $("#missionFill").style.width = (def.goal ? progress / def.goal * 100 : 0) + "%";
   var bar = $("#missionProgress");
@@ -6169,11 +6512,11 @@ function renderStamps() {
   var claimBtn = $("#claimMissionBtn");
   claimBtn.disabled = claimed || !complete;
   claimBtn.classList.toggle("claimed", claimed);
-  claimBtn.textContent = claimed
+  claimBtn.innerHTML = claimed
     ? "Recompensa reclamada ✓ ¡Vuelve mañana!"
     : complete
-      ? "Reclamar 🌽 +" + def.reward + " maíces"
-      : "Completa la misión para reclamar 🌽 +" + def.reward;
+      ? "Reclamar +" + maizAmountHTML(def.reward)
+      : "Completa la misión para reclamar +" + maizAmountHTML(def.reward);
 
   var earnedCount = STAMP_DEFS.filter(function (d) {
     return Object.prototype.hasOwnProperty.call(stampsState.earned, d.id);
@@ -6217,12 +6560,14 @@ function openStamps() {
   renderStamps();
   updateMissionIndicator();
   $("#stamps").classList.add("show");
+  showInPhone("stamps", "stampsBtn");
   resetModalScroll("#stamps");
   $("#closeStamps").focus();
 }
-function closeStamps() {
+function closeStamps(keepPhone) {
   $("#stamps").classList.remove("show");
-  $("#menuBtn").focus();
+  hideFromPhone("stamps", keepPhone);
+  if (keepPhone !== true) $("#menuBtn").focus();
 }
 function claimMission() {
   ensureMissionToday();
@@ -7263,22 +7608,22 @@ function renderShop() {
     var thumb = item.kind === "acc"
       ? chickSVG(me.color, withSlot(me.accs, ACC_INFO[item.value].slot, item.value), false, 2)
       : chickSVG(item.value, me.accs, false, 2);
-    var label, cls;
+    var label, labelHTML = null, cls;
     if (equipped) { label = "Puesto ✓ · Quitármelo"; cls = "buy-btn equipped"; }
     else if (owned) { label = "Ponérmelo"; cls = "buy-btn owned"; }
-    else if (afford) { label = "Comprar · " + item.price + " 🌽"; cls = "buy-btn"; }
-    else { label = "Te faltan " + (item.price - maizTotal) + " 🌽"; cls = "buy-btn cant"; }
+    else if (afford) { label = "Comprar · " + item.price + " maíces"; labelHTML = "Comprar · " + maizAmountHTML(item.price); cls = "buy-btn"; }
+    else { label = "Te faltan " + (item.price - maizTotal) + " maíces"; labelHTML = "Te faltan " + maizAmountHTML(item.price - maizTotal); cls = "buy-btn cant"; }
     card.innerHTML =
       '<div class="thumb" aria-hidden="true">' + thumb + "</div>" +
       '<div class="iname"></div><div class="iblurb"></div>' +
-      '<div class="iprice">' + (owned ? "Tuyo ✓" : "🌽 " + item.price) + "</div>" +
+      '<div class="iprice">' + (owned ? "Tuyo ✓" : maizAmountHTML(item.price)) + "</div>" +
       (item.seasonal !== undefined
         ? '<span class="season-tag">📅 ' + MONTH_NAMES[item.seasonal] + "</span>" : "") +
       '<button type="button" class="' + cls + '"></button>';
     card.querySelector(".iname").innerHTML = icoSpan(item.kind === "acc" ? ACC_ICON[item.value] : "chick") + " " + item.name;
     card.querySelector(".iblurb").textContent = item.blurb;
     var btn = card.querySelector(".buy-btn");
-    btn.textContent = label;
+    btn.innerHTML = labelHTML || label;
     btn.setAttribute("aria-label", label + ": " + item.name);
     btn.addEventListener("click", function () {
       if (isEquipped(item)) unequipItem(item);
@@ -7330,7 +7675,7 @@ function equipItem(item) {
 function unequipItem(item) {
   if (item.kind === "acc") {
     unequipSlot(ACC_INFO[item.value].slot);
-    shopMessage("Te has quitado: " + (ACC_NAMES[item.value] || item.name) + ". Puedes volver a ponértelo en «🐣 Mi pollito».");
+    shopMessage("Te has quitado: " + (ACC_NAMES[item.value] || item.name) + ". Puedes volver a ponértelo tocando a tu pollito en la sala.");
   } else {
     equipColorById(baseColor);
     shopMessage("De vuelta a tus plumas " + baseColor + " de siempre.");
@@ -7373,8 +7718,8 @@ function buyOrEquip(item, card) {
   if (maizTotal < item.price) {
     /* Sin saldo no se gasta nada: solo se avisa */
     var falta = item.price - maizTotal;
-    shopMessage("Te faltan " + falta + (falta === 1 ? " maíz" : " maíces") +
-      " 🌽 para " + item.name + ". Gana maíces pescando 🎣 o en la carrera 🏁 y vuelve pronto.", true);
+    shopMessage("Te faltan " + maizAmount(falta) +
+      " para " + item.name + ". Gana maíces pescando 🎣 o en la carrera 🏁 y vuelve pronto.", true);
     if (card && animationsOn) {
       card.classList.remove("denied");
       void card.offsetWidth;
@@ -7409,7 +7754,6 @@ function closeShop() {
   $("#shop").classList.remove("show");
   $("#menuBtn").focus();
 }
-$("#shopBtn").addEventListener("click", openShop);
 $("#stallBtn").addEventListener("click", openShop);
 $("#closeShop").addEventListener("click", closeShop);
 $("#shop").addEventListener("click", function (e) { if (e.target === this) closeShop(); });
@@ -7427,7 +7771,7 @@ document.addEventListener("keydown", function (e) {
   else if ($("#profile").classList.contains("show")) closeProfile();
   else if ($("#shop").classList.contains("show")) closeShop();
   else if ($("#games").classList.contains("show")) closeGames();
-  else if ($("#help").classList.contains("show")) $("#help").classList.remove("show");
+  else if ($("#help").classList.contains("show")) closeHelpPanel();
   else if ($("#quickBar").classList.contains("show")) toggleQuickBar(false);
 });
 $("#removeAccBtn").addEventListener("click", function () {
@@ -7435,7 +7779,7 @@ $("#removeAccBtn").addEventListener("click", function () {
   me.accs = emptyAccs();
   applyLook();
   renderShop();
-  shopMessage("Todo guardado. En «🐣 Mi pollito» te lo vuelves a poner cuando quieras.");
+  shopMessage("Todo guardado. Tocando a tu pollito en la sala te lo vuelves a poner cuando quieras.");
 });
 $("#removeColorBtn").addEventListener("click", function () {
   equipColorById(baseColor);
@@ -7817,7 +8161,7 @@ document.addEventListener("click", function (e) {
   if (btn.classList.contains("action-btn") || btn.classList.contains("quick-chip") ||
       btn.classList.contains("buy-btn") || btn.classList.contains("zone-btn") ||
       btn.classList.contains("sign")) return;
-  if (btn.id === "stallBtn" || btn.id === "petStallBtn" || btn.id === "pondBtn" || btn.id === "pondSignBtn" || btn.id === "trackBtn") return;
+  if (btn.id === "stallBtn" || btn.id === "petStallBtn" || btn.id === "pondBtn" || btn.id === "pondSignBtn" || btn.id === "trackBtn" || btn.id === "raceSignBtn" || btn.id === "catchSignBtn" || btn.id === "memorySignBtn") return;
   sfx("click");
 });
 /* ---------- Zonas ---------- */
@@ -7839,9 +8183,6 @@ function setZone(zoneId, announce, hostId) {
     : ZONES[zoneId].name;
   $("#decorateBtn").style.display =
     zoneId === "nido" && !nestHostId && !decorateMode ? "" : "none";
-  document.querySelectorAll(".zone-btn").forEach(function (b) {
-    b.classList.toggle("active", b.dataset.zone === zoneId);
-  });
   document.querySelectorAll(".map-place").forEach(function (b) {
     var here = b.dataset.zone === zoneId && !(zoneId === "nido" && nestHostId);
     b.classList.toggle("active", here);
@@ -7859,6 +8200,9 @@ function setZone(zoneId, announce, hostId) {
   $("#pondBtn").style.display = zoneId === "parque" ? "" : "none";
   $("#pondSignBtn").style.display = zoneId === "parque" ? "" : "none";
   $("#trackBtn").style.display = zoneId === "plaza" ? "" : "none";
+  $("#raceSignBtn").style.display = zoneId === "plaza" ? "" : "none";
+  $("#catchSignBtn").style.display = zoneId === "parque" ? "" : "none";
+  $("#memorySignBtn").style.display = zoneId === "cafe" ? "" : "none";
   if (announce) {
     netSendPresence();
     if (entered) { sfx("travel"); startMusic(zoneId); }
@@ -8537,18 +8881,22 @@ function frame() {
   lastFrame = now;
   if (!entered) return;
 
+  /* En modo bolas el pollito se queda quieto: ni teclado, ni
+     destino anterior, ni inercia de la pista lo mueven */
+  var snowLocked = typeof snowballMode !== "undefined" && snowballMode;
+  if (snowLocked) stopMeForSnowball();
   /* Teclado: destino lejos mientras se mantiene la tecla (para
      acelerar del todo) y frenada suave al soltarla */
   var kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
   var ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
-  if (kx || ky) {
+  if (!snowLocked && (kx || ky)) {
     kbActive = true;
     me.sitting = false; updateSitButton();
     me.tx = me.x + 34 * kx;
     me.ty = me.y + zoneSpan(me.zone) * 0.45 * ky;
     pushOutOfObstacles(me, me.zone); clampToZone(me);
     hideDestMarker(true);
-  } else if (kbActive) {
+  } else if (!snowLocked && kbActive) {
     kbActive = false;
     if (me.zone === "pista") { me.tx = me.x; me.ty = me.y; }
     var stopUV = (me.vel || 0) * (me.vel || 0) / (2 * 30 * 0.014 * 2.4);
@@ -8557,8 +8905,8 @@ function frame() {
     pushOutOfObstacles(me, me.zone); clampToZone(me);
   }
   var wasWalking = me.walking, prevX = me.x, prevY = me.y;
-  if (!me.sitting && me.zone === "pista") skateStep(dt);
-  else if (!me.sitting) stepToward(me, dt, 30);
+  if (!snowLocked && !me.sitting && me.zone === "pista") skateStep(dt);
+  else if (!snowLocked && !me.sitting) stepToward(me, dt, 30);
   else { me.walking = false; me.vel = 0; me.vx = 0; me.vy = 0; }
   /* Ondita de destino y nubecitas de nieve al caminar */
   if (destMarker && roomGeom) {
@@ -8678,7 +9026,10 @@ var mgReturnZone = null;  /* zona a la que volver al cerrar */
 var mgReturnHost = null;  /* anfitrión si estabas de visita en un nido */
 var fish = { state: "idle", waitTimer: null, biteTimer: null, rewarded: false, ignoreClickUntil: 0, endedAt: 0 };
 var race = { state: "idle", racers: [], tick: null, countdowns: [], startedAt: 0, rewarded: false, ignoreClickUntil: 0, finishedAt: 0 };
-var catchGame = { state: "idle", score: 0, caught: 0, spawnTimer: null, tickTimer: null, endsAt: 0, rewarded: false, finishedAt: 0 };
+var catchGame = { state: "idle", score: 0, caught: 0, spawnTimer: null, tickTimer: null,
+  endsAt: 0, rewarded: false, finishedAt: 0, chickX: 0.5, targetX: 0.5, facing: 1,
+  moving: false, keys: { left: false, right: false }, pointerId: null,
+  corns: [], raf: null, lastFrame: 0, nextSpawnAt: 0 };
 var memory = { state: "idle", moves: 0, matched: 0, open: [], lock: false, startedAt: 0, rewarded: false, finishedAt: 0, timers: [] };
 
 /* Todos los saldos visibles muestran lo mismo */
@@ -8834,12 +9185,14 @@ function renderMgRecords() {
 function openGames() {
   renderMgRecords();
   $("#games").classList.add("show");
+  showInPhone("games", "gamesBtn");
   resetModalScroll("#games");
   $("#closeGames").focus();
 }
-function closeGames() {
+function closeGames(keepPhone) {
   $("#games").classList.remove("show");
-  $("#menuBtn").focus();
+  hideFromPhone("games", keepPhone);
+  if (keepPhone !== true) $("#menuBtn").focus();
 }
 var MG_DEFS = {
   fish:   { title: "Pesca",             icon: "fish", zone: "parque", view: "#fishView" },
@@ -8869,10 +9222,11 @@ function openMinigame(kind) {
   else if (kind === "catch") setupCatch();
   else dealMemory();
   $("#minigame").classList.add("show");
+  showInPhone("minigame", "gamesBtn");
   resetModalScroll("#minigame");
   $("#closeMg").focus();
 }
-function closeMinigame() {
+function closeMinigame(keepPhone) {
   clearTimeout(fish.waitTimer); clearTimeout(fish.biteTimer);
   fish.state = "idle";
   race.countdowns.forEach(clearTimeout); race.countdowns = [];
@@ -8891,7 +9245,8 @@ function closeMinigame() {
   else netSendPresence();
   mgReturnZone = null;
   mgReturnHost = null;
-  $("#menuBtn").focus();
+  hideFromPhone("minigame", keepPhone);
+  if (keepPhone !== true) $("#menuBtn").focus();
 }
 function mgSpace() {
   if (mgOpen === "fish") {
@@ -8910,13 +9265,13 @@ function mgSpace() {
 /* ----- 🎣 Pesca ----- */
 var CATCHES = [
   { kind: "boot", emoji: "🥾", name: "una bota vieja", maiz: 0, w: 0.15,
-    msg: "🥾 ¡Una bota vieja! Alguien la echa de menos… 0 🌽, pero con estilo." },
-  { kind: "small", emoji: "🐟", name: "un pececito", maiz: 2, w: 0.50,
-    msg: "🐟 ¡Un pececito! +2 🌽" },
-  { kind: "color", emoji: "🐠", name: "un pez de colores", maiz: 4, w: 0.25,
-    msg: "🐠 ¡Un pez de colores precioso! +4 🌽" },
-  { kind: "golden", emoji: "🌟🐠", name: "¡el pez dorado!", maiz: 10, w: 0.10,
-    msg: "🌟🐠 ¡EL PEZ DORADO! ¡Qué suerte! +10 🌽" }
+    msg: "🥾 ¡Una bota vieja! Alguien la echa de menos… 0 ₥, pero con estilo." },
+  { kind: "small", emoji: "🐟", name: "un pececito", maiz: 5, w: 0.50,
+    msg: "🐟 ¡Un pececito! +5 ₥" },
+  { kind: "color", emoji: "🐠", name: "un pez de colores", maiz: 10, w: 0.25,
+    msg: "🐠 ¡Un pez de colores precioso! +10 ₥" },
+  { kind: "golden", emoji: "🌟🐠", name: "¡el pez dorado!", maiz: 25, w: 0.10,
+    msg: "🌟🐠 ¡EL PEZ DORADO! ¡Qué suerte! +25 ₥" }
 ];
 function rollCatch() {
   var r = Math.random(), acc = 0;
@@ -9037,7 +9392,7 @@ function fishTap() {
 }
 
 /* ----- 🏁 Carrera ----- */
-var RACE_PRIZES = [10, 6, 3, 1];
+var RACE_PRIZES = [25, 15, 10, 5];
 function setupRace() {
   race.countdowns.forEach(clearTimeout); race.countdowns = [];
   if (race.tick) { clearInterval(race.tick); race.tick = null; }
@@ -9060,7 +9415,7 @@ function setupRace() {
   $("#podium").className = "";
   $("#podium").innerHTML = "";
   $("#countdown").className = "";
-  $("#raceStatus").textContent = "Cuatro pollitos, una meta. Premios: 10/6/3/1 maíces. Toca «¡Corre!» muy rápido cuando salgas.";
+  $("#raceStatus").textContent = "Cuatro pollitos, una meta. Premios: " + RACE_PRIZES.join("/") + " maíces. Toca «¡Corre!» muy rápido cuando salgas.";
   $("#runBtn").textContent = "Empezar la carrera";
   drawRace();
 }
@@ -9155,15 +9510,15 @@ function finishRace(now) {
   order.forEach(function (r, i) {
     html += '<li class="' + (r.me ? "me-row" : "") + '"><span class="medal">' + medals[i] + "</span>" +
       "<span>" + (i + 1) + "º " + escapeHtml(r.name) + (r.me ? " (tú)" : "") + "</span>" +
-      '<span class="prize">+' + RACE_PRIZES[i] + " 🌽</span></li>";
+      '<span class="prize">+' + maizAmountHTML(RACE_PRIZES[i]) + "</span></li>";
   });
   html += "</ol>";
   var podium = $("#podium");
   podium.innerHTML = html;
   podium.className = "show";
   $("#raceStatus").textContent = place === 1
-    ? "🥇 ¡Primero! El pollito más rápido de la plaza. +" + prize + " 🌽"
-    : "Has quedado " + place + "º. +" + prize + " 🌽 de premio. ¡La próxima es tuya!";
+    ? "🥇 ¡Primero! El pollito más rápido de la plaza. +" + maizAmount(prize)
+    : "Has quedado " + place + "º. +" + maizAmount(prize) + " de premio. ¡La próxima es tuya!";
   $("#runBtn").textContent = "Otra carrera";
   showBubble(me, place === 1 ? "🏁 ¡He ganado la carrera! 🥇" : "🏁 ¡Qué carrera!", 3200);
   renderMgRecords();
@@ -9174,23 +9529,55 @@ function escapeHtml(s) {
   });
 }
 
-/* ----- 🌽 Atrapa el maíz ----- */
-var CATCH_SECONDS = 20, CATCH_MAX_PRIZE = 15;
+/* ----- 🌽 Atrapa el maíz -----
+   Ya no se tocan los maíces: mueves a tu pollito de lado a lado
+   para agarrarlos con su cesta. En pantalla táctil se arrastra
+   con el dedo (o se mantienen los botones ← →) y con teclado se
+   usan las flechas izquierda/derecha (o A/D). */
+var CATCH_SECONDS = 20, CATCH_MAX_PRIZE = 40; /* 2 ₥ por punto; el dorado vale 2 puntos */
 function cleanupCatch() {
   clearTimeout(catchGame.spawnTimer); catchGame.spawnTimer = null;
   if (catchGame.tickTimer) { clearInterval(catchGame.tickTimer); catchGame.tickTimer = null; }
+  if (catchGame.raf) { cancelAnimationFrame(catchGame.raf); catchGame.raf = null; }
+  catchGame.corns.forEach(function (corn) { corn.el.remove(); });
+  catchGame.corns = [];
+  catchGame.keys.left = false; catchGame.keys.right = false;
+  catchGame.pointerId = null; catchGame.moving = false;
+  ["#catchLeftBtn", "#catchRightBtn"].forEach(function (sel) {
+    var b = $(sel); if (b) b.classList.remove("on");
+  });
   var scene = $("#catchScene");
   if (scene) scene.querySelectorAll(".falling-corn,.catch-pop")
     .forEach(function (el) { el.remove(); });
+  var chick = $("#catchChick");
+  if (chick) chick.classList.remove("moving");
+}
+function catchSceneSize() {
+  var scene = $("#catchScene");
+  return { w: scene.clientWidth || 320, h: scene.clientHeight || 300 };
+}
+function renderCatchChick() {
+  var size = catchSceneSize();
+  var half = 46 / size.w;
+  catchGame.chickX = clamp(catchGame.chickX, half, 1 - half);
+  catchGame.targetX = clamp(catchGame.targetX, half, 1 - half);
+  var chick = $("#catchChick");
+  chick.style.transform = "translateX(" + (catchGame.chickX * size.w) +
+    "px) translateX(-50%)";
+  chick.classList.toggle("moving", !!catchGame.moving &&
+    catchGame.state === "running");
+  $("#catchChickArt").classList.toggle("face-left", catchGame.facing < 0);
 }
 function setupCatch() {
   cleanupCatch();
   catchGame.state = "idle"; catchGame.score = 0; catchGame.caught = 0;
   catchGame.rewarded = false;
-  $("#catchChick").innerHTML = chickSVG(me.color, me.accs, false, 2);
+  catchGame.chickX = 0.5; catchGame.targetX = 0.5; catchGame.facing = 1;
+  $("#catchChickArt").innerHTML = chickSVG(me.color, me.accs, false, 2);
   $("#catchTimerFill").style.width = "100%";
-  $("#catchStatus").textContent = "Van a llover maíces 🌽 Toca cada uno antes de que caiga: el dorado vale 2.";
+  $("#catchStatus").textContent = "Van a llover maíces 🌽 Mueve a tu pollito de lado a lado para agarrarlos: arrastra con el dedo o el ratón, mantén ← → o usa las flechas del teclado. Cada maíz son 2 ₥ y el dorado vale doble.";
   $("#catchBtn").textContent = "Empezar: ¡que llueva maíz!";
+  renderCatchChick();
 }
 function startCatch() {
   if (catchGame.state === "running") return;
@@ -9198,67 +9585,135 @@ function startCatch() {
   cleanupCatch();
   catchGame.state = "running"; catchGame.score = 0; catchGame.caught = 0;
   catchGame.rewarded = false;
+  catchGame.chickX = 0.5; catchGame.targetX = 0.5; catchGame.facing = 1;
   catchGame.endsAt = performance.now() + CATCH_SECONDS * 1000;
-  $("#catchBtn").textContent = "¡Atrapa los maíces! 🌽";
+  catchGame.lastFrame = performance.now();
+  catchGame.nextSpawnAt = catchGame.lastFrame + 320;
+  $("#catchBtn").textContent = "← → ¡Muévete y atrapa! 🌽";
   sfx("go");
+  renderCatchChick();
   catchTick();
-  catchGame.tickTimer = setInterval(catchTick, 100);
-  spawnCorn();
+  catchGame.raf = requestAnimationFrame(catchFrame);
+  try { $("#catchScene").focus({ preventScroll: true }); } catch (e) {}
 }
 function catchTick() {
   if (catchGame.state !== "running") return;
   var left = Math.max(0, catchGame.endsAt - performance.now());
   $("#catchTimerFill").style.width = (left / (CATCH_SECONDS * 10)) + "%";
-  $("#catchStatus").textContent = "⏱ " + Math.ceil(left / 1000) + "s · 🌽 " +
-    catchGame.score + (catchGame.score === 1 ? " maíz" : " maíces");
+  $("#catchStatus").textContent = "⏱ " + Math.ceil(left / 1000) + "s · " +
+    maizAmount(Math.min(CATCH_MAX_PRIZE, catchGame.score * 2)) + " · ← → muévete para agarrarlos";
   if (left <= 0) finishCatch();
+}
+/* El pollito persigue el dedo/ratón o corre con las flechas,
+   siempre de lado a lado por el suelo de la escena */
+function updateCatchChick(dt) {
+  var before = catchGame.chickX;
+  var dir = (catchGame.keys.right ? 1 : 0) - (catchGame.keys.left ? 1 : 0);
+  if (dir) {
+    catchGame.targetX = catchGame.chickX;
+    catchGame.chickX += dir * 0.86 * dt;
+    catchGame.facing = dir;
+  } else {
+    var delta = catchGame.targetX - catchGame.chickX;
+    if (Math.abs(delta) > 0.001) {
+      var step = clamp(delta, -1.55 * dt, 1.55 * dt);
+      catchGame.chickX += step;
+      if (step) catchGame.facing = step > 0 ? 1 : -1;
+    }
+  }
+  var size = catchSceneSize(), half = 46 / size.w;
+  catchGame.chickX = clamp(catchGame.chickX, half, 1 - half);
+  catchGame.moving = Math.abs(catchGame.chickX - before) > 0.0004;
+  renderCatchChick();
+}
+function renderCorn(corn) {
+  var size = catchSceneSize();
+  corn.el.style.transform = "translate(-50%,0) translate(" +
+    (corn.x * size.w) + "px," + corn.y + "px) rotate(" + corn.rot + "deg)";
 }
 function spawnCorn() {
   if (catchGame.state !== "running" || mgOpen !== "catch") return;
   var scene = $("#catchScene");
-  var w = scene.clientWidth || 320, h = scene.clientHeight || 300;
   var golden = Math.random() < 0.12;
-  var value = golden ? 2 : 1;
-  var el = document.createElement("button");
-  el.type = "button";
+  var el = document.createElement("span");
   el.className = "falling-corn" + (golden ? " golden" : "");
   el.textContent = "🌽";
-  el.tabIndex = -1;
-  el.setAttribute("aria-label", golden ? "Maíz dorado, vale 2" : "Maíz");
-  el.style.left = rand(2, Math.max(4, w - 62)) + "px";
+  el.setAttribute("aria-hidden", "true");
   scene.appendChild(el);
-  var slow = (!animationsOn || reducedMotion()) ? 1.45 : 1;
-  var fall = el.animate([
-    { transform: "translateY(0) rotate(-9deg)" },
-    { transform: "translateY(" + (h + 76) + "px) rotate(13deg)" }
-  ], { duration: (golden ? rand(2050, 2600) : rand(2350, 3300)) * slow, easing: "linear" });
-  fall.onfinish = function () { el.remove(); };
-  el.addEventListener("pointerdown", function (e) {
-    e.preventDefault();
-    if (catchGame.state !== "running" || el.dataset.taken) return;
-    el.dataset.taken = "1";
-    catchGame.caught += 1;
-    catchGame.score += value;
-    sfx(golden ? "sparkle" : "pop");
-    var pop = document.createElement("span");
-    pop.className = "catch-pop";
-    pop.textContent = "+" + value + " 🌽";
-    pop.style.left = (el.offsetLeft + 29) + "px";
-    pop.style.top = (el.offsetTop + 20) + "px";
-    scene.appendChild(pop);
-    pop.animate([
-      { transform: "translate(-50%,-50%) scale(.8)", opacity: 1 },
-      { transform: "translate(-50%,-150%) scale(1.15)", opacity: 0 }
-    ], { duration: 650, easing: "ease-out" }).onfinish = function () { pop.remove(); };
-    setTimeout(function () { pop.remove(); }, 900);
-    fall.cancel();
-    el.remove();
-    catchTick();
-  });
-  /* Cada vez llueve un poco más rápido */
-  var elapsed = CATCH_SECONDS * 1000 - Math.max(0, catchGame.endsAt - performance.now());
-  var gap = clamp(880 - elapsed / 55, 560, 880) * rand(0.75, 1.15);
-  catchGame.spawnTimer = setTimeout(spawnCorn, gap);
+  var slow = (!animationsOn || reducedMotion()) ? 1.35 : 1;
+  var corn = {
+    el: el, x: rand(0.07, 0.93), y: -64,
+    value: golden ? 2 : 1, golden: golden,
+    duration: (golden ? rand(2050, 2600) : rand(2350, 3300)) * slow,
+    rot: rand(-14, 14), spin: rand(-38, 38)
+  };
+  catchGame.corns.push(corn);
+  renderCorn(corn);
+}
+function catchPop(text, x, y) {
+  var scene = $("#catchScene");
+  var pop = document.createElement("span");
+  pop.className = "catch-pop";
+  pop.textContent = text;
+  pop.style.left = x + "px";
+  pop.style.top = y + "px";
+  scene.appendChild(pop);
+  pop.animate([
+    { transform: "translate(-50%,-50%) scale(.8)", opacity: 1 },
+    { transform: "translate(-50%,-150%) scale(1.15)", opacity: 0 }
+  ], { duration: 650, easing: "ease-out" }).onfinish = function () { pop.remove(); };
+  setTimeout(function () { pop.remove(); }, 900);
+}
+function updateCorns(dt) {
+  var size = catchSceneSize();
+  var chickPx = catchGame.chickX * size.w;
+  for (var i = catchGame.corns.length - 1; i >= 0; i--) {
+    var corn = catchGame.corns[i];
+    corn.y += (size.h + 90) / (corn.duration / 1000) * dt;
+    corn.rot += corn.spin * dt;
+    renderCorn(corn);
+    var cornPx = corn.x * size.w, centerY = corn.y + 29;
+    /* Agarrado: el maíz llega a la cesta/cabeza del pollito */
+    if (centerY >= size.h - 122 && centerY <= size.h - 28 &&
+        Math.abs(cornPx - chickPx) <= 47) {
+      catchGame.corns.splice(i, 1);
+      corn.el.remove();
+      catchGame.caught += 1;
+      catchGame.score += corn.value;
+      sfx(corn.golden ? "sparkle" : "pop");
+      catchPop("+" + maizAmount(corn.value * 2), chickPx, size.h - 112);
+      catchTick();
+      if (catchGame.state !== "running") return;
+    } else if (corn.y > size.h - 34) {
+      /* Se escapó: cae al suelo y desaparece */
+      catchGame.corns.splice(i, 1);
+      corn.el.remove();
+      catchPop("💨", cornPx, size.h - 24);
+    }
+  }
+}
+function catchFrame() {
+  if (catchGame.state !== "running") { catchGame.raf = null; return; }
+  /* Mismo reloj que el resto del juego: el sello de rAF y
+     performance.now() no coinciden en algunos navegadores */
+  var now = performance.now();
+  var dt = Math.min(0.05, Math.max(0, (now - catchGame.lastFrame) / 1000));
+  catchGame.lastFrame = now;
+  updateCatchChick(dt);
+  if (now >= catchGame.nextSpawnAt) {
+    spawnCorn();
+    /* Cada vez llueve un poco más rápido */
+    var elapsed = CATCH_SECONDS * 1000 -
+      Math.max(0, catchGame.endsAt - now);
+    var gap = clamp(840 - elapsed / 55, 540, 840) * rand(0.8, 1.12);
+    catchGame.nextSpawnAt = now + gap;
+  }
+  updateCorns(dt);
+  if (catchGame.state !== "running") { catchGame.raf = null; return; }
+  catchTick();
+  if (catchGame.state === "running")
+    catchGame.raf = requestAnimationFrame(catchFrame);
+  else catchGame.raf = null;
 }
 function finishCatch() {
   if (catchGame.state !== "running" || catchGame.rewarded) return;
@@ -9267,7 +9722,7 @@ function finishCatch() {
   catchGame.finishedAt = performance.now();
   cleanupCatch();
   $("#catchTimerFill").style.width = "0%";
-  var prize = Math.min(CATCH_MAX_PRIZE, catchGame.score);
+  var prize = Math.min(CATCH_MAX_PRIZE, catchGame.score * 2);
   catchPlayed += 1;
   store.set("catchPlayed", catchPlayed);
   if (catchGame.score > catchBest) {
@@ -9281,13 +9736,69 @@ function finishCatch() {
   sfx("fanfare");
   stampEvent("catch", { caught: catchGame.caught });
   $("#catchStatus").textContent = prize > 0
-    ? "🎉 ¡Has atrapado " + catchGame.caught + " maíces! +" + prize + " 🌽" +
-      (catchGame.score > CATCH_MAX_PRIZE ? " (el premio máximo es " + CATCH_MAX_PRIZE + ")" : "")
-    : "🌧️ ¡Uy, se escaparon todos! La próxima lluvia es tuya.";
+    ? "🎉 ¡Has atrapado " + catchGame.caught + " maíces! +" + maizAmount(prize) +
+      (catchGame.score * 2 > CATCH_MAX_PRIZE ? " (el premio máximo es " + CATCH_MAX_PRIZE + ")" : "")
+    : "🌧️ ¡Uy, se escaparon todos! Mueve a tu pollito bajo la lluvia y la próxima es tuya.";
   $("#catchBtn").textContent = "Otra lluvia de maíz";
   showBubble(me, "🌽 ¡He atrapado " + catchGame.caught + " maíces!", 3200);
   renderMgRecords();
 }
+/* Controles táctiles/de ratón: arrastrar mueve al pollito y los
+   botones ← → se mantienen pulsados para correr a ese lado */
+function catchTargetFromClientX(clientX) {
+  var rect = $("#catchScene").getBoundingClientRect();
+  if (!rect.width) return;
+  var size = catchSceneSize(), half = 46 / size.w;
+  catchGame.targetX = clamp((clientX - rect.left) / rect.width, half, 1 - half);
+  if (catchGame.state !== "running") {
+    catchGame.chickX = catchGame.targetX;
+    renderCatchChick();
+  }
+}
+$("#catchScene").addEventListener("pointerdown", function (e) {
+  if (mgOpen !== "catch") return;
+  if (e.target.closest && e.target.closest(".catch-move-btn")) return;
+  e.preventDefault();
+  catchGame.pointerId = e.pointerId;
+  try { this.setPointerCapture(e.pointerId); } catch (err) {}
+  catchTargetFromClientX(e.clientX);
+});
+$("#catchScene").addEventListener("pointermove", function (e) {
+  if (mgOpen !== "catch" || catchGame.pointerId !== e.pointerId) return;
+  e.preventDefault();
+  catchTargetFromClientX(e.clientX);
+});
+["pointerup", "pointercancel"].forEach(function (type) {
+  $("#catchScene").addEventListener(type, function (e) {
+    if (catchGame.pointerId === e.pointerId) catchGame.pointerId = null;
+  });
+});
+function bindCatchMoveBtn(sel, dir) {
+  var btn = $(sel);
+  function on(e) {
+    e.preventDefault(); e.stopPropagation();
+    catchGame.keys[dir] = true;
+    btn.classList.add("on");
+    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function off(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    catchGame.keys[dir] = false;
+    btn.classList.remove("on");
+  }
+  btn.addEventListener("pointerdown", on);
+  btn.addEventListener("pointerup", off);
+  btn.addEventListener("pointercancel", off);
+  btn.addEventListener("lostpointercapture", function () { off(null); });
+  btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+}
+bindCatchMoveBtn("#catchLeftBtn", "left");
+bindCatchMoveBtn("#catchRightBtn", "right");
+window.addEventListener("resize", function () {
+  if (mgOpen !== "catch") return;
+  renderCatchChick();
+  catchGame.corns.forEach(renderCorn);
+});
 
 /* ----- 🃏 Memoria de la isla ----- */
 var MEMORY_PAIRS = [
@@ -9366,7 +9877,7 @@ function finishMemory() {
   memory.state = "finished";
   memory.finishedAt = performance.now();
   var moves = memory.moves;
-  var prize = moves <= 9 ? 14 : moves <= 12 ? 11 : moves <= 16 ? 8 : 6;
+  var prize = moves <= 9 ? 35 : moves <= 12 ? 30 : moves <= 16 ? 25 : 20;
   var seconds = Math.max(1, Math.round((performance.now() - memory.startedAt) / 1000));
   memoryDone += 1;
   store.set("memoryDone", memoryDone);
@@ -9379,7 +9890,7 @@ function finishMemory() {
   setTimeout(function () { sfx("coin"); }, 720);
   stampEvent("memory", { moves: moves });
   $("#memoryStatus").textContent = "🎉 ¡Todas las parejas en " + moves + " intentos y " +
-    seconds + "s! +" + prize + " 🌽";
+    seconds + "s! +" + maizAmount(prize);
   $("#memoryBtn").textContent = "Otra partida";
   showBubble(me, "🃏 ¡Memoria completada en " + moves + " intentos!", 3200);
   renderMgRecords();
@@ -9400,6 +9911,9 @@ $("#memoryBtn").addEventListener("click", function () { dealMemory(); });
 $("#pondBtn").addEventListener("click", function () { openMinigame("fish"); });
 $("#pondSignBtn").addEventListener("click", function () { openMinigame("fish"); });
 $("#trackBtn").addEventListener("click", function () { openMinigame("race"); });
+$("#raceSignBtn").addEventListener("click", function () { openMinigame("race"); });
+$("#catchSignBtn").addEventListener("click", function () { openMinigame("catch"); });
+$("#memorySignBtn").addEventListener("click", function () { openMinigame("memory"); });
 $("#closeMg").addEventListener("click", closeMinigame);
 $("#minigame").addEventListener("click", function (e) { if (e.target === this) closeMinigame(); });
 document.addEventListener("keydown", function (e) {
@@ -9462,7 +9976,8 @@ function renderProfile(fromOpen) {
   $("#profilePreview").innerHTML = chickSVG(me.color, me.accs, false, 2);
   nameInput.value = fromOpen ? (me.name || "") : (typed || me.name || "");
   $("#profileMaiz").textContent = maizTotal;
-  $("#profileBalance").textContent = maizTotal + (maizTotal === 1 ? " maíz" : " maíces") +
+  $("#profileBalance").innerHTML = maizAmountHTML(maizTotal) +
+    (maizTotal === 1 ? " maíz" : " maíces") +
     " · se ganan jugando y con la misión del día";
   $("#profileStats").textContent = fishRecordText() + " · " + raceRecordText() +
     " · " + catchRecordText() + " · " + memoryRecordText();
@@ -9528,13 +10043,13 @@ function renderProfile(fromOpen) {
         var equipped = me.accs[slot.id] === id;
         var card = document.createElement("div");
         card.className = "shop-item" + (equipped ? " equipped" : "");
-        var label, cls;
+        var label, labelHTML = null, cls;
         if (equipped) { label = "Puesto ✓ · Quitármelo"; cls = "buy-btn equipped"; }
         else if (owned) { label = "Ponérmelo"; cls = "buy-btn owned"; }
         else if (item && item.seasonal !== undefined && item.seasonal !== currentSeason().month) {
           label = "Catálogo de " + MONTH_NAMES[item.seasonal]; cls = "buy-btn cant";
         }
-        else { label = "En la tienda · " + item.price + " 🌽"; cls = "buy-btn cant"; }
+        else { label = "En la tienda · " + item.price + " maíces"; labelHTML = "En la tienda · " + maizAmountHTML(item.price); cls = "buy-btn cant"; }
         card.innerHTML =
           '<div class="thumb" aria-hidden="true">' +
             chickSVG(me.color, withSlot(me.accs, slot.id, id), false, 2) + "</div>" +
@@ -9546,7 +10061,7 @@ function renderProfile(fromOpen) {
           '<button type="button" class="' + cls + '" style="margin-top:8px"></button>';
         card.querySelector(".iname").innerHTML = icoSpan(ACC_ICON[id]) + " " + info.name;
         var btn = card.querySelector(".buy-btn");
-        btn.textContent = label;
+        btn.innerHTML = labelHTML || label;
         btn.setAttribute("aria-label", label + ": " + info.name);
         btn.addEventListener("click", function () {
           if (equipped) {
@@ -9561,7 +10076,7 @@ function renderProfile(fromOpen) {
             profileCelebrate();
           } else {
             closeProfile();
-            openShop();
+            goToTiendas("la TIENDA");
           }
         });
         grid.appendChild(card);
@@ -9590,11 +10105,11 @@ function renderProfile(fromOpen) {
     var name = "Plumas " + (COLOR_LABEL[c.id] || c.id);
     var card = document.createElement("div");
     card.className = "shop-item" + (equipped ? " equipped" : "");
-    var label, cls;
+    var label, labelHTML = null, cls;
     if (equipped && c.shop) { label = "Puesto ✓ · Quitármelo"; cls = "buy-btn equipped"; }
     else if (equipped) { label = "Puesto ✓"; cls = "buy-btn equipped"; }
     else if (owned) { label = "Ponérmelo"; cls = "buy-btn owned"; }
-    else { label = "En la tienda · " + item.price + " 🌽"; cls = "buy-btn cant"; }
+    else { label = "En la tienda · " + item.price + " maíces"; labelHTML = "En la tienda · " + maizAmountHTML(item.price); cls = "buy-btn cant"; }
     card.innerHTML =
       '<div class="thumb" aria-hidden="true">' + chickSVG(c.id, me.accs, false, 2) + "</div>" +
       '<div class="iname"></div>' +
@@ -9604,7 +10119,7 @@ function renderProfile(fromOpen) {
     card.querySelector(".iname").innerHTML = icoSpan("chick") + " " +
       name.charAt(0).toUpperCase() + name.slice(1);
     var btn = card.querySelector(".buy-btn");
-    btn.textContent = label;
+    btn.innerHTML = labelHTML || label;
     btn.setAttribute("aria-label", label + ": " + name);
     if (equipped && !c.shop) btn.disabled = true;
     btn.addEventListener("click", function () {
@@ -9619,7 +10134,7 @@ function renderProfile(fromOpen) {
         profileCelebrate();
       } else if (!owned) {
         closeProfile();
-        openShop();
+        goToTiendas("la TIENDA");
       }
     });
     cGrid.appendChild(card);
@@ -9636,7 +10151,7 @@ function renderProfile(fromOpen) {
   wrap.appendChild(pTitle);
   var pNote = document.createElement("p");
   pNote.className = "slot-note";
-  pNote.textContent = "Solo una mascota te sigue a la vez; las demás se quedan viviendo en tu nido, donde puedes tocarlas para que se vengan contigo. Adopta perritos y gatos en la app Mascotas de tu 📱 PioMóvil.";
+  pNote.textContent = "Solo una mascota te sigue a la vez; las demás se quedan viviendo en tu nido, donde puedes tocarlas para que se vengan contigo. Adopta perritos y gatos tocando el edificio MASCOTAS de la Plaza de tiendas.";
   wrap.appendChild(pNote);
   var ownedPetIds = Object.keys(petsState.owned);
   if (!ownedPetIds.length) {
@@ -9693,7 +10208,6 @@ function closeProfile() {
   $("#profile").classList.remove("show");
   $("#menuBtn").focus();
 }
-$("#profileBtn").addEventListener("click", openProfile);
 $("#closeProfile").addEventListener("click", closeProfile);
 $("#profile").addEventListener("click", function (e) { if (e.target === this) closeProfile(); });
 $("#saveNameBtn").addEventListener("click", function () {
@@ -9777,6 +10291,7 @@ function renderPetShop() {
     careBtn.textContent = "🐾 Cuidados y trucos";
     careBtn.addEventListener("click", function () {
       closePetShop();
+      openTopMenu();
       openPetCare();
     });
     row.appendChild(txt);
@@ -9792,15 +10307,15 @@ function renderPetShop() {
     var afford = maizTotal >= def.price;
     var card = document.createElement("div");
     card.className = "shop-item" + (active ? " equipped" : "");
-    var label, cls;
+    var label, labelHTML = null, cls;
     if (active) { label = "Contigo ✓ · Guardar nombre"; cls = "buy-btn equipped"; }
     else if (owned) { label = "Que me siga"; cls = "buy-btn owned"; }
-    else if (afford) { label = "Adoptar · " + def.price + " 🌽"; cls = "buy-btn"; }
-    else { label = "Te faltan " + (def.price - maizTotal) + " 🌽"; cls = "buy-btn cant"; }
+    else if (afford) { label = "Adoptar · " + def.price + " maíces"; labelHTML = "Adoptar · " + maizAmountHTML(def.price); cls = "buy-btn"; }
+    else { label = "Te faltan " + (def.price - maizTotal) + " maíces"; labelHTML = "Te faltan " + maizAmountHTML(def.price - maizTotal); cls = "buy-btn cant"; }
     card.innerHTML =
       '<div class="thumb pet-thumb" aria-hidden="true">' + petSVG(def.id, 2) + "</div>" +
       '<div class="iname"></div><div class="iblurb"></div>' +
-      '<div class="iprice">' + (owned ? "Adoptado ✓" : "🌽 " + def.price) + "</div>" +
+      '<div class="iprice">' + (owned ? "Adoptado ✓" : maizAmountHTML(def.price)) + "</div>" +
       '<div class="pet-name-wrap"><label class="pet-name-label" for="pet-name-' + def.id + '">Su nombre</label>' +
       '<div class="pet-name-row"><input class="pet-name-input" id="pet-name-' + def.id +
       '" type="text" maxlength="12" autocomplete="off" enterkeyhint="done"></div></div>' +
@@ -9812,7 +10327,7 @@ function renderPetShop() {
     input.value = owned ? petsState.owned[def.id].name : def.defName;
     input.setAttribute("aria-label", "Nombre para " + def.label);
     var btn = card.querySelector(".buy-btn");
-    btn.textContent = label;
+    btn.innerHTML = labelHTML || label;
     btn.setAttribute("aria-label", label + ": " + def.label);
     btn.addEventListener("click", function () { adoptOrEquipPet(def, card, input); });
     input.addEventListener("keydown", function (e) {
@@ -9846,8 +10361,8 @@ function adoptOrEquipPet(def, card, input) {
   }
   if (maizTotal < def.price) {
     var falta = def.price - maizTotal;
-    petShopMessage("Te faltan " + falta + (falta === 1 ? " maíz" : " maíces") +
-      " 🌽 para adoptar a " + name + ". Gana maíces pescando 🎣 o en la carrera 🏁 y vuelve pronto.", true);
+    petShopMessage("Te faltan " + maizAmount(falta) +
+      " para adoptar a " + name + ". Gana maíces pescando 🎣 o en la carrera 🏁 y vuelve pronto.", true);
     if (card && animationsOn) {
       card.classList.remove("denied");
       void card.offsetWidth;
@@ -9883,7 +10398,6 @@ function closePetShop() {
   $("#petShop").classList.remove("show");
   $("#menuBtn").focus();
 }
-$("#petShopBtn").addEventListener("click", openPetShop);
 $("#petStallBtn").addEventListener("click", openPetShop);
 $("#closePetShop").addEventListener("click", closePetShop);
 $("#petShop").addEventListener("click", function (e) { if (e.target === this) closePetShop(); });
@@ -9982,24 +10496,24 @@ function renderNestShop() {
     var afford = maizTotal >= item.price;
     var card = document.createElement("div");
     card.className = "shop-item" + (placed ? " equipped" : "");
-    var label, cls;
+    var label, labelHTML = null, cls;
     if (placed) { label = "Colocado ✓ · Guardar"; cls = "buy-btn equipped"; }
     else if (owned) { label = "Colocar en mi nido"; cls = "buy-btn owned"; }
-    else if (afford) { label = "Comprar · " + item.price + " 🌽"; cls = "buy-btn"; }
-    else { label = "Te faltan " + (item.price - maizTotal) + " 🌽"; cls = "buy-btn cant"; }
+    else if (afford) { label = "Comprar · " + item.price + " maíces"; labelHTML = "Comprar · " + maizAmountHTML(item.price); cls = "buy-btn"; }
+    else { label = "Te faltan " + (item.price - maizTotal) + " maíces"; labelHTML = "Te faltan " + maizAmountHTML(item.price - maizTotal); cls = "buy-btn cant"; }
     card.innerHTML =
       '<div class="thumb nest-thumb" aria-hidden="true">' +
         (item.tint ? '<span class="tint-wrap" style="filter:' + item.tint + '">' + item.svg() + "</span>"
           : item.svg()) + "</div>" +
       '<div class="iname"></div><div class="iblurb"></div>' +
-      '<div class="iprice">' + (owned ? "Tuyo ✓" : "🌽 " + item.price) + "</div>" +
+      '<div class="iprice">' + (owned ? "Tuyo ✓" : maizAmountHTML(item.price)) + "</div>" +
       (item.seasonal !== undefined
         ? '<span class="season-tag">📅 ' + MONTH_NAMES[item.seasonal] + "</span>" : "") +
       '<button type="button" class="' + cls + '"></button>';
     card.querySelector(".iname").textContent = item.name;
     card.querySelector(".iblurb").textContent = item.blurb;
     var btn = card.querySelector(".buy-btn");
-    btn.textContent = label;
+    btn.innerHTML = labelHTML || label;
     btn.setAttribute("aria-label", label + ": " + item.name);
     btn.addEventListener("click", function () { nestItemAction(item, card); });
     grid.appendChild(card);
@@ -10028,8 +10542,8 @@ function nestItemAction(item, card) {
   if (nestState.owned.indexOf(item.id) < 0) {
     if (maizTotal < item.price) {
       var falta = item.price - maizTotal;
-      nestShopMessage("Te faltan " + falta + (falta === 1 ? " maíz" : " maíces") +
-        " 🌽 para " + item.name + ". Gana maíces pescando 🎣 o en la carrera 🏁.", true);
+      nestShopMessage("Te faltan " + maizAmount(falta) +
+        " para " + item.name + ". Gana maíces pescando 🎣 o en la carrera 🏁.", true);
       if (card && animationsOn) {
         card.classList.remove("denied");
         void card.offsetWidth;
@@ -10292,12 +10806,21 @@ $("#animBtn").addEventListener("click", function () {
   applyAnimSetting();
 });
 
-/* ---------- Menú desplegable superior ----------
-   Un solo botón «☰ Menú» abre el panel con Viajar / Jugar /
-   Ajustes. Se cierra al elegir una opción, al tocar fuera o con
-   Escape. El saldo, el sonido y la conexión quedan visibles. */
+/* ---------- PioMóvil: apps dentro del teléfono ----------
+   El botón «📱 PioMóvil» abre el teléfono con sus apps. Al
+   tocar una app, su ventana se muda dentro de la pantalla del
+   teléfono (marco, notch, hora y barrita de inicio visibles):
+   «← Volver» regresa a las apps y la ✕ cierra del todo, de
+   vuelta a la sala. Los catálogos de tienda y mascotas no son
+   apps: solo se abren desde sus edificios de la Plaza de
+   tiendas, y «Mi pollito» se abre tocando a tu pollito. */
 function topMenuOpen() { return $("#topMenu").classList.contains("show"); }
-function openTopMenu() {
+var phoneAppPanelId = null; /* ventana que vive ahora en el teléfono */
+var phoneAppBtnId = null;   /* app de la que viene, para el foco */
+var phonePanelHomes = {};   /* sitio original de cada ventana */
+var PHONE_APP_BTNS = ["mapBtn", "gamesBtn", "stampsBtn", "friendsBtn",
+  "petCareBtn", "newsBtn", "helpBtn"];
+function refreshPhoneHome() {
   var now = new Date();
   $("#phoneClock").textContent = String(now.getHours()).padStart(2, "0") + ":" +
     String(now.getMinutes()).padStart(2, "0");
@@ -10308,33 +10831,117 @@ function openTopMenu() {
   } catch (e) { $("#phoneDate").textContent = ""; }
   $("#phoneHello").textContent = "¡Hola, " + (me.name || "pollito") + "!";
   $("#phoneMaiz").textContent = maizTotal;
+}
+function openTopMenu() {
+  refreshPhoneHome();
   $("#topMenu").classList.add("show");
   $("#menuBtn").setAttribute("aria-expanded", "true");
   sfx("menuOpen");
   var first = $("#topMenu").querySelector(".app-btn");
   if (first) first.focus();
 }
+function restorePhonePanel(el) {
+  var home = phonePanelHomes[el.id];
+  if (!home || !home.parent) return;
+  if (home.next && home.next.parentNode === home.parent)
+    home.parent.insertBefore(el, home.next);
+  else home.parent.appendChild(el);
+}
+/* Muda una ventana dentro de la pantalla del teléfono. Solo si
+   el teléfono está abierto: desde la sala o la portada, cada
+   ventana se abre como siempre, fuera del teléfono. */
+function showInPhone(panelId, appBtnId) {
+  var el = document.getElementById(panelId);
+  if (!el || !topMenuOpen()) return false;
+  if (!phonePanelHomes[panelId])
+    phonePanelHomes[panelId] = { parent: el.parentNode, next: el.nextSibling };
+  if (phoneAppPanelId && phoneAppPanelId !== panelId) {
+    var prev = document.getElementById(phoneAppPanelId);
+    if (prev) {
+      prev.classList.remove("show", "in-phone");
+      restorePhonePanel(prev);
+    }
+  }
+  $("#phoneAppSlot").appendChild(el);
+  el.classList.add("in-phone");
+  phoneAppPanelId = panelId;
+  phoneAppBtnId = appBtnId || phoneAppBtnId;
+  $(".phone").classList.add("app-open");
+  $("#topMenu").classList.add("app-open");
+  return true;
+}
+/* Saca una ventana del teléfono y la devuelve a su sitio.
+   keepPhone=true: se regresa a la pantalla de apps.
+   Si no, cerrar la app cierra también el teléfono. */
+function hideFromPhone(panelId, keepPhone) {
+  var el = document.getElementById(panelId);
+  var wasInPhone = !!(el && el.classList.contains("in-phone"));
+  if (el) {
+    el.classList.remove("in-phone");
+    if (wasInPhone) restorePhonePanel(el);
+  }
+  if (phoneAppPanelId === panelId) phoneAppPanelId = null;
+  if (!wasInPhone) return false;
+  $(".phone").classList.remove("app-open");
+  $("#topMenu").classList.remove("app-open");
+  if (keepPhone === true) refreshPhoneHome();
+  else closeTopMenu(false);
+  return true;
+}
+function closePhoneApp(keepPhone) {
+  if (!phoneAppPanelId) return;
+  var closers = {
+    islandMap: closeMap, games: closeGames, stamps: closeStamps,
+    friends: closeFriends, petCare: closePetCare, news: closeNews,
+    help: closeHelpPanel, minigame: closeMinigame, postcard: closePostcard
+  };
+  var fn = closers[phoneAppPanelId];
+  if (fn) fn(keepPhone === true);
+  else hideFromPhone(phoneAppPanelId, keepPhone);
+}
 function closeTopMenu(returnFocus) {
   if (!topMenuOpen()) return;
+  /* Cerrar el teléfono con una app abierta la cierra también */
+  if (phoneAppPanelId) closePhoneApp(true);
   $("#topMenu").classList.remove("show");
   $("#menuBtn").setAttribute("aria-expanded", "false");
   if (returnFocus) $("#menuBtn").focus();
+}
+/* Los catálogos solo se abren desde sus edificios: los atajos
+   de antes te llevan a la Plaza de tiendas y te señalan cuál */
+function goToTiendas(buildingLabel) {
+  if (me.zone !== "tiendas" || nestHostId) setZone("tiendas", true);
+  queueToast("bag", "🛍️ Plaza de tiendas",
+    "Toca el edificio de " + buildingLabel + " para abrir su catálogo.", "sparkle");
+  try { $("#world").focus({ preventScroll: true }); } catch (e) {}
 }
 $("#menuBtn").addEventListener("click", function () {
   if (topMenuOpen()) { closeTopMenu(false); sfx("menuClose"); }
   else openTopMenu();
 });
-/* Elegir cualquier opción cierra el panel (en captura, antes de
-   que la opción abra su panel o cambie de zona) */
+/* Tocar una app la abre dentro del teléfono, sin cerrarlo.
+   Animaciones es un interruptor y se queda en la pantalla de
+   inicio; Salir cierra el teléfono y sale a la entrada. La
+   barrita de inicio regresa a las apps, como en un móvil. */
 $("#topMenu").addEventListener("click", function (e) {
   var btn = e.target.closest ? e.target.closest("button") : null;
   if (!btn) return;
-  /* Animaciones es un interruptor: el PioMóvil se queda abierto
-     para ver el cambio en su app. Las demás apps lo cierran. */
   if (btn.id === "animBtn") return;
-  closeTopMenu(false);
-  if (btn.id === "phoneHomeBtn")
-    setTimeout(function () { $("#menuBtn").focus(); }, 0);
+  if (PHONE_APP_BTNS.indexOf(btn.id) >= 0) return;
+  if (btn.id === "phoneHomeBtn") {
+    if (phoneAppPanelId) {
+      var backBtn = phoneAppBtnId;
+      closePhoneApp(true);
+      sfx("menuClose");
+      var app = backBtn && document.getElementById(backBtn);
+      if (app) app.focus();
+    } else {
+      closeTopMenu(false);
+      setTimeout(function () { $("#menuBtn").focus(); }, 0);
+    }
+    return;
+  }
+  if (!btn.closest("#phoneAppSlot")) closeTopMenu(false);
 }, true);
 /* Tocar fuera cierra */
 document.addEventListener("pointerdown", function (e) {
@@ -10342,12 +10949,18 @@ document.addEventListener("pointerdown", function (e) {
   if (e.target === $("#topMenu") ||
       !e.target.closest || !e.target.closest("#menuWrap")) closeTopMenu(false);
 });
-/* Escape cierra y devuelve el foco; flechas para recorrerlo */
+/* Escape cierra y devuelve el foco; flechas para recorrer las
+   apps (con una app abierta, el teclado es de la app) */
 document.addEventListener("keydown", function (e) {
   if (!topMenuOpen()) return;
-  if (e.key === "Escape") { closeTopMenu(true); sfx("menuClose"); return; }
+  if (e.key === "Escape") {
+    if (phoneAppPanelId) return; /* la app se cierra con su Escape */
+    closeTopMenu(true); sfx("menuClose"); return;
+  }
+  if (phoneAppPanelId) return;
   if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Home" && e.key !== "End") return;
-  var items = Array.prototype.slice.call($("#topMenu").querySelectorAll("button"));
+  var items = Array.prototype.slice.call(
+    $("#topMenu").querySelectorAll(".app-btn, .phone-home"));
   if (!items.length) return;
   e.preventDefault();
   var idx = items.indexOf(document.activeElement);
@@ -10506,7 +11119,11 @@ function setSnowballMode(on, announce) {
     on = false;
   }
   snowballMode = !!on;
+  if (snowballMode) stopMeForSnowball();
   document.body.classList.toggle("snow-mode", snowballMode);
+  worldEl.setAttribute("aria-label", snowballMode
+    ? "Mundo de los pollitos. Modo bolas de nieve: toca cualquier sitio para lanzar ahí; tu pollito no se mueve."
+    : "Mundo de los pollitos. Toca el suelo para caminar.");
   [["#snowBtn"], ["#quickSnowBtn"]].forEach(function (sel) {
     var b = $(sel[0]);
     if (!b) return;
@@ -10517,7 +11134,7 @@ function setSnowballMode(on, announce) {
   if (sb) sb.textContent = snowballMode ? "☃️ ¡A lanzar!" : "☃️ Bolas";
   if (announce && entered) {
     if (snowballMode)
-      showBubble(me, "☃️ Toca a un pollito o a un bot para lanzarle una bola", 3400);
+      showBubble(me, "☃️ Toca cualquier sitio para lanzar ahí. Te quedas quieto hasta desactivar «¡A lanzar!»", 3800);
     else showBubble(me, "☃️ Guerra de bolas terminada", 2000);
   }
 }
@@ -10533,6 +11150,14 @@ $("#quickSnowBtn").addEventListener("click", function () {
   setSnowballMode(!snowballMode, true);
   if (snowballMode) toggleQuickBar(false);
 });
+/* Plantarse: sin destino, sin velocidad y sin inercia, para que
+   lanzar bolas nunca te desplace (también en la pista de hielo) */
+function stopMeForSnowball() {
+  me.tx = me.x; me.ty = me.y;
+  me.vel = 0; me.vx = 0; me.vy = 0; me.walking = false;
+  kbActive = false;
+  hideDestMarker(true);
+}
 function actorChestPos(a) {
   var p = roomProject(a.x, a.y, a.zone);
   return { x: p.x, y: p.y - roomGeom.chickW * p.scale * 0.72 };
@@ -10608,22 +11233,33 @@ function flySnowball(from, toActor, toPoint, onLand) {
   anim.onfinish = land;
   setTimeout(land, dur + 250);
 }
-function throwAtActor(target) {
-  if (!target || target.kind === "me" || !actorVisible(target)) return;
+/* Preparar un lanzamiento hacia un punto de la sala: te plantas,
+   te giras hacia ahí y agitas el ala. Devuelve false si aún
+   estás recargando la bola (y tampoco te mueves). */
+function beginSnowThrow(px, py) {
   if (!isOutdoorZone(me.zone)) {
     showBubble(me, "Dentro no hay nieve para bolas ☃️", 2400);
-    return;
+    return false;
   }
   var now = performance.now();
-  if (now - lastThrowAt < 800) return;
+  stopMeForSnowball();
+  if (now - lastThrowAt < 800) return false;
   lastThrowAt = now;
   me.sitting = false; updateSitButton();
-  me.facing = target.x >= me.x ? 1 : -1;
-  me.dir = target.y >= me.y - 1 ? "front" : "back";
+  var p = roomGeom ? roomProject(me.x, me.y) : { x: px, y: py, scale: 1 };
+  me.facing = px >= p.x ? 1 : -1;
+  me.dir = py >= p.y - (roomGeom ? roomGeom.chickW * p.scale * 0.55 : 0)
+    ? "front" : "back";
   me.el.classList.remove("waving");
   void me.el.offsetWidth;
   me.el.classList.add("waving");
   setTimeout(function () { me.el.classList.remove("waving"); }, 900);
+  return true;
+}
+function throwAtActor(target) {
+  if (!target || target.kind === "me" || !actorVisible(target)) return;
+  var chest = actorChestPos(target);
+  if (!beginSnowThrow(chest.x, chest.y)) return;
   flySnowball(me, target, null, function () { snowHitReaction(target); });
   snowHits++;
   store.set("snowHits", snowHits);
@@ -10646,10 +11282,11 @@ function incomingSnowball(from) {
   if (!actorVisible(from) || isMutedActor(from)) return;
   flySnowball(from, me, null, function () { snowHitReaction(me); });
 }
-function throwAtGround(px, py) {
-  var now = performance.now();
-  if (now - lastThrowAt < 800) return;
-  lastThrowAt = now;
+/* Lanzar a cualquier sitio de la sala: suelo, cielo, edificios,
+   letreros o tu propio sitio. Salpica donde tocas, sin contar
+   como acierto (los sellos y la misión piden dar a un pollito). */
+function throwAtPoint(px, py) {
+  if (!beginSnowThrow(px, py)) return;
   flySnowball(me, null, { x: px, y: py }, null);
 }
 
@@ -10735,7 +11372,7 @@ $("#nestPostBtn").addEventListener("click", function () {
   if (nestHostId) {
     var host = actors[nestHostId];
     if (host) openPostcardComposer(host, true);
-  } else openFriends();
+  } else { openTopMenu(); openFriends(); }
 });
 function toggleFriend(a) {
   if (!a || a.kind === "me") return;
@@ -10827,7 +11464,7 @@ function renderFriends() {
       post.type = "button"; post.className = "wardrobe-btn";
       post.textContent = "💌 Postal";
       post.addEventListener("click", function () {
-        closeFriends();
+        closeFriends(true);
         openPostcardComposer(online, false);
       });
       btns.appendChild(post);
@@ -10883,13 +11520,15 @@ function openFriends() {
   $("#friendsMsg").className = "panel-msg";
   if (hadUnread) friendsMessage("💌 Aquí están tus postales. ¡Qué bonitas!");
   $("#friends").classList.add("show");
+  showInPhone("friends", "friendsBtn");
   resetModalScroll("#friends");
   updateFriendsHint();
   $("#closeFriends").focus();
 }
-function closeFriends() {
+function closeFriends(keepPhone) {
   $("#friends").classList.remove("show");
-  $("#menuBtn").focus();
+  hideFromPhone("friends", keepPhone);
+  if (keepPhone !== true) $("#menuBtn").focus();
 }
 $("#friendsBtn").addEventListener("click", openFriends);
 $("#closeFriends").addEventListener("click", closeFriends);
@@ -10907,6 +11546,7 @@ var POSTCARD_PHRASES = [
   "Un abrazo calentito entre la nieve 💛"
 ];
 var postcardTarget = null; /* {id, name, kind, nest} */
+var postcardFromFriends = false;
 var postcardPhrase = "";
 function postcardMessage(text, warn) {
   var m = $("#postcardMsg");
@@ -10931,6 +11571,7 @@ function openPostcardComposer(a, inNest) {
     showBubble(me, "💌 Las postales son solo para jugadores reales", 2800);
     return;
   }
+  postcardFromFriends = phoneAppPanelId === "friends";
   postcardTarget = { id: a.id, name: a.name, kind: a.kind, nest: !!inNest };
   postcardPhrase = POSTCARD_PHRASES[0];
   $("#postcardText").value = "";
@@ -10956,12 +11597,17 @@ function openPostcardComposer(a, inNest) {
   });
   refreshPostcardPreview();
   $("#postcard").classList.add("show");
+  if (postcardFromFriends) showInPhone("postcard", "friendsBtn");
+  var pcBack = $("#postcard .modal-back");
+  if (pcBack) pcBack.style.display = postcardFromFriends ? "" : "none";
   resetModalScroll("#postcard");
   $("#closePostcard").focus();
 }
-function closePostcard() {
+function closePostcard(keepPhone) {
   $("#postcard").classList.remove("show");
+  hideFromPhone("postcard", keepPhone);
   postcardTarget = null;
+  postcardFromFriends = false;
 }
 $("#closePostcard").addEventListener("click", closePostcard);
 $("#postcard").addEventListener("click", function (e) { if (e.target === this) closePostcard(); });
@@ -11008,7 +11654,9 @@ $("#sendPostcardBtn").addEventListener("click", function () {
   }
   netSend({ t: "social", kind: "postcard", to: target.id, text: text, nest: target.nest });
   stampEvent("postcard", { sent: true });
-  closePostcard();
+  var backToFriends = postcardFromFriends;
+  closePostcard(backToFriends);
+  if (backToFriends) openFriends();
   showBubble(me, "💌 Postal enviada a " + target.name, 2800);
   sfx("postcard");
   queueToast("mail", "💌 Postal enviada",
@@ -11076,10 +11724,10 @@ function renderPetCare() {
     adopt.type = "button";
     adopt.className = "big-btn blue";
     adopt.style.marginTop = "14px";
-    adopt.textContent = "🐾 Ir a la tienda de mascotas";
+    adopt.textContent = "🐾 Ir a la Plaza de tiendas";
     adopt.addEventListener("click", function () {
       closePetCare();
-      openPetShop();
+      goToTiendas("MASCOTAS");
     });
     body.appendChild(adopt);
     return;
@@ -11209,12 +11857,14 @@ function openPetCare() {
   renderPetCare();
   $("#petCareMsg").className = "panel-msg";
   $("#petCare").classList.add("show");
+  showInPhone("petCare", "petCareBtn");
   resetModalScroll("#petCare");
   $("#closePetCare").focus();
 }
-function closePetCare() {
+function closePetCare(keepPhone) {
   $("#petCare").classList.remove("show");
-  $("#menuBtn").focus();
+  hideFromPhone("petCare", keepPhone);
+  if (keepPhone !== true) $("#menuBtn").focus();
 }
 $("#petCareBtn").addEventListener("click", openPetCare);
 $("#closePetCare").addEventListener("click", closePetCare);
@@ -11319,13 +11969,16 @@ function renderNews() {
 function openNews() {
   renderNews();
   $("#news").classList.add("show");
+  showInPhone("news", "newsBtn");
   resetModalScroll("#news");
   store.set("lastSeenVersion", VERSION);
   updateNewsHint();
   $("#closeNews").focus();
 }
-function closeNews() {
+function closeNews(keepPhone) {
   $("#news").classList.remove("show");
+  hideFromPhone("news", keepPhone);
+  if (keepPhone === true) return;
   if (entered) $("#menuBtn").focus();
   else $("#versionBtn").focus();
 }
@@ -11523,10 +12176,33 @@ function actorAtPoint(tapX, tapY) {
 }
 worldEl.addEventListener("pointerdown", function (e) {
   if (!entered) return;
-  if (e.target.closest(".sign")) return;
-  if (e.target.closest("#decorateBtn,#decorateBar,#snowBtn,#eventChip,#nestPostBtn")) return;
   var rect = stageEl.getBoundingClientRect();
   var tapX = e.clientX - rect.left, tapY = e.clientY - rect.top;
+  /* Modo bolas: cualquier sitio de la sala es destino (suelo,
+     cielo, edificios, letreros, mascotas o tu propio sitio) y
+     tocar nunca te hace caminar ni abre tiendas o viajes. Solo
+     «☃️ ¡A lanzar!» y el aviso de eventos siguen siendo botones. */
+  if (snowballMode) {
+    if (e.target.closest("#snowBtn,#eventChip")) return;
+    if (tapX < 0 || tapY < 0 || tapX > rect.width || tapY > rect.height) return;
+    e.preventDefault();
+    var snowBtnHit = e.target.closest ? e.target.closest("button") : null;
+    if (snowBtnHit) { /* que el clic no abra también la tienda o el viaje */
+      var snowSuppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+      snowBtnHit.addEventListener("click", snowSuppress, { capture: true, once: true });
+      setTimeout(function () {
+        snowBtnHit.removeEventListener("click", snowSuppress, true);
+      }, 600);
+    }
+    stopMeForSnowball();
+    if (petAtPoint(tapX, tapY)) { throwAtPoint(tapX, tapY); return; }
+    var snowHit = actorAtPoint(tapX, tapY);
+    if (snowHit && snowHit.kind !== "me") throwAtActor(snowHit);
+    else throwAtPoint(tapX, tapY);
+    return;
+  }
+  if (e.target.closest(".sign")) return;
+  if (e.target.closest("#decorateBtn,#decorateBar,#snowBtn,#eventChip,#nestPostBtn")) return;
   if (tapX < 0 || tapY < 0 || tapX > rect.width || tapY > rect.height) return;
   /* Modo decorar en tu nido: tocar un mueble lo elige y empieza el
      arrastre; tocar el suelo con uno elegido lo coloca ahí */
@@ -11559,7 +12235,7 @@ worldEl.addEventListener("pointerdown", function (e) {
     return;
   }
   if (petOwner) {
-    var pbtn = e.target.closest("#stallBtn,#petStallBtn,#pondBtn,#pondSignBtn,#trackBtn");
+    var pbtn = e.target.closest("#stallBtn,#petStallBtn,#pondBtn,#pondSignBtn,#trackBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn");
     if (pbtn) {
       var psuppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       pbtn.addEventListener("click", psuppress, { capture: true, once: true });
@@ -11572,7 +12248,7 @@ worldEl.addEventListener("pointerdown", function (e) {
      tarjeta de jugador, sin caminar hasta ahí */
   var hit = actorAtPoint(tapX, tapY);
   if (hit) {
-    var btn = e.target.closest("#stallBtn,#petStallBtn,#pondBtn,#pondSignBtn,#trackBtn");
+    var btn = e.target.closest("#stallBtn,#petStallBtn,#pondBtn,#pondSignBtn,#trackBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn");
     if (btn) { /* que el clic no abra también la tienda o el juego */
       var suppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       btn.addEventListener("click", suppress, { capture: true, once: true });
@@ -11584,7 +12260,9 @@ worldEl.addEventListener("pointerdown", function (e) {
     return;
   }
   if (e.target.closest("#stallBtn") || e.target.closest("#petStallBtn") || e.target.closest("#pondBtn") ||
-      e.target.closest("#pondSignBtn") || e.target.closest("#trackBtn")) return;
+      e.target.closest("#pondSignBtn") || e.target.closest("#trackBtn") ||
+      e.target.closest("#raceSignBtn") || e.target.closest("#catchSignBtn") ||
+      e.target.closest("#memorySignBtn")) return;
   me.sitting = false; updateSitButton();
   if (roomGeom) {
     /* Tocar el suelo de la sala: se invierte la proyección de
@@ -11601,14 +12279,6 @@ worldEl.addEventListener("pointerdown", function (e) {
   /* Ondita en la nieve marcando el destino */
   showDestMarker();
 });
-document.querySelectorAll(".zone-btn").forEach(function (b) {
-  b.addEventListener("click", function () {
-    /* «Mi nido» siempre te lleva a TU nido, también si estás de
-       visita en el de otro jugador */
-    if (b.dataset.zone !== me.zone || (b.dataset.zone === "nido" && nestHostId))
-      setZone(b.dataset.zone, true);
-  });
-});
 /* Mapa de Pio Island: tocar un sitio te lleva hasta allí,
    incluido tu propio nido aunque estés de visita en otro */
 function openMap() {
@@ -11617,12 +12287,14 @@ function openMap() {
     b.classList.toggle("active", here);
   });
   $("#islandMap").classList.add("show");
+  showInPhone("islandMap", "mapBtn");
   var hereBtn = $("#islandMap .map-place.active") || $("#closeMap");
   hereBtn.focus();
 }
-function closeMap() {
+function closeMap(keepPhone) {
   $("#islandMap").classList.remove("show");
-  $("#menuBtn").focus();
+  hideFromPhone("islandMap", keepPhone);
+  if (keepPhone !== true) $("#menuBtn").focus();
 }
 $("#mapBtn").addEventListener("click", openMap);
 $("#closeMap").addEventListener("click", closeMap);
@@ -11630,7 +12302,7 @@ $("#islandMap").addEventListener("click", function (e) { if (e.target === this) 
 document.querySelectorAll(".map-place").forEach(function (b) {
   b.addEventListener("click", function () {
     var zone = b.dataset.zone;
-    $("#islandMap").classList.remove("show");
+    closeMap();
     if (zone !== me.zone || (zone === "nido" && nestHostId)) setZone(zone, true);
     try { $("#world").focus({ preventScroll: true }); } catch (e) {}
   });
@@ -11670,6 +12342,15 @@ document.addEventListener("keydown", function (e) {
   if (tag === "INPUT" || tag === "TEXTAREA") return;
   /* Con un minijuego abierto, el teclado es para el minijuego */
   if (mgOpen) {
+    if (mgOpen === "catch" &&
+        (e.key === "ArrowLeft" || e.key === "ArrowRight" ||
+         e.key === "a" || e.key === "A" || e.key === "d" || e.key === "D")) {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A")
+        catchGame.keys.left = true;
+      else catchGame.keys.right = true;
+      e.preventDefault();
+      return;
+    }
     if (e.code === "Space" || e.key === " ") {
       e.preventDefault();
       if (!e.repeat) mgSpace();
@@ -11684,11 +12365,18 @@ document.addEventListener("keydown", function (e) {
       $("#news").classList.contains("show") ||
       $("#playerCard").classList.contains("show")) return;
   var dir = KEYMAP[e.key];
-  if (dir) { keys[dir] = true; e.preventDefault(); }
+  if (dir) {
+    if (!snowballMode) keys[dir] = true;
+    e.preventDefault();
+  }
 });
 document.addEventListener("keyup", function (e) {
   var dir = KEYMAP[e.key];
   if (dir) keys[dir] = false;
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A")
+    catchGame.keys.left = false;
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D")
+    catchGame.keys.right = false;
 });
 
 document.addEventListener("keydown", function (e) {
@@ -11711,28 +12399,35 @@ document.addEventListener("keydown", function (e) {
     e.preventDefault(); first.focus();
   }
 });
-$("#helpBtn").addEventListener("click", function () {
+function openHelpPanel() {
   $("#help").classList.add("show");
+  showInPhone("help", "helpBtn");
   resetModalScroll("#help");
   try { $("#closeHelp").focus({ preventScroll: true }); }
   catch (e) { $("#closeHelp").focus(); }
-});
-$("#closeHelp").addEventListener("click", function () { $("#help").classList.remove("show"); });
-$("#closeHelpX").addEventListener("click", function () { $("#help").classList.remove("show"); });
-$("#help").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("show"); });
+}
+function closeHelpPanel(keepPhone) {
+  $("#help").classList.remove("show");
+  hideFromPhone("help", keepPhone);
+  if (keepPhone !== true && entered) $("#menuBtn").focus();
+}
+$("#helpBtn").addEventListener("click", openHelpPanel);
+$("#closeHelp").addEventListener("click", function () { closeHelpPanel(); });
+$("#closeHelpX").addEventListener("click", function () { closeHelpPanel(); });
+$("#help").addEventListener("click", function (e) { if (e.target === this) closeHelpPanel(); });
 
 /* ---------- Botón «← Volver» en las apps del PioMóvil ----------
    Cada app lleva su botón de volver atrás en la cabecera, a la
-   izquierda del título: cierra la app y reabre el PioMóvil en su
-   pantalla de inicio, con el foco en la app de la que vienes.
+   izquierda del título: regresa a la pantalla de apps dentro
+   del mismo teléfono, con el foco en la app de la que vienes.
    La ✕ sigue cerrando del todo, de vuelta a la sala. En el
-   minijuego, «Volver» regresa a la lista de Juegos. */
+   minijuego, «Volver» regresa a la lista de Juegos, y en la
+   postal enviada desde Amigos, a la lista de amigos. */
 function backToPhone(closeFn, appBtnId) {
-  closeFn();
   /* Novedades también se abre desde la portada, sin haber
      entrado: ahí volver atrás es simplemente cerrar. */
-  if (!entered) return;
-  openTopMenu();
+  closeFn(true);
+  if (!entered || !topMenuOpen()) return;
   var app = document.getElementById(appBtnId);
   if (app) app.focus();
 }
@@ -11750,20 +12445,19 @@ function addBackButton(panelSel, label, onBack) {
   head.insertBefore(b, head.firstChild);
 }
 addBackButton("#islandMap", "Volver al PioMóvil", function () { backToPhone(closeMap, "mapBtn"); });
-addBackButton("#profile", "Volver al PioMóvil", function () { backToPhone(closeProfile, "profileBtn"); });
-addBackButton("#shop", "Volver al PioMóvil", function () { backToPhone(closeShop, "shopBtn"); });
-addBackButton("#petShop", "Volver al PioMóvil", function () { backToPhone(closePetShop, "petShopBtn"); });
 addBackButton("#games", "Volver al PioMóvil", function () { backToPhone(closeGames, "gamesBtn"); });
 addBackButton("#stamps", "Volver al PioMóvil", function () { backToPhone(closeStamps, "stampsBtn"); });
 addBackButton("#friends", "Volver al PioMóvil", function () { backToPhone(closeFriends, "friendsBtn"); });
 addBackButton("#petCare", "Volver al PioMóvil", function () { backToPhone(closePetCare, "petCareBtn"); });
 addBackButton("#news", "Volver al PioMóvil", function () { backToPhone(closeNews, "newsBtn"); });
-addBackButton("#help", "Volver al PioMóvil", function () {
-  backToPhone(function () { $("#help").classList.remove("show"); }, "helpBtn");
-});
+addBackButton("#help", "Volver al PioMóvil", function () { backToPhone(closeHelpPanel, "helpBtn"); });
 addBackButton("#minigame", "Volver a Juegos", function () {
-  closeMinigame();
+  closeMinigame(true);
   openGames();
+});
+addBackButton("#postcard", "Volver a Amigos", function () {
+  closePostcard(true);
+  openFriends();
 });
 
 window.addEventListener("pagehide", sendBye);
