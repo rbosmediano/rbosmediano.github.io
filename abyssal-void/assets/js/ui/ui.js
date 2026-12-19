@@ -1,0 +1,2239 @@
+/* Interfaz: pantallas, HUD, mundos, Errantes, reliquias, diario, bestiario,
+   cómo jugar, Mejoras y cartas. Sin lógica de juego: lee el guardado y los
+   datos, y avisa a main.js. */
+(function (root) {
+  'use strict';
+  var AV = root.AbyssalVoid = root.AbyssalVoid || {};
+  var U = AV.utils, P = AV.progress;
+
+  function $(id) { return document.getElementById(id); }
+  var screens = ['menuScreen', 'howScreen', 'bestiaryScreen', 'worldsScreen',
+    'weeklyScreen', 'charactersScreen', 'skillsScreen', 'diaryScreen',
+    'shopScreen', 'changelogScreen', 'levelScreen', 'pauseScreen',
+    'victoryScreen', 'endScreen', 'currencyScreen', 'secondLightScreen',
+    'confirmScreen', 'difficultyScreen'];
+  var confirmHandler = null;
+  var toastTimer = null;
+  var currentScreen = 'menuScreen';
+  var currencyReturn = 'menuScreen';
+
+  function show(id) {
+    if (id) currentScreen = id;
+    screens.forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
+  }
+  function hideAll() { show(null); }
+
+  function setHudVisible(visible) {
+    $('hud').classList.toggle('hidden', !visible);
+    $('dashBtn').classList.toggle('hidden', !visible);
+  }
+
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2800);
+  }
+
+  function confirm(title, text, onYes, yesLabel) {
+    $('confirmTitle').textContent = title;
+    $('confirmText').textContent = text;
+    $('confirmYesBtn').textContent = yesLabel || 'Sí';
+    confirmHandler = onYes;
+    show('confirmScreen');
+  }
+
+  /* Explicación breve al tocar esquirlas, fragmentos o el Nivel del Errante. */
+  var lastSave = null; /* para el desglose del Nivel del Errante */
+  /* Una frase corta por pastilla, sin rodeos. */
+  var CURRENCY_INFO = {
+    shards: {
+      icon: '✧', title: 'Esquirlas',
+      text: 'Para Mejoras y Segunda Luz. Caen de enemigos y jefes.'
+    },
+    void: {
+      icon: '◆', title: 'Fragmentos del Vacío',
+      text: 'Para desbloquear Errantes y auras. Los jefes los dan siempre; repetidos, menos.'
+    }
+  };
+
+  function showCurrencyInfo(kind) {
+    var info = CURRENCY_INFO[kind];
+    if (kind === 'wanderer') {
+      var b = lastSave ? P.wandererLevelBreakdown(lastSave)
+        : { base: 1, upgrades: 0, total: 1 };
+      info = { icon: '◉', title: 'Nivel del Errante ' + b.total,
+        text: 'Sube comprando Mejoras de este Errante.' };
+    }
+    if (!info) return;
+    currencyReturn = currentScreen;
+    $('currencyIcon').textContent = info.icon;
+    $('currencyIcon').className = 'currency-icon ' + kind;
+    $('currencyTitle').textContent = info.title;
+    $('currencyText').textContent = info.text;
+    show('currencyScreen');
+  }
+
+  function closeCurrencyInfo() { show(currencyReturn); }
+
+  function bindCurrencyButtons(scope) {
+    var rootEl = scope || document;
+    rootEl.querySelectorAll('[data-currency], [data-info]').forEach(function (el) {
+      if (el.dataset.currencyBound) return;
+      el.dataset.currencyBound = '1';
+      el.addEventListener('click', function () {
+        showCurrencyInfo(el.dataset.currency || el.dataset.info);
+      });
+    });
+  }
+
+  function pips(level, next, max) {
+    var out = '';
+    for (var i = 1; i <= (max || AV.upgrades.MAX_LEVEL); i++) {
+      out += '<i class="lvl-pip' + (i <= level ? ' on' : (next && i === level + 1 ? ' next' : '')) + '"></i>';
+    }
+    return '<span class="lvl-pips" aria-hidden="true">' + out + '</span>';
+  }
+
+  /* Pausa en dos secciones: Build (cuadrados tocables con ventanita de
+     información) y Estadísticas (valores reales del motor). */
+  var pauseTab = 'build';
+  var pauseRun = null;
+
+  function pauseBuildIds(run) {
+    var ids = Object.keys(run.build).filter(function (id) { return run.build[id] > 0; });
+    ids.sort(function (a, b) {
+      var fa = AV.upgrades.fusionById(a) ? 1 : 0;
+      var fb = AV.upgrades.fusionById(b) ? 1 : 0;
+      if (fa !== fb) return fb - fa;
+      return (run.build[b] || 0) - (run.build[a] || 0);
+    });
+    return ids;
+  }
+
+  function pauseBuildMeta(run, id) {
+    var fusion = AV.upgrades.fusionById(id);
+    var level = run.build[id] || 0;
+    var bits = [];
+    var grade = run.buildGrades && run.buildGrades[id];
+    if (grade && grade.mult > 1) {
+      bits.push('<span class="grade-tag grade-' + grade.grade + '">' +
+        grade.icon + ' Bonus de grado ' + grade.name + ' ×' +
+        String(grade.mult).replace('.', ',') + '</span>');
+    }
+    var synergy = AV.meta ? AV.meta.synergyFor(run.character.id, id) : null;
+    if (synergy) {
+      bits.push('<span class="card-synergy">◆ Sinergia de ' +
+        run.character.name + ': ' + synergy.desc + '</span>');
+    } else if (AV.meta &&
+        AV.meta.isRecommended(run.character.id, run.branchId, id)) {
+      bits.push('<span class="rec-tag">★ Recomendada para ' +
+        run.character.name + '</span>');
+    }
+    if (fusion) {
+      bits.push('Pareja: ' + fusion.pair.map(function (pid) {
+        var def = AV.upgrades.byId(pid);
+        return def.name + ' ' + AV.upgrades.maxFor(pid) + '/' + AV.upgrades.maxFor(pid);
+      }).join(' + '));
+      var opps = fusion.pair.map(function (pid) {
+        return AV.upgrades.incompatibleWith(pid);
+      }).filter(Boolean);
+      if (opps.length) {
+        bits.push('<span class="incompatible">Incompatible con ' +
+          opps.map(function (oid) { return AV.upgrades.byId(oid).name; }).join(' y ') +
+          '</span>');
+      }
+    } else if (id !== 'botin') {
+      var def = AV.upgrades.byId(id);
+      if (def.fusionWith) {
+        var partner = AV.upgrades.byId(def.fusionWith);
+        var fusionDef = AV.FUSIONS.filter(function (f) {
+          return f.pair.indexOf(id) >= 0;
+        })[0];
+        bits.push('Fusiona con ' + partner.name + ' (' +
+          (run.build[def.fusionWith] || 0) + '/' + AV.upgrades.maxFor(def.fusionWith) + ')' +
+          (fusionDef ? ' → ' + fusionDef.name : ''));
+      }
+      var oppId = AV.upgrades.incompatibleWith(id);
+      if (oppId) {
+        bits.push('<span class="incompatible">Incompatible con ' +
+          AV.upgrades.byId(oppId).name + '</span>');
+      }
+      if (def.simple) bits.push(def.simple);
+    }
+    return bits.join('<br>');
+  }
+
+  function showPauseDetail(id) {
+    if (!pauseRun) return;
+    var u = AV.upgrades.byId(id);
+    var level = pauseRun.build[id] || 0;
+    var fusion = AV.upgrades.fusionById(id);
+    $('pauseDetailIcon').textContent = u.icon;
+    $('pauseDetailTitle').textContent = u.name;
+    var detailGrade = pauseRun.buildGrades && pauseRun.buildGrades[id];
+    $('pauseDetailLevel').textContent = (fusion ? '★ FUSIÓN ★'
+      : id === 'botin' ? '×' + level
+      : 'Nivel ' + level + ' / ' + AV.upgrades.maxFor(id)) +
+      (detailGrade && detailGrade.mult > 1
+        ? ' · ' + detailGrade.icon + ' ' + detailGrade.name + ' ×' +
+          String(detailGrade.mult).replace('.', ',') : '');
+    $('pauseDetailText').textContent = AV.upgrades.summaryFor(id, level);
+    $('pauseDetailMeta').innerHTML = pauseBuildMeta(pauseRun, id);
+    $('pauseDetail').classList.remove('hidden');
+  }
+
+  function hidePauseDetail() {
+    var el = $('pauseDetail');
+    if (el) el.classList.add('hidden');
+  }
+
+  function setPauseTab(tab) {
+    pauseTab = tab === 'stats' ? 'stats' : 'build';
+    document.querySelectorAll('[data-pause-tab]').forEach(function (btn) {
+      var active = btn.dataset.pauseTab === pauseTab;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    $('pauseBuildSection').classList.toggle('hidden', pauseTab !== 'build');
+    $('pauseStatsSection').classList.toggle('hidden', pauseTab !== 'stats');
+  }
+
+  function fmtNum(v, decimals) {
+    return Number(v).toFixed(decimals).replace('.', ',');
+  }
+
+  function renderPause(run, save) {
+    pauseRun = run;
+    hidePauseDetail();
+    setPauseTab(pauseTab);
+    var grid = $('pauseBuild');
+    grid.innerHTML = '';
+    var ids = pauseBuildIds(run);
+    if (!ids.length) {
+      grid.innerHTML = '<p class="pause-empty">Aún sin habilidades: recoge gemas para elegir tu primera carta.</p>';
+    } else {
+      ids.forEach(function (id) {
+        var u = AV.upgrades.byId(id);
+        var level = run.build[id];
+        var fusion = AV.upgrades.fusionById(id);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        var synergy = AV.meta ? AV.meta.synergyFor(run.character.id, id) : null;
+        var recommended = AV.meta &&
+          AV.meta.isRecommended(run.character.id, run.branchId, id);
+        var grade = run.buildGrades && run.buildGrades[id];
+        btn.className = 'pause-build-square' + (fusion ? ' is-fusion' : '') +
+          (synergy ? ' is-synergy' : '') +
+          (recommended ? ' is-recommended' : '') +
+          (grade && grade.mult > 1 ? ' grade-' + grade.grade : '');
+        btn.dataset.buildId = id;
+        if (grade && grade.mult > 1) btn.dataset.grade = grade.grade;
+        if (fusion && fusion.visual) btn.dataset.fusionVisual = fusion.visual;
+        btn.innerHTML = '<span class="pause-square-icon">' + u.icon + '</span>' +
+          '<span class="pause-square-level">' +
+          (fusion ? 'FUSIÓN' : id === 'botin' ? '×' + level
+            : level + '/' + AV.upgrades.maxFor(id)) + '</span>' +
+          '<span class="pause-square-name">' + u.name + '</span>' +
+          (grade && grade.mult > 1
+            ? '<span class="build-square-grade">' + grade.icon + ' ' +
+              grade.name + '</span>' : '') +
+          (synergy ? '<span class="build-square-mark">◆</span>'
+            : recommended ? '<span class="build-square-mark">★</span>' : '');
+        btn.setAttribute('aria-label', u.name + (fusion ? ', fusión' :
+          ', nivel ' + level + ' de ' + AV.upgrades.maxFor(id)) +
+          (grade && grade.mult > 1 ? ', bonus de grado ' + grade.name : '') +
+          '. Toca para ver su información');
+        btn.addEventListener('click', function () { showPauseDetail(id); });
+        grid.appendChild(btn);
+      });
+    }
+    var st = AV.engine.playerStatsSnapshot(run);
+    var stats = [
+      ['♥ ' + st.hp + ' / ' + st.maxHp, 'Vida'],
+      ['➤ ' + st.speed, 'Velocidad'],
+      ['⚔ ' + st.damage, 'Daño por disparo'],
+      ['≋ ' + fmtNum(st.fireRate, 2) + '/s', 'Cadencia'],
+      ['✸ ' + st.projectiles, 'Proyectiles'],
+      ['✦ ' + Math.round(st.critChance * 100) + '% ×' + fmtNum(st.critMult, 1), 'Crítico'],
+      ['≫ ' + fmtNum(st.dashCooldown, 1) + ' s · ' + st.dashStock + '/' + st.dashCharges, 'Esquiva'],
+      ['✚ ' + fmtNum(st.regen, 2) + '/s', 'Regeneración']
+    ];
+    if (st.shieldMax > 0 || st.shield > 0) {
+      stats.push(['🛡 ' + st.shield + ' / ' + st.shieldMax, 'Escudo']);
+    }
+    if (st.armor > 0) stats.push(['♜ −' + Math.round(st.armor * 100) + '%', 'Daño recibido']);
+    if (st.sproutMax > 0) stats.push(['❀ ' + st.sproutMax, 'Brotes espinosos']);
+    if (st.markPower > 0) stats.push(['☾ +' + Math.round(st.markPower * 100) + '%', 'Daño a marcados']);
+    if (st.pierce > 0) stats.push(['➤ ' + st.pierce, 'Perforación']);
+    stats.push([st.weekly ? '☾ No funciona aquí'
+      : st.secondLight ? '☀ Lista'
+      : st.secondLightUsed ? '☀ Usada' : '—', 'Segunda Luz']);
+    stats.push(['◎ ' + st.magnet, 'Imán de gemas']);
+    stats.push(['Nvl ' + st.level + ' · ' + st.xpPct + '%', 'Siguiente carta']);
+    stats.push([run.endless ? '∞ Infinito · ciclo ' + run.cycle : st.difficultyName,
+      'Dificultad · Guardián ' + (st.bossesDefeatedInRun + 1) + '/16']);
+    stats.push([st.bossName, st.worldName]);
+    $('pauseStats').innerHTML = stats.map(function (row) {
+      return '<div class="pause-stat"><strong>' + row[0] + '</strong><span>' + row[1] + '</span></div>';
+    }).join('') +
+      '<p class="pause-note">⚠ El anillo rojo del jefe quita 1/4 de tu ' +
+      'vida actual al acercarte; el escudo frena como máximo la mitad ' +
+      'de cada golpe de jefe y el resto va a tu vida.</p>';
+  }
+
+  function statBox(value, label) {
+    return '<div><strong>' + value + '</strong><span>' + label + '</span></div>';
+  }
+
+
+  /* ---------- Dibujos SVG (Errantes, Guardianes, criaturas) ---------- */
+  /* Retrato del Errante. Sin aspecto = default de siempre (así se ve
+     SIEMPRE en el menú Errantes). Con aspecto de rama (Mejoras) tiñe
+     capa/anillo y añade el detalle de la rama. */
+  function characterSvg(def, aspect, aura) {
+    var c = aspect ? aspect.color : def.color;
+    var c2 = aspect ? aspect.color2 : def.color2;
+    var extra = '';
+    if (def.id === 'kael') {
+      extra = '<path d="M44 30 L56 12 L58 30 L48 38 Z" fill="#e0f2fe"/><circle cx="18" cy="34" r="5" fill="#fff7ed"/>';
+    } else if (def.id === 'lyra') {
+      extra = '<path d="M32 2 L40 20 L24 20 Z" fill="' + c2 + '"/><ellipse cx="32" cy="21" rx="15" ry="4" fill="' + c + '"/>' +
+        '<path d="M50 58 L54 24" stroke="#a5f3fc" stroke-width="3" stroke-linecap="round"/><circle cx="55" cy="20" r="6" fill="#bae6fd"/>';
+    } else if (def.id === 'bram') {
+      extra = '<path d="M18 16 Q10 8 8 18 Q16 20 20 24 Z M46 16 Q54 8 56 18 Q48 20 44 24 Z" fill="#fde68a"/>' +
+        '<path d="M8 34 Q4 48 14 56 L20 44 L16 32 Z" fill="#92400e" stroke="#fbbf24" stroke-width="2"/>';
+    } else if (def.id === 'nyx') {
+      extra = '<path d="M48 28 L60 18 L54 34 Z M16 28 L4 18 L10 34 Z" fill="#f5d0fe"/>' +
+        '<path d="M46 8 a9 9 0 1 0 6 14 a11 11 0 1 1-6-14" fill="#fde68a"/>';
+    } else if (def.id === 'orin') {
+      extra = '<circle cx="52" cy="40" r="8" fill="rgba(52,211,153,.35)" stroke="#6ee7b7" stroke-width="2"/>' +
+        '<circle cx="49" cy="43" r="2.4" fill="#a7f3d0"/><circle cx="55" cy="36" r="1.8" fill="#a7f3d0"/>' +
+        '<rect x="10" y="42" width="10" height="12" rx="3" fill="#065f46" stroke="#34d399" stroke-width="2"/>';
+    } else if (def.id === 'sela') {
+      extra = '<path d="M46 52 Q58 42 54 24 Q52 14 60 8" stroke="#65a30d" stroke-width="3.6" fill="none" stroke-linecap="round"/>' +
+        '<path d="M54 28 L61 25 L56 34 Z M56 16 L62 13 L58 21 Z" fill="#fda4af"/>' +
+        '<ellipse cx="22" cy="12" rx="5" ry="10" fill="#a3e635" transform="rotate(-28 22 12)"/>' +
+        '<ellipse cx="32" cy="8" rx="5" ry="11" fill="#84cc16"/>' +
+        '<ellipse cx="42" cy="12" rx="5" ry="10" fill="#bef264" transform="rotate(28 42 12)"/>' +
+        '<circle cx="32" cy="15" r="3.4" fill="#fda4af"/>' +
+        '<path d="M12 56 Q10 44 15 38" stroke="#3f6212" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="16" cy="34" r="7" fill="#a3e635" stroke="#ecfccb" stroke-width="1.6"/>' +
+        '<ellipse cx="8" cy="28" rx="7" ry="3" fill="#ecfccb" transform="rotate(-35 8 28)"/>' +
+        '<ellipse cx="24" cy="27" rx="7" ry="3" fill="#bef264" transform="rotate(35 24 27)"/>' +
+        '<circle cx="13.5" cy="33" r="1.4" fill="#1a2e05"/><circle cx="18.5" cy="33" r="1.4" fill="#1a2e05"/>';
+    } else if (def.id === 'iona') {
+      extra = '<path d="M48 8 Q62 24 52 48" stroke="#facc15" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+        '<path d="M48 8 L44 30 L52 48" stroke="#fff7ed" stroke-width="1.8" fill="none"/>' +
+        '<path d="M38 30 L58 30" stroke="#fff7ed" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M62 30 L52 25 L54 30 L52 35 Z" fill="#fde68a"/>' +
+        '<path d="M39 30 L31 24 L34 30 L31 36 Z" fill="#c4b5fd"/>' +
+        '<circle cx="32" cy="9" r="7" fill="#05030f" stroke="#fde68a" stroke-width="2.4"/>' +
+        '<path d="M32 2 L34 7 M25 5 L28 9 M39 5 L36 9" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>' +
+        '<circle cx="18" cy="18" r="2" fill="#fde68a"/><circle cx="46" cy="16" r="1.8" fill="#c4b5fd"/>';
+    }
+    var aspectArt = '';
+    if (aspect) {
+      var details = {
+        halo: '<ellipse cx="32" cy="6" rx="11" ry="3.6" fill="none" stroke="#fde68a" stroke-width="2.6"/>' +
+          '<circle cx="8" cy="30" r="2" fill="#fff7ed"/><circle cx="56" cy="30" r="2" fill="#fff7ed"/>',
+        grietas: '<path d="M26 24 L30 34 L25 46 M38 22 L34 34 L40 48 M32 18 L31 30 L34 42" stroke="#c4b5fd" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="32" cy="38" r="3" fill="#000" stroke="#a78bfa" stroke-width="1.6"/>',
+        rayos: '<path d="M10 18 L6 28 L11 28 L7 38 M54 18 L58 28 L53 28 L57 38" stroke="#bae6fd" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+        olas: '<path d="M6 48 Q14 42 22 48 Q30 54 38 48 Q46 42 58 48" stroke="#5eead4" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="12" cy="24" r="2.4" fill="#ccfbf1"/><circle cx="52" cy="20" r="2" fill="#ccfbf1"/>',
+        piedra: '<path d="M10 22 L18 16 L20 28 L12 32 Z M54 22 L46 16 L44 28 L52 32 Z" fill="#57534e" stroke="#fcd34d" stroke-width="1.8"/>',
+        brasas: '<path d="M10 44 Q6 34 11 28 Q16 36 13 44 Z M54 44 Q50 34 55 28 Q60 36 57 44 Z" fill="#fb923c"/>' +
+          '<circle cx="18" cy="14" r="2" fill="#fdba74"/><circle cx="47" cy="12" r="1.8" fill="#fdba74"/>',
+        sombra: '<path d="M8 44 L14 28 L20 44 L14 38 Z M56 44 L50 28 L44 44 L50 38 Z" fill="rgba(46,16,101,.85)"/>' +
+          '<circle cx="28" cy="24" r="1.8" fill="#f0abfc"/><circle cx="36" cy="24" r="1.8" fill="#f0abfc"/>',
+        fauces: '<path d="M14 12 L18 20 L22 12 M42 12 L46 20 L50 12 M10 40 L17 44 L11 50 M54 40 L47 44 L53 50" fill="#fff1f2"/>',
+        frascos: '<circle cx="11" cy="42" r="6" fill="rgba(52,211,153,.4)" stroke="#6ee7b7" stroke-width="2"/>' +
+          '<circle cx="53" cy="46" r="5" fill="rgba(52,211,153,.4)" stroke="#6ee7b7" stroke-width="2"/>' +
+          '<circle cx="24" cy="8" r="3.4" fill="rgba(110,231,183,.4)"/><circle cx="38" cy="6" r="2.6" fill="rgba(110,231,183,.35)"/>',
+        anillos: '<ellipse cx="32" cy="34" rx="27" ry="10" fill="none" stroke="#a5b4fc" stroke-width="2.4" transform="rotate(-16 32 34)"/>' +
+          '<circle cx="8" cy="24" r="2.6" fill="#e0e7ff"/><circle cx="56" cy="44" r="2.6" fill="#e0e7ff"/>',
+        raices: '<path d="M18 52 Q10 58 6 62 M32 54 Q32 60 30 63 M46 52 Q54 58 58 62" stroke="#65a30d" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="10" cy="30" rx="7" ry="3" fill="#bef264" transform="rotate(-35 10 30)"/>' +
+          '<ellipse cx="54" cy="30" rx="7" ry="3" fill="#a3e635" transform="rotate(35 54 30)"/>',
+        esporas: '<circle cx="10" cy="28" r="3" fill="#bef264"/><circle cx="54" cy="24" r="2.6" fill="#fda4af"/>' +
+          '<circle cx="14" cy="46" r="2.4" fill="#a3e635"/><circle cx="50" cy="48" r="3" fill="#bef264"/>' +
+          '<circle cx="24" cy="8" r="2.2" fill="#fda4af"/><circle cx="42" cy="7" r="2.6" fill="#a3e635"/>',
+        eclipse: '<circle cx="32" cy="8" r="9" fill="#05030f" stroke="#fde68a" stroke-width="2.6"/>' +
+          '<ellipse cx="32" cy="36" rx="28" ry="10" fill="none" stroke="#c4b5fd" stroke-width="2.4" transform="rotate(-14 32 36)"/>',
+        alba: '<path d="M32 2 L32 10 M14 8 L19 14 M50 8 L45 14 M6 26 L13 28 M58 26 L51 28" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>' +
+          '<circle cx="12" cy="48" r="2.4" fill="#fde68a"/><circle cx="52" cy="48" r="2.4" fill="#fbbf24"/>'
+      };
+      aspectArt = details[aspect.detail] || '';
+    }
+    var auraArt = '';
+    if (aura) {
+      auraArt = '<circle cx="32" cy="34" r="29" fill="none" stroke="' + aura.color +
+        '" stroke-width="2.4" stroke-dasharray="4 7" opacity=".75"/>' +
+        '<circle cx="8" cy="42" r="3" fill="' + aura.color + '"/>' +
+        '<circle cx="56" cy="42" r="3" fill="' + aura.color2 + '"/>' +
+        '<circle cx="14" cy="16" r="2.4" fill="' + aura.color2 + '"/>' +
+        '<circle cx="50" cy="14" r="2.4" fill="' + aura.color + '"/>' +
+        '<ellipse cx="32" cy="59" rx="18" ry="4" fill="' + aura.color + '" opacity=".35"/>';
+    }
+    return '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+      '<circle cx="32" cy="32" r="27" fill="none" stroke="' + c + '" stroke-width="2" opacity=".45"/>' +
+      auraArt +
+      '<path d="M32 14 Q46 22 44 40 L50 60 L38 54 L32 62 L26 54 L14 60 L20 40 Q18 22 32 14 Z" fill="' + c2 + '"/>' +
+      '<path d="M32 16 Q42 24 40 40 L32 50 L24 40 Q22 24 32 16 Z" fill="' + c + '"/>' +
+      '<circle cx="32" cy="24" r="8" fill="#fff7ed"/>' +
+      '<path d="M24 22 Q32 12 40 22 L40 18 Q32 10 24 18 Z" fill="' + c2 + '"/>' +
+      '<circle cx="32" cy="38" r="4" fill="#ffffff"/>' + extra + aspectArt + '</svg>';
+  }
+
+  /* Retrato de cada Guardián: la misma silueta que en partida,
+     reconocible por su nombre incluso en pequeño. */
+  function bossSvg(boss, world, locked) {
+    var c = locked ? '#475569' : boss.color;
+    var dark = locked ? '#0f172a' : 'rgba(8,10,30,.94)';
+    var pale = locked ? '#64748b' : '#fdf2f8';
+    var gold = locked ? '#475569' : '#fbbf24';
+    var art = '';
+    switch (boss.id) {
+      case 'vigia-sal':
+        art = '<path d="M32 8 L52 16 L52 30 Z" fill="' + gold + '" opacity=".28"/>' +
+          '<path d="M20 58 L26 24 L38 24 L44 58 Z" fill="' + c + '"/>' +
+          '<rect x="23" y="36" width="18" height="5" fill="rgba(120,53,15,.9)"/>' +
+          '<rect x="24" y="12" width="16" height="13" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<path d="M21 12 L33 3 L39 9 L43 12 Z" fill="' + c + '"/>' +
+          '<circle cx="32" cy="18.5" r="5" fill="' + gold + '"/><circle cx="32" cy="18.5" r="2.2" fill="#12081f"/>' +
+          '<path d="M14 58 L20 46 L24 58 Z M42 58 L47 48 L52 58 Z" fill="' + pale + '" opacity=".85"/>';
+        break;
+      case 'capitan-ahogado':
+        art = '<path d="M32 16 Q50 22 48 42 L54 62 L40 55 L32 63 L24 55 L10 62 L16 42 Q14 22 32 16 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<circle cx="32" cy="28" r="10" fill="' + (locked ? '#334155' : '#a5f3fc') + '"/>' +
+          '<path d="M24 34 Q25 46 22 54 M29 36 Q30 48 28 56 M35 36 Q34 48 36 56 M40 34 Q39 46 42 54" stroke="' + (locked ? '#334155' : '#22c55e') + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+          '<path d="M13 20 Q20 8 32 8 Q44 8 51 20 L41 17 L23 17 Z" fill="' + (locked ? '#1e293b' : '#0c2a4a') + '" stroke="' + gold + '" stroke-width="2"/>' +
+          '<circle cx="32" cy="13" r="3.4" fill="' + pale + '"/>' +
+          '<circle cx="28" cy="27" r="2" fill="#12081f"/><circle cx="36" cy="27" r="2" fill="#12081f"/>' +
+          '<g stroke="' + (locked ? '#64748b' : '#cbd5e1') + '" stroke-width="3" fill="none" stroke-linecap="round">' +
+          '<circle cx="52" cy="34" r="3.6"/><path d="M52 38 L52 56 M46 43 L58 43 M43 49 Q52 60 61 49"/></g>';
+        break;
+      case 'leviatan-menor':
+        art = '<path d="M8 52 Q6 30 24 26 Q42 22 46 36" stroke="' + (locked ? '#334155' : '#0f766e') + '" stroke-width="11" fill="none" stroke-linecap="round"/>' +
+          '<path d="M54 52 Q40 62 22 56" stroke="' + c + '" stroke-width="9" fill="none" stroke-linecap="round"/>' +
+          '<path d="M52 50 L62 40 L60 52 L63 60 Z" fill="' + c + '" opacity=".85"/>' +
+          '<path d="M18 24 L24 12 L29 23 M32 21 L39 10 L43 22" fill="' + c + '" opacity=".85"/>' +
+          '<ellipse cx="42" cy="30" rx="15" ry="11" fill="' + (locked ? '#1e293b' : '#115e59') + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<ellipse cx="45" cy="33" rx="9" ry="6" fill="#04201d"/>' +
+          '<path d="M38 28 L41 33 L44 28 L47 33 L50 28 L52 32 L49 37 L46 33 L43 37 L40 33 Z" fill="' + pale + '"/>' +
+          '<circle cx="35" cy="24" r="2.6" fill="' + gold + '"/>';
+        break;
+      case 'devorador-abisal':
+        art = '<circle cx="32" cy="36" r="24" fill="' + dark + '" stroke="' + c + '" stroke-width="3"/>' +
+          '<ellipse cx="32" cy="40" rx="16" ry="12" fill="#05020c" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<path d="M19 33 L23 40 L27 33 L31 40 L35 33 L39 40 L43 33 L45 38 L41 45 L37 39 L33 46 L29 39 L25 45 L21 39 Z" fill="' + pale + '"/>' +
+          '<circle cx="32" cy="40" r="4.5" fill="' + c + '"/>' +
+          '<circle cx="21" cy="22" r="2.6" fill="' + gold + '"/><circle cx="43" cy="22" r="2.6" fill="' + gold + '"/>' +
+          '<path d="M16 18 L14 5 L24 12 L29 3 L34 12 L42 4 L46 13 L51 7 L49 19 Z" fill="' + (locked ? '#334155' : '#57534e') + '" stroke="' + gold + '" stroke-width="2"/>';
+        break;
+      case 'pastor-esporas':
+        art = '<path d="M32 22 Q50 28 48 44 L54 62 L40 55 L32 63 L24 55 L10 62 L16 44 Q14 28 32 22 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<ellipse cx="32" cy="31" rx="10" ry="9" fill="#10240a"/>' +
+          '<circle cx="28" cy="30" r="2.2" fill="' + c + '"/><circle cx="36" cy="30" r="2.2" fill="' + c + '"/>' +
+          '<path d="M6 26 Q10 6 32 5 Q54 6 58 26 Q32 18 6 26 Z" fill="' + (locked ? '#334155' : '#65a30d') + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<ellipse cx="20" cy="15" rx="4.5" ry="2.8" fill="#fef9c3"/><ellipse cx="36" cy="11" rx="5" ry="3" fill="#fef9c3"/><ellipse cx="47" cy="18" rx="3.6" ry="2.2" fill="#fef9c3"/>' +
+          '<path d="M54 62 L56 30" stroke="' + (locked ? '#334155' : '#4d7c0f') + '" stroke-width="3.4" stroke-linecap="round"/>' +
+          '<circle cx="56" cy="24" r="6" fill="' + c + '"/><circle cx="54" cy="22" r="2" fill="#fff"/>' +
+          '<circle cx="20" cy="47" r="4.4" fill="' + c + '"/><circle cx="44" cy="47" r="4.4" fill="' + c + '"/>';
+        break;
+      case 'ciervo-raices':
+        art = '<path d="M24 18 Q14 8 12 2 M24 18 Q20 8 22 3 M22 12 L12 11 M40 18 Q50 8 52 2 M40 18 Q44 8 42 3 M42 12 L52 11" stroke="' + (locked ? '#334155' : '#4d7c0f') + '" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="12" cy="4" rx="4" ry="2.2" fill="' + c + '" transform="rotate(-40 12 4)"/>' +
+          '<ellipse cx="52" cy="4" rx="4" ry="2.2" fill="' + c + '" transform="rotate(40 52 4)"/>' +
+          '<path d="M22 44 Q20 58 14 63 M28 46 Q27 58 25 63 M36 46 Q37 58 39 63 M42 44 Q44 58 50 63" stroke="' + (locked ? '#334155' : '#3f6212') + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+          '<path d="M32 14 Q44 16 42 30 Q40 42 32 45 Q24 42 22 30 Q20 16 32 14 Z" fill="' + c + '" stroke="rgba(255,255,255,.6)" stroke-width="2"/>' +
+          '<ellipse cx="32" cy="39" rx="6" ry="5" fill="' + (locked ? '#1e293b' : '#365314') + '"/>' +
+          '<circle cx="26" cy="27" r="2.6" fill="' + gold + '"/><circle cx="38" cy="27" r="2.6" fill="' + gold + '"/>' +
+          '<ellipse cx="15" cy="24" rx="7" ry="3.4" fill="' + c + '" transform="rotate(-38 15 24)"/>' +
+          '<ellipse cx="49" cy="24" rx="7" ry="3.4" fill="' + c + '" transform="rotate(38 49 24)"/>';
+        break;
+      case 'viuda-loto':
+        art = '<path d="M18 34 L6 24 L4 44 M18 44 L5 40 L5 58 M46 34 L58 24 L60 44 M46 44 L59 40 L59 58" stroke="' + (locked ? '#334155' : '#831843') + '" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+          '<path d="M32 18 Q48 24 46 42 L51 62 L39 55 L32 63 L25 55 L13 62 L18 42 Q16 24 32 18 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<path d="M32 8 Q50 18 47 48 Q32 38 17 48 Q14 18 32 8 Z" fill="rgba(255,255,255,.16)"/>' +
+          '<ellipse cx="32" cy="29" rx="9" ry="11" fill="' + pale + '"/>' +
+          '<circle cx="28.5" cy="28" r="2" fill="' + (locked ? '#334155' : '#db2777') + '"/><circle cx="35.5" cy="28" r="2" fill="' + (locked ? '#334155' : '#db2777') + '"/>' +
+          '<path d="M28.5 31 L28 37 M35.5 31 L36 37" stroke="#140410" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<path d="M18 16 Q16 6 22 4 Q25 11 24 17 M26 13 Q26 3 32 2 Q38 3 38 13 M40 17 Q39 11 42 4 Q48 6 46 16" fill="' + c + '"/>' +
+          '<circle cx="32" cy="13" r="3.2" fill="' + gold + '"/>';
+        break;
+      case 'madre-raices':
+        art = '<path d="M26 50 Q14 58 5 60 M38 50 Q50 58 59 60 M28 54 Q20 62 14 63 M36 54 Q44 62 50 63" stroke="' + (locked ? '#334155' : '#14532d') + '" stroke-width="4.4" fill="none" stroke-linecap="round"/>' +
+          '<path d="M20 34 Q8 28 5 18 M44 34 Q56 28 59 18" stroke="' + (locked ? '#334155' : '#14532d') + '" stroke-width="4.4" fill="none" stroke-linecap="round"/>' +
+          '<path d="M24 24 L21 56 L43 56 L40 24 Q32 19 24 24 Z" fill="' + c + '" stroke="rgba(255,255,255,.55)" stroke-width="2.2"/>' +
+          '<circle cx="27" cy="33" r="2.8" fill="' + gold + '"/><circle cx="37" cy="33" r="2.8" fill="' + gold + '"/>' +
+          '<ellipse cx="32" cy="42" rx="4.6" ry="6" fill="#052e16" stroke="' + (locked ? '#475569' : '#a3e635') + '" stroke-width="2"/>' +
+          '<ellipse cx="32" cy="52" rx="3.6" ry="4.8" fill="' + (locked ? '#475569' : '#bef264') + '"/>' +
+          '<circle cx="16" cy="17" r="11" fill="' + (locked ? '#1e293b' : '#15803d') + '"/>' +
+          '<circle cx="48" cy="17" r="11" fill="' + (locked ? '#1e293b' : '#15803d') + '"/>' +
+          '<circle cx="32" cy="12" r="13" fill="' + (locked ? '#273549' : '#16a34a') + '"/>' +
+          '<circle cx="20" cy="13" r="2.4" fill="' + (locked ? '#64748b' : '#f9a8d4') + '"/><circle cx="36" cy="8" r="2.4" fill="' + pale + '"/><circle cx="47" cy="15" r="2.4" fill="' + (locked ? '#64748b' : '#f9a8d4') + '"/>';
+        break;
+      case 'centinela-prisma':
+        art = '<path d="M32 18 Q50 24 48 42 L54 62 L40 55 L32 63 L24 55 L10 62 L16 42 Q14 24 32 18 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<path d="M10 30 L4 16 L16 22 Z M54 30 L60 16 L48 22 Z" fill="' + c + '" opacity=".9"/>' +
+          '<path d="M32 4 L43 15 L40 30 L32 35 L24 30 L21 15 Z" fill="' + (locked ? '#1e293b' : '#0c4a6e') + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<path d="M32 4 L43 15 L32 20 L21 15 Z" fill="' + c + '" opacity=".75"/>' +
+          '<ellipse cx="32" cy="24" rx="7" ry="2.8" fill="#031525"/><ellipse cx="32" cy="24" rx="4.4" ry="1.6" fill="' + c + '"/>' +
+          '<path d="M32 36 L46 45 L42 58 L32 63 L22 58 L18 45 Z" fill="' + (locked ? '#1e293b' : 'rgba(8,47,73,.96)') + '" stroke="' + c + '" stroke-width="2.8"/>' +
+          '<path d="M32 36 L46 45 L32 51 L18 45 Z" fill="' + c + '" opacity=".5"/>' +
+          '<circle cx="32" cy="49" r="4.6" fill="' + c + '"/><circle cx="32" cy="49" r="2" fill="#12081f"/>';
+        break;
+      case 'duelista-espejo':
+        art = '<path d="M18 52 L8 20 M46 52 L56 20" stroke="' + (locked ? '#64748b' : '#e0f2fe') + '" stroke-width="3.4" stroke-linecap="round"/>' +
+          '<path d="M32 20 Q48 26 46 42 L51 62 L39 55 L32 63 L25 55 L13 62 L18 42 Q16 26 32 20 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<path d="M32 38 L40 47 L32 59 L24 47 Z" fill="' + (locked ? '#334155' : 'rgba(224,242,254,.9)') + '"/>' +
+          '<ellipse cx="32" cy="24" rx="11" ry="14" fill="' + (locked ? '#334155' : '#eef2ff') + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<path d="M32 10 A11 14 0 0 1 32 38 Z" fill="' + (locked ? '#1e293b' : '#312e81') + '"/>' +
+          '<path d="M32 10 L34 18 L30 25 L33 32 L32 38" stroke="rgba(30,27,75,.9)" stroke-width="2" fill="none"/>' +
+          '<circle cx="27.5" cy="22" r="1.9" fill="#1e1b4b"/><circle cx="36.5" cy="22" r="1.9" fill="#e0f2fe"/>' +
+          '<ellipse cx="45" cy="9" rx="3.4" ry="8" fill="' + c + '" transform="rotate(32 45 9)"/>';
+        break;
+      case 'arquitecto-roto':
+        art = '<rect x="7" y="7" width="50" height="50" fill="none" stroke="' + c + '" stroke-width="2.4" opacity=".65" transform="rotate(12 32 32)"/>' +
+          '<circle cx="32" cy="32" r="28" fill="none" stroke="' + c + '" stroke-width="2" stroke-dasharray="7 5" opacity=".55"/>' +
+          '<path d="M32 24 Q48 30 46 44 L51 62 L39 55 L32 63 L25 55 L13 62 L18 44 Q16 30 32 24 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<path d="M21 22 L32 13 L43 22 L43 34 L32 40 L21 34 Z" fill="' + (locked ? '#1e293b' : '#3730a3') + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<path d="M21 22 L32 13 L43 22 L32 27 Z" fill="' + c + '" opacity=".8"/>' +
+          '<circle cx="32" cy="30" r="4" fill="' + (locked ? '#64748b' : '#a5f3fc') + '"/><circle cx="32" cy="30" r="1.8" fill="#12081f"/>' +
+          '<path d="M32 45 L21 61 M32 45 L43 61" stroke="' + (locked ? '#64748b' : '#e2e8f0') + '" stroke-width="3.2" stroke-linecap="round"/>' +
+          '<circle cx="32" cy="45" r="3.4" fill="' + gold + '"/>' +
+          '<path d="M19 57 Q32 65 45 57" stroke="' + gold + '" stroke-width="2.4" fill="none"/>';
+        break;
+      case 'reina-fragmentada':
+        art = '<path d="M32 30 L46 42 L40 62 L24 62 L18 42 Z" fill="' + (locked ? '#1e293b' : '#701a75') + '" stroke="' + c + '" stroke-width="2.4"/>' +
+          '<path d="M32 30 L46 42 L32 48 Z M18 42 L32 48 L24 62 Z M32 48 L40 62 L24 62 Z" fill="' + c + '" opacity=".55"/>' +
+          '<path d="M52 62 L54 34" stroke="' + gold + '" stroke-width="3.2" stroke-linecap="round"/>' +
+          '<path d="M54 20 L59 28 L54 35 L49 28 Z" fill="' + c + '"/>' +
+          '<ellipse cx="32" cy="24" rx="9.5" ry="11.5" fill="' + pale + '"/>' +
+          '<path d="M33 13 L31 20 L34 26 L32 34" stroke="' + (locked ? '#334155' : '#701a75') + '" stroke-width="2" fill="none"/>' +
+          '<circle cx="28" cy="23" r="2" fill="' + (locked ? '#334155' : '#d946ef') + '"/><circle cx="36" cy="23" r="2" fill="' + (locked ? '#334155' : '#d946ef') + '"/>' +
+          '<path d="M19 15 L17 4 L25 10 L32 2 L39 10 L47 4 L45 15 Z" fill="' + gold + '"/>' +
+          '<path d="M8 34 L12 26 L15 35 L11 40 Z M52 14 L56 8 L58 16 L54 20 Z" fill="' + c + '" opacity=".85"/>';
+        break;
+      case 'heraldo-hueco':
+        art = '<ellipse cx="32" cy="38" rx="29" ry="10" fill="none" stroke="' + c + '" stroke-width="3" opacity=".8" transform="rotate(-14 32 38)"/>' +
+          '<path d="M32 14 Q50 20 48 42 L54 62 L40 55 L32 63 L24 55 L10 62 L16 42 Q14 20 32 14 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<circle cx="32" cy="46" r="10" fill="#03010a" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<path d="M25 42 A8 8 0 0 1 38 40 M38 51 A8 8 0 0 1 26 52" stroke="' + c + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="32" cy="46" r="3" fill="#000" stroke="' + gold + '" stroke-width="1.8"/>' +
+          '<path d="M32 4 Q47 10 44 27 Q40 35 32 33 Q24 35 20 27 Q17 10 32 4 Z" fill="' + (locked ? '#1e293b' : '#2e1065') + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<ellipse cx="32" cy="21" rx="8.5" ry="10.5" fill="#020108"/>' +
+          '<circle cx="28.5" cy="20" r="2.1" fill="' + c + '"/><circle cx="35.5" cy="20" r="2.1" fill="' + c + '"/>' +
+          '<ellipse cx="32" cy="28" rx="2.6" ry="4" fill="#000" stroke="' + c + '" stroke-width="1.6"/>';
+        break;
+      case 'gemelos-eclipse':
+        art = '<circle cx="32" cy="24" r="19" fill="rgba(10,6,24,.92)" stroke="' + gold + '" stroke-width="2.6"/>' +
+          '<path d="M32 34 Q48 38 47 48 L52 62 L40 56 L32 63 L24 56 L12 62 L17 48 Q16 38 32 34 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.4"/>' +
+          '<path d="M32 34 L32 63 L24 56 L12 62 L17 48 Q16 38 32 34 Z" fill="' + (locked ? '#273549' : '#713f12') + '" opacity=".9"/>' +
+          '<g fill="' + (locked ? '#475569' : '#f59e0b') + '">' +
+          '<path d="M20 12 L22 5 L25 12 Z M13 19 L7 15 L14 13 Z M13 29 L6 30 L12 25 Z"/></g>' +
+          '<circle cx="23" cy="24" r="10" fill="' + (locked ? '#475569' : '#facc15') + '"/>' +
+          '<circle cx="20" cy="22" r="1.9" fill="#451a03"/><circle cx="26.5" cy="22" r="1.9" fill="#451a03"/>' +
+          '<path d="M19 28 Q23 31 27 28" stroke="#92400e" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="42" cy="24" r="10" fill="' + (locked ? '#64748b' : '#e2e8f0') + '"/>' +
+          '<circle cx="46.5" cy="21.5" r="8" fill="rgba(15,23,42,.94)"/>' +
+          '<circle cx="38" cy="22" r="1.9" fill="' + (locked ? '#334155' : '#38bdf8') + '"/>';
+        break;
+      case 'carcelero-estrellas':
+        art = '<path d="M32 18 Q50 24 48 42 L54 62 L40 55 L32 63 L24 55 L10 62 L16 42 Q14 24 32 18 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<path d="M15 30 L49 54 M49 30 L15 54" stroke="' + (locked ? '#475569' : '#94a3b8') + '" stroke-width="3" stroke-dasharray="4 3"/>' +
+          '<rect x="26" y="38" width="12" height="11" rx="2.5" fill="' + gold + '"/>' +
+          '<path d="M28 38 A4.5 4.5 0 0 1 36 38" stroke="' + (locked ? '#64748b' : '#cbd5e1') + '" stroke-width="2.6" fill="none"/>' +
+          '<circle cx="32" cy="43" r="2" fill="#451a03"/>' +
+          '<circle cx="32" cy="33" r="27" fill="none" stroke="' + (locked ? '#475569' : '#94a3b8') + '" stroke-width="3"/>' +
+          '<path d="M14 14 L14 52 M32 6 L32 60 M50 14 L50 52" stroke="' + (locked ? '#475569' : '#94a3b8') + '" stroke-width="2.4" opacity=".8"/>' +
+          '<path d="M21 12 L24 24 L20 36 L24 48 L21 58 L28 60 L32 48 L36 60 L43 58 L40 48 L44 36 L40 24 L43 12 L36 10 L32 20 L28 10 Z" fill="none"/>' +
+          '<path d="M21 26 L21 12 Q32 5 43 12 L43 26 Z" fill="' + (locked ? '#1e293b' : '#1e293b') + '" stroke="' + c + '" stroke-width="2.4"/>' +
+          '<circle cx="27.5" cy="19" r="2.1" fill="' + gold + '"/><circle cx="36.5" cy="19" r="2.1" fill="' + gold + '"/>' +
+          '<circle cx="14" cy="20" r="2.2" fill="#fef9c3"/><circle cx="51" cy="42" r="2.2" fill="#fef9c3"/><circle cx="16" cy="48" r="2" fill="#fef9c3"/>' +
+          '<g stroke="' + gold + '" stroke-width="3" fill="none" stroke-linecap="round">' +
+          '<circle cx="55" cy="30" r="4"/><path d="M55 34 L55 50 M55 44 L60 44 M55 50 L61 50"/></g>';
+        break;
+      case 'hambre-primera':
+        art = '<path d="M14 44 Q6 38 4 28 M50 44 Q58 38 60 28 M18 54 Q10 54 5 48 M46 54 Q54 54 59 48" stroke="' + (locked ? '#334155' : '#4c0519') + '" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+          '<path d="M18 18 L13 6 L23 13 L28 3 L33 12 L40 3 L44 13 L52 7 L48 19 Z" fill="' + (locked ? '#1e293b' : '#2a0a1e') + '" stroke="' + c + '" stroke-width="2"/>' +
+          '<circle cx="32" cy="36" r="23" fill="' + dark + '" stroke="' + c + '" stroke-width="2.8"/>' +
+          '<path d="M14 27 L19 34 L23 26 L27 34 L31 26 L35 34 L39 26 L43 34 L47 27 L49 34 L44 41 L40 35 L36 43 L32 36 L28 43 L24 35 L20 41 L15 35 Z" fill="' + pale + '"/>' +
+          '<ellipse cx="32" cy="38" rx="21" ry="7.5" fill="none" stroke="' + gold + '" stroke-width="3.4" transform="rotate(-14 32 38)"/>' +
+          '<ellipse cx="32" cy="38" rx="25" ry="9.5" fill="none" stroke="' + (locked ? '#475569' : '#f472b6') + '" stroke-width="2.4" opacity=".8" transform="rotate(-14 32 38)"/>' +
+          '<circle cx="32" cy="36" r="11.5" fill="#000" stroke="' + gold + '" stroke-width="2.6"/>' +
+          '<circle cx="16" cy="24" r="2.2" fill="' + c + '"/><circle cx="48" cy="24" r="2.2" fill="' + c + '"/>';
+        break;
+      default:
+        art = '<path d="M32 12 Q50 18 48 38 L54 60 L40 52 L32 62 L24 52 L10 60 L16 38 Q14 18 32 12 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<circle cx="32" cy="32" r="10" fill="' + c + '"/><circle cx="32" cy="32" r="4.5" fill="#12081f"/>';
+    }
+    return '<svg viewBox="0 0 64 64" aria-hidden="true">' + art +
+      (locked ? '<text x="32" y="61" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">???</text>' : '') +
+      '</svg>';
+  }
+
+  /* Silueta misteriosa genérica: no revela forma, rasgos ni colores de
+     lo que aún no has derrotado (variantes y Guardianes del Bestiario). */
+  function mysterySvg() {
+    return '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+      '<path d="M32 7 Q47 12 46 30 Q52 44 48 58 L39 52 L32 59 L25 52 L16 58 Q12 44 18 30 Q17 12 32 7 Z" ' +
+      'fill="#182144" stroke="#5b6b8c" stroke-width="2.2"/>' +
+      '<circle cx="26" cy="29" r="2.6" fill="#a8b6d4"/>' +
+      '<circle cx="38" cy="29" r="2.6" fill="#a8b6d4"/>' +
+      '<text x="32" y="50" text-anchor="middle" font-size="13" font-weight="800" fill="#cbd5e1">???</text>' +
+      '</svg>';
+  }
+
+  /* Criatura del Bestiario; con `world` muestra su variante de ese mundo
+     (color, apéndices y marcas), como se ve en partida. */
+  function creatureSvg(entry, locked, world) {
+    var colors = { chaser: '#f472b6', fast: '#fb923c', shooter: '#a78bfa', tank: '#f43f5e', elite: '#fbbf24' };
+    var c = locked ? '#334155' : (world && world.palette.enemy[entry.kind]
+      ? world.palette.enemy[entry.kind] : (colors[entry.kind] || '#94a3b8'));
+    var body = '';
+    if (entry.kind === 'fast') {
+      body = '<path d="M56 32 L22 14 L30 32 L22 50 Z" fill="' + c + '"/><path d="M22 14 L10 8 L16 24 M22 50 L10 56 L16 40" fill="' + c + '" opacity=".7"/>';
+    } else if (entry.kind === 'shooter') {
+      body = '<path d="M32 8 L52 50 L12 50 Z" fill="' + c + '"/><circle cx="32" cy="38" r="11" fill="rgba(8,10,30,.75)"/>';
+    } else if (entry.kind === 'tank') {
+      body = '<path d="M32 6 L54 19 L54 45 L32 58 L10 45 L10 19 Z" fill="' + c + '"/>' +
+        '<path d="M32 18 L44 25 L44 39 L32 46 L20 39 L20 25 Z" fill="' + (locked ? '#1e293b' : 'rgba(8,10,30,.72)') + '"/>' +
+        '<path d="M14 14 Q8 4 4 12 M50 14 Q56 4 60 12" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    } else {
+      var spikes = '';
+      for (var i = 0; i < 8; i++) {
+        var a = (i / 8) * Math.PI * 2;
+        spikes += '<path d="M' + (32 + Math.cos(a) * 15) + ' ' + (32 + Math.sin(a) * 15) +
+          ' L' + (32 + Math.cos(a) * 27) + ' ' + (32 + Math.sin(a) * 27) +
+          ' L' + (32 + Math.cos(a + 0.5) * 15) + ' ' + (32 + Math.sin(a + 0.5) * 15) + ' Z" fill="' + c + '"/>';
+      }
+      body = spikes + '<circle cx="32" cy="32" r="17" fill="' + c + '"/>';
+      if (entry.kind === 'elite') {
+        body += '<path d="M20 14 L26 4 L32 12 L38 4 L44 14 L42 20 L22 20 Z" fill="' + (locked ? '#475569' : '#fde68a') + '"/>';
+      }
+    }
+    var mark = '';
+    if (world && !locked) {
+      if (world.id === 'ceniza') {
+        mark = '<path d="M18 22 L22 10 L26 22 Z M40 22 L44 12 L47 22 Z" fill="#fef3c7" opacity=".9"/>' +
+          '<circle cx="42" cy="44" r="3" fill="#fb923c"/><circle cx="22" cy="47" r="2.4" fill="#fb923c"/>';
+      } else if (world.id === 'jardin') {
+        mark = '<path d="M32 18 Q32 10 35 6" stroke="#4ade80" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="26" cy="8" rx="6" ry="3" fill="#4ade80" transform="rotate(-35 26 8)"/>' +
+          '<ellipse cx="41" cy="6" rx="6" ry="3" fill="#a3e635" transform="rotate(30 41 6)"/>' +
+          '<circle cx="21" cy="45" r="2.6" fill="#bef264"/><circle cx="44" cy="42" r="2.2" fill="#bef264"/>';
+      } else if (world.id === 'cristal') {
+        mark = '<path d="M32 2 L37 16 L32 21 L27 16 Z" fill="#e0f2fe"/>' +
+          '<path d="M16 18 L20 9 L23 18 Z M41 18 L44 9 L48 18 Z" fill="#a5f3fc" opacity=".9"/>' +
+          '<path d="M20 48 L32 41 L44 48" stroke="#e0f2fe" stroke-width="2.2" fill="none"/>';
+      } else if (world.id === 'corazon') {
+        mark = '<ellipse cx="32" cy="11" rx="11" ry="4" fill="none" stroke="#c084fc" stroke-width="2.4" transform="rotate(-16 32 11)"/>' +
+          '<circle cx="32" cy="11" r="3.4" fill="#000" stroke="#fde68a" stroke-width="1.6"/>' +
+          '<path d="M19 48 L27 42 L36 48 L45 43" stroke="#f43f5e" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+      }
+    }
+    return '<svg viewBox="0 0 64 64" aria-hidden="true">' + body + mark +
+      '<circle cx="27" cy="30" r="3.4" fill="#12081f"/><circle cx="38" cy="30" r="3.4" fill="#12081f"/>' +
+      '<circle cx="27" cy="30" r="1.5" fill="' + (locked ? '#64748b' : '#fef9c3') + '"/>' +
+      '<circle cx="38" cy="30" r="1.5" fill="' + (locked ? '#64748b' : '#fef9c3') + '"/>' +
+      (locked ? '<text x="32" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">???</text>' : '') +
+      '</svg>';
+  }
+
+  /* ---------------- Menú ---------------- */
+  function renderMenu(save) {
+    lastSave = save;
+    $('versionLabel').textContent = 'v' + AV.CONFIG.version;
+    $('menuShards').textContent = save.shards;
+    $('menuVoid').textContent = save.voidFragments;
+    var character = AV.data.characterById(save.selectedCharacter) || AV.CHARACTERS[0];
+    /* Arriba, en la pastilla de nivel: Errante actual, rama y nivel.
+       Sin línea inferior repetida. */
+    var branchId = P.chosenBranch(save, character.id);
+    var branch = branchId && AV.meta
+      ? AV.meta.branchDef(character.id, branchId) : null;
+    var wandererLabel = $('menuWandererLabel');
+    if (wandererLabel) {
+      wandererLabel.innerHTML = 'Errante Actual: <strong>' + character.name +
+        '</strong> · ' + (branch ? 'Rama: ' + branch.name : 'Sin rama') +
+        ' · Nvl <strong>' + P.wandererLevel(save) + '</strong>';
+    }
+    var progressEl = $('menuProgress');
+    if (progressEl) {
+      progressEl.textContent = '';
+      progressEl.classList.add('hidden');
+    }
+    var cp = save.continueRun;
+    var continueBtn = $('continueBtn');
+    if (cp) {
+      var cpChar = AV.data.characterById(cp.characterId) || character;
+      var cpWorld = AV.data.worldById(cp.worldId);
+      var fusions = AV.FUSIONS.filter(function (f) { return cp.build && cp.build[f.id]; }).length;
+      $('continueSummary').textContent = cpChar.name + ' · ' +
+        (cp.weekly ? 'Desafío semanal'
+          : AV.data.difficultyById(cp.difficulty || 'normal').name) + ' · ' +
+        (cpWorld ? cpWorld.name : '') + ' · Nvl ' + (1 + (cp.cardsChosen || 0)) +
+        ' · ♥ ' + Math.ceil(cp.hp) +
+        (fusions ? ' · ' + fusions + (fusions === 1 ? ' fusión' : ' fusiones') : '');
+      continueBtn.classList.remove('hidden');
+      $('playBtn').classList.remove('btn-primary');
+    } else {
+      continueBtn.classList.add('hidden');
+      $('playBtn').classList.add('btn-primary');
+    }
+    var secondBtn = $('secondLightBtn');
+    if (secondBtn) {
+      var price = P.secondLightPrice();
+      var ready = (save.secondLight || 0) >= 1;
+      secondBtn.innerHTML = ready
+        ? '☀ <strong>Segunda Luz lista</strong>'
+        : '☀ Segunda Luz · ✧ <strong>' + price + '</strong>';
+      secondBtn.classList.toggle('ready', ready);
+      secondBtn.classList.toggle('unaffordable', !ready && save.shards < price);
+      secondBtn.disabled = false;
+      secondBtn.setAttribute('aria-label', ready
+        ? 'Segunda Luz lista: ver explicación'
+        : 'Ver Segunda Luz: cuesta ' + price +
+          ' esquirlas y revive una vez con mitad de vida');
+    }
+    $('menuStats').textContent = save.stats.runs > 0
+      ? save.stats.runs + (save.stats.runs === 1 ? ' descenso · ' : ' descensos · ') +
+        save.stats.totalKills + ' enemigos derrotados · ' +
+        save.stats.bosses + (save.stats.bosses === 1 ? ' Guardián derrotado' : ' Guardianes derrotados')
+      : 'Tu primer descenso te espera en la Costa de Ceniza.';
+  }
+
+  /* Desafío semanal: misma semilla y modificadores toda la semana,
+     récord local e hitos en esquirlas. Modo aparte: no da ◆ ni
+     desbloquea dificultades. */
+  function renderWeekly(save) {
+    lastSave = save;
+    var card = $('weeklyDetails');
+    if (!card || !AV.meta) return;
+    var challenge = AV.meta.weeklyChallenge();
+    var state = save.weekly && save.weekly.weekKey === challenge.weekKey
+      ? save.weekly : null;
+    var record = state && state.bestGuardians > 0
+      ? 'Récord: ' + state.bestGuardians + '/16 Guardianes · ' +
+        U.formatTime(state.bestTime)
+      : 'Sin récord esta semana todavía.';
+    var milestones = challenge.milestones.map(function (m) {
+      var done = state && state.milestones && state.milestones[m.guardians];
+      return '<span class="weekly-milestone' + (done ? ' done' : '') + '">' +
+        (done ? '✓ ' : '') + m.guardians + ' Guardianes · ✧ ' + m.shards + '</span>';
+    }).join('');
+    card.innerHTML =
+      '<span class="weekly-head"><strong>' + challenge.name + '</strong>' +
+      '<span class="weekly-week">' + challenge.weekKey + '</span></span>' +
+      '<span class="weekly-mods">' + challenge.modifiers.map(function (m) {
+        return '<span class="weekly-mod" title="' + m.desc + '">' +
+          m.icon + ' ' + m.name + '</span>';
+      }).join('') + '</span>' +
+      '<span class="weekly-desc">' + challenge.modifiers.map(function (m) {
+        return m.desc;
+      }).join(' ') + ' Esquirlas e hitos; sin ◆ ni desbloqueo de dificultades. La Segunda Luz no funciona aquí y no se consume.</span>' +
+      '<span class="weekly-milestones">' + milestones + '</span>' +
+      '<span class="weekly-record">' + record + '</span>';
+    var startBtn = $('startWeeklyBtn');
+    if (startBtn) {
+      startBtn.setAttribute('aria-label', 'Empezar el Desafío semanal: ' +
+        challenge.modifiers.map(function (m) { return m.name; }).join(', '));
+    }
+  }
+
+  /* Segunda Luz: tocarla solo abre esta ventana. Comprar cobra; cancelar,
+     tener ya una o no llegar a ✧ no cobra nada. */
+  function renderSecondLight(save) {
+    lastSave = save;
+    var price = P.secondLightPrice();
+    var ready = (save.secondLight || 0) >= 1;
+    var affordable = save.shards >= price;
+    $('secondLightPrice').textContent = '✧ ' + price;
+    $('secondLightShards').textContent = '✧ ' + save.shards;
+    $('secondLightStatus').textContent = ready
+      ? 'Ya tienes una guardada.'
+      : affordable
+      ? 'Al confirmar se cobrarán ✧ ' + price + '.'
+      : 'Te faltan ✧ ' + (price - save.shards) + ' para comprarla.';
+    var buyBtn = $('secondLightBuyBtn');
+    buyBtn.disabled = ready || !affordable;
+    buyBtn.textContent = ready ? 'Ya la tienes' : 'Comprar · ✧ ' + price;
+  }
+
+  /* ---------------- Mundos y Guardianes ---------------- */
+  function renderWorlds(save, onSelectWorld) {
+    lastSave = save;
+    $('worldsVoid').textContent = save.voidFragments;
+    $('worldsShards').textContent = save.shards;
+    $('worldsTitle').textContent = 'Mundos hundidos';
+    $('worldsSub').textContent = 'Run normal: toca un mundo para ver sus Guardianes. Con Empezar Run recorres los 16 en orden.';
+    $('worldDetail').classList.add('hidden');
+    $('worldsActions').classList.remove('hidden');
+    var list = $('worldList');
+    list.classList.remove('hidden');
+    list.innerHTML = '';
+    AV.WORLDS.forEach(function (world, wi) {
+      var unlocked = P.isWorldUnlocked(save, wi);
+      var prog = P.worldProgress(save, wi);
+      var relic = AV.data.relicById(world.relicId);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'world-card' + (unlocked ? '' : ' locked');
+      btn.style.setProperty('--accent', world.palette.accent);
+      btn.disabled = !unlocked;
+      var pips = world.bosses.map(function (b) {
+        return '<i class="' + (P.isBossDefeated(save, b.id) ? 'on' : '') + '"></i>';
+      }).join('');
+      btn.innerHTML =
+        '<span class="world-main"><strong>' + (unlocked ? '' : '🔒 ') + world.name + '</strong>' +
+        '<span class="world-sub">' + world.subtitle + '</span>' +
+        '<span class="world-desc">' + (unlocked ? world.desc
+          : 'Derrota al Soberano del mundo anterior para abrir este mundo.') +
+        '</span></span>' +
+        '<span class="world-side"><span class="boss-pips">' + pips + '</span>' +
+        '<span class="world-prog">' + prog.done + ' / ' + prog.total + ' Guardianes</span>' +
+        '<span class="world-relic">' + (save.relics[relic.id] ? '♛ ' : '◇ ') + relic.name + '</span></span>';
+      if (unlocked) btn.addEventListener('click', function () { onSelectWorld(world.id); });
+      list.appendChild(btn);
+    });
+  }
+
+  function renderWorldDetail(save, worldId, onEndless, onBackToWorlds) {
+    var wi = AV.data.worldIndex(worldId);
+    var world = AV.WORLDS[wi];
+    var relic = AV.data.relicById(world.relicId);
+    $('worldsVoid').textContent = save.voidFragments;
+    $('worldsShards').textContent = save.shards;
+    $('worldsTitle').textContent = world.name;
+    $('worldsSub').textContent = world.subtitle + ' · Reliquia del Soberano: ' +
+      relic.icon + ' ' + relic.name + (save.relics[relic.id] ? ' (obtenida)' : '') + ' — ' + relic.desc;
+    $('worldList').classList.add('hidden');
+    /* En la lista de Guardianes no hay botones inferiores: se vuelve
+       con «← Todos los mundos» y la run se empieza desde Mundos. */
+    $('worldsActions').classList.add('hidden');
+    var detail = $('worldDetail');
+    detail.classList.remove('hidden');
+    detail.innerHTML = '';
+
+    var back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'btn btn-ghost back-link';
+    back.textContent = '← Todos los mundos';
+    back.addEventListener('click', onBackToWorlds);
+    detail.appendChild(back);
+
+    world.bosses.forEach(function (boss, bi) {
+      var state = P.bossState(save, wi, bi);
+      /* Sin spoilers: hasta derrotarlo no se ve su silueta real, su
+         nombre, su título ni sus patrones. */
+      var revealed = P.isBossRevealed(save, boss.id);
+      var row = document.createElement('div');
+      row.className = 'boss-row ' + state + (boss.final ? ' final' : '') +
+        (revealed ? '' : ' unrevealed');
+      row.style.setProperty('--accent', revealed ? boss.color : '#64748b');
+      var stateLabel = state === 'defeated' ? '✓ Derrotado'
+        : state === 'available' ? 'Sin derrotar' : '🔒 Bloqueado';
+      var record = save.endlessRecords && save.endlessRecords[boss.id];
+      var recordText = revealed && record && record.bestCycle > 0
+        ? ' · ∞ récord: ciclo ' + record.bestCycle + ' · ' + U.formatTime(record.bestTime) : '';
+      var displayName = revealed ? boss.name : '???';
+      var displayTitle = revealed ? boss.title
+        : (boss.final ? 'Soberano sin revelar' : 'Guardián sin revelar');
+      var displayDesc = revealed
+        ? boss.desc + ' · oleadas ' + boss.waveSeconds + ' s' + recordText
+        : 'Guardián ' + (bi + 1) + ' de ' + world.bosses.length + ' · ' + world.name +
+          ' · oleadas ' + boss.waveSeconds + ' s';
+      row.innerHTML =
+        '<span class="boss-orb">' + (revealed ? bossSvg(boss, world, false) : mysterySvg()) + '</span>' +
+        '<span class="boss-info"><strong>' + displayName + '</strong>' +
+        '<span class="boss-title">' + displayTitle + '</span>' +
+        '<span class="boss-desc">' + displayDesc + '</span></span>' +
+        '<span class="boss-side"><span class="boss-state">' + stateLabel + '</span></span>';
+      if (state === 'defeated') {
+        var actions = document.createElement('span');
+        actions.className = 'boss-actions';
+        var endlessBtn = document.createElement('button');
+        endlessBtn.type = 'button';
+        endlessBtn.className = 'btn boss-btn endless-btn';
+        endlessBtn.textContent = '∞ Infinito';
+        endlessBtn.setAttribute('aria-label',
+          'Modo infinito contra ' + boss.name + ': ciclos cada vez más duros, solo esquirlas');
+        endlessBtn.addEventListener('click', function () { onEndless(world.id, boss.id); });
+        actions.appendChild(endlessBtn);
+        row.appendChild(actions);
+      }
+      detail.appendChild(row);
+    });
+  }
+
+  /* ---------------- Descender: dificultad de la run completa ---------------- */
+  function renderDifficulty(save, onPick) {
+    lastSave = save;
+    var list = $('difficultyList');
+    list.innerHTML = '';
+    P.runDifficultyStates(save).forEach(function (state) {
+      var def = AV.data.difficultyById(state.id);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'difficulty-option diff-' + state.id +
+        (state.cleared ? ' cleared' : '') + (state.unlocked ? '' : ' locked');
+      btn.disabled = !state.unlocked;
+      btn.dataset.difficulty = state.id;
+      var rewardText = '◆ primera victoria completa · repetidas un tercio · run entera: ◆ ' +
+        P.runVoidTotal(state.id, true) + ' primera / ◆ ' +
+        P.runVoidTotal(state.id, false) + ' repetida' +
+        (state.id === 'hard' ? ' · esquirlas ×1,5'
+          : state.id === 'nightmare' ? ' · esquirlas ×1,85' : '');
+      var badge = state.cleared ? '✓ Completada'
+        : state.unlocked ? 'Disponible' : '🔒 ' + state.lockReason;
+      btn.innerHTML =
+        '<span class="difficulty-icon">' + def.icon + '</span>' +
+        '<span class="difficulty-main"><strong>' + def.name + '</strong>' +
+        '<span class="difficulty-desc">' + def.desc + '</span>' +
+        '<span class="difficulty-reward">' + rewardText + '</span></span>' +
+        '<span class="difficulty-badge">' + badge + '</span>';
+      btn.setAttribute('aria-label', 'Descender: run completa en ' + def.name +
+        (state.unlocked ? '' : '. Bloqueada: ' + state.lockReason));
+      if (state.unlocked) {
+        btn.addEventListener('click', function () { onPick(state.id); });
+      }
+      list.appendChild(btn);
+    });
+  }
+
+  /* ---------------- Errantes ---------------- */
+  function characterStatsLine(def) {
+    var s = {};
+    Object.keys(AV.BASE_STATS).forEach(function (k) { s[k] = AV.BASE_STATS[k]; });
+    Object.keys(def.stats).forEach(function (k) { s[k] = def.stats[k]; });
+    var bits = ['♥ ' + s.maxHp, '⚔ ' + s.damage, '➤ ' + s.speed];
+    if (s.chain > 0) bits.push('ϟ cadena');
+    if (s.blades > 0) bits.push('✿ cuchilla');
+    if (s.blast > 0) bits.push('✺ explosión');
+    if (s.critChance >= 0.15) bits.push('✦ crítico ' + Math.round(s.critChance * 100) + '%');
+    if (s.magnet >= 200) bits.push('◎ imán grande');
+    if (s.sproutMax > 0) bits.push('❀ ' + s.sproutMax + ' brotes · ☠ veneno');
+    if (s.markPower > 0) bits.push('☾ marca +' + Math.round(s.markPower * 100) + '% · perfora');
+    return bits.join(' · ');
+  }
+
+  function renderCharacters(save, onBuy, onSelect) {
+    lastSave = save;
+    $('charactersVoid').textContent = save.voidFragments;
+    var list = $('characterList');
+    list.innerHTML = '';
+    AV.CHARACTERS.forEach(function (def) {
+      var owned = P.ownsCharacter(save, def.id);
+      var selected = save.selectedCharacter === def.id;
+      var row = document.createElement('div');
+      row.className = 'char-card' + (selected ? ' selected' : '') + (owned ? '' : ' locked');
+      row.style.setProperty('--accent', def.color);
+      /* Aspecto SIEMPRE default aquí, aunque tenga rama elegida. */
+      var rec = AV.meta ? AV.meta.recommendedFor(def.id, null) : null;
+      var recLine = rec
+        ? '<span class="char-rec">★ ' + rec.skills.map(function (id) {
+            return AV.upgrades.byId(id).name;
+          }).join(' · ') + '<br>◆ Sinergia: ' + rec.fusions.map(function (id) {
+            return AV.upgrades.byId(id).name;
+          }).join(' · ') + '</span>'
+        : '';
+      row.innerHTML =
+        '<span class="char-orb">' + characterSvg(def) + '</span>' +
+        '<span class="char-info"><strong>' + def.name + ' <em>' + def.title + '</em></strong>' +
+        '<span class="char-passive">' + def.passive + '</span>' +
+        '<span class="char-stats">' + characterStatsLine(def) +
+        (owned ? ' · ◉ ' + P.wandererLevel(save, def.id) +
+          ' · Nodos ' + P.treeNodeCount(save, def.id) : '') +
+        '</span>' + recLine + '</span>';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      if (selected) {
+        btn.className = 'btn char-btn btn-primary';
+        btn.textContent = '✓ Elegido';
+        btn.disabled = true;
+      } else if (owned) {
+        btn.className = 'btn char-btn';
+        btn.textContent = 'Elegir';
+        btn.addEventListener('click', function () { onSelect(def.id); });
+      } else {
+        btn.className = 'btn char-btn' + (save.voidFragments >= def.price ? ' btn-primary' : '');
+        btn.textContent = '◆ ' + def.price;
+        btn.disabled = save.voidFragments < def.price;
+        btn.setAttribute('aria-label', 'Despertar a ' + def.name + ' por ' + def.price + ' fragmentos');
+        btn.addEventListener('click', function () { onBuy(def.id); });
+      }
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+  }
+
+
+  /* ---------------- Bestiario del Vacío (sin spoilers) ----------------
+     Una variante solo se ve si derrotaste a ese tipo en ese mundo; un
+     Guardián solo muestra su verdadera forma si ya cayó. Lo demás es
+     silueta misteriosa con «???», sin rasgos ni colores que lo revelen. */
+  var bestiaryTab = 'creatures';
+  var bestiarySave = null;
+  function renderBestiary(save, tab) {
+    /* Al abrirlo (llega el guardado) empieza en Criaturas; las pestañas
+       vuelven a pintar con el mismo guardado sin salir de la pantalla. */
+    if (save) { bestiarySave = save; if (!tab) bestiaryTab = 'creatures'; }
+    if (tab === 'creatures' || tab === 'bosses') bestiaryTab = tab;
+    save = bestiarySave;
+    if (!save) return;
+    var creatureTotal = 0, creatureFound = 0, bossTotal = 0, bossFound = 0;
+    AV.BESTIARY_COMMON.forEach(function (entry) {
+      if (entry.kind === 'elite') {
+        creatureTotal += 1;
+        if (P.isCreatureUnlocked(save, entry.id)) creatureFound += 1;
+      } else {
+        AV.WORLDS.forEach(function (w) {
+          creatureTotal += 1;
+          if (P.isVariantUnlocked(save, entry.id, w.id)) creatureFound += 1;
+        });
+      }
+    });
+    AV.WORLDS.forEach(function (world) {
+      world.bosses.forEach(function (boss) {
+        bossTotal += 1;
+        if (P.isBossRevealed(save, boss.id)) bossFound += 1;
+      });
+    });
+    document.querySelectorAll('[data-bestiary-tab]').forEach(function (btn) {
+      var active = btn.dataset.bestiaryTab === bestiaryTab;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      btn.textContent = btn.dataset.bestiaryTab === 'bosses'
+        ? 'Guardianes · ' + bossFound + '/' + bossTotal
+        : 'Criaturas · ' + creatureFound + '/' + creatureTotal;
+    });
+    $('bestiaryProgress').textContent = bestiaryTab === 'bosses'
+      ? bossFound + ' de ' + bossTotal +
+        ' Guardianes descubiertos. Cada uno muestra su verdadera forma solo cuando cae.'
+      : creatureFound + ' de ' + creatureTotal +
+        ' criaturas descubiertas. Cada variante se revela al derrotarla en su mundo.';
+    var list = $('bestiaryList');
+    list.innerHTML = '';
+
+    function groupTitle(text) {
+      var h = document.createElement('h3');
+      h.className = 'bestiary-group';
+      h.textContent = text;
+      list.appendChild(h);
+    }
+    function card(svg, name, sub, desc, open, accent, extraHtml) {
+      var div = document.createElement('div');
+      div.className = 'bestiary-card' + (open ? '' : ' locked');
+      div.style.setProperty('--accent', accent || '#64748b');
+      div.innerHTML = '<span class="bestiary-art">' + svg + '</span>' +
+        '<span class="bestiary-info"><strong>' + (open ? name : '???') + '</strong>' +
+        (sub ? '<span class="bestiary-sub">' + (open ? sub : 'Sin descubrir') + '</span>' : '') +
+        '<span class="bestiary-desc">' + desc + '</span>' + (extraHtml || '') + '</span>';
+      list.appendChild(div);
+    }
+
+    if (bestiaryTab === 'creatures') {
+    groupTitle('Criaturas del Vacío · ' + creatureFound + ' de ' + creatureTotal);
+    AV.BESTIARY_COMMON.forEach(function (entry) {
+      var open = P.isCreatureUnlocked(save, entry.id);
+      var variants = '';
+      var mainSvg = mysterySvg();
+      if (entry.kind !== 'elite') {
+        variants = '<span class="variant-row">' + AV.WORLDS.map(function (w) {
+          var seen = P.isVariantUnlocked(save, entry.id, w.id);
+          if (seen && mainSvg.indexOf('???') >= 0) mainSvg = creatureSvg(entry, false, w);
+          return '<span class="variant-thumb' + (seen ? '' : ' locked') + '" title="' +
+            (seen ? entry.name + ' en ' + w.name
+              : 'Sin descubrir en ' + w.name + ': derrótalo allí para verlo') + '">' +
+            (seen ? creatureSvg(entry, false, w) : mysterySvg()) +
+            '<em>' + ({ ceniza: 'Costa<br>de Ceniza', jardin: 'Jardín<br>Ahogado',
+              cristal: 'Ciudad<br>de Cristal', corazon: 'Corazón<br>del Vacío' }[w.id] || w.name) +
+            '</em></span>';
+        }).join('') + '</span>' +
+        '<span class="variant-note">Se descubre derrotándolo en ese mundo; ' +
+        'en cada descenso lleva el emblema del Guardián.</span>';
+      } else if (open) {
+        mainSvg = creatureSvg(entry, false);
+      }
+      card(mainSvg, entry.name, null,
+        open ? entry.desc
+          : 'Derrota a uno para descubrir su ficha.',
+        open, null, variants);
+    });
+    } else {
+    AV.WORLDS.forEach(function (world) {
+      var worldFound = world.bosses.filter(function (boss) {
+        return P.isBossRevealed(save, boss.id);
+      }).length;
+      groupTitle('Guardianes · ' + world.name + ' · ' + worldFound +
+        ' de ' + world.bosses.length);
+      world.bosses.forEach(function (boss) {
+        var open = P.isBossRevealed(save, boss.id);
+        card(open ? bossSvg(boss, world, false) : mysterySvg(),
+          boss.name, boss.title,
+          open ? AV.BOSS_BESTIARY_DESC[boss.id]
+            : 'Su verdadera forma sigue oculta. Derrota a este Guardián para revelarla.',
+          open, open ? boss.color : '#475569');
+      });
+    });
+    }
+  }
+
+  /* ---------------- Reliquias (en el Diario) y Habilidades ----------------
+     Las reliquias ya no tienen pantalla propia: se ven en el Diario.
+     Bloqueada = «???» sin revelar nombre ni mundo sin alcanzar. */
+  function renderDiaryRelics(save) {
+    var wrap = $('diaryRelics');
+    if (!wrap) return;
+    var owned = AV.RELICS.filter(function (r) { return save.relics[r.id]; }).length;
+    var html = '<h3 class="bestiary-group">Reliquias · ' + owned + ' de ' +
+      AV.RELICS.length + '</h3>';
+    AV.RELICS.forEach(function (relic) {
+      var has = !!save.relics[relic.id];
+      var world = AV.data.worldById(relic.worldId);
+      var wi = AV.data.worldIndex(relic.worldId);
+      var worldOpen = P.isWorldUnlocked(save, wi);
+      html += '<div class="relic-card' + (has ? ' owned' : ' locked') +
+        '" style="--accent:' + (has ? world.palette.accent : '#475569') + '">' +
+        '<span class="relic-icon">' + (has ? relic.icon : '🔒') + '</span>' +
+        '<span class="relic-info"><strong>' + (has ? relic.name : '???') + '</strong>' +
+        '<span>' + (has ? relic.desc + ' Se aplica siempre a todos tus Errantes.'
+          : worldOpen
+            ? 'Derrota al Soberano de ' + world.name + ' para recuperarla.'
+            : 'Un Soberano aún sin alcanzar la guarda.') +
+        '</span></span>' +
+        '<span class="relic-state">' + (has ? '✓ Activa' : 'Sellada') + '</span></div>';
+    });
+    wrap.innerHTML = html;
+  }
+
+  /* Guía simple de habilidades y fusiones, desde los mismos datos que
+     usa el juego (AV.upgrades.guide): nunca se desincroniza. Dos
+     pestañas separadas, sin lista mezclada: abre en Habilidades. */
+  var skillsFilter = 'skills';
+  var skillsSave = null;
+  function renderSkills(filter, save) {
+    if (save) skillsSave = save;
+    if (filter === 'skills' || filter === 'fusions') skillsFilter = filter;
+    document.querySelectorAll('[data-skills-filter]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.skillsFilter === skillsFilter);
+    });
+    var guide = AV.upgrades.guide();
+    var list = $('skillsList');
+    list.innerHTML = '';
+    function groupTitle(text) {
+      var h = document.createElement('h3');
+      h.className = 'bestiary-group';
+      h.textContent = text;
+      list.appendChild(h);
+    }
+    /* Recomendadas ★ y sinergias ◆ de tu Errante actual (y su rama). */
+    var curChar = skillsSave
+      ? AV.data.characterById(skillsSave.selectedCharacter) : null;
+    var curBranch = curChar && skillsSave
+      ? P.chosenBranch(skillsSave, curChar.id) : null;
+    var sub = $('skillsSub');
+    if (sub && curChar) {
+      var branchDef = curBranch && AV.meta
+        ? AV.meta.branchDef(curChar.id, curBranch) : null;
+      sub.textContent = '★ Recomendada para ' + curChar.name +
+        (branchDef ? ' (rama ' + branchDef.name + ')' : '') +
+        ' · ◆ Sinergia solo con ese Errante. Grados: Rara ×1,5, Épica ×2, Dorada ×3.';
+    }
+    if (skillsFilter === 'skills') {
+      groupTitle('Habilidades · ' + guide.skills.length);
+      guide.skills.forEach(function (sk) {
+        var recommended = curChar && AV.meta &&
+          AV.meta.isRecommended(curChar.id, curBranch, sk.id);
+        var div = document.createElement('div');
+        div.className = 'skill-card' + (recommended ? ' is-recommended' : '');
+        div.dataset.skillId = sk.id;
+        div.innerHTML =
+          '<span class="skill-icon">' + sk.icon + '</span>' +
+          '<span class="skill-info"><strong>' + sk.name +
+          ' <em class="skill-max">máx. ' + sk.max + '</em></strong>' +
+          (recommended
+            ? '<span class="rec-tag">★ Recomendada para ' + curChar.name + '</span>'
+            : '') +
+          pips(0, false, sk.max) +
+          '<span class="skill-simple">' + sk.simple + '</span>' +
+          '<span class="skill-levels">' + sk.levels + '</span>' +
+          '<span class="skill-meta">Fusiona con ' + sk.fusionWith +
+          ' → ' + sk.fusionName +
+          (sk.incompatibleWith
+            ? ' · <em class="incompatible">Incompatible con ' +
+              sk.incompatibleWith + '</em>'
+            : '') +
+          '</span></span>';
+        list.appendChild(div);
+      });
+    }
+    if (skillsFilter === 'fusions') {
+      groupTitle('Fusiones · ' + guide.fusions.length);
+      guide.fusions.forEach(function (f) {
+        var synergy = curChar && AV.meta
+          ? AV.meta.synergyFor(curChar.id, f.id) : null;
+        var synergyNames = AV.meta ? AV.meta.synergyCharacters(f.id) : [];
+        var div = document.createElement('div');
+        div.className = 'skill-card is-fusion' + (synergy ? ' is-synergy' : '');
+        div.dataset.fusionId = f.id;
+        div.dataset.fusionVisual = f.visual || '';
+        div.innerHTML =
+          '<span class="skill-icon">' + f.icon + '</span>' +
+          '<span class="skill-info"><strong>' + f.name + '</strong>' +
+          (synergy
+            ? '<span class="synergy-tag">◆ Sinergia de ' + curChar.name + '</span>'
+            : '') +
+          '<span class="skill-recipe">' + f.recipe + '</span>' +
+          '<span class="skill-simple">' + f.simple + '</span>' +
+          (synergy
+            ? '<span class="skill-synergy">' + synergy.desc + '</span>'
+            : synergyNames.length
+              ? '<span class="skill-meta">◆ Sinergia con: ' +
+                synergyNames.join(' y ') + '</span>'
+              : '') +
+          '</span>';
+        list.appendChild(div);
+      });
+    }
+  }
+
+  /* Cuadrados de build (resumen y visor de código), solo lectura. */
+  function buildSquaresHtml(build, characterId, branchId, buildGrades) {
+    var ids = Object.keys(build || {}).filter(function (id) {
+      return build[id] > 0;
+    });
+    ids.sort(function (a, b) {
+      var fa = AV.upgrades.fusionById(a) ? 1 : 0;
+      var fb = AV.upgrades.fusionById(b) ? 1 : 0;
+      if (fa !== fb) return fb - fa;
+      return (build[b] || 0) - (build[a] || 0);
+    });
+    if (!ids.length) {
+      return '<p class="pause-empty">Sin habilidades en esta build.</p>';
+    }
+    return ids.map(function (id) {
+      var u = AV.upgrades.byId(id);
+      var fusion = AV.upgrades.fusionById(id);
+      var synergy = characterId && AV.meta
+        ? AV.meta.synergyFor(characterId, id) : null;
+      var recommended = characterId && AV.meta &&
+        AV.meta.isRecommended(characterId, branchId, id);
+      var grade = buildGrades && buildGrades[id];
+      return '<span class="build-square' + (fusion ? ' is-fusion' : '') +
+        (synergy ? ' is-synergy' : '') +
+        (grade && grade.mult > 1 ? ' grade-' + grade.grade : '') +
+        '" title="' + u.name +
+        (grade && grade.mult > 1 ? ' · ' + grade.name : '') + '">' +
+        '<span class="build-square-icon">' + u.icon + '</span>' +
+        '<span class="build-square-level">' +
+        (fusion ? 'FUSIÓN' : id === 'botin' ? '×' + build[id]
+          : build[id] + '/' + AV.upgrades.maxFor(id)) + '</span>' +
+        '<span class="build-square-name">' + u.name + '</span>' +
+        (grade && grade.mult > 1
+          ? '<span class="build-square-grade">' + grade.icon + ' ' +
+            grade.name + '</span>' : '') +
+        (synergy ? '<span class="build-square-mark">◆</span>'
+          : recommended ? '<span class="build-square-mark">★</span>' : '') +
+        '</span>';
+    }).join('');
+  }
+
+  /* Ver una build pegando su código: solo lectura, no concede nada. */
+  function renderBuildCode(code, container) {
+    if (!container) return false;
+    var decoded = AV.meta ? AV.meta.decodeBuild(code) : null;
+    if (!decoded) {
+      container.innerHTML =
+        '<p class="build-code-error">Ese código no es válido. Revisa que esté completo.</p>';
+      return false;
+    }
+    var diffName = decoded.difficulty === 'weekly' ? 'Desafío semanal'
+      : decoded.difficulty === 'endless' ? 'Infinito'
+      : AV.data.difficultyById(decoded.difficulty).name;
+    container.innerHTML =
+      '<p class="build-code-head"><strong>' + decoded.characterName + '</strong>' +
+      ' · ' + (decoded.branchName ? 'Rama: ' + decoded.branchName : 'Sin rama') +
+      ' · ' + diffName + ' · solo lectura</p>' +
+      '<div class="build-squares">' +
+      buildSquaresHtml(decoded.build, decoded.characterId, decoded.branchId, decoded.buildGrades) +
+      '</div>';
+    return true;
+  }
+
+  function renderDiary(save) {
+    renderDiaryRelics(save);
+    var unlocked = AV.LORE.filter(function (e) { return save.lore[e.id]; }).length;
+    $('diaryProgress').textContent = unlocked + ' de ' + AV.LORE.length +
+      ' entradas. Se desbloquean al derrotar Guardianes y despertar Errantes.';
+    var list = $('diaryList');
+    list.innerHTML = '';
+    AV.LORE.forEach(function (entry) {
+      var open = !!save.lore[entry.id];
+      var div = document.createElement('div');
+      div.className = 'diary-entry' + (open ? '' : ' locked');
+      div.innerHTML = open
+        ? '<strong>' + entry.title + '</strong><p>' + entry.text + '</p>'
+        : '<strong>☾ Entrada sellada</strong><p>' + entry.hint + ' para leerla.</p>';
+      list.appendChild(div);
+    });
+  }
+
+  /* ---------------- Novedades ---------------- */
+  function renderChangelog() {
+    var list = $('changelogList');
+    list.innerHTML = '';
+    AV.CHANGELOG.forEach(function (entry, i) {
+      var div = document.createElement('div');
+      div.className = 'changelog-entry' + (i === 0 ? ' latest' : '');
+      div.innerHTML =
+        '<div class="changelog-head"><strong>v' + entry.version + '</strong>' +
+        '<span>' + entry.date + '</span></div><ul>' +
+        entry.items.map(function (item) { return '<li>' + item + '</li>'; }).join('') +
+        '</ul>';
+      list.appendChild(div);
+    });
+  }
+
+  /* ---------------- Árbol de Mejoras ----------------
+     De arriba abajo: el tronco empieza arriba y desciende; al final se
+     bifurca en las dos ramas, que siguen bajando en paralelo. El detalle
+     del nodo tocado va en una tarjeta fija por encima del árbol
+     (#treeDetail, sticky) y el nodo seleccionado se resalta sobre el
+     resto. Reiniciar devuelve todo lo gastado en ese Errante. */
+  var treeSelectedNode = null;
+  var treeLastArgs = null;
+  var shopTab = 'tree';
+  function setShopTab(tab) {
+    shopTab = ['tree', 'mastery', 'aura'].indexOf(tab) >= 0 ? tab : 'tree';
+    document.querySelectorAll('[data-shop-tab]').forEach(function (btn) {
+      var active = btn.dataset.shopTab === shopTab;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    var sections = { tree: 'shopTreeSection', mastery: 'shopMasterySection',
+      aura: 'shopAuraSection' };
+    Object.keys(sections).forEach(function (key) {
+      var el = $(sections[key]);
+      if (el) el.classList.toggle('hidden', key !== shopTab);
+    });
+    var subs = {
+      tree: 'Baja por el tronco y elige una rama. Se paga con ✧.',
+      mastery: 'Marcas por jugar a este Errante. Recompensa única, sin poder.',
+      aura: 'Aura cosmética con ◆. Solo aspecto, sin poder.'
+    };
+    if ($('shopSub')) $('shopSub').textContent = subs[shopTab];
+  }
+  function masteryRewardText(reward) {
+    if (!reward) return '—';
+    var bits = [];
+    if (reward.shards) bits.push('✧ +' + reward.shards);
+    if (reward.voidFragments) bits.push('◆ +' + reward.voidFragments);
+    if (reward.title) bits.push('♛ ' + reward.title);
+    return bits.join(' · ');
+  }
+  function renderMastery(save, character) {
+    var wrap = $('shopMastery');
+    if (!wrap || !AV.meta) return;
+    var state = AV.meta.masteryState(save, character.id);
+    var nextText = state.next
+      ? 'Siguiente: <strong>' + state.next.icon + ' ' + state.next.name +
+        '</strong> en ' + state.pointsToNext + ' puntos · ' +
+        masteryRewardText(state.next.reward)
+      : 'Maestría completa: <strong>♛ ' + (state.title || 'Maestro del Vacío') + '</strong>';
+    wrap.innerHTML =
+      '<div class="mastery-head" style="--mastery:' + state.tier.color + '">' +
+      '<span class="mastery-badge">' + state.tier.icon + '</span>' +
+      '<span class="mastery-head-info"><strong>' +
+      (state.tier.id === 'none' ? 'Sin maestría aún'
+        : 'Maestría ' + state.tier.name) + '</strong>' +
+      '<span>' + state.points + ' puntos · ' + character.name + '</span>' +
+      '<span class="mastery-next">' + nextText + '</span></span></div>' +
+      '<div class="mastery-bar" aria-label="Progreso de maestría">' +
+      '<i style="width:' + Math.round(state.progress * 100) + '%"></i></div>' +
+      '<div class="mastery-marks">' + state.marks.map(function (mark) {
+        return '<div class="mastery-mark"><span>' + mark.icon + ' ' +
+          mark.label + '</span><strong>' + mark.value + '</strong>' +
+          '<em>' + (mark.detail || (mark.pointsEach
+            ? '+' + mark.pointsEach + ' pts cada una' : '')) + '</em></div>';
+      }).join('') + '</div>' +
+      '<div class="mastery-tiers">' + AV.meta.MASTERY_TIERS.slice(1).map(function (tier) {
+        var claimed = !!state.claimed[tier.id];
+        var current = state.tier.id === tier.id;
+        var reached = state.points >= tier.points;
+        return '<div class="mastery-tier' + (claimed ? ' claimed' : '') +
+          (current ? ' current' : '') + (reached ? ' reached' : '') +
+          '" style="--mastery:' + tier.color + '">' +
+          '<span class="mastery-tier-icon">' + tier.icon + '</span>' +
+          '<span class="mastery-tier-info"><strong>' + tier.name +
+          '</strong><span>' + tier.points + ' puntos · ' +
+          masteryRewardText(tier.reward) + '</span></span>' +
+          '<span class="mastery-tier-state">' +
+          (claimed ? '✓ Cobrada' : reached ? 'Lista' : 'Sellada') +
+          '</span></div>';
+      }).join('') + '</div>';
+  }
+
+  function renderShop(save, onBuy, characterId, onSelectCharacter, handlers) {
+    lastSave = save;
+    characterId = characterId || save.selectedCharacter || 'kael';
+    var character = AV.data.characterById(characterId) || AV.CHARACTERS[0];
+    characterId = character.id;
+    treeLastArgs = [save, onBuy, characterId, onSelectCharacter, handlers];
+    $('shopShards').textContent = save.shards;
+    $('shopVoid').textContent = save.voidFragments;
+    var spent = P.treeSpent(save, characterId);
+    var chosen = P.chosenBranch(save, characterId);
+    var branches = P.treeBranches(characterId);
+    var chosenName = chosen
+      ? branches.filter(function (b) { return b.id === chosen; })[0].name
+      : null;
+    setShopTab(shopTab);
+    /* Hero compacto: el Errante con el aspecto de su rama actual. */
+    var aspect = AV.meta ? AV.meta.aspectFor(characterId, chosen) : null;
+    var aura = AV.meta ? AV.meta.auraForSave(save, characterId) : null;
+    var hero = $('shopHero');
+    if (hero) {
+      hero.dataset.characterId = characterId;
+      hero.dataset.branchId = chosen || '';
+      hero.dataset.aspect = aspect ? aspect.detail : 'default';
+      hero.dataset.aura = aura ? aura.detail : 'none';
+      hero.innerHTML =
+        '<span class="shop-hero-orb">' + characterSvg(character, aspect, aura) + '</span>' +
+        '<span class="shop-hero-info"><strong>' + character.name +
+        ' <em>' + character.title + '</em></strong>' +
+        '<span>◉ Nivel del Errante ' + P.wandererLevel(save, characterId) +
+        ' · ' + (chosenName ? 'Rama: ' + chosenName : 'Sin rama') +
+        (AV.meta ? ' · Maestría ' +
+          AV.meta.masteryState(save, characterId).tier.name : '') + '</span>' +
+        '<span class="shop-hero-aspect">' + (aspect
+          ? 'Aspecto: ' + aspect.name
+          : 'Aspecto default: elige rama para cambiarlo') +
+        (aura ? ' · ' + aura.name : '') + '</span></span>';
+    }
+    var resetBtn = $('resetTreeBtn');
+    resetBtn.textContent = spent > 0
+      ? '↺ Reiniciar árbol · devuelve ✧ ' + spent
+      : '↺ Reiniciar árbol';
+    resetBtn.disabled = spent <= 0;
+
+    /* Sumidero de Mejoras: aura cosmética con ◆. La Segunda Luz
+       vive solo en el menú principal. */
+    var auraWrap = $('shopAura');
+    if (auraWrap && AV.meta) {
+      var auraDef = AV.meta.auraDef(characterId);
+      var ownsAura = P.ownsAura(save, characterId);
+      var auraOn = P.auraEquipped(save, characterId);
+      auraWrap.innerHTML =
+        '<span class="sink-icon" style="--accent:' + auraDef.color + '">✦</span>' +
+        '<span class="sink-info"><strong>' + auraDef.name + '</strong>' +
+        '<span>' + auraDef.desc + ' Solo cosmética, sin poder.</span></span>';
+      var auraBtn = document.createElement('button');
+      auraBtn.type = 'button';
+      auraBtn.className = 'btn sink-btn' + (!ownsAura && save.voidFragments >= auraDef.price ? ' btn-primary' : '');
+      auraBtn.textContent = ownsAura ? (auraOn ? 'Quitar' : 'Equipar')
+        : '◆ ' + auraDef.price;
+      auraBtn.disabled = !ownsAura && save.voidFragments < auraDef.price;
+      auraBtn.setAttribute('aria-label', ownsAura
+        ? (auraOn ? 'Quitar ' : 'Equipar ') + auraDef.name + ' de ' + character.name
+        : 'Comprar ' + auraDef.name + ' para ' + character.name +
+          ' por ' + auraDef.price + ' fragmentos');
+      auraBtn.addEventListener('click', function () {
+        if (!handlers) return;
+        if (ownsAura) { if (handlers.onToggleAura) handlers.onToggleAura(characterId); }
+        else if (handlers.onBuyAura) handlers.onBuyAura(characterId);
+      });
+      auraWrap.appendChild(auraBtn);
+    }
+    var switcher = $('shopCharacters');
+    switcher.innerHTML = '';
+    AV.CHARACTERS.forEach(function (def) {
+      var owned = P.ownsCharacter(save, def.id);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shop-char-btn' + (def.id === characterId ? ' active' : '') +
+        (owned ? '' : ' locked');
+      btn.style.setProperty('--accent', def.color);
+      btn.disabled = !owned;
+      var defMastery = owned && AV.meta
+        ? AV.meta.masteryState(save, def.id).tier : null;
+      btn.innerHTML = '<span class="shop-char-dot"></span>' + def.name +
+        (owned ? ' <em>◉ ' + P.wandererLevel(save, def.id) +
+          (defMastery && defMastery.id !== 'none'
+            ? ' ' + defMastery.icon : '') + '</em>' : ' 🔒');
+      btn.setAttribute('aria-label', owned
+        ? 'Ver el árbol de ' + def.name
+        : def.name + ' aún sin despertar');
+      if (owned && onSelectCharacter) {
+        btn.addEventListener('click', function () {
+          treeSelectedNode = null;
+          onSelectCharacter(def.id);
+        });
+      }
+      switcher.appendChild(btn);
+    });
+
+    renderMastery(save, character);
+    /* Nodo seleccionado por defecto: el siguiente comprable. */
+    var allNodes = AV.UPGRADE_TREE.trunk.slice();
+    branches.forEach(function (b) { allNodes = allNodes.concat(b.nodes); });
+    var selectedValid = treeSelectedNode && allNodes.some(function (n) {
+      return n.id === treeSelectedNode;
+    });
+    if (!selectedValid) {
+      var next = allNodes.filter(function (n) {
+        return P.treeNodeState(save, characterId, n.id).state === 'available';
+      })[0];
+      treeSelectedNode = next ? next.id : allNodes[0].id;
+    }
+
+    function nodeButton(node, branchColor) {
+      var st = P.treeNodeState(save, characterId, node.id);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tree-node ' + st.state +
+        (node.id === treeSelectedNode ? ' selected' : '');
+      if (branchColor) btn.style.setProperty('--accent', branchColor);
+      btn.dataset.nodeId = node.id;
+      btn.innerHTML = '<span class="tree-node-icon">' +
+        (st.state === 'owned' ? '✓' : node.icon) + '</span>' +
+        '<span class="tree-node-cost">' +
+        (st.state === 'owned' ? 'Tuyo' : '✧ ' + node.cost) + '</span>';
+      btn.setAttribute('aria-label', node.name + '. ' + node.desc +
+        (st.state === 'owned' ? ' Ya comprado.'
+          : st.state === 'available' ? ' Cuesta ' + node.cost + ' esquirlas.'
+          : ' Bloqueado: ' + st.reason));
+      btn.addEventListener('click', function () {
+        /* El detalle fijo puede cambiar de alto al cambiar de nodo:
+           compensamos el scroll para que el nodo tocado no salte ni
+           quede tapado por la tarjeta. */
+        var panel = document.querySelector('#shopScreen .panel');
+        var detailEl = $('treeDetail');
+        var beforeH = detailEl ? detailEl.offsetHeight : 0;
+        var beforeTop = panel ? panel.scrollTop : 0;
+        treeSelectedNode = node.id;
+        renderShop.apply(null, treeLastArgs);
+        if (panel && detailEl) {
+          panel.scrollTop = beforeTop + (detailEl.offsetHeight - beforeH);
+        }
+      });
+      return btn;
+    }
+
+    var wrap = $('treeWrap');
+    wrap.innerHTML = '';
+    var tree = document.createElement('div');
+    tree.className = 'upgrade-tree';
+    /* De arriba abajo: primero el tronco en su orden natural… */
+    var trunkEl = document.createElement('div');
+    trunkEl.className = 'tree-trunk';
+    var trunkTitle = document.createElement('div');
+    trunkTitle.className = 'tree-branch-title trunk-title';
+    trunkTitle.textContent = 'Tronco';
+    trunkEl.appendChild(trunkTitle);
+    AV.UPGRADE_TREE.trunk.forEach(function (node) {
+      trunkEl.appendChild(nodeButton(node, character.color));
+    });
+    tree.appendChild(trunkEl);
+    /* …luego la bifurcación… */
+    var fork = document.createElement('div');
+    fork.className = 'tree-fork';
+    fork.setAttribute('aria-hidden', 'true');
+    tree.appendChild(fork);
+    /* …y las dos ramas bajando en paralelo, etiqueta sobre cada columna. */
+    var branchesEl = document.createElement('div');
+    branchesEl.className = 'tree-branches';
+    branches.forEach(function (branch) {
+      var col = document.createElement('div');
+      col.className = 'tree-branch' +
+        (chosen && chosen !== branch.id ? ' branch-locked' : '') +
+        (chosen === branch.id ? ' branch-chosen' : '');
+      col.style.setProperty('--accent', branch.color);
+      var title = document.createElement('div');
+      title.className = 'tree-branch-title';
+      title.textContent = branch.icon + ' ' + branch.name +
+        (chosen && chosen !== branch.id ? ' 🔒' : '');
+      col.appendChild(title);
+      branch.nodes.forEach(function (node) {
+        col.appendChild(nodeButton(node, branch.color));
+      });
+      branchesEl.appendChild(col);
+    });
+    tree.appendChild(branchesEl);
+    wrap.appendChild(tree);
+
+    /* Detalle del nodo tocado + compra. */
+    var detail = $('treeDetail');
+    var found = P.treeNodeById(characterId, treeSelectedNode);
+    var selState = P.treeNodeState(save, characterId, treeSelectedNode);
+    var sel = found.node;
+    var where = found.kind === 'trunk'
+      ? 'Tronco' : 'Rama ' + found.branch.name;
+    detail.innerHTML =
+      '<div class="tree-detail-head"><span class="tree-detail-icon">' +
+      sel.icon + '</span><span><strong>' + sel.name + '</strong>' +
+      '<span class="tree-detail-where">' + where + ' de ' + character.name +
+      '</span></span></div>' +
+      '<p>' + sel.desc + '</p>' +
+      (selState.state === 'owned'
+        ? '<p class="tree-detail-state owned">✓ Ya es tuyo.</p>'
+        : selState.state === 'locked'
+          ? '<p class="tree-detail-state locked">🔒 ' + selState.reason + '</p>'
+          : save.shards < sel.cost
+            ? '<p class="tree-detail-state locked">Te faltan esquirlas ✧: ' +
+              'tienes ' + save.shards + ' y cuesta ' + sel.cost + '.</p>'
+            : '');
+    if (selState.state === 'available') {
+      var buy = document.createElement('button');
+      buy.type = 'button';
+      buy.className = 'btn btn-primary tree-buy-btn';
+      buy.textContent = 'Comprar por ✧ ' + sel.cost;
+      buy.disabled = save.shards < sel.cost;
+      buy.setAttribute('aria-label',
+        'Comprar ' + sel.name + ' para ' + character.name +
+        ' por ' + sel.cost + ' esquirlas');
+      buy.addEventListener('click', function () {
+        onBuy(sel.id, characterId);
+      });
+      detail.appendChild(buy);
+    }
+  }
+
+  /* ---------------- Cartas y HUD ---------------- */
+  function renderCards(run, cards, onPick) {
+    $('levelTitle').textContent = '¡Nvl ' + (AV.engine.experienceLevel(run) + 1) + '!';
+    var row = $('cardRow');
+    row.innerHTML = '';
+    cards.forEach(function (card) {
+      var level = run.build[card.id] || 0;
+      var fusion = AV.upgrades.fusionById(card.id);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      /* Guía sin forzar: ★ recomendada y ◆ sinergia de tu Errante. */
+      var synergy = AV.meta
+        ? AV.meta.synergyFor(run.character.id, card.id) : null;
+      var recommended = AV.meta &&
+        AV.meta.isRecommended(run.character.id, run.branchId, card.id);
+      var grade = AV.upgrades.gradeById(card.grade);
+      btn.className = 'upgrade-card' + (fusion ? ' fusion-card' : '') +
+        (synergy ? ' synergy-card' : '') +
+        (recommended ? ' recommended-card' : '') +
+        ' grade-' + grade.id;
+      btn.dataset.cardId = card.id;
+      btn.dataset.grade = grade.id;
+      var desc, levelLine, hint = '';
+      var gradeBadge = '<span class="card-badge grade-badge grade-' +
+        grade.id + '">' + grade.icon + ' ' + grade.name +
+        (grade.mult > 1 ? ' ×' + String(grade.mult).replace('.', ',') : '') +
+        '</span>';
+      var badge = gradeBadge + (synergy
+        ? '<span class="card-badge synergy-badge">◆ Sinergia de ' +
+          run.character.name + '</span>'
+        : recommended
+          ? '<span class="card-badge rec-badge">★ Recomendada para ' +
+            run.character.name + '</span>'
+          : '');
+      if (fusion) {
+        desc = AV.upgrades.descForCard(card, 1);
+        levelLine = '<span class="fusion-tag">★ FUSIÓN ★</span> ' +
+          fusion.pair.map(function (pid) {
+            return AV.upgrades.byId(pid).name + ' ' + AV.upgrades.maxFor(pid) +
+              '/' + AV.upgrades.maxFor(pid);
+          }).join(' + ');
+        hint = 'Sustituye a ambas, conserva sus efectos y libera espacio de build.' +
+          (synergy ? '<br><span class="card-synergy">' + synergy.desc + '</span>' : '');
+      } else {
+        var cardMax = AV.upgrades.maxFor(card.id);
+        var next = Math.min(cardMax, level + 1);
+        desc = AV.upgrades.descForCard(card, next);
+        levelLine = (level === 0 ? 'Nueva · ' : 'Nivel ' + level + ' → ' + next + ' · ') +
+          pips(level, true, cardMax) + ' <span class="card-max">máx. ' + cardMax + '</span>';
+        if (card.fusionWith) {
+          var partner = AV.upgrades.byId(card.fusionWith);
+          hint = 'Fusiona con ' + partner.name + ' al máximo (' +
+            (run.build[card.fusionWith] || 0) + '/' +
+            AV.upgrades.maxFor(card.fusionWith) + ')';
+        }
+        var oppId = AV.upgrades.incompatibleWith(card.id);
+        if (oppId) {
+          hint += (hint ? '<br>' : '') +
+            '<span class="incompatible">Incompatible con ' +
+            AV.upgrades.byId(oppId).name + '</span>';
+        }
+      }
+      btn.innerHTML =
+        '<span class="card-icon">' + card.icon + '</span>' +
+        '<span class="card-main">' + badge + '<strong>' + card.name + '</strong>' +
+        '<span class="card-desc">' + desc + '</span>' +
+        '<span class="card-level">' + levelLine + '</span>' +
+        (hint ? '<span class="card-hint">' + hint + '</span>' : '') + '</span>';
+      btn.setAttribute('aria-label', card.name + ', carta ' + grade.name +
+        (grade.mult > 1 ? ' por ' + String(grade.mult).replace('.', ',') : '') +
+        '. ' + desc);
+      btn.addEventListener('click', function () { onPick(card); });
+      row.appendChild(btn);
+    });
+    var reroll = $('rerollBtn');
+    reroll.classList.toggle('hidden', run.rerolls <= 0);
+    reroll.textContent = '↻ Cambiar las 3 cartas (' + run.rerolls + ')';
+  }
+
+  var pickupTimer = null;
+  function showPickup(text) {
+    var el = $('pickupToast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('hidden');
+    if (pickupTimer) clearTimeout(pickupTimer);
+    pickupTimer = setTimeout(function () { el.classList.add('hidden'); }, 2600);
+  }
+
+  function encounterContext(run) {
+    var parts = [];
+    if (run.weekly) parts.push('☾ Semanal');
+    if (run.endless) parts.push('∞ Ciclo ' + run.cycle);
+    if (run.difficulty !== 'normal') parts.push(run.difficultyDef.name);
+    return parts.join(' · ');
+  }
+
+  function setEncounterHead(role, isMini, name, suffix, status, value) {
+    var roleEl = $('bossProgressRole');
+    roleEl.textContent = role;
+    roleEl.className = 'encounter-role ' + (isMini ? 'is-mini' : 'is-boss');
+    $('bossProgressName').textContent = name || '';
+    $('bossProgressSuffix').textContent = suffix
+      ? (name ? '· ' + suffix : suffix) : '';
+    $('bossProgressTime').textContent = status || '';
+    $('bossProgressValue').textContent = value || '';
+  }
+
+  /* Texto accesible de la barra. Antes de aparecer, un Guardián nunca
+     derrotado no muestra su nombre: solo JEFE. Al aparecer se revela. */
+  function objectiveText(run, mini) {
+    var revealed = !!run.bossRevealed;
+    var bossName = revealed || run.boss ? run.bossDef.name : '';
+    var bossLabel = bossName ? 'JEFE · ' + bossName : 'JEFE';
+    var bossLeft = Math.max(0, run.bossAt - run.segmentTime);
+    if (run.breatherTimer > 0) {
+      return 'Siguiente ' + bossLabel + ' en ' +
+        U.formatTime(Math.ceil(run.breatherTimer));
+    }
+    if (run.bossDeath || run.bossDefeated) return bossLabel + ' derrotado';
+    if (run.boss && !run.boss.dead) {
+      var phase = run.boss.phase || 1;
+      return bossLabel + ' · Fase ' + ['I', 'II', 'III'][phase - 1] +
+        ((run.boss.invulnerableTimer > 0 || run.boss.phaseTransitionTimer > 0)
+          ? ' · INMUNE' : '');
+    }
+    if (mini && mini.state === 'alive') {
+      return 'MINI-JEFE · ' + mini.name + ' · JEFE en ' +
+        U.formatTime(Math.ceil(bossLeft));
+    }
+    if (mini && mini.state === 'pending') {
+      return 'MINI-JEFE en ' + U.formatTime(Math.ceil(mini.inSeconds)) +
+        ' · ' + bossLabel + ' en ' + U.formatTime(Math.ceil(bossLeft));
+    }
+    return bossLabel + ' en ' + U.formatTime(Math.ceil(bossLeft));
+  }
+
+  function updateHud(run) {
+    var hpPct = Math.max(0, Math.min(100, (run.hp / run.stats.maxHp) * 100));
+    $('hpFill').style.width = hpPct + '%';
+    $('hpText').textContent = Math.ceil(run.hp) + ' / ' + Math.round(run.stats.maxHp);
+    document.querySelector('.hp-bar').classList.toggle('low', hpPct < 28);
+    $('xpFill').style.width = Math.min(100, (run.xp / run.xpNext) * 100) + '%';
+    $('xpText').textContent = 'Nvl ' + AV.engine.experienceLevel(run);
+    $('killCount').textContent = '☠ ' + run.kills;
+    var secondHud = $('secondLightHud');
+    if (secondHud) {
+      secondHud.classList.toggle('hidden', !run.secondLight);
+      secondHud.title = 'Segunda Luz lista: revives una vez con mitad de vida';
+    }
+
+    /* Barra superior de encuentro:
+       - Oleadas: línea de tiempo gruesa, MINI-JEFE en su marca y JEFE
+         al final, cada uno con icono, etiqueta y cuenta atrás.
+       - Mini-jefe vivo: la barra principal pasa a su vida y debajo
+         queda la línea de tiempo fina hasta el JEFE.
+       - Jefe vivo: vida del JEFE con marcas de fase 66/33.
+       Sin spoilers: si el Guardián nunca ha caído, antes de aparecer
+       solo pone JEFE, sin nombre. */
+    var progress = $('bossProgress');
+    var mini = AV.engine.miniBossState ? AV.engine.miniBossState(run) : null;
+    var revealed = !!run.bossRevealed;
+    var bossName = revealed || run.boss ? run.bossDef.name : '';
+    var context = encounterContext(run);
+    var bossLeft = Math.max(0, run.bossAt - run.segmentTime);
+    var timelinePct = Math.max(0, Math.min(100,
+      AV.engine.bossProgress(run) * 100));
+    var bossAlive = !!(run.boss && !run.boss.dead);
+    var miniAlive = !bossAlive && !run.bossDeath && !run.bossDefeated &&
+      run.breatherTimer <= 0 && mini && mini.state === 'alive';
+    progress.classList.remove('is-waves', 'is-mini', 'is-boss', 'is-done',
+      'is-breather', 'is-immune', 'phase-2', 'phase-3');
+    $('encounterTimelineFill').style.width = timelinePct.toFixed(1) + '%';
+    progress.setAttribute('aria-label', objectiveText(run, mini));
+
+    if (bossAlive) {
+      var phase = run.boss.phase || 1;
+      var bossHpPct = Math.max(0, Math.min(100,
+        (run.boss.hp / run.boss.maxHp) * 100));
+      var immune = run.boss.invulnerableTimer > 0 ||
+        run.boss.phaseTransitionTimer > 0;
+      progress.classList.add('is-boss');
+      if (phase === 2) progress.classList.add('phase-2');
+      if (phase === 3) progress.classList.add('phase-3');
+      if (immune) progress.classList.add('is-immune');
+      setEncounterHead(
+        (run.bossDef.final ? '♛ JEFE' : 'JEFE'), false, bossName, context,
+        immune ? 'INMUNE · FASE ' + ['I', 'II', 'III'][phase - 1]
+          : run.boss.shieldTimer > 0
+            ? '🛡 ESCUDO · ' + Math.ceil(bossHpPct) + '%'
+            : 'FASE ' + ['I', 'II', 'III'][phase - 1] + ' · ' +
+              Math.ceil(bossHpPct) + '%',
+        immune ? 'INMUNE' : Math.ceil(bossHpPct) + '%');
+      $('bossProgressFill').style.width = bossHpPct.toFixed(1) + '%';
+    } else if (run.bossDeath || run.bossDefeated) {
+      progress.classList.add('is-done');
+      setEncounterHead('JEFE', false, bossName,
+        context ? 'DERROTADO · ' + context : 'DERROTADO', '✓', '0%');
+      $('bossProgressFill').style.width = '0%';
+    } else if (run.breatherTimer > 0) {
+      progress.classList.add('is-breather');
+      setEncounterHead('JEFE', false, bossName,
+        context ? 'SIGUIENTE · ' + context : 'SIGUIENTE',
+        'en ' + U.formatTime(Math.ceil(run.breatherTimer)), '');
+      $('bossProgressFill').style.width = '0%';
+    } else if (miniAlive) {
+      var miniHpPct = Math.max(0, Math.min(100, mini.hpPct * 100));
+      progress.classList.add('is-mini');
+      setEncounterHead('MINI-JEFE', true, mini.name, context,
+        'JEFE en ' + U.formatTime(Math.ceil(bossLeft)),
+        Math.ceil(miniHpPct) + '%');
+      $('bossProgressFill').style.width = miniHpPct.toFixed(1) + '%';
+    } else {
+      progress.classList.add('is-waves');
+      setEncounterHead('JEFE', false, bossName, context,
+        'JEFE en ' + U.formatTime(Math.ceil(bossLeft)), '');
+      $('bossProgressFill').style.width = timelinePct.toFixed(1) + '%';
+    }
+
+    /* Marcas de la línea de tiempo. Al superar el mini-jefe queda ✓;
+       el siguiente evento pulsa. Con el jefe en pantalla se ocultan y
+       quedan las etiquetas de fase bajo sus marcas 66/33. */
+    var miniMark = $('miniBossMark');
+    var bossMark = $('bossTimelineMark');
+    var showMarks = !bossAlive && !run.bossDeath && !run.bossDefeated &&
+      run.breatherTimer <= 0 && !!mini;
+    miniMark.classList.toggle('hidden', !showMarks);
+    bossMark.classList.toggle('hidden', !showMarks);
+    if (showMarks) {
+      var miniDone = mini.state === 'done' || mini.state === 'gone';
+      miniMark.style.left = 'calc(var(--encounter-side-pad) + ' +
+        '(100% - (var(--encounter-side-pad) * 2)) * ' + mini.mark + ')';
+      miniMark.classList.toggle('is-done', miniDone);
+      miniMark.classList.toggle('is-alive', mini.state === 'alive');
+      miniMark.classList.toggle('is-next', mini.state === 'pending');
+      $('miniBossMarkIcon').textContent = miniDone ? '✓' : '◆';
+      $('miniBossMarkLabel').textContent = miniDone
+        ? 'MINI-JEFE ✓'
+        : mini.state === 'alive' ? 'MINI-JEFE'
+        : 'MINI-JEFE · ' + U.formatTime(Math.ceil(mini.inSeconds));
+      bossMark.classList.toggle('is-next', miniDone);
+      bossMark.classList.remove('is-done', 'is-alive');
+      $('bossMarkIcon').textContent = '☠';
+      $('bossMarkLabel').textContent = 'JEFE';
+    }
+
+    var announce = $('announce');
+    if (run.announce && run.time < run.announce.until) {
+      announce.innerHTML = run.announce.text +
+        (run.announce.sub ? '<span class="announce-sub">' + run.announce.sub + '</span>' : '');
+      announce.classList.remove('hidden');
+    } else {
+      announce.classList.add('hidden');
+    }
+
+    /* Botón de esquiva que se rellena de abajo arriba mientras vuelve
+       la siguiente carga; lleno y brillante cuando está lista. */
+    var total = AV.CONFIG.dashCooldown * run.stats.dashCdMult;
+    var dashFillPct;
+    if (run.dashStock >= run.stats.dashCharges) dashFillPct = 100;
+    else if (run.dashRecharge > 0) {
+      dashFillPct = (1 - run.dashRecharge / total) * 100;
+    } else dashFillPct = run.dashStock > 0 ? 100 : 0;
+    dashFillPct = Math.max(0, Math.min(100, dashFillPct));
+    $('dashCooldown').style.height = dashFillPct.toFixed(1) + '%';
+    var dashBtn = $('dashBtn');
+    dashBtn.classList.toggle('ready', run.dashStock > 0);
+    dashBtn.classList.toggle('cooling', run.dashStock <= 0);
+    dashBtn.classList.toggle('dashing',
+      run.dashTimer > 0 || (run.dashGraceTimer || 0) > 0);
+    dashBtn.setAttribute('aria-label', run.dashStock > 0
+      ? 'Esquivar, lista' + (run.stats.dashCharges > 1
+        ? ' (' + run.dashStock + ' de ' + run.stats.dashCharges + ' cargas)' : '')
+      : 'Esquivar, vuelve en ' + Math.max(0, run.dashRecharge).toFixed(1) + ' segundos');
+    $('dashLabel').textContent = run.dashStock <= 0
+      ? 'ESQUIVA ' + Math.max(0, run.dashRecharge).toFixed(1)
+      : run.stats.dashCharges > 1
+        ? 'ESQUIVA ' + '●'.repeat(run.dashStock) +
+          '○'.repeat(run.stats.dashCharges - run.dashStock)
+        : 'ESQUIVA';
+  }
+
+  /* ---------------- Victoria y fin ---------------- */
+  function rewardLines(result) {
+    if (!result) return '';
+    var lines = [];
+    if (result.shards) {
+      lines.push('<button class="reward-line shards currency-btn" type="button" data-currency="shards">✧ +' +
+        result.shards + ' esquirlas aseguradas</button>');
+    }
+    if (result.voidFragments > 0) {
+      lines.push('<button class="reward-line void currency-btn" type="button" data-currency="void">◆ +' +
+        result.voidFragments + ' Fragmentos del Vacío · ' +
+        (result.firstTime ? 'primera victoria' : 'repetida · un tercio') +
+        (result.difficulty && result.difficulty !== 'normal'
+          ? ' (' + AV.data.difficultyById(result.difficulty).name + ')'
+          : '') + '</button>');
+    }
+    if (result.weeklyMilestone) {
+      lines.push('<div class="reward-line unlock">☾ Hito semanal: ' +
+        result.weeklyMilestone.guardians + ' Guardianes · ✧ +' +
+        result.weeklyMilestone.shards + ' extra</div>');
+    }
+    if (result.relic) {
+      lines.push('<div class="reward-line relic">♛ Reliquia recuperada: <strong>' +
+        result.relic.name + '</strong><span>' + result.relic.desc + '</span></div>');
+    }
+    if (result.unlockedWorld) {
+      lines.push('<div class="reward-line unlock">▼ Nuevo mundo abierto: <strong>' +
+        result.unlockedWorld.name + '</strong> — ' + result.unlockedWorld.subtitle + '</div>');
+    }
+    if (result.completedAll && !result.runCompleted) {
+      lines.push('<div class="reward-line unlock">★ Fin del descenso conocido. Has conquistado los 4 mundos.</div>');
+    }
+    if (result.firstTime && result.difficulty === 'normal') {
+      lines.push('<div class="reward-line lore">☾ Nueva entrada en el Diario del Vacío</div>');
+    }
+    if (result.bestiaryNew) {
+      lines.push('<div class="reward-line lore">☠ Nueva ficha en el Bestiario del Vacío</div>');
+    }
+    (result.masteryUnlocks || []).forEach(function (unlock) {
+      lines.push('<div class="reward-line unlock">' + unlock.icon +
+        ' Maestría ' + unlock.name + ': ✧ +' + unlock.shards +
+        (unlock.voidFragments ? ' · ◆ +' + unlock.voidFragments : '') +
+        (unlock.title ? ' · ♛ ' + unlock.title : '') + '</div>');
+    });
+    if (result.runCompleted) {
+      lines.push('<div class="reward-line unlock">★ Run ' +
+        AV.data.difficultyById(result.difficulty).name + ' completada: los 16 Guardianes en una misma run' +
+        (result.unlockedDifficulty
+          ? '. Se abre <strong>' + AV.data.difficultyById(result.unlockedDifficulty).name + '</strong>'
+          : '. Ya es tu marca más alta') + '</div>');
+    }
+    return lines.join('');
+  }
+
+  function showVictory(run, result, next) {
+    $('victorySaved').classList.toggle('hidden',
+      !(result && result.continueSaved));
+    var diffName = run.weekly ? 'Desafío semanal' : run.difficultyDef.name;
+    $('victoryKicker').textContent = !next && result && result.runCompleted
+      ? '★ RUN ' + diffName.toUpperCase() + ' COMPLETADA ★'
+      : run.bossDef.final ? '♛ SOBERANO DERROTADO · ' + diffName.toUpperCase() + ' ♛'
+      : 'GUARDIÁN DERROTADO · ' + diffName.toUpperCase();
+    $('victoryTitle').textContent = '¡' + run.bossDef.name + ' ha caído!';
+    $('victoryText').textContent = next
+      ? 'El botín ya es tuyo. Si sigues ahora, tu vida y tu build se quedan como están. Guardián ' +
+        run.bossesDefeatedInRun + ' de 16 en esta run.'
+      : result && result.runCompleted
+        ? 'El botín ya es tuyo. Has derrotado a los 16 Guardianes en una misma run ' + diffName + '.'
+        : 'El botín ya es tuyo. No queda ningún Guardián más hondo en esta run.';
+    $('victoryRewards').innerHTML = rewardLines(result);
+    bindCurrencyButtons($('victoryRewards'));
+    var hp = Math.max(0, Math.ceil(run.hp)) + ' / ' + Math.round(run.stats.maxHp);
+    $('victoryNext').innerHTML = next
+      ? '<span>Siguiente: <strong>' + (next.revealed ? next.boss.name : '???') +
+        '</strong> · ' + next.world.name + ' · ' + diffName + '</span>' +
+        '<span>Tu vida: <strong>♥ ' + hp + '</strong> · Nvl ' + AV.engine.experienceLevel(run) + ' · Nivel del Errante ' + (result && result.wandererLevel ? result.wandererLevel : '—') + '</span>'
+      : '<span>Tu vida: <strong>♥ ' + hp + '</strong> · Nvl ' + AV.engine.experienceLevel(run) + ' · Nivel del Errante ' + (result && result.wandererLevel ? result.wandererLevel : '—') + '</span>';
+    $('victoryContinueBtn').classList.toggle('hidden', !next);
+    if (next) {
+      $('victoryContinueBtn').textContent = '▼ Seguir descendiendo';
+      $('victoryExitBtn').textContent = '💾 Guardar progreso';
+      $('victoryExitBtn').className = 'btn';
+    } else {
+      $('victoryExitBtn').textContent = 'Volver al menú';
+      $('victoryExitBtn').className = 'btn btn-primary btn-big';
+    }
+  }
+
+  /* Resumen de run: muerte, huida, run completada, semanal o infinito.
+     Build en cuadrados, fusiones, daño, tiempo, récord y código. */
+  var lastBuildCode = '';
+  function showEnd(summary) {
+    var endless = summary.mode === 'endless';
+    var weekly = summary.mode === 'weekly';
+    var modeName = endless ? 'Infinito' : weekly
+      ? 'Desafío semanal' : summary.difficultyName;
+    $('endKicker').textContent = endless ? '∞ FIN DEL MODO INFINITO ∞'
+      : weekly ? '☾ FIN DEL DESAFÍO SEMANAL ☾'
+      : 'RESUMEN DE LA RUN · ' + modeName.toUpperCase();
+    $('endTitle').textContent =
+      summary.cause === 'victory' ? '★ ¡Run completada! ★'
+      : summary.cause === 'flee' ? 'Has huido'
+      : endless ? 'El ciclo te ha vencido' : 'Has caído';
+    if (summary.cause === 'victory') {
+      $('endCause').textContent = weekly
+        ? 'Has derrotado a los 16 Guardianes del desafío de esta semana.'
+        : 'Has derrotado a los 16 Guardianes en una misma run ' +
+          summary.difficultyName + '. El botín ya es tuyo.';
+    } else if (summary.cause === 'flee') {
+      $('endCause').textContent =
+        'La run termina aquí. Lo asegurado de Guardianes anteriores se queda.';
+    } else if (endless) {
+      $('endCause').textContent = summary.cyclesCleared > 0
+        ? 'Completaste ' + summary.cyclesCleared +
+          (summary.cyclesCleared === 1 ? ' ciclo' : ' ciclos') + ' contra ' + summary.bossName +
+          '. Lo asegurado es tuyo; el Guardián seguirá regresando más duro.'
+        : summary.bossName + ' aguantó el primer ciclo.';
+    } else if (summary.bossesDefeated > 0) {
+      $('endCause').textContent = 'Caíste ante ' +
+        (summary.bossRevealed ? summary.bossName : 'el Guardián') + ' en ' + summary.worldName +
+        ' (' + modeName + '). La run termina aquí: lo asegurado de Guardianes anteriores se queda y el botín de este descenso se pierde.';
+    } else {
+      $('endCause').textContent = (summary.bossRevealed ? summary.bossName : 'El Guardián') +
+        ' sigue guardando ' + summary.worldName +
+        '. Sin derrotarlo no hay Fragmentos del Vacío ni botín de este descenso.';
+    }
+    /* Quién y con qué rama/aspecto. */
+    var who = $('endWho');
+    if (who) {
+      who.innerHTML = '<strong>' + summary.characterName + '</strong> · ' +
+        (summary.branchName ? 'Rama: ' + summary.branchName : 'Sin rama') +
+        (summary.aspectName ? ' · ' + summary.aspectName : '') +
+        (summary.auraName ? ' · ' + summary.auraName : '') +
+        ' · ' + modeName +
+        (weekly && summary.weekly
+          ? ' · ' + summary.weekly.modifiers.join(' · ') : '');
+    }
+    $('endShards').textContent = '+' + summary.shards;
+    $('endVoid').textContent = '+' + summary.voidFragments;
+    $('endVoidWrap').classList.toggle('dim', summary.voidFragments <= 0);
+    var unlocks = summary.bossReward ? rewardLines(summary.bossReward) : '';
+    if (summary.mastery) {
+      unlocks += '<div class="reward-line unlock">' +
+        summary.mastery.tier.icon + ' Maestría de ' +
+        summary.characterName + ': <strong>' + summary.mastery.tier.name +
+        '</strong> · ' + summary.mastery.points + ' puntos' +
+        (summary.mastery.next
+          ? ' · faltan ' + summary.mastery.pointsToNext + ' para ' +
+            summary.mastery.next.name : '') + '</div>';
+    }
+    if (summary.secondLightRevived) {
+      unlocks += '<div class="reward-line unlock">☀ La Segunda Luz te revivió una vez y se consumió.</div>';
+    }
+    if (summary.cause === 'death' &&
+        (summary.lostShards > 0 || summary.lostVoid > 0 || summary.lostRelic)) {
+      var lostBits = [];
+      if (summary.lostShards > 0) lostBits.push('✧ ' + summary.lostShards + ' esquirlas');
+      if (summary.lostVoid > 0) lostBits.push('◆ ' + summary.lostVoid + ' Fragmentos del Vacío');
+      if (summary.lostRelic) lostBits.push('♛ ' + summary.lostRelic);
+      unlocks += '<div class="reward-line lost">Botín perdido: ' + lostBits.join(' · ') +
+        ' del descenso donde caíste. Tu Nivel del Errante ' + summary.wandererLevel +
+        ' y lo ya asegurado se quedan.</div>';
+    }
+    if (endless && summary.endlessRecord && summary.endlessRecord.bestCycle > 0) {
+      unlocks += '<div class="reward-line unlock">∞ Récord contra ' + summary.bossName +
+        ': ciclo ' + summary.endlessRecord.bestCycle + ' · ' +
+        U.formatTime(summary.endlessRecord.bestTime) + '</div>';
+    }
+    $('endUnlocks').innerHTML = unlocks;
+    bindCurrencyButtons($('endUnlocks'));
+    var buildEl = $('endBuild');
+    if (buildEl) {
+      var fusionNames = (summary.fusions || []).map(function (id) {
+        var syn = AV.meta ? AV.meta.synergyFor(summary.characterId, id) : null;
+        return AV.upgrades.byId(id).name + (syn ? ' ◆' : '');
+      });
+      buildEl.innerHTML =
+        '<p class="end-build-title">Tu build' +
+        (fusionNames.length ? ' · Fusiones: ' + fusionNames.join(' · ') : '') +
+        '</p><div class="build-squares">' +
+        buildSquaresHtml(summary.build, summary.characterId, summary.branchId, summary.buildGrades) +
+        '</div>';
+    }
+    $('endStats').innerHTML =
+      statBox(endless ? summary.cyclesCleared
+          : summary.bossesDefeated + '/16',
+        endless ? 'Ciclos' : 'Guardianes') +
+      statBox(summary.kills, 'Enemigos') +
+      statBox(summary.miniBossKills || 0, 'Mini-jefes') +
+      statBox(summary.damageDealt || 0, 'Daño hecho') +
+      statBox(U.formatTime(summary.time), 'Tiempo') +
+      statBox('Nvl ' + (summary.experienceLevel || (summary.runUpgrades + 1)),
+        'Nivel de run');
+    var recordEl = $('endRecord');
+    if (recordEl) {
+      if (weekly && summary.weekly) {
+        recordEl.innerHTML = '☾ Récord semanal: <strong>' +
+          summary.weekly.bestGuardians + '/16 Guardianes</strong> · ' +
+          U.formatTime(summary.weekly.bestTime);
+        recordEl.classList.remove('hidden');
+      } else if (summary.record) {
+        var r = summary.record;
+        recordEl.innerHTML = (r.isRecord ? '★ ¡Nuevo récord! ' : 'Récord ') +
+          summary.difficultyName + ' con ' + summary.characterName + ': <strong>' +
+          r.bestGuardians + '/16 Guardianes</strong> · ' +
+          U.formatTime(r.bestTime);
+        recordEl.classList.remove('hidden');
+      } else {
+        recordEl.classList.add('hidden');
+      }
+    }
+    lastBuildCode = summary.buildCode || '';
+    var codeEl = $('endBuildCode');
+    if (codeEl) {
+      codeEl.textContent = lastBuildCode;
+      codeEl.parentElement.classList.toggle('hidden', !lastBuildCode);
+    }
+    $('againBtn').textContent = endless
+      ? '∞ Reintentar modo infinito'
+      : weekly ? '☾ Desafío semanal otra vez'
+      : '▶ Descender de nuevo (' + summary.difficultyName + ')';
+    $('endMenuBtn').textContent = 'Volver al menú';
+  }
+
+  function bind(handlers) {
+    $('playBtn').addEventListener('click', handlers.onPlay);
+    if ($('weeklyBtn') && handlers.onWeeklyMenu) {
+      $('weeklyBtn').addEventListener('click', handlers.onWeeklyMenu);
+    }
+    if ($('weeklyBackBtn') && handlers.onWeeklyBack) {
+      $('weeklyBackBtn').addEventListener('click', handlers.onWeeklyBack);
+    }
+    if ($('startWeeklyBtn') && handlers.onStartWeekly) {
+      $('startWeeklyBtn').addEventListener('click', handlers.onStartWeekly);
+    }
+    $('continueBtn').addEventListener('click', handlers.onContinue);
+    $('charactersBtn').addEventListener('click', handlers.onCharacters);
+    $('shopBtn').addEventListener('click', handlers.onShop);
+    if ($('secondLightBtn') && handlers.onSecondLight) {
+      $('secondLightBtn').addEventListener('click', handlers.onSecondLight);
+    }
+    if ($('secondLightCancelBtn') && handlers.onSecondLightCancel) {
+      $('secondLightCancelBtn').addEventListener('click', handlers.onSecondLightCancel);
+    }
+    if ($('secondLightBuyBtn') && handlers.onSecondLightBuy) {
+      $('secondLightBuyBtn').addEventListener('click', handlers.onSecondLightBuy);
+    }
+    $('howBtn').addEventListener('click', handlers.onHow);
+    $('howBackBtn').addEventListener('click', handlers.onBackToMenu);
+    $('bestiaryBtn').addEventListener('click', handlers.onBestiary);
+    $('bestiaryBackBtn').addEventListener('click', handlers.onBackToMenu);
+    $('diaryBtn').addEventListener('click', handlers.onDiary);
+    $('versionBtn').addEventListener('click', handlers.onChangelog);
+    $('changelogBackBtn').addEventListener('click', handlers.onBackToMenu);
+    $('skillsBtn').addEventListener('click', handlers.onSkills);
+    $('worldsBackBtn').addEventListener('click', handlers.onWorldsBack);
+    $('startRunBtn').addEventListener('click', handlers.onStartRun);
+    $('charactersBackBtn').addEventListener('click', handlers.onCharactersBack);
+    $('skillsBackBtn').addEventListener('click', handlers.onBackToMenu);
+    $('diaryBackBtn').addEventListener('click', handlers.onBackToMenu);
+    $('shopBackBtn').addEventListener('click', handlers.onShopBack);
+    $('resetTreeBtn').addEventListener('click', handlers.onResetTree);
+    $('pauseBtn').addEventListener('click', handlers.onPause);
+    $('resumeBtn').addEventListener('click', handlers.onResume);
+    $('retireBtn').addEventListener('click', handlers.onRetire);
+    $('victoryExitBtn').addEventListener('click', handlers.onVictoryExit);
+    $('victoryContinueBtn').addEventListener('click', handlers.onVictoryContinue);
+    $('againBtn').addEventListener('click', handlers.onAgain);
+    $('endMenuBtn').addEventListener('click', handlers.onMenu);
+    $('rerollBtn').addEventListener('click', handlers.onReroll);
+    $('difficultyBackBtn').addEventListener('click', handlers.onDifficultyBack);
+    $('currencyCloseBtn').addEventListener('click', closeCurrencyInfo);
+    $('confirmYesBtn').addEventListener('click', function () {
+      if (confirmHandler) confirmHandler();
+      confirmHandler = null;
+    });
+    $('confirmNoBtn').addEventListener('click', handlers.onConfirmCancel);
+    document.querySelectorAll('[data-pause-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () { setPauseTab(btn.dataset.pauseTab); });
+    });
+    document.querySelectorAll('[data-shop-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () { setShopTab(btn.dataset.shopTab); });
+    });
+    $('pauseDetailClose').addEventListener('click', hidePauseDetail);
+    $('pauseDetail').addEventListener('click', function (ev) {
+      if (ev.target === $('pauseDetail')) hidePauseDetail();
+    });
+    document.querySelectorAll('[data-skills-filter]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        renderSkills(btn.dataset.skillsFilter);
+      });
+    });
+    document.querySelectorAll('[data-bestiary-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        renderBestiary(null, btn.dataset.bestiaryTab);
+      });
+    });
+    /* Código de build: copiar el tuyo y ver uno pegado (solo lectura). */
+    var copyBtn = $('copyBuildCodeBtn');
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      copyBuildCode();
+    });
+    var viewBtn = $('viewBuildCodeBtn');
+    if (viewBtn) viewBtn.addEventListener('click', function () {
+      var input = $('buildCodeInput');
+      renderBuildCode(input ? input.value : '', $('buildCodeResult'));
+    });
+    bindCurrencyButtons(document);
+  }
+
+  function copyBuildCode() {
+    if (!lastBuildCode) return;
+    function done() { toast('Código de build copiado: ' + lastBuildCode); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastBuildCode).then(done, function () {
+        fallbackCopy();
+      });
+    } else {
+      fallbackCopy();
+    }
+    function fallbackCopy() {
+      var ta = document.createElement('textarea');
+      ta.value = lastBuildCode;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { toast('Tu código: ' + lastBuildCode); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  AV.ui = {
+    show: show, hideAll: hideAll, setHudVisible: setHudVisible, toast: toast,
+    confirm: confirm, renderMenu: renderMenu, renderBestiary: renderBestiary,
+    showCurrencyInfo: showCurrencyInfo,
+    renderWorlds: renderWorlds, renderWorldDetail: renderWorldDetail,
+    renderWeekly: renderWeekly, renderSecondLight: renderSecondLight,
+    renderDifficulty: renderDifficulty,
+    renderCharacters: renderCharacters, renderSkills: renderSkills,
+    renderDiaryRelics: renderDiaryRelics,
+    renderDiary: renderDiary, renderChangelog: renderChangelog,
+    renderShop: renderShop, renderCards: renderCards,
+    updateHud: updateHud, showVictory: showVictory, showEnd: showEnd,
+    bind: bind, renderPause: renderPause, setPauseTab: setPauseTab,
+    setShopTab: setShopTab, renderMastery: renderMastery,
+    hidePauseDetail: hidePauseDetail, showPickup: showPickup, $: $,
+    characterSvg: characterSvg, buildSquaresHtml: buildSquaresHtml,
+    renderBuildCode: renderBuildCode, copyBuildCode: copyBuildCode
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

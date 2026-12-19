@@ -1,0 +1,748 @@
+/* Arranque y máquina de estados:
+   menú → mundos/Errantes/habilidades/diario/bestiario/cómo jugar/Mejoras →
+   Descender (16 Guardianes en orden en una dificultad) o modo infinito
+   por ciclos → nivel/pausa/victoria/fin. El progreso se guarda en el
+   dispositivo tras cada cambio. Sin sonidos: no hay botón que los controle. */
+(function (root) {
+  'use strict';
+  var AV = root.AbyssalVoid;
+  var ui = AV.ui, $ = ui.$;
+
+  var storage = root.localStorage;
+  var save = AV.save.loadSave(storage);
+  var run = null;
+  /* menu | worlds | worldDetail | weekly | characters | skills | diary |
+     bestiary | how | shop | difficulty | secondLight | playing | levelup |
+     paused | victory | dying | end */
+  var state = 'menu';
+  var charactersReturn = 'menu';
+  var browsingWorldId = null;
+  var shopCharacterId = null;
+  var confirmCancelAction = null;
+  var deathTimer = 0;
+  var lastTs = 0;
+
+  function persist() { AV.save.storeSave(storage, save); }
+
+  function syncViewport() {
+    if (!run || !AV.renderer.getViewport) return;
+    var vp = AV.renderer.getViewport();
+    AV.engine.setViewport(run, vp.width, vp.height);
+  }
+
+  function menuWorld() {
+    var next = AV.progress.nextObjective(save);
+    return next ? next.world : AV.WORLDS[AV.WORLDS.length - 1];
+  }
+
+  function syncMenuBackdrop() {
+    AV.renderer.setPalette(menuWorld());
+    var menuChar = AV.data.characterById(save.selectedCharacter);
+    AV.renderer.setMenuCharacter(menuChar,
+      AV.meta ? AV.meta.aspectForSave(save, menuChar.id) : null,
+      AV.meta ? AV.meta.auraForSave(save, menuChar.id) : null);
+  }
+
+  function goMenu() {
+    if (save.continueRun && save.continueRun.weekly && AV.meta &&
+        save.continueRun.weekKey !== AV.meta.weeklyChallenge().weekKey) {
+      save.continueRun = null;
+      persist();
+    }
+    run = null;
+    state = 'menu';
+    AV.input.setEnabled(false);
+    ui.setHudVisible(false);
+    syncMenuBackdrop();
+    ui.renderMenu(save);
+    ui.show('menuScreen');
+  }
+
+  function goWorlds() {
+    state = 'worlds';
+    browsingWorldId = null;
+    AV.input.setEnabled(false);
+    ui.setHudVisible(false);
+    syncMenuBackdrop();
+    ui.renderWorlds(save, goWorldDetail);
+    ui.show('worldsScreen');
+  }
+
+  /* Desafío semanal: menú propio, separado de Mundos / Descender. */
+  function goWeekly() {
+    state = 'weekly';
+    AV.input.setEnabled(false);
+    ui.setHudVisible(false);
+    syncMenuBackdrop();
+    ui.renderWeekly(save);
+    ui.show('weeklyScreen');
+  }
+
+  function goWorldDetail(worldId) {
+    state = 'worldDetail';
+    browsingWorldId = worldId;
+    AV.renderer.setPalette(AV.data.worldById(worldId));
+    ui.renderWorldDetail(save, worldId,
+      function (w, b) { startEndless(w, b); }, goWorlds);
+    ui.show('worldsScreen');
+  }
+
+  /* Descender: selector de dificultad de la run completa. */
+  function goDifficulty() {
+    state = 'difficulty';
+    AV.input.setEnabled(false);
+    ui.setHudVisible(false);
+    syncMenuBackdrop();
+    ui.renderDifficulty(save, function (difficultyId) {
+      startFullRun(difficultyId);
+    });
+    ui.show('difficultyScreen');
+  }
+
+  function goCharacters(from) {
+    charactersReturn = from || charactersReturn;
+    state = 'characters';
+    AV.input.setEnabled(false);
+    ui.setHudVisible(false);
+    ui.renderCharacters(save, buyCharacter, selectCharacter);
+    ui.show('charactersScreen');
+  }
+
+  function buyCharacter(id) {
+    if (AV.progress.buyCharacter(save, id)) {
+      persist();
+      var def = AV.data.characterById(id);
+      shopCharacterId = id;
+      syncMenuBackdrop();
+      ui.renderCharacters(save, buyCharacter, selectCharacter);
+      ui.renderMenu(save);
+      ui.toast('◉ ' + def.name + ' despierta y te acompaña. Nueva entrada en el Diario ☾');
+    } else {
+      ui.toast('Te faltan Fragmentos del Vacío ◆: derrota Guardianes');
+    }
+  }
+
+  function selectCharacter(id) {
+    if (AV.progress.selectCharacter(save, id)) {
+      shopCharacterId = id;
+      persist();
+      syncMenuBackdrop();
+      ui.renderCharacters(save, buyCharacter, selectCharacter);
+      ui.renderMenu(save);
+    }
+  }
+
+  function goSkills() {
+    state = 'skills';
+    ui.renderSkills('skills', save);
+    ui.show('skillsScreen');
+  }
+
+  function goDiary() {
+    state = 'diary';
+    ui.renderDiary(save);
+    ui.show('diaryScreen');
+  }
+
+  function goBestiary() {
+    state = 'bestiary';
+    ui.renderBestiary(save);
+    ui.show('bestiaryScreen');
+  }
+
+  function goHow() {
+    state = 'how';
+    ui.show('howScreen');
+  }
+
+  function goChangelog() {
+    state = 'changelog';
+    ui.renderChangelog();
+    ui.show('changelogScreen');
+  }
+
+  function goShop(characterId) {
+    state = 'shop';
+    shopCharacterId = characterId || shopCharacterId || save.selectedCharacter;
+    if (!AV.progress.ownsCharacter(save, shopCharacterId)) {
+      shopCharacterId = save.selectedCharacter;
+    }
+    /* Maestría sembrada de guardados antiguos: se cobra una vez al
+       abrir Mejoras, con aviso claro. */
+    if (AV.meta) {
+      var claimed = AV.meta.claimMasteryRewards(save, shopCharacterId);
+      if (claimed.unlocked.length) {
+        persist();
+        var charDef = AV.data.characterById(shopCharacterId);
+        ui.toast(claimed.unlocked[claimed.unlocked.length - 1].icon +
+          ' Maestría de ' + charDef.name + ': ✧ +' + claimed.shards +
+          (claimed.voidFragments ? ' · ◆ +' + claimed.voidFragments : ''));
+      }
+    }
+    AV.input.setEnabled(false);
+    ui.setHudVisible(false);
+    ui.renderShop(save, buyTreeNode, shopCharacterId, selectShopCharacter,
+      shopHandlers());
+    ui.show('shopScreen');
+  }
+
+  /* Cambiar de Errante en Mejoras también lo deja elegido para jugar. */
+  function selectShopCharacter(id) {
+    if (AV.progress.selectCharacter(save, id)) {
+      shopCharacterId = id;
+      persist();
+      syncMenuBackdrop();
+      goShop(id);
+      ui.renderMenu(save);
+    }
+  }
+
+  function buyTreeNode(id, characterId) {
+    characterId = characterId || shopCharacterId || save.selectedCharacter;
+    if (AV.save.buyTreeNode(save, id, characterId)) {
+      persist();
+      ui.renderShop(save, buyTreeNode, characterId, selectShopCharacter,
+        shopHandlers());
+      ui.renderMenu(save);
+    } else {
+      ui.toast('No te llegan las esquirlas ✧');
+    }
+  }
+
+  function shopHandlers() {
+    return {
+      onBuyAura: buyAura,
+      onToggleAura: toggleAura,
+      onSecondLight: openSecondLight
+    };
+  }
+
+  function buyAura(characterId) {
+    if (AV.progress.buyAura(save, characterId)) {
+      persist();
+      syncMenuBackdrop();
+      goShop(characterId);
+      ui.renderMenu(save);
+      var aura = AV.meta.auraDef(characterId);
+      ui.toast('✦ ' + aura.name + ' equipada. Solo cosmética, sin poder');
+    } else {
+      ui.toast('Te faltan Fragmentos del Vacío ◆ para el aura');
+    }
+  }
+
+  function toggleAura(characterId) {
+    if (AV.progress.toggleAura(save, characterId)) {
+      persist();
+      syncMenuBackdrop();
+      goShop(characterId);
+      ui.renderMenu(save);
+    }
+  }
+
+  /* Segunda Luz: tocarla nunca compra. Abre la explicación; solo el
+     botón Comprar de la ventana cobra, una vez. */
+  function openSecondLight() {
+    state = 'secondLight';
+    AV.input.setEnabled(false);
+    ui.setHudVisible(false);
+    ui.renderSecondLight(save);
+    ui.show('secondLightScreen');
+  }
+
+  function closeSecondLight() {
+    /* Solo se abre desde el menú principal. */
+    goMenu();
+  }
+
+  function confirmSecondLight() {
+    if (AV.progress.buySecondLight(save)) {
+      persist();
+      closeSecondLight();
+      ui.toast('☀ Segunda Luz guardada: revives una vez con mitad de vida');
+    } else {
+      /* Ya la tienes o no te llega: la ventana lo dice y no cobra. */
+      ui.renderSecondLight(save);
+    }
+  }
+
+  /* Reiniciar el árbol del Errante que estás viendo: devuelve todo lo
+     gastado en él para repartirlo de otra forma, sin penalización. */
+  function resetTree() {
+    var characterId = shopCharacterId || save.selectedCharacter;
+    var character = AV.data.characterById(characterId);
+    var spent = AV.progress.treeSpent(save, characterId);
+    if (spent <= 0) return;
+    confirmCancelAction = goShop;
+    ui.confirm('¿Reiniciar el árbol de ' + character.name + '?',
+      'Recuperas las ✧ ' + spent + ' esquirlas gastadas en su árbol y ' +
+      'podrás repartirlas como quieras, también por la otra rama. ' +
+      'Su Nivel del Errante bajará a 1 hasta que vuelvas a gastar. ' +
+      'Si tienes una run guardada, se queda: al reanudarla, tu vida se ' +
+      'ajusta al nuevo máximo.',
+      function () {
+        var refund = AV.save.resetTree(save, characterId);
+        persist();
+        goShop(characterId);
+        ui.renderMenu(save);
+        ui.toast('↺ Árbol reiniciado: ✧ +' + refund + ' devueltas');
+      }, 'Sí, reiniciar');
+  }
+
+  function beginRun(selection, options) {
+    options = options || {};
+    run = AV.engine.createRun(save, null, selection);
+    if (options.checkpoint) AV.engine.restoreCheckpoint(run, options.checkpoint);
+    syncViewport();
+    AV.renderer.setPalette(run.world);
+    ui.hideAll();
+    ui.setHudVisible(true);
+    ui.updateHud(run);
+    AV.input.setEnabled(true);
+    if (run.pendingLevels > 0) {
+      openLevelUp();
+    } else {
+      state = 'playing';
+    }
+  }
+
+  /* Descender: desde el primer Guardián, los 16 en orden en la
+     dificultad elegida. Sustituye al checkpoint guardado si lo hay,
+     con confirmación. */
+  function startFullRun(difficulty, options) {
+    options = options || {};
+    difficulty = difficulty === 'nightmare' ? 'nightmare'
+      : difficulty === 'hard' ? 'hard' : 'normal';
+    if (!AV.progress.canPlayRunDifficulty(save, difficulty)) {
+      var locked = AV.progress.runDifficultyStates(save)
+        .filter(function (st) { return st.id === difficulty; })[0];
+      ui.toast('🔒 ' + (locked && locked.lockReason ? locked.lockReason : 'Esa dificultad aún está sellada'));
+      return;
+    }
+    if (save.continueRun && !options.confirmed) {
+      confirmCancelAction = goDifficulty;
+      ui.confirm('¿Sustituir la run guardada?',
+        'Tienes una run guardada tras derrotar un Guardián. Empezar otra run la sustituirá y perderás ese punto de continuación. El botín ya asegurado se queda.',
+        function () {
+          save.continueRun = null;
+          persist();
+          startFullRun(difficulty, { confirmed: true });
+        }, 'Sí, empezar otra');
+      return;
+    }
+    var firstWorld = AV.WORLDS[0];
+    beginRun({ worldId: firstWorld.id, bossId: firstWorld.bosses[0].id,
+      mode: 'run', difficulty: difficulty, fullRunEligible: true });
+    ui.toast('▼ Run ' + run.difficultyDef.name + ': 16 Guardianes en orden');
+  }
+
+  /* Infinito: única repetición de un Guardián suelto, solo si ya cayó.
+     No toca el checkpoint ni desbloquea dificultades. */
+  function startEndless(worldId, bossId) {
+    if (!AV.progress.canPlayEndless(save, worldId, bossId)) {
+      ui.toast('🔒 El modo infinito se abre al derrotar a ese Guardián');
+      return;
+    }
+    beginRun({ worldId: worldId, bossId: bossId, mode: 'endless', difficulty: 'endless' });
+    ui.toast('∞ Modo infinito contra ' + run.bossDef.name + ': cada ciclo, más duro');
+  }
+
+  /* Desafío semanal: misma semilla y modificadores toda la semana.
+     Modo aparte: esquirlas, hitos y récord; sin ◆ ni desbloqueos. */
+  function startWeekly(options) {
+    options = options || {};
+    if (save.continueRun && !options.confirmed) {
+      confirmCancelAction = goWeekly;
+      ui.confirm('¿Sustituir la run guardada?',
+        'Tienes una run guardada tras derrotar un Guardián. Empezar el Desafío semanal la sustituirá y perderás ese punto de continuación. El botín ya asegurado se queda.',
+        function () {
+          save.continueRun = null;
+          persist();
+          startWeekly({ confirmed: true });
+        }, 'Sí, empezar el desafío');
+      return;
+    }
+    var firstWorld = AV.WORLDS[0];
+    beginRun({ worldId: firstWorld.id, bossId: firstWorld.bosses[0].id,
+      mode: 'weekly', difficulty: 'normal', fullRunEligible: false });
+    ui.toast('☾ Desafío semanal: ' +
+      run.weekly.modifiers.map(function (m) { return m.name; }).join(' · '));
+  }
+
+  /* Reanuda la run guardada tras el último Guardián derrotado. El punto
+     se queda guardado durante el descenso: cerrar la app vuelve aquí;
+     morir o huir en pausa lo borra, y derrotar el siguiente Guardián lo
+     actualiza. */
+  function continueRun() {
+    var cp = AV.save.normalizeContinueRun(save.continueRun, save);
+    if (!cp) {
+      save.continueRun = null;
+      persist();
+      ui.renderMenu(save);
+      ui.toast('No hay ninguna run guardada');
+      return;
+    }
+    save.continueRun = cp;
+    AV.progress.selectCharacter(save, cp.characterId);
+    shopCharacterId = cp.characterId;
+    persist();
+    syncMenuBackdrop();
+    beginRun({ worldId: cp.worldId, bossId: cp.bossId,
+      mode: cp.weekly ? 'weekly' : 'run',
+      difficulty: cp.weekly ? 'normal' : (cp.difficulty || 'normal'),
+      fullRunEligible: cp.fullRunEligible === true,
+      secondLightUsed: cp.secondLightUsed === true,
+      characterId: cp.characterId }, { checkpoint: cp });
+  }
+
+  function openLevelUp() {
+    state = 'levelup';
+    var cards = AV.upgrades.chooseThree(run.build, run.rng);
+    ui.renderCards(run, cards, pickCard);
+    ui.show('levelScreen');
+  }
+
+  function pickCard(card) {
+    AV.upgrades.apply(run, card);
+    run.pendingLevels = Math.max(0, run.pendingLevels - 1);
+    var fusion = AV.upgrades.fusionById(card.id);
+    var synergy = fusion && AV.meta
+      ? AV.meta.synergyFor(run.character.id, card.id) : null;
+    var grade = AV.upgrades.gradeById(card.grade);
+    var gradeText = grade.mult > 1
+      ? grade.icon + ' ' + grade.name.toUpperCase() + ' ×' +
+        String(grade.mult).replace('.', ',') + ' · ' : '';
+    ui.showPickup(gradeText + (synergy
+      ? '◆ SINERGIA · ' + card.icon + ' ' + card.name + ' · ' + synergy.desc
+      : fusion
+      ? '★ FUSIÓN · ' + card.icon + ' ' + card.name
+      : card.icon + ' ' + card.name + ' · ' + (run.build[card.id] || 0) +
+        '/' + AV.upgrades.maxFor(card.id)));
+    ui.updateHud(run);
+    if (run.pendingLevels > 0) {
+      openLevelUp();
+    } else {
+      ui.hideAll();
+      state = 'playing';
+    }
+  }
+
+  function rerollCards() {
+    if (!run || run.rerolls <= 0) return;
+    run.rerolls -= 1;
+    openLevelUp();
+  }
+
+  function pauseGame() {
+    if (state !== 'playing' || !run) return;
+    state = 'paused';
+    var branch = run.branchId && AV.meta
+      ? AV.meta.branchDef(run.character.id, run.branchId) : null;
+    $('pauseInfo').textContent = run.character.name +
+      (branch ? ' · Rama: ' + branch.name : ' · Sin rama') +
+      ' · ' + run.world.name +
+      (run.endless
+        ? ' · ∞ Modo infinito, ciclo ' + run.cycle + ' contra ' + run.bossDef.name
+        : run.weekly
+        ? ' · ☾ Desafío semanal · Guardián ' +
+          (run.bossesDefeatedInRun + 1) + '/16: ' +
+          (run.bossRevealed ? run.bossDef.name : '???')
+        : ' · Run ' + run.difficultyDef.name + ' · Guardián ' +
+          (run.bossesDefeatedInRun + 1) + '/16: ' +
+          (run.bossRevealed ? run.bossDef.name : '???')) +
+      ' · Nivel del Errante ' + AV.progress.wandererLevel(save, run.character.id) +
+      (run.weekly ? ' · ☀ Segunda Luz no funciona aquí'
+        : run.secondLight ? ' · ☀ Segunda Luz lista'
+        : run.secondLightUsed ? ' · ☀ Segunda Luz usada' : '') +
+      ' · Botín: ✧ ' + run.lootShards + (run.lootVoid > 0 ? ' · ◆ ' + run.lootVoid : '');
+    ui.renderPause(run, save);
+    ui.show('pauseScreen');
+  }
+
+  function resumeGame() {
+    if (state !== 'paused') return;
+    ui.hidePauseDetail();
+    ui.hideAll();
+    state = 'playing';
+  }
+
+  /* Muerte: pantalla de fin con solo reintentar o huir. */
+  function endRun(cause) {
+    var summary = AV.engine.finishRun(run, save, cause);
+    persist();
+    state = 'end';
+    AV.input.setEnabled(false);
+    ui.setHudVisible(false);
+    syncMenuBackdrop();
+    ui.showEnd(summary);
+    ui.renderMenu(save);
+    ui.show('endScreen');
+  }
+
+  /* Huir en pausa: borra el checkpoint y muestra el resumen de la run. */
+  function fleeWithLoot() {
+    if (!run) { goMenu(); return; }
+    endRun('flee');
+  }
+
+  /* Salir de la victoria sin huir: con siguiente Guardián, «Guardar
+     progreso» conserva el checkpoint para Continuar run en la misma
+     dificultad (también tras cerrar el juego) y no duplica el botín ya
+     asegurado. Sin checkpoint (último Guardián) cierra la run. */
+  function exitVictory() {
+    if (!run) { goMenu(); return; }
+    if (AV.engine.saveProgress(run, save)) {
+      persist();
+      goMenu();
+      ui.toast('💾 Progreso guardado: continúa luego con «Continuar run»');
+      return;
+    }
+    endRun('victory');
+  }
+
+  /* Cobros pendientes del motor: bestiario y ciclos infinitos. */
+  function drainRunCredits() {
+    if (!run) return;
+    if (run.pendingBestiary.length) {
+      var names = {
+        chaser: 'Acechador', fast: 'Dardo', shooter: 'Escupidor',
+        tank: 'Coloso', elite: 'Élite'
+      };
+      var fresh = [];
+      run.pendingBestiary.forEach(function (entry) {
+        var id = typeof entry === 'string' ? entry : entry.id;
+        var worldId = typeof entry === 'string' ? null : entry.worldId;
+        var res = AV.progress.unlockCreature(save, id, worldId);
+        var world = worldId ? AV.data.worldById(worldId) : null;
+        if (res.newEntry) fresh.push(names[id] || id);
+        else if (res.newVariant && world) {
+          fresh.push((names[id] || id) + ' de ' + world.name);
+        }
+      });
+      run.pendingBestiary.length = 0;
+      if (fresh.length) {
+        persist();
+        ui.toast('☠ Bestiario: ' + fresh.join(', ') + ' descubierto' +
+          (fresh.length === 1 ? '' : 's'));
+      }
+    }
+    if (run.pendingEndless) {
+      AV.engine.claimEndlessReward(run, save);
+      persist();
+    }
+    if (run.pendingMastery && run.pendingMastery.length && AV.meta) {
+      var masteryUnlocks = [];
+      run.pendingMastery.forEach(function (event) {
+        var res = AV.meta.recordMastery(save, run.character.id, event);
+        masteryUnlocks = masteryUnlocks.concat(res.unlocked);
+      });
+      run.pendingMastery.length = 0;
+      if (masteryUnlocks.length) {
+        run.masteryUnlocks = (run.masteryUnlocks || []).concat(masteryUnlocks);
+        var lastUnlock = masteryUnlocks[masteryUnlocks.length - 1];
+        var totalShards = masteryUnlocks.reduce(function (sum, u) {
+          return sum + u.shards;
+        }, 0);
+        var totalVoid = masteryUnlocks.reduce(function (sum, u) {
+          return sum + u.voidFragments;
+        }, 0);
+        ui.toast(lastUnlock.icon + ' Maestría ' + lastUnlock.name +
+          ' de ' + run.character.name + ': ✧ +' + totalShards +
+          (totalVoid ? ' · ◆ +' + totalVoid : ''));
+      }
+      persist();
+    }
+    if (run.secondLightPendingConsume) {
+      run.secondLightPendingConsume = false;
+      save.secondLight = Math.max(0, (save.secondLight || 0) - 1);
+      persist();
+      ui.renderMenu(save);
+    }
+    run.events.length = 0;
+  }
+
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(0.033, lastTs ? (ts - lastTs) / 1000 : 0.016);
+    lastTs = ts;
+    var time = ts / 1000;
+
+    if (state === 'playing' && run) {
+      syncViewport();
+      AV.engine.update(run, dt, AV.input.read());
+      drainRunCredits();
+      ui.updateHud(run);
+      if (run.over && run.cause === 'death') {
+        if (run.mode === 'run' && save.continueRun) {
+          save.continueRun = null;
+          persist();
+        }
+        state = 'dying';
+        deathTimer = 1.15;
+      } else if (run.awaitingVictoryChoice) {
+        /* La muerte del Guardián ya se vio en pantalla; ahora sí, victoria.
+           Cobrar ◆/reliquia/esquirlas ya: aunque luego guardes el progreso,
+           es tuyo y no se duplica al reanudar. */
+        var result = AV.engine.claimBossReward(run, save);
+        if (result) result.wandererLevel = AV.progress.wandererLevel(save, run.character.id);
+        persist();
+        var next = AV.progress.nextBossAfter(run.worldIndex, run.bossIndex);
+        if (next) next.revealed = AV.progress.isBossDefeated(save, next.boss.id);
+        state = 'victory';
+        AV.input.setEnabled(false);
+        ui.showVictory(run, result, next);
+        ui.show('victoryScreen');
+      } else if (run.pendingLevels > 0 && !run.bossDeath) {
+        openLevelUp();
+      }
+    } else if (state === 'dying' && run) {
+      syncViewport();
+      AV.engine.update(run, dt, { x: 0, y: 0, dash: false });
+      drainRunCredits();
+      deathTimer -= dt;
+      if (deathTimer <= 0) endRun('death');
+    }
+
+    var inGame = ['playing', 'levelup', 'paused', 'victory', 'dying', 'end'].indexOf(state) >= 0;
+    AV.renderer.draw(inGame ? run : null, time);
+  }
+
+  ui.bind({
+    onPlay: goWorlds,
+    onWeeklyMenu: goWeekly,
+    onWeeklyBack: goMenu,
+    onStartWeekly: function () { startWeekly(); },
+    onContinue: continueRun,
+    onCharacters: function () { goCharacters('menu'); },
+    onStartRun: goDifficulty,
+    onCharactersBack: function () {
+      if (charactersReturn === 'worlds') {
+        if (browsingWorldId) goWorldDetail(browsingWorldId); else goWorlds();
+      } else {
+        goMenu();
+      }
+    },
+    onSkills: goSkills,
+    onDiary: goDiary,
+    onBestiary: goBestiary,
+    onHow: goHow,
+    onChangelog: goChangelog,
+    onBackToMenu: goMenu,
+    onWorldsBack: goMenu,
+    onShop: goShop,
+    onSecondLight: openSecondLight,
+    onSecondLightCancel: closeSecondLight,
+    onSecondLightBuy: confirmSecondLight,
+    onShopBack: goMenu,
+    onResetTree: resetTree,
+    onConfirmCancel: function () {
+      var action = confirmCancelAction || goShop;
+      confirmCancelAction = null;
+      action();
+    },
+    onPause: pauseGame,
+    onResume: resumeGame,
+    onRetire: fleeWithLoot,
+    onVictoryExit: exitVictory,
+    onDifficultyBack: goWorlds,
+    onVictoryContinue: function () {
+      if (!run) return;
+      var next = AV.engine.advanceToNextBoss(run, save);
+      if (!next) { exitVictory(); return; }
+      persist();
+      syncViewport();
+      AV.renderer.setPalette(run.world);
+      ui.hideAll();
+      ui.setHudVisible(true);
+      ui.updateHud(run);
+      AV.input.setEnabled(true);
+      if (run.pendingLevels > 0) {
+        openLevelUp();
+      } else {
+        state = 'playing';
+      }
+    },
+    onAgain: function () {
+      if (run && run.summary && run.summary.mode === 'endless') {
+        var sel = run.summary.selection;
+        startEndless(sel.worldId, sel.bossId);
+      } else if (run && run.summary && run.summary.mode === 'weekly') {
+        startWeekly({ confirmed: true });
+      } else if (run && run.summary) {
+        /* Morir termina la run: se empieza otra entera, no ese Guardián. */
+        startFullRun(run.summary.difficulty, { confirmed: true });
+      } else {
+        goWorlds();
+      }
+    },
+    onMenu: goMenu,
+    onReroll: rerollCards
+  });
+
+  AV.input.init(
+    { canvas: $('gameCanvas'), joystick: $('joystick'), joyKnob: $('joyKnob'), dashBtn: $('dashBtn') },
+    { onPauseKey: function () { if (state === 'playing') pauseGame(); else if (state === 'paused') resumeGame(); } }
+  );
+
+  /* Tocar la pantalla tras el primer segundo salta la muerte del Guardián. */
+  $('gameCanvas').addEventListener('pointerdown', function () {
+    if (state === 'playing' && run && run.bossDeath) AV.engine.skipBossDeath(run);
+  });
+  root.addEventListener('keydown', function (ev) {
+    if (state === 'playing' && run && run.bossDeath &&
+        (ev.key === ' ' || ev.key === 'Enter')) AV.engine.skipBossDeath(run);
+  });
+
+  root.addEventListener('resize', function () {
+    AV.renderer.resize();
+    syncViewport();
+  });
+  root.addEventListener('orientationchange', function () {
+    setTimeout(function () { AV.renderer.resize(); syncViewport(); }, 120);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && state === 'playing') pauseGame();
+  });
+
+  AV.renderer.init($('gameCanvas'));
+  goMenu();
+  /* Migración al árbol: avisa de la devolución una sola vez. */
+  if (save.migrationRefund > 0) {
+    var refunded = save.migrationRefund;
+    delete save.migrationRefund;
+    persist();
+    ui.toast('✧ +' + refunded + ' devueltas de tus Mejoras antiguas: ' +
+      'gástalas en el árbol de Mejoras');
+  }
+  requestAnimationFrame(frame);
+
+  /* Ganchos discretos para pruebas automatizadas (sonda) del prototipo. */
+  AV.debug = {
+    getState: function () { return state; },
+    getRun: function () { return run; },
+    getSave: function () { return save; },
+    startFullRun: startFullRun,
+    startWeekly: startWeekly,
+    startEndless: startEndless,
+    pauseGame: pauseGame,
+    endRun: endRun,
+    continueRun: continueRun,
+    goShop: goShop,
+    setShopTab: ui.setShopTab,
+    goWorlds: goWorlds,
+    goWeekly: goWeekly,
+    goWorldDetail: goWorldDetail,
+    goDifficulty: goDifficulty,
+    goCharacters: function () { goCharacters('menu'); },
+    goDiary: goDiary,
+    goBestiary: goBestiary,
+    goHow: goHow,
+    goSkills: goSkills,
+    goMenu: goMenu,
+    buyAura: buyAura,
+    toggleAura: toggleAura,
+    openSecondLight: openSecondLight,
+    closeSecondLight: closeSecondLight,
+    confirmSecondLight: confirmSecondLight,
+    persist: persist
+  };
+})(window);
