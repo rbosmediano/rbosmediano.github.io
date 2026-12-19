@@ -324,4 +324,8 @@ flotante, HUD superior compacto con línea de tiempo fina y etiquetas sin
 duplicar —MINI-JEFE ✓ y JEFE EN m:ss—, botones con altura automática que
 no recortan texto y app anclada al viewport visible sin dvh, verificada
 con medidas y capturas en 320×568, 390×844, 430×932, 768×1024, 1280×800
-y 844×390 en todas las pantallas).
+y 844×390 en todas las pantallas), v0.12.2 (pantalla fija sin scroll ni
+pull-to-refresh, con rejillas compactas) y v0.12.3 (se deshace el
+rediseño compacto: tarjetas completas como en v0.12.1, app fija sin
+scroll fuera de las ventanas y scroll solo dentro de cada ventana, con
+cabecera y Volver siempre visibles).

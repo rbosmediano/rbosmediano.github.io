@@ -2245,7 +2245,7 @@ test('v0.9.0 checkpoint antiguo, visuales de fusión y HUD limpio', () => {
     'Corona sustituye cuchillas por núcleos');
   assert.ok(renderer.includes('INMUNE') && !renderer.includes('SIN DAÑO') &&
     renderer.includes('summonedByBoss'), 'INMUNE e invocados se ven en pantalla');
-  assert.strictEqual(AV.CONFIG.version, '0.12.2');
+  assert.strictEqual(AV.CONFIG.version, '0.12.3');
   assert.ok(AV.CHANGELOG[0].items.length <= 3, 'Novedades breves');
 });
 
@@ -2363,7 +2363,7 @@ test('v0.9.0 interfaz: run completa, botones de capturas y pausa Build/Estadíst
   assert.ok(AV.CONFIG.maxParticles <= 150 && AV.CONFIG.maxDamageNumbers <= 30,
     'menos partículas y números de daño');
   /* Novedades: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.12.2');
+  assert.strictEqual(AV.CONFIG.version, '0.12.3');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2660,7 +2660,7 @@ test('v0.10.0 Mejoras reorganizado, menú y pastillas breves', () => {
   assert.ok(html.includes('id="endBuild"') && html.includes('id="copyBuildCodeBtn"'));
   assert.ok(html.includes('assets/js/core/meta.js'), 'meta.js cargado');
   /* Novedades v0.12.0: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.12.2');
+  assert.strictEqual(AV.CONFIG.version, '0.12.3');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2985,7 +2985,7 @@ test('v0.11.0 interfaz: 7 Errantes, aura, Segunda Luz y textos', () => {
     'sin frase de aspecto en Errantes');
   assert.ok(renderer.includes('drawSprout') && renderer.includes('drawAuraDetail'));
   assert.ok(renderer.includes("p.kind === 'arrow'") && renderer.includes("p.kind === 'thorn'"));
-  assert.strictEqual(AV.CHANGELOG[0].version, '0.12.2');
+  assert.strictEqual(AV.CHANGELOG[0].version, '0.12.3');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -3028,7 +3028,7 @@ test('v0.11.0 barra superior: línea de tiempo, roles e INMUNE', () => {
   assert.ok(layout.includes('#bossProgress{--encounter-pad:6px'));
   assert.ok(layout.includes('backdrop-filter:blur(6px)'));
   assert.ok(responsive.includes('100% - var(--safe-left) - var(--safe-right) - 20px'));
-  assert.strictEqual(AV.CONFIG.version, '0.12.2');
+  assert.strictEqual(AV.CONFIG.version, '0.12.3');
 });
 
 
@@ -3451,7 +3451,7 @@ test('v0.12.1 responsive: sin solapes, HUD compacto y botones enteros', () => {
   assert.ok(responsive.includes('v0.12.1'), 'breakpoints v0.12.1 presentes');
 });
 
-test('v0.12.2 pantalla completa sin scroll ni pull-to-refresh', () => {
+test('v0.12.3 aspecto de antes con scroll solo dentro de las ventanas', () => {
   const fs = require('fs');
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
@@ -3459,25 +3459,31 @@ test('v0.12.2 pantalla completa sin scroll ni pull-to-refresh', () => {
   const responsive = read('css/responsive.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.12.2');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.2: una línea');
-  /* Viewport visible real y gesto de recarga bloqueado en toda la app. */
+  assert.strictEqual(AV.CONFIG.version, '0.12.3');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.3: una línea');
+  /* App fija al viewport visible: sin scroll de página ni recarga. */
   assert.ok(main.includes('visualViewport') && main.includes('--app-h'),
     'tamaño desde visualViewport');
   assert.ok(main.includes('blockPullToRefresh') && main.includes("'touchmove'") &&
     main.includes('passive: false'), 'pull-to-refresh bloqueado');
-  assert.ok(base.includes('overscroll-behavior:none') &&
-    base.includes('touch-action:none'), 'sin rebote ni scroll táctil');
-  /* Ningún panel hace scroll: rejillas que caben + escala de seguridad. */
-  const v122 = responsive.slice(responsive.indexOf('v0.12.2'));
-  assert.ok(v122.includes('.panel{height:100%') && v122.includes('overflow:hidden'),
-    'paneles a pantalla completa sin scroll');
-  assert.ok(!v122.includes('overflow-y:auto') && !v122.includes('overflow:auto'),
-    'sin scroll interno en v0.12.2');
-  assert.ok(ui.includes('fit-inner') && ui.includes('scheduleFit'),
-    'escala de seguridad para que nada se corte');
-  assert.ok(html.includes('id="detailScreen"') && ui.includes('openDetail'),
-    'detalle al tocar tarjetas compactas');
+  assert.ok(base.includes('position:fixed') &&
+    base.includes('overscroll-behavior:none'), 'app fija sin rebote');
+  /* El arrastre solo desplaza el interior de las ventanas. */
+  assert.ok(main.includes('.panel-scroll') && main.includes('SCROLL_ZONES'),
+    'scroll permitido solo dentro de las ventanas');
+  const v123 = responsive.slice(responsive.indexOf('v0.12.3'));
+  assert.ok(v123.includes('.panel-scroll,.shop-section') &&
+    v123.includes('overflow-y:auto') && v123.includes('touch-action:pan-y'),
+    'ventanas con scroll interno');
+  assert.ok(v123.includes('.floating-back{flex:0 0 auto;min-height:48px'),
+    'botón Volver como en v0.12.2');
+  /* Sin rejillas compactas, sin escala automática y sin detalle al tocar. */
+  assert.ok(!ui.includes('fit-inner') && !ui.includes('scheduleFit') &&
+    !ui.includes('openDetail'), 'sin escala ni detalle compacto');
+  assert.ok(!html.includes('id="detailScreen"') &&
+    !html.includes('data-end-tab'), 'sin ventana de detalle ni pestañas de resumen');
+  assert.ok((html.match(/class="panel-scroll"/g) || []).length >= 10,
+    'cada ventana tiene su zona de scroll');
 });
 
 console.log(`\n${passed} pruebas superadas`);

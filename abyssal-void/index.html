@@ -110,7 +110,7 @@
           <h2>Novedades</h2>
         </div>
       </div>
-      <div id="changelogList"></div>
+      <div class="panel-scroll"><div id="changelogList"></div></div>
     </div>
     <button id="changelogBackBtn" class="btn btn-primary floating-back" type="button">← Volver</button>
   </section>
@@ -124,7 +124,7 @@
           <p>Sobrevive a las oleadas, derrota Guardianes y sigue descendiendo.</p>
         </div>
       </div>
-      <div class="how-grid">
+      <div class="panel-scroll"><div class="how-grid">
         <div class="how-item">
           <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="#67e8f9" stroke-width="3" opacity=".55"/><circle cx="42" cy="24" r="11" fill="#22d3ee"/><path d="M32 32 L42 24" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/></svg>
           <div><strong>Muévete</strong><span>Joystick en el móvil, WASD en ordenador. Esquiva y posiciónate: si te quedas quieto, el Vacío aprieta con pulsos telegrafiados. La barra superior marca cuánto falta para el Guardián.</span></div>
@@ -221,7 +221,7 @@
           <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 54 Q18 34 24 24 M44 54 Q46 34 40 24" stroke="#65a30d" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="24" cy="20" r="10" fill="#a3e635"/><circle cx="42" cy="18" r="8" fill="#84cc16"/><path d="M52 8 Q62 24 54 44" stroke="#facc15" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M34 26 L56 26" stroke="#fff7ed" stroke-width="3" stroke-linecap="round"/></svg>
           <div><strong>Sela e Iona</strong><span>Sela invoca brotes que disparan y envenenan. Iona marca con flechas largas que perforan: lo marcado recibe más daño.</span></div>
         </div>
-      </div>
+      </div></div>
     </div>
     <button id="howBackBtn" class="btn btn-primary floating-back" type="button">← Volver</button>
   </section>
@@ -239,7 +239,7 @@
         <button class="bestiary-tab active" type="button" role="tab" aria-selected="true" data-bestiary-tab="creatures">Criaturas</button>
         <button class="bestiary-tab" type="button" role="tab" aria-selected="false" data-bestiary-tab="bosses">Guardianes</button>
       </div>
-      <div id="bestiaryList"></div>
+      <div class="panel-scroll"><div id="bestiaryList"></div></div>
     </div>
     <button id="bestiaryBackBtn" class="btn btn-primary floating-back" type="button">← Volver</button>
   </section>
@@ -257,8 +257,10 @@
           <button class="meta-pill shard-pill currency-btn" type="button" data-currency="shards" aria-label="Qué son las esquirlas">✧ <strong id="worldsShards">0</strong></button>
         </div>
       </div>
-      <div id="worldList"></div>
-      <div id="worldDetail" class="hidden"></div>
+      <div class="panel-scroll">
+        <div id="worldList"></div>
+        <div id="worldDetail" class="hidden"></div>
+      </div>
       <div id="worldsActions" class="panel-actions worlds-actions">
         <button id="worldsBackBtn" class="btn" type="button">← Volver</button>
         <button id="startRunBtn" class="btn btn-primary" type="button">▶ Empezar Run</button>
@@ -275,7 +277,7 @@
           <p>Modo aparte de la run normal: mismos modificadores toda la semana, récord propio e hitos en esquirlas.</p>
         </div>
       </div>
-      <div id="weeklyDetails" class="weekly-card"></div>
+      <div class="panel-scroll"><div id="weeklyDetails" class="weekly-card"></div></div>
       <div class="panel-actions weekly-actions">
         <button id="weeklyBackBtn" class="btn" type="button">← Volver</button>
         <button id="startWeeklyBtn" class="btn btn-primary" type="button">☾ Empezar desafío</button>
@@ -293,7 +295,7 @@
         </div>
         <button class="meta-pill void-pill currency-btn" type="button" data-currency="void" aria-label="Qué son los fragmentos del vacío">◆ <strong id="charactersVoid">0</strong></button>
       </div>
-      <div id="characterList"></div>
+      <div class="panel-scroll"><div id="characterList"></div></div>
     </div>
     <button id="charactersBackBtn" class="btn btn-primary floating-back" type="button">← Volver</button>
   </section>
@@ -311,6 +313,7 @@
         <button class="skills-filter active" type="button" data-skills-filter="skills">Habilidades</button>
         <button class="skills-filter" type="button" data-skills-filter="fusions">Fusiones</button>
       </div>
+      <div class="panel-scroll">
       <div class="build-code-viewer">
         <label for="buildCodeInput">Ver build con código (solo lectura)</label>
         <div class="build-code-row">
@@ -320,6 +323,7 @@
         <div id="buildCodeResult"></div>
       </div>
       <div id="skillsList"></div>
+      </div>
     </div>
     <button id="skillsBackBtn" class="btn btn-primary floating-back" type="button">← Volver</button>
   </section>
@@ -333,8 +337,10 @@
           <p id="diaryProgress">Entradas desbloqueadas al derrotar Guardianes.</p>
         </div>
       </div>
-      <div id="diaryRelics"></div>
-      <div id="diaryList"></div>
+      <div class="panel-scroll">
+        <div id="diaryRelics"></div>
+        <div id="diaryList"></div>
+      </div>
     </div>
     <button id="diaryBackBtn" class="btn btn-primary floating-back" type="button">← Volver</button>
   </section>
@@ -385,7 +391,7 @@
           <p id="difficultySub">Los 16 Guardianes en orden, desde la Costa de Ceniza. Elige dificultad.</p>
         </div>
       </div>
-      <div id="difficultyList"></div>
+      <div class="panel-scroll"><div id="difficultyList"></div></div>
       <div class="panel-actions">
         <button id="difficultyBackBtn" class="btn" type="button">← Volver a los mundos</button>
       </div>
@@ -442,11 +448,13 @@
     <div class="panel small-panel victory-panel">
       <p class="kicker gold" id="victoryKicker">GUARDIÁN DERROTADO</p>
       <h2 id="victoryTitle">¡Ha caído!</h2>
+      <div class="panel-scroll">
       <p id="victoryText"></p>
       <div id="victoryRewards" class="victory-rewards"></div>
       <div id="victoryNext" class="victory-next"></div>
       <p id="victorySaved" class="victory-saved hidden">Progreso guardado. Sigue ahora o continúa luego desde el menú.</p>
       <p class="level-note">Tu Nvl es temporal. El Nivel de tu Errante es 1 + los nodos de su árbol.</p>
+      </div>
       <div class="victory-actions">
         <button id="victoryContinueBtn" class="btn btn-primary btn-big" type="button">▼ Seguir descendiendo</button>
         <button id="victoryExitBtn" class="btn" type="button">💾 Guardar progreso</button>
@@ -459,10 +467,7 @@
     <div class="panel small-panel end-panel">
       <p class="kicker" id="endKicker">FIN DEL DESCENSO</p>
       <h2 id="endTitle">Has caído</h2>
-      <div class="end-tabs" role="tablist" aria-label="Secciones del resumen">
-        <button class="end-tab active" type="button" role="tab" aria-selected="true" data-end-tab="summary">Resumen</button>
-        <button class="end-tab" type="button" role="tab" aria-selected="false" data-end-tab="build">Build y código</button>
-      </div>
+      <div class="panel-scroll">
       <p id="endCause"></p>
       <div class="end-rewards">
         <button class="end-fragments currency-btn" type="button" data-currency="shards" aria-label="Qué son las esquirlas">✧ <strong id="endShards">0</strong><span>esquirlas</span></button>
@@ -479,8 +484,11 @@
         <button id="copyBuildCodeBtn" class="btn" type="button">Copiar</button>
       </div>
       <p class="level-note">Tu Nvl era de esta run. El Nivel de tu Errante se queda; solo baja si reinicias su árbol.</p>
-      <button id="againBtn" class="btn btn-primary btn-big" type="button">▶ Volver a intentarlo</button>
-      <button id="endMenuBtn" class="btn" type="button">🏳 Huir</button>
+      </div>
+      <div class="end-actions">
+        <button id="againBtn" class="btn btn-primary btn-big" type="button">▶ Volver a intentarlo</button>
+        <button id="endMenuBtn" class="btn" type="button">🏳 Huir</button>
+      </div>
     </div>
   </section>
 
@@ -522,14 +530,6 @@
     </div>
   </section>
 
-  <!-- Detalle al tocar una tarjeta compacta: cabe entero, sin scroll -->
-  <section id="detailScreen" class="overlay overlay-dim hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-    <div class="panel small-panel detail-panel">
-      <h2 id="detailTitle"></h2>
-      <div id="detailBody" class="detail-body"></div>
-      <button id="detailCloseBtn" class="btn btn-primary btn-big" type="button">Cerrar</button>
-    </div>
-  </section>
 
   <div id="toast" class="hidden" role="status"></div>
 </div>

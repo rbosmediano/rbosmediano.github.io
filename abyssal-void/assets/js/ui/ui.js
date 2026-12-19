@@ -27,137 +27,8 @@
       var pickup = $('pickupToast');
       if (pickup) pickup.classList.add('hidden');
     }
-    scheduleFit();
   }
   function hideAll() { show(null); }
-
-  /* ---------- v0.12.2: pantalla completa sin scroll ----------
-     Cada panel envuelve su contenido en .fit-inner. Las listas son
-     rejillas que se reparten el alto disponible; si aun así el contenido
-     natural sobra (resumen de fin, menú con Continuar…), el interior se
-     escala lo justo para caber entero: nunca scroll, nunca recorte. */
-  var fitQueued = false;
-  function wrapFitInners() {
-    document.querySelectorAll('.panel, .level-wrap').forEach(function (panel) {
-      if (panel.querySelector(':scope > .fit-inner')) return;
-      var inner = document.createElement('div');
-      inner.className = 'fit-inner';
-      while (panel.firstChild) inner.appendChild(panel.firstChild);
-      panel.appendChild(inner);
-    });
-  }
-  function fitInner(inner) {
-    var panel = inner.parentElement;
-    if (!panel || panel.offsetParent === null && !panel.clientHeight) return;
-    inner.style.transform = 'none';
-    var pcs = root.getComputedStyle(panel);
-    var availH = panel.clientHeight -
-      (parseFloat(pcs.paddingTop) || 0) - (parseFloat(pcs.paddingBottom) || 0);
-    if (!availH || availH < 0) return;
-    var naturalH;
-    if (root.getComputedStyle(inner).display === 'grid') {
-      naturalH = inner.scrollHeight;
-    } else {
-      naturalH = 0;
-      Array.prototype.forEach.call(inner.children, function (child) {
-        if (child.classList && child.classList.contains('hidden')) return;
-        var cs = root.getComputedStyle(child);
-        if (cs.display === 'none') return;
-        if (cs.position === 'absolute' || cs.position === 'fixed') return;
-        naturalH += child.offsetHeight +
-          (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
-      });
-      var gap = parseFloat(root.getComputedStyle(inner).rowGap) || 0;
-      var visible = Array.prototype.filter.call(inner.children, function (c) {
-        return !(c.classList && c.classList.contains('hidden')) &&
-          root.getComputedStyle(c).display !== 'none';
-      }).length;
-      if (visible > 1) naturalH += gap * (visible - 1);
-    }
-    var scale = naturalH > availH ? availH / naturalH : 1;
-    inner.style.transform = scale < 0.999 ? 'scale(' + scale.toFixed(4) + ')' : 'none';
-    inner.dataset.fitScale = scale.toFixed(3);
-  }
-  function fitAll() {
-    wrapFitInners();
-    document.querySelectorAll('.fit-inner').forEach(fitInner);
-  }
-  function scheduleFit() {
-    if (fitQueued) return;
-    fitQueued = true;
-    root.requestAnimationFrame(function () {
-      fitQueued = false;
-      fitAll();
-    });
-  }
-
-  /* Detalle al tocar una tarjeta compacta: ventana breve que cabe entera
-     sobre la pantalla actual, sin salir de ella. */
-  function openDetail(title, bodyHtml) {
-    $('detailTitle').textContent = title || '';
-    $('detailBody').innerHTML = bodyHtml || '';
-    $('detailScreen').classList.remove('hidden');
-    scheduleFit();
-  }
-  function closeDetail() { $('detailScreen').classList.add('hidden'); }
-  function detailParagraphs(texts) {
-    return texts.filter(function (t) { return t && t.trim(); })
-      .map(function (t) { return '<p>' + t.trim() + '</p>'; }).join('');
-  }
-  function cardDetail(card) {
-    function text(sel) {
-      var el = card.querySelector(sel);
-      return el ? el.textContent : '';
-    }
-    function texts(sel) {
-      return Array.prototype.map.call(card.querySelectorAll(sel), function (el) {
-        return el.textContent;
-      });
-    }
-    if (card.classList.contains('how-item')) {
-      return [text('strong'), detailParagraphs([text('span')])];
-    }
-    if (card.classList.contains('skill-card')) {
-      return [text('.skill-info strong'),
-        detailParagraphs([text('.rec-tag'), text('.synergy-tag'),
-          text('.skill-recipe'), text('.skill-simple'), text('.skill-levels'),
-          text('.skill-meta'), text('.skill-synergy')])];
-    }
-    if (card.classList.contains('bestiary-card')) {
-      var variants = texts('.variant-thumb').map(function (t) {
-        return t.replace(/\s+/g, ' ').trim();
-      }).filter(Boolean);
-      return [text('.bestiary-info strong'),
-        detailParagraphs([text('.bestiary-sub'), text('.bestiary-desc'),
-          variants.length ? 'Variantes: ' + variants.join(' · ') : '',
-          text('.variant-note')])];
-    }
-    if (card.classList.contains('diary-entry')) {
-      return [text('strong'), detailParagraphs([text('p')])];
-    }
-    if (card.classList.contains('relic-card')) {
-      return [text('.relic-info strong'),
-        detailParagraphs([text('.relic-info span'), text('.relic-state')])];
-    }
-    if (card.classList.contains('changelog-entry')) {
-      return ['Novedades ' + text('.changelog-head strong') + ' · ' +
-        text('.changelog-head span'),
-        '<ul>' + texts('li').map(function (t) {
-          return '<li>' + t + '</li>';
-        }).join('') + '</ul>'];
-    }
-    if (card.classList.contains('char-card')) {
-      return [text('.char-info strong'),
-        detailParagraphs([text('.char-passive'), text('.char-stats'),
-          text('.char-rec')])];
-    }
-    if (card.classList.contains('boss-row')) {
-      return [text('.boss-info strong'),
-        detailParagraphs([text('.boss-title'), text('.boss-desc'),
-          text('.boss-state')])];
-    }
-    return null;
-  }
 
   function setHudVisible(visible) {
     $('hud').classList.toggle('hidden', !visible);
@@ -1153,7 +1024,6 @@
       : creatureFound + ' de ' + creatureTotal +
         ' criaturas descubiertas. Cada variante se revela al derrotarla en su mundo.';
     var list = $('bestiaryList');
-    list.dataset.tab = bestiaryTab;
     list.innerHTML = '';
 
     function groupTitle(text) {
@@ -2122,18 +1992,7 @@
   /* Resumen de run: muerte, huida, run completada, semanal o infinito.
      Build en cuadrados, fusiones, daño, tiempo, récord y código. */
   var lastBuildCode = '';
-  function setEndTab(tab) {
-    var panel = document.querySelector('.end-panel');
-    if (panel) panel.dataset.endTab = tab === 'build' ? 'build' : 'summary';
-    document.querySelectorAll('[data-end-tab]').forEach(function (btn) {
-      var active = btn.dataset.endTab === (tab === 'build' ? 'build' : 'summary');
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-    scheduleFit();
-  }
   function showEnd(summary) {
-    setEndTab('summary');
     var endless = summary.mode === 'endless';
     var weekly = summary.mode === 'weekly';
     var modeName = endless ? 'Infinito' : weekly
@@ -2325,9 +2184,6 @@
     document.querySelectorAll('[data-shop-tab]').forEach(function (btn) {
       btn.addEventListener('click', function () { setShopTab(btn.dataset.shopTab); });
     });
-    document.querySelectorAll('[data-end-tab]').forEach(function (btn) {
-      btn.addEventListener('click', function () { setEndTab(btn.dataset.endTab); });
-    });
     $('pauseDetailClose').addEventListener('click', hidePauseDetail);
     $('pauseDetail').addEventListener('click', function (ev) {
       if (ev.target === $('pauseDetail')) hidePauseDetail();
@@ -2350,40 +2206,9 @@
     var viewBtn = $('viewBuildCodeBtn');
     if (viewBtn) viewBtn.addEventListener('click', function () {
       var input = $('buildCodeInput');
-      var holder = document.createElement('div');
-      renderBuildCode(input ? input.value : '', holder);
-      openDetail('Build con código', holder.innerHTML);
+      renderBuildCode(input ? input.value : '', $('buildCodeResult'));
     });
-    /* Detalle al tocar tarjetas compactas (sin tocar sus botones). */
-    $('detailCloseBtn').addEventListener('click', closeDetail);
-    $('detailScreen').addEventListener('click', function (ev) {
-      if (ev.target === $('detailScreen')) closeDetail();
-    });
-    document.addEventListener('click', function (ev) {
-      if (ev.target.closest('button, a, input, textarea, select')) return;
-      var card = ev.target.closest('.how-item, .skill-card, .bestiary-card,' +
-        ' .diary-entry, .relic-card, .changelog-entry, .char-card, .boss-row');
-      if (!card) return;
-      var detail = cardDetail(card);
-      if (detail) openDetail(detail[0], detail[1]);
-    });
-    /* Reajuste sin scroll al cambiar contenido, pestañas o tamaño. */
-    document.addEventListener('click', scheduleFit, true);
-    root.addEventListener('resize', scheduleFit);
-    root.addEventListener('orientationchange', scheduleFit);
-    if (root.visualViewport) {
-      root.visualViewport.addEventListener('resize', scheduleFit);
-    }
-    if (root.MutationObserver) {
-      new root.MutationObserver(scheduleFit).observe(document.body, {
-        childList: true, subtree: true, characterData: true
-      });
-    }
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(scheduleFit);
-    }
     bindCurrencyButtons(document);
-    scheduleFit();
   }
 
   function copyBuildCode() {
@@ -2425,8 +2250,6 @@
     setShopTab: setShopTab, renderMastery: renderMastery,
     hidePauseDetail: hidePauseDetail, showPickup: showPickup, $: $,
     characterSvg: characterSvg, buildSquaresHtml: buildSquaresHtml,
-    renderBuildCode: renderBuildCode, copyBuildCode: copyBuildCode,
-    openDetail: openDetail, closeDetail: closeDetail,
-    fitAll: fitAll, scheduleFit: scheduleFit
+    renderBuildCode: renderBuildCode, copyBuildCode: copyBuildCode
   };
 })(typeof window !== 'undefined' ? window : globalThis);

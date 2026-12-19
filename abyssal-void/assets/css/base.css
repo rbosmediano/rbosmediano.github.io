@@ -16,7 +16,7 @@ body{
   user-select:none;-webkit-user-select:none;
   -webkit-text-size-adjust:100%;text-size-adjust:100%;
 }
-button{font-family:inherit;cursor:pointer;min-height:44px;height:auto;line-height:1.25;touch-action:none}
+button{font-family:inherit;cursor:pointer;min-height:44px;height:auto;line-height:1.25;touch-action:manipulation}
 input{touch-action:auto;user-select:text;-webkit-user-select:text}
 button:active{transform:translateY(1px) scale(.99)}
 h1,h2{font-family:var(--font-display);margin:0;letter-spacing:.04em}

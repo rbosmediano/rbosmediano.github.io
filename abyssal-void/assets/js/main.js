@@ -24,7 +24,7 @@
 
   function persist() { AV.save.storeSave(storage, save); }
 
-  /* v0.12.2: la app se clava al viewport visible real. En Safari iOS,
+  /* La app se clava al viewport visible real. En Safari iOS,
      visualViewport descuenta la barra del navegador y sigue su
      aparición/desaparición sin que la interfaz se corte ni se desplace. */
   function syncAppViewport() {
@@ -36,18 +36,41 @@
     style.setProperty('--app-h', Math.round(h) + 'px');
     style.setProperty('--app-top', Math.round(vv ? vv.offsetTop : 0) + 'px');
     style.setProperty('--app-left', Math.round(vv ? vv.offsetLeft : 0) + 'px');
-    if (ui.scheduleFit) ui.scheduleFit();
   }
 
-  /* Sin pull-to-refresh nunca: se bloquea el arrastre vertical sobre la
-     interfaz y el canvas (Safari muestra el símbolo de recargar si el
-     gesto llega a la página). Los botones siguen recibiendo su toque y
-     el joystick/esquiva van por pointer events, no por touchmove. Solo
-     el campo de código de build conserva su gesto propio. */
+  /* Sin pull-to-refresh nunca y sin scroll fuera de las ventanas:
+     el arrastre vertical solo desplaza el interior de una ventana
+     (.panel-scroll y zonas equivalentes). Fuera de ellas se bloquea,
+     y dentro también se frena en los bordes para que el gesto no
+     llegue a la página y Safari no enseñe el símbolo de recargar.
+     Los botones siguen recibiendo su toque y el joystick/esquiva van
+     por pointer events, no por touchmove. */
+  var SCROLL_ZONES = '.panel-scroll, .shop-section, .pause-section,' +
+    ' .menu-panel, .small-panel, #cardRow, .pause-detail-card';
   function blockPullToRefresh() {
+    var lastY = null;
+    document.addEventListener('touchstart', function (ev) {
+      lastY = ev.touches && ev.touches.length === 1
+        ? ev.touches[0].clientY : null;
+    }, { passive: true });
     document.addEventListener('touchmove', function (ev) {
       var t = ev.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      var zone = t && t.closest ? t.closest(SCROLL_ZONES) : null;
+      var y = ev.touches && ev.touches.length === 1
+        ? ev.touches[0].clientY : null;
+      if (zone && y !== null && lastY !== null) {
+        var dy = y - lastY;
+        var canScroll = zone.scrollHeight > zone.clientHeight + 1;
+        var atTop = zone.scrollTop <= 0;
+        var atBottom = zone.scrollTop + zone.clientHeight >=
+          zone.scrollHeight - 1;
+        lastY = y;
+        /* Dentro de la ventana y con recorrido: scroll normal. */
+        if (canScroll && !(atTop && dy > 0) && !(atBottom && dy < 0)) return;
+      } else if (y !== null) {
+        lastY = y;
+      }
       if (ev.cancelable) ev.preventDefault();
     }, { passive: false });
     document.addEventListener('gesturestart', function (ev) {
