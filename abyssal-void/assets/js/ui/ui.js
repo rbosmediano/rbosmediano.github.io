@@ -1334,6 +1334,12 @@
       aura: 'Aura cosmética · solo aspecto'
     };
     if ($('shopSub')) $('shopSub').textContent = subs[shopTab];
+    /* Reiniciar solo reinicia el árbol: en Maestría y Aura no sale
+       y las tres pestañas ocupan todo el ancho. */
+    var resetBtn = $('resetTreeBtn');
+    if (resetBtn) resetBtn.classList.toggle('hidden', shopTab !== 'tree');
+    var tabs = $('shopTabs');
+    if (tabs) tabs.classList.toggle('no-reset', shopTab !== 'tree');
   }
   function masteryRewardText(reward) {
     if (!reward) return '—';
@@ -1530,6 +1536,7 @@
         (node.id === treeSelectedNode ? ' selected' : '');
       if (branchColor) btn.style.setProperty('--accent', branchColor);
       btn.dataset.nodeId = node.id;
+      if (step) btn.dataset.step = step;
       btn.innerHTML =
         (step ? '<span class="tree-node-step" aria-hidden="true">' +
           step + '</span>' : '') +
@@ -1537,7 +1544,9 @@
         (st.state === 'owned' ? '✓' : node.icon) + '</span>' +
         '<span class="tree-node-cost">' +
         (st.state === 'owned' ? 'Tuyo' : '✧ ' + node.cost) + '</span>';
-      btn.setAttribute('aria-label', node.name + '. ' + node.desc +
+      btn.setAttribute('aria-label',
+        (step ? 'Nodo ' + step + ' de 6 del tronco. ' : '') +
+        node.name + '. ' + node.desc +
         (st.state === 'owned' ? ' Ya comprado.'
           : st.state === 'available' ? ' Cuesta ' + node.cost + ' esquirlas.'
           : ' Bloqueado: ' + st.reason));
@@ -1557,16 +1566,20 @@
     wrap.innerHTML = '';
     var tree = document.createElement('div');
     tree.className = 'upgrade-tree';
-    /* Primero el tronco entero en dos filas numeradas (1 a 6, en su
-       orden natural), para verlo de un vistazo al entrar… */
+    /* Primero el tronco entero en dos filas numeradas, en serpiente:
+       1→2→3 arriba y 6←5←4 abajo, para que el camino baje del 3 al 4
+       y siga hasta el 6, de donde sale la horquilla. Solo cambia el
+       orden visual; cada nodo conserva icono, precio y estado, y el
+       orden de compra y el guardado no se tocan. */
     var trunkEl = document.createElement('div');
     trunkEl.className = 'tree-trunk';
     var trunkTitle = document.createElement('div');
     trunkTitle.className = 'tree-branch-title trunk-title';
     trunkTitle.textContent = 'Tronco';
     trunkEl.appendChild(trunkTitle);
-    AV.UPGRADE_TREE.trunk.forEach(function (node, index) {
-      trunkEl.appendChild(nodeButton(node, character.color, index + 1));
+    [0, 1, 2, 5, 4, 3].forEach(function (index) {
+      trunkEl.appendChild(nodeButton(
+        AV.UPGRADE_TREE.trunk[index], character.color, index + 1));
     });
     tree.appendChild(trunkEl);
     /* …luego la bifurcación… */

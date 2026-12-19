@@ -9,7 +9,7 @@
      (la primera entrada debe coincidir con CONFIG.version; lo comprueba
      un test). */
   AV.CONFIG = {
-    version: '0.12.4',
+    version: '0.12.5',
     saveKey: 'abyssal-void-save-v1',
     /* Clave heredada anterior al renombrado: solo para migrar el progreso
        guardado a la clave nueva sin perder nada (ver save.js). */
@@ -34,6 +34,9 @@
   /* Novedades, de más nueva a más antigua. Sin spoilers: nada de formas
      ni nombres que el jugador aún no haya descubierto. */
   AV.CHANGELOG = [
+    { version: '0.12.5', date: '19 dic 2026', items: [
+      'Mejoras: el tronco se lee en serpiente del 1 al 6 y Reiniciar solo sale en Árbol.'
+    ] },
     { version: '0.12.4', date: '19 dic 2026', items: [
       'Mejoras más clara: retratos en una fila y el árbol visible al entrar.'
     ] },

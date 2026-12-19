@@ -1032,3 +1032,19 @@ button.reward-line.void{width:100%;font-family:inherit}
 #shopScreen .tree-branch{gap:11px}
 #shopScreen .tree-branch .tree-node{width:80px}
 #shopScreen .tree-branch-title{font-size:13px;padding:3px 11px}
+
+/* ---------- v0.12.5: tronco en serpiente y Reiniciar solo en Árbol ----------
+   Fila inferior 6-5-4: el camino baja del 3 al 4 (derecha) y sigue
+   4→5→6, así que la horquilla ya no sale del centro, sino del 6
+   (columna izquierda del tronco, centrado y con tope de 430px:
+   su centro es 50% − min(143,33px, 33,333%) del ancho del árbol).
+   De ahí baja, cruza en horizontal y desciende a cada rama. */
+#shopScreen .tree-fork{width:100%;margin:0;
+  background:
+    linear-gradient(rgba(103,232,249,.6),rgba(103,232,249,.6)) calc(50% - min(143.33px,33.333%) - 1px) top/3px 12px no-repeat,
+    linear-gradient(rgba(103,232,249,.6),rgba(103,232,249,.6)) calc(25% - 4px) 12px/3px 14px no-repeat,
+    linear-gradient(rgba(103,232,249,.6),rgba(103,232,249,.6)) calc(75% + 4px) 12px/3px 14px no-repeat}
+#shopScreen .tree-fork::before{left:calc(50% - min(143.33px,33.333%));
+  right:calc(25% - 3px)}
+/* Sin Reiniciar (Maestría/Aura), las pestañas ocupan todo el ancho. */
+#shopScreen .shop-tabs.no-reset{grid-template-columns:repeat(3,1fr)}

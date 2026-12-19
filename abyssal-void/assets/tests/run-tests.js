@@ -1405,7 +1405,8 @@ test('v0.8.1 interfaz: pestañas separadas y árbol de arriba abajo', () => {
   assert.ok(tree.indexOf('tree-trunk') < tree.indexOf('tree-fork'));
   assert.ok(tree.indexOf('tree-fork') < tree.indexOf('tree-branches'));
   assert.ok(!tree.includes('.reverse()'), 'nodos en orden natural descendente');
-  assert.ok(tree.includes('AV.UPGRADE_TREE.trunk.forEach'));
+  assert.ok(tree.includes('[0, 1, 2, 5, 4, 3].forEach'),
+    'tronco en serpiente desde v0.12.5');
   assert.ok(tree.includes('branch.nodes.forEach'));
   /* Detalle del seleccionado fijo abajo, fuera del scroll del árbol. */
   assert.ok(html.indexOf('id="treeWrap"') < html.indexOf('id="treeDetail"'));
@@ -2245,7 +2246,7 @@ test('v0.9.0 checkpoint antiguo, visuales de fusión y HUD limpio', () => {
     'Corona sustituye cuchillas por núcleos');
   assert.ok(renderer.includes('INMUNE') && !renderer.includes('SIN DAÑO') &&
     renderer.includes('summonedByBoss'), 'INMUNE e invocados se ven en pantalla');
-  assert.strictEqual(AV.CONFIG.version, '0.12.4');
+  assert.strictEqual(AV.CONFIG.version, '0.12.5');
   assert.ok(AV.CHANGELOG[0].items.length <= 3, 'Novedades breves');
 });
 
@@ -2363,7 +2364,7 @@ test('v0.9.0 interfaz: run completa, botones de capturas y pausa Build/Estadíst
   assert.ok(AV.CONFIG.maxParticles <= 150 && AV.CONFIG.maxDamageNumbers <= 30,
     'menos partículas y números de daño');
   /* Novedades: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.12.4');
+  assert.strictEqual(AV.CONFIG.version, '0.12.5');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2661,7 +2662,7 @@ test('v0.10.0 Mejoras reorganizado, menú y pastillas breves', () => {
   assert.ok(html.includes('id="endBuild"') && html.includes('id="copyBuildCodeBtn"'));
   assert.ok(html.includes('assets/js/core/meta.js'), 'meta.js cargado');
   /* Novedades v0.12.0: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.12.4');
+  assert.strictEqual(AV.CONFIG.version, '0.12.5');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2986,7 +2987,7 @@ test('v0.11.0 interfaz: 7 Errantes, aura, Segunda Luz y textos', () => {
     'sin frase de aspecto en Errantes');
   assert.ok(renderer.includes('drawSprout') && renderer.includes('drawAuraDetail'));
   assert.ok(renderer.includes("p.kind === 'arrow'") && renderer.includes("p.kind === 'thorn'"));
-  assert.strictEqual(AV.CHANGELOG[0].version, '0.12.4');
+  assert.strictEqual(AV.CHANGELOG[0].version, '0.12.5');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -3029,7 +3030,7 @@ test('v0.11.0 barra superior: línea de tiempo, roles e INMUNE', () => {
   assert.ok(layout.includes('#bossProgress{--encounter-pad:6px'));
   assert.ok(layout.includes('backdrop-filter:blur(6px)'));
   assert.ok(responsive.includes('100% - var(--safe-left) - var(--safe-right) - 20px'));
-  assert.strictEqual(AV.CONFIG.version, '0.12.4');
+  assert.strictEqual(AV.CONFIG.version, '0.12.5');
 });
 
 
@@ -3460,8 +3461,8 @@ test('v0.12.3 aspecto de antes con scroll solo dentro de las ventanas', () => {
   const responsive = read('css/responsive.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.12.4');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.4: una línea');
+  assert.strictEqual(AV.CONFIG.version, '0.12.5');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.5: una línea');
   /* App fija al viewport visible: sin scroll de página ni recarga. */
   assert.ok(main.includes('visualViewport') && main.includes('--app-h'),
     'tamaño desde visualViewport');
@@ -3494,8 +3495,8 @@ test('v0.12.4 Mejoras: retratos en una fila y árbol visible al entrar', () => {
   const components = read('css/components.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.12.4');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.4: una línea');
+  assert.strictEqual(AV.CONFIG.version, '0.12.5');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.5: una línea');
   /* Cabecera compacta: monedas en fila y subtítulo corto de una línea. */
   assert.ok(html.includes('class="head-pills shop-coins"'));
   assert.ok(components.includes('#shopScreen .shop-coins{flex-direction:row'));
@@ -3518,6 +3519,42 @@ test('v0.12.4 Mejoras: retratos en una fila y árbol visible al entrar', () => {
   assert.ok(ui.includes('Te faltan ✧ '), 'falta de esquirlas en la misma línea');
   /* Volver como estaba. */
   assert.ok(html.includes('id="shopBackBtn" class="btn btn-primary floating-back"'));
+});
+
+test('v0.12.5 Mejoras: tronco en serpiente y Reiniciar solo en Árbol', () => {
+  const fs = require('fs');
+  const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const components = read('css/components.css');
+  const ui = read('js/ui/ui.js');
+  assert.strictEqual(AV.CONFIG.version, '0.12.5');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.5: una línea');
+  /* Serpiente visual 1-2-3 / 6-5-4 sin tocar datos, costes ni orden
+     de compra: se pinta por índices y cada nodo lleva su paso. */
+  assert.ok(ui.includes('[0, 1, 2, 5, 4, 3].forEach'),
+    'fila inferior del tronco en orden 6-5-4');
+  assert.ok(ui.includes('AV.UPGRADE_TREE.trunk[index]') &&
+    ui.includes('index + 1'), 'cada nodo conserva su número real');
+  assert.deepStrictEqual(AV.UPGRADE_TREE.trunk.map((n) => n.cost),
+    [40, 55, 65, 85, 190, 145], 'costes del tronco intactos');
+  /* La horquilla sale del 6 (columna izquierda), no del centro. */
+  assert.ok(components.includes('v0.12.5: tronco en serpiente'));
+  assert.ok(components.includes(
+    'calc(50% - min(143.33px,33.333%) - 1px) top/3px 12px'),
+    'tallo de la horquilla bajo el nodo 6');
+  assert.ok(components.includes(
+    '#shopScreen .tree-fork::before{left:calc(50% - min(143.33px,33.333%))'),
+    'horizontal de la horquilla desde el 6');
+  /* Reiniciar solo en Árbol; sin él, las pestañas ocupan el ancho. */
+  assert.ok(html.includes('id="shopTabs" class="shop-tabs"'));
+  assert.ok(ui.includes(
+    "resetBtn.classList.toggle('hidden', shopTab !== 'tree')"),
+    'Reiniciar oculto en Maestría y Aura');
+  assert.ok(ui.includes(
+    "tabs.classList.toggle('no-reset', shopTab !== 'tree')"));
+  assert.ok(components.includes(
+    '#shopScreen .shop-tabs.no-reset{grid-template-columns:repeat(3,1fr)}'),
+    'pestañas a todo el ancho sin Reiniciar');
 });
 
 console.log(`\n${passed} pruebas superadas`);
