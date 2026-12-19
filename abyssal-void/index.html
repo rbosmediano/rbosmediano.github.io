@@ -312,7 +312,7 @@
         <button class="skills-filter" type="button" data-skills-filter="fusions">Fusiones</button>
       </div>
       <div class="build-code-viewer">
-        <label for="buildCodeInput">Ver una build con su código (solo lectura)</label>
+        <label for="buildCodeInput">Ver build con código (solo lectura)</label>
         <div class="build-code-row">
           <input id="buildCodeInput" type="text" placeholder="AV1-…" autocomplete="off" autocapitalize="characters" spellcheck="false">
           <button id="viewBuildCodeBtn" class="btn" type="button">Ver build</button>
@@ -459,6 +459,10 @@
     <div class="panel small-panel end-panel">
       <p class="kicker" id="endKicker">FIN DEL DESCENSO</p>
       <h2 id="endTitle">Has caído</h2>
+      <div class="end-tabs" role="tablist" aria-label="Secciones del resumen">
+        <button class="end-tab active" type="button" role="tab" aria-selected="true" data-end-tab="summary">Resumen</button>
+        <button class="end-tab" type="button" role="tab" aria-selected="false" data-end-tab="build">Build y código</button>
+      </div>
       <p id="endCause"></p>
       <div class="end-rewards">
         <button class="end-fragments currency-btn" type="button" data-currency="shards" aria-label="Qué son las esquirlas">✧ <strong id="endShards">0</strong><span>esquirlas</span></button>
@@ -515,6 +519,15 @@
       <p id="confirmText"></p>
       <button id="confirmYesBtn" class="btn btn-danger btn-big" type="button">Sí</button>
       <button id="confirmNoBtn" class="btn" type="button">Cancelar</button>
+    </div>
+  </section>
+
+  <!-- Detalle al tocar una tarjeta compacta: cabe entero, sin scroll -->
+  <section id="detailScreen" class="overlay overlay-dim hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="panel small-panel detail-panel">
+      <h2 id="detailTitle"></h2>
+      <div id="detailBody" class="detail-body"></div>
+      <button id="detailCloseBtn" class="btn btn-primary btn-big" type="button">Cerrar</button>
     </div>
   </section>
 

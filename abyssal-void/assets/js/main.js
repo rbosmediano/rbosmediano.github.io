@@ -24,6 +24,37 @@
 
   function persist() { AV.save.storeSave(storage, save); }
 
+  /* v0.12.2: la app se clava al viewport visible real. En Safari iOS,
+     visualViewport descuenta la barra del navegador y sigue su
+     aparición/desaparición sin que la interfaz se corte ni se desplace. */
+  function syncAppViewport() {
+    var vv = root.visualViewport;
+    var w = vv ? vv.width : root.innerWidth;
+    var h = vv ? vv.height : root.innerHeight;
+    var style = document.documentElement.style;
+    style.setProperty('--app-w', Math.round(w) + 'px');
+    style.setProperty('--app-h', Math.round(h) + 'px');
+    style.setProperty('--app-top', Math.round(vv ? vv.offsetTop : 0) + 'px');
+    style.setProperty('--app-left', Math.round(vv ? vv.offsetLeft : 0) + 'px');
+    if (ui.scheduleFit) ui.scheduleFit();
+  }
+
+  /* Sin pull-to-refresh nunca: se bloquea el arrastre vertical sobre la
+     interfaz y el canvas (Safari muestra el símbolo de recargar si el
+     gesto llega a la página). Los botones siguen recibiendo su toque y
+     el joystick/esquiva van por pointer events, no por touchmove. Solo
+     el campo de código de build conserva su gesto propio. */
+  function blockPullToRefresh() {
+    document.addEventListener('touchmove', function (ev) {
+      var t = ev.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (ev.cancelable) ev.preventDefault();
+    }, { passive: false });
+    document.addEventListener('gesturestart', function (ev) {
+      ev.preventDefault();
+    }, { passive: false });
+  }
+
   function syncViewport() {
     if (!run || !AV.renderer.getViewport) return;
     var vp = AV.renderer.getViewport();
@@ -693,6 +724,7 @@
   });
 
   root.addEventListener('resize', function () {
+    syncAppViewport();
     AV.renderer.resize();
     syncViewport();
   });
@@ -700,17 +732,24 @@
      viewport visual sin disparar siempre resize en window. */
   if (root.visualViewport) {
     root.visualViewport.addEventListener('resize', function () {
+      syncAppViewport();
       AV.renderer.resize();
       syncViewport();
     });
+    root.visualViewport.addEventListener('scroll', syncAppViewport);
   }
   root.addEventListener('orientationchange', function () {
-    setTimeout(function () { AV.renderer.resize(); syncViewport(); }, 120);
+    syncAppViewport();
+    setTimeout(function () {
+      syncAppViewport(); AV.renderer.resize(); syncViewport();
+    }, 120);
   });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && state === 'playing') pauseGame();
   });
 
+  blockPullToRefresh();
+  syncAppViewport();
   AV.renderer.init($('gameCanvas'));
   goMenu();
   /* Migración al árbol: avisa de la devolución una sola vez. */
