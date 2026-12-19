@@ -1048,3 +1048,11 @@ button.reward-line.void{width:100%;font-family:inherit}
   right:calc(25% - 3px)}
 /* Sin Reiniciar (Maestría/Aura), las pestañas ocupan todo el ancho. */
 #shopScreen .shop-tabs.no-reset{grid-template-columns:repeat(3,1fr)}
+
+/* ---------- v0.12.6: Mejoras siempre del mismo tamaño ----------
+   El panel ocupa todo el alto disponible (con su tope de siempre)
+   en Árbol, Maestría y Aura: Aura ya no se encoge por tener poco
+   contenido y Volver no salta al cambiar de pestaña. Cada sección
+   desplaza dentro si su contenido no cabe. */
+#shopScreen .shop-panel{flex:1 1 auto;min-height:0}
+#shopScreen .shop-section{flex:1 1 auto;min-height:0}

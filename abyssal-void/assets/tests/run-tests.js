@@ -1380,8 +1380,8 @@ test('v0.8.0 interfaz: Nvl, Habilidades, árbol y menú limpio', () => {
   assert.ok(changelog080);
   assert.deepStrictEqual(changelog080.items, [
     '8 habilidades y 4 fusiones nuevas, con incompatibilidades.',
-    'Nueva sección Habilidades y árbol de Mejoras reiniciable.',
-    'Menú principal más limpio.'
+    'Nueva sección Habilidades.',
+    'Árbol de Mejoras reiniciable, con devolución completa.'
   ]);
 });
 
@@ -1418,7 +1418,7 @@ test('v0.8.1 interfaz: pestañas separadas y árbol de arriba abajo', () => {
   /* Novedades v0.8.1: una línea concisa. */
   assert.deepStrictEqual(
     AV.CHANGELOG.find((entry) => entry.version === '0.8.1').items, [
-    'Habilidades y Fusiones separadas; árbol de arriba abajo.'
+    'Mejoras de interfaz.'
   ]);
 });
 
@@ -2246,7 +2246,7 @@ test('v0.9.0 checkpoint antiguo, visuales de fusión y HUD limpio', () => {
     'Corona sustituye cuchillas por núcleos');
   assert.ok(renderer.includes('INMUNE') && !renderer.includes('SIN DAÑO') &&
     renderer.includes('summonedByBoss'), 'INMUNE e invocados se ven en pantalla');
-  assert.strictEqual(AV.CONFIG.version, '0.12.5');
+  assert.strictEqual(AV.CONFIG.version, '0.12.6');
   assert.ok(AV.CHANGELOG[0].items.length <= 3, 'Novedades breves');
 });
 
@@ -2364,7 +2364,7 @@ test('v0.9.0 interfaz: run completa, botones de capturas y pausa Build/Estadíst
   assert.ok(AV.CONFIG.maxParticles <= 150 && AV.CONFIG.maxDamageNumbers <= 30,
     'menos partículas y números de daño');
   /* Novedades: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.12.5');
+  assert.strictEqual(AV.CONFIG.version, '0.12.6');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2662,7 +2662,7 @@ test('v0.10.0 Mejoras reorganizado, menú y pastillas breves', () => {
   assert.ok(html.includes('id="endBuild"') && html.includes('id="copyBuildCodeBtn"'));
   assert.ok(html.includes('assets/js/core/meta.js'), 'meta.js cargado');
   /* Novedades v0.12.0: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.12.5');
+  assert.strictEqual(AV.CONFIG.version, '0.12.6');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2987,7 +2987,7 @@ test('v0.11.0 interfaz: 7 Errantes, aura, Segunda Luz y textos', () => {
     'sin frase de aspecto en Errantes');
   assert.ok(renderer.includes('drawSprout') && renderer.includes('drawAuraDetail'));
   assert.ok(renderer.includes("p.kind === 'arrow'") && renderer.includes("p.kind === 'thorn'"));
-  assert.strictEqual(AV.CHANGELOG[0].version, '0.12.5');
+  assert.strictEqual(AV.CHANGELOG[0].version, '0.12.6');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -3030,7 +3030,7 @@ test('v0.11.0 barra superior: línea de tiempo, roles e INMUNE', () => {
   assert.ok(layout.includes('#bossProgress{--encounter-pad:6px'));
   assert.ok(layout.includes('backdrop-filter:blur(6px)'));
   assert.ok(responsive.includes('100% - var(--safe-left) - var(--safe-right) - 20px'));
-  assert.strictEqual(AV.CONFIG.version, '0.12.5');
+  assert.strictEqual(AV.CONFIG.version, '0.12.6');
 });
 
 
@@ -3461,8 +3461,8 @@ test('v0.12.3 aspecto de antes con scroll solo dentro de las ventanas', () => {
   const responsive = read('css/responsive.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.12.5');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.5: una línea');
+  assert.strictEqual(AV.CONFIG.version, '0.12.6');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.6: una línea');
   /* App fija al viewport visible: sin scroll de página ni recarga. */
   assert.ok(main.includes('visualViewport') && main.includes('--app-h'),
     'tamaño desde visualViewport');
@@ -3495,8 +3495,8 @@ test('v0.12.4 Mejoras: retratos en una fila y árbol visible al entrar', () => {
   const components = read('css/components.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.12.5');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.5: una línea');
+  assert.strictEqual(AV.CONFIG.version, '0.12.6');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.6: una línea');
   /* Cabecera compacta: monedas en fila y subtítulo corto de una línea. */
   assert.ok(html.includes('class="head-pills shop-coins"'));
   assert.ok(components.includes('#shopScreen .shop-coins{flex-direction:row'));
@@ -3527,8 +3527,8 @@ test('v0.12.5 Mejoras: tronco en serpiente y Reiniciar solo en Árbol', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const components = read('css/components.css');
   const ui = read('js/ui/ui.js');
-  assert.strictEqual(AV.CONFIG.version, '0.12.5');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.5: una línea');
+  assert.strictEqual(AV.CONFIG.version, '0.12.6');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.6: una línea');
   /* Serpiente visual 1-2-3 / 6-5-4 sin tocar datos, costes ni orden
      de compra: se pinta por índices y cada nodo lleva su paso. */
   assert.ok(ui.includes('[0, 1, 2, 5, 4, 3].forEach'),
@@ -3555,6 +3555,52 @@ test('v0.12.5 Mejoras: tronco en serpiente y Reiniciar solo en Árbol', () => {
   assert.ok(components.includes(
     '#shopScreen .shop-tabs.no-reset{grid-template-columns:repeat(3,1fr)}'),
     'pestañas a todo el ancho sin Reiniciar');
+});
+
+
+test('v0.12.6 Aura del mismo tamaño y Novedades solo con lo relevante', () => {
+  const fs = require('fs');
+  const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const components = read('css/components.css');
+  const responsive = read('css/responsive.css');
+  assert.strictEqual(AV.CONFIG.version, '0.12.6');
+  /* Mejoras ocupa todo el alto en las tres pestañas: Aura no se
+     encoge y cada sección desplaza dentro si hace falta. */
+  assert.ok(components.includes('v0.12.6: Mejoras siempre del mismo tamaño'));
+  assert.ok(components.includes(
+    '#shopScreen .shop-panel{flex:1 1 auto;min-height:0}'),
+    'panel de Mejoras a alto completo en Árbol, Maestría y Aura');
+  assert.ok(components.includes(
+    '#shopScreen .shop-section{flex:1 1 auto;min-height:0}'),
+    'las tres secciones ocupan el mismo alto');
+  assert.ok(responsive.includes('.panel-scroll,.shop-section') &&
+    responsive.includes('overflow-y:auto'),
+    'scroll interno de cada sección');
+  /* Novedades: 1–3 líneas cortas, solo lo relevante; lo menor va
+     en genérico y la v0.12.6 es solo «Mejoras de interfaz.» */
+  assert.deepStrictEqual(AV.CHANGELOG[0].items, ['Mejoras de interfaz.']);
+  AV.CHANGELOG.forEach((entry) => {
+    assert.ok(entry.items.length >= 1 && entry.items.length <= 3,
+      entry.version + ': 1–3 líneas');
+    entry.items.forEach((item) => {
+      assert.ok(item.length <= 90, entry.version + ': línea corta');
+      assert.ok(!/serpiente|Reiniciar solo|retratos en una fila|scroll|solapes|agujero negro|Menú principal más limpio|separadas; árbol/i.test(item),
+        entry.version + ': sin detalles menores sueltos: ' + item);
+    });
+  });
+  ['0.12.5', '0.12.4', '0.12.3', '0.12.2', '0.12.1', '0.8.1', '0.5.3', '0.5.2']
+    .forEach((v) => {
+      assert.deepStrictEqual(
+        AV.CHANGELOG.find((entry) => entry.version === v).items,
+        ['Mejoras de interfaz.'], v + ': solo genérico');
+    });
+  const joined = AV.CHANGELOG.map((entry) => entry.items.join(' ')).join(' ');
+  ['Sela e Iona', 'Cartas Raras, Épicas y Doradas', 'Formaciones enemigas',
+    'Maestría propia por Errante', 'Desafío semanal', 'Mini-jefe',
+    'Run completa de 16 Guardianes', 'Nueva sección Habilidades',
+    'Nueva sección Novedades', '5 Errantes'].forEach((relevant) => {
+    assert.ok(joined.includes(relevant), 'lo relevante se queda: ' + relevant);
+  });
 });
 
 console.log(`\n${passed} pruebas superadas`);

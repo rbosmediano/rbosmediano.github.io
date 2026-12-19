@@ -9,7 +9,7 @@
      (la primera entrada debe coincidir con CONFIG.version; lo comprueba
      un test). */
   AV.CONFIG = {
-    version: '0.12.5',
+    version: '0.12.6',
     saveKey: 'abyssal-void-save-v1',
     /* Clave heredada anterior al renombrado: solo para migrar el progreso
        guardado a la clave nueva sin perder nada (ver save.js). */
@@ -31,93 +31,101 @@
     dashSpeed: 960
   };
 
-  /* Novedades, de más nueva a más antigua. Sin spoilers: nada de formas
-     ni nombres que el jugador aún no haya descubierto. */
+  /* Novedades, de más nueva a más antigua. Solo información
+     relevante para el jugador: jugabilidad importante, secciones
+     nuevas, Errantes nuevos, modos y jefes. Nada de cambios de
+     nombre ni detalles menores sueltos: eso se resume en genérico
+     («Mejoras de interfaz», «Mejoras de jugabilidad» o
+     «Correcciones y pulido»). Cada versión, 1–3 líneas cortas y
+     sin spoilers de lo que aún no se ha descubierto. */
   AV.CHANGELOG = [
+    { version: '0.12.6', date: '19 dic 2026', items: [
+      'Mejoras de interfaz.'
+    ] },
     { version: '0.12.5', date: '19 dic 2026', items: [
-      'Mejoras: el tronco se lee en serpiente del 1 al 6 y Reiniciar solo sale en Árbol.'
+      'Mejoras de interfaz.'
     ] },
     { version: '0.12.4', date: '19 dic 2026', items: [
-      'Mejoras más clara: retratos en una fila y el árbol visible al entrar.'
+      'Mejoras de interfaz.'
     ] },
     { version: '0.12.3', date: '19 dic 2026', items: [
-      'Vuelve el aspecto de antes: tarjetas completas y scroll solo dentro de cada ventana.'
+      'Mejoras de interfaz.'
     ] },
     { version: '0.12.2', date: '19 dic 2026', items: [
-      'Pantalla completa sin scroll: todo cabe entero en tu móvil, sin cortes ni recarga al arrastrar.'
+      'Mejoras de interfaz.'
     ] },
     { version: '0.12.1', date: '19 dic 2026', items: [
-      'La app se ajusta a cada pantalla: sin solapes ni botones tapando texto.'
+      'Mejoras de interfaz.'
     ] },
     { version: '0.12.0', date: '19 dic 2026', items: [
-      'Esquiva con estelas, cartas Raras, Épicas y Doradas, y formaciones enemigas.',
-      'Oleadas más densas y fluidas; maestría propia por Errante en Mejoras.',
-      'Jefes más peligrosos: su anillo quita 1/4 de tu vida actual y el escudo solo frena parte.'
+      'Cartas Raras, Épicas y Doradas, con el efecto multiplicado.',
+      'Formaciones enemigas, oleadas más densas y esquiva mejorada.',
+      'Maestría propia por Errante; jefes más peligrosos.'
     ] },
     { version: '0.11.0', date: '19 dic 2026', items: [
-      'Sela e Iona se unen a los Errantes, con árboles y sinergias propias.',
-      'Fragmentos: primera victoria completa; repetidas, un tercio. Economía reequilibrada.',
-      'Auras con ◆, Segunda Luz con ✧, Bestiario separado y barra MINI-JEFE/JEFE más clara.'
+      'Sela e Iona se unen a los Errantes.',
+      'Auras cosméticas con ◆ y Segunda Luz: revive una vez en la run.',
+      'Fragmentos ◆ en cada Guardián: primera victoria completa, repetidas un tercio.'
     ] },
     { version: '0.10.0', date: '19 dic 2026', items: [
-      'Mini-jefe a mitad de cada descenso, marcado en la barra.',
-      'Sinergias por Errante, aspectos por rama y recomendadas ★.',
-      'Resumen con código de build y Desafío semanal.'
+      'Mini-jefe a mitad de cada descenso.',
+      'Desafío semanal y sinergias por Errante.',
+      'Resumen de la run con código de build.'
     ] },
     { version: '0.9.0', date: '19 dic 2026', items: [
-      'Run completa de 16 Guardianes: Difícil y Pesadilla se abren al terminarla.',
-      'Oleadas más densas y cortas; disparos tuyos y enemigos bien distintos.',
-      'Pausa con Build y Estadísticas; Guardianes con 3 fases y ataques propios.'
+      'Run completa de 16 Guardianes, con Difícil y Pesadilla.',
+      'Guardianes con 3 fases y ataques propios.',
+      'Pausa con tu build y tus estadísticas.'
     ] },
     { version: '0.8.2', date: '19 dic 2026', items: [
       'Tras vencer a un Guardián, guarda tu progreso y continúa luego.'
     ] },
     { version: '0.8.1', date: '19 dic 2026', items: [
-      'Habilidades y Fusiones separadas; árbol de arriba abajo.'
+      'Mejoras de interfaz.'
     ] },
     { version: '0.8.0', date: '19 dic 2026', items: [
       '8 habilidades y 4 fusiones nuevas, con incompatibilidades.',
-      'Nueva sección Habilidades y árbol de Mejoras reiniciable.',
-      'Menú principal más limpio.'
+      'Nueva sección Habilidades.',
+      'Árbol de Mejoras reiniciable, con devolución completa.'
     ] },
     { version: '0.7.1', date: '19 dic 2026', items: [
-      'El Nivel del Errante solo sube con Mejoras.'
+      'Mejoras de jugabilidad.'
     ] },
     { version: '0.7.0', date: '19 dic 2026', items: [
-      'Continúa tu run tras derrotar un Guardián.',
-      'Enemigos más agresivos y Guardianes más duros.',
-      'Cada Errante tiene sus propias Mejoras.'
+      'Continúa tu run tras derrotar a un Guardián.',
+      'Cada Errante tiene sus propias Mejoras.',
+      'Enemigos y Guardianes más peligrosos.'
     ] },
     { version: '0.6.0', date: '19 dic 2026', items: [
       'Difícil ahora es un verdadero desafío.',
       'Habilidades hasta nivel 3: fusiones más alcanzables.',
-      'Guardianes sin derrotar ocultos al elegir destino.'
+      'Mejoras de interfaz.'
     ] },
     { version: '0.5.3', date: '19 dic 2026', items: [
-      'Novedades más breves y claras.'
+      'Mejoras de interfaz.'
     ] },
     { version: '0.5.2', date: '19 dic 2026', items: [
-      'VOID ahora es un agujero negro animado.'
+      'Mejoras de interfaz.'
     ] },
     { version: '0.5.1', date: '19 dic 2026', items: [
-      'Añadida la versión y las novedades.'
+      'Nueva sección Novedades.'
     ] },
     { version: '0.5.0', date: '19 dic 2026', items: [
       'Nivel del Errante permanente.',
-      'Habilidades hasta nivel 5 con fusiones. Pausa con tus habilidades.',
-      'Bestiario sin spoilers.'
+      'Habilidades hasta nivel 5, con fusiones.',
+      'Pausa con tus habilidades.'
     ] },
     { version: '0.4.0', date: '19 dic 2026', items: [
-      'Nuevos diseños de Guardianes y criaturas.',
-      'Desafíos por Guardián: Difícil, Pesadilla e Infinito.'
+      'Desafíos por Guardián: Difícil, Pesadilla e Infinito.',
+      'Mejoras de interfaz.'
     ] },
     { version: '0.3.0', date: '19 dic 2026', items: [
       'Run continua: sigue descendiendo o huye.',
-      'Nuevo aspecto, Bestiario y Cómo jugar.'
+      'Nuevas secciones Bestiario y Cómo jugar.'
     ] },
     { version: '0.2.0', date: '19 dic 2026', items: [
       '4 mundos con 4 Guardianes cada uno.',
-      'Reliquias y 5 Errantes.'
+      '5 Errantes y reliquias permanentes.'
     ] },
     { version: '0.1.0', date: '19 dic 2026', items: [
       'Primera versión jugable.'
