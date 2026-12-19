@@ -217,8 +217,8 @@ no hay botón que los controle.
   escudo, imán, Nvl y dificultad/Guardián), con seguir/huir siempre
   visibles. La pantalla de **Mejoras** va por Errante: selector arriba,
   personaje con su aspecto de rama y pestañas **Árbol / Maestría / Aura**,
-  cada una solo con lo suyo, sin scroll lateral y con Volver flotante sin
-  tapar nodos. En el menú principal, la pastilla superior dice
+  cada una solo con lo suyo, sin scroll lateral y con Volver en flujo
+  bajo el panel, sin tapar nodos ni texto. En el menú principal, la pastilla superior dice
   «Errante Actual: Orin · Rama: Alquimia · Nvl 11» y las pastillas de
   monedas/nivel se explican en una frase corta.
 - Al **morir** pierdes el botín del descenso donde caíste (esquirlas de ese
@@ -317,4 +317,11 @@ compensación, contacto de jefe 1/4 y mini-jefe 1/10 con escudo parcial,
 cartas por grado con probabilidades/efecto/fusión dorada, maestría por
 Errante con recompensa una vez y pestañas de Mejoras, formaciones
 rodeo/cuña/escolta/fusión con telegrafía, hitstop/cámara/efectos con
-tope y separación eficiente con 104 enemigos).
+tope y separación eficiente con 104 enemigos) y v0.12.1 (pulido
+responsive: ajuste automático a móvil pequeño, iPhone, móvil grande,
+tablet, escritorio y horizontal; Volver en flujo bajo el panel en vez de
+flotante, HUD superior compacto con línea de tiempo fina y etiquetas sin
+duplicar —MINI-JEFE ✓ y JEFE EN m:ss—, botones con altura automática que
+no recortan texto y app anclada al viewport visible sin dvh, verificada
+con medidas y capturas en 320×568, 390×844, 430×932, 768×1024, 1280×800
+y 844×390 en todas las pantallas).

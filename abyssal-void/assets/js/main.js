@@ -696,6 +696,14 @@
     AV.renderer.resize();
     syncViewport();
   });
+  /* Safari iOS: al aparecer/desaparecer la barra del navegador cambia el
+     viewport visual sin disparar siempre resize en window. */
+  if (root.visualViewport) {
+    root.visualViewport.addEventListener('resize', function () {
+      AV.renderer.resize();
+      syncViewport();
+    });
+  }
   root.addEventListener('orientationchange', function () {
     setTimeout(function () { AV.renderer.resize(); syncViewport(); }, 120);
   });

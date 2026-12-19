@@ -71,8 +71,13 @@
 
   function showJoy(ox, oy, kx, ky) {
     els.joystick.classList.remove('hidden');
-    els.joystick.style.left = ox + 'px';
-    els.joystick.style.top = oy + 'px';
+    /* Base siempre entera en pantalla, aunque el dedo toque el borde:
+       solo se desplaza el dibujo, el vector de movimiento no cambia. */
+    var r = (els.joystick.offsetWidth || 124) / 2;
+    var cx = Math.max(r + 4, Math.min(root.innerWidth - r - 4, ox));
+    var cy = Math.max(r + 4, Math.min(root.innerHeight - r - 4, oy));
+    els.joystick.style.left = cx + 'px';
+    els.joystick.style.top = cy + 'px';
     els.joyKnob.style.left = 'calc(50% + ' + (kx - ox) + 'px)';
     els.joyKnob.style.top = 'calc(50% + ' + (ky - oy) + 'px)';
   }

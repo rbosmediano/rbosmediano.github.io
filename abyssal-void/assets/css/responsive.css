@@ -14,9 +14,9 @@
   .upgrade-card .card-level{margin-top:2px}
   .end-stats{grid-template-columns:repeat(2,1fr)}
   .buy-btn{min-width:82px}
-  #dashBtn{width:88px;height:88px}
+  #dashBtn{width:clamp(76px,23vw,88px)}
   #bossProgress{top:calc(var(--safe-top) + 54px);
-    width:min(620px,calc(100vw - var(--safe-left) - var(--safe-right) - 16px))}
+    width:min(620px,calc(100% - var(--safe-left) - var(--safe-right) - 20px))}
   #pickupToast{top:calc(var(--safe-top) + 164px);font-size:13px}
 }
 @media (max-height:560px) and (orientation:landscape){
@@ -29,7 +29,7 @@
 }
 @media (min-width:1024px){
   .hud-left{max-width:380px}
-  #dashBtn{width:84px;height:84px;opacity:.92}
+  #dashBtn{width:88px;opacity:.92}
 }
 @media (max-width:640px){
   .menu-grid{grid-template-columns:1fr 1fr}
@@ -103,8 +103,7 @@
   .how-grid{grid-template-columns:1fr 1fr}
 }
 @media (max-width:640px){
-  .floating-back{padding:12px 30px;font-size:17px;bottom:calc(var(--safe-bottom) + 12px)}
-  .panel-float-pad{padding-bottom:88px}
+  .floating-back{padding:12px 32px;font-size:17px}
   .difficulty-art{flex-basis:56px;width:56px;height:56px}
   .difficulty-head h2{font-size:20px}
   .difficulty-option{padding:11px 12px;gap:10px}
@@ -139,7 +138,6 @@
   .shop-hero-orb{flex-basis:54px;width:54px;height:54px}
   .shop-hero-info{font-size:13.5px}
   .shop-hero-info strong{font-size:17px}
-  .shop-panel{padding-bottom:96px}
   #treeDetail{min-height:0;padding:10px 12px}
   .build-square{width:66px}
   .end-stats{grid-template-columns:repeat(3,1fr)}
@@ -178,9 +176,7 @@
   .encounter-role{padding:2px 6px;font-size:9.5px;letter-spacing:.1em}
   .encounter-suffix{font-size:9.5px;letter-spacing:.07em}
   #bossProgressTime{padding:3px 7px;font-size:10.5px;letter-spacing:.03em}
-  #bossProgress.is-mini .timeline-event{top:61px}
-  .timeline-event i{width:25px;height:25px;font-size:12.5px}
-  .timeline-event b{top:16px;padding:2px 6px;font-size:9.5px;letter-spacing:.08em}
+  .timeline-event i{width:22px;height:22px;font-size:12px}
   .phase-scale-label{font-size:9px;letter-spacing:.06em}
 }
 
@@ -195,4 +191,153 @@
   .mastery-mark{padding:9px 10px}
   .mastery-mark strong{font-size:21px}
   .grade-badge{font-size:11.5px;padding:2px 8px}
+}
+
+/* ---------- v0.12.1: ajuste automático a cada dispositivo ----------
+   Sin scroll horizontal, sin ventanas solapadas: el Volver va en flujo
+   bajo el panel, las listas hacen scroll dentro de su panel y las
+   acciones quedan siempre visibles sin tapar contenido. */
+.panel-head>div:first-child{min-width:0;flex:1 1 auto}
+.char-info strong,.boss-info strong,.world-main strong,.skill-info strong,
+.bestiary-info strong,.difficulty-main strong,.shop-hero-info strong,
+.mastery-head-info strong,.diary-entry strong{overflow-wrap:break-word}
+#worldList,#worldDetail,#difficultyList{scrollbar-width:thin}
+.end-panel>.btn,.victory-actions .btn{flex:0 0 auto}
+
+@media (max-width:640px){
+  /* HUD compacto: vida/Nvl a la izquierda, contador/Segunda Luz/pausa
+     a la derecha y caja de encuentro fina debajo, sin solapes. */
+  .hud-left{max-width:52vw}
+  #killCount{font-size:14px;padding:5px 8px}
+  .icon-btn{width:40px;height:40px;min-height:40px}
+  .second-light-hud{width:30px;height:30px;font-size:16px}
+  #bossProgress{top:calc(var(--safe-top) + 48px)}
+  #pickupToast{top:calc(var(--safe-top) + 132px);max-width:calc(100vw - 24px)}
+  .overlay-with-back{gap:9px}
+  .floating-back{min-height:50px}
+  /* El aviso va sobre la esquiva, sin taparla. */
+  #toast{bottom:calc(var(--safe-bottom) + 108px);max-width:calc(100vw - 32px)}
+}
+
+/* Móvil pequeño (320×568): todo cabe o hace scroll dentro del panel. */
+@media (max-width:380px){
+  .menu-panel h1{font-size:39px;margin:2px 0 6px}
+  .menu-meta{gap:6px;margin:10px 0 9px}
+  .meta-pill{padding:6px 10px;font-size:13.5px}
+  .wanderer-pill{font-size:13px}
+  .mode-actions .mode-btn{min-height:52px;font-size:15px;padding:10px 4px}
+  .menu-grid{gap:8px;margin-top:8px}
+  .menu-grid .btn{font-size:14px;padding:10px 4px;min-height:48px}
+  .menu-stats{font-size:13.5px;margin-top:8px}
+  .panel-head h2{font-size:20px}
+  .char-btn{min-width:70px;font-size:14.5px;padding:9px 6px}
+  .boss-actions .boss-btn{min-width:86px;font-size:13.5px}
+  .sink-btn{min-width:76px;font-size:14px;padding:9px 6px}
+  .difficulty-badge{max-width:82px;font-size:11.5px}
+  .tree-node{width:62px;min-height:56px}
+  .build-square{width:64px}
+  .end-stats{gap:6px}
+  .end-stats strong{font-size:16px}
+  .second-light-balance{gap:7px}
+  .shop-char-btn{font-size:13px;padding:7px 4px}
+  .boss-progress-head{font-size:11px}
+  .encounter-role{font-size:9px;padding:2px 5px}
+  #bossProgressTime{font-size:10px;padding:3px 6px}
+}
+
+/* Pantallas bajas en vertical (320×568): menú compacto sin recortes. */
+@media (max-height:700px) and (max-width:640px){
+  .menu-panel{padding-top:12px;padding-bottom:12px}
+  .menu-panel h1{font-size:37px;margin:0 0 4px}
+  .menu-meta{margin:7px 0;gap:6px}
+  .meta-pill{padding:5px 10px;font-size:13.5px}
+  .continue-btn{padding:10px 12px;margin-bottom:8px}
+  .mode-actions .mode-btn{min-height:50px}
+  .menu-grid .btn{min-height:46px;padding:9px 4px}
+  .version-pill{margin-top:7px}
+}
+
+/* Horizontal móvil (844×390): paneles anchos y bajos, HUD fino,
+   cartas en fila y acciones siempre a la vista. */
+@media (max-height:560px) and (orientation:landscape){
+  :root{--gutter:10px}
+  .panel{padding:14px 16px}
+  .menu-panel{width:min(740px,100%);padding:12px 18px}
+  .menu-panel h1{font-size:32px;margin:0;display:flex;justify-content:center;align-items:baseline;gap:.32em}
+  .menu-panel h1 .title-abyssal{display:block;flex:0 0 auto}
+  .menu-panel h1 .title-void{display:flex;flex:0 0 auto}
+  .menu-meta .second-light-pill{order:3}
+  .menu-meta .wanderer-pill{order:4}
+  .menu-meta{margin:7px 0;gap:7px}
+  .meta-pill{padding:5px 11px;font-size:13.5px}
+  .wanderer-pill{flex:0 1 auto}
+  .continue-btn{padding:9px 12px;margin-bottom:7px;font-size:16px}
+  .mode-actions .mode-btn{min-height:46px;padding:8px 6px;font-size:15.5px}
+  .menu-grid{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .menu-grid .btn{min-height:42px;padding:7px 4px;font-size:14.5px}
+  .menu-stats{margin-top:7px;font-size:13.5px}
+  .version-pill{margin-top:6px}
+  .overlay-with-back{gap:8px}
+  .floating-back{min-height:46px;padding:9px 30px;font-size:16px}
+  .panel-head{margin-bottom:9px}
+  .panel-head h2{font-size:20px}
+  .panel-head p{font-size:14px}
+  /* HUD horizontal: caja de encuentro centrada y estrecha. */
+  .hud-left{max-width:300px}
+  #bossProgress{top:calc(var(--safe-top) + 54px);width:min(540px,62vw)}
+  #pickupToast{top:calc(var(--safe-top) + 130px)}
+  #announce{top:34%;font-size:clamp(22px,4.5vw,34px)}
+  #dashBtn{width:74px;right:calc(var(--safe-right) + 14px);bottom:calc(var(--safe-bottom) + 16px)}
+  #joystick{width:104px;height:104px}
+  /* Cartas en fila, compactas. */
+  .level-wrap h2{font-size:26px}
+  .level-sub{font-size:14px}
+  #cardRow{gap:10px;margin:10px 0 8px}
+  .upgrade-card{padding:12px 10px;gap:5px}
+  .card-icon{width:40px;height:40px;font-size:20px}
+  .upgrade-card strong{font-size:15.5px}
+  .upgrade-card .card-desc{font-size:13.5px}
+  /* Pausa ancha con acciones en fila. */
+  .pause-panel{width:min(640px,100%);padding:14px 16px}
+  .pause-actions{flex-direction:row}
+  .pause-actions #resumeBtn{flex:1 1 auto;width:auto}
+  .pause-actions #retireBtn{flex:0 0 auto}
+  .pause-build-grid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+  .pause-stats-grid{grid-template-columns:repeat(3,1fr)}
+  /* Modales bajos: dos columnas de acciones donde caben. */
+  .small-panel{gap:9px}
+  .small-panel h2{font-size:24px}
+  .victory-actions{flex-direction:row}
+  .victory-actions .btn{flex:1 1 0;width:auto}
+  .shop-hero{padding:7px 10px;margin-bottom:8px}
+  .shop-hero-orb{flex-basis:48px;width:48px;height:48px}
+  .shop-tabs{margin-bottom:8px}
+  .shop-tab{min-height:40px;padding:7px 4px}
+  .how-grid{grid-template-columns:1fr 1fr}
+  .difficulty-option{padding:10px 12px}
+}
+
+/* Tablet (768×1024): paneles más anchos sin estirarse. */
+@media (min-width:768px){
+  .wide-panel,.shop-panel{width:min(720px,100%)}
+  .menu-panel{width:min(600px,100%)}
+  .panel-head h2{font-size:25px}
+  .hud-left{max-width:360px}
+  #bossProgress{width:min(640px,calc(100% - var(--safe-left) - var(--safe-right) - 32px))}
+  .how-grid{gap:12px}
+  .tree-branches{gap:22px}
+  .shop-char-btn{flex-basis:22%;max-width:calc(25% - 6px)}
+}
+
+/* Escritorio (1280×800): listas en dos columnas dentro del panel. */
+@media (min-width:1024px){
+  .wide-panel,.shop-panel{width:min(780px,100%)}
+  #skillsList,#diaryList,#bestiaryList,#changelogList{
+    display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start}
+  #skillsList .skill-card,#diaryList .diary-entry,
+  #bestiaryList .bestiary-card,#changelogList .changelog-entry{margin-bottom:0;height:100%}
+  #bestiaryList .bestiary-group{grid-column:1/-1;margin:8px 0 0}
+  #bestiaryList .bestiary-group:first-child{margin-top:0}
+  .how-grid{grid-template-columns:1fr 1fr}
+  .pause-panel{width:min(540px,100%)}
 }

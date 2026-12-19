@@ -2,22 +2,25 @@
 #hud{position:absolute;inset:0;pointer-events:none;z-index:5;
   padding:calc(var(--safe-top) + 8px) calc(var(--safe-right) + 10px) var(--safe-bottom) calc(var(--safe-left) + 10px)}
 .hud-top{display:flex;align-items:flex-start;gap:10px}
-.hud-left{flex:1 1 0;max-width:340px;display:flex;flex-direction:column;gap:5px}
-.hud-right{flex:1 1 0;display:flex;justify-content:flex-end;align-items:center;gap:8px}
-#killCount{font-family:var(--font-display);font-weight:700;font-size:17px;color:#ffd7e8;text-shadow:0 0 10px rgba(244,114,182,.6)}
+.hud-left{flex:1 1 0;min-width:0;max-width:min(340px,54vw);display:flex;flex-direction:column;gap:4px}
+.hud-right{flex:0 1 auto;display:flex;justify-content:flex-end;align-items:center;gap:7px;min-width:0}
+#killCount{font-family:var(--font-display);font-weight:700;font-size:16px;color:#ffd7e8;
+  white-space:nowrap;padding:6px 10px;border-radius:999px;
+  background:rgba(10,16,48,.72);border:1px solid rgba(244,114,182,.35);
+  text-shadow:0 0 10px rgba(244,114,182,.6)}
 /* Barra superior de encuentro: en oleadas es la línea de tiempo del
    descenso; con mini-jefe/jefe pasa a ser su vida. La cuenta atrás va
    dentro de su propia caja, sin competir con vida, Nvl, ☠ ni pausa. */
-#bossProgress{--encounter-pad:7px;--encounter-side-pad:10px;--encounter-pin-radius:13px;--encounter-head:22px;--encounter-track:19px;
-  position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--safe-top) + 56px);
-  width:min(620px,calc(100vw - var(--safe-left) - var(--safe-right) - 20px));
-  padding:7px 10px 8px;border:1px solid rgba(148,197,255,.34);border-radius:16px;
+#bossProgress{--encounter-pad:6px;--encounter-side-pad:12px;--encounter-pin-radius:11px;--encounter-head:21px;--encounter-track:16px;
+  position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--safe-top) + 50px);
+  width:min(620px,calc(100% - var(--safe-left) - var(--safe-right) - 20px));
+  padding:6px 12px 7px;border:1px solid rgba(148,197,255,.34);border-radius:14px;
   background:linear-gradient(180deg,rgba(7,10,38,.86),rgba(7,8,30,.74));
   box-shadow:0 10px 30px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08);
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   font-family:var(--font-display);color:#fecdd3}
 .boss-progress-head{display:flex;justify-content:space-between;align-items:center;gap:8px;
-  min-height:var(--encounter-head);margin-bottom:4px;font-size:12.5px;font-weight:800;
+  min-height:var(--encounter-head);margin-bottom:5px;font-size:12.5px;font-weight:800;
   letter-spacing:.07em;text-transform:uppercase;text-shadow:0 1px 5px #000}
 #bossProgressLabel{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px;
   white-space:nowrap;overflow:hidden}
@@ -34,6 +37,11 @@
   font-size:11.5px;letter-spacing:.05em;white-space:nowrap}
 #bossProgress.is-immune #bossProgressTime{border-color:rgba(165,243,252,.9);
   background:rgba(4,32,48,.9);color:#e0f2fe;box-shadow:0 0 14px rgba(34,211,238,.55)}
+/* En oleadas la barra es una línea de tiempo fina (10px); con mini-jefe
+   o jefe vivo pasa a barra de vida. Sin fila de etiquetas bajo las
+   marcas: cada evento se nombra una sola vez, en la cabecera. */
+#bossProgress.is-waves{--encounter-track:10px}
+#bossProgress.is-done,#bossProgress.is-breather{--encounter-track:10px}
 .boss-progress-bar{height:var(--encounter-track);overflow:visible;
   border-color:rgba(196,181,253,.58);background:rgba(3,5,24,.88)}
 #bossProgressFill{background:linear-gradient(90deg,#7c3aed,#db2777,#fb923c);
@@ -51,33 +59,32 @@
 #bossProgress.is-boss .phase-mark{opacity:.96}
 .phase-mark.mark-66{left:66.666%}
 .phase-mark.mark-33{left:33.333%}
-#encounterTimeline{position:relative;height:30px;margin-top:2px}
-#bossProgress.is-mini #encounterTimeline{height:38px}
-.encounter-timeline-rail{position:absolute;left:0;right:0;top:7px;height:7px;border-radius:999px;
+#encounterTimeline{position:relative;height:0;margin-top:0}
+#bossProgress.is-mini #encounterTimeline{height:15px;margin-top:3px}
+.encounter-timeline-rail{position:absolute;left:0;right:0;top:4px;height:6px;border-radius:999px;
   overflow:hidden;border:1px solid rgba(196,181,253,.42);background:rgba(3,5,24,.82);
   opacity:0;transform:scaleY(.65);transition:opacity .18s ease,transform .18s ease}
 #encounterTimelineFill{height:100%;width:0;border-radius:999px;
   background:linear-gradient(90deg,#7c3aed,#db2777,#fb923c);transition:width .15s linear}
 #bossProgress.is-mini .encounter-timeline-rail{opacity:1;transform:scaleY(1)}
-.phase-scale-label{position:absolute;top:8px;transform:translateX(-50%);display:none;
+.phase-scale-label{position:absolute;top:4px;transform:translateX(-50%);display:none;
   color:#c7d6f5;font-size:9.5px;font-weight:800;letter-spacing:.09em;white-space:nowrap}
 .phase-scale-label.mark-66{left:66.666%}
 .phase-scale-label.mark-33{left:33.333%}
-#bossProgress.is-boss #encounterTimeline{height:22px}
+#bossProgress.is-boss #encounterTimeline{height:17px;margin-top:1px}
 #bossProgress.is-boss .phase-scale-label{display:block}
 #bossProgress.is-done #encounterTimeline,#bossProgress.is-breather #encounterTimeline{height:0;margin-top:0}
 .timeline-event{position:absolute;z-index:4;width:0;height:0;pointer-events:none;
   top:calc(var(--encounter-pad) + var(--encounter-head) + 4px + (var(--encounter-track) / 2));
   transition:top .18s ease,opacity .18s ease}
-#bossProgress.is-mini .timeline-event{top:64px}
+#bossProgress.is-mini .timeline-event{top:calc(var(--encounter-pad) + var(--encounter-head) + 5px + var(--encounter-track) + 3px + 7px)}
 .timeline-event i{position:absolute;left:0;top:0;transform:translate(-50%,-50%);
-  width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-style:normal;font-size:13px;line-height:1;border:1.5px solid currentColor;
   background:rgba(30,20,4,.95);box-shadow:0 0 12px currentColor}
-.timeline-event b{position:absolute;left:0;top:17px;transform:translateX(-50%);
-  padding:2px 7px;border:1px solid currentColor;border-radius:999px;
-  background:rgba(5,8,30,.9);font-size:10px;font-weight:900;letter-spacing:.1em;
-  line-height:1.25;white-space:nowrap;text-shadow:0 1px 4px #000}
+/* La etiqueta de texto de la marca no se pinta: MINI-JEFE y JEFE ya van
+   en la cabecera de la caja, una sola vez cada uno. */
+.timeline-event b{display:none}
 .timeline-event.is-mini{color:#fbbf24}
 .timeline-event.is-boss{left:calc(100% - var(--encounter-side-pad) - var(--encounter-pin-radius));color:#fda4af}
 .timeline-event.is-boss i{background:rgba(46,6,24,.95)}
@@ -93,7 +100,7 @@
 @media (prefers-reduced-motion:reduce){
   .timeline-event.is-next i,.timeline-event.is-alive i{animation:none}
 }
-#pickupToast{position:absolute;left:50%;top:calc(var(--safe-top) + 166px);transform:translateX(-50%);
+#pickupToast{position:absolute;left:50%;top:calc(var(--safe-top) + 138px);transform:translateX(-50%);
   max-width:min(88vw,520px);padding:8px 15px;border-radius:999px;text-align:center;
   background:rgba(10,16,48,.88);border:1px solid rgba(251,191,36,.72);color:#fff7ed;
   font-family:var(--font-display);font-size:14px;font-weight:800;letter-spacing:.06em;
@@ -106,14 +113,23 @@
 
 /* Overlays */
 .overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
-  padding:calc(var(--safe-top) + 12px) calc(var(--safe-right) + 12px) calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 12px)}
+  padding:calc(var(--safe-top) + var(--gutter)) calc(var(--safe-right) + var(--gutter)) calc(var(--safe-bottom) + var(--gutter)) calc(var(--safe-left) + var(--gutter))}
+/* Pantallas con botón Volver: columna en flujo (panel + botón debajo).
+   El botón nunca flota sobre el contenido ni tapa texto al hacer scroll. */
+.overlay-with-back{flex-direction:column;gap:10px}
+.overlay-with-back .panel{flex:0 1 auto;min-height:0}
 .overlay-dim{background:rgba(3,5,20,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #menuScreen{align-items:center;background:linear-gradient(180deg,rgba(4,6,26,.25),rgba(4,6,26,.72) 78%)}
 .panel{background:var(--panel);border:1px solid var(--panel-border);border-radius:var(--radius);
   box-shadow:0 18px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);
-  padding:22px;width:min(560px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+  padding:clamp(16px,3.5vw,22px);width:min(560px,100%);max-height:100%;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;
+  scrollbar-width:thin}
 .menu-panel{text-align:center;background:rgba(10,14,42,.78)}
 .small-panel{text-align:center;width:min(440px,100%);display:flex;flex-direction:column;gap:12px}
+/* En columna flex con altura máxima, los hijos no se encogen: el panel
+   hace scroll y ningún botón recorta su texto a dos líneas. */
+.small-panel>*{flex:0 0 auto}
 .small-panel h2{font-size:28px}
 .small-panel p{color:var(--muted);font-weight:600}
 .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
@@ -121,7 +137,7 @@
 .panel-head p{color:var(--muted);font-weight:600}
 .panel-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
 .panel-actions .btn{flex:1}
-.level-wrap{width:min(860px,100%);text-align:center;max-height:100%;overflow-y:auto;touch-action:pan-y;padding:4px}
+.level-wrap{width:min(860px,100%);text-align:center;max-height:100%;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:4px}
 #cardRow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 14px}
 .wide-panel{width:min(640px,100%)}
 .head-pills{display:flex;flex-direction:column;gap:6px;align-items:flex-end}

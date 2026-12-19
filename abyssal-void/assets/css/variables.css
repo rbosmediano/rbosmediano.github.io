@@ -14,6 +14,9 @@
   --green:#34d399;
   --red:#fb7185;
   --radius:18px;
+  /* Margen de pantalla fluido: nunca pegado al borde, sin desperdiciar
+     en móvil pequeño ni estirar en escritorio. */
+  --gutter:clamp(10px,3vw,20px);
   --font-display:"Orbitron","Rajdhani",system-ui,sans-serif;
   --font-body:"Rajdhani",system-ui,-apple-system,"Segoe UI",sans-serif;
   --safe-top:env(safe-area-inset-top,0px);

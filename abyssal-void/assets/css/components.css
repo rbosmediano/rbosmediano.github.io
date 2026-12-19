@@ -1,5 +1,5 @@
 /* Barras */
-.bar{position:relative;height:20px;border-radius:999px;background:rgba(6,10,34,.78);
+.bar{position:relative;height:18px;border-radius:999px;background:rgba(6,10,34,.78);
   border:1px solid rgba(148,197,255,.35);overflow:hidden}
 .bar>div{position:absolute;inset:0;width:100%;transform-origin:left;border-radius:999px;transition:width .15s ease-out}
 .bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -11,12 +11,13 @@
 
 /* Botones */
 .btn{appearance:none;border:1px solid rgba(103,232,249,.45);background:rgba(14,24,64,.85);color:var(--ink);
-  border-radius:14px;padding:12px 18px;font-size:18px;font-weight:700;letter-spacing:.03em;
+  border-radius:14px;padding:12px 18px;font-size:clamp(15.5px,4.4vw,18px);font-weight:700;letter-spacing:.03em;
+  height:auto;min-height:48px;line-height:1.25;white-space:normal;overflow-wrap:break-word;text-align:center;
   box-shadow:0 6px 20px rgba(0,0,0,.35);transition:filter .12s,transform .12s}
 .btn:hover{filter:brightness(1.18)}
 .btn-primary{background:linear-gradient(135deg,#0891b2,#2563eb 55%,#7c3aed);border-color:rgba(165,243,252,.8);
   box-shadow:0 10px 30px rgba(37,99,235,.45)}
-.btn-big{width:100%;padding:16px 20px;font-family:var(--font-display);font-size:20px;font-weight:800;letter-spacing:.1em}
+.btn-big{width:100%;padding:14px 16px;min-height:56px;font-family:var(--font-display);font-size:clamp(16.5px,5vw,20px);font-weight:800;letter-spacing:.06em;line-height:1.3}
 .btn-ghost{background:transparent;border-color:rgba(148,197,255,.3);color:var(--muted)}
 .btn-danger{background:linear-gradient(135deg,#be123c,#e11d48);border-color:rgba(254,205,211,.7)}
 .btn-danger-ghost{background:transparent;border-color:rgba(251,113,133,.45);color:#fda4af}
@@ -27,14 +28,15 @@
 /* Menú */
 .kicker{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:.28em;color:var(--cyan-soft)}
 .kicker.gold{color:var(--amber)}
-.menu-panel h1{font-size:clamp(46px,11vw,76px);font-weight:900;line-height:.98;margin:10px 0 8px;
+.menu-panel h1{font-size:clamp(40px,11.5vw,76px);font-weight:900;line-height:.98;margin:10px 0 8px;
   color:#fff;text-shadow:0 0 34px rgba(34,211,238,.65)}
 .menu-panel h1 span{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta));
   -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
 .tagline{color:var(--muted);font-weight:600;font-size:17px;max-width:46ch;margin:0 auto}
 .menu-meta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 14px}
-.meta-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;
-  background:rgba(8,12,40,.85);border:1px solid rgba(251,191,36,.45);font-weight:700;color:#fde68a;white-space:nowrap}
+.meta-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:999px;
+  background:rgba(8,12,40,.85);border:1px solid rgba(251,191,36,.45);font-weight:700;color:#fde68a;
+  max-width:100%;white-space:normal;text-align:center;line-height:1.25}
 .meta-pill strong{font-family:var(--font-display)}
 .menu-actions{display:flex;gap:10px;margin-top:10px}
 .menu-actions .btn{flex:1}
@@ -113,7 +115,7 @@
   font-size:15px;font-weight:800;letter-spacing:.06em;cursor:pointer}
 .pause-tab.active{color:#fff;border-color:rgba(103,232,249,.8);
   background:linear-gradient(135deg,rgba(14,116,233,.85),rgba(124,58,237,.85))}
-.pause-section{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+.pause-section{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   touch-action:pan-y;padding-right:2px}
 .pause-empty{grid-column:1/-1;color:var(--muted);font-weight:600;text-align:center;padding:18px 8px;margin:0}
 .pause-build-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:9px}
@@ -162,8 +164,8 @@
 #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;
   transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#a5f3fc,#0891b2 70%);
   box-shadow:0 0 18px rgba(34,211,238,.8)}
-#dashBtn{position:absolute;z-index:6;right:calc(var(--safe-right) + 18px);
-  bottom:calc(var(--safe-bottom) + 26px);width:92px;height:92px;border-radius:50%;
+#dashBtn{position:absolute;z-index:6;right:calc(var(--safe-right) + 16px);
+  bottom:calc(var(--safe-bottom) + 22px);width:clamp(76px,22vw,92px);aspect-ratio:1;border-radius:50%;
   border:2px solid rgba(244,114,182,.75);color:#fff;overflow:hidden;
   background:radial-gradient(circle at 35% 30%,rgba(244,114,182,.75),rgba(157,23,77,.75) 72%);
   box-shadow:0 10px 28px rgba(219,39,119,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
@@ -182,7 +184,7 @@
 
 #toast{position:absolute;z-index:30;left:50%;bottom:calc(var(--safe-bottom) + 24px);transform:translateX(-50%);
   background:rgba(10,16,48,.94);border:1px solid rgba(103,232,249,.55);border-radius:999px;
-  padding:10px 18px;font-weight:700;box-shadow:0 12px 32px rgba(0,0,0,.5);white-space:nowrap;max-width:92vw;
+  padding:10px 18px;font-weight:700;box-shadow:0 12px 32px rgba(0,0,0,.5);white-space:normal;max-width:min(92vw,560px);
   overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){
   .upgrade-card,#announce,#pickupToast,#dashBtn.ready{animation:none}
@@ -432,13 +434,14 @@ button.reward-line.void{width:100%;font-family:inherit}
   color:var(--muted);font-weight:700;font-size:15.5px}
 .victory-next strong{color:var(--ink)}
 
-/* ---------- Botón flotante de volver (Bestiario, Diario, Cómo jugar) ---------- */
-.panel-float-pad{padding-bottom:96px}
-.floating-back{position:absolute;z-index:14;left:50%;transform:translateX(-50%);
-  bottom:calc(var(--safe-bottom) + 16px);
-  padding:13px 34px;border-radius:999px;font-size:18px;min-height:52px;
+/* ---------- Botón Volver en flujo (Errantes, Mejoras, Diario…) ----------
+   Va debajo del panel, dentro del overlay en columna: nunca tapa
+   contenido al hacer scroll y el panel no necesita hueco reservado. */
+.panel-float-pad{padding-bottom:clamp(16px,3.5vw,22px)}
+.floating-back{position:static;flex:0 0 auto;align-self:center;
+  padding:13px 38px;border-radius:999px;font-size:18px;min-height:52px;
   box-shadow:0 14px 36px rgba(0,0,0,.6),0 10px 30px rgba(37,99,235,.5)}
-.floating-back:active{transform:translateX(-50%) translateY(1px) scale(.99)}
+.floating-back:active{transform:translateY(1px) scale(.99)}
 
 /* ---------- Descender: selector de dificultad ---------- */
 .difficulty-panel{width:min(560px,100%)}
@@ -495,7 +498,7 @@ button.reward-line.void{width:100%;font-family:inherit}
 .reward-line.lost{border-color:rgba(251,113,133,.55);color:#fecdd3;text-align:left}
 
 /* ---------- v0.6.0: Nvl, Guardián sin revelar y victoria centrada ---------- */
-.xp-bar{height:17px}
+.xp-bar{height:15px}
 .xp-bar span{font-size:12px;letter-spacing:.1em}
 .boss-row.unrevealed{border-style:dashed}
 .boss-row.unrevealed .boss-info strong{letter-spacing:.18em;color:#cbd5e1}
@@ -663,8 +666,8 @@ button.reward-line.void{width:100%;font-family:inherit}
 #treeDetail{min-height:0;margin-bottom:12px;padding:11px 13px}
 #treeDetail p{margin-top:5px}
 .tree-buy-btn{margin-top:9px;padding:11px 14px;font-size:16px}
-/* Que el botón flotante no tape el final del árbol */
-.shop-panel{padding-bottom:104px}
+/* El Volver va en flujo bajo el panel: sin hueco reservado. */
+.shop-panel{padding-bottom:clamp(16px,3.5vw,22px)}
 
 /* Marcas ★ recomendada y ◆ sinergia */
 .rec-tag{display:inline-block;margin:2px 0;padding:2px 9px;border-radius:999px;
@@ -769,8 +772,8 @@ button.reward-line.void{width:100%;font-family:inherit}
   box-shadow:0 0 16px rgba(251,191,36,.55)}
 .second-light-hud.hidden{display:none}
 /* Con 7 Errantes el selector se reparte en filas: nada de scroll lateral. */
-.shop-characters{flex-wrap:wrap;overflow:visible;padding-bottom:0}
-.shop-char-btn{flex:1 1 30%;justify-content:center;white-space:nowrap}
+.shop-characters{flex-wrap:wrap;overflow:visible;padding-bottom:0;justify-content:center}
+.shop-char-btn{flex:1 1 29%;max-width:calc(33.334% - 5px);justify-content:center;white-space:nowrap}
 .sink-row{display:flex;align-items:center;gap:11px;text-align:left;
   padding:10px 12px;margin:0 0 9px;border-radius:16px;
   background:rgba(8,12,40,.78);border:1px solid rgba(148,197,255,.28)}
@@ -792,11 +795,20 @@ button.reward-line.void{width:100%;font-family:inherit}
 .weekly-menu-btn{color:#f3e8ff;border-color:rgba(192,132,252,.8);
   background:linear-gradient(135deg,rgba(88,28,135,.92),rgba(30,27,75,.96));
   box-shadow:0 10px 28px rgba(88,28,135,.42)}
-/* Acciones inferiores siempre a la vista dentro de su menú. En el semanal,
+/* Acciones inferiores en flujo, siempre a la vista sin tapar la lista:
+   el panel es una columna y solo la lista hace scroll. En el semanal,
    Volver va en la misma fila, al lado de Empezar desafío. */
-.worlds-actions,.weekly-actions{position:sticky;bottom:0;z-index:4;flex-wrap:nowrap;
-  margin-top:14px;padding:10px 0 2px;
-  background:linear-gradient(180deg,rgba(10,14,42,0),rgba(10,14,42,.97) 28%)}
+#worldsScreen .panel,#weeklyScreen .panel,#difficultyScreen .panel{
+  display:flex;flex-direction:column;overflow:hidden}
+#worldsScreen .panel-head,#weeklyScreen .panel-head,
+#difficultyScreen .difficulty-head{flex:0 0 auto}
+#worldList,#worldDetail,#difficultyList,.weekly-panel .weekly-card{
+  flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding-right:2px}
+.worlds-actions,.weekly-actions,#difficultyScreen .panel-actions{
+  position:static;flex:0 0 auto;flex-wrap:nowrap;
+  margin-top:12px;padding-top:12px;
+  border-top:1px solid rgba(148,197,255,.22)}
 .worlds-actions .btn,.weekly-actions .btn{min-width:0;min-height:52px}
 .weekly-actions #weeklyBackBtn{flex:0 1 38%}
 .weekly-actions #startWeeklyBtn{flex:1 1 62%}

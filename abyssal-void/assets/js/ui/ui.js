@@ -20,6 +20,13 @@
   function show(id) {
     if (id) currentScreen = id;
     screens.forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
+    /* Un aviso de partida no tapa las cartas ni la pausa. */
+    if (id === 'levelScreen' || id === 'pauseScreen' ||
+        id === 'victoryScreen' || id === 'endScreen') {
+      $('toast').classList.add('hidden');
+      var pickup = $('pickupToast');
+      if (pickup) pickup.classList.add('hidden');
+    }
   }
   function hideAll() { show(null); }
 
@@ -1754,9 +1761,10 @@
       secondHud.title = 'Segunda Luz lista: revives una vez con mitad de vida';
     }
 
-    /* Barra superior de encuentro:
-       - Oleadas: línea de tiempo gruesa, MINI-JEFE en su marca y JEFE
-         al final, cada uno con icono, etiqueta y cuenta atrás.
+    /* Barra superior de encuentro, compacta y sin etiquetas duplicadas:
+       - Oleadas: línea de tiempo fina; cabecera MINI-JEFE (cuenta atrás
+         o ✓) a la izquierda y JEFE EN m:ss a la derecha; marcas ◆/✓ y
+         ☠ como iconos sobre la línea.
        - Mini-jefe vivo: la barra principal pasa a su vida y debajo
          queda la línea de tiempo fina hasta el JEFE.
        - Jefe vivo: vida del JEFE con marcas de fase 66/33.
@@ -1812,13 +1820,23 @@
       var miniHpPct = Math.max(0, Math.min(100, mini.hpPct * 100));
       progress.classList.add('is-mini');
       setEncounterHead('MINI-JEFE', true, mini.name, context,
-        'JEFE en ' + U.formatTime(Math.ceil(bossLeft)),
+        'JEFE EN ' + U.formatTime(Math.ceil(bossLeft)),
         Math.ceil(miniHpPct) + '%');
       $('bossProgressFill').style.width = miniHpPct.toFixed(1) + '%';
     } else {
+      /* Oleadas: la pastilla izquierda es el mini-jefe (cuenta atrás o
+         ✓ si ya cayó) y la derecha, JEFE EN m:ss. Cada evento se nombra
+         una sola vez; las marcas de la línea son solo iconos. */
       progress.classList.add('is-waves');
-      setEncounterHead('JEFE', false, bossName, context,
-        'JEFE en ' + U.formatTime(Math.ceil(bossLeft)), '');
+      var miniDoneWaves = mini && (mini.state === 'done' || mini.state === 'gone');
+      setEncounterHead(
+        miniDoneWaves ? 'MINI-JEFE ✓'
+          : mini && mini.state === 'pending'
+            ? 'MINI-JEFE · ' + U.formatTime(Math.ceil(mini.inSeconds))
+            : 'JEFE',
+        !!(mini && (miniDoneWaves || mini.state === 'pending')),
+        bossName, context,
+        'JEFE EN ' + U.formatTime(Math.ceil(bossLeft)), '');
       $('bossProgressFill').style.width = timelinePct.toFixed(1) + '%';
     }
 
@@ -1839,14 +1857,12 @@
       miniMark.classList.toggle('is-alive', mini.state === 'alive');
       miniMark.classList.toggle('is-next', mini.state === 'pending');
       $('miniBossMarkIcon').textContent = miniDone ? '✓' : '◆';
-      $('miniBossMarkLabel').textContent = miniDone
-        ? 'MINI-JEFE ✓'
-        : mini.state === 'alive' ? 'MINI-JEFE'
-        : 'MINI-JEFE · ' + U.formatTime(Math.ceil(mini.inSeconds));
+      /* Sin etiqueta bajo la marca: el texto va en la cabecera. */
+      $('miniBossMarkLabel').textContent = '';
       bossMark.classList.toggle('is-next', miniDone);
       bossMark.classList.remove('is-done', 'is-alive');
       $('bossMarkIcon').textContent = '☠';
-      $('bossMarkLabel').textContent = 'JEFE';
+      $('bossMarkLabel').textContent = '';
     }
 
     var announce = $('announce');

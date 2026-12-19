@@ -2223,7 +2223,8 @@ test('v0.9.0 checkpoint antiguo, visuales de fusión y HUD limpio', () => {
     'línea de tiempo con MINI-JEFE, JEFE y marcas de fase');
   assert.ok(ui.includes('AV.engine.bossProgress(run)'), 'la barra avanza con el descenso');
   assert.ok(ui.includes('revealed || run.boss ? run.bossDef.name') &&
-    ui.includes("'JEFE en '") && ui.includes("'MINI-JEFE · '"),
+    ui.includes("'JEFE EN '") && ui.includes("'MINI-JEFE · '") &&
+    ui.includes("'MINI-JEFE ✓'"),
     'sin spoilers antes del jefe y roles junto al nombre');
   assert.ok(html.includes('id="pickupToast"') && ui.includes('showPickup'),
     'aviso breve al conseguir habilidad');
@@ -2244,7 +2245,7 @@ test('v0.9.0 checkpoint antiguo, visuales de fusión y HUD limpio', () => {
     'Corona sustituye cuchillas por núcleos');
   assert.ok(renderer.includes('INMUNE') && !renderer.includes('SIN DAÑO') &&
     renderer.includes('summonedByBoss'), 'INMUNE e invocados se ven en pantalla');
-  assert.strictEqual(AV.CONFIG.version, '0.12.0');
+  assert.strictEqual(AV.CONFIG.version, '0.12.1');
   assert.ok(AV.CHANGELOG[0].items.length <= 3, 'Novedades breves');
 });
 
@@ -2362,7 +2363,7 @@ test('v0.9.0 interfaz: run completa, botones de capturas y pausa Build/Estadíst
   assert.ok(AV.CONFIG.maxParticles <= 150 && AV.CONFIG.maxDamageNumbers <= 30,
     'menos partículas y números de daño');
   /* Novedades: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.12.0');
+  assert.strictEqual(AV.CONFIG.version, '0.12.1');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2639,8 +2640,8 @@ test('v0.10.0 Mejoras reorganizado, menú y pastillas breves', () => {
     'selector en filas, sin scroll lateral con 7 Errantes');
   assert.ok(!css.includes('overflow-x:auto'), 'sin scroll lateral en Mejoras');
   assert.ok(css.includes('#treeDetail{min-height:0'), 'detalle sin hueco enorme');
-  assert.ok(css.includes('.shop-panel{padding-bottom:104px}'),
-    'Volver flotante no tapa el final del árbol');
+  assert.ok(css.includes('.floating-back{position:static'),
+    'Volver en flujo bajo el panel, no tapa el final del árbol');
   assert.ok(ui.includes('Nivel del Errante ') && ui.includes('Aspecto: '));
   /* Menú: Errante Actual + rama + nivel arriba, sin línea inferior. */
   assert.ok(html.includes('id="menuWandererLabel"'));
@@ -2659,7 +2660,7 @@ test('v0.10.0 Mejoras reorganizado, menú y pastillas breves', () => {
   assert.ok(html.includes('id="endBuild"') && html.includes('id="copyBuildCodeBtn"'));
   assert.ok(html.includes('assets/js/core/meta.js'), 'meta.js cargado');
   /* Novedades v0.12.0: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.12.0');
+  assert.strictEqual(AV.CONFIG.version, '0.12.1');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2984,7 +2985,7 @@ test('v0.11.0 interfaz: 7 Errantes, aura, Segunda Luz y textos', () => {
     'sin frase de aspecto en Errantes');
   assert.ok(renderer.includes('drawSprout') && renderer.includes('drawAuraDetail'));
   assert.ok(renderer.includes("p.kind === 'arrow'") && renderer.includes("p.kind === 'thorn'"));
-  assert.strictEqual(AV.CHANGELOG[0].version, '0.12.0');
+  assert.strictEqual(AV.CHANGELOG[0].version, '0.12.1');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -3011,7 +3012,7 @@ test('v0.11.0 barra superior: línea de tiempo, roles e INMUNE', () => {
   /* Estados y textos: cuentas atrás dentro de la caja, mini superado ✓,
      vida del mini-jefe/jefe en la barra principal y fase con INMUNE. */
   assert.ok(ui.includes("setEncounterHead('MINI-JEFE', true, mini.name"));
-  assert.ok(ui.includes("'JEFE en ' + U.formatTime(Math.ceil(bossLeft))"));
+  assert.ok(ui.includes("'JEFE EN ' + U.formatTime(Math.ceil(bossLeft))"));
   assert.ok(ui.includes("'MINI-JEFE · ' + U.formatTime(Math.ceil(mini.inSeconds))"));
   assert.ok(ui.includes("'MINI-JEFE ✓'"));
   assert.ok(ui.includes("'INMUNE · FASE '"));
@@ -3024,10 +3025,10 @@ test('v0.11.0 barra superior: línea de tiempo, roles e INMUNE', () => {
     'ningún texto visible dice SIN DAÑO');
   /* La caja lleva su propio fondo y ancho seguro en móvil: la cuenta
      atrás no puede solaparse con ☠, Segunda Luz ni pausa. */
-  assert.ok(layout.includes('#bossProgress{--encounter-pad:7px'));
+  assert.ok(layout.includes('#bossProgress{--encounter-pad:6px'));
   assert.ok(layout.includes('backdrop-filter:blur(6px)'));
-  assert.ok(responsive.includes('100vw - var(--safe-left) - var(--safe-right) - 16px'));
-  assert.strictEqual(AV.CONFIG.version, '0.12.0');
+  assert.ok(responsive.includes('100% - var(--safe-left) - var(--safe-right) - 20px'));
+  assert.strictEqual(AV.CONFIG.version, '0.12.1');
 });
 
 
@@ -3150,7 +3151,7 @@ test('v0.12.0 jefe peligroso: contacto 1/4 vida actual, enfriamiento, empujón y
   assert.ok(ui.includes('escudo frena como máximo la mitad'));
   assert.ok(renderer.includes('CONTACTO −1/4') &&
     renderer.includes('CONTACTO −1/10'));
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 3, 'Novedades máximo 3 líneas');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.1: una línea simple');
 });
 
 test('v0.12.0 cartas por grado: probabilidades, efecto real, fusión dorada y pausa', () => {
@@ -3410,6 +3411,44 @@ test('v0.12.0 fluidez: hitstop, cámara suave, efectos con tope y separación ef
   assert.ok(input.includes('var dead = 5') && input.includes('var max = 48'));
   assert.ok(engine.includes('rejilla espacial') &&
     engine.includes('hitstopTimer'));
+});
+
+test('v0.12.1 responsive: sin solapes, HUD compacto y botones enteros', () => {
+  const fs = require('fs');
+  const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const base = read('css/base.css');
+  const layout = read('css/layout.css');
+  const components = read('css/components.css');
+  const responsive = read('css/responsive.css');
+  const ui = read('js/ui/ui.js');
+  const renderer = read('js/render/renderer.js');
+  /* App anclada al viewport visible, sin dvh que desplace el HUD. */
+  assert.ok(base.includes('position:fixed;inset:0') && !base.includes('height:100dvh'),
+    'app sin 100dvh');
+  assert.ok(renderer.includes('canvas.clientWidth'),
+    'canvas medido por su tamaño real en pantalla');
+  /* Volver en flujo bajo el panel, nunca flotando sobre el texto. */
+  assert.ok((html.match(/overlay-with-back/g) || []).length >= 7,
+    'pantallas con Volver en columna');
+  assert.ok(components.includes('.floating-back{position:static'),
+    'Volver en flujo, no absoluto');
+  assert.ok(!components.includes('padding-bottom:104px') &&
+    !responsive.includes('padding-bottom:88px'),
+    'sin hueco reservado para un botón flotante');
+  /* Botones de fin de run: hijos flex que no se encogen ni recortan. */
+  assert.ok(layout.includes('.small-panel>*{flex:0 0 auto}'),
+    'paneles pequeños sin hijos encogidos');
+  assert.ok(components.includes('height:auto;min-height:48px'),
+    'botones con altura automática');
+  /* HUD: línea fina en oleadas y cada evento nombrado una sola vez. */
+  assert.ok(layout.includes('#bossProgress.is-waves{--encounter-track:10px}'),
+    'línea de tiempo fina en oleadas');
+  assert.ok(layout.includes('.timeline-event b{display:none}'),
+    'marcas sin etiqueta duplicada');
+  assert.ok(ui.includes("'JEFE EN '") && ui.includes("'MINI-JEFE ✓'"),
+    'cabecera MINI-JEFE ✓ y JEFE EN m:ss');
+  assert.ok(responsive.includes('v0.12.1'), 'breakpoints v0.12.1 presentes');
 });
 
 console.log(`\n${passed} pruebas superadas`);

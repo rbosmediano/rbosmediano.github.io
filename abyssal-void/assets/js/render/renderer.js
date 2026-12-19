@@ -82,7 +82,12 @@
   function resize() {
     if (!canvas) return;
     dpr = Math.min(root.devicePixelRatio || 1, 1.9);
-    viewW = root.innerWidth; viewH = root.innerHeight;
+    /* Tamaño CSS real del canvas (ocupa toda la app): así el dibujo, el
+       HUD y lo visible coinciden en cualquier dispositivo, también con
+       la barra del navegador de Safari mostrando/ocultándose, donde
+       innerWidth/innerHeight no siempre es lo que se ve. */
+    viewW = canvas.clientWidth || root.innerWidth;
+    viewH = canvas.clientHeight || root.innerHeight;
     canvas.width = Math.round(viewW * dpr);
     canvas.height = Math.round(viewH * dpr);
   }
