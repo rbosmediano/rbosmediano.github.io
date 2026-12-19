@@ -1307,11 +1307,11 @@
   }
 
   /* ---------------- Árbol de Mejoras ----------------
-     De arriba abajo: el tronco empieza arriba y desciende; al final se
-     bifurca en las dos ramas, que siguen bajando en paralelo. El detalle
-     del nodo tocado va en una tarjeta fija por encima del árbol
-     (#treeDetail, sticky) y el nodo seleccionado se resalta sobre el
-     resto. Reiniciar devuelve todo lo gastado en ese Errante. */
+     El árbol manda: tronco en dos filas numeradas y las dos ramas
+     bajando en paralelo, con scroll dentro de la ventana. El detalle
+     del nodo tocado va fijo abajo (#treeDetail), sin tapar el árbol,
+     y el nodo seleccionado se resalta sobre el resto. Reiniciar
+     devuelve todo lo gastado en ese Errante. */
   var treeSelectedNode = null;
   var treeLastArgs = null;
   var shopTab = 'tree';
@@ -1329,9 +1329,9 @@
       if (el) el.classList.toggle('hidden', key !== shopTab);
     });
     var subs = {
-      tree: 'Baja por el tronco y elige una rama. Se paga con ✧.',
-      mastery: 'Marcas por jugar a este Errante. Recompensa única, sin poder.',
-      aura: 'Aura cosmética con ◆. Solo aspecto, sin poder.'
+      tree: 'Tronco y una rama · se paga con ✧',
+      mastery: 'Marcas de este Errante · sin poder',
+      aura: 'Aura cosmética · solo aspecto'
     };
     if ($('shopSub')) $('shopSub').textContent = subs[shopTab];
   }
@@ -1400,33 +1400,43 @@
       ? branches.filter(function (b) { return b.id === chosen; })[0].name
       : null;
     setShopTab(shopTab);
-    /* Hero compacto: el Errante con el aspecto de su rama actual. */
+    /* Tarjeta compacta: retrato con el aspecto de su rama, nombre,
+       Nivel y rama. Sin rango pone solo «Sin maestría»; con rango,
+       «Maestría Bronce» y demás. */
     var aspect = AV.meta ? AV.meta.aspectFor(characterId, chosen) : null;
     var aura = AV.meta ? AV.meta.auraForSave(save, characterId) : null;
     var hero = $('shopHero');
     if (hero) {
+      var heroMastery = AV.meta
+        ? AV.meta.masteryState(save, characterId).tier : null;
       hero.dataset.characterId = characterId;
       hero.dataset.branchId = chosen || '';
-      hero.dataset.aspect = aspect ? aspect.detail : 'default';
+      hero.dataset.aspect = aspect ? aspect.detail : 'normal';
       hero.dataset.aura = aura ? aura.detail : 'none';
       hero.innerHTML =
         '<span class="shop-hero-orb">' + characterSvg(character, aspect, aura) + '</span>' +
         '<span class="shop-hero-info"><strong>' + character.name +
         ' <em>' + character.title + '</em></strong>' +
-        '<span>◉ Nivel del Errante ' + P.wandererLevel(save, characterId) +
-        ' · ' + (chosenName ? 'Rama: ' + chosenName : 'Sin rama') +
-        (AV.meta ? ' · Maestría ' +
-          AV.meta.masteryState(save, characterId).tier.name : '') + '</span>' +
-        '<span class="shop-hero-aspect">' + (aspect
-          ? 'Aspecto: ' + aspect.name
-          : 'Aspecto default: elige rama para cambiarlo') +
+        '<span class="shop-hero-meta">◉ Nivel ' +
+        P.wandererLevel(save, characterId) +
+        ' · ' + (chosenName ? 'Rama ' + chosenName : 'Sin rama') +
+        (heroMastery
+          ? (heroMastery.id === 'none'
+            ? ' · Sin maestría'
+            : ' · Maestría ' + heroMastery.name)
+          : '') +
         (aura ? ' · ' + aura.name : '') + '</span></span>';
     }
     var resetBtn = $('resetTreeBtn');
-    resetBtn.textContent = spent > 0
-      ? '↺ Reiniciar árbol · devuelve ✧ ' + spent
-      : '↺ Reiniciar árbol';
+    resetBtn.innerHTML = '<span aria-hidden="true">↺</span>' +
+      '<small>Reiniciar</small>';
     resetBtn.disabled = spent <= 0;
+    resetBtn.setAttribute('aria-label', spent > 0
+      ? 'Reiniciar árbol de ' + character.name +
+        ', devuelve ' + spent + ' esquirlas'
+      : 'Reiniciar árbol de ' + character.name);
+    resetBtn.title = spent > 0
+      ? 'Reiniciar árbol · devuelve ✧ ' + spent : 'Reiniciar árbol';
 
     /* Sumidero de Mejoras: aura cosmética con ◆. La Segunda Luz
        vive solo en el menú principal. */
@@ -1456,6 +1466,9 @@
       });
       auraWrap.appendChild(auraBtn);
     }
+    /* Selección de Errante: una sola fila de retratos circulares.
+       El elegido lleva anillo y nombre encendido; los que aún no
+       despiertan van en gris con un candado pequeño. */
     var switcher = $('shopCharacters');
     switcher.innerHTML = '';
     AV.CHARACTERS.forEach(function (def) {
@@ -1466,19 +1479,30 @@
         (owned ? '' : ' locked');
       btn.style.setProperty('--accent', def.color);
       btn.disabled = !owned;
-      var defMastery = owned && AV.meta
-        ? AV.meta.masteryState(save, def.id).tier : null;
-      btn.innerHTML = '<span class="shop-char-dot"></span>' + def.name +
-        (owned ? ' <em>◉ ' + P.wandererLevel(save, def.id) +
-          (defMastery && defMastery.id !== 'none'
-            ? ' ' + defMastery.icon : '') + '</em>' : ' 🔒');
+      btn.setAttribute('aria-pressed', def.id === characterId ? 'true' : 'false');
+      var defAspect = owned && AV.meta
+        ? AV.meta.aspectFor(def.id, P.chosenBranch(save, def.id)) : null;
+      var defAura = owned && AV.meta
+        ? AV.meta.auraForSave(save, def.id) : null;
+      btn.innerHTML =
+        '<span class="shop-char-orb">' +
+        characterSvg(def, defAspect, defAura) +
+        (owned
+          ? '<span class="shop-char-level">◉' +
+            P.wandererLevel(save, def.id) + '</span>'
+          : '<span class="shop-char-lock" aria-hidden="true">🔒</span>') +
+        '</span>' +
+        '<span class="shop-char-name">' + def.name + '</span>';
       btn.setAttribute('aria-label', owned
-        ? 'Ver el árbol de ' + def.name
+        ? 'Ver el árbol de ' + def.name +
+          ', Nivel ' + P.wandererLevel(save, def.id)
         : def.name + ' aún sin despertar');
       if (owned && onSelectCharacter) {
         btn.addEventListener('click', function () {
           treeSelectedNode = null;
           onSelectCharacter(def.id);
+          var scroller = $('treeScroll');
+          if (scroller) scroller.scrollTop = 0;
         });
       }
       switcher.appendChild(btn);
@@ -1498,7 +1522,7 @@
       treeSelectedNode = next ? next.id : allNodes[0].id;
     }
 
-    function nodeButton(node, branchColor) {
+    function nodeButton(node, branchColor, step) {
       var st = P.treeNodeState(save, characterId, node.id);
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -1506,7 +1530,10 @@
         (node.id === treeSelectedNode ? ' selected' : '');
       if (branchColor) btn.style.setProperty('--accent', branchColor);
       btn.dataset.nodeId = node.id;
-      btn.innerHTML = '<span class="tree-node-icon">' +
+      btn.innerHTML =
+        (step ? '<span class="tree-node-step" aria-hidden="true">' +
+          step + '</span>' : '') +
+        '<span class="tree-node-icon">' +
         (st.state === 'owned' ? '✓' : node.icon) + '</span>' +
         '<span class="tree-node-cost">' +
         (st.state === 'owned' ? 'Tuyo' : '✧ ' + node.cost) + '</span>';
@@ -1515,18 +1542,13 @@
           : st.state === 'available' ? ' Cuesta ' + node.cost + ' esquirlas.'
           : ' Bloqueado: ' + st.reason));
       btn.addEventListener('click', function () {
-        /* El detalle fijo puede cambiar de alto al cambiar de nodo:
-           compensamos el scroll para que el nodo tocado no salte ni
-           quede tapado por la tarjeta. */
-        var panel = document.querySelector('#shopScreen .panel');
-        var detailEl = $('treeDetail');
-        var beforeH = detailEl ? detailEl.offsetHeight : 0;
-        var beforeTop = panel ? panel.scrollTop : 0;
+        /* El detalle va fijo abajo, fuera del scroll: al cambiar de
+           nodo el árbol no salta; solo conservamos su posición. */
+        var scroller = $('treeScroll');
+        var beforeTop = scroller ? scroller.scrollTop : 0;
         treeSelectedNode = node.id;
         renderShop.apply(null, treeLastArgs);
-        if (panel && detailEl) {
-          panel.scrollTop = beforeTop + (detailEl.offsetHeight - beforeH);
-        }
+        if (scroller) scroller.scrollTop = beforeTop;
       });
       return btn;
     }
@@ -1535,15 +1557,16 @@
     wrap.innerHTML = '';
     var tree = document.createElement('div');
     tree.className = 'upgrade-tree';
-    /* De arriba abajo: primero el tronco en su orden natural… */
+    /* Primero el tronco entero en dos filas numeradas (1 a 6, en su
+       orden natural), para verlo de un vistazo al entrar… */
     var trunkEl = document.createElement('div');
     trunkEl.className = 'tree-trunk';
     var trunkTitle = document.createElement('div');
     trunkTitle.className = 'tree-branch-title trunk-title';
     trunkTitle.textContent = 'Tronco';
     trunkEl.appendChild(trunkTitle);
-    AV.UPGRADE_TREE.trunk.forEach(function (node) {
-      trunkEl.appendChild(nodeButton(node, character.color));
+    AV.UPGRADE_TREE.trunk.forEach(function (node, index) {
+      trunkEl.appendChild(nodeButton(node, character.color, index + 1));
     });
     tree.appendChild(trunkEl);
     /* …luego la bifurcación… */
@@ -1573,38 +1596,44 @@
     tree.appendChild(branchesEl);
     wrap.appendChild(tree);
 
-    /* Detalle del nodo tocado + compra. */
+    /* Detalle compacto del nodo tocado, fijo abajo sobre Volver:
+       nombre y efecto a la izquierda, compra a la derecha. */
     var detail = $('treeDetail');
     var found = P.treeNodeById(characterId, treeSelectedNode);
     var selState = P.treeNodeState(save, characterId, treeSelectedNode);
     var sel = found.node;
     var where = found.kind === 'trunk'
       ? 'Tronco' : 'Rama ' + found.branch.name;
+    var stateLine = '';
+    if (selState.state === 'owned') {
+      stateLine = '<span class="tree-detail-state owned">✓ Ya es tuyo</span>';
+    } else if (selState.state === 'locked') {
+      stateLine = '<span class="tree-detail-state locked">🔒 ' +
+        selState.reason + '</span>';
+    } else if (save.shards < sel.cost) {
+      stateLine = '<span class="tree-detail-state locked">Te faltan ✧ ' +
+        (sel.cost - save.shards) + '</span>';
+    }
     detail.innerHTML =
-      '<div class="tree-detail-head"><span class="tree-detail-icon">' +
-      sel.icon + '</span><span><strong>' + sel.name + '</strong>' +
-      '<span class="tree-detail-where">' + where + ' de ' + character.name +
-      '</span></span></div>' +
-      '<p>' + sel.desc + '</p>' +
-      (selState.state === 'owned'
-        ? '<p class="tree-detail-state owned">✓ Ya es tuyo.</p>'
-        : selState.state === 'locked'
-          ? '<p class="tree-detail-state locked">🔒 ' + selState.reason + '</p>'
-          : save.shards < sel.cost
-            ? '<p class="tree-detail-state locked">Te faltan esquirlas ✧: ' +
-              'tienes ' + save.shards + ' y cuesta ' + sel.cost + '.</p>'
-            : '');
+      '<span class="tree-detail-icon">' + sel.icon + '</span>' +
+      '<span class="tree-detail-info"><strong>' + sel.name +
+      ' <em>' + where + '</em></strong>' +
+      '<span class="tree-detail-desc">' + sel.desc +
+      (stateLine ? ' ' + stateLine : '') + '</span></span>';
     if (selState.state === 'available') {
       var buy = document.createElement('button');
       buy.type = 'button';
       buy.className = 'btn btn-primary tree-buy-btn';
-      buy.textContent = 'Comprar por ✧ ' + sel.cost;
+      buy.innerHTML = 'Comprar<span>✧ ' + sel.cost + '</span>';
       buy.disabled = save.shards < sel.cost;
       buy.setAttribute('aria-label',
         'Comprar ' + sel.name + ' para ' + character.name +
         ' por ' + sel.cost + ' esquirlas');
       buy.addEventListener('click', function () {
+        var scroller = $('treeScroll');
+        var beforeTop = scroller ? scroller.scrollTop : 0;
         onBuy(sel.id, characterId);
+        if (scroller) scroller.scrollTop = beforeTop;
       });
       detail.appendChild(buy);
     }

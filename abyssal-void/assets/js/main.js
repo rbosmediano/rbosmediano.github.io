@@ -45,8 +45,9 @@
      llegue a la página y Safari no enseñe el símbolo de recargar.
      Los botones siguen recibiendo su toque y el joystick/esquiva van
      por pointer events, no por touchmove. */
-  var SCROLL_ZONES = '.panel-scroll, .shop-section, .pause-section,' +
-    ' .menu-panel, .small-panel, #cardRow, .pause-detail-card';
+  var SCROLL_ZONES = '.panel-scroll, .tree-scroll, .shop-section,' +
+    ' .pause-section, .menu-panel, .small-panel, #cardRow,' +
+    ' .pause-detail-card';
   function blockPullToRefresh() {
     var lastY = null;
     document.addEventListener('touchstart', function (ev) {

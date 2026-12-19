@@ -328,4 +328,7 @@ y 844×390 en todas las pantallas), v0.12.2 (pantalla fija sin scroll ni
 pull-to-refresh, con rejillas compactas) y v0.12.3 (se deshace el
 rediseño compacto: tarjetas completas como en v0.12.1, app fija sin
 scroll fuera de las ventanas y scroll solo dentro de cada ventana, con
-cabecera y Volver siempre visibles).
+cabecera y Volver siempre visibles) y v0.12.4 (solo Mejoras: cabecera
+con monedas en una fila, tarjeta compacta con «Sin maestría» a secas,
+selección en una fila de 7 retratos circulares, tronco entero en dos
+filas numeradas visible al entrar y detalle del nodo fijo abajo).

@@ -512,3 +512,39 @@
   #joystick{width:100px;height:100px}
   #announce{top:36%}
 }
+
+/* ---------- v0.12.4 móvil: Mejoras compacta sin perder la tarjeta ---------- */
+@media (max-width:380px){
+  #shopScreen .shop-head h2{font-size:19px}
+  #shopScreen .shop-head p{font-size:12.5px}
+  #shopScreen .shop-coins .meta-pill{padding:4px 8px;font-size:13px}
+  #shopScreen .shop-hero-orb{flex-basis:42px;width:42px;height:42px}
+  #shopScreen .shop-hero-info strong{font-size:16px}
+  #shopScreen .shop-hero-info strong em{display:none}
+  #shopScreen .shop-hero-meta{font-size:12.5px}
+  #shopScreen .shop-char-name{font-size:10.5px}
+  #shopScreen .shop-tabs{grid-template-columns:1fr 1fr 1fr 50px;gap:5px}
+  #shopScreen .shop-tab{font-size:13px}
+  #shopScreen .tree-node{min-height:52px}
+  #shopScreen .tree-detail-desc{font-size:13px}
+  #shopScreen .tree-buy-btn{width:92px}
+}
+/* Pantallas bajas: la tarjeta se queda, más fina, y el árbol respira. */
+@media (max-height:700px) and (orientation:portrait){
+  #shopScreen .shop-hero{display:flex;padding:5px 10px;margin-bottom:6px}
+  #shopScreen .shop-hero-orb{flex-basis:40px;width:40px;height:40px}
+  #shopScreen .shop-characters{display:grid;margin-bottom:6px}
+  #shopScreen .shop-char-orb{width:min(40px,100%)}
+  #shopScreen .shop-tab,#shopScreen .reset-tree-btn{min-height:36px}
+  #shopScreen #treeDetail{padding:7px 10px}
+}
+@media (max-height:560px) and (orientation:landscape){
+  #shopScreen .shop-hero{display:flex;padding:5px 10px;margin-bottom:6px}
+  #shopScreen .shop-hero-orb{flex-basis:40px;width:40px;height:40px}
+  #shopScreen .shop-characters{display:grid;margin-bottom:6px}
+  #shopScreen .shop-char-orb{width:min(40px,100%)}
+  #shopScreen .shop-tabs{margin-bottom:7px}
+  #shopScreen .shop-tab,#shopScreen .reset-tree-btn{min-height:36px;padding:5px 4px}
+  #shopScreen #treeDetail{padding:7px 10px}
+  #shopScreen .tree-buy-btn{min-height:44px}
+}

@@ -348,12 +348,12 @@
   <!-- Mejoras: árbol por Errante -->
   <section id="shopScreen" class="overlay overlay-with-back hidden">
     <div class="panel shop-panel panel-float-pad">
-      <div class="panel-head">
-        <div>
+      <div class="panel-head shop-head">
+        <div class="shop-head-main">
           <h2>Mejoras</h2>
-          <p id="shopSub">Árbol, maestría y aura de cada Errante, en pestañas claras.</p>
+          <p id="shopSub">Tronco y una rama · se paga con ✧</p>
         </div>
-        <div class="head-pills">
+        <div class="head-pills shop-coins">
           <button class="meta-pill shard-pill currency-btn" type="button" data-currency="shards" aria-label="Qué son las esquirlas">✧ <strong id="shopShards">0</strong></button>
           <button class="meta-pill void-pill currency-btn" type="button" data-currency="void" aria-label="Qué son los fragmentos del vacío">◆ <strong id="shopVoid">0</strong></button>
         </div>
@@ -364,11 +364,13 @@
         <button class="shop-tab active" type="button" role="tab" aria-selected="true" data-shop-tab="tree">Árbol</button>
         <button class="shop-tab" type="button" role="tab" aria-selected="false" data-shop-tab="mastery">Maestría</button>
         <button class="shop-tab" type="button" role="tab" aria-selected="false" data-shop-tab="aura">Aura</button>
+        <button id="resetTreeBtn" class="reset-tree-btn" type="button" aria-label="Reiniciar árbol" title="Reiniciar árbol">↺</button>
       </div>
       <section id="shopTreeSection" class="shop-section" role="tabpanel" aria-label="Árbol de Mejoras">
-        <button id="resetTreeBtn" class="btn btn-ghost reset-tree-btn" type="button">↺ Reiniciar árbol</button>
+        <div id="treeScroll" class="tree-scroll">
+          <div id="treeWrap"></div>
+        </div>
         <div id="treeDetail" aria-live="polite"></div>
-        <div id="treeWrap"></div>
       </section>
       <section id="shopMasterySection" class="shop-section hidden" role="tabpanel" aria-label="Maestría del Errante">
         <div id="shopMastery" aria-live="polite"></div>
