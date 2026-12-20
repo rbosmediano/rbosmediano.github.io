@@ -171,9 +171,9 @@
       syncMenuBackdrop();
       ui.renderCharacters(save, buyCharacter, selectCharacter);
       ui.renderMenu(save);
-      ui.toast('◉ ' + def.name + ' despierta y te acompaña. Nueva entrada en el Diario ☾');
+      ui.toast('◉ ' + def.name + ' despierta. Nueva entrada del Diario ☾');
     } else {
-      ui.toast('Te faltan Fragmentos del Vacío ◆: derrota Guardianes');
+      ui.toast('Te faltan ◆: derrota Guardianes o Ecos');
     }
   }
 
@@ -279,9 +279,9 @@
       goShop(characterId);
       ui.renderMenu(save);
       var aura = AV.meta.auraDef(characterId);
-      ui.toast('✦ ' + aura.name + ' equipada. Solo cosmética, sin poder');
+      ui.toast('✦ ' + aura.name + ' equipada (solo aspecto)');
     } else {
-      ui.toast('Te faltan Fragmentos del Vacío ◆ para el aura');
+      ui.toast('Te faltan ◆ para el aura');
     }
   }
 
@@ -313,7 +313,7 @@
     if (AV.progress.buySecondLight(save)) {
       persist();
       closeSecondLight();
-      ui.toast('☀ Segunda Luz guardada: revives una vez con mitad de vida');
+      ui.toast('☀ Segunda Luz lista');
     } else {
       /* Ya la tienes o no te llega: la ventana lo dice y no cobra. */
       ui.renderSecondLight(save);
@@ -329,11 +329,8 @@
     if (spent <= 0) return;
     confirmCancelAction = goShop;
     ui.confirm('¿Reiniciar el árbol de ' + character.name + '?',
-      'Recuperas las ✧ ' + spent + ' esquirlas gastadas en su árbol y ' +
-      'podrás repartirlas como quieras, también por la otra rama. ' +
-      'Su Nivel del Errante bajará a 1 hasta que vuelvas a gastar. ' +
-      'Si tienes una run guardada, se queda: al reanudarla, tu vida se ' +
-      'ajusta al nuevo máximo.',
+      'Recuperas ✧ ' + spent + ' y podrás cambiar de rama. ' +
+      'Su Nivel baja a 1 hasta volver a gastar.',
       function () {
         var refund = AV.save.resetTree(save, characterId);
         persist();
@@ -376,7 +373,7 @@
     if (save.continueRun && !options.confirmed) {
       confirmCancelAction = goDifficulty;
       ui.confirm('¿Sustituir la run guardada?',
-        'Tienes una run guardada tras derrotar un Guardián. Empezar otra run la sustituirá y perderás ese punto de continuación. El botín ya asegurado se queda.',
+        'Perderás ese punto de continuación. Lo asegurado se queda.',
         function () {
           save.continueRun = null;
           persist();
@@ -402,20 +399,10 @@
   }
 
   /* Desafío semanal: misma semilla y modificadores toda la semana.
-     Modo aparte: esquirlas, hitos y récord; sin ◆ ni desbloqueos. */
-  function startWeekly(options) {
-    options = options || {};
-    if (save.continueRun && !options.confirmed) {
-      confirmCancelAction = goWeekly;
-      ui.confirm('¿Sustituir la run guardada?',
-        'Tienes una run guardada tras derrotar un Guardián. Empezar el Desafío semanal la sustituirá y perderás ese punto de continuación. El botín ya asegurado se queda.',
-        function () {
-          save.continueRun = null;
-          persist();
-          startWeekly({ confirmed: true });
-        }, 'Sí, empezar el desafío');
-      return;
-    }
+     Modo aparte e independiente de la run guardada: empezarlo nunca
+     sustituye ni borra el Continuar Run, y dentro no se puede guardar
+     progreso ni huir. ◆ una vez por Eco y semana; luego, solo ✧. */
+  function startWeekly() {
     var firstWorld = AV.WORLDS[0];
     beginRun({ worldId: firstWorld.id, bossId: firstWorld.bosses[0].id,
       mode: 'weekly', difficulty: 'normal', fullRunEligible: false });
@@ -436,7 +423,10 @@
       ui.toast('No hay ninguna run guardada');
       return;
     }
-    save.continueRun = cp;
+    /* Checkpoint semanal de versiones anteriores: se reanuda una sola
+       vez y se consume al entrar, porque el desafío ya no se guarda.
+       El de la run normal se queda durante el descenso. */
+    save.continueRun = cp.weekly ? null : cp;
     AV.progress.selectCharacter(save, cp.characterId);
     shopCharacterId = cp.characterId;
     persist();
@@ -498,7 +488,7 @@
       (run.endless
         ? ' · ∞ Modo infinito, ciclo ' + run.cycle + ' contra ' + run.bossDef.name
         : run.weekly
-        ? ' · ☾ Desafío semanal · Guardián ' +
+        ? ' · ☾ Desafío semanal · Eco ' +
           (run.bossesDefeatedInRun + 1) + '/16: ' +
           (run.bossRevealed ? run.bossDef.name : '???')
         : ' · Run ' + run.difficultyDef.name + ' · Guardián ' +
@@ -533,9 +523,11 @@
     ui.show('endScreen');
   }
 
-  /* Huir en pausa: borra el checkpoint y muestra el resumen de la run. */
+  /* Huir en pausa: borra el checkpoint y muestra el resumen de la run.
+     En el Desafío semanal no se puede huir (el botón ni aparece). */
   function fleeWithLoot() {
     if (!run) { goMenu(); return; }
+    if (run.mode === 'weekly') return;
     endRun('flee');
   }
 
@@ -545,10 +537,15 @@
      asegurado. Sin checkpoint (último Guardián) cierra la run. */
   function exitVictory() {
     if (!run) { goMenu(); return; }
+    /* Semanal con Guardianes por delante: no hay Guardar progreso ni
+       salida; solo seguir descendiendo (el botón ni aparece). Al
+       completar los 16 sí cierra y vuelve al menú. */
+    if (run.mode === 'weekly' &&
+        AV.progress.nextBossAfter(run.worldIndex, run.bossIndex)) return;
     if (AV.engine.saveProgress(run, save)) {
       persist();
       goMenu();
-      ui.toast('💾 Progreso guardado: continúa luego con «Continuar run»');
+      ui.toast('💾 Guardado: sigue con «Continuar run»');
       return;
     }
     endRun('victory');
@@ -641,7 +638,16 @@
         if (result) result.wandererLevel = AV.progress.wandererLevel(save, run.character.id);
         persist();
         var next = AV.progress.nextBossAfter(run.worldIndex, run.bossIndex);
-        if (next) next.revealed = AV.progress.isBossDefeated(save, next.boss.id);
+        if (next && run.mode === 'weekly') {
+          /* Siguiente descenso del desafío: el siguiente Eco, sin
+             nombrar ni revelar al Guardián de ese tramo. */
+          next = { world: next.world, worldIndex: next.worldIndex,
+            bossIndex: next.bossIndex,
+            boss: AV.engine.weeklyEcoDef(run.weekly, next.worldIndex, next.bossIndex) };
+          next.revealed = AV.progress.isEcoRevealed(save, next.boss.id);
+        } else if (next) {
+          next.revealed = AV.progress.isBossDefeated(save, next.boss.id);
+        }
         state = 'victory';
         AV.input.setEnabled(false);
         ui.showVictory(run, result, next);
@@ -721,7 +727,7 @@
         var sel = run.summary.selection;
         startEndless(sel.worldId, sel.bossId);
       } else if (run && run.summary && run.summary.mode === 'weekly') {
-        startWeekly({ confirmed: true });
+        startWeekly();
       } else if (run && run.summary) {
         /* Morir termina la run: se empieza otra entera, no ese Guardián. */
         startFullRun(run.summary.difficulty, { confirmed: true });
@@ -781,8 +787,7 @@
     var refunded = save.migrationRefund;
     delete save.migrationRefund;
     persist();
-    ui.toast('✧ +' + refunded + ' devueltas de tus Mejoras antiguas: ' +
-      'gástalas en el árbol de Mejoras');
+    ui.toast('✧ +' + refunded + ' devueltas: gástalas en Mejoras');
   }
   requestAnimationFrame(frame);
 

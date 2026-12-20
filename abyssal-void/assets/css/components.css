@@ -545,6 +545,10 @@ button.reward-line.void{width:100%;font-family:inherit}
 .skills-filter,.bestiary-tab{appearance:none;flex:1;min-height:44px;padding:9px 10px;border-radius:999px;
   color:var(--ink);background:rgba(8,12,40,.78);border:1px solid rgba(148,197,255,.3);
   font-family:inherit;font-size:15.5px;font-weight:800;cursor:pointer}
+/* Bestiario v0.12.7: tres submenús (Criaturas / Ecos / Guardianes)
+   en una fila, sin saltar ni cortarse en móvil. */
+.bestiary-tabs{flex-wrap:nowrap;gap:6px}
+.bestiary-tab{flex:1 1 0;min-width:0;padding:9px 2px;font-size:12px;white-space:nowrap}
 .skills-filter.active,.bestiary-tab.active{border-color:var(--cyan-soft);
   background:linear-gradient(135deg,rgba(8,145,178,.55),rgba(124,58,237,.45))}
 .skill-card{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border-radius:14px;

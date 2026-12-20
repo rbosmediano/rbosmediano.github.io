@@ -1507,6 +1507,344 @@
           A(s % 2 ? '#fef9c3' : '#f9a8d4'));
         ctx.globalAlpha = 1;
       }
+    },
+
+    /* ---- Ecos del Vacío (Desafío semanal): silueta propia ---- */
+    /* La Campana Ahogada: campana de puerto con badajo-ojo y algas. */
+    'campana-ahogada': function (r, time, color, dark, A, e) {
+      var sway = Math.sin(time * 1.8 + e.wobble) * 0.08;
+      ctx.save(); ctx.rotate(sway);
+      line([[0, -r * 1.55], [0, -r * 1.05]], A('#94a3b8'), Math.max(4, r * 0.1));
+      circ(0, -r * 1.12, r * 0.17, null, A('#cbd5e1'), Math.max(3.5, r * 0.08));
+      var bell = ctx.createLinearGradient(-r * 0.8, 0, r * 0.8, 0);
+      bell.addColorStop(0, A('#0c2a4a')); bell.addColorStop(0.5, color); bell.addColorStop(1, A('#082f49'));
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.34, -r * 1.02);
+      ctx.quadraticCurveTo(-r * 0.78, -r * 0.72, -r * 0.82, r * 0.28);
+      ctx.lineTo(-r * 1.02, r * 0.72); ctx.lineTo(r * 1.02, r * 0.72);
+      ctx.lineTo(r * 0.82, r * 0.28);
+      ctx.quadraticCurveTo(r * 0.78, -r * 0.72, r * 0.34, -r * 1.02);
+      ctx.closePath(); ctx.fillStyle = bell; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.fillStyle = A('rgba(8,47,73,0.9)');
+      ctx.fillRect(-r * 0.9, r * 0.5, r * 1.8, r * 0.22);
+      line([[-r * 0.5, -r * 0.62], [-r * 0.3, -r * 0.1], [-r * 0.52, r * 0.42]], 'rgba(224,242,254,0.65)', Math.max(2, r * 0.045));
+      /* Algas colgando del borde */
+      for (var i = -3; i <= 3; i++) {
+        var w = Math.sin(time * 2.6 + i * 1.4) * r * 0.08;
+        line([[i * r * 0.26, r * 0.72], [i * r * 0.28 + w, r * 1.12]],
+          A(i % 2 ? '#15803d' : '#22c55e'), Math.max(3.5, r * 0.08));
+      }
+      /* Badajo-ojo */
+      line([[0, r * 0.4], [Math.sin(time * 2.2) * r * 0.3, r * 0.86]], A('#78350f'), Math.max(4, r * 0.09));
+      glowEye(Math.sin(time * 2.2) * r * 0.3, r * 0.95, r * 0.2, '#7dd3fc');
+      glowEye(-r * 0.34, -r * 0.42, r * 0.11, '#bae6fd');
+      glowEye(r * 0.34, -r * 0.42, r * 0.11, '#bae6fd');
+      ctx.restore();
+      /* Anillos de campanada */
+      ctx.save(); ctx.globalAlpha = 0.35 + 0.2 * Math.sin(time * 3);
+      ctx.strokeStyle = color; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(0, 0, r * (1.35 + 0.12 * Math.sin(time * 3)), 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    },
+
+    /* El Cartógrafo Ciego: manto de mapa, brújula y ojos vendados. */
+    'cartografo-ciego': function (r, time, color, dark, A, e) {
+      mantle(r, color, dark, 0.92);
+      /* Rutas del mapa sobre el manto */
+      ctx.strokeStyle = A('rgba(253,230,138,0.75)'); ctx.lineWidth = Math.max(2, r * 0.04);
+      ctx.setLineDash([r * 0.1, r * 0.08]);
+      ctx.beginPath(); ctx.moveTo(-r * 0.62, r * 0.78);
+      ctx.quadraticCurveTo(-r * 0.2, r * 0.1, r * 0.3, r * 0.42);
+      ctx.quadraticCurveTo(r * 0.62, r * 0.62, r * 0.58, r * 0.95); ctx.stroke();
+      ctx.setLineDash([]);
+      circ(-r * 0.62, r * 0.78, r * 0.07, A('#fde68a'));
+      line([[r * 0.5, r * 0.88], [r * 0.66, r * 1.04]], A('#f87171'), Math.max(3, r * 0.06));
+      line([[r * 0.66, r * 0.88], [r * 0.5, r * 1.04]], A('#f87171'), Math.max(3, r * 0.06));
+      /* Cabeza vendada */
+      circ(0, -r * 0.72, r * 0.42, A('#fef3c7'), 'rgba(255,255,255,0.6)', 2.2);
+      ctx.save(); ctx.translate(0, -r * 0.8); ctx.rotate(-0.12);
+      ctx.fillStyle = A('#78350f'); ctx.fillRect(-r * 0.46, -r * 0.13, r * 0.92, r * 0.26);
+      ctx.restore();
+      ell(0, -r * 0.48, r * 0.1, r * 0.06, 0, '#451a03');
+      /* Brújula enorme al pecho */
+      circ(0, r * 0.08, r * 0.4, A('#451a03'), color, Math.max(3, r * 0.07));
+      circ(0, r * 0.08, r * 0.32, A('#fef3c7'));
+      var na = time * 1.4;
+      poly([[Math.cos(na) * r * 0.28, r * 0.08 + Math.sin(na) * r * 0.28],
+        [Math.cos(na + 2.6) * r * 0.1, r * 0.08 + Math.sin(na + 2.6) * r * 0.1],
+        [Math.cos(na - 2.6) * r * 0.1, r * 0.08 + Math.sin(na - 2.6) * r * 0.1]], A('#dc2626'));
+      poly([[Math.cos(na + Math.PI) * r * 0.28, r * 0.08 + Math.sin(na + Math.PI) * r * 0.28],
+        [Math.cos(na + 2.6) * r * 0.1, r * 0.08 + Math.sin(na + 2.6) * r * 0.1],
+        [Math.cos(na - 2.6) * r * 0.1, r * 0.08 + Math.sin(na - 2.6) * r * 0.1]], A('#334155'));
+      circ(0, r * 0.08, r * 0.07, A('#78350f'));
+      /* Pergaminos a los lados */
+      [-1, 1].forEach(function (side) {
+        ctx.save(); ctx.translate(side * r * 1.02, r * 0.3); ctx.rotate(side * 0.35);
+        ctx.fillStyle = A('#fef3c7'); ctx.fillRect(-r * 0.16, -r * 0.52, r * 0.32, r * 1.04);
+        ell(0, -r * 0.52, r * 0.16, r * 0.08, 0, A('#fde68a'));
+        ell(0, r * 0.52, r * 0.16, r * 0.08, 0, A('#fde68a'));
+        ctx.restore();
+      });
+    },
+
+    /* La Sembradora de Dientes: planta-boca con dientes-semilla. */
+    'sembradora-dientes': function (r, time, color, dark, A, e) {
+      /* Raíces */
+      for (var i = -2; i <= 2; i++) {
+        line([[i * r * 0.22, r * 0.72], [i * r * 0.42, r * 1.28]],
+          A('#3f6212'), Math.max(4, r * 0.1));
+      }
+      /* Hojas-brazos */
+      [-1, 1].forEach(function (side) {
+        var wave = Math.sin(time * 2.4 + side) * r * 0.08;
+        ell(side * r * 0.98, -r * 0.18 + wave, r * 0.42, r * 0.18, side * -0.6,
+          A('rgba(101,163,13,0.95)'), 'rgba(255,255,255,0.45)', 2);
+        ell(side * r * 0.88, r * 0.34 - wave, r * 0.34, r * 0.15, side * 0.5,
+          A('rgba(77,124,15,0.95)'), 'rgba(255,255,255,0.4)', 2);
+      });
+      /* Tallo-cuerpo */
+      var grad = ctx.createLinearGradient(0, -r * 0.8, 0, r * 0.9);
+      grad.addColorStop(0, color); grad.addColorStop(1, A('#1a2e05'));
+      ell(0, r * 0.18, r * 0.66, r * 0.82, 0, grad, 'rgba(255,255,255,0.55)', 2.6);
+      /* Boca-brote con dientes */
+      var open = 1 + Math.sin(time * 2.8) * 0.1;
+      ell(0, -r * 0.52, r * 0.52, r * 0.4 * open, 0, '#0c1a02', color, Math.max(3.5, r * 0.08));
+      mawTeeth(0, -r * 0.52, r * 0.46, r * 0.34 * open, 12, r * 0.2, 0);
+      glowEye(-r * 0.3, r * 0.08, r * 0.12, '#d9f99d');
+      glowEye(r * 0.3, r * 0.08, r * 0.12, '#d9f99d');
+      /* Dientes-semilla en el vientre */
+      [-0.34, 0, 0.34].forEach(function (ox, idx) {
+        poly([[ox * r - r * 0.11, r * 0.52], [ox * r + r * 0.11, r * 0.52],
+          [ox * r, r * (0.86 + (idx === 1 ? 0.1 : 0))]], A('#fef9c3'),
+          'rgba(255,255,255,0.6)', 1.8);
+      });
+      /* Brote en la cabeza */
+      line([[0, -r * 0.92], [r * 0.06, -r * 1.3]], A('#65a30d'), Math.max(3.5, r * 0.08));
+      ell(-r * 0.2, -r * 1.28, r * 0.26, r * 0.12, -0.6, A('#a3e635'));
+      ell(r * 0.3, -r * 1.36, r * 0.24, r * 0.11, 0.55, A('#bef264'));
+    },
+
+    /* El Relojero Hueco: reloj de pecho con agujas y engranajes. */
+    'relojero-hueco': function (r, time, color, dark, A, e) {
+      mantle(r, A('#64748b'), dark, 0.9);
+      /* Engranajes a los lados */
+      [-1, 1].forEach(function (side, gi) {
+        ctx.save(); ctx.translate(side * r * 1.02, -r * 0.28 + gi * r * 0.5);
+        ctx.rotate(time * (side > 0 ? -0.9 : 0.9));
+        for (var t = 0; t < 8; t++) {
+          var a = t / 8 * Math.PI * 2;
+          poly([[Math.cos(a - 0.16) * r * 0.3, Math.sin(a - 0.16) * r * 0.3],
+            [Math.cos(a) * r * 0.44, Math.sin(a) * r * 0.44],
+            [Math.cos(a + 0.16) * r * 0.3, Math.sin(a + 0.16) * r * 0.3]],
+            A('#94a3b8'), 'rgba(255,255,255,0.5)', 1.8);
+        }
+        circ(0, 0, r * 0.3, A('#334155'), color, 2.4);
+        circ(0, 0, r * 0.1, A('#0f172a'));
+        ctx.restore();
+      });
+      /* Cabeza con monóculo */
+      circ(0, -r * 0.74, r * 0.4, A('#e2e8f0'), 'rgba(255,255,255,0.6)', 2.2);
+      glowEye(-r * 0.16, -r * 0.78, r * 0.11, '#38bdf8');
+      circ(r * 0.17, -r * 0.78, r * 0.17, null, A('#fbbf24'), Math.max(3, r * 0.06));
+      glowEye(r * 0.17, -r * 0.78, r * 0.09, '#fbbf24');
+      line([[r * 0.3, -r * 0.66], [r * 0.42, -r * 0.3]], A('#fbbf24'), Math.max(2, r * 0.04));
+      ell(0, -r * 0.5, r * 0.12, r * 0.05, 0, '#334155');
+      /* Reloj de pecho */
+      circ(0, r * 0.22, r * 0.56, A('#0f172a'), color, Math.max(4, r * 0.09));
+      circ(0, r * 0.22, r * 0.47, A('#f8fafc'));
+      for (var h = 0; h < 12; h++) {
+        var ha = h / 12 * Math.PI * 2;
+        line([[Math.cos(ha) * r * 0.38, r * 0.22 + Math.sin(ha) * r * 0.38],
+          [Math.cos(ha) * r * 0.44, r * 0.22 + Math.sin(ha) * r * 0.44]],
+          '#334155', Math.max(2, r * 0.04));
+      }
+      var minA = time * 1.9 - Math.PI / 2, hourA = time * 0.32 - Math.PI / 2;
+      line([[0, r * 0.22], [Math.cos(hourA) * r * 0.26, r * 0.22 + Math.sin(hourA) * r * 0.26]],
+        '#0f172a', Math.max(4, r * 0.08));
+      line([[0, r * 0.22], [Math.cos(minA) * r * 0.4, r * 0.22 + Math.sin(minA) * r * 0.4]],
+        A('#dc2626'), Math.max(3, r * 0.055));
+      circ(0, r * 0.22, r * 0.07, A('#fbbf24'));
+      /* Grieta en la esfera */
+      line([[r * 0.2, -r * 0.14], [r * 0.08, r * 0.16], [r * 0.24, r * 0.48]],
+        'rgba(15,23,42,0.75)', Math.max(2, r * 0.04));
+    },
+
+    /* La Duquesa de Humo: velo, abanico y cuerpo que se deshace. */
+    'duquesa-humo': function (r, time, color, dark, A, e) {
+      /* Humo que la rodea */
+      for (var s = 0; s < 7; s++) {
+        var sa = s / 7 * Math.PI * 2 + time * 0.55;
+        var sd = r * (0.95 + 0.16 * Math.sin(time * 2 + s * 1.7));
+        ctx.save(); ctx.globalAlpha = 0.3;
+        circ(Math.cos(sa) * sd, Math.sin(sa) * sd * 0.9 + r * 0.1,
+          r * (0.3 + 0.08 * Math.sin(time * 2.6 + s)), A('#8b7bb8'));
+        ctx.restore();
+      }
+      mantle(r, color, dark, 0.84);
+      /* Rostro pálido con velo */
+      ell(0, -r * 0.7, r * 0.34, r * 0.42, 0, A('#f5f3ff'), 'rgba(255,255,255,0.65)', 2.2);
+      ctx.save(); ctx.globalAlpha = 0.4;
+      poly([[-r * 0.42, -r * 1.08], [r * 0.42, -r * 1.08], [r * 0.56, r * 0.1], [-r * 0.56, r * 0.1]],
+        A('#ddd6fe'));
+      ctx.restore();
+      glowEye(-r * 0.14, -r * 0.76, r * 0.1, '#a78bfa');
+      glowEye(r * 0.14, -r * 0.76, r * 0.1, '#a78bfa');
+      ell(0, -r * 0.52, r * 0.09, r * 0.05, 0, A('#7e22ce'));
+      /* Diadema de humo */
+      poly([[-r * 0.4, -r * 1.06], [-r * 0.3, -r * 1.34], [-r * 0.1, -r * 1.14],
+        [0, -r * 1.44], [r * 0.12, -r * 1.14], [r * 0.32, -r * 1.34], [r * 0.42, -r * 1.06]],
+        A('#4c1d95'), A('#c4b5fd'), 2.2);
+      circ(0, -r * 1.16, r * 0.08, A('#e9d5ff'));
+      /* Abanico abierto */
+      ctx.save(); ctx.translate(r * 0.78, r * 0.42); ctx.rotate(-0.5 + Math.sin(time * 2.2) * 0.1);
+      for (var f = -2; f <= 2; f++) {
+        ctx.save(); ctx.rotate(f * 0.34);
+        poly([[0, 0], [-r * 0.13, -r * 0.78], [r * 0.13, -r * 0.78]],
+          A(f % 2 ? '#7c3aed' : '#a78bfa'), 'rgba(255,255,255,0.55)', 1.8);
+        ctx.restore();
+      }
+      circ(0, 0, r * 0.09, A('#fbbf24'));
+      ctx.restore();
+      /* Collar de perlas de humo */
+      for (var p = -2; p <= 2; p++) {
+        circ(p * r * 0.16, -r * 0.3 + Math.abs(p) * r * 0.05, r * 0.055, A('#ede9fe'));
+      }
+    },
+
+    /* El Arponero Sin Mar: sombrero, arpón con cadena y red. */
+    'arponero-sin-mar': function (r, time, color, dark, A, e) {
+      mantle(r, color, dark, 0.9);
+      /* Red al hombro */
+      ctx.strokeStyle = A('rgba(153,246,228,0.55)'); ctx.lineWidth = Math.max(1.8, r * 0.035);
+      for (var n = -2; n <= 2; n++) {
+        ctx.beginPath(); ctx.moveTo(-r * 0.85, r * (0.05 + n * 0.16));
+        ctx.quadraticCurveTo(-r * 0.45, r * (0.3 + n * 0.16), -r * 0.1, r * (0.05 + n * 0.16)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-r * (0.75 - Math.abs(n) * 0.08), -r * 0.28);
+        ctx.quadraticCurveTo(-r * (0.5 - Math.abs(n) * 0.05), r * 0.3,
+          -r * (0.75 - Math.abs(n) * 0.08), r * 0.72); ctx.stroke();
+      }
+      /* Rostro curtido y barba de salitre */
+      circ(0, -r * 0.7, r * 0.4, A('#99f6e4'), 'rgba(255,255,255,0.6)', 2.2);
+      for (var b = -2; b <= 2; b++) {
+        line([[b * r * 0.13, -r * 0.46], [b * r * 0.16, -r * 0.08]],
+          A('#f0fdfa'), Math.max(3.5, r * 0.09));
+      }
+      glowEye(-r * 0.16, -r * 0.76, r * 0.11, '#2dd4bf');
+      line([[r * 0.06, -r * 0.86], [r * 0.28, -r * 0.68]], '#04201d', Math.max(3, r * 0.06));
+      /* Sombrero de ala ancha */
+      ell(0, -r * 1.02, r * 0.72, r * 0.18, -0.06, A('#134e4a'), color, 2.4);
+      poly([[-r * 0.4, -r * 1.04], [-r * 0.3, -r * 1.42], [r * 0.3, -r * 1.42], [r * 0.4, -r * 1.04]],
+        A('#0f766e'), 'rgba(255,255,255,0.55)', 2.2);
+      /* Arpón enorme con cadena */
+      ctx.save(); ctx.translate(r * 0.92, r * 0.05); ctx.rotate(0.42 + Math.sin(time * 1.9) * 0.05);
+      line([[0, r * 0.95], [0, -r * 0.95]], A('#a16207'), Math.max(4.5, r * 0.1));
+      poly([[0, -r * 1.42], [r * 0.2, -r * 0.82], [r * 0.05, -r * 0.92],
+        [-r * 0.05, -r * 0.92], [-r * 0.2, -r * 0.82]], A('#e2e8f0'),
+        'rgba(255,255,255,0.7)', 2);
+      ctx.strokeStyle = A('rgba(203,213,225,0.8)'); ctx.lineWidth = Math.max(2.4, r * 0.05);
+      ctx.setLineDash([r * 0.09, r * 0.07]);
+      ctx.beginPath(); ctx.moveTo(0, r * 0.9);
+      ctx.quadraticCurveTo(-r * 0.55, r * 1.25, -r * 1.05, r * 0.95); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+      /* Cinturón de anzuelos */
+      line([[-r * 0.5, r * 0.62], [r * 0.5, r * 0.62]], A('#78350f'), Math.max(4, r * 0.09));
+      [-0.3, 0, 0.3].forEach(function (ox) {
+        ctx.strokeStyle = A('#e2e8f0'); ctx.lineWidth = Math.max(2.4, r * 0.05);
+        ctx.beginPath(); ctx.arc(ox * r, r * 0.76, r * 0.09, Math.PI * 0.1, Math.PI * 1.35); ctx.stroke();
+      });
+    },
+
+    /* El Vidriero Ciego: cuerpo de botella, soplador y esquirlas. */
+    'vidriero-ciego': function (r, time, color, dark, A, e) {
+      /* Esquirlas orbitando */
+      for (var s = 0; s < 6; s++) {
+        var sa = s / 6 * Math.PI * 2 + time * 0.8;
+        crystalShard(Math.cos(sa) * r * 1.22, Math.sin(sa) * r * 1.05,
+          r * 0.34, r * 0.11, sa + Math.PI / 2,
+          A('rgba(207,250,254,0.85)'), A('#a5f3fc'));
+      }
+      /* Cuerpo-botella de vidrio */
+      var glass = ctx.createLinearGradient(-r * 0.7, 0, r * 0.7, 0);
+      glass.addColorStop(0, A('rgba(8,51,68,0.96)'));
+      glass.addColorStop(0.5, A('rgba(103,232,249,0.55)'));
+      glass.addColorStop(1, A('rgba(8,51,68,0.96)'));
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.3, -r * 0.72);
+      ctx.quadraticCurveTo(-r * 0.78, -r * 0.3, -r * 0.72, r * 0.55);
+      ctx.quadraticCurveTo(-r * 0.68, r * 1.05, 0, r * 1.08);
+      ctx.quadraticCurveTo(r * 0.68, r * 1.05, r * 0.72, r * 0.55);
+      ctx.quadraticCurveTo(r * 0.78, -r * 0.3, r * 0.3, -r * 0.72);
+      ctx.closePath(); ctx.fillStyle = glass; ctx.fill();
+      ctx.strokeStyle = 'rgba(224,242,254,0.85)'; ctx.lineWidth = 2.8; ctx.stroke();
+      /* Brillo y grietas */
+      line([[-r * 0.48, -r * 0.3], [-r * 0.56, r * 0.55]], 'rgba(255,255,255,0.75)', Math.max(3.5, r * 0.09));
+      line([[r * 0.3, -r * 0.45], [r * 0.14, r * 0.05], [r * 0.36, r * 0.5]],
+        'rgba(224,242,254,0.8)', Math.max(2, r * 0.045));
+      /* Núcleo luminoso dentro del vidrio */
+      circ(0, r * 0.34, r * 0.3, A('rgba(103,232,249,0.5)'));
+      glowEye(0, r * 0.34, r * 0.17, '#a5f3fc');
+      /* Cuello y boca de botella con tapón */
+      ctx.fillStyle = A('rgba(8,51,68,0.96)');
+      ctx.fillRect(-r * 0.3, -r * 1.18, r * 0.6, r * 0.48);
+      ctx.strokeStyle = 'rgba(224,242,254,0.85)'; ctx.lineWidth = 2.4;
+      ctx.strokeRect(-r * 0.3, -r * 1.18, r * 0.6, r * 0.48);
+      poly([[-r * 0.24, -r * 1.18], [-r * 0.18, -r * 1.46], [r * 0.18, -r * 1.46], [r * 0.24, -r * 1.18]],
+        A('#a16207'), 'rgba(255,255,255,0.55)', 2);
+      /* Ojos cerrados tras el vidrio */
+      line([[-r * 0.34, -r * 0.5], [-r * 0.12, -r * 0.44]], '#083344', Math.max(3, r * 0.06));
+      line([[r * 0.12, -r * 0.44], [r * 0.34, -r * 0.5]], '#083344', Math.max(3, r * 0.06));
+      /* Tubo de soplar */
+      ctx.save(); ctx.translate(r * 0.85, r * 0.55); ctx.rotate(-0.7);
+      line([[0, r * 0.7], [0, -r * 0.55]], A('#94a3b8'), Math.max(4, r * 0.09));
+      circ(0, -r * 0.72, r * 0.2 + 0.03 * r * Math.sin(time * 3), A('rgba(165,243,252,0.75)'),
+        'rgba(255,255,255,0.8)', 2);
+      ctx.restore();
+    },
+
+    /* El Cantor del Fondo: boca-coro, notas y manto de partitura. */
+    'cantor-del-fondo': function (r, time, color, dark, A, e) {
+      tentacleSet(r, A('rgba(80,7,36,0.95)'), time, e.wobble, 6, 0.62);
+      mantle(r, color, dark, 0.94);
+      /* Pentagrama sobre el manto */
+      ctx.strokeStyle = A('rgba(253,224,71,0.6)'); ctx.lineWidth = Math.max(1.8, r * 0.035);
+      for (var l = 0; l < 5; l++) {
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.66, r * (0.42 + l * 0.13));
+        ctx.quadraticCurveTo(0, r * (0.34 + l * 0.13), r * 0.66, r * (0.42 + l * 0.13));
+        ctx.stroke();
+      }
+      /* Notas flotando */
+      [[-0.95, -0.75], [0.95, -0.55], [-1.05, 0.15], [1.05, 0.35]].forEach(function (pt, idx) {
+        var bob = Math.sin(time * 2.6 + idx * 1.8) * r * 0.09;
+        var nx = pt[0] * r, ny = pt[1] * r + bob;
+        ell(nx, ny, r * 0.13, r * 0.1, -0.4, A('#fde68a'));
+        line([[nx + r * 0.11, ny - r * 0.03], [nx + r * 0.11, ny - r * 0.42]],
+          A('#fde68a'), Math.max(3, r * 0.06));
+        poly([[nx + r * 0.11, ny - r * 0.42], [nx + r * 0.3, ny - r * 0.3],
+          [nx + r * 0.11, ny - r * 0.18]], A('#f472b6'));
+      });
+      /* Cabeza-coro: boca enorme cantando */
+      circ(0, -r * 0.62, r * 0.48, A('#500724'), 'rgba(255,255,255,0.6)', 2.6);
+      var open = 1 + Math.sin(time * 3.4) * 0.14;
+      ell(0, -r * 0.52, r * 0.3, r * 0.26 * open, 0, '#1a020d', color, Math.max(3.5, r * 0.07));
+      mawTeeth(0, -r * 0.52, r * 0.26, r * 0.22 * open, 10, r * 0.13, 0);
+      ell(0, -r * 0.44, r * 0.13, r * 0.09, 0, A('#be123c'));
+      /* Ojos cerrados de cantor y cejas */
+      line([[-r * 0.36, -r * 0.92], [-r * 0.14, -r * 0.86]], A('#fda4af'), Math.max(3.5, r * 0.07));
+      line([[r * 0.14, -r * 0.86], [r * 0.36, -r * 0.92]], A('#fda4af'), Math.max(3.5, r * 0.07));
+      /* Corona de notas */
+      for (var c = -2; c <= 2; c++) {
+        var cx = c * r * 0.26, cy = -r * (1.22 - Math.abs(c) * 0.09);
+        ell(cx, cy, r * 0.1, r * 0.08, -0.4, A('#fbbf24'));
+        line([[cx + r * 0.09, cy], [cx + r * 0.09, cy - r * 0.3]], A('#fbbf24'), Math.max(2.6, r * 0.05));
+      }
+      /* Anillos de canto */
+      ctx.save(); ctx.globalAlpha = 0.32 + 0.18 * Math.sin(time * 3.4);
+      ctx.strokeStyle = color; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(0, -r * 0.4, r * (1.3 + 0.14 * Math.sin(time * 3.4)), 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
     }
   };
 
@@ -1710,6 +2048,9 @@
       AV.WORLDS.forEach(function (w) {
         w.bosses.forEach(function (b) { bossColors[b.id] = b.color; });
       });
+      (AV.WEEKLY_ECOS || []).forEach(function (eco) {
+        bossColors[eco.id] = eco.color;
+      });
     }
     return bossColors[bossId] || '#e2e8f0';
   }
@@ -1847,6 +2188,13 @@
       ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.stroke();
       [-4.5, 0, 4.5].forEach(function (ox) { line([[ox, -8], [ox, 8]], c, 2); });
       circ(0, 0, 2.6, '#fef9c3');
+    } else if (AV.data.weeklyEcoById && AV.data.weeklyEcoById(bossId)) {
+      /* Corte de un Eco del Vacío: luna y nota. */
+      ctx.beginPath(); ctx.arc(1.5, -1, 7.5, Math.PI * 0.35, Math.PI * 1.65);
+      ctx.quadraticCurveTo(-1, 0, 1.5, 6.5);
+      ctx.closePath(); ctx.fillStyle = c; ctx.fill();
+      ell(5.5, 6, 3.2, 2.4, -0.4, '#fde68a');
+      line([[8.2, 5], [8.2, -4]], '#fde68a', 2.2);
     } else if (bossId === 'hambre-primera') {
       ctx.save(); ctx.rotate(-0.3);
       ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.8;
@@ -1921,6 +2269,7 @@
         }
       }
       var dangerLabel = inactive ? 'SIN CONTACTO'
+        : e.isWeeklyEco ? '⚠ CONTACTO −1/6 ♥'
         : e.isBoss ? '⚠ CONTACTO −1/4 ♥' : '⚠ CONTACTO −1/10 ♥';
       ctx.font = '800 12px Rajdhani, sans-serif';
       var labelW = ctx.measureText(dangerLabel).width + 18;
@@ -2209,7 +2558,7 @@
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = '800 14px Rajdhani, sans-serif';
       ctx.fillStyle = 'rgba(4,6,26,0.82)';
-      var label = '◆ MINI-JEFE · ' + (e.name || 'Mini-jefe');
+      var label = '◆ ECO · ' + (e.name || 'Eco');
       var labelW = ctx.measureText(label).width + 18;
       var labelX = Math.max(labelW / 2 + 6,
         Math.min(viewW - labelW / 2 - 6, sx));

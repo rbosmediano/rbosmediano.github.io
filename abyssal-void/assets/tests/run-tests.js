@@ -640,7 +640,7 @@ test('modo infinito: solo con Guardián derrotado, escala por ciclo y sin ◆', 
 });
 
 test('bestiario sin spoilers: variante por tipo+mundo, élite y Guardián; migración y récords', () => {
-  assert.strictEqual(P.bestiaryTotal(), 33, '4 criaturas × 4 mundos + élite + 16 Guardianes');
+  assert.strictEqual(P.bestiaryTotal(), 41, 'criaturas 17 + 8 Ecos + 16 Guardianes');
   const save = AV.save.defaultSave();
   assert.strictEqual(P.bestiaryCount(save), 0);
 
@@ -716,7 +716,7 @@ test('run completa: Difícil y Pesadilla se abren solo al completar la anterior'
     'normal:abierto', 'hard:cerrado', 'nightmare:cerrado'
   ], 'sin run Normal completa solo hay Normal');
   assert.strictEqual(P.canPlayRunDifficulty(save, 'hard'), false);
-  assert.ok(P.runDifficultyStates(save)[1].lockReason.includes('16 Guardianes'));
+  assert.ok(P.runDifficultyStates(save)[1].lockReason.includes('16/16'));
   assert.ok(P.runDifficultyStates(save)[1].lockReason.includes('Normal'));
   assert.ok(P.runDifficultyStates(save)[2].lockReason.includes('Difícil'));
 
@@ -1029,7 +1029,7 @@ test('bestiario: contador real, migración tipo Robert y saneo de variantes', ()
   assert.strictEqual(P.isBossRevealed(save, 'vigia-sal'), true);
   assert.strictEqual(P.isBossRevealed(save, 'capitan-ahogado'), false,
     'el Capitán no muestra su verdadera forma hasta caer');
-  assert.strictEqual(P.bestiaryCount(save), 4, '3 variantes de Costa + 1 Guardián de 33');
+  assert.strictEqual(P.bestiaryCount(save), 4, '3 variantes de Costa + 1 Guardián de 41');
 
   /* Derrotar un Acechador en Jardín revela solo esa variante y suma 1. */
   const run = AV.engine.createRun(save, 61, { worldId: 'jardin', bossId: 'pastor-esporas' });
@@ -1342,20 +1342,26 @@ test('v0.8.0 interfaz: Nvl, Habilidades, árbol y menú limpio', () => {
   /* Continuar run, Habilidades y árbol en la interfaz. */
   assert.ok(html.includes('id="continueBtn"') && html.includes('CONTINUAR RUN'));
   assert.ok(html.includes('id="victorySaved"') &&
-    html.includes('Progreso guardado. Sigue ahora o continúa luego desde el menú.'));
+    html.includes('Guardado. Sigue o continúa luego.'));
   assert.ok(html.includes('id="shopCharacters"'));
   assert.ok(html.includes('id="skillsBtn"') && html.includes('✦ Habilidades'));
   assert.ok(html.includes('id="skillsScreen"') && html.includes('id="skillsList"'));
   assert.ok(html.includes('data-skills-filter="fusions"'));
-  /* Bestiario en dos submenús: Criaturas (al abrir) y Guardianes. */
+  /* Bestiario en tres submenús: Criaturas (al abrir), Ecos y Guardianes. */
   assert.ok(html.includes('data-bestiary-tab="creatures"'));
+  assert.ok(html.includes('data-bestiary-tab="ecos"'));
   assert.ok(html.includes('data-bestiary-tab="bosses"'));
+  assert.ok(html.indexOf('data-bestiary-tab="creatures"') <
+    html.indexOf('data-bestiary-tab="ecos"') &&
+    html.indexOf('data-bestiary-tab="ecos"') <
+    html.indexOf('data-bestiary-tab="bosses"'),
+    'orden Criaturas / Ecos / Guardianes');
   assert.ok(html.includes('id="bestiaryBackBtn" class="btn btn-primary floating-back"'));
   const bestiary = ui.slice(ui.indexOf('function renderBestiary'),
     ui.indexOf('function renderDiaryRelics'));
   assert.ok(bestiary.includes("bestiaryTab = 'creatures'"), 'abre en Criaturas');
   assert.ok(bestiary.includes("if (bestiaryTab === 'creatures')"));
-  assert.ok(bestiary.includes('creatureFound') && bestiary.includes('bossFound'),
+  assert.ok(bestiary.includes('creatureFound') && bestiary.includes('ecoFound') && bestiary.includes('bossFound'),
     'contador propio en cada pestaña');
   assert.ok(bestiary.includes('mysterySvg()') && bestiary.includes("'???'"),
     'sin spoilers en ninguna pestaña');
@@ -1430,7 +1436,7 @@ test('v0.8.2 victoria: Guardar progreso conserva el checkpoint, sin Huir', () =>
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   /* Interfaz: victoria Normal guarda; pausa y muerte conservan Huir. */
   assert.ok(html.includes('id="victoryExitBtn"') && html.includes('💾 Guardar progreso'));
-  assert.ok(html.includes('Progreso guardado. Sigue ahora o continúa luego desde el menú.'));
+  assert.ok(html.includes('Guardado. Sigue o continúa luego.'));
   assert.ok(!html.includes('victoryRetireBtn') && !ui.includes('victoryRetireBtn'));
   assert.ok(html.includes('id="retireBtn" class="btn" type="button">🏳 Huir</button>'),
     'Huir se queda en pausa');
@@ -2219,13 +2225,13 @@ test('v0.9.0 checkpoint antiguo, visuales de fusión y HUD limpio', () => {
     'sin habilidades bajo la salud');
   assert.ok(html.includes('id="bossProgress"') && html.includes('phase-mark mark-66') &&
     html.includes('phase-mark mark-33') && html.includes('id="bossTimelineMark"') &&
-    html.includes('id="miniBossMarkLabel"') && html.includes('MINI-JEFE') &&
+    html.includes('id="miniBossMarkLabel"') && html.includes('>ECO<') &&
     html.includes('id="bossMarkLabel"') && html.includes('>JEFE<'),
-    'línea de tiempo con MINI-JEFE, JEFE y marcas de fase');
+    'línea de tiempo con ECO, JEFE y marcas de fase');
   assert.ok(ui.includes('AV.engine.bossProgress(run)'), 'la barra avanza con el descenso');
   assert.ok(ui.includes('revealed || run.boss ? run.bossDef.name') &&
-    ui.includes("'JEFE EN '") && ui.includes("'MINI-JEFE · '") &&
-    ui.includes("'MINI-JEFE ✓'"),
+    ui.includes("'JEFE EN '") && ui.includes("'ECO · '") &&
+    ui.includes("'ECO ✓'"),
     'sin spoilers antes del jefe y roles junto al nombre');
   assert.ok(html.includes('id="pickupToast"') && ui.includes('showPickup'),
     'aviso breve al conseguir habilidad');
@@ -2246,7 +2252,7 @@ test('v0.9.0 checkpoint antiguo, visuales de fusión y HUD limpio', () => {
     'Corona sustituye cuchillas por núcleos');
   assert.ok(renderer.includes('INMUNE') && !renderer.includes('SIN DAÑO') &&
     renderer.includes('summonedByBoss'), 'INMUNE e invocados se ven en pantalla');
-  assert.strictEqual(AV.CONFIG.version, '0.12.6');
+  assert.strictEqual(AV.CONFIG.version, '0.12.8');
   assert.ok(AV.CHANGELOG[0].items.length <= 3, 'Novedades breves');
 });
 
@@ -2364,7 +2370,7 @@ test('v0.9.0 interfaz: run completa, botones de capturas y pausa Build/Estadíst
   assert.ok(AV.CONFIG.maxParticles <= 150 && AV.CONFIG.maxDamageNumbers <= 30,
     'menos partículas y números de daño');
   /* Novedades: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.12.6');
+  assert.strictEqual(AV.CONFIG.version, '0.12.8');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2445,7 +2451,7 @@ test('v0.10.0 mini-jefe: marca al 52%, aparece, recompensa sin ◆ y desaparece 
   state = AV.engine.miniBossState(run);
   assert.strictEqual(state.state, 'alive');
   assert.ok(run.miniBoss && run.miniBoss.isMiniBoss && run.miniBoss.radius >= 40);
-  assert.ok(run.announce && run.announce.text.includes('MINI-JEFE'));
+  assert.ok(run.announce && run.announce.text.includes('ECO'));
   /* Al caer: esquirlas, gemas y curación; nunca ◆. */
   run.hp = run.stats.maxHp - 30;
   const voidBefore = save.voidFragments;
@@ -2593,14 +2599,14 @@ test('v0.10.0 semanal: semilla estable, hitos una vez, récord y sin desbloqueos
   assert.strictEqual(AV.meta.claimWeeklyMilestones(save, a, 8).shards, 0, 'hitos una vez');
   const rec = AV.meta.recordWeekly(save, a, 8, 900);
   assert.strictEqual(rec.bestGuardians, 8);
-  /* Run semanal: Guardián sin ◆, sin reliquia y sin abrir dificultades. */
+  /* Run semanal: Eco con ◆ la primera vez, sin reliquia ni dificultades. */
   const run = AV.engine.createRun(save, null,
     { worldId: 'ceniza', bossId: 'vigia-sal', mode: 'weekly', difficulty: 'normal' });
   assert.strictEqual(run.mode, 'weekly');
   assert.ok(run.weekly && run.weeklyMods);
   slayBoss(run);
   const result = AV.engine.claimBossReward(run, save);
-  assert.strictEqual(result.voidFragments, 0, 'semanal sin ◆');
+  assert.strictEqual(result.voidFragments, 20, 'Eco: ◆ 20 la primera vez');
   assert.strictEqual(result.relic, null);
   assert.strictEqual(P.canPlayRunDifficulty(save, 'hard'), false,
     'el semanal no desbloquea Difícil');
@@ -2651,9 +2657,9 @@ test('v0.10.0 Mejoras reorganizado, menú y pastillas breves', () => {
   assert.ok(ui.includes("'Errante Actual: <strong>' + character.name"));
   assert.ok(ui.includes("' · Nvl <strong>'"));
   /* Pastillas: una frase corta cada una. */
-  assert.ok(ui.includes('Para Mejoras y Segunda Luz. Caen de enemigos y jefes.'));
-  assert.ok(ui.includes('Para desbloquear Errantes y auras. Los jefes los dan siempre; repetidos, menos.'));
-  assert.ok(ui.includes('Sube comprando Mejoras de este Errante.'));
+  assert.ok(ui.includes('Mejoras y Segunda Luz. Caen de enemigos y jefes.'));
+  assert.ok(ui.includes('Errantes y auras. Guardianes siempre; cada Eco, una vez por semana.'));
+  assert.ok(ui.includes('1 + nodos de su árbol de Mejoras.'));
   /* HUD: marca y mini barra del mini-jefe; semanal y código en su sitio. */
   assert.ok(html.includes('id="miniBossMark"') && html.includes('id="encounterTimeline"') &&
     !html.includes('id="miniBossBar"'), 'la barra principal pasa a la vida del mini-jefe');
@@ -2662,7 +2668,7 @@ test('v0.10.0 Mejoras reorganizado, menú y pastillas breves', () => {
   assert.ok(html.includes('id="endBuild"') && html.includes('id="copyBuildCodeBtn"'));
   assert.ok(html.includes('assets/js/core/meta.js'), 'meta.js cargado');
   /* Novedades v0.12.0: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.12.6');
+  assert.strictEqual(AV.CONFIG.version, '0.12.8');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2940,11 +2946,11 @@ test('v0.11.0 interfaz: 7 Errantes, aura, Segunda Luz y textos', () => {
     'Segunda Luz fuera de Mejoras por completo');
   assert.ok(menuHtml.includes('id="secondLightBtn"'),
     'Segunda Luz se queda en el menú principal');
-  assert.ok(html.includes('Compra una con ✧ en el menú principal.'));
-  assert.ok(html.includes('Siete Errantes'));
-  assert.ok(html.includes('primera victoria completa y repetidas a un tercio'));
-  assert.ok(html.includes('En el Desafío semanal no funciona y no se consume'));
-  assert.ok(ui.includes('primera victoria') && ui.includes('repetida · un tercio'));
+  assert.ok(html.includes('✧ en el menú. Revives una vez con media vida.'));
+  assert.ok(html.includes('7 Errantes. Despierta con ◆'));
+  assert.ok(html.includes('Guardianes siempre; cada Eco, una vez por semana'));
+  assert.ok(html.includes('Máx. 1; no en el semanal'));
+  assert.ok(ui.includes('primera vez') && ui.includes('repetida (⅓)'));
   assert.ok(ui.includes('characterSvg(def)'), 'Errantes default sin aura');
   /* Misma v0.11.0: compra confirmada, Errantes con volver flotante y
      menús separados para run normal y desafío semanal. */
@@ -2959,13 +2965,13 @@ test('v0.11.0 interfaz: 7 Errantes, aura, Segunda Luz y textos', () => {
   assert.ok(html.includes('id="playBtn"') && html.includes('▼ Descender') &&
     html.includes('id="startRunBtn"') && html.includes('▶ Empezar Run') &&
     worldsHtml.includes('Empezar Run') && !worldsHtml.includes('▼ Descender') &&
-    html.includes('Desde Descender, Empezar Run recorre los 16 Guardianes'),
+    html.includes('16 Guardianes en orden con Empezar Run'),
     'Descender en el menú principal; Empezar Run dentro de Descender');
   assert.ok(html.includes('id="secondLightScreen"'));
   assert.ok(html.includes('id="secondLightCancelBtn"') &&
     html.includes('id="secondLightBuyBtn"'));
-  assert.ok(html.includes('Te revive una vez en la run con mitad de vida. ' +
-    'Máximo 1. No funciona en el desafío semanal.'));
+  assert.ok(html.includes(
+    'Revives una vez con media vida. Máx. 1. No en el semanal.'));
   assert.ok(!ui.includes('secondBtn.disabled = ready') &&
     !ui.includes('shopSecondLight'),
     'tocar Segunda Luz abre la ventana también sin saldo o ya guardada');
@@ -2987,7 +2993,7 @@ test('v0.11.0 interfaz: 7 Errantes, aura, Segunda Luz y textos', () => {
     'sin frase de aspecto en Errantes');
   assert.ok(renderer.includes('drawSprout') && renderer.includes('drawAuraDetail'));
   assert.ok(renderer.includes("p.kind === 'arrow'") && renderer.includes("p.kind === 'thorn'"));
-  assert.strictEqual(AV.CHANGELOG[0].version, '0.12.6');
+  assert.strictEqual(AV.CHANGELOG[0].version, '0.12.8');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -3013,15 +3019,15 @@ test('v0.11.0 barra superior: línea de tiempo, roles e INMUNE', () => {
   assert.ok(!html.includes('miniBossBar') && !html.includes('bossProgressIcon'));
   /* Estados y textos: cuentas atrás dentro de la caja, mini superado ✓,
      vida del mini-jefe/jefe en la barra principal y fase con INMUNE. */
-  assert.ok(ui.includes("setEncounterHead('MINI-JEFE', true, mini.name"));
+  assert.ok(ui.includes("setEncounterHead('ECO', true, mini.name"));
   assert.ok(ui.includes("'JEFE EN ' + U.formatTime(Math.ceil(bossLeft))"));
-  assert.ok(ui.includes("'MINI-JEFE · ' + U.formatTime(Math.ceil(mini.inSeconds))"));
-  assert.ok(ui.includes("'MINI-JEFE ✓'"));
+  assert.ok(ui.includes("'ECO · ' + U.formatTime(Math.ceil(mini.inSeconds))"));
+  assert.ok(ui.includes("'ECO ✓'"));
   assert.ok(ui.includes("'INMUNE · FASE '"));
   assert.ok(ui.includes("progress.classList.add('is-mini')"));
   assert.ok(ui.includes("progress.classList.add('is-boss')"));
   assert.ok(engine.includes("'⚠ JEFE · ' + run.bossDef.name.toUpperCase()"));
-  assert.ok(renderer.includes("'◆ MINI-JEFE · '"));
+  assert.ok(engine.includes("'◆ ECO · '"));
   assert.ok(renderer.includes("+ ' · INMUNE' : 'INMUNE'"));
   assert.ok(![html, ui, engine, renderer].join('\n').includes('SIN DAÑO'),
     'ningún texto visible dice SIN DAÑO');
@@ -3030,7 +3036,7 @@ test('v0.11.0 barra superior: línea de tiempo, roles e INMUNE', () => {
   assert.ok(layout.includes('#bossProgress{--encounter-pad:6px'));
   assert.ok(layout.includes('backdrop-filter:blur(6px)'));
   assert.ok(responsive.includes('100% - var(--safe-left) - var(--safe-right) - 20px'));
-  assert.strictEqual(AV.CONFIG.version, '0.12.6');
+  assert.strictEqual(AV.CONFIG.version, '0.12.8');
 });
 
 
@@ -3153,7 +3159,7 @@ test('v0.12.0 jefe peligroso: contacto 1/4 vida actual, enfriamiento, empujón y
   assert.ok(ui.includes('escudo frena como máximo la mitad'));
   assert.ok(renderer.includes('CONTACTO −1/4') &&
     renderer.includes('CONTACTO −1/10'));
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades: una línea simple');
+  assert.ok(AV.CHANGELOG[0].items.length <= 3, 'Novedades breves');
 });
 
 test('v0.12.0 cartas por grado: probabilidades, efecto real, fusión dorada y pausa', () => {
@@ -3235,7 +3241,7 @@ test('v0.12.0 cartas por grado: probabilidades, efecto real, fusión dorada y pa
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'components.css'), 'utf8');
   assert.ok(ui.includes('gradeBadge') && ui.includes('Bonus de grado'));
-  assert.ok(html.includes('Raras (×1,5), Épicas (×2) o Doradas (×3)'));
+  assert.ok(html.includes('Grados: Rara ×1,5 · Épica ×2 · Dorada ×3'));
   assert.ok(css.includes('.upgrade-card.grade-golden') &&
     css.includes('.upgrade-card.grade-epic') &&
     css.includes('.upgrade-card.grade-rare'));
@@ -3448,8 +3454,8 @@ test('v0.12.1 responsive: sin solapes, HUD compacto y botones enteros', () => {
     'línea de tiempo fina en oleadas');
   assert.ok(layout.includes('.timeline-event b{display:none}'),
     'marcas sin etiqueta duplicada');
-  assert.ok(ui.includes("'JEFE EN '") && ui.includes("'MINI-JEFE ✓'"),
-    'cabecera MINI-JEFE ✓ y JEFE EN m:ss');
+  assert.ok(ui.includes("'JEFE EN '") && ui.includes("'ECO ✓'"),
+    'cabecera ECO ✓ y JEFE EN m:ss');
   assert.ok(responsive.includes('v0.12.1'), 'breakpoints v0.12.1 presentes');
 });
 
@@ -3461,8 +3467,8 @@ test('v0.12.3 aspecto de antes con scroll solo dentro de las ventanas', () => {
   const responsive = read('css/responsive.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.12.6');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.6: una línea');
+  assert.strictEqual(AV.CONFIG.version, '0.12.8');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 2, 'Novedades v0.12.8: dos líneas');
   /* App fija al viewport visible: sin scroll de página ni recarga. */
   assert.ok(main.includes('visualViewport') && main.includes('--app-h'),
     'tamaño desde visualViewport');
@@ -3495,8 +3501,8 @@ test('v0.12.4 Mejoras: retratos en una fila y árbol visible al entrar', () => {
   const components = read('css/components.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.12.6');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.6: una línea');
+  assert.strictEqual(AV.CONFIG.version, '0.12.8');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 2, 'Novedades v0.12.8: dos líneas');
   /* Cabecera compacta: monedas en fila y subtítulo corto de una línea. */
   assert.ok(html.includes('class="head-pills shop-coins"'));
   assert.ok(components.includes('#shopScreen .shop-coins{flex-direction:row'));
@@ -3527,8 +3533,8 @@ test('v0.12.5 Mejoras: tronco en serpiente y Reiniciar solo en Árbol', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const components = read('css/components.css');
   const ui = read('js/ui/ui.js');
-  assert.strictEqual(AV.CONFIG.version, '0.12.6');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.6: una línea');
+  assert.strictEqual(AV.CONFIG.version, '0.12.8');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 2, 'Novedades v0.12.8: dos líneas');
   /* Serpiente visual 1-2-3 / 6-5-4 sin tocar datos, costes ni orden
      de compra: se pinta por índices y cada nodo lleva su paso. */
   assert.ok(ui.includes('[0, 1, 2, 5, 4, 3].forEach'),
@@ -3563,7 +3569,7 @@ test('v0.12.6 Aura del mismo tamaño y Novedades solo con lo relevante', () => {
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   const components = read('css/components.css');
   const responsive = read('css/responsive.css');
-  assert.strictEqual(AV.CONFIG.version, '0.12.6');
+  assert.strictEqual(AV.CONFIG.version, '0.12.8');
   /* Mejoras ocupa todo el alto en las tres pestañas: Aura no se
      encoge y cada sección desplaza dentro si hace falta. */
   assert.ok(components.includes('v0.12.6: Mejoras siempre del mismo tamaño'));
@@ -3578,7 +3584,9 @@ test('v0.12.6 Aura del mismo tamaño y Novedades solo con lo relevante', () => {
     'scroll interno de cada sección');
   /* Novedades: 1–3 líneas cortas, solo lo relevante; lo menor va
      en genérico y la v0.12.6 es solo «Mejoras de interfaz.» */
-  assert.deepStrictEqual(AV.CHANGELOG[0].items, ['Mejoras de interfaz.']);
+  assert.deepStrictEqual(
+    AV.CHANGELOG.find((entry) => entry.version === '0.12.6').items,
+    ['Mejoras de interfaz.']);
   AV.CHANGELOG.forEach((entry) => {
     assert.ok(entry.items.length >= 1 && entry.items.length <= 3,
       entry.version + ': 1–3 líneas');
@@ -3588,7 +3596,7 @@ test('v0.12.6 Aura del mismo tamaño y Novedades solo con lo relevante', () => {
         entry.version + ': sin detalles menores sueltos: ' + item);
     });
   });
-  ['0.12.5', '0.12.4', '0.12.3', '0.12.2', '0.12.1', '0.8.1', '0.5.3', '0.5.2']
+  ['0.12.6', '0.12.5', '0.12.4', '0.12.3', '0.12.2', '0.12.1', '0.8.1', '0.5.3', '0.5.2']
     .forEach((v) => {
       assert.deepStrictEqual(
         AV.CHANGELOG.find((entry) => entry.version === v).items,
@@ -3596,11 +3604,224 @@ test('v0.12.6 Aura del mismo tamaño y Novedades solo con lo relevante', () => {
     });
   const joined = AV.CHANGELOG.map((entry) => entry.items.join(' ')).join(' ');
   ['Sela e Iona', 'Cartas Raras, Épicas y Doradas', 'Formaciones enemigas',
-    'Maestría propia por Errante', 'Desafío semanal', 'Mini-jefe',
+    'Maestría propia por Errante', 'Desafío semanal', 'Ecos del Vacío',
     'Run completa de 16 Guardianes', 'Nueva sección Habilidades',
     'Nueva sección Novedades', '5 Errantes'].forEach((relevant) => {
     assert.ok(joined.includes(relevant), 'lo relevante se queda: ' + relevant);
   });
+});
+
+test('v0.12.7 Desafío semanal independiente de la run guardada', () => {
+  const fs = require('fs');
+  const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const main = read('js/main.js');
+  const ui = read('js/ui/ui.js');
+  assert.strictEqual(AV.CONFIG.version, '0.12.8');
+  assert.deepStrictEqual(
+    AV.CHANGELOG.find((entry) => entry.version === '0.12.7').items, [
+    'El Desafío semanal ya no sustituye tu run guardada.',
+    'Nuevos Ecos del Vacío exclusivos del Desafío semanal.',
+    'Nueva sección Ecos en el Bestiario.'
+  ]);
+  /* Empezar el semanal no avisa ni toca el Continuar Run. */
+  const startWeekly = main.slice(main.indexOf('function startWeekly'),
+    main.indexOf('/* Reanuda la run guardada'));
+  assert.ok(!startWeekly.includes('Sustituir la run guardada'),
+    'sin aviso de sustitución para el semanal');
+  assert.ok(!startWeekly.includes('continueRun'),
+    'empezar el semanal no toca el checkpoint');
+  /* Pausa sin Huir y victoria solo con Seguir descendiendo. */
+  assert.ok(ui.includes(
+    "$('retireBtn').classList.toggle('hidden', run.mode === 'weekly')"),
+    'pausa del semanal sin Huir');
+  const victory = ui.slice(ui.indexOf('function showVictory'),
+    ui.indexOf('function showEnd'));
+  assert.ok(victory.includes("next && run.mode === 'weekly'") &&
+    victory.includes("$('victoryExitBtn').classList.add('hidden')"),
+    'victoria del semanal sin Guardar progreso');
+  assert.ok(main.includes("if (run.mode === 'weekly') return;"),
+    'huir bloqueado en el semanal');
+  /* Checkpoint normal existente: el semanal no lo pisa en ningún punto. */
+  const save = AV.save.defaultSave();
+  const normal = AV.engine.createRun(save, 12701,
+    { worldId: 'ceniza', bossId: 'vigia-sal', mode: 'run',
+      difficulty: 'normal', fullRunEligible: true });
+  normal.hp = 63;
+  slayBoss(normal);
+  AV.engine.claimBossReward(normal, save);
+  assert.ok(save.continueRun && !save.continueRun.weekly,
+    'checkpoint normal creado');
+  const checkpoint = JSON.parse(JSON.stringify(save.continueRun));
+  const weekly = AV.engine.createRun(save, 12702,
+    { worldId: 'ceniza', bossId: 'vigia-sal', mode: 'weekly',
+      difficulty: 'normal' });
+  assert.deepStrictEqual(save.continueRun, checkpoint,
+    'empezar el semanal deja el checkpoint intacto');
+  slayBoss(weekly);
+  const shardsBefore = save.shards;
+  const result = AV.engine.claimBossReward(weekly, save);
+  assert.strictEqual(result.continueSaved, false,
+    'el semanal no guarda progreso');
+  assert.deepStrictEqual(save.continueRun, checkpoint,
+    'vencer a un jefe semanal no pisa el checkpoint');
+  assert.ok(save.shards > shardsBefore, 'recompensa semanal cobrada');
+  const shardsAfter = save.shards;
+  AV.engine.claimBossReward(weekly, save);
+  assert.strictEqual(AV.engine.saveProgress(weekly, save), false,
+    'sin Guardar progreso en el semanal');
+  assert.strictEqual(save.shards, shardsAfter, 'sin botín duplicado');
+  assert.ok(AV.engine.advanceToNextBoss(weekly, save),
+    'seguir descendiendo en el semanal');
+  assert.deepStrictEqual(save.continueRun, checkpoint,
+    'avanzar en el semanal deja el checkpoint intacto');
+  AV.engine.finishRun(weekly, save, 'death');
+  assert.deepStrictEqual(save.continueRun, checkpoint,
+    'morir en el semanal deja el Continuar Run intacto');
+  /* Completar el semanal tampoco borra la run guardada. */
+  const finalWeekly = AV.engine.createRun(save, 12703,
+    { worldId: 'corazon', bossId: 'hambre-primera', mode: 'weekly',
+      difficulty: 'normal' });
+  slayBoss(finalWeekly);
+  AV.engine.claimBossReward(finalWeekly, save);
+  assert.deepStrictEqual(save.continueRun, checkpoint,
+    'vencer al último Eco semanal no borra el checkpoint');
+  AV.engine.finishRun(finalWeekly, save, 'victory');
+  assert.deepStrictEqual(save.continueRun, checkpoint,
+    'completar el semanal deja el Continuar Run intacto');
+});
+
+test('v0.12.7 Ecos del Vacío: exclusivos del semanal, Bestiario x/8', () => {
+  const fs = require('fs');
+  const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const ui = read('js/ui/ui.js');
+  const engine = read('js/game/engine.js');
+  const renderer = read('js/render/renderer.js');
+  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  /* 8 Ecos únicos con nombre, título, descripción, patrones y firma. */
+  assert.strictEqual(AV.WEEKLY_ECOS.length, 8);
+  const ecoIds = AV.WEEKLY_ECOS.map((e) => e.id);
+  assert.strictEqual(new Set(ecoIds).size, 8, 'ids únicos');
+  const guardianIds = P.allBossIds();
+  AV.WEEKLY_ECOS.forEach((eco) => {
+    assert.ok(eco.name && eco.title && eco.desc && eco.bestiaryDesc, eco.id);
+    assert.ok(Array.isArray(eco.patterns) && eco.patterns.length, eco.id);
+    assert.ok(eco.signature && engine.includes("case '" + eco.signature + "'"),
+      eco.id + ': firma implementada');
+    assert.ok(renderer.includes("'" + eco.id + "': function"), eco.id + ': silueta en partida');
+    assert.ok(ui.includes("case '" + eco.id + "':"), eco.id + ': retrato en Bestiario');
+    assert.ok(!guardianIds.includes(eco.id), eco.id + ': no es un Guardián');
+  });
+  /* Rotación estable por semana: 8 sin repetir y luego se repite. */
+  const w1 = AV.meta.weeklyForKey('2026-W52');
+  const w2 = AV.meta.weeklyForKey('2026-W52');
+  assert.deepStrictEqual(w1.ecos, w2.ecos, 'misma semana, misma rotación');
+  assert.strictEqual(new Set(w1.ecos).size, 8, 'los 8 Ecos en la rotación');
+  assert.deepStrictEqual(w1.ecos.slice().sort(), ecoIds.slice().sort());
+  /* Run semanal contra un Eco, sin Eco de mitad de descenso. */
+  const save = AV.save.defaultSave();
+  const run = AV.engine.createRun(save, 12710,
+    { worldId: 'ceniza', bossId: 'vigia-sal', mode: 'weekly', difficulty: 'normal' });
+  assert.strictEqual(run.bossDef.weeklyEco, true);
+  assert.ok(ecoIds.includes(run.bossDef.id), 'jefe semanal es un Eco');
+  assert.ok(!guardianIds.includes(run.bossDef.id), 'sin Guardianes en el semanal');
+  assert.strictEqual(AV.engine.miniBossState(run).state, 'none',
+    'sin Eco de mitad de descenso en el semanal');
+  assert.strictEqual(run.bossRevealed, false, 'Eco sin derrotar: ???');
+  const ecoId = run.bossDef.id;
+  const fragBefore = save.voidFragments;
+  const relicsBefore = JSON.stringify(save.relics || {});
+  const bossesBefore = save.stats.bosses || 0;
+  slayBoss(run);
+  const result = AV.engine.claimBossReward(run, save);
+  assert.strictEqual(result.weeklyEco, true);
+  assert.strictEqual(result.bestiaryNew, true, 'primera vez: ficha nueva');
+  assert.strictEqual(P.isEcoRevealed(save, ecoId), true, 'su ficha se revela');
+  AV.WEEKLY_ECOS.forEach((eco) => {
+    if (eco.id !== ecoId) {
+      assert.strictEqual(P.isEcoRevealed(save, eco.id), false,
+        eco.id + ' sigue en ???');
+    }
+  });
+  guardianIds.forEach((id) => {
+    assert.ok(!save.defeatedBosses[id], 'Guardián ' + id + ' sin desbloquear');
+    assert.strictEqual(P.isBossRevealed(save, id), false,
+      'Guardián ' + id + ' sigue sin revelar en el Bestiario');
+  });
+  assert.strictEqual(save.voidFragments, fragBefore + 20, 'Eco: ◆ 20 una vez');
+  assert.strictEqual(JSON.stringify(save.relics || {}), relicsBefore, 'sin reliquia');
+  assert.strictEqual(save.stats.bosses || 0, bossesBefore,
+    'no cuenta como Guardián en estadísticas');
+  assert.strictEqual(P.bestiaryCount(save), 1, 'solo 1 de 41: el Eco');
+  /* Avanzar trae el siguiente Eco de la rotación. */
+  assert.ok(AV.engine.advanceToNextBoss(run, save));
+  assert.strictEqual(run.bossDef.weeklyEco, true);
+  assert.ok(ecoIds.includes(run.bossDef.id));
+  /* Textos visibles: ECO en barra y Bestiario, nada de mini-jefes. */
+  assert.ok(ui.includes("'ECO · '") && ui.includes('Ecos del Vacío'));
+  assert.ok(html.includes('data-bestiary-tab="ecos"'));
+  assert.ok(!/MINI-JEFE|Mini-jefes/.test(ui + html),
+    'sin «mini-jefes» en lo visible');
+});
+
+
+test('v0.12.8 semanal: ◆ una vez por Eco y semana, luego solo ✧', () => {
+  const fs = require('fs');
+  const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const ui = read('js/ui/ui.js');
+  assert.deepStrictEqual(AV.CHANGELOG[0].items, [
+    'El Desafío semanal da Fragmentos la primera vez cada semana.',
+    'Mejoras de interfaz.'
+  ]);
+  const save = AV.save.defaultSave();
+  const week = AV.meta.weeklyForKey('2026-W52');
+  const nextWeek = AV.meta.weeklyForKey('2026-W53');
+  assert.strictEqual(AV.meta.WEEKLY_ECO_VOID, 20);
+  assert.strictEqual(AV.meta.weeklyVoidRemaining(save, week), 160,
+    '◆ 160 por cobrar al empezar la semana');
+  /* Los 8 Ecos pagan una vez: total ◆ 160; repetir no paga. */
+  AV.WEEKLY_ECOS.forEach((eco) => {
+    assert.strictEqual(AV.meta.claimWeeklyEcoVoid(save, week, eco.id), 20, eco.id);
+    assert.strictEqual(AV.meta.claimWeeklyEcoVoid(save, week, eco.id), 0,
+      eco.id + ': repetido sin ◆');
+  });
+  assert.strictEqual(save.voidFragments, 160);
+  assert.strictEqual(AV.meta.weeklyVoidRemaining(save, week), 0);
+  /* La semana siguiente se reinicia. */
+  assert.strictEqual(AV.meta.weeklyVoidRemaining(save, nextWeek), 160);
+  assert.strictEqual(
+    AV.meta.claimWeeklyEcoVoid(save, nextWeek, AV.WEEKLY_ECOS[0].id), 20);
+  assert.strictEqual(save.voidFragments, 180);
+  /* Lo cobrado sobrevive a guardar/cargar y a morir después. */
+  const loaded = AV.save.normalizeSave(JSON.parse(JSON.stringify(save)));
+  assert.strictEqual(loaded.voidFragments, 180);
+  assert.strictEqual(AV.meta.weeklyVoidRemaining(loaded, nextWeek), 140,
+    'voidClaimed se conserva al cargar');
+  const run = AV.engine.createRun(loaded, 12801,
+    { worldId: 'ceniza', bossId: 'vigia-sal', mode: 'weekly',
+      difficulty: 'normal' });
+  slayBoss(run);
+  const result = AV.engine.claimBossReward(run, loaded);
+  assert.strictEqual(result.voidFragments, 20, 'primer Eco de la run: ◆');
+  assert.strictEqual(result.weeklyVoid, true);
+  const fragAfter = loaded.voidFragments;
+  AV.engine.finishRun(run, loaded, 'death');
+  assert.strictEqual(loaded.voidFragments, fragAfter,
+    'morir después no quita lo cobrado');
+  /* Repetir el desafío la misma semana: ese Eco ya no da ◆. */
+  const again = AV.engine.createRun(loaded, 12802,
+    { worldId: 'ceniza', bossId: 'vigia-sal', mode: 'weekly',
+      difficulty: 'normal' });
+  assert.strictEqual(again.bossDef.id, run.bossDef.id, 'misma semana, mismo Eco');
+  slayBoss(again);
+  const againResult = AV.engine.claimBossReward(again, loaded);
+  assert.strictEqual(againResult.voidFragments, 0, 'repetido: solo ✧');
+  assert.ok(againResult.shards > 0, 'repetido sí da esquirlas');
+  /* Textos cortos y claros, sin decir ya que el semanal no da ◆. */
+  assert.ok(ui.includes('la primera vez esta semana; después, '));
+  assert.ok(ui.includes('por cobrar. Sin guardar ni huir;'));
+  assert.ok(html.includes('Cada Eco da ◆ 20 la primera vez de la semana; luego solo ✧.'));
+  assert.ok(!html.includes('No da ◆') && !ui.includes('sin ◆ ni desbloqueo'));
 });
 
 console.log(`\n${passed} pruebas superadas`);

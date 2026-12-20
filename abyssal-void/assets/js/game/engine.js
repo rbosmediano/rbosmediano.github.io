@@ -10,6 +10,38 @@
   var AV = root.AbyssalVoid = root.AbyssalVoid || {};
   var U = AV.utils, CFG = AV.CONFIG;
 
+  /* Eco del Vacío de un descenso del Desafío semanal: sustituye al
+     Guardián de ese tramo (mismo mundo, oleadas y escalado), con su
+     nombre, silueta y ataque propio. Vida/daño salen del Guardián de
+     ese descenso por sus multiplicadores: equilibrio por tramo sin
+     tocar a los Guardianes ni revelarlos. */
+  function weeklyEcoDef(weekly, worldIndex, bossIndex) {
+    var world = AV.WORLDS[worldIndex] || AV.WORLDS[0];
+    var template = world.bosses[bossIndex] || world.bosses[0];
+    var descent = worldIndex * 4 + bossIndex;
+    var ecoId = weekly && weekly.ecos && weekly.ecos.length
+      ? weekly.ecos[descent % weekly.ecos.length] : null;
+    var eco = (ecoId && AV.data.weeklyEcoById(ecoId)) ||
+      AV.WEEKLY_ECOS[descent % AV.WEEKLY_ECOS.length];
+    return {
+      id: eco.id, ecoId: eco.id, weeklyEco: true,
+      name: eco.name, title: eco.title, shape: eco.shape, icon: eco.icon,
+      desc: eco.desc, bestiaryDesc: eco.bestiaryDesc,
+      patterns: eco.patterns.slice(), signature: eco.signature,
+      summonType: eco.summonType || null,
+      radialCount: eco.radialCount || null,
+      radialCd: eco.radialCd || null,
+      spiralArms: eco.spiralArms || null,
+      chargeSpeed: eco.chargeSpeed || null, chargeCd: eco.chargeCd || null,
+      teleportCd: eco.teleportCd || null,
+      waveSeconds: template.waveSeconds,
+      hp: Math.round(template.hp * (eco.hpMult || 0.88)),
+      speed: eco.speed, damage: template.damage * (eco.damageMult || 0.94),
+      radius: eco.radius, color: eco.color, color2: eco.color2,
+      reward: 0, final: descent >= 15
+    };
+  }
+
   function createRun(save, seed, selection) {
     selection = selection || {};
     var world = AV.data.worldById(selection.worldId) || AV.WORLDS[0];
@@ -18,7 +50,7 @@
     var stats = AV.save.statsFromSave(save, character.id);
     /* run = run completa en una dificultad · endless = ciclos contra un
        Guardián ya derrotado · weekly = Desafío semanal (modo aparte:
-       esquirlas, hitos y récord; sin ◆ ni desbloqueo de dificultades).
+       ◆ una vez por Eco y semana, hitos y récord; sin desbloqueos).
        La dificultad viaja en selection.difficulty. */
     var mode = selection.mode === 'endless' ? 'endless'
       : selection.mode === 'weekly' ? 'weekly' : 'run';
@@ -33,6 +65,13 @@
       : null;
     var branchId = AV.progress.chosenBranch(save, character.id);
     var bossIndex = world.bosses.indexOf(bossDef);
+    /* Semanal: en lugar del Guardián de cada descenso espera un Eco
+       del Vacío (rotación de la semana). Su nombre solo se conoce si
+       ya lo derrotaste alguna vez: si no, es «???» hasta que caiga. */
+    var slotBossId = bossDef.id;
+    if (mode === 'weekly') {
+      bossDef = weeklyEcoDef(weekly, AV.data.worldIndex(world.id), bossIndex);
+    }
     var run = {
       rng: U.makeRng(seed == null ? (Date.now() % 2147483647) : seed),
       mode: mode, endless: mode === 'endless',
@@ -62,8 +101,10 @@
       cycle: 1, cyclesCleared: 0,
       world: world, worldIndex: AV.data.worldIndex(world.id), bossIndex: bossIndex,
       bossDef: bossDef, character: character,
-      bossRevealed: AV.progress.isBossDefeated(save, bossDef.id),
-      currentSelection: { worldId: world.id, bossId: bossDef.id, mode: mode, difficulty: difficulty },
+      bossRevealed: mode === 'weekly'
+        ? AV.progress.isEcoRevealed(save, bossDef.id)
+        : AV.progress.isBossDefeated(save, bossDef.id),
+      currentSelection: { worldId: world.id, bossId: slotBossId, mode: mode, difficulty: difficulty },
       segment: 1, segmentTime: 0, breatherTimer: 0,
       bossAt: bossDef.waveSeconds || CFG.bossAtSeconds,
       /* Viewport real del canvas (móvil o navegador): main/renderer lo
@@ -173,6 +214,13 @@
   }
   function miniBossState(run) {
     if (!run) return null;
+    /* En el semanal no hay eco de mitad de descenso: el Eco del Vacío
+       es el jefe al final de cada descenso. */
+    if (run.mode === 'weekly') {
+      return { mark: miniBossMark(run), at: 0, state: 'none',
+        spawned: false, defeated: false, alive: false, name: 'Eco',
+        hpPct: 0, hpFrac: 0, inSeconds: 0 };
+    }
     var alive = run.miniBoss && !run.miniBoss.dead ? run.miniBoss : null;
     var def = (AV.MINI_BOSSES && run.world && AV.MINI_BOSSES[run.world.id]) || null;
     return {
@@ -184,7 +232,7 @@
       spawned: !!run.miniBossSpawned,
       defeated: !!run.miniBossDefeated,
       alive: !!alive,
-      name: alive ? alive.name : (def ? def.name : 'Mini-jefe'),
+      name: alive ? alive.name : (def ? def.name : 'Eco'),
       hpPct: alive ? Math.max(0, alive.hp / alive.maxHp) : 0,
       hpFrac: alive ? Math.max(0, alive.hp / alive.maxHp) : 0,
       inSeconds: run.miniBossSpawned ? 0
@@ -384,6 +432,7 @@
      unos 12–20 s reales (no todo tu daño va a él: hay oleada), y
      escala un poco por Guardián, dificultad, semanal e Infinito. */
   function spawnMiniBoss(run) {
+    if (run.mode === 'weekly') return null; /* el Eco es el jefe final */
     var def = (AV.MINI_BOSSES && AV.MINI_BOSSES[run.world.id]) || null;
     if (!def) return null;
     var g = guardianScale(run);
@@ -484,7 +533,8 @@
     var patterns = opts.clone ? ['charge', 'radial']
       : opts.twin ? ['spiral', 'charge'] : def.patterns.slice();
     var e = {
-      type: 'boss', isBoss: true, twin: !!opts.twin, clone: !!opts.clone,
+      type: 'boss', isBoss: true, isWeeklyEco: !!def.weeklyEco,
+      twin: !!opts.twin, clone: !!opts.clone,
       endless: run.endless,
       bossId: def.id, worldId: run.world.id, difficulty: run.difficulty,
       signature: opts.clone ? null : (def.signature || null),
@@ -513,7 +563,8 @@
          por golpe, con enfriamiento y empujón para salir. En la
          llegada invulnerable y al cambiar de fase no hace daño. */
       dangerRadius: def.radius * (opts.twin || opts.clone ? 0.8 : 1) + 38,
-      contactDamageFrac: 0.25,
+      /* Eco del Vacío: contacto menor que el de un Guardián. */
+      contactDamageFrac: def.weeklyEco ? 0.16 : 0.25,
       contactCd: 0,
       contactCooldown: run.difficulty === 'nightmare' ? 0.95
         : run.difficulty === 'hard' ? 1.05 : 1.15,
@@ -534,7 +585,9 @@
         run.y + (run.rng() - 0.5) * 120, def.radius + 18);
       e.x = twinPos.x; e.y = twinPos.y;
     }
-    if (!opts.twin && !opts.clone) run.bossRevealed = true; /* al aparecer, se revela */
+    /* Al aparecer se revela el Guardián; el Eco semanal solo se
+       revela al derrotarlo (su ficha del Bestiario). */
+    if (!opts.twin && !opts.clone && !def.weeklyEco) run.bossRevealed = true;
     run.enemies.push(e);
     if (!opts.twin && !opts.clone) run.boss = e;
     addParticles(run, e.x, e.y, e.color, 34, 280);
@@ -776,22 +829,31 @@
     if (!run.bossSpawned && run.segmentTime >= run.bossAt) {
       run.bossSpawned = true;
       spawnBoss(run);
-      announce(run, '⚠ JEFE · ' + run.bossDef.name.toUpperCase() + ' ⚠',
-        'boss-' + run.segment + '-' + run.cycle + '-' + run.bossDef.id,
-        run.bossDef.title + ' · ' + run.world.name +
-          (run.endless ? ' · Ciclo ' + run.cycle : '') +
-          (run.difficulty !== 'normal' ? ' · ' + run.difficultyDef.name.toUpperCase() : ''), 2.8);
+      if (run.mode === 'weekly') {
+        announce(run, '☾ ECO · ' +
+          (run.bossRevealed ? run.bossDef.name.toUpperCase() : '???') + ' ☾',
+          'boss-' + run.segment + '-' + run.cycle + '-' + run.bossDef.id,
+          (run.bossRevealed ? run.bossDef.title : 'Un Eco del Vacío') +
+            ' · ' + run.world.name, 2.8);
+      } else {
+        announce(run, '⚠ JEFE · ' + run.bossDef.name.toUpperCase() + ' ⚠',
+          'boss-' + run.segment + '-' + run.cycle + '-' + run.bossDef.id,
+          run.bossDef.title + ' · ' + run.world.name +
+            (run.endless ? ' · Ciclo ' + run.cycle : '') +
+            (run.difficulty !== 'normal' ? ' · ' + run.difficultyDef.name.toUpperCase() : ''), 2.8);
+      }
       run.events.push('boss');
     }
     if (run.segmentTime >= 10) announce(run, '¡Llegan los Dardos!', 'fast');
     if (run.segmentTime >= 24) announce(run, '¡Escupidores a distancia!', 'shooter');
     if (run.segmentTime >= 40) announce(run, '¡Un Coloso se acerca!', 'tank');
-    /* Mini-jefe a mitad del descenso (marca ◆ en la barra superior). */
-    if (!run.miniBossSpawned && !run.bossSpawned &&
+    /* Eco a mitad del descenso (marca ◆ en la barra superior).
+       En el semanal no sale: el Eco del Vacío es el jefe final. */
+    if (run.mode !== 'weekly' && !run.miniBossSpawned && !run.bossSpawned &&
         run.segmentTime >= run.miniBossAt) {
       var mini = spawnMiniBoss(run);
       if (mini) {
-        announce(run, '◆ MINI-JEFE · ' + mini.name.toUpperCase() + ' ◆', null,
+        announce(run, '◆ ECO · ' + mini.name.toUpperCase() + ' ◆', null,
           'Derríbalo para botín: esquirlas, gemas y curación', 2.2);
       }
     }
@@ -1248,7 +1310,7 @@
         shieldGain = Math.min(run.stats.shieldMax - (run.shield || 0), 16);
         run.shield = (run.shield || 0) + shieldGain;
       }
-      announce(run, '★ MINI-JEFE DERROTADO ★', null,
+      announce(run, '★ ECO DERROTADO ★', null,
         '+' + miniShards + ' ✧ · gemas' +
         (healed > 0.5 ? ' · ♥ +' + Math.round(healed) : '') +
         (shieldGain > 0.5 ? ' · 🛡 +' + Math.round(shieldGain) : ''), 2.2);
@@ -2099,6 +2161,81 @@
           bossBeam(run, e, angle - 0.5, 1.0, 0.6, 1.0, 34);
           summonBossMinions(run, e, 'fast', 2, { hpMult: 0.68 });
         }
+        break;
+      /* ---- Ecos del Vacío (Desafío semanal) ---- */
+      case 'campanada-sumergida':
+        bossRing(run, e, e.x, e.y, 238, 1.0, 'wave-ring');
+        if (phase >= 2) bossRing(run, e, e.x, e.y, 292, 0.92, 'wave-ring');
+        for (var cb = 0; cb < 1 + phase; cb++) {
+          bossGround(run, e, 'spore', run.x + (run.rng() - 0.5) * 360,
+            run.y + (run.rng() - 0.5) * 360, 88, 0.72, 3.6, 0.68);
+        }
+        break;
+      case 'rutas-borradas':
+        bossBeam(run, e, angle - 0.62, 0.62, 0.6, 0.9, 27);
+        bossBeam(run, e, angle + 0.62, -0.62, 0.6, 0.9, 27);
+        if (phase >= 2) bossBeam(run, e, angle, phase === 3 ? 0.8 : -0.8, 0.78, 0.9, 27);
+        for (var rp = -1; rp <= 1; rp++) {
+          bossGround(run, e, 'pillar', run.x + rp * 150, run.y,
+            74, 0.85, 0.16, 1.05);
+          if (phase >= 3) {
+            bossGround(run, e, 'pillar', run.x, run.y + rp * 150,
+              74, 0.95, 0.16, 1.05);
+          }
+        }
+        break;
+      case 'siembra-de-dientes':
+        for (var sd = 0; sd < 3 + phase + hardBonus; sd++) {
+          bossGround(run, e, 'seed', run.x + (run.rng() - 0.5) * 400,
+            run.y + (run.rng() - 0.5) * 400, 84, 1.0, 0.12, 1.12);
+        }
+        summonBossMinions(run, e, 'chaser', 1 + phase,
+          { hpMult: 0.66, radiusMult: 0.8, speedMult: 1.1 });
+        if (phase >= 3) bossArc(run, e, angle, 7, 1.0, 212, 0.9, 'petal');
+        break;
+      case 'hora-rota':
+        bossRadial(run, e, 10 + phase * 3, 202, 0.92, 'orb');
+        bossBeam(run, e, angle - 0.9, phase === 3 ? 1.8 : 1.25, 0.62, 1.0, 29);
+        if (phase >= 2) {
+          bossShot(run, e, angle, 300, 1.15, { kind: 'moon-shot', radius: 10, curve: 1.1, life: 3.0 });
+          bossShot(run, e, angle, 300, 1.15, { kind: 'sun-shot', radius: 10, curve: -1.1, life: 3.0 });
+        }
+        break;
+      case 'velo-de-humo':
+        addParticles(run, e.x, e.y, e.color, 24, 230);
+        var va2 = run.rng() * Math.PI * 2;
+        var vp2 = clampToArena(run.x + Math.cos(va2) * 215,
+          run.y + Math.sin(va2) * 215, e.radius + 18);
+        e.x = vp2.x; e.y = vp2.y;
+        var vdx = run.x - e.x, vdy = run.y - e.y;
+        bossArc(run, e, Math.atan2(vdy, vdx), 5 + phase * 2, 1.05, 228, 0.92, 'petal');
+        if (phase >= 3) bossRadial(run, e, 12, 200, 0.88, 'orb');
+        run.events.push('teleport');
+        break;
+      case 'arpon-de-marea':
+        bossShot(run, e, angle, 345, 1.3, { kind: 'anchor', radius: 13, life: 2.1 });
+        bossArc(run, e, angle, 3 + phase * 2, 0.95, 212, 0.9, 'wave');
+        e.state = 'telegraph'; e.stateTimer = phase === 3 ? 0.4 : 0.5;
+        e.chargeX = dx / d; e.chargeY = dy / d; e.signatureCharge = true;
+        run.events.push('bosstelegraph');
+        break;
+      case 'lluvia-de-vidrio':
+        for (var vg = 0; vg < 4 + phase * 2 + hardBonus; vg++) {
+          bossGround(run, e, 'shard', run.x + (run.rng() - 0.5) * 440,
+            run.y + (run.rng() - 0.5) * 440, 82, 0.9, 0.12, 1.05);
+        }
+        bossArc(run, e, angle, 4 + phase, 0.7, 238, 0.92, 'shard-shot');
+        if (phase >= 2 && e.shieldTimer <= 0) {
+          e.shieldTimer = 2.2;
+          announce(run, '🛡 ¡ESCUDO DE ESPEJO!', null, 'Apenas recibe daño: sobrevive y espera', 1.3);
+          run.events.push('shield');
+        }
+        break;
+      case 'canto-del-fondo':
+        e.suctionTimer = phase === 3 ? 2.0 : 1.55;
+        bossRing(run, e, e.x, e.y, 242, 1.02, 'void-ring');
+        bossArc(run, e, angle, 5 + phase * 2, 1.2, 218, 0.92, 'moon-shot');
+        if (phase >= 3) bossRing(run, e, run.x, run.y, 288, 0.92, 'void-ring');
         break;
       default:
         bossRadial(run, e, 12 + phase * 3, 205, 0.95, 'orb');
@@ -3399,15 +3536,21 @@
     if (run.endless || !run.bossDefeated || run.bossRewardClaimed) return run.bossReward;
     run.bossRewardClaimed = true;
     if (run.mode === 'weekly') {
-      /* Semanal: esquirlas e hitos, sin ◆, sin reliquia, sin revelar
-         Guardianes ni desbloquear mundos o dificultades. */
+      /* Semanal: cae un Eco del Vacío. ◆ solo la primera vez que
+         cae esa semana; repetirlo da solo esquirlas. Sin reliquia
+         ni desbloquear Guardianes, mundos o dificultades. */
+      var ecoNew = AV.progress.unlockBestiary(save, run.bossDef.id);
+      var ecoVoid = AV.meta && run.weekly
+        ? AV.meta.claimWeeklyEcoVoid(save, run.weekly, run.bossDef.id) : 0;
+      run.bossRevealed = true;
       run.bossReward = {
-        worldId: run.world.id, bossId: run.bossDef.id,
+        worldId: run.world.id, bossId: run.bossDef.id, ecoId: run.bossDef.id,
         bossName: run.bossDef.name, bossTitle: run.bossDef.title,
-        difficulty: 'weekly', firstTime: false, voidFragments: 0,
-        bonusVoid: 0, final: !!run.bossDef.final, bestiaryNew: false,
+        difficulty: 'weekly', firstTime: ecoNew, voidFragments: ecoVoid,
+        weeklyVoid: ecoVoid > 0,
+        bonusVoid: 0, final: !!run.bossDef.final, bestiaryNew: ecoNew,
         relic: null, unlockedWorld: null, completedAll: false,
-        weekly: true
+        weekly: true, weeklyEco: true
       };
     } else {
       run.bossReward = AV.progress.applyRunBossVictory(
@@ -3427,11 +3570,14 @@
     if (run.defeatedBossIdsInRun.indexOf(run.bossDef.id) < 0) {
       run.defeatedBossIdsInRun.push(run.bossDef.id);
     }
-    save.stats.bosses += 1;
+    /* Un Eco no cuenta como Guardián derrotado. */
+    if (run.mode !== 'weekly') save.stats.bosses += 1;
     if (run.bossReward) run.bossReward.shards = shards;
-    /* Maestría del Errante: Guardián asegurado = marca. */
+    /* Maestría del Errante: Guardián asegurado = marca de Guardián;
+       Eco asegurado = marca de Eco. */
     if (AV.meta) {
-      var mastery = AV.meta.recordMastery(save, run.character.id, 'guardian');
+      var mastery = AV.meta.recordMastery(save, run.character.id,
+        run.mode === 'weekly' ? 'miniboss' : 'guardian');
       if (mastery.unlocked.length) {
         run.masteryUnlocks = (run.masteryUnlocks || []).concat(mastery.unlocked);
         if (run.bossReward) run.bossReward.masteryUnlocks = mastery.unlocked;
@@ -3473,19 +3619,26 @@
         run.bossReward.unlockedDifficulty = completion.unlockedDifficulty;
       }
     }
-    /* Checkpoint de Continuar run en cualquier dificultad. */
-    save.continueRun = next ? snapshotContinue(run, next) : null;
-    if (run.bossReward) run.bossReward.continueSaved = !!next;
+    /* Checkpoint de Continuar run en cualquier dificultad. El Desafío
+       semanal es independiente: ni crea checkpoint propio ni toca el
+       de la run normal guardada, tampoco al vencer al último Guardián. */
+    if (run.mode !== 'weekly') {
+      save.continueRun = next ? snapshotContinue(run, next) : null;
+    }
+    if (run.bossReward) {
+      run.bossReward.continueSaved = run.mode !== 'weekly' && !!next;
+    }
     return run.bossReward;
   }
 
   /* «Guardar progreso» tras vencer a un Guardián: conserva el
      checkpoint de Continuar run ya creado al asegurar el botín, con su
      dificultad. No cierra la run ni vuelve a cobrar nada; la UI solo
-     vuelve al menú y persiste. Infinito y el último Guardián no tienen
-     checkpoint: false. */
+     vuelve al menú y persiste. Infinito, el último Guardián y el
+     Desafío semanal no tienen checkpoint: false. */
   function saveProgress(run, save) {
-    if (!run || run.endless || !run.bossDefeated) return false;
+    if (!run || run.endless || run.mode === 'weekly' ||
+        !run.bossDefeated) return false;
     claimBossReward(run, save);
     return !!(save.continueRun && run.bossReward && run.bossReward.continueSaved);
   }
@@ -3519,13 +3672,21 @@
     run.world = next.world;
     run.worldIndex = next.worldIndex;
     run.bossIndex = next.bossIndex;
-    run.bossDef = next.boss;
-    run.bossRevealed = AV.progress.isBossDefeated(save, next.boss.id);
+    if (run.mode === 'weekly') {
+      /* Siguiente descenso del desafío: el siguiente Eco de la rotación. */
+      run.bossDef = weeklyEcoDef(run.weekly, next.worldIndex, next.bossIndex);
+      run.bossRevealed = AV.progress.isEcoRevealed(save, run.bossDef.id);
+    } else {
+      run.bossDef = next.boss;
+      run.bossRevealed = AV.progress.isBossDefeated(save, next.boss.id);
+    }
     run.currentSelection = { worldId: next.world.id, bossId: next.boss.id, mode: run.mode, difficulty: run.difficulty };
     run.segment += 1;
-    resetSegment(run, next.boss.waveSeconds || CFG.bossAtSeconds);
+    resetSegment(run, run.bossDef.waveSeconds || CFG.bossAtSeconds);
     announce(run, newWorld ? '▼ ' + next.world.name.toUpperCase() + ' ▼' : '▼ SIGUES DESCENDIENDO ▼',
-      null, 'Siguiente Guardián: ' + (run.bossRevealed ? next.boss.name : '???') + ' · tu vida se queda como está', 2.6);
+      null, (run.mode === 'weekly' ? 'Siguiente Eco: ' : 'Siguiente Guardián: ') +
+        (run.bossRevealed ? run.bossDef.name : '???') +
+        ' · tu vida se queda como está', 2.6);
     run.events.push('announce');
     return next;
   }
@@ -3623,11 +3784,15 @@
       cycle: run.cycle, cyclesCleared: run.cyclesCleared,
       hp: Math.max(0, Math.ceil(run.hp)), maxHp: Math.round(run.stats.maxHp),
       worldName: run.world.name, bossName: run.bossDef.name, bossTitle: run.bossDef.title,
-      bossRevealed: !!(run.bossRevealed || run.bossSpawned),
+      /* El Eco semanal solo se nombra si ya cayó alguna vez. */
+      bossRevealed: run.mode === 'weekly'
+        ? AV.progress.isEcoRevealed(save, run.bossDef.id)
+        : !!(run.bossRevealed || run.bossSpawned),
       characterName: run.character.name, bossReward: run.bossReward,
       selection: { worldId: run.currentSelection.worldId, bossId: run.currentSelection.bossId,
         mode: run.mode, difficulty: run.difficulty },
-      nextBoss: next ? { name: next.boss.name, title: next.boss.title, worldName: next.world.name } : null,
+      nextBoss: next && run.mode !== 'weekly'
+        ? { name: next.boss.name, title: next.boss.title, worldName: next.world.name } : null,
       endlessRecord: run.endless && save.endlessRecords
         ? save.endlessRecords[run.bossDef.id] || null : null
     };
@@ -3678,10 +3843,12 @@
       summary.weekly.bestTime = wState.bestTime;
       summary.weekly.milestones = Object.assign({}, wState.milestones);
     }
-    /* Huir en pausa o morir termina la run y borra el punto guardado:
-       no hay reintento de ese Guardián suelto. Guardar progreso tras la
-       victoria no pasa por aquí y lo conserva. */
-    if (run.mode === 'run' || run.mode === 'weekly') save.continueRun = null;
+    /* Huir en pausa o morir termina la run normal y borra su punto
+       guardado: no hay reintento de ese Guardián suelto. Guardar
+       progreso tras la victoria no pasa por aquí y lo conserva.
+       El Desafío semanal nunca toca ese checkpoint: al perder o
+       completarlo, el Continuar Run sigue intacto. */
+    if (run.mode === 'run') save.continueRun = null;
     summary.shards = run.lootShards;
     summary.voidFragments = run.lootVoid;
     save.stats.runs += 1;
@@ -3739,6 +3906,7 @@
     claimEndlessReward: claimEndlessReward, segmentShards: segmentShards,
     runUpgradesCount: runUpgradesCount, experienceLevel: experienceLevel,
     skipBossDeath: skipBossDeath, snapshotContinue: snapshotContinue,
+    weeklyEcoDef: weeklyEcoDef,
     restoreCheckpoint: restoreCheckpoint, fusionCount: fusionCount,
     offensivePower: offensivePower, powerRatio: powerRatio,
     guardianScale: guardianScale, bossHpPowerScale: bossHpPowerScale,

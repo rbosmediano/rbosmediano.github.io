@@ -44,7 +44,8 @@
 
   /* ◆ de un Guardián según dificultad y si es primera victoria ahí:
      Normal base, Difícil +75% y Pesadilla +125%; repetida, un tercio.
-     Infinito y semanal: 0 ◆. Sin firstTime se asume primera. */
+     Infinito: 0 ◆. Los ◆ del semanal son por Eco (ver meta.js).
+     Sin firstTime se asume primera. */
   function bossVoidReward(bossDef, difficultyId, firstTime) {
     if (difficultyId === 'endless' || difficultyId === 'weekly') return 0;
     var full = difficultyId === 'hard' ? Math.round(bossDef.reward * 1.75)
@@ -171,10 +172,10 @@
       { id: 'normal', unlocked: true, cleared: done.normal, lockReason: null },
       { id: 'hard', unlocked: done.normal, cleared: done.hard,
         lockReason: done.normal ? null
-          : 'Completa la run Normal entera (los 16 Guardianes en una misma run)' },
+          : 'Completa Normal (16/16)' },
       { id: 'nightmare', unlocked: done.hard, cleared: done.nightmare,
         lockReason: done.hard ? null
-          : 'Completa la run Difícil entera (los 16 Guardianes en una misma run)' }
+          : 'Completa Difícil (16/16)' }
     ];
   }
 
@@ -337,11 +338,18 @@
     return isBossDefeated(save, bossId);
   }
 
+  /* Un Eco del Vacío solo se revela al derrotarlo en el Desafío
+     semanal; su ficha vive en save.bestiary como las demás. */
+  function isEcoRevealed(save, ecoId) {
+    return !!(save.bestiary && save.bestiary[ecoId]);
+  }
+
   function bestiaryTotal() {
     var bosses = 0;
     AV.WORLDS.forEach(function (w) { bosses += w.bosses.length; });
     var species = AV.BESTIARY_COMMON.filter(function (e) { return e.kind !== 'elite'; }).length;
-    return species * AV.WORLDS.length + 1 /* Élite */ + bosses;
+    return species * AV.WORLDS.length + 1 /* Élite */ + bosses +
+      (AV.WEEKLY_ECOS || []).length /* Ecos del Vacío */;
   }
 
   function bestiaryCount(save) {
@@ -357,6 +365,9 @@
     });
     AV.WORLDS.forEach(function (w) {
       w.bosses.forEach(function (b) { if (isBossRevealed(save, b.id)) n += 1; });
+    });
+    (AV.WEEKLY_ECOS || []).forEach(function (eco) {
+      if (isEcoRevealed(save, eco.id)) n += 1;
     });
     return n;
   }
@@ -483,11 +494,11 @@
     var chosen = chosenBranch(save, characterId);
     if (chosen && chosen !== found.branch.id) {
       return { state: 'locked', node: found.node,
-        reason: 'Rama bloqueada: elegiste la otra. Reinicia el árbol para cambiar.' };
+        reason: 'Otra rama elegida. Reinicia para cambiar.' };
     }
     if (!trunkComplete(save, characterId)) {
       return { state: 'locked', node: found.node,
-        reason: 'Completa primero el tronco del árbol.' };
+        reason: 'Completa antes el tronco.' };
     }
     var bIdx = found.branch.nodes.indexOf(found.node);
     if (bIdx > 0 && !hasTreeNode(save, characterId,
@@ -598,6 +609,7 @@
     endlessReward: endlessReward, unlockBestiary: unlockBestiary,
     unlockCreature: unlockCreature, isVariantUnlocked: isVariantUnlocked,
     isCreatureUnlocked: isCreatureUnlocked, isBossRevealed: isBossRevealed,
+    isEcoRevealed: isEcoRevealed,
     bestiaryTotal: bestiaryTotal, bestiaryCount: bestiaryCount,
     recordEndless: recordEndless, ownsCharacter: ownsCharacter,
     treeBranches: treeBranches, treeNodeById: treeNodeById,

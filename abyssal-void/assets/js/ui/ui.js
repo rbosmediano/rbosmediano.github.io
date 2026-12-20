@@ -57,11 +57,11 @@
   var CURRENCY_INFO = {
     shards: {
       icon: '✧', title: 'Esquirlas',
-      text: 'Para Mejoras y Segunda Luz. Caen de enemigos y jefes.'
+      text: 'Mejoras y Segunda Luz. Caen de enemigos y jefes.'
     },
     void: {
       icon: '◆', title: 'Fragmentos del Vacío',
-      text: 'Para desbloquear Errantes y auras. Los jefes los dan siempre; repetidos, menos.'
+      text: 'Errantes y auras. Guardianes siempre; cada Eco, una vez por semana.'
     }
   };
 
@@ -71,7 +71,7 @@
       var b = lastSave ? P.wandererLevelBreakdown(lastSave)
         : { base: 1, upgrades: 0, total: 1 };
       info = { icon: '◉', title: 'Nivel del Errante ' + b.total,
-        text: 'Sube comprando Mejoras de este Errante.' };
+        text: '1 + nodos de su árbol de Mejoras.' };
     }
     if (!info) return;
     currencyReturn = currentScreen;
@@ -213,13 +213,15 @@
 
   function renderPause(run, save) {
     pauseRun = run;
+    /* En el Desafío semanal no se puede huir: solo seguir luchando. */
+    $('retireBtn').classList.toggle('hidden', run.mode === 'weekly');
     hidePauseDetail();
     setPauseTab(pauseTab);
     var grid = $('pauseBuild');
     grid.innerHTML = '';
     var ids = pauseBuildIds(run);
     if (!ids.length) {
-      grid.innerHTML = '<p class="pause-empty">Aún sin habilidades: recoge gemas para elegir tu primera carta.</p>';
+      grid.innerHTML = '<p class="pause-empty">Sin habilidades aún: recoge gemas.</p>';
     } else {
       ids.forEach(function (id) {
         var u = AV.upgrades.byId(id);
@@ -574,6 +576,100 @@
           '<circle cx="32" cy="36" r="11.5" fill="#000" stroke="' + gold + '" stroke-width="2.6"/>' +
           '<circle cx="16" cy="24" r="2.2" fill="' + c + '"/><circle cx="48" cy="24" r="2.2" fill="' + c + '"/>';
         break;
+      case 'campana-ahogada':
+        art = '<path d="M32 6 L32 12" stroke="' + (locked ? '#64748b' : '#94a3b8') + '" stroke-width="3.4" stroke-linecap="round"/>' +
+          '<circle cx="32" cy="14" r="4" fill="none" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<path d="M24 18 Q16 24 15 40 L11 50 L53 50 L49 40 Q48 24 40 18 Z" fill="' + c + '" stroke="rgba(255,255,255,.65)" stroke-width="2.4"/>' +
+          '<rect x="12" y="45" width="40" height="5" fill="' + dark + '"/>' +
+          '<path d="M18 50 Q17 57 19 61 M27 50 Q28 57 26 62 M37 50 Q36 57 38 62 M46 50 Q47 57 45 61" stroke="' + (locked ? '#334155' : '#22c55e') + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="32" cy="56" r="5" fill="' + (locked ? '#334155' : '#7dd3fc') + '"/><circle cx="32" cy="56" r="2.2" fill="#12081f"/>' +
+          '<circle cx="25" cy="31" r="2.2" fill="' + pale + '"/><circle cx="39" cy="31" r="2.2" fill="' + pale + '"/>';
+        break;
+      case 'cartografo-ciego':
+        art = '<path d="M32 18 Q50 24 48 42 L54 62 L40 55 L32 63 L24 55 L10 62 L16 42 Q14 24 32 18 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<path d="M16 54 Q26 40 34 46 Q44 52 46 60" stroke="' + gold + '" stroke-width="2.2" stroke-dasharray="4 3" fill="none"/>' +
+          '<circle cx="32" cy="26" r="10" fill="' + pale + '"/>' +
+          '<rect x="21" y="21" width="22" height="6" rx="2" fill="' + (locked ? '#334155' : '#78350f') + '" transform="rotate(-6 32 24)"/>' +
+          '<circle cx="32" cy="44" r="11" fill="' + pale + '" stroke="' + c + '" stroke-width="2.8"/>' +
+          '<path d="M32 36 L35 44 L32 52 L29 44 Z" fill="' + (locked ? '#475569' : '#dc2626') + '"/>' +
+          '<path d="M24 44 L32 41 L40 44 L32 47 Z" fill="' + (locked ? '#64748b' : '#334155') + '"/>' +
+          '<circle cx="32" cy="44" r="2" fill="' + gold + '"/>';
+        break;
+      case 'sembradora-dientes':
+        art = '<path d="M20 52 Q14 60 10 62 M28 55 Q26 61 24 63 M36 55 Q38 61 40 63 M44 52 Q50 60 54 62" stroke="' + (locked ? '#334155' : '#3f6212') + '" stroke-width="3.6" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="10" cy="30" rx="10" ry="5" fill="' + (locked ? '#334155' : '#65a30d') + '" transform="rotate(-38 10 30)"/>' +
+          '<ellipse cx="54" cy="30" rx="10" ry="5" fill="' + (locked ? '#334155' : '#65a30d') + '" transform="rotate(38 54 30)"/>' +
+          '<ellipse cx="32" cy="40" rx="16" ry="20" fill="' + c + '" stroke="rgba(255,255,255,.55)" stroke-width="2.4"/>' +
+          '<ellipse cx="32" cy="24" rx="13" ry="10" fill="#0c1a02" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<path d="M21 19 L25 26 L29 19 L33 26 L37 19 L41 26 L44 20 L42 29 L38 24 L34 30 L30 24 L26 29 L22 24 Z" fill="' + pale + '"/>' +
+          '<circle cx="25" cy="40" r="2.4" fill="' + (locked ? '#64748b' : '#d9f99d') + '"/><circle cx="39" cy="40" r="2.4" fill="' + (locked ? '#64748b' : '#d9f99d') + '"/>' +
+          '<path d="M22 50 L27 50 L24.5 58 Z M29.5 50 L34.5 50 L32 60 Z M37 50 L42 50 L39.5 58 Z" fill="' + pale + '"/>' +
+          '<path d="M32 14 Q32 8 35 5" stroke="' + (locked ? '#334155' : '#65a30d') + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="27" cy="6" rx="6" ry="3" fill="' + c + '" transform="rotate(-35 27 6)"/>' +
+          '<ellipse cx="41" cy="4" rx="6" ry="3" fill="' + (locked ? '#475569' : '#bef264') + '" transform="rotate(30 41 4)"/>';
+        break;
+      case 'relojero-hueco':
+        art = '<path d="M32 20 Q50 26 48 44 L54 62 L40 55 L32 63 L24 55 L10 62 L16 44 Q14 26 32 20 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<circle cx="32" cy="24" r="10" fill="' + pale + '"/>' +
+          '<circle cx="27.5" cy="23" r="2" fill="#12081f"/>' +
+          '<circle cx="37" cy="23" r="4.4" fill="none" stroke="' + gold + '" stroke-width="2.2"/>' +
+          '<circle cx="37" cy="23" r="1.8" fill="' + gold + '"/>' +
+          '<circle cx="32" cy="46" r="14" fill="' + pale + '" stroke="' + c + '" stroke-width="3.2"/>' +
+          '<path d="M32 35 L32 38 M32 54 L32 57 M21 46 L24 46 M40 46 L43 46" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<path d="M32 46 L32 37 M32 46 L39 50" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M32 46 L26 40" stroke="' + (locked ? '#64748b' : '#dc2626') + '" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<circle cx="32" cy="46" r="2.2" fill="' + gold + '"/>' +
+          '<circle cx="11" cy="36" r="7" fill="none" stroke="' + (locked ? '#475569' : '#94a3b8') + '" stroke-width="3.4" stroke-dasharray="4 3"/>' +
+          '<circle cx="53" cy="36" r="7" fill="none" stroke="' + (locked ? '#475569' : '#94a3b8') + '" stroke-width="3.4" stroke-dasharray="4 3"/>';
+        break;
+      case 'duquesa-humo':
+        art = '<circle cx="13" cy="26" r="9" fill="' + (locked ? '#273549' : '#8b7bb8') + '" opacity=".55"/>' +
+          '<circle cx="51" cy="24" r="10" fill="' + (locked ? '#273549' : '#8b7bb8') + '" opacity=".5"/>' +
+          '<circle cx="10" cy="46" r="8" fill="' + (locked ? '#1e293b' : '#6d5ba8') + '" opacity=".5"/>' +
+          '<circle cx="54" cy="48" r="8" fill="' + (locked ? '#1e293b' : '#6d5ba8') + '" opacity=".5"/>' +
+          '<path d="M32 20 Q48 26 46 44 L51 62 L39 55 L32 63 L25 55 L13 62 L18 44 Q16 26 32 20 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<ellipse cx="32" cy="26" rx="9" ry="11" fill="' + pale + '"/>' +
+          '<path d="M21 16 L32 12 L43 16 L47 42 Q32 34 17 42 Z" fill="rgba(221,214,254,.35)"/>' +
+          '<circle cx="28.5" cy="25" r="2" fill="' + (locked ? '#334155' : '#7c3aed') + '"/><circle cx="35.5" cy="25" r="2" fill="' + (locked ? '#334155' : '#7c3aed') + '"/>' +
+          '<path d="M21 15 L24 5 L29 11 L32 3 L35 11 L40 5 L43 15 Z" fill="' + (locked ? '#334155' : '#4c1d95') + '" stroke="' + c + '" stroke-width="2"/>' +
+          '<path d="M44 54 L38 36 L46 34 L50 30 L52 38 L58 36 L54 54 Z" fill="' + c + '" opacity=".92"/>' +
+          '<circle cx="46" cy="54" r="2.6" fill="' + gold + '"/>';
+        break;
+      case 'arponero-sin-mar':
+        art = '<path d="M32 20 Q50 26 48 44 L54 62 L40 55 L32 63 L24 55 L10 62 L16 44 Q14 26 32 20 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<circle cx="32" cy="26" r="10" fill="' + (locked ? '#334155' : '#99f6e4') + '"/>' +
+          '<path d="M25 32 Q26 42 24 48 M30 34 Q30 44 29 50 M35 34 Q34 44 35 50 M40 32 Q38 42 40 48" stroke="' + pale + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="28" cy="24" r="2" fill="#12081f"/><path d="M34 21 L39 26" stroke="#04201d" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<ellipse cx="32" cy="16" rx="18" ry="4.6" fill="' + (locked ? '#1e293b' : '#134e4a') + '" stroke="' + c + '" stroke-width="2"/>' +
+          '<path d="M22 15 L25 5 L39 5 L42 15 Z" fill="' + (locked ? '#273549' : '#0f766e') + '"/>' +
+          '<path d="M52 58 L56 18" stroke="' + (locked ? '#64748b' : '#a16207') + '" stroke-width="3.6" stroke-linecap="round"/>' +
+          '<path d="M57 6 L61 16 L57 14 L53 17 Z" fill="' + pale + '"/>' +
+          '<path d="M52 58 Q42 64 34 58" stroke="' + (locked ? '#475569' : '#cbd5e1') + '" stroke-width="2.2" stroke-dasharray="3.4 2.6" fill="none"/>';
+        break;
+      case 'vidriero-ciego':
+        art = '<path d="M14 18 L18 8 L21 18 Z M46 14 L50 5 L53 15 Z M8 40 L13 32 L15 42 Z" fill="' + c + '" opacity=".9"/>' +
+          '<path d="M25 14 L25 26 Q15 32 16 46 Q17 60 32 60 Q47 60 48 46 Q49 32 39 26 L39 14 Z" fill="' + (locked ? '#1e293b' : 'rgba(103,232,249,.4)') + '" stroke="' + c + '" stroke-width="2.8"/>' +
+          '<rect x="25" y="6" width="14" height="9" rx="2" fill="' + (locked ? '#334155' : '#a16207') + '"/>' +
+          '<path d="M22 34 Q20 46 23 55" stroke="rgba(255,255,255,.8)" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+          '<path d="M38 30 L32 42 L40 52" stroke="rgba(224,242,254,.85)" stroke-width="2" fill="none"/>' +
+          '<circle cx="32" cy="46" r="7.5" fill="' + (locked ? '#273549' : 'rgba(103,232,249,.55)') + '"/>' +
+          '<circle cx="32" cy="46" r="3.4" fill="' + (locked ? '#64748b' : '#a5f3fc') + '"/><circle cx="32" cy="46" r="1.6" fill="#12081f"/>' +
+          '<path d="M23 32 L29 35 M35 35 L41 32" stroke="#083344" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<path d="M50 58 L57 40" stroke="' + (locked ? '#64748b' : '#94a3b8') + '" stroke-width="3.2" stroke-linecap="round"/>' +
+          '<circle cx="58" cy="35" r="5" fill="' + (locked ? '#334155' : 'rgba(165,243,252,.8)') + '"/>';
+        break;
+      case 'cantor-del-fondo':
+        art = '<path d="M32 22 Q50 28 48 46 L54 62 L40 55 L32 63 L24 55 L10 62 L16 46 Q14 28 32 22 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<path d="M16 48 Q32 43 48 48 M16 53 Q32 48 48 53 M16 58 Q32 53 48 58" stroke="' + gold + '" stroke-width="1.8" fill="none" opacity=".75"/>' +
+          '<circle cx="32" cy="28" r="13" fill="' + (locked ? '#273549' : '#500724') + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<ellipse cx="32" cy="32" rx="8" ry="7" fill="#1a020d" stroke="' + c + '" stroke-width="2.2"/>' +
+          '<path d="M25 27 L28 32 L31 27 L34 32 L37 27 L39 31 L36 36 L33 32 L30 36 L27 32 Z" fill="' + pale + '"/>' +
+          '<path d="M21 20 L27 22 M37 22 L43 20" stroke="' + (locked ? '#64748b' : '#fda4af') + '" stroke-width="2.8" stroke-linecap="round"/>' +
+          '<ellipse cx="12" cy="18" rx="3.6" ry="2.8" fill="' + gold + '" transform="rotate(-25 12 18)"/>' +
+          '<path d="M15 17 L15 7 L20 10" stroke="' + gold + '" stroke-width="2.4" fill="none"/>' +
+          '<ellipse cx="52" cy="14" rx="3.6" ry="2.8" fill="' + gold + '" transform="rotate(-25 52 14)"/>' +
+          '<path d="M55 13 L55 3 L60 6" stroke="' + gold + '" stroke-width="2.4" fill="none"/>';
+        break;
       default:
         art = '<path d="M32 12 Q50 18 48 38 L54 60 L40 52 L32 62 L24 52 L10 60 L16 38 Q14 18 32 12 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
           '<circle cx="32" cy="32" r="10" fill="' + c + '"/><circle cx="32" cy="32" r="4.5" fill="#12081f"/>';
@@ -711,12 +807,11 @@
       ? save.stats.runs + (save.stats.runs === 1 ? ' descenso · ' : ' descensos · ') +
         save.stats.totalKills + ' enemigos derrotados · ' +
         save.stats.bosses + (save.stats.bosses === 1 ? ' Guardián derrotado' : ' Guardianes derrotados')
-      : 'Tu primer descenso te espera en la Costa de Ceniza.';
+      : 'Empieza en la Costa de Ceniza.';
   }
 
-  /* Desafío semanal: misma semilla y modificadores toda la semana,
-     récord local e hitos en esquirlas. Modo aparte: no da ◆ ni
-     desbloquea dificultades. */
+  /* Desafío semanal: modificadores y récord de la semana, hitos ✧
+     y ◆ una vez por Eco y semana. */
   function renderWeekly(save) {
     lastSave = save;
     var card = $('weeklyDetails');
@@ -725,13 +820,13 @@
     var state = save.weekly && save.weekly.weekKey === challenge.weekKey
       ? save.weekly : null;
     var record = state && state.bestGuardians > 0
-      ? 'Récord: ' + state.bestGuardians + '/16 Guardianes · ' +
+      ? 'Récord: ' + state.bestGuardians + '/16 Ecos · ' +
         U.formatTime(state.bestTime)
-      : 'Sin récord esta semana todavía.';
+      : 'Sin récord esta semana.';
     var milestones = challenge.milestones.map(function (m) {
       var done = state && state.milestones && state.milestones[m.guardians];
       return '<span class="weekly-milestone' + (done ? ' done' : '') + '">' +
-        (done ? '✓ ' : '') + m.guardians + ' Guardianes · ✧ ' + m.shards + '</span>';
+        (done ? '✓ ' : '') + m.guardians + ' Ecos · ✧ ' + m.shards + '</span>';
     }).join('');
     card.innerHTML =
       '<span class="weekly-head"><strong>' + challenge.name + '</strong>' +
@@ -742,7 +837,13 @@
       }).join('') + '</span>' +
       '<span class="weekly-desc">' + challenge.modifiers.map(function (m) {
         return m.desc;
-      }).join(' ') + ' Esquirlas e hitos; sin ◆ ni desbloqueo de dificultades. La Segunda Luz no funciona aquí y no se consume.</span>' +
+      }).join(' ') + '</span>' +
+      '<span class="weekly-desc">Cada Eco da ◆ ' +
+      AV.meta.WEEKLY_ECO_VOID + ' la primera vez esta semana; después, ' +
+      'solo ✧. Te quedan ◆ ' +
+      AV.meta.weeklyVoidRemaining(save, challenge) +
+      ' por cobrar. Sin guardar ni huir; tu run guardada no se toca. ' +
+      'Segunda Luz no funciona.</span>' +
       '<span class="weekly-milestones">' + milestones + '</span>' +
       '<span class="weekly-record">' + record + '</span>';
     var startBtn = $('startWeeklyBtn');
@@ -762,10 +863,10 @@
     $('secondLightPrice').textContent = '✧ ' + price;
     $('secondLightShards').textContent = '✧ ' + save.shards;
     $('secondLightStatus').textContent = ready
-      ? 'Ya tienes una guardada.'
+      ? 'Ya tienes una.'
       : affordable
-      ? 'Al confirmar se cobrarán ✧ ' + price + '.'
-      : 'Te faltan ✧ ' + (price - save.shards) + ' para comprarla.';
+      ? 'Se cobrarán ✧ ' + price + '.'
+      : 'Te faltan ✧ ' + (price - save.shards) + '.';
     var buyBtn = $('secondLightBuyBtn');
     buyBtn.disabled = ready || !affordable;
     buyBtn.textContent = ready ? 'Ya la tienes' : 'Comprar · ✧ ' + price;
@@ -777,7 +878,7 @@
     $('worldsVoid').textContent = save.voidFragments;
     $('worldsShards').textContent = save.shards;
     $('worldsTitle').textContent = 'Mundos hundidos';
-    $('worldsSub').textContent = 'Run normal: toca un mundo para ver sus Guardianes. Con Empezar Run recorres los 16 en orden.';
+    $('worldsSub').textContent = '16 Guardianes en orden con Empezar Run.';
     $('worldDetail').classList.add('hidden');
     $('worldsActions').classList.remove('hidden');
     var list = $('worldList');
@@ -799,7 +900,7 @@
         '<span class="world-main"><strong>' + (unlocked ? '' : '🔒 ') + world.name + '</strong>' +
         '<span class="world-sub">' + world.subtitle + '</span>' +
         '<span class="world-desc">' + (unlocked ? world.desc
-          : 'Derrota al Soberano del mundo anterior para abrir este mundo.') +
+          : 'Derrota al Soberano anterior.') +
         '</span></span>' +
         '<span class="world-side"><span class="boss-pips">' + pips + '</span>' +
         '<span class="world-prog">' + prog.done + ' / ' + prog.total + ' Guardianes</span>' +
@@ -890,9 +991,9 @@
         (state.cleared ? ' cleared' : '') + (state.unlocked ? '' : ' locked');
       btn.disabled = !state.unlocked;
       btn.dataset.difficulty = state.id;
-      var rewardText = '◆ primera victoria completa · repetidas un tercio · run entera: ◆ ' +
-        P.runVoidTotal(state.id, true) + ' primera / ◆ ' +
-        P.runVoidTotal(state.id, false) + ' repetida' +
+      var rewardText = '◆ run entera: ' +
+        P.runVoidTotal(state.id, true) + ' · repetida: ' +
+        P.runVoidTotal(state.id, false) + ' (⅓ por Guardián)' +
         (state.id === 'hard' ? ' · esquirlas ×1,5'
           : state.id === 'nightmare' ? ' · esquirlas ×1,85' : '');
       var badge = state.cleared ? '✓ Completada'
@@ -989,10 +1090,11 @@
     /* Al abrirlo (llega el guardado) empieza en Criaturas; las pestañas
        vuelven a pintar con el mismo guardado sin salir de la pantalla. */
     if (save) { bestiarySave = save; if (!tab) bestiaryTab = 'creatures'; }
-    if (tab === 'creatures' || tab === 'bosses') bestiaryTab = tab;
+    if (tab === 'creatures' || tab === 'ecos' || tab === 'bosses') bestiaryTab = tab;
     save = bestiarySave;
     if (!save) return;
     var creatureTotal = 0, creatureFound = 0, bossTotal = 0, bossFound = 0;
+    var ecoTotal = (AV.WEEKLY_ECOS || []).length, ecoFound = 0;
     AV.BESTIARY_COMMON.forEach(function (entry) {
       if (entry.kind === 'elite') {
         creatureTotal += 1;
@@ -1010,19 +1112,27 @@
         if (P.isBossRevealed(save, boss.id)) bossFound += 1;
       });
     });
+    (AV.WEEKLY_ECOS || []).forEach(function (eco) {
+      if (P.isEcoRevealed(save, eco.id)) ecoFound += 1;
+    });
     document.querySelectorAll('[data-bestiary-tab]').forEach(function (btn) {
       var active = btn.dataset.bestiaryTab === bestiaryTab;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
       btn.textContent = btn.dataset.bestiaryTab === 'bosses'
         ? 'Guardianes · ' + bossFound + '/' + bossTotal
-        : 'Criaturas · ' + creatureFound + '/' + creatureTotal;
+        : btn.dataset.bestiaryTab === 'ecos'
+          ? 'Ecos · ' + ecoFound + '/' + ecoTotal
+          : 'Criaturas · ' + creatureFound + '/' + creatureTotal;
     });
     $('bestiaryProgress').textContent = bestiaryTab === 'bosses'
       ? bossFound + ' de ' + bossTotal +
         ' Guardianes descubiertos. Cada uno muestra su verdadera forma solo cuando cae.'
-      : creatureFound + ' de ' + creatureTotal +
-        ' criaturas descubiertas. Cada variante se revela al derrotarla en su mundo.';
+      : bestiaryTab === 'ecos'
+        ? ecoFound + ' de ' + ecoTotal +
+          ' Ecos del Vacío descubiertos. Solo aparecen en el Desafío semanal.'
+        : creatureFound + ' de ' + creatureTotal +
+          ' criaturas descubiertas. Cada variante se revela al derrotarla en su mundo.';
     var list = $('bestiaryList');
     list.innerHTML = '';
 
@@ -1070,6 +1180,16 @@
         open ? entry.desc
           : 'Derrota a uno para descubrir su ficha.',
         open, null, variants);
+    });
+    } else if (bestiaryTab === 'ecos') {
+    groupTitle('Ecos del Vacío · ' + ecoFound + ' de ' + ecoTotal);
+    (AV.WEEKLY_ECOS || []).forEach(function (eco) {
+      var open = P.isEcoRevealed(save, eco.id);
+      card(open ? bossSvg(eco, null, false) : mysterySvg(),
+        eco.name, eco.title,
+        open ? eco.bestiaryDesc
+          : 'Un Eco del Vacío aún sin descubrir. Derrótalo en el Desafío semanal para revelar su ficha.',
+        open, open ? eco.color : '#475569');
     });
     } else {
     AV.WORLDS.forEach(function (world) {
@@ -1149,7 +1269,7 @@
         ? AV.meta.branchDef(curChar.id, curBranch) : null;
       sub.textContent = '★ Recomendada para ' + curChar.name +
         (branchDef ? ' (rama ' + branchDef.name + ')' : '') +
-        ' · ◆ Sinergia solo con ese Errante. Grados: Rara ×1,5, Épica ×2, Dorada ×3.';
+        ' · ◆ sinergia suya. Grados ×1,5 / ×2 / ×3.';
     }
     if (skillsFilter === 'skills') {
       groupTitle('Habilidades · ' + guide.skills.length);
@@ -1454,7 +1574,7 @@
       auraWrap.innerHTML =
         '<span class="sink-icon" style="--accent:' + auraDef.color + '">✦</span>' +
         '<span class="sink-info"><strong>' + auraDef.name + '</strong>' +
-        '<span>' + auraDef.desc + ' Solo cosmética, sin poder.</span></span>';
+        '<span>' + auraDef.desc + '</span></span>';
       var auraBtn = document.createElement('button');
       auraBtn.type = 'button';
       auraBtn.className = 'btn sink-btn' + (!ownsAura && save.voidFragments >= auraDef.price ? ' btn-primary' : '');
@@ -1764,8 +1884,11 @@
      derrotado no muestra su nombre: solo JEFE. Al aparecer se revela. */
   function objectiveText(run, mini) {
     var revealed = !!run.bossRevealed;
-    var bossName = revealed || run.boss ? run.bossDef.name : '';
-    var bossLabel = bossName ? 'JEFE · ' + bossName : 'JEFE';
+    var weekly = run.mode === 'weekly';
+    var bossName = weekly ? (revealed ? run.bossDef.name : '???')
+      : revealed || run.boss ? run.bossDef.name : '';
+    var bossLabel = weekly ? 'ECO · ' + bossName
+      : bossName ? 'JEFE · ' + bossName : 'JEFE';
     var bossLeft = Math.max(0, run.bossAt - run.segmentTime);
     if (run.breatherTimer > 0) {
       return 'Siguiente ' + bossLabel + ' en ' +
@@ -1779,11 +1902,11 @@
           ? ' · INMUNE' : '');
     }
     if (mini && mini.state === 'alive') {
-      return 'MINI-JEFE · ' + mini.name + ' · JEFE en ' +
+      return 'ECO · ' + mini.name + ' · JEFE en ' +
         U.formatTime(Math.ceil(bossLeft));
     }
     if (mini && mini.state === 'pending') {
-      return 'MINI-JEFE en ' + U.formatTime(Math.ceil(mini.inSeconds)) +
+      return 'ECO en ' + U.formatTime(Math.ceil(mini.inSeconds)) +
         ' · ' + bossLabel + ' en ' + U.formatTime(Math.ceil(bossLeft));
     }
     return bossLabel + ' en ' + U.formatTime(Math.ceil(bossLeft));
@@ -1804,10 +1927,10 @@
     }
 
     /* Barra superior de encuentro, compacta y sin etiquetas duplicadas:
-       - Oleadas: línea de tiempo fina; cabecera MINI-JEFE (cuenta atrás
+       - Oleadas: línea de tiempo fina; cabecera ECO (cuenta atrás
          o ✓) a la izquierda y JEFE EN m:ss a la derecha; marcas ◆/✓ y
          ☠ como iconos sobre la línea.
-       - Mini-jefe vivo: la barra principal pasa a su vida y debajo
+       - Eco vivo: la barra principal pasa a su vida y debajo
          queda la línea de tiempo fina hasta el JEFE.
        - Jefe vivo: vida del JEFE con marcas de fase 66/33.
        Sin spoilers: si el Guardián nunca ha caído, antes de aparecer
@@ -1815,7 +1938,10 @@
     var progress = $('bossProgress');
     var mini = AV.engine.miniBossState ? AV.engine.miniBossState(run) : null;
     var revealed = !!run.bossRevealed;
-    var bossName = revealed || run.boss ? run.bossDef.name : '';
+    var weekly = run.mode === 'weekly';
+    /* Eco semanal sin derrotar: «ECO · ???» hasta que caiga. */
+    var bossName = weekly ? (revealed ? run.bossDef.name : '???')
+      : revealed || run.boss ? run.bossDef.name : '';
     var context = encounterContext(run);
     var bossLeft = Math.max(0, run.bossAt - run.segmentTime);
     var timelinePct = Math.max(0, Math.min(100,
@@ -1839,7 +1965,8 @@
       if (phase === 3) progress.classList.add('phase-3');
       if (immune) progress.classList.add('is-immune');
       setEncounterHead(
-        (run.bossDef.final ? '♛ JEFE' : 'JEFE'), false, bossName, context,
+        weekly ? 'ECO' : (run.bossDef.final ? '♛ JEFE' : 'JEFE'),
+        weekly, bossName, context,
         immune ? 'INMUNE · FASE ' + ['I', 'II', 'III'][phase - 1]
           : run.boss.shieldTimer > 0
             ? '🛡 ESCUDO · ' + Math.ceil(bossHpPct) + '%'
@@ -1849,49 +1976,60 @@
       $('bossProgressFill').style.width = bossHpPct.toFixed(1) + '%';
     } else if (run.bossDeath || run.bossDefeated) {
       progress.classList.add('is-done');
-      setEncounterHead('JEFE', false, bossName,
+      setEncounterHead(weekly ? 'ECO' : 'JEFE', weekly, bossName,
         context ? 'DERROTADO · ' + context : 'DERROTADO', '✓', '0%');
       $('bossProgressFill').style.width = '0%';
     } else if (run.breatherTimer > 0) {
       progress.classList.add('is-breather');
-      setEncounterHead('JEFE', false, bossName,
+      setEncounterHead(weekly ? 'ECO' : 'JEFE', weekly, bossName,
         context ? 'SIGUIENTE · ' + context : 'SIGUIENTE',
         'en ' + U.formatTime(Math.ceil(run.breatherTimer)), '');
       $('bossProgressFill').style.width = '0%';
     } else if (miniAlive) {
       var miniHpPct = Math.max(0, Math.min(100, mini.hpPct * 100));
       progress.classList.add('is-mini');
-      setEncounterHead('MINI-JEFE', true, mini.name, context,
+      setEncounterHead('ECO', true, mini.name, context,
         'JEFE EN ' + U.formatTime(Math.ceil(bossLeft)),
         Math.ceil(miniHpPct) + '%');
       $('bossProgressFill').style.width = miniHpPct.toFixed(1) + '%';
     } else {
-      /* Oleadas: la pastilla izquierda es el mini-jefe (cuenta atrás o
+      /* Oleadas: la pastilla izquierda es el Eco (cuenta atrás o
          ✓ si ya cayó) y la derecha, JEFE EN m:ss. Cada evento se nombra
          una sola vez; las marcas de la línea son solo iconos. */
       progress.classList.add('is-waves');
       var miniDoneWaves = mini && (mini.state === 'done' || mini.state === 'gone');
-      setEncounterHead(
-        miniDoneWaves ? 'MINI-JEFE ✓'
-          : mini && mini.state === 'pending'
-            ? 'MINI-JEFE · ' + U.formatTime(Math.ceil(mini.inSeconds))
-            : 'JEFE',
-        !!(mini && (miniDoneWaves || mini.state === 'pending')),
-        bossName, context,
-        'JEFE EN ' + U.formatTime(Math.ceil(bossLeft)), '');
+      if (weekly) {
+        /* Semanal: solo el Eco al final del descenso, con su cuenta atrás. */
+        setEncounterHead('ECO · ' + U.formatTime(Math.ceil(bossLeft)),
+          true, bossName, context, '', '');
+      } else {
+        setEncounterHead(
+          miniDoneWaves ? 'ECO ✓'
+            : mini && mini.state === 'pending'
+              ? 'ECO · ' + U.formatTime(Math.ceil(mini.inSeconds))
+              : 'JEFE',
+          !!(mini && (miniDoneWaves || mini.state === 'pending')),
+          bossName, context,
+          'JEFE EN ' + U.formatTime(Math.ceil(bossLeft)), '');
+      }
       $('bossProgressFill').style.width = timelinePct.toFixed(1) + '%';
     }
 
-    /* Marcas de la línea de tiempo. Al superar el mini-jefe queda ✓;
+    /* Marcas de la línea de tiempo. Al superar el Eco queda ✓;
        el siguiente evento pulsa. Con el jefe en pantalla se ocultan y
        quedan las etiquetas de fase bajo sus marcas 66/33. */
     var miniMark = $('miniBossMark');
     var bossMark = $('bossTimelineMark');
     var showMarks = !bossAlive && !run.bossDeath && !run.bossDefeated &&
-      run.breatherTimer <= 0 && !!mini;
-    miniMark.classList.toggle('hidden', !showMarks);
+      run.breatherTimer <= 0 && (weekly || !!mini);
+    miniMark.classList.toggle('hidden', !showMarks || weekly);
     bossMark.classList.toggle('hidden', !showMarks);
-    if (showMarks) {
+    if (showMarks && weekly) {
+      bossMark.classList.add('is-next');
+      bossMark.classList.remove('is-done', 'is-alive');
+      $('bossMarkIcon').textContent = '☾';
+      $('bossMarkLabel').textContent = '';
+    } else if (showMarks) {
       var miniDone = mini.state === 'done' || mini.state === 'gone';
       miniMark.style.left = 'calc(var(--encounter-side-pad) + ' +
         '(100% - (var(--encounter-side-pad) * 2)) * ' + mini.mark + ')';
@@ -1949,37 +2087,41 @@
     var lines = [];
     if (result.shards) {
       lines.push('<button class="reward-line shards currency-btn" type="button" data-currency="shards">✧ +' +
-        result.shards + ' esquirlas aseguradas</button>');
+        result.shards + ' esquirlas</button>');
     }
     if (result.voidFragments > 0) {
       lines.push('<button class="reward-line void currency-btn" type="button" data-currency="void">◆ +' +
-        result.voidFragments + ' Fragmentos del Vacío · ' +
-        (result.firstTime ? 'primera victoria' : 'repetida · un tercio') +
-        (result.difficulty && result.difficulty !== 'normal'
-          ? ' (' + AV.data.difficultyById(result.difficulty).name + ')'
+        result.voidFragments + ' Fragmentos · ' +
+        (result.weeklyVoid ? 'Eco, primera vez esta semana'
+          : result.firstTime ? 'primera vez' : 'repetida (⅓)') +
+        (result.difficulty && result.difficulty !== 'normal' &&
+            result.difficulty !== 'weekly'
+          ? ' · ' + AV.data.difficultyById(result.difficulty).name
           : '') + '</button>');
     }
     if (result.weeklyMilestone) {
-      lines.push('<div class="reward-line unlock">☾ Hito semanal: ' +
-        result.weeklyMilestone.guardians + ' Guardianes · ✧ +' +
-        result.weeklyMilestone.shards + ' extra</div>');
+      lines.push('<div class="reward-line unlock">☾ Hito: ' +
+        result.weeklyMilestone.guardians + ' Ecos · ✧ +' +
+        result.weeklyMilestone.shards + '</div>');
     }
     if (result.relic) {
-      lines.push('<div class="reward-line relic">♛ Reliquia recuperada: <strong>' +
+      lines.push('<div class="reward-line relic">♛ Reliquia: <strong>' +
         result.relic.name + '</strong><span>' + result.relic.desc + '</span></div>');
     }
     if (result.unlockedWorld) {
-      lines.push('<div class="reward-line unlock">▼ Nuevo mundo abierto: <strong>' +
-        result.unlockedWorld.name + '</strong> — ' + result.unlockedWorld.subtitle + '</div>');
+      lines.push('<div class="reward-line unlock">▼ Nuevo mundo: <strong>' +
+        result.unlockedWorld.name + '</strong></div>');
     }
     if (result.completedAll && !result.runCompleted) {
-      lines.push('<div class="reward-line unlock">★ Fin del descenso conocido. Has conquistado los 4 mundos.</div>');
+      lines.push('<div class="reward-line unlock">★ 4 mundos conquistados.</div>');
     }
     if (result.firstTime && result.difficulty === 'normal') {
-      lines.push('<div class="reward-line lore">☾ Nueva entrada en el Diario del Vacío</div>');
+      lines.push('<div class="reward-line lore">☾ Nueva entrada del Diario</div>');
     }
     if (result.bestiaryNew) {
-      lines.push('<div class="reward-line lore">☠ Nueva ficha en el Bestiario del Vacío</div>');
+      lines.push('<div class="reward-line lore">☠ ' +
+        (result.weeklyEco ? 'Nueva ficha de Eco en el Bestiario'
+          : 'Nueva ficha del Bestiario') + '</div>');
     }
     (result.masteryUnlocks || []).forEach(function (unlock) {
       lines.push('<div class="reward-line unlock">' + unlock.icon +
@@ -1989,10 +2131,10 @@
     });
     if (result.runCompleted) {
       lines.push('<div class="reward-line unlock">★ Run ' +
-        AV.data.difficultyById(result.difficulty).name + ' completada: los 16 Guardianes en una misma run' +
+        AV.data.difficultyById(result.difficulty).name + ' completada (16/16)' +
         (result.unlockedDifficulty
           ? '. Se abre <strong>' + AV.data.difficultyById(result.unlockedDifficulty).name + '</strong>'
-          : '. Ya es tu marca más alta') + '</div>');
+          : '') + '</div>');
     }
     return lines.join('');
   }
@@ -2003,29 +2145,38 @@
     var diffName = run.weekly ? 'Desafío semanal' : run.difficultyDef.name;
     $('victoryKicker').textContent = !next && result && result.runCompleted
       ? '★ RUN ' + diffName.toUpperCase() + ' COMPLETADA ★'
-      : run.bossDef.final ? '♛ SOBERANO DERROTADO · ' + diffName.toUpperCase() + ' ♛'
-      : 'GUARDIÁN DERROTADO · ' + diffName.toUpperCase();
+      : run.mode === 'weekly'
+        ? '☾ ECO DERROTADO · ' + diffName.toUpperCase() + ' ☾'
+        : run.bossDef.final ? '♛ SOBERANO DERROTADO · ' + diffName.toUpperCase() + ' ♛'
+        : 'GUARDIÁN DERROTADO · ' + diffName.toUpperCase();
     $('victoryTitle').textContent = '¡' + run.bossDef.name + ' ha caído!';
     $('victoryText').textContent = next
-      ? 'El botín ya es tuyo. Si sigues ahora, tu vida y tu build se quedan como están. Guardián ' +
-        run.bossesDefeatedInRun + ' de 16 en esta run.'
-      : result && result.runCompleted
-        ? 'El botín ya es tuyo. Has derrotado a los 16 Guardianes en una misma run ' + diffName + '.'
-        : 'El botín ya es tuyo. No queda ningún Guardián más hondo en esta run.';
+      ? 'Botín asegurado. ' +
+        (run.mode === 'weekly' ? 'Eco ' : 'Guardián ') +
+        run.bossesDefeatedInRun + '/16.'
+      : run.mode === 'weekly'
+        ? '16/16 Ecos. Botín asegurado.'
+        : '16/16 Guardianes. Botín asegurado.';
     $('victoryRewards').innerHTML = rewardLines(result);
     bindCurrencyButtons($('victoryRewards'));
     var hp = Math.max(0, Math.ceil(run.hp)) + ' / ' + Math.round(run.stats.maxHp);
     $('victoryNext').innerHTML = next
       ? '<span>Siguiente: <strong>' + (next.revealed ? next.boss.name : '???') +
         '</strong> · ' + next.world.name + ' · ' + diffName + '</span>' +
-        '<span>Tu vida: <strong>♥ ' + hp + '</strong> · Nvl ' + AV.engine.experienceLevel(run) + ' · Nivel del Errante ' + (result && result.wandererLevel ? result.wandererLevel : '—') + '</span>'
-      : '<span>Tu vida: <strong>♥ ' + hp + '</strong> · Nvl ' + AV.engine.experienceLevel(run) + ' · Nivel del Errante ' + (result && result.wandererLevel ? result.wandererLevel : '—') + '</span>';
+        '<span>♥ <strong>' + hp + '</strong> · Nvl ' + AV.engine.experienceLevel(run) + ' · Errante ' + (result && result.wandererLevel ? result.wandererLevel : '—') + '</span>'
+      : '<span>♥ <strong>' + hp + '</strong> · Nvl ' + AV.engine.experienceLevel(run) + ' · Errante ' + (result && result.wandererLevel ? result.wandererLevel : '—') + '</span>';
     $('victoryContinueBtn').classList.toggle('hidden', !next);
-    if (next) {
+    if (next && run.mode === 'weekly') {
+      /* Semanal: solo seguir descendiendo, sin Guardar progreso. */
       $('victoryContinueBtn').textContent = '▼ Seguir descendiendo';
+      $('victoryExitBtn').classList.add('hidden');
+    } else if (next) {
+      $('victoryContinueBtn').textContent = '▼ Seguir descendiendo';
+      $('victoryExitBtn').classList.remove('hidden');
       $('victoryExitBtn').textContent = '💾 Guardar progreso';
       $('victoryExitBtn').className = 'btn';
     } else {
+      $('victoryExitBtn').classList.remove('hidden');
       $('victoryExitBtn').textContent = 'Volver al menú';
       $('victoryExitBtn').className = 'btn btn-primary btn-big';
     }
@@ -2048,26 +2199,27 @@
       : endless ? 'El ciclo te ha vencido' : 'Has caído';
     if (summary.cause === 'victory') {
       $('endCause').textContent = weekly
-        ? 'Has derrotado a los 16 Guardianes del desafío de esta semana.'
-        : 'Has derrotado a los 16 Guardianes en una misma run ' +
-          summary.difficultyName + '. El botín ya es tuyo.';
+        ? '16/16 Ecos. Botín asegurado.'
+        : '16/16 Guardianes en ' + summary.difficultyName +
+          '. Botín asegurado.';
     } else if (summary.cause === 'flee') {
-      $('endCause').textContent =
-        'La run termina aquí. Lo asegurado de Guardianes anteriores se queda.';
+      $('endCause').textContent = 'Lo asegurado se queda.';
     } else if (endless) {
       $('endCause').textContent = summary.cyclesCleared > 0
-        ? 'Completaste ' + summary.cyclesCleared +
-          (summary.cyclesCleared === 1 ? ' ciclo' : ' ciclos') + ' contra ' + summary.bossName +
-          '. Lo asegurado es tuyo; el Guardián seguirá regresando más duro.'
+        ? summary.cyclesCleared +
+          (summary.cyclesCleared === 1 ? ' ciclo' : ' ciclos') +
+          ' contra ' + summary.bossName + '. Lo asegurado se queda.'
         : summary.bossName + ' aguantó el primer ciclo.';
     } else if (summary.bossesDefeated > 0) {
       $('endCause').textContent = 'Caíste ante ' +
-        (summary.bossRevealed ? summary.bossName : 'el Guardián') + ' en ' + summary.worldName +
-        ' (' + modeName + '). La run termina aquí: lo asegurado de Guardianes anteriores se queda y el botín de este descenso se pierde.';
+        (summary.bossRevealed ? summary.bossName
+          : weekly ? 'un Eco del Vacío' : 'el Guardián') +
+        '. Lo asegurado se queda; este descenso se pierde.';
     } else {
-      $('endCause').textContent = (summary.bossRevealed ? summary.bossName : 'El Guardián') +
-        ' sigue guardando ' + summary.worldName +
-        '. Sin derrotarlo no hay Fragmentos del Vacío ni botín de este descenso.';
+      $('endCause').textContent =
+        (summary.bossRevealed ? summary.bossName
+          : weekly ? 'Un Eco del Vacío' : 'El Guardián') +
+        ' sigue en ' + summary.worldName + '. Sin botín de este descenso.';
     }
     /* Quién y con qué rama/aspecto. */
     var who = $('endWho');
@@ -2094,7 +2246,7 @@
             summary.mastery.next.name : '') + '</div>';
     }
     if (summary.secondLightRevived) {
-      unlocks += '<div class="reward-line unlock">☀ La Segunda Luz te revivió una vez y se consumió.</div>';
+      unlocks += '<div class="reward-line unlock">☀ Segunda Luz usada.</div>';
     }
     if (summary.cause === 'death' &&
         (summary.lostShards > 0 || summary.lostVoid > 0 || summary.lostRelic)) {
@@ -2102,9 +2254,8 @@
       if (summary.lostShards > 0) lostBits.push('✧ ' + summary.lostShards + ' esquirlas');
       if (summary.lostVoid > 0) lostBits.push('◆ ' + summary.lostVoid + ' Fragmentos del Vacío');
       if (summary.lostRelic) lostBits.push('♛ ' + summary.lostRelic);
-      unlocks += '<div class="reward-line lost">Botín perdido: ' + lostBits.join(' · ') +
-        ' del descenso donde caíste. Tu Nivel del Errante ' + summary.wandererLevel +
-        ' y lo ya asegurado se quedan.</div>';
+      unlocks += '<div class="reward-line lost">Perdido: ' +
+        lostBits.join(' · ') + '. Lo asegurado se queda.</div>';
     }
     if (endless && summary.endlessRecord && summary.endlessRecord.bestCycle > 0) {
       unlocks += '<div class="reward-line unlock">∞ Récord contra ' + summary.bossName +
@@ -2129,9 +2280,9 @@
     $('endStats').innerHTML =
       statBox(endless ? summary.cyclesCleared
           : summary.bossesDefeated + '/16',
-        endless ? 'Ciclos' : 'Guardianes') +
+        endless ? 'Ciclos' : weekly ? 'Ecos' : 'Guardianes') +
       statBox(summary.kills, 'Enemigos') +
-      statBox(summary.miniBossKills || 0, 'Mini-jefes') +
+      statBox(summary.miniBossKills || 0, 'Ecos') +
       statBox(summary.damageDealt || 0, 'Daño hecho') +
       statBox(U.formatTime(summary.time), 'Tiempo') +
       statBox('Nvl ' + (summary.experienceLevel || (summary.runUpgrades + 1)),
@@ -2140,7 +2291,7 @@
     if (recordEl) {
       if (weekly && summary.weekly) {
         recordEl.innerHTML = '☾ Récord semanal: <strong>' +
-          summary.weekly.bestGuardians + '/16 Guardianes</strong> · ' +
+          summary.weekly.bestGuardians + '/16 Ecos</strong> · ' +
           U.formatTime(summary.weekly.bestTime);
         recordEl.classList.remove('hidden');
       } else if (summary.record) {

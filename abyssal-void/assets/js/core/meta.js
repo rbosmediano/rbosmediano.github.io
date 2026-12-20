@@ -419,28 +419,28 @@
   /* ---------------- Desafío semanal ---------------- */
   var WEEKLY_MODIFIERS = [
     { id: 'rapidos', name: 'Enemigos rápidos', icon: '➤',
-      desc: 'Las criaturas se mueven un 18% más rápido.',
+      desc: 'Criaturas +18% de velocidad.',
       mods: { enemySpeedMult: 1.18 } },
     { id: 'duros', name: 'Piel dura', icon: '♜',
-      desc: 'Las criaturas tienen un 25% más de vida.',
+      desc: 'Criaturas +25% de vida.',
       mods: { enemyHpMult: 1.25 } },
     { id: 'elites', name: 'Corte de élites', icon: '★',
-      desc: 'Las élites llegan casi el doble de a menudo.',
+      desc: 'Élites casi el doble.',
       mods: { eliteEveryMult: 0.55 } },
     { id: 'luz-escasa', name: 'Luz escasa', icon: '♥',
-      desc: 'Los corazones y la curación del mini-jefe curan la mitad.',
+      desc: 'Los corazones curan la mitad.',
       mods: { healMult: 0.5 } },
     { id: 'cartas', name: 'Cartas del Vacío', icon: '✦',
-      desc: 'Empiezas eligiendo 1 carta extra y con +1 cambio de cartas.',
+      desc: '+1 carta inicial y +1 cambio.',
       mods: { startingCards: 1, rerolls: 1 } },
     { id: 'botin', name: 'Botín generoso', icon: '✧',
-      desc: 'Ganas un 50% más de esquirlas.',
+      desc: '+50% de esquirlas ✧.',
       mods: { shardMult: 1.5 } },
-    { id: 'furiosos', name: 'Guardianes furiosos', icon: '☠',
-      desc: 'Guardianes con +10% de vida y +15% de daño.',
+    { id: 'furiosos', name: 'Ecos furiosos', icon: '☠',
+      desc: 'Ecos +10% de vida y +15% de daño.',
       mods: { bossHpMult: 1.10, bossDamageMult: 1.15 } },
     { id: 'gemas', name: 'Gemas hambrientas', icon: '◎',
-      desc: 'Las gemas dan un 20% menos de experiencia, pero +30% de esquirlas.',
+      desc: '-20% de XP, +30% de esquirlas ✧.',
       mods: { xpMult: 0.8, shardMult: 1.3 } }
   ];
   var WEEKLY_NAMES = ['Semana del Hambre', 'Semana de la Marea Negra',
@@ -448,6 +448,10 @@
     'Semana del Eclipse', 'Semana de la Sal', 'Semana del Jardín'];
   /* Hitos semanales v0.11.0: total 400 ✧ una vez por semana, un
      empujón sin superar a una run normal completa. */
+  /* Fragmentos del semanal (v0.12.8): cada Eco da ◆ 20 la primera
+     vez que cae esa semana (8 Ecos = ◆ 160); repetirlo esa semana
+     da solo esquirlas. La semana siguiente se reinicia. */
+  var WEEKLY_ECO_VOID = 20;
   var WEEKLY_MILESTONES = [
     { guardians: 4, shards: 30 },
     { guardians: 8, shards: 60 },
@@ -486,10 +490,19 @@
     while (modifiers.length < 3 && pool.length) {
       modifiers.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
     }
+    /* Ecos del Vacío de la semana: los 8 en orden rotado por la
+       semilla; el descenso i del desafío se enfrenta a ecos[i % 8],
+       así que cada Eco sale dos veces en los 16 descensos. */
+    var ecoPool = (AV.WEEKLY_ECOS || []).map(function (eco) { return eco.id; });
+    var ecos = [];
+    while (ecoPool.length) {
+      ecos.push(ecoPool.splice(Math.floor(rng() * ecoPool.length), 1)[0]);
+    }
     return {
       weekKey: weekKey, seed: seed,
       name: WEEKLY_NAMES[seed % WEEKLY_NAMES.length],
       modifiers: modifiers,
+      ecos: ecos,
       milestones: WEEKLY_MILESTONES.slice()
     };
   }
@@ -517,9 +530,10 @@
   function weeklyState(save, challenge) {
     if (!save.weekly || save.weekly.weekKey !== challenge.weekKey) {
       save.weekly = { weekKey: challenge.weekKey, bestGuardians: 0,
-        bestTime: 0, milestones: {}, runs: 0 };
+        bestTime: 0, milestones: {}, voidClaimed: {}, runs: 0 };
     }
     if (!save.weekly.milestones) save.weekly.milestones = {};
+    if (!save.weekly.voidClaimed) save.weekly.voidClaimed = {};
     return save.weekly;
   }
 
@@ -537,6 +551,35 @@
     });
     if (shards > 0) save.shards += shards;
     return { shards: shards, reached: reached };
+  }
+
+  /* ◆ que quedan por cobrar esta semana (sin tocar el guardado). */
+  function weeklyVoidRemaining(save, challenge) {
+    var total = WEEKLY_ECO_VOID * (AV.WEEKLY_ECOS || []).length;
+    if (!save.weekly || save.weekly.weekKey !== challenge.weekKey ||
+        !save.weekly.voidClaimed) return total;
+    var claimed = 0;
+    (AV.WEEKLY_ECOS || []).forEach(function (eco) {
+      if (save.weekly.voidClaimed[eco.id]) claimed += 1;
+    });
+    return Math.max(0, total - claimed * WEEKLY_ECO_VOID);
+  }
+
+  /* Cobra los ◆ de un Eco: solo la primera vez esa semana. Queda
+     marcado al momento, así que morir después no lo quita. */
+  function claimWeeklyEcoVoid(save, challenge, ecoId) {
+    var known = (AV.WEEKLY_ECOS || []).some(function (eco) {
+      return eco.id === ecoId;
+    });
+    if (!known || !challenge) return 0;
+    var state = weeklyState(save, challenge);
+    if (state.voidClaimed[ecoId]) return 0;
+    state.voidClaimed[ecoId] = true;
+    save.voidFragments = (save.voidFragments || 0) + WEEKLY_ECO_VOID;
+    if (save.stats) {
+      save.stats.totalVoid = (save.stats.totalVoid || 0) + WEEKLY_ECO_VOID;
+    }
+    return WEEKLY_ECO_VOID;
   }
 
   function recordWeekly(save, challenge, guardians, time) {
@@ -596,7 +639,7 @@
 
 
   /* ---------------- Maestría por Errante (v0.12.0) ----------------
-     Marcas por jugar a cada Errante: Guardianes, mini-jefes, fusiones,
+     Marcas por jugar a cada Errante: Guardianes, Ecos, fusiones,
      runs completadas y dificultades completadas. Niveles Bronce /
      Plata / Oro / Vacío con recompensa única (esquirlas/fragmentos y
      título en Vacío), sin poder: nunca rompe el equilibrio. */
@@ -677,7 +720,7 @@
       marks: [
         { id: 'guardians', icon: '☠', label: 'Guardianes caídos',
           value: entry.guardians || 0, pointsEach: 2 },
-        { id: 'miniBosses', icon: '◆', label: 'Mini-jefes derrotados',
+        { id: 'miniBosses', icon: '◆', label: 'Ecos derrotados',
           value: entry.miniBosses || 0, pointsEach: 1 },
         { id: 'fusions', icon: '✦', label: 'Fusiones logradas',
           value: entry.fusions || 0, pointsEach: 3 },
@@ -744,9 +787,12 @@
     recommendedFor: recommendedFor, isRecommended: isRecommended,
     encodeBuild: encodeBuild, decodeBuild: decodeBuild,
     WEEKLY_MODIFIERS: WEEKLY_MODIFIERS, WEEKLY_MILESTONES: WEEKLY_MILESTONES,
+    WEEKLY_ECO_VOID: WEEKLY_ECO_VOID,
     weekKeyFor: weekKeyFor, weeklyForKey: weeklyForKey,
     weeklyChallenge: weeklyChallenge, weeklyMods: weeklyMods,
     weeklyState: weeklyState, claimWeeklyMilestones: claimWeeklyMilestones,
+    weeklyVoidRemaining: weeklyVoidRemaining,
+    claimWeeklyEcoVoid: claimWeeklyEcoVoid,
     recordWeekly: recordWeekly,
     emptyRunRecords: emptyRunRecords, recordRun: recordRun,
     MASTERY_TIERS: MASTERY_TIERS, emptyMastery: emptyMastery,

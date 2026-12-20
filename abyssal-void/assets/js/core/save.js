@@ -230,8 +230,11 @@
     var world = AV.data.worldById(raw.worldId);
     var boss = world && AV.data.bossById(raw.worldId, raw.bossId);
     if (!world || !boss) return null;
-    /* El Desafío semanal recorre los 16 aunque el mundo siga sellado en
-       la progresión normal: su checkpoint no exige desbloqueo. */
+    /* Checkpoint semanal de versiones anteriores (desde v0.12.7 el
+       desafío no se guarda y es independiente del Continuar Run):
+       recorría los 16 aunque el mundo siguiera sellado en la
+       progresión normal, así que no exige desbloqueo. Se reanuda una
+       sola vez y se consume al entrar (ver main.js). */
     var weekly = raw.weekly === true;
     var weekKey = weekly && typeof raw.weekKey === 'string' &&
       /^\d{4}-W\d{2}$/.test(raw.weekKey) ? raw.weekKey : null;
@@ -395,7 +398,9 @@
 
     save.lore = boolMap(raw.lore, AV.LORE.map(function (e) { return e.id; }));
     save.lore.intro = true;
-    var bestiaryIds = AV.BESTIARY_COMMON.map(function (e) { return e.id; }).concat(bossIds);
+    var bestiaryIds = AV.BESTIARY_COMMON.map(function (e) { return e.id; })
+      .concat(bossIds)
+      .concat((AV.WEEKLY_ECOS || []).map(function (eco) { return eco.id; }));
     save.bestiary = boolMap(raw.bestiary, bestiaryIds);
     /* Migración: un Guardián ya derrotado ya está descubierto. */
     bossIds.forEach(function (id) { if (save.defeatedBosses[id]) save.bestiary[id] = true; });
@@ -490,11 +495,19 @@
           if (raw.weekly.milestones[g]) milestones[g] = true;
         });
       }
+      var voidClaimed = {};
+      if (raw.weekly.voidClaimed &&
+          typeof raw.weekly.voidClaimed === 'object') {
+        (AV.WEEKLY_ECOS || []).forEach(function (eco) {
+          if (raw.weekly.voidClaimed[eco.id]) voidClaimed[eco.id] = true;
+        });
+      }
       save.weekly = {
         weekKey: raw.weekly.weekKey,
         bestGuardians: Math.min(16, Math.floor(num(raw.weekly.bestGuardians, 0))),
         bestTime: num(raw.weekly.bestTime, 0),
         milestones: milestones,
+        voidClaimed: voidClaimed,
         runs: Math.floor(num(raw.weekly.runs, 0))
       };
     }

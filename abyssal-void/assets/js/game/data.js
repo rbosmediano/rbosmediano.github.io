@@ -191,6 +191,75 @@
       desc: 'La voz pequeña del hambre: embiste y anuncia púas en círculo.' }
   };
 
+  /* ---------------- Ecos del Vacío (v0.12.7) ----------------
+     Jefes exclusivos del Desafío semanal: ecos de los caídos que el
+     Vacío devuelve cada semana, en lugar de los Guardianes. Rotan
+     según la semilla de la semana en los 16 descensos del desafío
+     (cada Eco sale dos veces, más duro la segunda). Derrotarlos no
+     revela ni desbloquea Guardianes ni da reliquias; da ◆ solo la
+     primera vez que cae esa semana (meta.js) y no toca
+     el Continuar Run; solo revela su ficha en el Bestiario (Ecos).
+     hpMult/damageMult se aplican sobre el Guardián de ese descenso
+     para mantener el equilibrio de cada tramo. */
+  AV.WEEKLY_ECOS = [
+    { id: 'campana-ahogada', name: 'La Campana Ahogada',
+      title: 'Eco del puerto hundido', shape: 'bell', icon: '♪',
+      desc: 'Campanadas que salen en anillos y charcos que te frenan',
+      bestiaryDesc: 'La campana del puerto siguió sonando bajo el agua negra. Cada campanada es un anillo que te busca; su eco, un charco que te frena.',
+      patterns: ['radial', 'slow'], signature: 'campanada-sumergida',
+      radialCount: 12, color: '#38bdf8', color2: '#0c2a4a',
+      hpMult: 0.88, damageMult: 0.92, speed: 66, radius: 52 },
+    { id: 'cartografo-ciego', name: 'El Cartógrafo Ciego',
+      title: 'Eco de las rutas borradas', shape: 'compass', icon: '✦',
+      desc: 'Rutas de luz que se cruzan y pilares en cruz',
+      bestiaryDesc: 'Dibujó los mapas de los mundos caídos y el Vacío le borró los ojos. Ahora traza las rutas sobre ti, a ciegas, con luz.',
+      patterns: ['radial', 'shards'], signature: 'rutas-borradas',
+      radialCount: 10, color: '#fbbf24', color2: '#451a03',
+      hpMult: 0.84, damageMult: 0.95, speed: 70, radius: 48 },
+    { id: 'sembradora-dientes', name: 'La Sembradora de Dientes',
+      title: 'Eco del jardín de huesos', shape: 'maw-plant', icon: '❀',
+      desc: 'Siembra dientes que explotan y brotes que muerden',
+      bestiaryDesc: 'Sembraba el jardín real con las manos desnudas. El Vacío le dio semillas con dientes, y ella sigue sembrando donde pisas.',
+      patterns: ['pools', 'summon'], signature: 'siembra-de-dientes',
+      summonType: 'chaser', color: '#a3e635', color2: '#1a2e05',
+      hpMult: 0.9, damageMult: 0.9, speed: 62, radius: 54 },
+    { id: 'relojero-hueco', name: 'El Relojero Hueco',
+      title: 'Eco de la hora rota', shape: 'clock', icon: '◷',
+      desc: 'Agujas que barren en espiral y una hora que no pasa',
+      bestiaryDesc: 'Arreglaba el reloj de la Ciudad de Cristal cuando el tiempo se rompió. Su pecho marca una hora que ya no existe, y sus agujas cortan.',
+      patterns: ['spiral'], signature: 'hora-rota', spiralArms: 2,
+      color: '#e2e8f0', color2: '#1e293b',
+      hpMult: 0.86, damageMult: 0.94, speed: 74, radius: 50 },
+    { id: 'duquesa-humo', name: 'La Duquesa de Humo',
+      title: 'Eco del salón quemado', shape: 'smoke', icon: '☾',
+      desc: 'Se deshace en humo, aparece a tu espalda y abanica púas',
+      bestiaryDesc: 'Bailó en el último salón de la Costa mientras ardía. El humo la guardó entera: abanico, velo y una risa que llega antes que ella.',
+      patterns: ['teleport', 'radial'], signature: 'velo-de-humo',
+      radialCount: 12, teleportCd: 4.4, color: '#c4b5fd', color2: '#2e1065',
+      hpMult: 0.82, damageMult: 0.96, speed: 84, radius: 46 },
+    { id: 'arponero-sin-mar', name: 'El Arponero Sin Mar',
+      title: 'Eco de la última marea', shape: 'harpoon', icon: '⚓',
+      desc: 'Arpón con cadena, embestida y olas de salitre',
+      bestiaryDesc: 'Cazaba leviatanes cuando el mar se apagó. Sin mar que cazar, su arpón busca la última luz que se mueve: la tuya.',
+      patterns: ['charge'], signature: 'arpon-de-marea',
+      chargeSpeed: 520, chargeCd: 3.6, color: '#2dd4bf', color2: '#04201d',
+      hpMult: 0.92, damageMult: 0.98, speed: 82, radius: 50 },
+    { id: 'vidriero-ciego', name: 'El Vidriero Ciego',
+      title: 'Eco del taller de cristal', shape: 'glass', icon: '◇',
+      desc: 'Lluvia de vidrio, escudo de espejo y esquirlas que rebotan',
+      bestiaryDesc: 'Soplaba el cristal de las ventanas de la Ciudad. El Vacío le llenó los pulmones de esquirlas: cada soplido suyo es una lluvia que corta.',
+      patterns: ['shield', 'shards'], signature: 'lluvia-de-vidrio',
+      color: '#67e8f9', color2: '#083344',
+      hpMult: 0.87, damageMult: 0.93, speed: 64, radius: 52 },
+    { id: 'cantor-del-fondo', name: 'El Cantor del Fondo',
+      title: 'Eco de la última canción', shape: 'singer', icon: '◉',
+      desc: 'Su canto te arrastra y sus notas salen en anillos',
+      bestiaryDesc: 'Cantaba en el coro del Corazón del Vacío cuando el hambre aprendió a escuchar. Su canción tira de ti como una marea con nombre.',
+      patterns: ['gravity', 'radial'], signature: 'canto-del-fondo',
+      radialCount: 14, color: '#f472b6', color2: '#500724',
+      hpMult: 0.94, damageMult: 0.97, speed: 68, radius: 56 }
+  ];
+
   /* ---------------- Diario del Vacío (lore desbloqueable) ----------------
      id: 'intro', id de jefe, 'char-<id>' o 'epilogo'. */
   AV.LORE = [
@@ -288,27 +357,27 @@
      Pesadilla +125%) y repetidas a un tercio. */
   AV.DIFFICULTIES = [
     { id: 'normal', name: 'Normal', icon: '▼',
-      desc: 'Run completa: los 16 Guardianes en orden, con tu vida y tu build.',
+      desc: '16 Guardianes en orden.',
       scale: { hp: 1, damage: 1, speed: 1, shot: 1, shotSpeed: 1, patternRate: 1,
         radialBonus: 0, summonBonus: 0, spawn: 1, waveHp: 1, waveDamage: 1,
         waveSpeed: 1, gravity: 1, xp: 1, eliteFirst: 42, eliteEvery: 60 },
       voidBonus: 0, shardMult: 1 },
     { id: 'hard', name: 'Difícil', icon: '⚔',
-      desc: 'Run completa mucho más dura: oleadas y Guardianes con patrones casi sin pausa, élites y furia final.',
+      desc: 'Mucho más duro: patrones casi sin pausa y élites.',
       scale: { hp: 1.34, damage: 1.42, speed: 1.13, shot: 1.4, shotSpeed: 1.17,
         patternRate: 0.64, radialBonus: 6, summonBonus: 2, spawn: 0.94,
         waveHp: 1.12, waveDamage: 1.08, waveSpeed: 1.09, gravity: 1.26, xp: 0.85,
         eliteFirst: 36, eliteEvery: 46 },
       voidBonus: 0.75, shardMult: 1.5 },
     { id: 'nightmare', name: 'Pesadilla', icon: '☠',
-      desc: 'Run completa en su peor versión: patrones densísimos, élites sin respiro y furia final. Solo para valientes.',
+      desc: 'Patrones densísimos y élites sin respiro.',
       scale: { hp: 1.78, damage: 1.72, speed: 1.22, shot: 1.62, shotSpeed: 1.3,
         patternRate: 0.5, radialBonus: 12, summonBonus: 4, spawn: 0.82,
         waveHp: 1.26, waveDamage: 1.2, waveSpeed: 1.15, gravity: 1.48, xp: 0.75,
         eliteFirst: 30, eliteEvery: 38 },
       voidBonus: 1.25, shardMult: 1.85 },
     { id: 'endless', name: 'Infinito', icon: '∞',
-      desc: 'Ciclos sin fin contra este Guardián, cada vez más duro. Esquirlas y récord, sin ◆.',
+      desc: 'Ciclos cada vez más duros. Solo ✧ y récord.',
       scale: null, voidBonus: 0, shardMult: 1 }
   ];
 
@@ -342,10 +411,17 @@
     for (var i = 0; i < AV.RELICS.length; i++) if (AV.RELICS[i].id === id) return AV.RELICS[i];
     return null;
   }
+  function weeklyEcoById(id) {
+    for (var i = 0; i < AV.WEEKLY_ECOS.length; i++) {
+      if (AV.WEEKLY_ECOS[i].id === id) return AV.WEEKLY_ECOS[i];
+    }
+    return null;
+  }
 
   AV.data = {
     worldById: worldById, worldIndex: worldIndex, bossById: bossById,
     characterById: characterById, relicById: relicById,
+    weeklyEcoById: weeklyEcoById,
     difficultyById: difficultyById
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = AV;
