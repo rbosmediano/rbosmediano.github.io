@@ -400,6 +400,10 @@
     save.lore.intro = true;
     var bestiaryIds = AV.BESTIARY_COMMON.map(function (e) { return e.id; })
       .concat(bossIds)
+      .concat(AV.WORLDS.map(function (w) {
+        return AV.MINI_BOSSES && AV.MINI_BOSSES[w.id]
+          ? AV.MINI_BOSSES[w.id].id : null;
+      }).filter(Boolean)) /* Ecos Hundidos */
       .concat((AV.WEEKLY_ECOS || []).map(function (eco) { return eco.id; }));
     save.bestiary = boolMap(raw.bestiary, bestiaryIds);
     /* Migración: un Guardián ya derrotado ya está descubierto. */

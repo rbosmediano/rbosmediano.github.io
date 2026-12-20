@@ -576,6 +576,40 @@
           '<circle cx="32" cy="36" r="11.5" fill="#000" stroke="' + gold + '" stroke-width="2.6"/>' +
           '<circle cx="16" cy="24" r="2.2" fill="' + c + '"/><circle cx="48" cy="24" r="2.2" fill="' + c + '"/>';
         break;
+      case 'bruto-ceniza':
+        art = '<path d="M14 58 L18 34 L12 24 L24 18 L28 8 L38 8 L44 18 L54 25 L47 35 L50 58 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<path d="M18 34 L30 27 L38 35 L47 35 L43 47 L28 52 L20 45 Z" fill="' + c + '" opacity=".72"/>' +
+          '<circle cx="27" cy="24" r="2.6" fill="' + gold + '"/><circle cx="40" cy="24" r="2.6" fill="' + gold + '"/>' +
+          '<path d="M25 39 L31 44 L36 38 L42 44" stroke="#fff7ed" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+          '<path d="M12 16 L18 7 L20 18 M50 14 L57 6 L55 19 M32 7 L35 1 L39 8" fill="' + c + '"/>' +
+          '<circle cx="20" cy="52" r="2.4" fill="' + gold + '"/><circle cx="45" cy="53" r="2" fill="' + gold + '"/>';
+        break;
+      case 'raiz-hambrienta':
+        art = '<path d="M32 58 Q28 42 32 30 Q36 42 32 58 M32 48 Q18 46 10 56 M32 42 Q47 40 55 51 M31 36 Q17 32 9 22 M34 34 Q48 29 56 18" stroke="' + (locked ? '#334155' : '#3f6212') + '" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="32" cy="25" rx="15" ry="13" fill="' + dark + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<ellipse cx="32" cy="28" rx="9" ry="6" fill="#0c1a02"/>' +
+          '<path d="M24 24 L27 30 L30 24 L33 30 L36 24 L39 30 L41 24" stroke="' + pale + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="25" cy="18" r="2.4" fill="' + gold + '"/><circle cx="39" cy="18" r="2.4" fill="' + gold + '"/>' +
+          '<ellipse cx="18" cy="12" rx="7" ry="3.4" fill="' + c + '" transform="rotate(-34 18 12)"/>' +
+          '<ellipse cx="46" cy="10" rx="7" ry="3.4" fill="' + c + '" transform="rotate(30 46 10)"/>';
+        break;
+      case 'duelista-menor':
+        art = '<path d="M18 54 L8 18 M46 54 L56 18" stroke="' + (locked ? '#64748b' : '#e0f2fe') + '" stroke-width="3.2" stroke-linecap="round"/>' +
+          '<path d="M32 18 Q47 24 45 41 L50 60 L39 54 L32 62 L25 54 L14 60 L19 41 Q17 24 32 18 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<path d="M32 5 L42 17 L32 29 L22 17 Z" fill="' + (locked ? '#1e293b' : 'rgba(224,242,254,.92)') + '" stroke="' + c + '" stroke-width="2.4"/>' +
+          '<path d="M32 5 L32 29 L22 17 Z" fill="' + c + '" opacity=".55"/>' +
+          '<circle cx="27" cy="16" r="1.9" fill="#164e63"/><circle cx="37" cy="16" r="1.9" fill="#164e63"/>' +
+          '<path d="M32 38 L39 47 L32 57 L25 47 Z" fill="' + c + '"/>';
+        break;
+      case 'heraldo-menor':
+        art = '<ellipse cx="32" cy="40" rx="27" ry="9" fill="none" stroke="' + c + '" stroke-width="2.8" opacity=".8" transform="rotate(-14 32 40)"/>' +
+          '<path d="M32 16 Q48 22 46 41 L51 60 L39 54 L32 62 L25 54 L13 60 L18 41 Q16 22 32 16 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<path d="M32 4 Q44 9 42 23 Q39 31 32 29 Q25 31 22 23 Q20 9 32 4 Z" fill="' + (locked ? '#1e293b' : '#500724') + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<circle cx="27" cy="18" r="2.1" fill="' + pale + '"/><circle cx="37" cy="18" r="2.1" fill="' + pale + '"/>' +
+          '<ellipse cx="32" cy="25" rx="3" ry="4.4" fill="#12020a" stroke="' + c + '" stroke-width="1.6"/>' +
+          '<circle cx="32" cy="46" r="8" fill="#03010a" stroke="' + gold + '" stroke-width="2.2"/>' +
+          '<circle cx="32" cy="46" r="2.6" fill="' + c + '"/>';
+        break;
       case 'campana-ahogada':
         art = '<path d="M32 6 L32 12" stroke="' + (locked ? '#64748b' : '#94a3b8') + '" stroke-width="3.4" stroke-linecap="round"/>' +
           '<circle cx="32" cy="14" r="4" fill="none" stroke="' + c + '" stroke-width="2.6"/>' +
@@ -881,6 +915,7 @@
     $('worldsSub').textContent = '16 Guardianes en orden con Empezar Run.';
     $('worldDetail').classList.add('hidden');
     $('worldsActions').classList.remove('hidden');
+    $('worldDetailBackBtn').classList.add('hidden');
     var list = $('worldList');
     list.classList.remove('hidden');
     list.innerHTML = '';
@@ -920,19 +955,17 @@
     $('worldsSub').textContent = world.subtitle + ' · Reliquia del Soberano: ' +
       relic.icon + ' ' + relic.name + (save.relics[relic.id] ? ' (obtenida)' : '') + ' — ' + relic.desc;
     $('worldList').classList.add('hidden');
-    /* En la lista de Guardianes no hay botones inferiores: se vuelve
-       con «← Todos los mundos» y la run se empieza desde Mundos. */
+    /* En la lista de Guardianes, «← Todos los mundos» va debajo del
+       panel, como el botón Volver: siempre visible, sin tapar la
+       lista. La run se empieza desde Mundos. */
     $('worldsActions').classList.add('hidden');
+    var back = $('worldDetailBackBtn');
+    back.textContent = '← Todos los mundos';
+    back.onclick = onBackToWorlds;
+    back.classList.remove('hidden');
     var detail = $('worldDetail');
     detail.classList.remove('hidden');
     detail.innerHTML = '';
-
-    var back = document.createElement('button');
-    back.type = 'button';
-    back.className = 'btn btn-ghost back-link';
-    back.textContent = '← Todos los mundos';
-    back.addEventListener('click', onBackToWorlds);
-    detail.appendChild(back);
 
     world.bosses.forEach(function (boss, bi) {
       var state = P.bossState(save, wi, bi);
@@ -1094,7 +1127,9 @@
     save = bestiarySave;
     if (!save) return;
     var creatureTotal = 0, creatureFound = 0, bossTotal = 0, bossFound = 0;
-    var ecoTotal = (AV.WEEKLY_ECOS || []).length, ecoFound = 0;
+    var sunkTotal = AV.WORLDS.length, sunkFound = 0;
+    var voidTotal = (AV.WEEKLY_ECOS || []).length, voidFound = 0;
+    var ecoTotal = sunkTotal + voidTotal, ecoFound = 0;
     AV.BESTIARY_COMMON.forEach(function (entry) {
       if (entry.kind === 'elite') {
         creatureTotal += 1;
@@ -1112,9 +1147,14 @@
         if (P.isBossRevealed(save, boss.id)) bossFound += 1;
       });
     });
-    (AV.WEEKLY_ECOS || []).forEach(function (eco) {
-      if (P.isEcoRevealed(save, eco.id)) ecoFound += 1;
+    AV.WORLDS.forEach(function (world) {
+      var sunk = P.sunkEcoForWorld(world.id);
+      if (sunk && P.isSunkEcoRevealed(save, sunk.id)) sunkFound += 1;
     });
+    (AV.WEEKLY_ECOS || []).forEach(function (eco) {
+      if (P.isEcoRevealed(save, eco.id)) voidFound += 1;
+    });
+    ecoFound = sunkFound + voidFound;
     document.querySelectorAll('[data-bestiary-tab]').forEach(function (btn) {
       var active = btn.dataset.bestiaryTab === bestiaryTab;
       btn.classList.toggle('active', active);
@@ -1130,7 +1170,7 @@
         ' Guardianes descubiertos. Cada uno muestra su verdadera forma solo cuando cae.'
       : bestiaryTab === 'ecos'
         ? ecoFound + ' de ' + ecoTotal +
-          ' Ecos del Vacío descubiertos. Solo aparecen en el Desafío semanal.'
+          ' Ecos descubiertos. Hundidos en run normal; del Vacío en el Desafío semanal.'
         : creatureFound + ' de ' + creatureTotal +
           ' criaturas descubiertas. Cada variante se revela al derrotarla en su mundo.';
     var list = $('bestiaryList');
@@ -1141,6 +1181,15 @@
       h.className = 'bestiary-group';
       h.textContent = text;
       list.appendChild(h);
+    }
+    /* Nombre del grupo de Ecos y, debajo, qué lo distingue. */
+    function ecoGroupHead(name, desc, found, total) {
+      var head = document.createElement('div');
+      head.className = 'bestiary-eco-head';
+      head.innerHTML = '<h3 class="bestiary-group">' + name + ' · ' +
+        found + ' de ' + total + '</h3>' +
+        '<p class="bestiary-group-desc">' + desc + '</p>';
+      list.appendChild(head);
     }
     function card(svg, name, sub, desc, open, accent, extraHtml) {
       var div = document.createElement('div');
@@ -1190,7 +1239,26 @@
         eliteOpen, eliteOpen ? '#fbbf24' : '#475569');
     }
     } else if (bestiaryTab === 'ecos') {
-    groupTitle('Ecos del Vacío · ' + ecoFound + ' de ' + ecoTotal);
+    /* Dos tipos de Eco, cada uno con su descripción: Hundidos en run
+       normal, por mundo; del Vacío solo en el Desafío semanal. */
+    ecoGroupHead('Ecos Hundidos',
+      'Salen a mitad de cada descenso en una run normal.',
+      sunkFound, sunkTotal);
+    AV.WORLDS.forEach(function (world) {
+      var sunk = P.sunkEcoForWorld(world.id);
+      if (!sunk) return;
+      var open = P.isSunkEcoRevealed(save, sunk.id);
+      groupTitle('Ecos Hundidos · ' + world.name + ' · ' +
+        (open ? 1 : 0) + ' de 1');
+      card(open ? bossSvg(sunk, world, false) : mysterySvg(),
+        sunk.name, sunk.title,
+        open ? sunk.desc
+          : 'Derrótalo a mitad de un descenso en este mundo para revelar su ficha.',
+        open, open ? sunk.color : '#475569');
+    });
+    ecoGroupHead('Ecos del Vacío',
+      'Solo en el Desafío semanal. Rotan cada semana.',
+      voidFound, voidTotal);
     (AV.WEEKLY_ECOS || []).forEach(function (eco) {
       var open = P.isEcoRevealed(save, eco.id);
       card(open ? bossSvg(eco, null, false) : mysterySvg(),

@@ -563,8 +563,15 @@
       run.pendingBestiary.forEach(function (entry) {
         var id = typeof entry === 'string' ? entry : entry.id;
         var worldId = typeof entry === 'string' ? null : entry.worldId;
-        var res = AV.progress.unlockCreature(save, id, worldId);
         var world = worldId ? AV.data.worldById(worldId) : null;
+        if (entry && entry.sunkEco) {
+          var eco = worldId ? AV.progress.sunkEcoForWorld(worldId) : null;
+          if (AV.progress.unlockSunkEco(save, id)) {
+            fresh.push(eco ? eco.name : id);
+          }
+          return;
+        }
+        var res = AV.progress.unlockCreature(save, id, worldId);
         if (res.newEntry) fresh.push(names[id] || id);
         else if (res.newVariant && world) {
           fresh.push((names[id] || id) + ' de ' + world.name);

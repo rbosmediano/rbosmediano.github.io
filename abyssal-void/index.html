@@ -29,7 +29,7 @@
       <div class="hud-right">
         <div id="secondLightHud" class="second-light-hud hidden" title="Segunda Luz lista">☀</div>
         <div id="killCount" title="Enemigos derrotados">☠ 0</div>
-        <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pausar">⏸</button>
+        <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pausa"><svg class="pause-bars" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="2" width="3.6" height="12" rx="1.2"></rect><rect x="9.4" y="2" width="3.6" height="12" rx="1.2"></rect></svg></button>
       </div>
     </div>
     <div id="bossProgress" aria-label="Progreso del descenso">
@@ -246,7 +246,7 @@
   </section>
 
   <!-- Mundos y Guardianes -->
-  <section id="worldsScreen" class="overlay hidden">
+  <section id="worldsScreen" class="overlay overlay-with-back hidden">
     <div class="panel wide-panel">
       <div class="panel-head">
         <div>
@@ -267,6 +267,7 @@
         <button id="startRunBtn" class="btn btn-primary" type="button">▶ Empezar Run</button>
       </div>
     </div>
+    <button id="worldDetailBackBtn" class="btn btn-primary floating-back hidden" type="button">← Todos los mundos</button>
   </section>
 
   <!-- Desafío semanal: menú propio, separado de la run normal -->

@@ -1,10 +1,11 @@
 /* HUD */
 #hud{position:absolute;inset:0;pointer-events:none;z-index:5;
   padding:calc(var(--safe-top) + 8px) calc(var(--safe-right) + 10px) var(--safe-bottom) calc(var(--safe-left) + 10px)}
-.hud-top{display:flex;align-items:flex-start;gap:10px}
+.hud-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .hud-left{flex:1 1 0;min-width:0;max-width:min(340px,54vw);display:flex;flex-direction:column;gap:4px}
 .hud-right{flex:0 1 auto;display:flex;justify-content:flex-end;align-items:center;gap:7px;min-width:0}
-#killCount{font-family:var(--font-display);font-weight:700;font-size:16px;color:#ffd7e8;
+#killCount{display:inline-flex;align-items:center;min-height:36px;
+  font-family:var(--font-display);font-weight:700;font-size:16px;color:#ffd7e8;
   white-space:nowrap;padding:6px 10px;border-radius:999px;
   background:rgba(10,16,48,.72);border:1px solid rgba(244,114,182,.35);
   text-shadow:0 0 10px rgba(244,114,182,.6)}

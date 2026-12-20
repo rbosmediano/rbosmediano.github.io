@@ -171,22 +171,24 @@
     });
   });
 
-  /* ---------------- Mini-jefes (v0.10.0) ----------------
-     Uno por descenso, hacia la mitad de las oleadas, marcado en la
-     barra superior. Nombre simple por mundo, sin revelar al Guardián.
-     Dos ataques telegrafiados: embestida y ráfaga radial. Al caer da
-     esquirlas, gemas y una pequeña curación/escudo; nunca ◆. */
+  /* ---------------- Ecos Hundidos (v0.10.0) ----------------
+     Uno por mundo y descenso en run normal, hacia la mitad de las
+     oleadas, marcado en la barra superior. Nombre simple por mundo,
+     sin revelar al Guardián. Dos ataques telegrafiados: embestida y
+     ráfaga radial. Al caer da esquirlas, gemas y una pequeña
+     curación/escudo; nunca ◆. Derrotarlo revela su ficha del
+     Bestiario (Ecos > Ecos Hundidos, por mundo). */
   AV.MINI_BOSSES = {
-    ceniza: { id: 'bruto-ceniza', name: 'Bruto de Ceniza', icon: '♜',
+    ceniza: { id: 'bruto-ceniza', name: 'Bruto de Ceniza', title: 'Eco Hundido de la Costa', icon: '♜',
       color: '#fb923c', color2: '#7c2d12',
       desc: 'Un coloso de ceniza compacta que embiste y escupe brasas en círculo.' },
-    jardin: { id: 'raiz-hambrienta', name: 'Raíz Hambrienta', icon: '❀',
+    jardin: { id: 'raiz-hambrienta', name: 'Raíz Hambrienta', title: 'Eco Hundido del Jardín', icon: '❀',
       color: '#4ade80', color2: '#14532d',
       desc: 'Una raíz enorme que se lanza a por ti y suelta esporas en círculo.' },
-    cristal: { id: 'duelista-menor', name: 'Duelista Menor', icon: '◇',
+    cristal: { id: 'duelista-menor', name: 'Duelista Menor', title: 'Eco Hundido de la Ciudad', icon: '◇',
       color: '#67e8f9', color2: '#164e63',
       desc: 'Un reflejo pequeño y rápido: embiste y lanza esquirlas en círculo.' },
-    corazon: { id: 'heraldo-menor', name: 'Heraldo Menor', icon: '◉',
+    corazon: { id: 'heraldo-menor', name: 'Heraldo Menor', title: 'Eco Hundido del Corazón', icon: '◉',
       color: '#f472b6', color2: '#500724',
       desc: 'La voz pequeña del hambre: embiste y anuncia púas en círculo.' }
   };

@@ -336,6 +336,9 @@
   #bestiaryList .bestiary-card,#changelogList .changelog-entry{margin-bottom:0;height:100%}
   #bestiaryList .bestiary-group{grid-column:1/-1;margin:8px 0 0}
   #bestiaryList .bestiary-group:first-child{margin-top:0}
+  #bestiaryList .bestiary-eco-head{grid-column:1/-1;margin:12px 0 0}
+  #bestiaryList .bestiary-eco-head:first-child{margin-top:0}
+  #bestiaryList .bestiary-eco-head .bestiary-group{margin:0}
   .how-grid{grid-template-columns:1fr 1fr}
   .pause-panel{width:min(540px,100%)}
 }

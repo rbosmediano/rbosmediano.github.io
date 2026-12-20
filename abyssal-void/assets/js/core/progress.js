@@ -295,7 +295,8 @@
      Criaturas: cada variante (tipo × mundo) se desbloquea al derrotar a
      ese tipo en ese mundo. Guardianes: su verdadera forma solo se revela
      al derrotarlos. El contador cuenta lo realmente desbloqueado:
-     variantes de las 4 criaturas (4×4) + Élite + 16 Guardianes = 33. */
+     variantes de las 4 criaturas (4×4) + Élite + 4 Ecos Hundidos +
+     8 Ecos del Vacío + 16 Guardianes = 45. */
   function unlockBestiary(save, id) {
     if (!save.bestiary) save.bestiary = {};
     if (save.bestiary[id]) return false;
@@ -344,11 +345,28 @@
     return !!(save.bestiary && save.bestiary[ecoId]);
   }
 
+  /* Ecos Hundidos: el Eco de mitad de descenso de cada mundo en run
+     normal (uno por mundo). Solo se revela al derrotarlo allí. */
+  function sunkEcoForWorld(worldId) {
+    return (AV.MINI_BOSSES && AV.MINI_BOSSES[worldId]) || null;
+  }
+  function isSunkEcoRevealed(save, ecoId) {
+    return !!(save.bestiary && save.bestiary[ecoId]);
+  }
+  function unlockSunkEco(save, ecoId) {
+    var known = AV.WORLDS.some(function (w) {
+      var eco = sunkEcoForWorld(w.id);
+      return eco && eco.id === ecoId;
+    });
+    return known ? unlockBestiary(save, ecoId) : false;
+  }
+
   function bestiaryTotal() {
     var bosses = 0;
     AV.WORLDS.forEach(function (w) { bosses += w.bosses.length; });
     var species = AV.BESTIARY_COMMON.filter(function (e) { return e.kind !== 'elite'; }).length;
     return species * AV.WORLDS.length + 1 /* Élite */ + bosses +
+      AV.WORLDS.length /* Ecos Hundidos, uno por mundo */ +
       (AV.WEEKLY_ECOS || []).length /* Ecos del Vacío */;
   }
 
@@ -365,6 +383,10 @@
     });
     AV.WORLDS.forEach(function (w) {
       w.bosses.forEach(function (b) { if (isBossRevealed(save, b.id)) n += 1; });
+    });
+    AV.WORLDS.forEach(function (w) {
+      var eco = sunkEcoForWorld(w.id);
+      if (eco && isSunkEcoRevealed(save, eco.id)) n += 1;
     });
     (AV.WEEKLY_ECOS || []).forEach(function (eco) {
       if (isEcoRevealed(save, eco.id)) n += 1;
@@ -609,7 +631,8 @@
     endlessReward: endlessReward, unlockBestiary: unlockBestiary,
     unlockCreature: unlockCreature, isVariantUnlocked: isVariantUnlocked,
     isCreatureUnlocked: isCreatureUnlocked, isBossRevealed: isBossRevealed,
-    isEcoRevealed: isEcoRevealed,
+    isEcoRevealed: isEcoRevealed, sunkEcoForWorld: sunkEcoForWorld,
+    isSunkEcoRevealed: isSunkEcoRevealed, unlockSunkEco: unlockSunkEco,
     bestiaryTotal: bestiaryTotal, bestiaryCount: bestiaryCount,
     recordEndless: recordEndless, ownsCharacter: ownsCharacter,
     treeBranches: treeBranches, treeNodeById: treeNodeById,

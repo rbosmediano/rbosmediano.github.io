@@ -1310,6 +1310,16 @@
         shieldGain = Math.min(run.stats.shieldMax - (run.shield || 0), 16);
         run.shield = (run.shield || 0) + shieldGain;
       }
+      /* Bestiario: en run normal, derrotarlo revela solo su ficha de
+         Eco Hundido. En Infinito no cuenta como run normal. */
+      if (run.mode === 'run' && e.miniBossId) {
+        var ecoSeenKey = e.miniBossId + '@' + run.world.id;
+        if (!run.bestiarySeen[ecoSeenKey]) {
+          run.bestiarySeen[ecoSeenKey] = true;
+          run.pendingBestiary.push({ id: e.miniBossId,
+            worldId: run.world.id, sunkEco: true });
+        }
+      }
       announce(run, '★ ECO DERROTADO ★', null,
         '+' + miniShards + ' ✧ · gemas' +
         (healed > 0.5 ? ' · ♥ +' + Math.round(healed) : '') +

@@ -24,6 +24,15 @@
 .btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
 .icon-btn{pointer-events:auto;width:44px;height:44px;min-height:44px;border-radius:12px;
   border:1px solid rgba(103,232,249,.4);background:rgba(10,16,48,.75);color:var(--ink);font-size:19px}
+/* Pausa del HUD: dos barras dibujadas (sin emoji), centradas y con el
+   mismo aspecto de píldora que el contador de enemigos. */
+#pauseBtn{display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;width:44px;height:36px;min-height:36px;padding:0;
+  border-radius:999px;border:1px solid rgba(103,232,249,.45);
+  background:rgba(10,16,48,.72);color:var(--cyan-soft);line-height:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+#pauseBtn .pause-bars{display:block;width:16px;height:16px;fill:currentColor;
+  filter:drop-shadow(0 0 5px rgba(103,232,249,.65))}
 
 /* Menú */
 .kicker{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:.28em;color:var(--cyan-soft)}
@@ -410,6 +419,12 @@ button.reward-line.void{width:100%;font-family:inherit}
 .bestiary-group{font-family:var(--font-display);font-size:14px;letter-spacing:.14em;
   color:var(--cyan-soft);text-transform:uppercase;margin:16px 0 8px;text-align:left}
 .bestiary-group:first-child{margin-top:2px}
+/* Ecos: nombre del grupo y, debajo, la frase que lo distingue. */
+.bestiary-eco-head{margin:20px 0 4px;text-align:left}
+.bestiary-eco-head:first-child{margin-top:2px}
+.bestiary-eco-head .bestiary-group{margin:0;font-size:16px;color:#e9d5ff}
+.bestiary-group-desc{margin:3px 0 0;color:var(--muted);font-weight:700;
+  font-size:14.5px;line-height:1.35}
 .bestiary-card{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;margin-bottom:8px;
   background:rgba(8,12,40,.72);border:1px solid rgba(148,197,255,.2);text-align:left}
 .bestiary-card:not(.locked){border-color:var(--accent)}
