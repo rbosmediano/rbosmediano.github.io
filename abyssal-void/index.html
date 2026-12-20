@@ -96,6 +96,7 @@
         <button id="bestiaryBtn" class="btn" type="button">☠ Bestiario</button>
         <button id="diaryBtn" class="btn" type="button">☾ Diario del Vacío</button>
         <button id="skillsBtn" class="btn" type="button">✦ Habilidades</button>
+        <button id="achievementsBtn" class="btn menu-wide-btn" type="button">★ Logros</button>
       </div>
       <p id="menuStats" class="menu-stats"></p>
       <button id="versionBtn" class="version-pill" type="button" aria-label="Ver las novedades del juego"><span id="versionLabel"></span> · Novedades</button>
@@ -175,11 +176,11 @@
         </div>
         <div class="how-item">
           <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 44 a10 10 0 1 1 10-10 a10 10 0 1 0 10 10 a10 10 0 1 1-10-10" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/></svg>
-          <div><strong>Run completa e infinito</strong><span>16 Guardianes en orden. Normal abre Difícil; Difícil abre Pesadilla. Guardián suelto: solo Infinito.</span></div>
+          <div><strong>Run completa e infinito</strong><span>20 Guardianes en orden. Normal abre Difícil; Difícil abre Pesadilla. Guardián suelto: solo Infinito.</span></div>
         </div>
         <div class="how-item">
           <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 L44 32 L32 56 L20 32 Z" fill="#fbbf24"/><circle cx="32" cy="32" r="7" fill="#7c2d12"/></svg>
-          <div><strong>Eco intermedio</strong><span>A mitad de descenso (marca en la barra). Da ✧, gemas y curación. Sin ◆.</span></div>
+          <div><strong>Eco Hundido</strong><span>Uno distinto por Guardián, a mitad de descenso (marca en la barra). Da ✧, gemas y curación. Sin ◆.</span></div>
         </div>
         <div class="how-item">
           <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 10 L37 25 L53 25 L40 35 L45 50 L32 41 L19 50 L24 35 L11 25 L27 25 Z" fill="#fde68a"/></svg>
@@ -195,7 +196,7 @@
         </div>
         <div class="how-item">
           <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M42 10 A24 24 0 1 0 54 42 A19 19 0 0 1 42 10 Z" fill="#c4b5fd"/></svg>
-          <div><strong>Desafío semanal</strong><span>16 Ecos del Vacío con modificadores semanales. Cada Eco da ◆ 20 la primera vez de la semana; luego solo ✧. Sin guardar ni huir; no toca tu run guardada.</span></div>
+          <div><strong>Desafío semanal</strong><span>20 Ecos con modificadores semanales. Cada Eco del Vacío da ◆ 20 la primera vez de la semana; luego solo ✧. Sin guardar ni huir; no toca tu run guardada.</span></div>
         </div>
         <div class="how-item">
           <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="13" fill="#fde68a"/><path d="M32 6 L32 15 M32 49 L32 58 M6 32 L15 32 M49 32 L58 32 M14 14 L20 20 M44 44 L50 50 M50 14 L44 20 M20 44 L14 50" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/></svg>
@@ -251,7 +252,7 @@
       <div class="panel-head">
         <div>
           <h2 id="worldsTitle">Mundos hundidos</h2>
-          <p id="worldsSub">16 Guardianes en orden con Empezar Run.</p>
+          <p id="worldsSub">20 Guardianes en orden con Empezar Run.</p>
         </div>
         <div class="head-pills">
           <button class="meta-pill void-pill currency-btn" type="button" data-currency="void" aria-label="Qué son los fragmentos del vacío">◆ <strong id="worldsVoid">0</strong></button>
@@ -276,7 +277,7 @@
       <div class="panel-head">
         <div>
           <h2>☾ Desafío semanal</h2>
-          <p>16 Ecos, modificadores de la semana e hitos ✧.</p>
+          <p>20 Ecos, modificadores de la semana e hitos ✧.</p>
         </div>
       </div>
       <div class="panel-scroll"><div id="weeklyDetails" class="weekly-card"></div></div>
@@ -328,6 +329,20 @@
       </div>
     </div>
     <button id="skillsBackBtn" class="btn btn-primary floating-back" type="button">← Volver</button>
+  </section>
+
+  <!-- Logros -->
+  <section id="achievementsScreen" class="overlay overlay-with-back hidden">
+    <div class="panel wide-panel panel-float-pad">
+      <div class="panel-head">
+        <div>
+          <h2>Logros</h2>
+          <p id="achievementsProgress">Consíguelos jugando; pagan ✧ una sola vez.</p>
+        </div>
+      </div>
+      <div class="panel-scroll"><div id="achievementsList"></div></div>
+    </div>
+    <button id="achievementsBackBtn" class="btn btn-primary floating-back" type="button">← Volver</button>
   </section>
 
   <!-- Diario del Vacío (lore) -->
@@ -395,7 +410,7 @@
         <span class="difficulty-art" aria-hidden="true">▼</span>
         <div>
           <h2>Descender</h2>
-          <p id="difficultySub">16 Guardianes en orden. Elige dificultad.</p>
+          <p id="difficultySub">20 Guardianes en orden. Elige dificultad.</p>
         </div>
       </div>
       <div class="panel-scroll"><div id="difficultyList"></div></div>
@@ -466,6 +481,18 @@
         <button id="victoryContinueBtn" class="btn btn-primary btn-big" type="button">▼ Seguir descendiendo</button>
         <button id="victoryExitBtn" class="btn" type="button">💾 Guardar progreso</button>
       </div>
+    </div>
+  </section>
+
+  <!-- Reliquia conseguida: anuncio antes de la pantalla de victoria -->
+  <section id="relicScreen" class="overlay overlay-dim hidden">
+    <div class="panel small-panel relic-panel" role="dialog" aria-modal="true" aria-labelledby="relicTitle" aria-describedby="relicDesc">
+      <p class="kicker gold">♛ ¡RELIQUIA CONSEGUIDA! ♛</p>
+      <div id="relicIcon" class="relic-modal-icon" aria-hidden="true">♛</div>
+      <h2 id="relicTitle">Reliquia</h2>
+      <p id="relicWorld" class="relic-world"></p>
+      <p id="relicDesc" class="relic-desc"></p>
+      <button id="relicContinueBtn" class="btn btn-primary btn-big" type="button">Seguir</button>
     </div>
   </section>
 

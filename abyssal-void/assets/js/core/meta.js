@@ -446,8 +446,8 @@
   var WEEKLY_NAMES = ['Semana del Hambre', 'Semana de la Marea Negra',
     'Semana de las Brasas', 'Semana del Espejo Roto', 'Semana de la Raíz',
     'Semana del Eclipse', 'Semana de la Sal', 'Semana del Jardín'];
-  /* Hitos semanales v0.11.0: total 400 ✧ una vez por semana, un
-     empujón sin superar a una run normal completa. */
+  /* Hitos semanales: total 630 ✧ una vez por semana en los 20
+     descensos, un empujón sin superar a una run normal completa. */
   /* Fragmentos del semanal (v0.12.8): cada Eco da ◆ 20 la primera
      vez que cae esa semana (8 Ecos = ◆ 160); repetirlo esa semana
      da solo esquirlas. La semana siguiente se reinicia. */
@@ -456,7 +456,8 @@
     { guardians: 4, shards: 30 },
     { guardians: 8, shards: 60 },
     { guardians: 12, shards: 110 },
-    { guardians: 16, shards: 200 }
+    { guardians: 16, shards: 170 },
+    { guardians: 20, shards: 260 }
   ];
 
   /* Clave ISO de semana (lunes a domingo), estable toda la semana. */
@@ -492,7 +493,7 @@
     }
     /* Ecos del Vacío de la semana: los 8 en orden rotado por la
        semilla; el descenso i del desafío se enfrenta a ecos[i % 8],
-       así que cada Eco sale dos veces en los 16 descensos. */
+       así que cada Eco sale dos o tres veces en los 20 descensos. */
     var ecoPool = (AV.WEEKLY_ECOS || []).map(function (eco) { return eco.id; });
     var ecos = [];
     while (ecoPool.length) {
@@ -724,7 +725,7 @@
           value: entry.miniBosses || 0, pointsEach: 1 },
         { id: 'fusions', icon: '✦', label: 'Fusiones logradas',
           value: entry.fusions || 0, pointsEach: 3 },
-        { id: 'runsCompleted', icon: '▼', label: 'Runs completadas (16/16)',
+        { id: 'runsCompleted', icon: '▼', label: 'Runs completadas (20/20)',
           value: entry.runsCompleted || 0, pointsEach: 12 },
         { id: 'difficulties', icon: '♛', label: 'Dificultades completadas',
           value: Object.keys(diffNames).filter(function (d) {
@@ -777,6 +778,171 @@
     return claimMasteryRewards(save, characterId);
   }
 
+  /* ---------------- Logros (v0.15.0) ----------------
+     Cada logro: nombre, qué hay que hacer en una frase y recompensa en
+     esquirlas una sola vez al conseguirlo. El progreso se calcula desde
+     el guardado (retroactivo: lo ya hecho cuenta al abrir el juego).
+     metric/target: la marca que se mide y su objetivo. */
+  var ACHIEVEMENTS = [
+    { id: 'primer-guardian', icon: '☠', metric: 'guardians', target: 1, reward: 40,
+      name: 'Primera luz', desc: 'Derrota a tu primer Guardián.' },
+    { id: 'costa-conquistada', icon: '♜', metric: 'guardians', target: 4, reward: 80,
+      name: 'Costa conquistada', desc: 'Derrota a 4 Guardianes distintos.' },
+    { id: 'media-bajada', icon: '▼', metric: 'guardians', target: 8, reward: 120,
+      name: 'Media bajada', desc: 'Derrota a 8 Guardianes distintos.' },
+    { id: 'sin-miedo', icon: '⚔', metric: 'guardians', target: 12, reward: 180,
+      name: 'Sin miedo a la fragua', desc: 'Derrota a 12 Guardianes distintos.' },
+    { id: 'forja-apagada', icon: '⚒', metric: 'guardians', target: 16, reward: 260,
+      name: 'La fragua se apaga', desc: 'Derrota a 16 Guardianes distintos.' },
+    { id: 'todos-guardianes', icon: '♛', metric: 'guardians', target: 20, reward: 450,
+      name: 'Los 20 Guardianes', desc: 'Derrota a los 20 Guardianes.' },
+    { id: 'primera-reliquia', icon: '♛', metric: 'relics', target: 1, reward: 60,
+      name: 'Primera reliquia', desc: 'Recupera tu primera reliquia.' },
+    { id: 'cinco-reliquias', icon: '✦', metric: 'relics', target: 5, reward: 350,
+      name: 'Las cinco reliquias', desc: 'Recupera las 5 reliquias.' },
+    { id: 'primer-eco-hundido', icon: '◆', metric: 'sunkEcos', target: 1, reward: 50,
+      name: 'Eco a mitad de camino', desc: 'Derrota a tu primer Eco Hundido.' },
+    { id: 'diez-ecos-hundidos', icon: '◆', metric: 'sunkEcos', target: 10, reward: 160,
+      name: 'Cazador de ecos', desc: 'Derrota a 10 Ecos Hundidos distintos.' },
+    { id: 'todos-ecos-hundidos', icon: '◉', metric: 'sunkEcos', target: 20, reward: 400,
+      name: 'Ningún eco queda', desc: 'Derrota a los 20 Ecos Hundidos.' },
+    { id: 'primer-eco-vacio', icon: '☾', metric: 'voidEcos', target: 1, reward: 60,
+      name: 'Eco del Vacío', desc: 'Derrota a un Eco en el Desafío semanal.' },
+    { id: 'todos-ecos-vacio', icon: '☾', metric: 'voidEcos', target: 8, reward: 300,
+      name: 'La semana entera', desc: 'Derrota a los 8 Ecos del Vacío.' },
+    { id: 'semanal-ocho', icon: '☾', metric: 'weeklyBest', target: 8, reward: 120,
+      name: 'Semana fuerte', desc: 'Llega a 8 Ecos en un Desafío semanal.' },
+    { id: 'semanal-completo', icon: '★', metric: 'weeklyBest', target: 20, reward: 500,
+      name: 'Desafío completado', desc: 'Completa los 20 Ecos del Desafío semanal.' },
+    { id: 'primera-fusion', icon: '✦', metric: 'fusions', target: 1, reward: 60,
+      name: 'Primera fusión', desc: 'Consigue tu primera fusión de habilidades.' },
+    { id: 'quince-fusiones', icon: '✦', metric: 'fusions', target: 15, reward: 200,
+      name: 'Alquimista de cartas', desc: 'Consigue 15 fusiones en total.' },
+    { id: 'cuarenta-fusiones', icon: '★', metric: 'fusions', target: 40, reward: 400,
+      name: 'Maestro de fusiones', desc: 'Consigue 40 fusiones en total.' },
+    { id: 'run-normal', icon: '▼', metric: 'difficulty', target: 1, reward: 250,
+      name: 'Descenso completo', desc: 'Completa la run entera en Normal.' },
+    { id: 'run-dificil', icon: '⚔', metric: 'difficulty', target: 2, reward: 450,
+      name: 'Sin respiro', desc: 'Completa la run entera en Difícil.' },
+    { id: 'run-pesadilla', icon: '☠', metric: 'difficulty', target: 3, reward: 800,
+      name: 'Pesadilla dominada', desc: 'Completa la run entera en Pesadilla.' },
+    { id: 'bestiario-20', icon: '☠', metric: 'bestiary', target: 20, reward: 100,
+      name: 'Ojo curioso', desc: 'Descubre 20 fichas del Bestiario.' },
+    { id: 'bestiario-45', icon: '☠', metric: 'bestiary', target: 45, reward: 250,
+      name: 'Cronista del Vacío', desc: 'Descubre 45 fichas del Bestiario.' },
+    { id: 'bestiario-completo', icon: '♛', metric: 'bestiary', target: 69, reward: 600,
+      name: 'Bestiario completo', desc: 'Descubre las 69 fichas del Bestiario.' },
+    { id: 'cuatro-errantes', icon: '◉', metric: 'characters', target: 4, reward: 120,
+      name: 'Compañía', desc: 'Despierta a 4 Errantes.' },
+    { id: 'siete-errantes', icon: '◉', metric: 'characters', target: 7, reward: 350,
+      name: 'Los siete Errantes', desc: 'Despierta a los 7 Errantes.' },
+    { id: 'primera-aura', icon: '✧', metric: 'auras', target: 1, reward: 80,
+      name: 'Luz propia', desc: 'Compra tu primera aura cosmética.' },
+    { id: 'diez-runs', icon: '▼', metric: 'runs', target: 10, reward: 100,
+      name: 'Constancia', desc: 'Termina 10 descensos.' },
+    { id: 'treinta-runs', icon: '▼', metric: 'runs', target: 30, reward: 250,
+      name: 'El descenso es casa', desc: 'Termina 30 descensos.' },
+    { id: 'cinco-mil-bajas', icon: '☠', metric: 'kills', target: 5000, reward: 150,
+      name: 'Marea rota', desc: 'Derrota a 5.000 enemigos en total.' },
+    { id: 'veinte-mil-bajas', icon: '☠', metric: 'kills', target: 20000, reward: 400,
+      name: 'El hambre retrocede', desc: 'Derrota a 20.000 enemigos en total.' },
+    { id: 'cincuenta-guardianes', icon: '♜', metric: 'bossKills', target: 50, reward: 300,
+      name: 'Veterano del descenso', desc: 'Derrota Guardianes 50 veces en total.' }
+  ];
+
+  /* Marcas actuales del guardado para medir los Logros. Todo sale de
+     datos ya guardados: por eso los Logros son retroactivos. */
+  function achievementMetrics(save) {
+    var guardians = 0;
+    AV.WORLDS.forEach(function (w) {
+      w.bosses.forEach(function (b) {
+        if (save.defeatedBosses && save.defeatedBosses[b.id]) guardians += 1;
+      });
+    });
+    var sunk = 0, voidEcos = 0;
+    (AV.SUNK_ECOS || []).forEach(function (eco) {
+      if (save.bestiary && save.bestiary[eco.id]) sunk += 1;
+    });
+    (AV.WEEKLY_ECOS || []).forEach(function (eco) {
+      if (save.bestiary && save.bestiary[eco.id]) voidEcos += 1;
+    });
+    var fusions = 0;
+    AV.CHARACTERS.forEach(function (c) {
+      var entry = save.mastery && save.mastery[c.id];
+      if (entry) fusions += entry.fusions || 0;
+    });
+    var completions = save.runCompletions || {};
+    var weeklyBest = 0;
+    if (save.weekly) {
+      weeklyBest = save.weekly.bestGuardians || 0;
+      if (save.weekly.milestones) {
+        Object.keys(save.weekly.milestones).forEach(function (g) {
+          if (save.weekly.milestones[g]) {
+            weeklyBest = Math.max(weeklyBest, Number(g) || 0);
+          }
+        });
+      }
+    }
+    return {
+      guardians: guardians,
+      relics: AV.RELICS.filter(function (r) {
+        return save.relics && save.relics[r.id];
+      }).length,
+      sunkEcos: sunk,
+      voidEcos: voidEcos,
+      weeklyBest: weeklyBest,
+      fusions: fusions,
+      difficulty: completions.nightmare ? 3
+        : completions.hard ? 2 : completions.normal ? 1 : 0,
+      bestiary: AV.progress.bestiaryCount(save),
+      characters: AV.CHARACTERS.filter(function (c) {
+        return save.characters && save.characters[c.id];
+      }).length,
+      auras: AV.CHARACTERS.filter(function (c) {
+        return save.auras && save.auras[c.id];
+      }).length,
+      runs: (save.stats && save.stats.runs) || 0,
+      kills: (save.stats && save.stats.totalKills) || 0,
+      bossKills: (save.stats && save.stats.bosses) || 0
+    };
+  }
+
+  /* Estado de cada logro para la sección Logros: progreso x/y,
+     conseguido o no, y recompensa. No cobra nada. */
+  function achievementState(save) {
+    var metrics = achievementMetrics(save);
+    var claimed = save.achievements || {};
+    var list = ACHIEVEMENTS.map(function (def) {
+      var value = Math.min(def.target, metrics[def.metric] || 0);
+      var done = !!claimed[def.id] || value >= def.target;
+      return { id: def.id, icon: def.icon, name: def.name, desc: def.desc,
+        reward: def.reward, value: value, target: def.target, done: done };
+    });
+    return { list: list,
+      done: list.filter(function (a) { return a.done; }).length,
+      total: list.length };
+  }
+
+  /* Cobra los Logros recién conseguidos (una sola vez cada uno) y
+     devuelve cuáles y cuántas esquirlas entraron. */
+  function claimAchievements(save) {
+    if (!save.achievements || typeof save.achievements !== 'object') {
+      save.achievements = {};
+    }
+    var metrics = achievementMetrics(save);
+    var unlocked = [], shards = 0;
+    ACHIEVEMENTS.forEach(function (def) {
+      if (save.achievements[def.id]) return;
+      if ((metrics[def.metric] || 0) < def.target) return;
+      save.achievements[def.id] = true;
+      shards += def.reward;
+      unlocked.push({ id: def.id, icon: def.icon, name: def.name,
+        reward: def.reward });
+    });
+    if (shards > 0) save.shards = (save.shards || 0) + shards;
+    return { unlocked: unlocked, shards: shards };
+  }
+
   AV.meta = {
     ASPECTS: ASPECTS, aspectFor: aspectFor, aspectForSave: aspectForSave,
     AURAS: AURAS, auraDef: auraDef, auraForSave: auraForSave,
@@ -798,7 +964,9 @@
     MASTERY_TIERS: MASTERY_TIERS, emptyMastery: emptyMastery,
     emptyMasteryEntry: emptyMasteryEntry, masteryState: masteryState,
     masteryPoints: masteryPoints, claimMasteryRewards: claimMasteryRewards,
-    recordMastery: recordMastery
+    recordMastery: recordMastery,
+    ACHIEVEMENTS: ACHIEVEMENTS, achievementMetrics: achievementMetrics,
+    achievementState: achievementState, claimAchievements: claimAchievements
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = AV;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,6 +1,6 @@
 /* Arranque y máquina de estados:
    menú → mundos/Errantes/habilidades/diario/bestiario/cómo jugar/Mejoras →
-   Descender (16 Guardianes en orden en una dificultad) o modo infinito
+   Descender (20 Guardianes en orden en una dificultad) o modo infinito
    por ciclos → nivel/pausa/victoria/fin. El progreso se guarda en el
    dispositivo tras cada cambio. Sin sonidos: no hay botón que los controle. */
 (function (root) {
@@ -36,6 +36,8 @@
     style.setProperty('--app-h', Math.round(h) + 'px');
     style.setProperty('--app-top', Math.round(vv ? vv.offsetTop : 0) + 'px');
     style.setProperty('--app-left', Math.round(vv ? vv.offsetLeft : 0) + 'px');
+    /* Menú y cartas se reajustan al nuevo alto visible: sin scroll. */
+    if (ui.fitNoScrollScreens) ui.fitNoScrollScreens();
   }
 
   /* Sin pull-to-refresh nunca y sin scroll fuera de las ventanas:
@@ -45,9 +47,9 @@
      llegue a la página y Safari no enseñe el símbolo de recargar.
      Los botones siguen recibiendo su toque y el joystick/esquiva van
      por pointer events, no por touchmove. */
+  /* Menú y cartas no están: caben enteros, sin scroll interno. */
   var SCROLL_ZONES = '.panel-scroll, .tree-scroll, .shop-section,' +
-    ' .pause-section, .menu-panel, .small-panel, #cardRow,' +
-    ' .pause-detail-card';
+    ' .pause-section, .small-panel, .pause-detail-card';
   function blockPullToRefresh() {
     var lastY = null;
     document.addEventListener('touchstart', function (ev) {
@@ -76,6 +78,33 @@
     }, { passive: false });
     document.addEventListener('gesturestart', function (ev) {
       ev.preventDefault();
+    }, { passive: false });
+    /* Sin zoom por doble toque/clic en todo el juego: iOS Safari puede
+       ignorar user-scalable=no, así que el doble toque se corta aquí.
+       Los botones y campos siguen recibiendo su toque normal. */
+    document.addEventListener('dblclick', function (ev) {
+      ev.preventDefault();
+    }, { passive: false });
+    var lastTapAt = 0, lastTapX = 0, lastTapY = 0;
+    document.addEventListener('touchend', function (ev) {
+      if (!ev.changedTouches || ev.changedTouches.length !== 1) return;
+      var t = ev.changedTouches[0];
+      var now = Date.now();
+      var near = Math.abs(t.clientX - lastTapX) < 40 &&
+        Math.abs(t.clientY - lastTapY) < 40;
+      var target = ev.target;
+      var interactive = target && target.closest &&
+        target.closest('button, input, textarea, select, a, label');
+      if (!interactive && now - lastTapAt < 350 && near && ev.cancelable) {
+        ev.preventDefault();
+      }
+      lastTapAt = now; lastTapX = t.clientX; lastTapY = t.clientY;
+    }, { passive: false });
+    /* Pinch con dos dedos: tampoco agranda. */
+    document.addEventListener('touchmove', function (ev) {
+      if (ev.touches && ev.touches.length > 1 && ev.cancelable) {
+        ev.preventDefault();
+      }
     }, { passive: false });
   }
 
@@ -111,6 +140,7 @@
     syncMenuBackdrop();
     ui.renderMenu(save);
     ui.show('menuScreen');
+    claimAchievements();
   }
 
   function goWorlds() {
@@ -172,6 +202,7 @@
       ui.renderCharacters(save, buyCharacter, selectCharacter);
       ui.renderMenu(save);
       ui.toast('◉ ' + def.name + ' despierta. Nueva entrada del Diario ☾');
+      claimAchievements();
     } else {
       ui.toast('Te faltan ◆: derrota Guardianes o Ecos');
     }
@@ -203,6 +234,29 @@
     state = 'bestiary';
     ui.renderBestiary(save);
     ui.show('bestiaryScreen');
+  }
+
+  /* Logros: cobra los recién conseguidos (retroactivos incluidos) una
+     sola vez y avisa breve. Devuelve true si entró algo. */
+  function claimAchievements() {
+    if (!AV.meta || !AV.meta.claimAchievements) return false;
+    var res = AV.meta.claimAchievements(save);
+    if (!res.unlocked.length) return false;
+    persist();
+    ui.renderMenu(save);
+    ui.toast(res.unlocked.length === 1
+      ? '★ Logro: ' + res.unlocked[0].name + ' · ✧ +' + res.shards
+      : '★ ' + res.unlocked.length + ' logros nuevos · ✧ +' + res.shards);
+    return true;
+  }
+
+  function goAchievements() {
+    state = 'achievements';
+    AV.input.setEnabled(false);
+    ui.setHudVisible(false);
+    claimAchievements();
+    ui.renderAchievements(save);
+    ui.show('achievementsScreen');
   }
 
   function goHow() {
@@ -280,6 +334,7 @@
       ui.renderMenu(save);
       var aura = AV.meta.auraDef(characterId);
       ui.toast('✦ ' + aura.name + ' equipada (solo aspecto)');
+      claimAchievements();
     } else {
       ui.toast('Te faltan ◆ para el aura');
     }
@@ -349,6 +404,7 @@
     ui.hideAll();
     ui.setHudVisible(true);
     ui.updateHud(run);
+    AV.input.reset();
     AV.input.setEnabled(true);
     if (run.pendingLevels > 0) {
       openLevelUp();
@@ -357,7 +413,7 @@
     }
   }
 
-  /* Descender: desde el primer Guardián, los 16 en orden en la
+  /* Descender: desde el primer Guardián, los 20 en orden en la
      dificultad elegida. Sustituye al checkpoint guardado si lo hay,
      con confirmación. */
   function startFullRun(difficulty, options) {
@@ -384,7 +440,7 @@
     var firstWorld = AV.WORLDS[0];
     beginRun({ worldId: firstWorld.id, bossId: firstWorld.bosses[0].id,
       mode: 'run', difficulty: difficulty, fullRunEligible: true });
-    ui.toast('▼ Run ' + run.difficultyDef.name + ': 16 Guardianes en orden');
+    ui.toast('▼ Run ' + run.difficultyDef.name + ': 20 Guardianes en orden');
   }
 
   /* Infinito: única repetición de un Guardián suelto, solo si ya cayó.
@@ -441,6 +497,9 @@
 
   function openLevelUp() {
     state = 'levelup';
+    /* Al abrir las cartas el joystick se suelta y el personaje se
+       para: ningún toque fantasma lo deja andando solo. */
+    AV.input.setEnabled(false);
     var cards = AV.upgrades.chooseThree(run.build, run.rng);
     ui.renderCards(run, cards, pickCard);
     ui.show('levelScreen');
@@ -466,6 +525,8 @@
     if (run.pendingLevels > 0) {
       openLevelUp();
     } else {
+      AV.input.reset();
+      AV.input.setEnabled(true);
       ui.hideAll();
       state = 'playing';
     }
@@ -480,6 +541,7 @@
   function pauseGame() {
     if (state !== 'playing' || !run) return;
     state = 'paused';
+    AV.input.setEnabled(false);
     var branch = run.branchId && AV.meta
       ? AV.meta.branchDef(run.character.id, run.branchId) : null;
     $('pauseInfo').textContent = run.character.name +
@@ -489,10 +551,10 @@
         ? ' · ∞ Modo infinito, ciclo ' + run.cycle + ' contra ' + run.bossDef.name
         : run.weekly
         ? ' · ☾ Desafío semanal · Eco ' +
-          (run.bossesDefeatedInRun + 1) + '/16: ' +
+          (run.bossesDefeatedInRun + 1) + '/20: ' +
           (run.bossRevealed ? run.bossDef.name : '???')
         : ' · Run ' + run.difficultyDef.name + ' · Guardián ' +
-          (run.bossesDefeatedInRun + 1) + '/16: ' +
+          (run.bossesDefeatedInRun + 1) + '/20: ' +
           (run.bossRevealed ? run.bossDef.name : '???')) +
       ' · Nivel del Errante ' + AV.progress.wandererLevel(save, run.character.id) +
       (run.weekly ? ' · ☀ Segunda Luz no funciona aquí'
@@ -506,6 +568,8 @@
   function resumeGame() {
     if (state !== 'paused') return;
     ui.hidePauseDetail();
+    AV.input.reset();
+    AV.input.setEnabled(true);
     ui.hideAll();
     state = 'playing';
   }
@@ -521,6 +585,7 @@
     ui.showEnd(summary);
     ui.renderMenu(save);
     ui.show('endScreen');
+    claimAchievements();
   }
 
   /* Huir en pausa: borra el checkpoint y muestra el resumen de la run.
@@ -539,7 +604,7 @@
     if (!run) { goMenu(); return; }
     /* Semanal con Guardianes por delante: no hay Guardar progreso ni
        salida; solo seguir descendiendo (el botón ni aparece). Al
-       completar los 16 sí cierra y vuelve al menú. */
+       completar los 20 sí cierra y vuelve al menú. */
     if (run.mode === 'weekly' &&
         AV.progress.nextBossAfter(run.worldIndex, run.bossIndex)) return;
     if (AV.engine.saveProgress(run, save)) {
@@ -565,7 +630,7 @@
         var worldId = typeof entry === 'string' ? null : entry.worldId;
         var world = worldId ? AV.data.worldById(worldId) : null;
         if (entry && entry.sunkEco) {
-          var eco = worldId ? AV.progress.sunkEcoForWorld(worldId) : null;
+          var eco = AV.progress.sunkEcoById(id);
           if (AV.progress.unlockSunkEco(save, id)) {
             fresh.push(eco ? eco.name : id);
           }
@@ -617,6 +682,7 @@
       ui.renderMenu(save);
     }
     run.events.length = 0;
+    claimAchievements();
   }
 
   function frame(ts) {
@@ -636,6 +702,7 @@
           persist();
         }
         state = 'dying';
+        AV.input.setEnabled(false);
         deathTimer = 1.15;
       } else if (run.awaitingVictoryChoice) {
         /* La muerte del Guardián ya se vio en pantalla; ahora sí, victoria.
@@ -658,7 +725,16 @@
         state = 'victory';
         AV.input.setEnabled(false);
         ui.showVictory(run, result, next);
-        ui.show('victoryScreen');
+        /* Reliquia nueva (solo la primera vez): ventana emergente con
+           cuál es y qué hace, antes de Seguir/Guardar. Si ya la
+           tenías, result.relic es null y no se anuncia. */
+        if (result && result.relic) {
+          ui.showRelic(result.relic, function () {
+            ui.show('victoryScreen');
+          });
+        } else {
+          ui.show('victoryScreen');
+        }
       } else if (run.pendingLevels > 0 && !run.bossDeath) {
         openLevelUp();
       }
@@ -692,6 +768,7 @@
     onSkills: goSkills,
     onDiary: goDiary,
     onBestiary: goBestiary,
+    onAchievements: goAchievements,
     onHow: goHow,
     onChangelog: goChangelog,
     onBackToMenu: goMenu,
@@ -722,6 +799,7 @@
       ui.hideAll();
       ui.setHudVisible(true);
       ui.updateHud(run);
+      AV.input.reset();
       AV.input.setEnabled(true);
       if (run.pendingLevels > 0) {
         openLevelUp();
@@ -782,7 +860,10 @@
     }, 120);
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && state === 'playing') pauseGame();
+    if (document.hidden) {
+      AV.input.reset();
+      if (state === 'playing') pauseGame();
+    }
   });
 
   blockPullToRefresh();
@@ -818,6 +899,7 @@
     goCharacters: function () { goCharacters('menu'); },
     goDiary: goDiary,
     goBestiary: goBestiary,
+    goAchievements: goAchievements,
     goHow: goHow,
     goSkills: goSkills,
     goMenu: goMenu,

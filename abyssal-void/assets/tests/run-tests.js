@@ -98,8 +98,8 @@ function botStep(run, dt) {
   run.events.length = 0;
 }
 
-test('datos: 4 mundos × 4 jefes, 7 Errantes, 4 reliquias, lore completo', () => {
-  assert.strictEqual(AV.WORLDS.length, 4);
+test('datos: 5 mundos × 4 jefes, 7 Errantes, 5 reliquias, lore completo', () => {
+  assert.strictEqual(AV.WORLDS.length, 5);
   AV.WORLDS.forEach((w) => {
     assert.strictEqual(w.bosses.length, 4, w.name);
     assert.ok(w.bosses[3].final, 'el cuarto es el Soberano');
@@ -112,7 +112,7 @@ test('datos: 4 mundos × 4 jefes, 7 Errantes, 4 reliquias, lore completo', () =>
   assert.strictEqual(AV.CHARACTERS[0].price, 0, 'Kael es inicial');
   assert.deepStrictEqual(AV.CHARACTERS.slice(1).map((c) => c.price), [60, 120, 220, 340, 480, 650]);
   assert.strictEqual(AV.CHARACTERS.reduce((a, c) => a + c.price, 0), 1870);
-  assert.strictEqual(AV.RELICS.length, 4);
+  assert.strictEqual(AV.RELICS.length, 5);
   AV.WORLDS.forEach((w) => assert.ok(AV.data.relicById(w.relicId), w.name));
   /* Mundo 1 primera vez: 8+10+12+25=55 ◆, casi Lyra (60). */
   const w1 = AV.WORLDS[0].bosses.reduce((a, b) => a + b.reward, 0);
@@ -177,7 +177,7 @@ test('migración v1→v11: fragmentos = esquirlas y Mejoras antiguas devueltas',
   assert.strictEqual(def.selectedCharacter, 'kael');
   assert.strictEqual(def.characters.kael, true);
   assert.strictEqual(def.lore.intro, true);
-  assert.strictEqual(def.version, 11);
+  assert.strictEqual(def.version, 12);
   assert.deepStrictEqual(def.runCompletions, { normal: false, hard: false, nightmare: false });
   assert.deepStrictEqual(def.bestiary, {});
   assert.deepStrictEqual(def.bestiaryVariants, {});
@@ -266,10 +266,10 @@ test('recompensas ◆: primera completa y repetidas a un tercio', () => {
   assert.strictEqual(P.bossVoidReward(vigia, 'nightmare', false), 6);
   assert.deepStrictEqual(
     ['normal', 'hard', 'nightmare'].map((d) => P.runVoidTotal(d, true)),
-    [494, 869, 1115]);
+    [665, 1169, 1500]);
   assert.deepStrictEqual(
     ['normal', 'hard', 'nightmare'].map((d) => P.runVoidTotal(d, false)),
-    [164, 290, 375]);
+    [221, 389, 504]);
 });
 
 test('compra y selección de Errantes con ◆', () => {
@@ -478,20 +478,20 @@ test('esquiva con dos cargas (Corona Hueca) y curación al esquivar (Semilla)', 
   assert.ok(run.dashCd > 0);
 });
 
-test('conquistar los 4 mundos: reliquias, epílogo y objetivo vacío', () => {
+test('conquistar los 5 mundos: reliquias, epílogo y objetivo vacío', () => {
   const save = AV.save.defaultSave();
   let last = null;
   AV.WORLDS.forEach((w) => w.bosses.forEach((b) => { last = P.applyBossVictory(save, w.id, b.id); }));
-  assert.strictEqual(Object.keys(save.relics).length, 4);
+  assert.strictEqual(Object.keys(save.relics).length, 5);
   assert.strictEqual(last.completedAll, true);
   assert.strictEqual(save.lore.epilogo, true);
   assert.strictEqual(P.nextObjective(save), null);
-  /* Total ◆ de primeras veces en Normal: 494. */
-  assert.strictEqual(save.voidFragments, 494);
+  /* Total ◆ de primeras veces en Normal: 665. */
+  assert.strictEqual(save.voidFragments, 665);
   /* Una primera run Normal despierta hasta Nyx; Orin/Sela/Iona piden
      más dificultades o runs repetidas. */
   ['lyra', 'bram', 'nyx'].forEach((id) => assert.ok(P.buyCharacter(save, id), id));
-  assert.strictEqual(save.voidFragments, 94);
+  assert.strictEqual(save.voidFragments, 265);
   assert.strictEqual(P.buyCharacter(save, 'orin'), false);
 });
 
@@ -518,7 +518,9 @@ test('run continua: siguiente Guardián en orden y fin del descenso', () => {
   assert.strictEqual(P.nextBossAfter(0, 0).boss.id, 'capitan-ahogado');
   assert.strictEqual(P.nextBossAfter(0, 3).boss.id, 'pastor-esporas', 'tras el Soberano, siguiente mundo');
   assert.strictEqual(P.nextBossAfter(0, 3).world.id, 'jardin');
-  assert.strictEqual(P.nextBossAfter(3, 3), null, 'El Hambre Primera es el último');
+  assert.strictEqual(P.nextBossAfter(2, 3).boss.id, 'capataz-brasas', 'tras Cristal, La Forja Muerta');
+  assert.strictEqual(P.nextBossAfter(3, 3).boss.id, 'heraldo-hueco', 'tras la Forja, el Corazón');
+  assert.strictEqual(P.nextBossAfter(4, 3), null, 'El Hambre Primera es el último');
 });
 
 test('run continua: seguir conserva vida, nivel y build; botín asegurado', () => {
@@ -640,7 +642,7 @@ test('modo infinito: solo con Guardián derrotado, escala por ciclo y sin ◆', 
 });
 
 test('bestiario sin spoilers: variante por tipo+mundo, élite y Guardián; migración y récords', () => {
-  assert.strictEqual(P.bestiaryTotal(), 45, 'criaturas 17 + 4 Ecos Hundidos + 8 Ecos del Vacío + 16 Guardianes');
+  assert.strictEqual(P.bestiaryTotal(), 69, 'criaturas 21 + 20 Ecos Hundidos + 8 Ecos del Vacío + 20 Guardianes');
   const save = AV.save.defaultSave();
   assert.strictEqual(P.bestiaryCount(save), 0);
 
@@ -716,7 +718,7 @@ test('run completa: Difícil y Pesadilla se abren solo al completar la anterior'
     'normal:abierto', 'hard:cerrado', 'nightmare:cerrado'
   ], 'sin run Normal completa solo hay Normal');
   assert.strictEqual(P.canPlayRunDifficulty(save, 'hard'), false);
-  assert.ok(P.runDifficultyStates(save)[1].lockReason.includes('16/16'));
+  assert.ok(P.runDifficultyStates(save)[1].lockReason.includes('20/20'));
   assert.ok(P.runDifficultyStates(save)[1].lockReason.includes('Normal'));
   assert.ok(P.runDifficultyStates(save)[2].lockReason.includes('Difícil'));
 
@@ -724,7 +726,7 @@ test('run completa: Difícil y Pesadilla se abren solo al completar la anterior'
   AV.WORLDS.forEach((w) => w.bosses.forEach((b) => P.applyBossVictory(save, w.id, b.id)));
   assert.deepStrictEqual(states(), [
     'normal:abierto', 'hard:cerrado', 'nightmare:cerrado'
-  ], 'los 16 sueltos no cuentan: tiene que ser una misma run');
+  ], 'los 20 sueltos no cuentan: tiene que ser una misma run');
 
   const normalDone = P.completeRunDifficulty(save, 'normal');
   assert.strictEqual(normalDone.firstTime, true);
@@ -943,7 +945,7 @@ test('run Difícil: un Guardián cobra ◆ de primera victoria, guarda progreso 
   assert.strictEqual(result.difficulty, 'hard');
   assert.strictEqual(result.firstTime, true);
   assert.strictEqual(result.voidFragments, 14, '8 +75% completo');
-  assert.strictEqual(result.unlockedDifficulty, null, 'Pesadilla exige los 16 en Difícil');
+  assert.strictEqual(result.unlockedDifficulty, null, 'Pesadilla exige los 20 en Difícil');
   assert.ok(result.shards > 0, 'esquirlas con multiplicador de Difícil');
   assert.strictEqual(save.voidFragments, 22);
   assert.strictEqual(P.canPlayRunDifficulty(save, 'nightmare'), false);
@@ -970,7 +972,7 @@ test('migración v4→v10: marcas antiguas se conservan, pero no abren dificulta
       inventado: { hard: true, nightmare: true }
     }
   });
-  assert.strictEqual(migrated.version, 11);
+  assert.strictEqual(migrated.version, 12);
   assert.strictEqual(migrated.shards, 70, 'nada se pierde al migrar');
   assert.strictEqual(migrated.voidFragments, 20);
   assert.deepStrictEqual(migrated.difficultyWins['vigia-sal'], { hard: true });
@@ -1018,7 +1020,7 @@ test('bestiario: contador real, migración tipo Robert y saneo de variantes', ()
     defeatedBosses: { 'vigia-sal': true },
     bestiary: { chaser: true, fast: true, shooter: true, 'vigia-sal': true }
   });
-  assert.strictEqual(save.version, 11);
+  assert.strictEqual(save.version, 12);
   assert.strictEqual(save.shards, 69, 'nada se pierde al migrar');
   ['chaser', 'fast', 'shooter'].forEach((id) => {
     assert.strictEqual(P.isVariantUnlocked(save, id, 'ceniza'), true, id + ' visible en Costa');
@@ -1029,7 +1031,7 @@ test('bestiario: contador real, migración tipo Robert y saneo de variantes', ()
   assert.strictEqual(P.isBossRevealed(save, 'vigia-sal'), true);
   assert.strictEqual(P.isBossRevealed(save, 'capitan-ahogado'), false,
     'el Capitán no muestra su verdadera forma hasta caer');
-  assert.strictEqual(P.bestiaryCount(save), 4, '3 variantes de Costa + 1 Guardián de 45');
+  assert.strictEqual(P.bestiaryCount(save), 4, '3 variantes de Costa + 1 Guardián de 69');
 
   /* Derrotar un Acechador en Jardín revela solo esa variante y suma 1. */
   const run = AV.engine.createRun(save, 61, { worldId: 'jardin', bossId: 'pastor-esporas' });
@@ -1671,7 +1673,7 @@ test('árbol de Mejoras: ramas excluyentes, reinicio exacto y migración justa',
       lyra: { vida: 3, dano: 2, 'marea-conductora': 2 }
     }
   });
-  assert.strictEqual(migrated.version, 11);
+  assert.strictEqual(migrated.version, 12);
   /* vida3=140, dano2=81 (una vez), luz1=80, marea2=247 → 548. */
   assert.strictEqual(migrated.migrationRefund, 548, 'sin duplicar el solape');
   assert.strictEqual(migrated.shards, 648);
@@ -1720,8 +1722,8 @@ test('clave de guardado AbyssalVoid: migra la heredada sin perder progreso', () 
 });
 
 test('agresividad y escalado: quieto con dos fusiones cae, activo sobrevive', () => {
-  /* Tabla por Guardián 1–16: crece siempre, con salto de mundo. */
-  for (let i = 1; i < 16; i++) {
+  /* Tabla por Guardián 1–20: crece siempre, con salto de mundo. */
+  for (let i = 1; i < 20; i++) {
     const a = AV.GUARDIAN_SCALE[i - 1], b = AV.GUARDIAN_SCALE[i];
     assert.ok(b.waveHp > a.waveHp && b.damage > a.damage && b.speed > a.speed,
       'Guardián ' + b.index + ' más duro que el anterior');
@@ -2068,7 +2070,7 @@ test('v0.9.0 fases 66/33: cartel, transición, invocados fuera y firma por Guard
       assert.ok(e.summonedByBoss, 'solo invocados del jefe en el duelo');
     });
   }));
-  assert.strictEqual(new Set(signatures).size, 16, '16 firmas distintas');
+  assert.strictEqual(new Set(signatures).size, 20, '20 firmas distintas');
 
   const run = AV.engine.createRun(AV.save.defaultSave(), 911,
     { worldId: 'ceniza', bossId: 'capitan-ahogado' });
@@ -2252,7 +2254,7 @@ test('v0.9.0 checkpoint antiguo, visuales de fusión y HUD limpio', () => {
     'Corona sustituye cuchillas por núcleos');
   assert.ok(renderer.includes('INMUNE') && !renderer.includes('SIN DAÑO') &&
     renderer.includes('summonedByBoss'), 'INMUNE e invocados se ven en pantalla');
-  assert.strictEqual(AV.CONFIG.version, '0.13.0');
+  assert.strictEqual(AV.CONFIG.version, '0.15.0');
   assert.ok(AV.CHANGELOG[0].items.length <= 3, 'Novedades breves');
 });
 
@@ -2370,7 +2372,7 @@ test('v0.9.0 interfaz: run completa, botones de capturas y pausa Build/Estadíst
   assert.ok(AV.CONFIG.maxParticles <= 150 && AV.CONFIG.maxDamageNumbers <= 30,
     'menos partículas y números de daño');
   /* Novedades: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.13.0');
+  assert.strictEqual(AV.CONFIG.version, '0.15.0');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2391,7 +2393,7 @@ test('v0.9.0 run completa: guardar/reanudar cuenta como la misma run', () => {
       bossesDefeatedInRun: 3, lootShards: 100, lootVoid: 40, segment: 4
     }
   });
-  assert.strictEqual(old.version, 11);
+  assert.strictEqual(old.version, 12);
   assert.strictEqual(old.shards, 2921);
   assert.ok(old.continueRun, 'checkpoint antiguo conservado');
   assert.strictEqual(old.continueRun.difficulty, 'normal');
@@ -2399,19 +2401,19 @@ test('v0.9.0 run completa: guardar/reanudar cuenta como la misma run', () => {
     'sin prueba de inicio no desbloquea Difícil por sí solo');
   assert.strictEqual(P.canPlayRunDifficulty(old, 'hard'), false);
 
-  /* Run elegible: derrotar los 16 en orden desbloquea la siguiente. */
+  /* Run elegible: derrotar los 20 en orden desbloquea la siguiente. */
   const runSave = AV.save.defaultSave();
   const ids = P.allBossIds();
-  assert.strictEqual(ids.length, 16);
+  assert.strictEqual(ids.length, 20);
   const run = AV.engine.createRun(runSave, 1600,
     { worldId: 'ceniza', bossId: 'vigia-sal', mode: 'run', difficulty: 'normal', fullRunEligible: true });
-  run.defeatedBossIdsInRun = ids.slice(0, 15);
-  run.bossesDefeatedInRun = 15;
-  run.worldIndex = 3; run.bossIndex = 3;
-  run.world = AV.WORLDS[3]; run.bossDef = AV.WORLDS[3].bosses[3];
+  run.defeatedBossIdsInRun = ids.slice(0, 19);
+  run.bossesDefeatedInRun = 19;
+  run.worldIndex = 4; run.bossIndex = 3;
+  run.world = AV.WORLDS[4]; run.bossDef = AV.WORLDS[4].bosses[3];
   slayBoss(run);
   const result = AV.engine.claimBossReward(run, runSave);
-  assert.strictEqual(result.runCompleted, true, '16/16 en una run completa');
+  assert.strictEqual(result.runCompleted, true, '20/20 en una run completa');
   assert.strictEqual(result.unlockedDifficulty, 'hard');
   assert.strictEqual(P.canPlayRunDifficulty(runSave, 'hard'), true);
   assert.strictEqual(P.canPlayRunDifficulty(runSave, 'nightmare'), false);
@@ -2440,11 +2442,12 @@ test('v0.10.0 mini-jefe: marca al 52%, aparece, recompensa sin ◆ y desaparece 
   assert.ok(Math.abs(AV.engine.miniBossMark(run) - 0.52) < 0.001);
   let state = AV.engine.miniBossState(run);
   assert.strictEqual(state.state, 'pending');
-  assert.strictEqual(state.name, 'Bruto de Ceniza');
+  assert.strictEqual(state.name, 'La Lámpara Rota', 'Eco del descenso del Vigía');
   assert.ok(state.inSeconds > 30 && state.inSeconds < 36, 'sale hacia la mitad: ' + state.inSeconds);
   /* Nombres por mundo, sin spoiler del Guardián. */
-  assert.deepStrictEqual(AV.WORLDS.map((w) => AV.MINI_BOSSES[w.id].name),
-    ['Bruto de Ceniza', 'Raíz Hambrienta', 'Duelista Menor', 'Heraldo Menor']);
+  assert.strictEqual(AV.SUNK_ECOS.length, 20, 'un Eco Hundido por Guardián');
+  assert.strictEqual(new Set(AV.SUNK_ECOS.map((e) => e.name)).size, 20,
+    '20 nombres propios');
   /* Aparece al llegar su momento en la oleada. */
   run.segmentTime = run.miniBossAt - 0.01;
   AV.engine.update(run, 0.05, { x: 0, y: 0, dash: false });
@@ -2668,7 +2671,7 @@ test('v0.10.0 Mejoras reorganizado, menú y pastillas breves', () => {
   assert.ok(html.includes('id="endBuild"') && html.includes('id="copyBuildCodeBtn"'));
   assert.ok(html.includes('assets/js/core/meta.js'), 'meta.js cargado');
   /* Novedades v0.12.0: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.13.0');
+  assert.strictEqual(AV.CONFIG.version, '0.15.0');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2813,20 +2816,20 @@ test('v0.12.0 economía simulada: más bajas sin inflar esquirlas ni el árbol',
     const mini = 10 + Math.floor((i - 1) / 4) * 4 + Math.floor((i - 1) / 2);
     return Math.round(base * (mult || 1)) + mini;
   }
-  const normal = Array.from({ length: 16 }, (_, k) => typicalSegment(k + 1, 1));
-  const hard = Array.from({ length: 16 }, (_, k) => typicalSegment(k + 1, 1.5));
-  const nightmare = Array.from({ length: 16 }, (_, k) => typicalSegment(k + 1, 1.85));
+  const normal = Array.from({ length: 20 }, (_, k) => typicalSegment(k + 1, 1));
+  const hard = Array.from({ length: 20 }, (_, k) => typicalSegment(k + 1, 1.5));
+  const nightmare = Array.from({ length: 20 }, (_, k) => typicalSegment(k + 1, 1.85));
   const sum = (a) => a.reduce((x, y) => x + y, 0);
   assert.strictEqual(sum(normal.slice(0, 8)), 533, 'run buena Normal de 8');
-  assert.strictEqual(sum(normal), 1312, 'run completa Normal típica');
-  assert.strictEqual(sum(hard), 1815, 'run completa Difícil típica');
-  assert.strictEqual(sum(nightmare), 2162, 'run completa Pesadilla típica');
+  assert.strictEqual(sum(normal), 1772, 'run completa Normal típica');
+  assert.strictEqual(sum(hard), 2437, 'run completa Difícil típica');
+  assert.strictEqual(sum(nightmare), 2895, 'run completa Pesadilla típica');
   const tree = P.treeCosts('kael').fullPath;
   assert.strictEqual(tree, 2380);
   const goodRuns = tree / sum(normal.slice(0, 8));
   assert.ok(goodRuns >= 3 && goodRuns <= 5,
     'árbol completo en ' + goodRuns.toFixed(2) + ' runs buenas');
-  assert.strictEqual(AV.meta.WEEKLY_MILESTONES.reduce((a, m) => a + m.shards, 0), 400);
+  assert.strictEqual(AV.meta.WEEKLY_MILESTONES.reduce((a, m) => a + m.shards, 0), 630);
   assert.strictEqual(P.endlessReward(0, { final: false }, 1), 18);
   assert.strictEqual(P.endlessReward(3, { final: true }, 1), 54);
   assert.strictEqual(P.bossVoidReward(AV.WORLDS[0].bosses[0], 'endless', true), 0);
@@ -2911,7 +2914,7 @@ test('v0.11.0 migración v9→v11 sin perder personajes ni lo pagado', () => {
       fullRunEligible: true, secondLightUsed: true
     }
   });
-  assert.strictEqual(migrated.version, 11);
+  assert.strictEqual(migrated.version, 12);
   assert.strictEqual(migrated.shards, 2331);
   assert.strictEqual(migrated.voidFragments, 22);
   assert.ok(migrated.characters.orin, 'Orin se queda aunque ahora cueste 340');
@@ -2965,7 +2968,7 @@ test('v0.11.0 interfaz: 7 Errantes, aura, Segunda Luz y textos', () => {
   assert.ok(html.includes('id="playBtn"') && html.includes('▼ Descender') &&
     html.includes('id="startRunBtn"') && html.includes('▶ Empezar Run') &&
     worldsHtml.includes('Empezar Run') && !worldsHtml.includes('▼ Descender') &&
-    html.includes('16 Guardianes en orden con Empezar Run'),
+    html.includes('20 Guardianes en orden con Empezar Run'),
     'Descender en el menú principal; Empezar Run dentro de Descender');
   assert.ok(html.includes('id="secondLightScreen"'));
   assert.ok(html.includes('id="secondLightCancelBtn"') &&
@@ -2993,7 +2996,7 @@ test('v0.11.0 interfaz: 7 Errantes, aura, Segunda Luz y textos', () => {
     'sin frase de aspecto en Errantes');
   assert.ok(renderer.includes('drawSprout') && renderer.includes('drawAuraDetail'));
   assert.ok(renderer.includes("p.kind === 'arrow'") && renderer.includes("p.kind === 'thorn'"));
-  assert.strictEqual(AV.CHANGELOG[0].version, '0.13.0');
+  assert.strictEqual(AV.CHANGELOG[0].version, '0.15.0');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -3036,7 +3039,7 @@ test('v0.11.0 barra superior: línea de tiempo, roles e INMUNE', () => {
   assert.ok(layout.includes('#bossProgress{--encounter-pad:6px'));
   assert.ok(layout.includes('backdrop-filter:blur(6px)'));
   assert.ok(responsive.includes('100% - var(--safe-left) - var(--safe-right) - 20px'));
-  assert.strictEqual(AV.CONFIG.version, '0.13.0');
+  assert.strictEqual(AV.CONFIG.version, '0.15.0');
 });
 
 
@@ -3249,7 +3252,7 @@ test('v0.12.0 cartas por grado: probabilidades, efecto real, fusión dorada y pa
 
 test('v0.12.0 maestría por Errante: marcas, niveles y recompensa una sola vez', () => {
   const save = AV.save.defaultSave();
-  assert.strictEqual(save.version, 11);
+  assert.strictEqual(save.version, 12);
   assert.strictEqual(AV.meta.masteryState(save, 'kael').tier.id, 'none');
   let result = null;
   for (let i = 0; i < 6; i++) {
@@ -3281,7 +3284,7 @@ test('v0.12.0 maestría por Errante: marcas, niveles y recompensa una sola vez',
     runRecords: { byDifficulty: {}, byCharacter: {
       orin: { guardians: 16, time: 900, difficulty: 'normal' } } }
   });
-  assert.strictEqual(migrated.version, 11);
+  assert.strictEqual(migrated.version, 12);
   assert.strictEqual(migrated.mastery.orin.guardians, 16);
   assert.strictEqual(migrated.mastery.orin.runsCompleted, 1);
   assert.strictEqual(migrated.mastery.orin.miniBosses, 0);
@@ -3467,8 +3470,8 @@ test('v0.12.3 aspecto de antes con scroll solo dentro de las ventanas', () => {
   const responsive = read('css/responsive.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.13.0');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 2, 'Novedades v0.13.0: dos líneas');
+  assert.strictEqual(AV.CONFIG.version, '0.15.0');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 3, 'Novedades v0.15.0: tres líneas');
   /* App fija al viewport visible: sin scroll de página ni recarga. */
   assert.ok(main.includes('visualViewport') && main.includes('--app-h'),
     'tamaño desde visualViewport');
@@ -3501,8 +3504,8 @@ test('v0.12.4 Mejoras: retratos en una fila y árbol visible al entrar', () => {
   const components = read('css/components.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.13.0');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 2, 'Novedades v0.13.0: dos líneas');
+  assert.strictEqual(AV.CONFIG.version, '0.15.0');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 3, 'Novedades v0.15.0: tres líneas');
   /* Cabecera compacta: monedas en fila y subtítulo corto de una línea. */
   assert.ok(html.includes('class="head-pills shop-coins"'));
   assert.ok(components.includes('#shopScreen .shop-coins{flex-direction:row'));
@@ -3533,8 +3536,8 @@ test('v0.12.5 Mejoras: tronco en serpiente y Reiniciar solo en Árbol', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const components = read('css/components.css');
   const ui = read('js/ui/ui.js');
-  assert.strictEqual(AV.CONFIG.version, '0.13.0');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 2, 'Novedades v0.13.0: dos líneas');
+  assert.strictEqual(AV.CONFIG.version, '0.15.0');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 3, 'Novedades v0.15.0: tres líneas');
   /* Serpiente visual 1-2-3 / 6-5-4 sin tocar datos, costes ni orden
      de compra: se pinta por índices y cada nodo lleva su paso. */
   assert.ok(ui.includes('[0, 1, 2, 5, 4, 3].forEach'),
@@ -3577,7 +3580,7 @@ test('v0.12.6 Aura del mismo tamaño y Novedades solo con lo relevante', () => {
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   const components = read('css/components.css');
   const responsive = read('css/responsive.css');
-  assert.strictEqual(AV.CONFIG.version, '0.13.0');
+  assert.strictEqual(AV.CONFIG.version, '0.15.0');
   /* Mejoras ocupa todo el alto en las tres pestañas: Aura no se
      encoge y cada sección desplaza dentro si hace falta. */
   assert.ok(components.includes('v0.12.6: Mejoras siempre del mismo tamaño'));
@@ -3624,7 +3627,7 @@ test('v0.12.7 Desafío semanal independiente de la run guardada', () => {
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   const main = read('js/main.js');
   const ui = read('js/ui/ui.js');
-  assert.strictEqual(AV.CONFIG.version, '0.13.0');
+  assert.strictEqual(AV.CONFIG.version, '0.15.0');
   assert.deepStrictEqual(
     AV.CHANGELOG.find((entry) => entry.version === '0.12.7').items, [
     'El Desafío semanal ya no sustituye tu run guardada.',
@@ -3759,7 +3762,7 @@ test('v0.12.7 Ecos del Vacío: exclusivos del semanal, Bestiario x/8', () => {
   assert.strictEqual(JSON.stringify(save.relics || {}), relicsBefore, 'sin reliquia');
   assert.strictEqual(save.stats.bosses || 0, bossesBefore,
     'no cuenta como Guardián en estadísticas');
-  assert.strictEqual(P.bestiaryCount(save), 1, 'solo 1 de 45: el Eco');
+  assert.strictEqual(P.bestiaryCount(save), 1, 'solo 1 de 69: el Eco');
   /* Avanzar trae el siguiente Eco de la rotación. */
   assert.ok(AV.engine.advanceToNextBoss(run, save));
   assert.strictEqual(run.bossDef.weeklyEco, true);
@@ -3829,7 +3832,7 @@ test('v0.12.8 semanal: ◆ una vez por Eco y semana, luego solo ✧', () => {
   /* Textos cortos y claros, sin decir ya que el semanal no da ◆. */
   assert.ok(ui.includes('la primera vez esta semana; después, '));
   assert.ok(ui.includes('por cobrar. Sin guardar ni huir;'));
-  assert.ok(html.includes('Cada Eco da ◆ 20 la primera vez de la semana; luego solo ✧.'));
+  assert.ok(html.includes('Cada Eco del Vacío da ◆ 20 la primera vez de la semana; luego solo ✧.'));
   assert.ok(!html.includes('No da ◆') && !ui.includes('sin ◆ ni desbloqueo'));
 });
 
@@ -3848,12 +3851,12 @@ test('v0.12.9 Criaturas por mundos y pestañas de Mejoras fijas', () => {
      variante de cada especie; la Élite global cierra en 17. */
   assert.deepStrictEqual(AV.WORLDS.map((w) => w.name), [
     'Costa de Ceniza', 'Jardín Ahogado', 'Ciudad de Cristal',
-    'Corazón del Vacío'
+    'La Forja Muerta', 'Corazón del Vacío'
   ]);
   const species = AV.BESTIARY_COMMON.filter((e) => e.kind !== 'elite');
   assert.strictEqual(species.length, 4);
-  assert.strictEqual(species.length * AV.WORLDS.length + 1, 17,
-    '4 variantes por mundo + Élite = 17 criaturas');
+  assert.strictEqual(species.length * AV.WORLDS.length + 1, 21,
+    '4 variantes por mundo + Élite = 21 criaturas');
   const creatures = ui.slice(ui.indexOf("if (bestiaryTab === 'creatures')"),
     ui.indexOf("} else if (bestiaryTab === 'ecos')"));
   assert.ok(creatures.includes('AV.WORLDS.forEach(function (world)'),
@@ -3926,26 +3929,52 @@ test('v0.12.9 Criaturas por mundos y pestañas de Mejoras fijas', () => {
 });
 
 
-test('v0.13.0 Ecos Hundidos en el Bestiario y «Todos los mundos» debajo', () => {
+test('v0.14.0 16 Ecos Hundidos, ventana de reliquia y «Todos los mundos» debajo', () => {
   const fs = require('fs');
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.13.0');
-  assert.deepStrictEqual(AV.CHANGELOG[0].items, [
-    'Los Ecos Hundidos ya están en el Bestiario.',
-    'Mejoras de interfaz.'
+  assert.strictEqual(AV.CONFIG.version, '0.15.0');
+  assert.deepStrictEqual(
+    AV.CHANGELOG.find((entry) => entry.version === '0.14.0').items, [
+    '16 Ecos Hundidos, uno por cada Guardián.',
+    'Al conseguir una reliquia, una ventana te dice cuál es y qué hace.'
   ]);
-  /* Un Eco Hundido por mundo, con título y retrato propio. */
-  assert.deepStrictEqual(AV.WORLDS.map((w) => P.sunkEcoForWorld(w.id).id),
-    ['bruto-ceniza', 'raiz-hambrienta', 'duelista-menor', 'heraldo-menor']);
+  /* 20 Ecos Hundidos: 4 por mundo, uno por Guardián en su orden, con
+     nombre, silueta, ataque y retrato propios, sin revelar al Guardián. */
+  assert.strictEqual(AV.SUNK_ECOS.length, 20);
+  assert.strictEqual(new Set(AV.SUNK_ECOS.map((e) => e.id)).size, 20);
+  assert.strictEqual(new Set(AV.SUNK_ECOS.map((e) => e.shape)).size, 20,
+    '20 siluetas distintas');
+  assert.strictEqual(new Set(AV.SUNK_ECOS.map((e) => e.attack)).size, 20,
+    '20 ataques propios');
+  const renderer = read('js/render/renderer.js');
   AV.WORLDS.forEach((w) => {
-    const eco = P.sunkEcoForWorld(w.id);
-    assert.ok(eco.name && eco.title && eco.desc, eco.id);
-    assert.ok(ui.includes("case '" + eco.id + "':"), eco.id + ': retrato');
+    const ecos = P.sunkEcosForWorld(w.id);
+    assert.strictEqual(ecos.length, 4, w.id + ': 4 Ecos Hundidos');
+    assert.deepStrictEqual(ecos.map((e) => e.bossId), w.bosses.map((b) => b.id),
+      w.id + ': ligados a cada Guardián en orden');
+    ecos.forEach((eco, i) => {
+      assert.ok(eco.name && eco.title && eco.desc && eco.icon, eco.id);
+      assert.ok(!eco.name.includes(w.bosses[i].name) &&
+        !eco.desc.includes(w.bosses[i].name),
+        eco.id + ': no revela el nombre del Guardián');
+      assert.ok(ui.includes("case '" + eco.id + "':"), eco.id + ': retrato');
+      assert.ok(renderer.includes("case '" + eco.shape + "':"),
+        eco.id + ': silueta en partida');
+      assert.strictEqual(P.sunkEcoForBoss(w.id, w.bosses[i].id).id, eco.id);
+    });
   });
-  assert.strictEqual(P.bestiaryTotal(), 45);
+  assert.strictEqual(P.bestiaryTotal(), 69);
+  /* Migración: los 4 ids antiguos siguen revelados en su mundo. */
+  const migrated = AV.save.normalizeSave({ bestiary: {
+    'bruto-ceniza': true, 'raiz-hambrienta': true,
+    'duelista-menor': true, 'heraldo-menor': true } });
+  ['bruto-ceniza', 'raiz-hambrienta', 'duelista-menor', 'heraldo-menor']
+    .forEach((id) => assert.strictEqual(P.isSunkEcoRevealed(migrated, id), true,
+      id + ': lo revelado antes no se pierde'));
+  assert.strictEqual(P.bestiaryCount(migrated), 4);
   /* Derrotarlo en run normal encola solo su ficha; al guardarla se
      revela ese mundo y los demás siguen en ???. */
   const save = AV.save.defaultSave();
@@ -3958,24 +3987,27 @@ test('v0.13.0 Ecos Hundidos en el Bestiario y «Todos los mundos» debajo', () =
     AV.engine.update(run, 1 / 30, { x: 0, y: 0, dash: false });
     run.events.length = 0;
   }
+  assert.strictEqual(mini.miniBossId, 'lampara-rota',
+    'el Eco del descenso del Vigía es la Lámpara Rota');
   assert.ok(run.pendingBestiary.some((e) =>
-    e.id === 'bruto-ceniza' && e.worldId === 'ceniza' && e.sunkEco),
+    e.id === 'lampara-rota' && e.worldId === 'ceniza' && e.sunkEco),
     'Eco Hundido encolado al derrotarlo en run normal');
-  assert.strictEqual(P.isSunkEcoRevealed(save, 'bruto-ceniza'), false,
+  assert.strictEqual(P.isSunkEcoRevealed(save, 'lampara-rota'), false,
     'aún sin guardar sigue en ???');
-  assert.strictEqual(P.unlockSunkEco(save, 'bruto-ceniza'), true);
-  assert.strictEqual(P.unlockSunkEco(save, 'bruto-ceniza'), false,
+  assert.strictEqual(P.unlockSunkEco(save, 'lampara-rota'), true);
+  assert.strictEqual(P.unlockSunkEco(save, 'lampara-rota'), false,
     'repetirlo no descubre nada nuevo');
-  assert.strictEqual(P.isSunkEcoRevealed(save, 'bruto-ceniza'), true);
-  ['raiz-hambrienta', 'duelista-menor', 'heraldo-menor'].forEach((id) =>
-    assert.strictEqual(P.isSunkEcoRevealed(save, id), false, id + ' sigue en ???'));
+  assert.strictEqual(P.isSunkEcoRevealed(save, 'lampara-rota'), true);
+  ['grumete-sin-barco', 'aleta-hundida', 'bruto-ceniza'].forEach((id) =>
+    assert.strictEqual(P.isSunkEcoRevealed(save, id), false,
+      id + ' sigue en ??? hasta derrotar ese Eco'));
   assert.strictEqual(P.bestiaryCount(save), 1);
   assert.ok(main.includes('entry.sunkEco') &&
     main.includes('AV.progress.unlockSunkEco(save, id)'),
     'main guarda la ficha del Eco Hundido');
   /* Sobrevive a guardar/cargar; ids inventados no entran. */
   const loaded = AV.save.normalizeSave(JSON.parse(JSON.stringify(save)));
-  assert.strictEqual(P.isSunkEcoRevealed(loaded, 'bruto-ceniza'), true);
+  assert.strictEqual(P.isSunkEcoRevealed(loaded, 'lampara-rota'), true);
   const dirty = AV.save.normalizeSave({ bestiary: { 'eco-inventado': true } });
   assert.strictEqual(dirty.bestiary['eco-inventado'], undefined);
   /* En Infinito no cuenta como run normal: no revela la ficha. */
@@ -3995,7 +4027,7 @@ test('v0.13.0 Ecos Hundidos en el Bestiario y «Todos los mundos» debajo', () =
   const ecos = ui.slice(ui.indexOf("} else if (bestiaryTab === 'ecos')"),
     ui.indexOf('    } else {\n    AV.WORLDS.forEach(function (world) {\n      var worldFound = world.bosses'));
   assert.ok(ecos.includes("ecoGroupHead('Ecos Hundidos',") &&
-    ecos.includes("'Salen a mitad de cada descenso en una run normal.'") &&
+    ecos.includes("'Salen a mitad de cada descenso en una run normal. Uno por Guardián.'") &&
     ecos.includes('sunkFound, sunkTotal'), 'grupo Hundidos con descripción y contador');
   assert.ok(ecos.includes("ecoGroupHead('Ecos del Vacío',") &&
     ecos.includes("'Solo en el Desafío semanal. Rotan cada semana.'") &&
@@ -4003,13 +4035,15 @@ test('v0.13.0 Ecos Hundidos en el Bestiario y «Todos los mundos» debajo', () =
   assert.ok(ecos.indexOf('Ecos Hundidos') < ecos.indexOf('Ecos del Vacío'),
     'Hundidos antes que del Vacío');
   assert.ok(ecos.includes("groupTitle('Ecos Hundidos · ' + world.name + ' · ' +") &&
-    ecos.includes("(open ? 1 : 0) + ' de 1')"),
-    'registro por mundo con contador, como Criaturas/Guardianes');
+    ecos.includes("worldFound + ' de ' + ecos.length"),
+    'registro por mundo con contador x/4, como Criaturas/Guardianes');
+  assert.ok(ecos.includes('ecos.forEach(function (sunk)'),
+    '4 fichas por mundo');
   assert.ok(ecos.includes('P.isSunkEcoRevealed(save, sunk.id)') &&
     ecos.includes('mysterySvg()'), 'sin derrotar: silueta ???');
   assert.ok(ui.includes("'Ecos · ' + ecoFound + '/' + ecoTotal") &&
     ui.includes('var ecoTotal = sunkTotal + voidTotal'),
-    'contador de la pestaña Ecos actualizado (12)');
+    'contador de la pestaña Ecos actualizado (20 + 8 = 28)');
   /* «← Todos los mundos» debajo del panel, como Volver, mismo texto. */
   assert.ok(html.includes('id="worldsScreen" class="overlay overlay-with-back hidden"'));
   const backBtn = '<button id="worldDetailBackBtn" class="btn btn-primary floating-back hidden" type="button">← Todos los mundos</button>';
@@ -4021,6 +4055,31 @@ test('v0.13.0 Ecos Hundidos en el Bestiario y «Todos los mundos» debajo', () =
     ui.includes('back.onclick = onBackToWorlds'),
     'se muestra solo en la lista de Guardianes');
   assert.ok(!ui.includes('back-link'), 'ya no va arriba dentro de la lista');
+  /* Ventana de reliquia: anuncio con icono, nombre y qué hace; solo
+     cuando se consigue de verdad y antes de Seguir/Guardar. */
+  assert.ok(html.includes('id="relicScreen"') &&
+    html.includes('¡RELIQUIA CONSEGUIDA!') &&
+    html.includes('id="relicIcon"') && html.includes('id="relicTitle"') &&
+    html.includes('id="relicDesc"') && html.includes('id="relicContinueBtn"'),
+    'ventana emergente de reliquia en el HTML');
+  assert.ok(ui.includes('function showRelic(relic, onContinue)') &&
+    ui.includes("$('relicIcon').textContent = relic.icon") &&
+    ui.includes("$('relicTitle').textContent = relic.name") &&
+    ui.includes("$('relicDesc').textContent = relic.desc"),
+    'muestra icono, nombre y qué hace');
+  assert.ok(main.includes('if (result && result.relic)') &&
+    main.includes('ui.showRelic(result.relic') &&
+    main.includes("ui.show('victoryScreen')"),
+    'se anuncia antes de la pantalla de victoria');
+  const relicSave = AV.save.defaultSave();
+  const firstWin = P.applyBossVictory(relicSave, 'ceniza', 'devorador-abisal');
+  assert.ok(firstWin.relic && firstWin.relic.id === 'corazon-ceniza',
+    'primera vez: reliquia conseguida');
+  const repeatWin = P.applyBossVictory(relicSave, 'ceniza', 'devorador-abisal');
+  assert.strictEqual(repeatWin.relic, null,
+    'si ya la tenías, no se anuncia como nueva');
+  const noSovereign = P.applyBossVictory(AV.save.defaultSave(), 'ceniza', 'vigia-sal');
+  assert.strictEqual(noSovereign.relic, null, 'sin Soberano no hay reliquia');
   /* Pausa del HUD: barras dibujadas, sin emoji, etiqueta «Pausa». */
   const components = read('css/components.css');
   assert.ok(html.includes('id="pauseBtn"') &&
@@ -4036,5 +4095,201 @@ test('v0.13.0 Ecos Hundidos en el Bestiario y «Todos los mundos» debajo', () =
     'centrado exacto, píldora del HUD y área táctil cómoda');
 });
 
+
+
+test('v0.14.0 cada descenso trae su Eco Hundido con su ataque propio', () => {
+  const save = AV.save.defaultSave();
+  AV.WORLDS.forEach((world, wi) => {
+    world.bosses.forEach((boss, bi) => {
+      const run = AV.engine.createRun(save, 14000 + wi * 10 + bi,
+        { worldId: world.id, bossId: boss.id, mode: 'run', difficulty: 'normal' });
+      const eco = P.sunkEcoForBoss(world.id, boss.id);
+      const mini = AV.engine.spawnMiniBoss(run);
+      assert.ok(mini && mini.isMiniBoss, boss.id + ': Eco presente');
+      assert.strictEqual(mini.miniBossId, eco.id, boss.id + ': su Eco');
+      assert.strictEqual(mini.name, eco.name);
+      assert.strictEqual(mini.shape, eco.shape, eco.id + ': silueta propia');
+      assert.strictEqual(mini.attack, eco.attack, eco.id + ': ataque propio');
+      assert.ok(mini.radius >= 38 && mini.radius <= 52, eco.id + ': tamaño');
+      mini.x = run.x + 260; mini.y = run.y;
+      const before = {
+        hazards: run.hazards.length, shots: run.enemyShots.length,
+        enemies: run.enemies.length, x: mini.x, y: mini.y
+      };
+      AV.engine.sunkEcoAttack(run, mini, run.x - mini.x, run.y - mini.y, 260);
+      assert.ok(run.events.includes('sunkeco:' + eco.attack),
+        eco.id + ': ataque ejecutado');
+      assert.ok(run.hazards.length > before.hazards ||
+        run.enemyShots.length > before.shots ||
+        run.enemies.length > before.enemies ||
+        mini.suctionTimer > 0 ||
+        Math.hypot(mini.x - before.x, mini.y - before.y) > 40,
+        eco.id + ': el ataque se ve en la arena');
+      run.enemyShots.forEach((shot) => {
+        assert.strictEqual(shot.bossDamage, false, eco.id + ': sin daño de Guardián');
+        assert.strictEqual(shot.miniBossDamage, true, eco.id + ': daño de Eco');
+      });
+    });
+  });
+});
+
+test('v0.15.0 La Forja Muerta, Logros, joystick, doble toque y cartas', () => {
+  const fs = require('fs');
+  const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const ui = read('js/ui/ui.js');
+  const main = read('js/main.js');
+  const input = read('js/ui/input.js');
+  const renderer = read('js/render/renderer.js');
+  const responsive = read('css/responsive.css');
+  assert.strictEqual(AV.CONFIG.version, '0.15.0');
+  assert.deepStrictEqual(AV.CHANGELOG[0].items, [
+    'Nuevo mundo: La Forja Muerta, antes del Corazón del Vacío.',
+    'Nueva sección: Logros.',
+    'Mejoras de jugabilidad.'
+  ]);
+  /* Orden y estructura: 5 mundos, Forja antes del Corazón, 20 Guardianes. */
+  assert.deepStrictEqual(AV.WORLDS.map((w) => w.id),
+    ['ceniza', 'jardin', 'cristal', 'forja', 'corazon']);
+  assert.strictEqual(P.allBossIds().length, 20);
+  const forja = AV.data.worldById('forja');
+  assert.strictEqual(forja.bosses.length, 4);
+  assert.ok(forja.bosses[3].final && forja.relicId === 'yunque-eterno');
+  assert.strictEqual(forja.bosses.reduce((a, b) => a + b.reward, 0), 171);
+  assert.strictEqual(P.runVoidTotal('normal', true), 665);
+  forja.bosses.forEach((boss) => {
+    assert.ok(AV.BOSS_BESTIARY_DESC[boss.id], boss.id + ': ficha');
+    assert.ok(AV.LORE.some((e) => e.id === boss.id), boss.id + ': diario');
+    assert.ok(ui.includes("case '" + boss.id + "':"), boss.id + ': retrato');
+    assert.ok(renderer.includes("'" + boss.id + "': function"),
+      boss.id + ': silueta en partida');
+  });
+  assert.strictEqual(P.sunkEcosForWorld('forja').length, 4);
+  assert.strictEqual(P.bestiaryTotal(), 69);
+  /* Reliquia de la Forja: +12% contra Guardianes/Ecos y +10 vida. */
+  const relicSave = AV.save.defaultSave();
+  const before = AV.save.statsFromSave(relicSave, 'kael');
+  relicSave.relics['yunque-eterno'] = true;
+  const after = AV.save.statsFromSave(relicSave, 'kael');
+  assert.ok(Math.abs(after.bossDamageMult - before.bossDamageMult * 1.12) < 1e-9);
+  assert.strictEqual(after.maxHp, before.maxHp + 10);
+  /* Migración: Corazón y dificultades ya abiertos no se pierden. */
+  const veteran = AV.save.normalizeSave({
+    version: 11,
+    defeatedBosses: Object.fromEntries(
+      P.allBossIds().slice(0, 12).concat(['heraldo-hueco']).map((id) => [id, true])),
+    runCompletions: { normal: true, hard: true }
+  });
+  assert.strictEqual(veteran.version, 12);
+  assert.strictEqual(P.isWorldUnlocked(veteran, 4), true,
+    'el Corazón sigue abierto sin pasar por la Forja');
+  assert.strictEqual(P.canPlayRunDifficulty(veteran, 'hard'), true);
+  assert.strictEqual(P.canPlayRunDifficulty(veteran, 'nightmare'), true,
+    'Pesadilla ya desbloqueada se conserva');
+  /* Checkpoint tras Cristal apuntando al Corazón: pasa a la Forja. */
+  const cpSave = AV.save.normalizeSave({
+    version: 11,
+    defeatedBosses: Object.fromEntries(
+      P.allBossIds().slice(0, 12).map((id) => [id, true])),
+    continueRun: {
+      version: 1, characterId: 'kael', worldId: 'corazon',
+      bossId: 'heraldo-hueco', hp: 90, level: 30, xp: 0, xpNext: 100,
+      cardsChosen: 29, build: {}, buildHistory: [], time: 1500,
+      kills: 1500, bossesDefeatedInRun: 12, lootShards: 200,
+      lootVoid: 90, segment: 13, difficulty: 'normal',
+      fullRunEligible: true
+    }
+  });
+  assert.ok(cpSave.continueRun, 'checkpoint conservado');
+  assert.strictEqual(cpSave.continueRun.worldId, 'forja');
+  assert.strictEqual(cpSave.continueRun.bossId, 'capataz-brasas');
+  assert.strictEqual(cpSave.continueRun.hp, 90, 'misma vida');
+  assert.strictEqual(P.isWorldUnlocked(cpSave, 4), true,
+    'y el Corazón no se pierde');
+  /* Logros retroactivos, pagan una sola vez, progreso x/y. */
+  const achSave = AV.save.defaultSave();
+  achSave.defeatedBosses = { 'vigia-sal': true, 'capitan-ahogado': true };
+  achSave.stats.runs = 12;
+  const state = AV.meta.achievementState(achSave);
+  assert.strictEqual(state.total, AV.meta.ACHIEVEMENTS.length);
+  assert.ok(state.done >= 2, 'retroactivos cuentan: ' + state.done);
+  const claimed = AV.meta.claimAchievements(achSave);
+  assert.ok(claimed.unlocked.length >= 2 && claimed.shards > 0);
+  assert.strictEqual(achSave.shards, claimed.shards);
+  const again = AV.meta.claimAchievements(achSave);
+  assert.strictEqual(again.unlocked.length, 0, 'una sola vez');
+  assert.strictEqual(achSave.shards, claimed.shards);
+  const loadedAch = AV.save.normalizeSave(
+    JSON.parse(JSON.stringify(achSave)));
+  assert.deepStrictEqual(loadedAch.achievements, achSave.achievements);
+  assert.ok(html.includes('id="achievementsBtn"') &&
+    html.includes('id="achievementsScreen"') &&
+    html.includes('id="achievementsList"'), 'sección Logros en el menú');
+  assert.ok(ui.includes('function renderAchievements') &&
+    main.includes('function goAchievements') &&
+    main.includes('claimAchievements()'), 'Logros conectados');
+  /* renderAchievements usa U.esc: tiene que existir de verdad, o el
+     botón Logros no abre (fallo real v0.15.0). */
+  assert.strictEqual(typeof U.esc, 'function', 'U.esc existe');
+  assert.strictEqual(U.esc('<b>"x"</b> & \'y\''),
+    '&lt;b&gt;&quot;x&quot;&lt;/b&gt; &amp; &#39;y&#39;');
+  assert.strictEqual(U.esc(null), '');
+  /* Semanal de 20 descensos con hito final. */
+  assert.ok(AV.meta.WEEKLY_MILESTONES.some(
+    (m) => m.guardians === 20 && m.shards > 0), 'hito de 20 Ecos');
+  assert.ok(html.includes('20 Ecos con modificadores semanales') &&
+    html.includes('20 Guardianes en orden'), 'textos de 20');
+  assert.ok(!html.includes('16 Guardianes') && !html.includes('16 Ecos'),
+    'sin textos viejos de 16');
+  /* Joystick: reset y fin de toque en ventana; se suelta en ventanas. */
+  assert.ok(input.includes('function reset()') &&
+    input.includes("root.addEventListener('pointerup', release)") &&
+    input.includes("root.addEventListener('pointercancel', release)") &&
+    input.includes('lostpointercapture'), 'joystick no se queda trabado');
+  assert.ok(main.includes('AV.input.setEnabled(false)') &&
+    main.includes('AV.input.reset()'), 'main suelta el joystick');
+  const openLevel = main.slice(main.indexOf('function openLevelUp'),
+    main.indexOf('function pickCard'));
+  assert.ok(openLevel.includes('AV.input.setEnabled(false)'),
+    'al abrir cartas el personaje se para');
+  /* Doble toque/clic sin zoom y pinch bloqueado. */
+  assert.ok(main.includes("addEventListener('dblclick'") &&
+    main.includes("addEventListener('touchend'") &&
+    main.includes('ev.touches.length > 1'), 'sin zoom por doble toque');
+  /* Cartas de sinergia/fusión: crecen con su contenido, sin solapes. */
+  assert.ok(responsive.includes('#cardRow{flex:none;overflow:visible') &&
+    responsive.includes('.upgrade-card{height:100%') &&
+    responsive.includes('.card-main{min-width:0;overflow-wrap:anywhere}'),
+    'la carta crece con su contenido');
+  /* Menú y cartas sin scroll, ni de página ni interno: tamaños
+     fluidos según el alto visible y ajuste de seguridad en ui.js. */
+  assert.ok(responsive.includes('#menuScreen,#levelScreen{overflow:hidden') &&
+    responsive.includes('.menu-panel{flex:0 0 auto;max-height:none;overflow:hidden') &&
+    responsive.includes('calc(var(--app-h)*.0205)'),
+    'menú y cartas fluidos según el alto, sin scroll');
+  assert.ok(ui.includes('function fitNoScrollScreens()') &&
+    ui.includes('box.style.transform = \'scale(\'') &&
+    main.includes('ui.fitNoScrollScreens()'),
+    'ajuste de seguridad para que quepan enteros');
+  assert.ok(!main.includes('.menu-panel, .small-panel, #cardRow'),
+    'menú y cartas fuera de las zonas con scroll');
+  assert.ok(ui.includes('class="card-badges"'),
+    'grado y sinergia/recomendada en una sola fila de pastillas');
+  /* Errantes sin recomendadas ni sinergias; siguen en cartas,
+     Habilidades y pausa. */
+  const chars15 = ui.slice(ui.indexOf('function renderCharacters'),
+    ui.indexOf('function renderBestiary'));
+  assert.ok(!chars15.includes('recommendedFor') &&
+    !chars15.includes('char-rec') && !chars15.includes('Sinergia'),
+    'Errantes sin recomendadas ni sinergias');
+  const cards15 = ui.slice(ui.indexOf('function renderCards'),
+    ui.indexOf('function showPickup'));
+  assert.ok(cards15.includes('Sinergia de') &&
+    cards15.includes('Recomendada para'),
+    'las cartas conservan sinergia y recomendada');
+  assert.ok(ui.includes('function renderSkills') &&
+    ui.includes('synergy-tag') && ui.includes('build-square-mark'),
+    'Habilidades y pausa conservan las marcas');
+});
 
 console.log(`\n${passed} pruebas superadas`);

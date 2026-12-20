@@ -1,5 +1,5 @@
 /* Motor del descenso: oleadas, combate y Guardianes. Sin DOM: testeable en Node.
-   Una run recorre los 16 Guardianes en orden en una dificultad (Normal,
+   Una run recorre los 20 Guardianes en orden en una dificultad (Normal,
    Difícil o Pesadilla): al derrotar uno puedes seguir directamente al
    siguiente (misma vida, nivel y build) o guardar el progreso para
    continuar luego la misma run desde el menú.
@@ -38,7 +38,7 @@
       hp: Math.round(template.hp * (eco.hpMult || 0.88)),
       speed: eco.speed, damage: template.damage * (eco.damageMult || 0.94),
       radius: eco.radius, color: eco.color, color2: eco.color2,
-      reward: 0, final: descent >= 15
+      reward: 0, final: descent >= 19
     };
   }
 
@@ -82,7 +82,7 @@
       difficultyScale: mode === 'endless' ? null : difficultyDef.scale,
       hardDifficulty: difficulty === 'hard' || difficulty === 'nightmare',
       /* Solo una run que empieza en el primer Guardián puede desbloquear
-         la siguiente dificultad al completar los 16. El semanal nunca. */
+         la siguiente dificultad al completar los 20. El semanal nunca. */
       fullRunEligible: mode === 'run' && selection.fullRunEligible === true,
       /* Rama y aspecto visual del Errante en esta run (sin rama: default). */
       branchId: branchId,
@@ -222,7 +222,8 @@
         hpPct: 0, hpFrac: 0, inSeconds: 0 };
     }
     var alive = run.miniBoss && !run.miniBoss.dead ? run.miniBoss : null;
-    var def = (AV.MINI_BOSSES && run.world && AV.MINI_BOSSES[run.world.id]) || null;
+    var def = run.world && run.bossDef
+      ? AV.data.sunkEcoForBoss(run.world.id, run.bossDef.id) : null;
     return {
       mark: miniBossMark(run),
       at: run.miniBossAt || 0,
@@ -426,14 +427,14 @@
     return e;
   }
 
-  /* Mini-jefe del descenso: grande, con nombre por mundo y dos ataques
-     telegrafiados (embestida y ráfaga radial, ver updateMiniBoss).
-     Su vida se calcula desde tu poder ofensivo para que el duelo dure
-     unos 12–20 s reales (no todo tu daño va a él: hay oleada), y
-     escala un poco por Guardián, dificultad, semanal e Infinito. */
+  /* Eco Hundido del descenso: uno distinto por Guardián, con nombre,
+     silueta y ataque propio que no revelan al Guardián (sale antes
+     que él). Su vida se calcula desde tu poder ofensivo para que el
+     duelo dure unos 12–20 s reales (no todo tu daño va a él: hay
+     oleada), y escala un poco por Guardián, dificultad e Infinito. */
   function spawnMiniBoss(run) {
     if (run.mode === 'weekly') return null; /* el Eco es el jefe final */
-    var def = (AV.MINI_BOSSES && AV.MINI_BOSSES[run.world.id]) || null;
+    var def = AV.data.sunkEcoForBoss(run.world.id, run.bossDef.id);
     if (!def) return null;
     var g = guardianScale(run);
     var diffHp = run.difficulty === 'nightmare' ? 1.3
@@ -441,29 +442,40 @@
     var cycleHp = run.endless ? 1 + (run.cycle - 1) * 0.18 : 1;
     var weeklyHp = run.weeklyMods ? run.weeklyMods.enemyHpMult : 1;
     var hp = offensivePower(run) * 5.4 * (0.9 + g.index * 0.045) *
-      diffHp * cycleHp * weeklyHp;
+      diffHp * cycleHp * weeklyHp * (def.hpMult || 1);
     var e = spawnEnemy(run, 'tank', false, { insideEdge: true });
     e.isMiniBoss = true;
     e.miniBossId = def.id;
+    e.bossId = def.id; /* su corte, no la del Guardián sin revelar */
+    e.def = def;
     e.name = def.name;
     e.icon = def.icon;
+    e.shape = def.shape;
+    e.attack = def.attack;
+    e.signature = def.attack;
+    e.phase = 1;
     e.color = def.color;
     e.color2 = def.color2;
-    e.radius = 44;
+    e.radius = def.radius || 44;
     /* Contacto de mini-jefe: duele, pero menos que el del Guardián. */
     e.dangerRadius = e.radius + 26;
     e.contactDamageFrac = 0.10;
     e.contactCd = 0;
     e.contactCooldown = 1.0;
     e.hp = hp; e.maxHp = hp;
-    e.speed = 64 * run.world.scale.speed * g.speed *
+    e.speed = 64 * run.world.scale.speed * g.speed * (def.speedMult || 1) *
       (run.weeklyMods ? run.weeklyMods.enemySpeedMult : 1);
     e.damage *= 1.35;
+    e.shotDamage = e.damage * 0.82;
+    e.shotSpeed = run.difficultyScale ? run.difficultyScale.shotSpeed : 1;
+    e.suctionTimer = 0;
+    e.miniCycle = 0;
+    e.miniVolley = 0;
     e.xp = 14;
     e.miniState = 'chase';
     e.miniTimer = 0;
     e.miniAttackCd = 2.2;
-    e.miniAttack = 'charge';
+    e.miniAttack = 'signature';
     e.chargeX = 0; e.chargeY = 0;
     run.miniBoss = e;
     run.miniBossSpawned = true;
@@ -1055,7 +1067,7 @@
       if (crit) amount *= 1 + (s.markCritBonus || 0);
     }
     if (!opts.isDot && !opts.noFury) amount *= furyMult(run);
-    if (e.isBoss) amount *= (s.bossDamageMult || 1);
+    if (e.isBoss || e.isMiniBoss) amount *= (s.bossDamageMult || 1);
     if (e.isBoss && e.shieldTimer > 0) {
       amount *= 0.1;
       addParticles(run, e.x, e.y - e.radius, '#a5f3fc', 2, 90);
@@ -1883,8 +1895,9 @@
           bossDamage: !!p.bossDamage,
           miniBossDamage: !!p.miniBossDamage
         });
-        if (p.kind === 'anchor' && run.boss && run.dashTimer <= 0) {
-          var adx = run.boss.x - run.x, ady = run.boss.y - run.y;
+        if (p.kind === 'anchor' && p.source && !p.source.dead &&
+            run.dashTimer <= 0) {
+          var adx = p.source.x - run.x, ady = p.source.y - run.y;
           var ad = Math.hypot(adx, ady) || 1;
           run.x += (adx / ad) * 58; run.y += (ady / ad) * 58;
           run.slowTimer = Math.max(run.slowTimer, 0.8);
@@ -1923,7 +1936,7 @@
       vy: Math.sin(angle) * speed * (e.shotSpeed || 1),
       life: opts.life || 3.4, radius: opts.radius || 8,
       damage: e.shotDamage * (damageMult || 1),
-      bossDamage: true, source: e,
+      bossDamage: !!e.isBoss, miniBossDamage: !!e.isMiniBoss, source: e,
       kind: opts.kind || 'orb', color: opts.color || e.color,
       curve: opts.curve || 0, homing: opts.homing || 0,
       signature: e.signature || null
@@ -1961,6 +1974,7 @@
         damageMult: 0.5
       });
       minion.color = e.color;
+      if (e.isMiniBoss) minion.bossId = e.miniBossId;
       spawned += 1;
     }
     if (spawned) run.events.push('summon');
@@ -2125,6 +2139,44 @@
             run.y + (run.rng() - 0.5) * 430, 86, 0.92, 0.12, 1.08);
         }
         if (phase >= 2) bossRadial(run, e, 12 + phase * 3, 218, 0.9, 'shard-shot');
+        break;
+      case 'martillo-yunque':
+        for (var hy = 1; hy <= 3 + phase; hy++) {
+          var ht = hy / (4 + phase);
+          bossGround(run, e, 'ember', e.x + dx * ht, e.y + dy * ht,
+            80, 0.5 + hy * 0.1, 0.12, 1.08);
+        }
+        if (phase >= 2) bossRing(run, e, e.x, e.y, 248, 0.98, 'ring');
+        if (phase >= 3) {
+          e.state = 'telegraph'; e.stateTimer = 0.42;
+          e.chargeX = dx / d; e.chargeY = dy / d; e.signatureCharge = true;
+          run.events.push('bosstelegraph');
+        }
+        break;
+      case 'fuelle-brasas':
+        bossArc(run, e, angle, 5 + phase * 2 + hardBonus, 1.1, 222, 0.92, 'sun-shot');
+        for (var fb = 0; fb < 2 + phase; fb++) {
+          bossGround(run, e, 'ember', run.x + (run.rng() - 0.5) * 380,
+            run.y + (run.rng() - 0.5) * 380, 86, 0.95, 0.12, 1.05);
+        }
+        if (phase >= 2) bossBeam(run, e, angle - 0.45, 0.9, 0.6, 0.95, 30);
+        break;
+      case 'colada-metal':
+        for (var cm = 0; cm < 3 + phase + hardBonus; cm++) {
+          bossGround(run, e, 'ember', run.x + (run.rng() - 0.5) * 430,
+            run.y + (run.rng() - 0.5) * 430, 90, 1.0, 0.12, 1.14);
+        }
+        summonBossMinions(run, e, 'chaser', 1 + phase, { hpMult: 0.74 });
+        if (phase >= 3) bossRadial(run, e, 14, 210, 0.9, 'sun-shot');
+        break;
+      case 'forja-eterna':
+        for (var fe = 0; fe < 4 + phase * 2 + hardBonus; fe++) {
+          bossGround(run, e, 'ember', run.x + (run.rng() - 0.5) * 460,
+            run.y + (run.rng() - 0.5) * 460, 88, 0.92, 0.12, 1.1);
+        }
+        bossRing(run, e, e.x, e.y, 255, 1.05, 'ring');
+        if (phase >= 2) bossBeam(run, e, angle - 0.5, 1.0, 0.6, 1.0, 32);
+        if (phase >= 3) summonBossMinions(run, e, 'fast', 2, { hpMult: 0.68 });
         break;
       case 'campanas-vacio':
         bossRing(run, e, e.x, e.y, 248, 1.05, 'void-ring');
@@ -2447,6 +2499,10 @@
     } else if (kind === 'shards') {
       run.hazardTimer = 6.5;
       addHazard(run, 'shard', run.x + (run.rng() - 0.5) * 260, run.y + (run.rng() - 0.5) * 260, 90, 1.2, 0.1);
+    } else if (kind === 'embers') {
+      run.hazardTimer = 6;
+      addHazard(run, 'ember', run.x + (run.rng() - 0.5) * 280,
+        run.y + (run.rng() - 0.5) * 280, 92, 1.15, 0.12);
     } else if (kind === 'gravity') {
       run.hazardTimer = 9;
       var ga = run.rng() * Math.PI * 2;
@@ -2478,7 +2534,8 @@
         h.delay -= dt;
         if (h.delay > 0) return true;
         if (h.kind === 'shard' || h.kind === 'void' || h.kind === 'spike' ||
-            h.kind === 'seed' || h.kind === 'pillar' || h.kind === 'meteor') {
+            h.kind === 'seed' || h.kind === 'pillar' || h.kind === 'meteor' ||
+            h.kind === 'ember') {
           addParticles(run, h.x, h.y, h.color || (h.kind === 'void' ? '#c084fc' : '#a5f3fc'), 24, 300);
           run.particles.push({ x: h.x, y: h.y, vx: 0, vy: 0, life: 0.3, maxLife: 0.3,
             color: h.color || (h.kind === 'void' ? '#a855f7' : '#67e8f9'),
@@ -2572,12 +2629,162 @@
     run.events.push('enemyshoot');
   }
 
-  /* Mini-jefe: persigue despacio y alterna dos ataques telegrafiados:
-     embestida en línea (rectángulo de aviso) y ráfaga radial de púas
-     (anillo de aviso). Justo: aviso claro y tiempo para esquivar. */
+  /* Ataque propio de cada Eco Hundido (20, uno por Guardián).
+     Piezas telegrafiadas reutilizables (rayo, zona, anillo, invocación
+     con tope, proyectiles con curva), combinadas distinto en cada Eco
+     y sin copiar el nombre ni la forma del Guardián de su descenso.
+     Devuelve 'charge' si tras el ataque embiste. */
+  function sunkEcoAttack(run, e, dx, dy, d) {
+    var angle = Math.atan2(dy, dx);
+    run.events.push('sunkeco:' + e.attack);
+    function ground(kind, x, y, radius, delay, life, mult) {
+      bossGround(run, e, kind, x, y, radius, delay, life, mult || 0.95);
+    }
+    function scatter(kind, count, radius, delay, life, mult) {
+      for (var i = 0; i < count; i++) {
+        ground(kind, run.x + (run.rng() - 0.5) * 360,
+          run.y + (run.rng() - 0.5) * 360, radius, delay, life, mult);
+      }
+    }
+    function teleportNear(dist) {
+      addParticles(run, e.x, e.y, e.color, 20, 220);
+      var a = run.rng() * Math.PI * 2;
+      var pos = clampToArena(run.x + Math.cos(a) * dist,
+        run.y + Math.sin(a) * dist, e.radius + 18);
+      e.x = pos.x; e.y = pos.y;
+      run.events.push('teleport');
+      return Math.atan2(run.y - e.y, run.x - e.x);
+    }
+    switch (e.attack) {
+      case 'lamp-beam':
+        bossBeam(run, e, angle - 0.5, 0.95, 0.55, 0.95, 32);
+        scatter('spike', 3, 70, 0.85, 0.12, 0.95);
+        break;
+      case 'rope-anchor':
+        bossShot(run, e, angle, 340, 1.1,
+          { kind: 'anchor', radius: 12, life: 2.2 });
+        summonBossMinions(run, e, 'fast', 2, { hpMult: 0.62 });
+        break;
+      case 'wave-bite':
+        bossArc(run, e, angle, 5, 1.05, 215, 0.9, 'wave');
+        return 'charge';
+      case 'ash-maw':
+        e.suctionTimer = 1.6;
+        bossRing(run, e, e.x, e.y, 240, 0.95, 'void-ring');
+        break;
+      case 'spore-sleep':
+        scatter('spore', 3, 90, 0.72, 4.2, 0.68);
+        summonBossMinions(run, e, 'chaser', 2, { hpMult: 0.7 });
+        break;
+      case 'ivy-charge':
+        for (var r = 1; r <= 4; r++) {
+          var t = r / 5;
+          ground('root', e.x + dx * t, e.y + dy * t, 74, 0.45 + r * 0.1, 1.1, 0.92);
+        }
+        return 'charge';
+      case 'petal-vanish': {
+        var pa = teleportNear(215);
+        for (var v = 0; v < 6; v++) {
+          bossShot(run, e, pa + (v / 6) * Math.PI * 2, 212, 0.85,
+            { kind: 'petal', radius: 8, curve: v % 2 ? -1.2 : 1.2, life: 3.1 });
+        }
+        break;
+      }
+      case 'root-wall':
+        for (var m = -2; m <= 2; m++) {
+          var ma = angle + m * 0.34;
+          ground('root', run.x + Math.cos(ma) * 150,
+            run.y + Math.sin(ma) * 150, 80, 0.68, 2.4, 0.85);
+        }
+        scatter('seed', 3, 86, 1.05, 0.12, 1.05);
+        break;
+      case 'lens-beam':
+        bossBeam(run, e, angle - 0.62, 0.62, 0.58, 0.9, 27);
+        bossBeam(run, e, angle + 0.62, -0.62, 0.58, 0.9, 27);
+        scatter('shard', 3, 82, 0.95, 0.12, 0.95);
+        break;
+      case 'twin-blade': {
+        var ta = teleportNear(225);
+        bossArc(run, e, ta, 4, 0.62, 248, 0.88, 'petal');
+        return 'charge';
+      }
+      case 'angle-grid':
+        [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (cell, i) {
+          ground('pillar', run.x + cell[0] * 160, run.y + cell[1] * 160,
+            76, 0.82 + i * 0.07, 0.16, 1.0);
+        });
+        break;
+      case 'court-shards':
+        scatter('shard', 4, 84, 0.92, 0.12, 0.95);
+        summonBossMinions(run, e, 'shooter', 2, { hpMult: 0.66 });
+        break;
+      case 'hammer-tap':
+        for (var r2 = 1; r2 <= 4; r2++) {
+          var t2 = r2 / 5;
+          ground('ember', e.x + dx * t2, e.y + dy * t2, 74, 0.45 + r2 * 0.1, 0.12, 0.98);
+        }
+        return 'charge';
+      case 'bellows-puff':
+        bossArc(run, e, angle, 6, 1.05, 218, 0.88, 'sun-shot');
+        scatter('ember', 3, 84, 0.95, 0.12, 0.98);
+        break;
+      case 'crucible-pour':
+        scatter('ember', 4, 88, 1.0, 0.12, 1.05);
+        summonBossMinions(run, e, 'chaser', 2, { hpMult: 0.66 });
+        break;
+      case 'sword-rain': {
+        scatter('shard', 4, 82, 0.92, 0.12, 0.98);
+        var sa2 = teleportNear(220);
+        bossArc(run, e, sa2, 4, 0.6, 250, 0.9, 'petal');
+        return 'charge';
+      }
+      case 'mouthless-ring':
+        bossRing(run, e, e.x, e.y, 248, 0.95, 'void-ring');
+        teleportNear(235);
+        break;
+      case 'twilight-volley':
+        e.miniVolley = (e.miniVolley || 0) + 1;
+        if (e.miniVolley % 2 === 1) {
+          bossRadial(run, e, 12, 208, 0.88, 'sun-shot');
+        } else {
+          for (var l = 0; l < 6; l++) {
+            bossShot(run, e, angle + (l - 2.5) * 0.26, 230, 0.88,
+              { kind: 'moon-shot', radius: 9,
+                curve: l % 2 ? -1.3 : 1.3, life: 3.1 });
+          }
+        }
+        break;
+      case 'lock-cage':
+        ground('cage', run.x, run.y, 106, 0.72, 2.5, 0.78);
+        scatter('meteor', 3, 90, 1.08, 0.14, 1.1);
+        break;
+      case 'pit-well':
+        addHazard(run, 'well', run.x + (run.rng() - 0.5) * 140,
+          run.y + (run.rng() - 0.5) * 140, 360, 0.55, 2.8, {
+            source: e, damage: e.shotDamage * 0.9, color: e.color,
+            signature: e.attack
+          });
+        bossRing(run, e, e.x, e.y, 246, 0.95, 'void-ring');
+        break;
+      default:
+        bossRadial(run, e, 10, 215, 0.88, 'orb');
+    }
+    return null;
+  }
+
+  /* Eco Hundido: persigue despacio y alterna su ataque propio con
+     embestida y ráfaga radial, todo telegrafiado: aviso claro y
+     tiempo para esquivar. */
   function updateMiniBoss(run, e, dt, dx, dy, d) {
     var pressureSpeed = 1 + run.pressure * 0.2;
     e.miniAttackCd = Math.max(0, (e.miniAttackCd || 0) - dt);
+    e.suctionTimer = Math.max(0, (e.suctionTimer || 0) - dt);
+    if (e.suctionTimer > 0 && d < 560 && run.dashTimer <= 0) {
+      var pull = 300 * (1 - d / 560) + 64;
+      run.x -= (dx / d) * pull * dt;
+      run.y -= (dy / d) * pull * dt;
+      if (run.rng() < 0.4) addParticles(run, run.x, run.y, e.color, 1, 55);
+    }
     if (e.miniState === 'telegraph-charge') {
       e.miniTimer -= dt;
       e.vx *= 0.7; e.vy *= 0.7;
@@ -2595,43 +2802,46 @@
       addParticles(run, e.x, e.y, e.color, 2, 60);
       if (e.miniTimer <= 0) {
         e.miniState = 'chase';
-        e.miniAttackCd = 3.1;
-        e.miniAttack = 'radial';
+        e.miniAttackCd = 2.7;
       }
     } else if (e.miniState === 'telegraph-radial') {
       e.miniTimer -= dt;
       e.vx *= 0.7; e.vy *= 0.7;
       if (e.miniTimer <= 0) {
         e.miniState = 'chase';
-        e.miniAttackCd = 3.1;
-        e.miniAttack = 'charge';
+        e.miniAttackCd = 2.7;
         var count = 10 + run.worldIndex * 2 +
           (run.difficulty === 'nightmare' ? 4 : run.difficulty === 'hard' ? 2 : 0);
-        var baseAngle = run.rng() * Math.PI * 2;
-        var shotSpeed = 235 * guardianScale(run).speed *
-          (run.difficultyScale ? run.difficultyScale.shotSpeed : 1);
-        for (var i = 0; i < count; i++) {
-          var a = baseAngle + (i / count) * Math.PI * 2;
-          run.enemyShots.push({
-            x: e.x, y: e.y, vx: Math.cos(a) * shotSpeed,
-            vy: Math.sin(a) * shotSpeed, life: 3.2, radius: 8,
-            damage: e.damage * 0.8, miniBossDamage: true, source: e
-          });
+        bossRadial(run, e, count, 235 * guardianScale(run).speed, 0.85, 'orb');
+      }
+    } else if (e.miniState === 'telegraph-signature') {
+      e.miniTimer -= dt;
+      e.vx *= 0.7; e.vy *= 0.7;
+      e.chargeX = dx / d; e.chargeY = dy / d;
+      if (e.miniTimer <= 0) {
+        var follow = sunkEcoAttack(run, e, dx, dy, d);
+        if (follow === 'charge') {
+          e.miniState = 'telegraph-charge';
+          e.miniTimer = 0.45;
+          e.chargeX = dx / d; e.chargeY = dy / d;
+          run.events.push('bosstelegraph');
+        } else {
+          e.miniState = 'chase';
+          e.miniAttackCd = 2.9;
         }
-        run.events.push('enemyshoot');
       }
     } else {
       e.vx = (dx / d) * e.speed * pressureSpeed;
       e.vy = (dy / d) * e.speed * pressureSpeed;
-      if (e.miniAttackCd <= 0 && d < 460) {
-        if (e.miniAttack === 'radial') {
-          e.miniState = 'telegraph-radial';
-          e.miniTimer = 0.75;
-        } else {
-          e.miniState = 'telegraph-charge';
-          e.miniTimer = 0.7;
-          e.chargeX = dx / d; e.chargeY = dy / d;
-        }
+      if (e.miniAttackCd <= 0 && d < 520) {
+        var cycle = ['signature', 'charge', 'signature', 'radial'];
+        var next = cycle[(e.miniCycle || 0) % cycle.length];
+        e.miniCycle = (e.miniCycle || 0) + 1;
+        e.miniAttack = next;
+        e.miniState = next === 'radial' ? 'telegraph-radial'
+          : next === 'charge' ? 'telegraph-charge' : 'telegraph-signature';
+        e.miniTimer = next === 'radial' ? 0.75 : next === 'charge' ? 0.7 : 0.72;
+        e.chargeX = dx / d; e.chargeY = dy / d;
         run.events.push('bosstelegraph');
       }
     }
@@ -3605,12 +3815,18 @@
       AV.meta.recordWeekly(save, run.weekly,
         run.bossesDefeatedInRun, run.time);
     }
-    /* Run completa: al caer el 16.º en una run que empezó en el primero
+    /* Run completa: al caer el 20.º en una run que empezó en el primero
        se marca la dificultad y se abre la siguiente. Un checkpoint
-       antiguo que no demuestra ese inicio no desbloquea nada. */
+       antiguo que no demuestra ese inicio no desbloquea nada. Una run
+       empezada antes de La Forja Muerta que ya iba por el Corazón
+       completa con sus 16 Guardianes de entonces. */
     var next = AV.progress.nextBossAfter(run.worldIndex, run.bossIndex);
+    var legacyFullRun = run.defeatedBossIdsInRun.length >= 16 &&
+      run.defeatedBossIdsInRun.indexOf('hambre-primera') >= 0 &&
+      run.defeatedBossIdsInRun.indexOf('primer-herrero') < 0;
     if (!next && run.fullRunEligible &&
-        run.defeatedBossIdsInRun.length >= AV.progress.allBossIds().length) {
+        (run.defeatedBossIdsInRun.length >= AV.progress.allBossIds().length ||
+         legacyFullRun)) {
       var completion = AV.progress.completeRunDifficulty(save, run.difficulty);
       if (AV.meta) {
         var runMastery = AV.meta.recordMastery(save, run.character.id,
@@ -3661,6 +3877,9 @@
     if (relic.id === 'corazon-ceniza') { s.maxHp += 20; s.regen += 0.35; }
     if (relic.id === 'semilla-eterna') { s.regen += 0.8; s.dashHeal += 4; s.dashCleanse = true; }
     if (relic.id === 'prisma-vacio') { s.critChance += 0.08; s.critMult += 0.5; }
+    if (relic.id === 'yunque-eterno') {
+      s.bossDamageMult = (s.bossDamageMult || 1) * 1.12; s.maxHp += 10;
+    }
     if (relic.id === 'corona-hueca') {
       s.damage *= 1.10; s.speed *= 1.10; s.maxHp = Math.round(s.maxHp * 1.10);
       s.magnet *= 1.10; s.xpMult *= 1.10; s.dashCharges += 1; run.dashStock += 1;
@@ -3928,6 +4147,7 @@
     setViewport: setViewport, isVisible: isVisible, bossProgress: bossProgress,
     MINI_BOSS_FRACTION: MINI_BOSS_FRACTION, miniBossMark: miniBossMark,
     miniBossState: miniBossState, spawnMiniBoss: spawnMiniBoss,
+    sunkEcoAttack: sunkEcoAttack,
     enemyHpPowerScale: enemyHpPowerScale,
     dashSpeedAt: dashSpeedAt,
     planFormation: planFormation, spawnFormation: spawnFormation,

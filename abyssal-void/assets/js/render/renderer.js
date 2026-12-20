@@ -101,7 +101,8 @@
     var s = d.size;
     if (d.kind === 4) { /* mancha del suelo propia del mundo */
       var patch = { ceniza: 'rgba(251,146,60,0.07)', jardin: 'rgba(52,211,153,0.08)',
-        cristal: 'rgba(103,232,249,0.08)', corazon: 'rgba(244,63,94,0.08)' }[world.id];
+        cristal: 'rgba(103,232,249,0.08)', forja: 'rgba(249,115,22,0.09)',
+        corazon: 'rgba(244,63,94,0.08)' }[world.id];
       ctx.fillStyle = patch;
       ctx.beginPath(); ctx.ellipse(0, 0, 46 * s, 30 * s, 0.4, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = pal.borderSoft; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.4;
@@ -112,7 +113,8 @@
     }
     if (d.kind === 5) { /* grieta / raíz / faceta ramificada */
       var crack = { ceniza: 'rgba(251,191,36,0.4)', jardin: 'rgba(74,222,128,0.42)',
-        cristal: 'rgba(165,243,252,0.45)', corazon: 'rgba(251,113,133,0.5)' }[world.id];
+        cristal: 'rgba(165,243,252,0.45)', forja: 'rgba(249,115,22,0.55)',
+        corazon: 'rgba(251,113,133,0.5)' }[world.id];
       ctx.strokeStyle = crack; ctx.lineWidth = 2; ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(-34 * s, 6 * s); ctx.lineTo(-14 * s, -4 * s); ctx.lineTo(2 * s, 5 * s);
@@ -212,6 +214,53 @@
         ctx.beginPath();
         ctx.moveTo(-7 * s, 0); ctx.lineTo(7 * s, 0); ctx.moveTo(0, -7 * s); ctx.lineTo(0, 7 * s);
         ctx.stroke();
+      }
+    } else if (world.id === 'forja') {
+      if (d.kind === 0) { /* yunque caído */ 
+        ctx.fillStyle = 'rgba(41,37,36,0.95)';
+        ctx.strokeStyle = pal.borderSoft; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-22 * s, -8 * s); ctx.lineTo(10 * s, -8 * s);
+        ctx.lineTo(24 * s, -2 * s); ctx.lineTo(8 * s, 2 * s);
+        ctx.lineTo(8 * s, 10 * s); ctx.lineTo(14 * s, 16 * s);
+        ctx.lineTo(-14 * s, 16 * s); ctx.lineTo(-8 * s, 10 * s);
+        ctx.lineTo(-8 * s, 2 * s); ctx.lineTo(-22 * s, 2 * s);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(251,146,60,' + (0.5 + 0.35 * Math.sin(time * 3 + d.hue * 18)) + ')';
+        ctx.beginPath(); ctx.arc(-2 * s, -4 * s, 2.6 * s, 0, Math.PI * 2); ctx.fill();
+      } else if (d.kind === 1) { /* espadas clavadas */ 
+        ctx.strokeStyle = 'rgba(226,232,240,0.75)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        [-10, 2, 13].forEach(function (ox, i) {
+          ctx.beginPath();
+          ctx.moveTo(ox * s, 16 * s);
+          ctx.lineTo((ox + (i - 1) * 5) * s, -18 * s - i * 3 * s);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(251,191,36,0.85)';
+          ctx.beginPath();
+          ctx.moveTo((ox + (i - 1) * 5 - 6) * s, -12 * s - i * 3 * s);
+          ctx.lineTo((ox + (i - 1) * 5 + 6) * s, -12 * s - i * 3 * s);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(226,232,240,0.75)';
+        });
+      } else if (d.kind === 2) { /* lingotes y escoria */ 
+        ctx.fillStyle = 'rgba(68,64,60,0.95)';
+        ctx.strokeStyle = 'rgba(251,146,60,0.5)'; ctx.lineWidth = 1.3;
+        [[-14, 4], [0, -4], [13, 5]].forEach(function (pt) {
+          ctx.beginPath();
+          ctx.moveTo((pt[0] - 9) * s, (pt[1] + 6) * s);
+          ctx.lineTo((pt[0] - 5) * s, (pt[1] - 5) * s);
+          ctx.lineTo((pt[0] + 5) * s, (pt[1] - 5) * s);
+          ctx.lineTo((pt[0] + 9) * s, (pt[1] + 6) * s);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+        ctx.fillStyle = 'rgba(249,115,22,' + (0.55 + 0.35 * Math.sin(time * 2.6 + d.hue * 22)) + ')';
+        ctx.beginPath(); ctx.arc(0, -8 * s, 2.4 * s, 0, Math.PI * 2); ctx.fill();
+      } else { /* brasas que suben */ 
+        ctx.fillStyle = 'rgba(251,146,60,' + (0.4 + 0.35 * Math.sin(time * 3.2 + d.hue * 26)) + ')';
+        ctx.beginPath();
+        ctx.arc(0, -((time * 14 + d.hue * 40) % 26) * s + 10 * s, 2.4 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath(); ctx.arc(9 * s, 4 * s, 1.6 * s, 0, Math.PI * 2); ctx.fill();
       }
     } else { /* corazon */
       if (d.kind === 0) { /* roca flotante */
@@ -366,6 +415,68 @@
           ctx.fillRect(-4 * s, -15 * s, 8 * s, 30 * s); ctx.restore();
         });
       }
+    } else if (world.id === 'forja') {
+      if (d.kind === 0) { /* chimenea de la fragua con humo y brasas */
+        ctx.fillStyle = sil; ctx.strokeStyle = pal.borderSoft; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-34 * s, 96 * s); ctx.lineTo(-20 * s, -84 * s);
+        ctx.lineTo(20 * s, -84 * s); ctx.lineTo(34 * s, 96 * s);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillRect(-28 * s, -102 * s, 56 * s, 20 * s);
+        ctx.strokeRect(-28 * s, -102 * s, 56 * s, 20 * s);
+        for (var sm = 0; sm < 4; sm++) {
+          var rise = ((time * 22 + sm * 34 + d.hue * 60) % 120) * s;
+          ctx.fillStyle = 'rgba(120,113,108,' + (0.4 - rise / (320 * s)) + ')';
+          ctx.beginPath();
+          ctx.arc(Math.sin(time + sm * 2 + d.hue * 9) * 16 * s,
+            -112 * s - rise, (13 + sm * 5) * s, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(251,146,60,' + (0.7 + 0.3 * Math.sin(time * 4 + d.hue * 14)) + ')';
+        ctx.beginPath(); ctx.arc(0, -92 * s, 8 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(253,224,71,0.95)';
+        ctx.beginPath(); ctx.arc(0, 58 * s, 13 * s, 0, Math.PI * 2); ctx.fill();
+      } else if (d.kind === 1) { /* grúa y yunque gigante */
+        ctx.strokeStyle = 'rgba(41,37,36,0.95)'; ctx.lineWidth = 13 * s; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-70 * s, 96 * s); ctx.lineTo(-70 * s, -78 * s);
+        ctx.lineTo(74 * s, -78 * s); ctx.stroke();
+        ctx.strokeStyle = pal.borderSoft; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(-70 * s, 96 * s); ctx.lineTo(-70 * s, -78 * s);
+        ctx.lineTo(74 * s, -78 * s); ctx.stroke();
+        var sway2 = Math.sin(time * 0.9 + d.hue * 11) * 12 * s;
+        ctx.strokeStyle = 'rgba(214,211,209,0.8)'; ctx.lineWidth = 3.4 * s;
+        ctx.beginPath(); ctx.moveTo(46 * s, -78 * s);
+        ctx.lineTo(46 * s + sway2, 6 * s); ctx.stroke();
+        ctx.fillStyle = sil; ctx.strokeStyle = pal.borderSoft; ctx.lineWidth = 2.2;
+        ctx.save(); ctx.translate(46 * s + sway2, 22 * s);
+        ctx.beginPath();
+        ctx.moveTo(-52 * s, -12 * s); ctx.lineTo(24 * s, -12 * s);
+        ctx.lineTo(56 * s, 0); ctx.lineTo(20 * s, 10 * s);
+        ctx.lineTo(20 * s, 30 * s); ctx.lineTo(34 * s, 44 * s);
+        ctx.lineTo(-34 * s, 44 * s); ctx.lineTo(-20 * s, 30 * s);
+        ctx.lineTo(-20 * s, 10 * s); ctx.lineTo(-52 * s, 4 * s);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      } else { /* arco de espadas clavadas */
+        ctx.strokeStyle = 'rgba(41,37,36,0.95)'; ctx.lineWidth = 15 * s; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 72 * s, 98 * s, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+        ctx.strokeStyle = 'rgba(251,146,60,0.55)'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(0, 72 * s, 98 * s, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+        [-62, -22, 22, 62].forEach(function (ox, i) {
+          ctx.save(); ctx.translate(ox * s, (34 - Math.abs(ox) * 0.35) * s);
+          ctx.rotate((i - 1.5) * 0.16);
+          ctx.fillStyle = 'rgba(226,232,240,0.85)';
+          ctx.beginPath();
+          ctx.moveTo(0, -64 * s); ctx.lineTo(7 * s, -18 * s);
+          ctx.lineTo(4 * s, 34 * s); ctx.lineTo(-4 * s, 34 * s);
+          ctx.lineTo(-7 * s, -18 * s); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(251,191,36,0.95)';
+          ctx.fillRect(-17 * s, -20 * s, 34 * s, 7 * s);
+          ctx.restore();
+        });
+        ctx.fillStyle = 'rgba(251,146,60,' + (0.65 + 0.3 * Math.sin(time * 3.4 + d.hue * 16)) + ')';
+        ctx.beginPath(); ctx.arc(0, -38 * s, 9 * s, 0, Math.PI * 2); ctx.fill();
+      }
     } else { /* corazon */
       if (d.kind === 0) { /* anillos de acreción lejanos */
         ctx.save(); ctx.rotate(-0.32);
@@ -422,6 +533,7 @@
       ceniza: { color: '251,191,36', speed: 14, rise: -9, size: 2.1 },
       jardin: { color: '190,242,100', speed: 9, rise: -13, size: 2.4 },
       cristal: { color: '165,243,252', speed: 7, rise: -5, size: 1.9 },
+      forja: { color: '251,146,60', speed: 10, rise: -16, size: 2.2 },
       corazon: { color: '251,113,133', speed: 11, rise: -7, size: 2.0 }
     }[world.id];
     if (!conf) return;
@@ -468,6 +580,17 @@
       ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(9, 4); ctx.lineTo(0, 12); ctx.lineTo(-9, 4);
       ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(0, 12); ctx.stroke();
+    } else if (world.id === 'forja') { /* hoja de espada con brasa */
+      ctx.fillStyle = 'rgba(226,232,240,0.8)';
+      ctx.strokeStyle = 'rgba(251,191,36,0.9)'; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -27); ctx.lineTo(5, -8); ctx.lineTo(3, 8);
+      ctx.lineTo(-3, 8); ctx.lineTo(-5, -8); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(251,191,36,0.95)';
+      ctx.fillRect(-10, 6, 20, 4);
+      ctx.fillStyle = 'rgba(249,115,22,' + (0.6 + 0.35 * Math.sin(time * 3.2 + i)) + ')';
+      ctx.beginPath(); ctx.arc(0, -12, 3, 0, Math.PI * 2); ctx.fill();
     } else { /* eslabón de cadena con estrella prisionera */
       ctx.strokeStyle = 'rgba(148,163,184,0.85)'; ctx.lineWidth = 3.2;
       ctx.beginPath(); ctx.ellipse(0, -4, 8, 13, 0, 0, Math.PI * 2); ctx.stroke();
@@ -560,6 +683,35 @@
         ctx.restore();
         ctx.fillStyle = 'rgba(224,242,254,0.9)';
         ctx.beginPath(); ctx.arc(0, 0, 7 + Math.sin(time * 3) * 1.6, 0, Math.PI * 2); ctx.fill();
+      } else if (world.id === 'forja') {
+        /* Fragua central: anillos de escoria, yunque y brasas vivas */
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, 175, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 272, time * 0.08, time * 0.08 + Math.PI * 1.45); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 368, -time * 0.06, -time * 0.06 + Math.PI * 1.2); ctx.stroke();
+        ctx.fillStyle = 'rgba(67,20,7,0.55)';
+        ctx.beginPath(); ctx.ellipse(0, 0, 300, 210, 0.15, 0, Math.PI * 2); ctx.fill();
+        for (var em = 0; em < 14; em++) {
+          var ea = (em / 14) * Math.PI * 2 + time * 0.12;
+          var er = 120 + (em % 4) * 58;
+          ctx.fillStyle = 'rgba(251,146,60,' +
+            (0.35 + 0.4 * (0.5 + 0.5 * Math.sin(time * 3 + em * 1.9))) + ')';
+          ctx.beginPath();
+          ctx.arc(Math.cos(ea) * er, Math.sin(ea) * er * 0.72,
+            3.4 + (em % 3), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.save(); ctx.scale(2.1, 2.1);
+        ctx.fillStyle = 'rgba(41,37,36,0.95)';
+        ctx.strokeStyle = pal.borderSoft; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-52, -14); ctx.lineTo(24, -14); ctx.lineTo(58, -2);
+        ctx.lineTo(20, 8); ctx.lineTo(20, 28); ctx.lineTo(34, 42);
+        ctx.lineTo(-34, 42); ctx.lineTo(-20, 28); ctx.lineTo(-20, 8);
+        ctx.lineTo(-52, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = 'rgba(253,224,71,' + (0.75 + 0.25 * Math.sin(time * 4)) + ')';
+        ctx.beginPath(); ctx.arc(-8, -30, 10 + Math.sin(time * 4) * 1.8, 0, Math.PI * 2); ctx.fill();
       } else { /* ceniza: base del faro, orilla y haz que barre */
         ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.arc(0, 0, 170, 0, Math.PI * 2); ctx.stroke();
@@ -1308,6 +1460,125 @@
       crystalShard(r * 0.52, -r * 1.6, r * 0.24, r * 0.09, 0.3, A('rgba(240,171,252,0.85)'), A('#ffffff'));
     },
 
+    /* Capataz de Brasas: coloso hexagonal con martillo enorme. */
+    'capataz-brasas': function (r, time, color, dark, A, e) {
+      var swing = Math.sin(time * 2.2) * 0.22;
+      ctx.save(); ctx.translate(r * 0.95, -r * 0.35); ctx.rotate(-0.5 + swing);
+      line([[0, r * 0.75], [0, -r * 0.55]], A('#92400e'), Math.max(6, r * 0.17));
+      poly([[-r * 0.52, -r * 0.95], [r * 0.52, -r * 0.95], [r * 0.42, -r * 0.42],
+        [-r * 0.42, -r * 0.42]], A('#44403c'), A('#fbbf24'), 2.6);
+      line([[-r * 0.42, -r * 0.68], [r * 0.42, -r * 0.68]],
+        A('rgba(251,146,60,0.9)'), Math.max(3, r * 0.08));
+      ctx.restore();
+      poly([[0, -r * 1.05], [r * 0.9, -r * 0.52], [r * 0.9, r * 0.58],
+        [0, r * 1.12], [-r * 0.9, r * 0.58], [-r * 0.9, -r * 0.52]],
+        color, 'rgba(255,255,255,0.65)', 2.6);
+      poly([[0, -r * 0.72], [r * 0.6, -r * 0.36], [r * 0.6, r * 0.42],
+        [0, r * 0.8], [-r * 0.6, r * 0.42], [-r * 0.6, -r * 0.36]], dark);
+      circ(0, r * 0.18, r * 0.3, A('#451a03'), A('#fbbf24'), 2.6);
+      circ(0, r * 0.18, r * 0.16 + Math.sin(time * 5) * r * 0.02, A('#fdba74'));
+      glowEye(-r * 0.24, -r * 0.52, r * 0.11, A('#fde68a'));
+      glowEye(r * 0.24, -r * 0.52, r * 0.11, A('#fde68a'));
+      line([[-r * 0.2, -r * 0.24], [r * 0.2, -r * 0.24]], A('#fbbf24'), Math.max(3.5, r * 0.09));
+      [-1, 1].forEach(function (side) {
+        poly([[side * r * 0.62, -r * 0.88], [side * r * 1.08, -r * 1.18],
+          [side * r * 1.02, -r * 0.62]], A('#57534e'), A('#fbbf24'), 2.2);
+      });
+    },
+
+    /* Madre del Fuelle: fuelle vivo que respira brasas. */
+    'madre-fuelle': function (r, time, color, dark, A, e) {
+      var breath = 1 + Math.sin(time * 2.6) * 0.07;
+      ctx.save(); ctx.scale(breath, 2 - breath > 1.12 ? 1 : 1 / breath);
+      poly([[0, -r * 1.25], [r * 0.95, -r * 0.35], [r * 0.72, r * 0.85],
+        [0, r * 1.15], [-r * 0.72, r * 0.85], [-r * 0.95, -r * 0.35]],
+        A('#7c2d12'), color, 2.8);
+      for (var fold = 0; fold < 4; fold++) {
+        var fy = -r * 0.55 + fold * r * 0.42;
+        var fw = r * (0.78 - Math.abs(fold - 1.5) * 0.13);
+        line([[-fw, fy], [0, fy + r * 0.16], [fw, fy]],
+          A('rgba(251,191,36,0.75)'), Math.max(3, r * 0.07));
+      }
+      ctx.restore();
+      poly([[-r * 0.3, r * 0.92], [r * 0.3, r * 0.92], [r * 0.14, r * 1.42],
+        [-r * 0.14, r * 1.42]], A('#44403c'), A('#fbbf24'), 2.4);
+      circ(0, r * 1.48, r * 0.17 + Math.sin(time * 6) * r * 0.03, A('#fdba74'));
+      glowEye(-r * 0.3, -r * 0.62, r * 0.12, A('#fde68a'));
+      glowEye(r * 0.3, -r * 0.62, r * 0.12, A('#fde68a'));
+      ell(0, -r * 0.18, r * 0.24, r * 0.34, 0, A('#451a03'), A('#fb923c'), 2.6);
+      circ(0, -r * 0.18, r * 0.12 + Math.sin(time * 5.2) * r * 0.025, A('#fdba74'));
+      [-1, 1].forEach(function (side) {
+        line([[side * r * 0.28, -r * 1.08], [side * r * 0.72, -r * 1.42]],
+          A('#92400e'), Math.max(5, r * 0.13));
+        circ(side * r * 0.76, -r * 1.46, r * 0.13, A('#fbbf24'));
+      });
+    },
+
+    /* El Fundidor Ciego: crisol con venda y colada en la boca. */
+    'fundidor-ciego': function (r, time, color, dark, A, e) {
+      poly([[-r * 0.95, -r * 0.55], [r * 0.95, -r * 0.55], [r * 0.68, r * 0.85],
+        [r * 0.34, r * 1.18], [-r * 0.34, r * 1.18], [-r * 0.68, r * 0.85]],
+        A('#450a0a'), color, 2.8);
+      ell(0, -r * 0.55, r * 0.95, r * 0.3, 0, A('#7f1d1d'), A('#fca5a5'), 2.6);
+      ell(0, -r * 0.58, r * 0.72, r * 0.2, 0, A('#f97316'));
+      ell(-r * 0.2, -r * 0.62, r * 0.3, r * 0.09, 0,
+        A('rgba(253,224,71,' + (0.75 + 0.25 * Math.sin(time * 4.6)) + ')'));
+      /* Venda sobre los ojos y rostro de escoria */
+      circ(0, -r * 0.98, r * 0.46, A('#57534e'), color, 2.6);
+      poly([[-r * 0.48, -r * 1.1], [r * 0.48, -r * 1.22], [r * 0.48, -r * 0.92],
+        [-r * 0.48, -r * 0.8]], A('#292524'), A('#fbbf24'), 2.2);
+      line([[r * 0.48, -r * 1.05], [r * 0.85, -r * 0.72]], A('#292524'), Math.max(4, r * 0.1));
+      ell(0, -r * 0.68, r * 0.16, r * 0.09, 0, A('#1c1917'));
+      /* Brazos de tenaza y gotas de metal */
+      [-1, 1].forEach(function (side) {
+        line([[side * r * 0.78, r * 0.1], [side * r * 1.25, r * 0.55]],
+          A('#44403c'), Math.max(6, r * 0.16));
+        line([[side * r * 1.25, r * 0.55], [side * r * 1.48, r * 0.34]],
+          A('#d6d3d1'), Math.max(4, r * 0.1));
+        line([[side * r * 1.25, r * 0.55], [side * r * 1.5, r * 0.78]],
+          A('#d6d3d1'), Math.max(4, r * 0.1));
+        var drop = ((time * 0.9 + (side > 0 ? 0.5 : 0)) % 1);
+        circ(side * r * 0.55, r * (0.35 + drop * 0.8), r * 0.08,
+          A('rgba(249,115,22,' + (1 - drop) + ')'));
+      });
+      line([[-r * 0.5, r * 0.45], [0, r * 0.68], [r * 0.5, r * 0.45]],
+        A('rgba(249,115,22,0.9)'), Math.max(3.5, r * 0.09));
+    },
+
+    /* El Primer Herrero: soberano con corona de espadas y yunque. */
+    'primer-herrero': function (r, time, color, dark, A, e) {
+      for (var sw = -2; sw <= 2; sw++) {
+        ctx.save(); ctx.translate(sw * r * 0.42, -r * 1.28); ctx.rotate(sw * 0.24);
+        poly([[0, -r * 0.62], [r * 0.1, -r * 0.1], [r * 0.06, r * 0.34],
+          [-r * 0.06, r * 0.34], [-r * 0.1, -r * 0.1]],
+          A('rgba(226,232,240,0.92)'), A('#fbbf24'), 2);
+        line([[-r * 0.2, r * 0.3], [r * 0.2, r * 0.3]], A('#fbbf24'), Math.max(3.5, r * 0.08));
+        ctx.restore();
+      }
+      mantle(r, color, dark, 1.02);
+      poly([[-r * 0.78, -r * 0.72], [r * 0.78, -r * 0.72], [r * 0.58, -r * 0.05],
+        [-r * 0.58, -r * 0.05]], A('#44403c'), A('#fbbf24'), 2.6);
+      circ(-r * 0.5, -r * 0.4, r * 0.08, A('#fde68a'));
+      circ(r * 0.5, -r * 0.4, r * 0.08, A('#fde68a'));
+      circ(0, -r * 0.98, r * 0.44, A('#78716c'), color, 2.8);
+      glowEye(-r * 0.17, -r * 1.02, r * 0.11, A('#fdba74'));
+      glowEye(r * 0.17, -r * 1.02, r * 0.11, A('#fdba74'));
+      line([[-r * 0.16, -r * 0.72], [r * 0.16, -r * 0.72]], A('#292524'), Math.max(4, r * 0.1));
+      /* Yunque en el pecho con corazón de brasa */
+      ctx.save(); ctx.translate(0, r * 0.42); ctx.scale(0.72, 0.72);
+      poly([[-r * 0.72, -r * 0.2], [r * 0.34, -r * 0.2], [r * 0.8, -r * 0.02],
+        [r * 0.3, r * 0.12], [r * 0.3, r * 0.42], [r * 0.48, r * 0.62],
+        [-r * 0.48, r * 0.62], [-r * 0.3, r * 0.42], [-r * 0.3, r * 0.12],
+        [-r * 0.72, r * 0.04]], A('#292524'), A('#fbbf24'), 2.6);
+      ctx.restore();
+      circ(0, r * 0.3, r * 0.15 + Math.sin(time * 5) * r * 0.02, A('#fdba74'));
+      [-1, 1].forEach(function (side) {
+        line([[side * r * 0.72, -r * 0.3], [side * r * 1.28, r * 0.42]],
+          A('#44403c'), Math.max(7, r * 0.18));
+        circ(side * r * 1.32, r * 0.48, r * 0.17, A('#57534e'), A('#fbbf24'), 2.4);
+      });
+    },
+
     /* Heraldo Hueco: capucha y pecho vacío con vórtice. */
     'heraldo-hueco': function (r, time, color, dark, A, e) {
       /* Anillo de acreción tras él */
@@ -2051,6 +2322,9 @@
       (AV.WEEKLY_ECOS || []).forEach(function (eco) {
         bossColors[eco.id] = eco.color;
       });
+      (AV.SUNK_ECOS || []).forEach(function (eco) {
+        bossColors[eco.id] = eco.color;
+      });
     }
     return bossColors[bossId] || '#e2e8f0';
   }
@@ -2085,6 +2359,20 @@
       crystalShard(r * 0.55, -r * 0.72, r * 0.36, r * 0.13, 0.55, 'rgba(165,243,252,0.8)', '#e0f2fe');
       line([[-r * 0.6, r * 0.55], [0, r * 0.28], [r * 0.6, r * 0.55]], 'rgba(224,242,254,0.75)', Math.max(2, r * 0.07));
       line([[0, r * 0.28], [0, r * 0.78]], 'rgba(224,242,254,0.6)', Math.max(2, r * 0.06));
+    } else if (worldId === 'forja') {
+      /* Placas de acero remachadas y brasas en la piel */
+      poly([[-r * 0.62, -r * 0.72], [0, -r * 1.12], [r * 0.62, -r * 0.72],
+        [r * 0.4, -r * 0.34], [-r * 0.4, -r * 0.34]],
+        'rgba(68,64,60,0.95)', 'rgba(251,191,36,0.85)', 2);
+      circ(-r * 0.34, -r * 0.62, r * 0.07, '#fde68a');
+      circ(r * 0.34, -r * 0.62, r * 0.07, '#fde68a');
+      circ(0, -r * 0.86, r * 0.07, '#fde68a');
+      ctx.fillStyle = 'rgba(249,115,22,' + (0.65 + 0.35 * Math.sin(time * 4.4 + e.wobble)) + ')';
+      circ(-r * 0.5, r * 0.45, r * 0.12, ctx.fillStyle);
+      circ(r * 0.52, r * 0.34, r * 0.1, ctx.fillStyle);
+      circ(r * 0.08, r * 0.7, r * 0.09, ctx.fillStyle);
+      line([[-r * 0.58, r * 0.58], [0, r * 0.34], [r * 0.58, r * 0.58]],
+        'rgba(226,232,240,0.65)', Math.max(2, r * 0.07));
     } else if (worldId === 'corazon') {
       /* Grietas del Vacío y anillo de eclipse */
       ctx.strokeStyle = 'rgba(244,63,94,0.85)'; ctx.lineWidth = Math.max(2, r * 0.08); ctx.lineCap = 'round';
@@ -2172,6 +2460,23 @@
     } else if (bossId === 'reina-fragmentada') {
       poly([[-8, 4], [-9, -6], [-4, -1], [0, -9], [4, -1], [9, -6], [8, 4]], '#fbbf24');
       poly([[0, 5], [4.5, 9], [0, 12], [-4.5, 9]], c);
+    } else if (bossId === 'capataz-brasas') {
+      line([[3, 9], [-2, -3]], '#92400e', 3.2);
+      poly([[-9, -9], [4, -11], [6, -4], [-7, -2]], c);
+      circ(-1, 5, 2.2, '#fdba74');
+    } else if (bossId === 'madre-fuelle') {
+      poly([[0, -10], [8, -2], [5, 7], [-5, 7], [-8, -2]], c);
+      line([[-6, -2], [0, 1], [6, -2]], '#451a03', 2.2);
+      line([[-4, 4], [0, 7], [4, 4]], '#451a03', 2.2);
+      circ(0, 10, 2.2, '#fdba74');
+    } else if (bossId === 'fundidor-ciego') {
+      poly([[-9, -4], [9, -4], [6, 8], [-6, 8]], c);
+      ell(0, -4, 9, 3.2, 0, '#f97316');
+      circ(0, 3, 2.4, '#fdba74');
+    } else if (bossId === 'primer-herrero') {
+      poly([[-10, -3], [4, -3], [11, 1], [4, 4], [4, 8], [7, 11],
+        [-7, 11], [-4, 8], [-4, 4], [-10, 2]], c);
+      circ(-1, 0, 2.2, '#fdba74');
     } else if (bossId === 'heraldo-hueco') {
       ctx.beginPath(); ctx.arc(0, -2, 8, Math.PI * 0.95, Math.PI * 2.05);
       ctx.quadraticCurveTo(6, 8, 0, 5); ctx.quadraticCurveTo(-6, 8, -8, -2);
@@ -2188,6 +2493,10 @@
       ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.stroke();
       [-4.5, 0, 4.5].forEach(function (ox) { line([[ox, -8], [ox, 8]], c, 2); });
       circ(0, 0, 2.6, '#fef9c3');
+    } else if (AV.data.sunkEcoById && AV.data.sunkEcoById(bossId)) {
+      /* Corte de un Eco Hundido: rombo ◆. */
+      poly([[0, -10], [7, 0], [0, 10], [-7, 0]], c, 'rgba(255,255,255,0.75)', 2);
+      circ(0, 0, 2.6, '#12081f');
     } else if (AV.data.weeklyEcoById && AV.data.weeklyEcoById(bossId)) {
       /* Corte de un Eco del Vacío: luna y nota. */
       ctx.beginPath(); ctx.arc(1.5, -1, 7.5, Math.PI * 0.35, Math.PI * 1.65);
@@ -2204,6 +2513,320 @@
       ctx.restore();
       circ(0, 0, 5.2, '#000', '#fde68a', 2);
     }
+    ctx.restore();
+  }
+
+  /* ---------- Ecos Hundidos: silueta propia por Eco (16) ----------
+     Cada uno se reconoce sin parecerse al Guardián de su descenso:
+     sale antes que él y no debe revelar su nombre ni su forma. */
+  function drawSunkEco(e, r, time, flash) {
+    var color = flash ? '#ffffff' : e.color;
+    var dark = flash ? '#e2e8f0' : 'rgba(10,8,28,0.96)';
+    function A(hex) { return flash ? '#f1f5f9' : hex; }
+    var bob = Math.sin(time * 2.4 + e.wobble) * r * 0.05;
+    ctx.save();
+    ctx.translate(0, bob);
+    ctx.shadowColor = e.color; ctx.shadowBlur = 18;
+    /* Anillo ◆ del Eco, sin corona genérica. */
+    ctx.strokeStyle = color; ctx.lineWidth = 3;
+    ctx.setLineDash([14, 9]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.34, -time * 1.8, -time * 1.8 + Math.PI * 2);
+    ctx.stroke(); ctx.setLineDash([]);
+    switch (e.shape) {
+      case 'lamp': /* farol roto con ojo de luz y púas de sal */
+        poly([[-r * 0.55, r * 1.05], [-r * 0.38, -r * 0.25], [r * 0.38, -r * 0.25], [r * 0.55, r * 1.05]], dark, color, 2.6);
+        line([[-r * 0.45, r * 0.35], [r * 0.45, r * 0.35]], color, 3);
+        ctx.strokeStyle = color; ctx.lineWidth = 3.4;
+        ctx.beginPath(); ctx.arc(0, -r * 0.95, r * 0.34, Math.PI, Math.PI * 2); ctx.stroke();
+        circ(0, -r * 0.62, r * 0.42, A('#451a03'), color, 3);
+        circ(0, -r * 0.62, r * 0.24 + Math.sin(time * 5) * r * 0.03, A('#fde68a'));
+        circ(0, -r * 0.62, r * 0.09, '#12081f');
+        crystalShard(-r * 0.85, r * 0.95, r * 0.45, r * 0.14, -0.4, A('rgba(254,243,199,0.85)'), A('#fde68a'));
+        crystalShard(r * 0.85, r * 0.95, r * 0.38, r * 0.12, 0.4, A('rgba(254,243,199,0.8)'), A('#fde68a'));
+        break;
+      case 'sailor': /* grumete con gorra, cuerda y gancho */
+        mantle(r, color, dark, 0.78);
+        circ(0, -r * 0.62, r * 0.4, A('#a5f3fc'), color, 2.6);
+        poly([[-r * 0.46, -r * 0.88], [0, -r * 1.22], [r * 0.46, -r * 0.88], [r * 0.3, -r * 0.78], [-r * 0.3, -r * 0.78]], A('#0c2a4a'), A('#fbbf24'), 2.2);
+        glowEye(-r * 0.15, -r * 0.64, r * 0.09, color);
+        glowEye(r * 0.15, -r * 0.64, r * 0.09, color);
+        ctx.strokeStyle = A('#e2e8f0'); ctx.lineWidth = 3.4;
+        ctx.beginPath(); ctx.arc(r * 0.85, r * 0.15, r * 0.3, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(r * 0.85, r * 0.15, r * 0.18, 0, Math.PI * 2); ctx.stroke();
+        line([[r * 0.85, r * 0.45], [r * 0.85, r * 0.85]], A('#cbd5e1'), 3.4);
+        ctx.beginPath(); ctx.arc(r * 0.72, r * 0.85, r * 0.14, 0, Math.PI); ctx.stroke();
+        break;
+      case 'fin': /* aleta enorme sobre lomo con dientes */
+        ell(0, r * 0.42, r * 1.05, r * 0.52, 0, dark, color, 2.8);
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.25, r * 0.25);
+        ctx.quadraticCurveTo(r * 0.05, -r * 1.35, r * 0.72, -r * 1.28);
+        ctx.quadraticCurveTo(r * 0.35, -r * 0.55, r * 0.62, r * 0.3);
+        ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2.2; ctx.stroke();
+        ell(r * 0.55, r * 0.55, r * 0.42, r * 0.26, 0, '#04201d', color, 2.2);
+        mawTeeth(r * 0.55, r * 0.55, r * 0.36, r * 0.2, 8, r * 0.11, 0);
+        glowEye(-r * 0.35, r * 0.28, r * 0.11, A('#fde68a'));
+        poly([[-r * 1.05, r * 0.42], [-r * 1.45, r * 0.05], [-r * 1.32, r * 0.55], [-r * 1.45, r * 0.95]], color);
+        break;
+      case 'brute': /* coloso hexagonal con pecho-fauce */
+        ctx.strokeStyle = color; ctx.lineWidth = Math.max(4, r * 0.15); ctx.lineCap = 'round';
+        [-1, 1].forEach(function (side) {
+          ctx.beginPath();
+          ctx.moveTo(side * r * 0.55, -r * 0.72);
+          ctx.quadraticCurveTo(side * r * 1.2, -r * 1.1, side * r * 1.22, -r * 0.4);
+          ctx.stroke();
+        });
+        poly([[0, -r], [r * 0.88, -r * 0.5], [r * 0.88, r * 0.55], [0, r * 1.05], [-r * 0.88, r * 0.55], [-r * 0.88, -r * 0.5]], color, 'rgba(255,255,255,0.65)', 2.4);
+        poly([[0, -r * 0.66], [r * 0.58, -r * 0.33], [r * 0.58, r * 0.38], [0, r * 0.72], [-r * 0.58, r * 0.38], [-r * 0.58, -r * 0.33]], dark);
+        ell(0, r * 0.18, r * 0.42, r * 0.3, 0, '#1a0505', A('#fda4af'), 2.4);
+        mawTeeth(0, r * 0.18, r * 0.36, r * 0.24, 10, r * 0.12, 0);
+        glowEye(-r * 0.26, -r * 0.42, r * 0.1, A('#fde68a'));
+        glowEye(r * 0.26, -r * 0.42, r * 0.1, A('#fde68a'));
+        break;
+      case 'gardener': /* sombrero-seta, ojos cerrados, regadera */
+        mantle(r, color, dark, 0.82);
+        ell(0, -r * 0.58, r * 0.38, r * 0.36, 0, A('#10240a'), color, 2.4);
+        line([[-r * 0.24, -r * 0.6], [-r * 0.08, -r * 0.56]], color, 3.2);
+        line([[r * 0.08, -r * 0.56], [r * 0.24, -r * 0.6]], color, 3.2);
+        ctx.beginPath(); ctx.arc(0, -r * 0.72, r * 0.78, Math.PI, Math.PI * 2); ctx.closePath();
+        ctx.fillStyle = A('#65a30d'); ctx.fill();
+        ctx.strokeStyle = color; ctx.lineWidth = 2.6; ctx.stroke();
+        circ(-r * 0.38, -r * 1.05, r * 0.13, A('#fef9c3'));
+        circ(r * 0.18, -r * 1.22, r * 0.16, A('#fef9c3'));
+        circ(r * 0.52, -r * 0.95, r * 0.1, A('#fef9c3'));
+        poly([[r * 0.62, r * 0.35], [r * 1.05, r * 0.2], [r * 1.12, r * 0.62], [r * 0.7, r * 0.75]], A('#365314'), color, 2.2);
+        line([[r * 1.05, r * 0.25], [r * 1.32, r * 0.02]], color, 3.4);
+        break;
+      case 'ivy': /* enredadera enrollada con hojas */
+        tentacleSet(r, A('#14532d'), time, e.wobble, 6, 0.62);
+        circ(0, 0, r * 0.78, dark, color, 3);
+        ctx.strokeStyle = color; ctx.lineWidth = Math.max(3.5, r * 0.11);
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.55, time * 1.4, time * 1.4 + Math.PI * 1.6); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.34, -time * 1.8, -time * 1.8 + Math.PI * 1.5); ctx.stroke();
+        [[-0.85, -0.75, -0.7], [0.85, -0.85, 0.7], [-1.0, 0.25, -1.2], [1.0, 0.35, 1.2], [0, -1.15, 0]].forEach(function (pt) {
+          ell(pt[0] * r, pt[1] * r, r * 0.3, r * 0.14, pt[2], A('#4ade80'), color, 1.8);
+        });
+        glowEye(-r * 0.2, -r * 0.08, r * 0.11, A('#fef9c3'));
+        glowEye(r * 0.2, -r * 0.08, r * 0.11, A('#fef9c3'));
+        break;
+      case 'petal': /* pétalos alrededor de una cara pálida */
+        for (var pi = 0; pi < 7; pi++) {
+          var pa = (pi / 7) * Math.PI * 2 - Math.PI / 2;
+          ell(Math.cos(pa) * r * 0.72, Math.sin(pa) * r * 0.72 - r * 0.12,
+            r * 0.34, r * 0.52, pa + Math.PI / 2, color, 'rgba(255,255,255,0.6)', 2);
+        }
+        ell(0, -r * 0.12, r * 0.46, r * 0.54, 0, A('#fdf2f8'), color, 2.6);
+        glowEye(-r * 0.17, -r * 0.22, r * 0.09, A('#db2777'));
+        glowEye(r * 0.17, -r * 0.22, r * 0.09, A('#db2777'));
+        ell(0, r * 0.08, r * 0.12, r * 0.18, 0, '#2a0618');
+        line([[0, r * 0.45], [0, r * 1.05]], A('#166534'), 4.5);
+        ell(-r * 0.32, r * 0.85, r * 0.32, r * 0.14, -0.6, A('#22c55e'));
+        ell(r * 0.32, r * 0.95, r * 0.32, r * 0.14, 0.6, A('#16a34a'));
+        break;
+      case 'root': /* tronco con ramas y pies-raíz */
+        line([[-r * 0.3, r * 0.6], [-r * 0.95, r * 1.1]], A('#14532d'), Math.max(4, r * 0.14));
+        line([[r * 0.3, r * 0.6], [r * 0.95, r * 1.1]], A('#14532d'), Math.max(4, r * 0.14));
+        line([[-r * 0.45, -r * 0.35], [-r * 1.05, -r * 0.85]], A('#14532d'), Math.max(4, r * 0.13));
+        line([[r * 0.45, -r * 0.35], [r * 1.05, -r * 0.85]], A('#14532d'), Math.max(4, r * 0.13));
+        poly([[-r * 0.48, r * 0.95], [-r * 0.36, -r * 0.55], [r * 0.36, -r * 0.55], [r * 0.48, r * 0.95]], color, 'rgba(255,255,255,0.55)', 2.4);
+        circ(-r * 0.55, -r * 0.95, r * 0.42, A('#15803d'), color, 2.2);
+        circ(r * 0.55, -r * 0.95, r * 0.42, A('#15803d'), color, 2.2);
+        circ(0, -r * 1.18, r * 0.5, A('#16a34a'), color, 2.2);
+        glowEye(-r * 0.18, -r * 0.18, r * 0.1, A('#fde68a'));
+        glowEye(r * 0.18, -r * 0.18, r * 0.1, A('#fde68a'));
+        ell(0, r * 0.42, r * 0.17, r * 0.26, 0, A('#bef264'), A('#365314'), 2);
+        break;
+      case 'lens': /* rombo de cristal con un ojo enorme */
+        crystalShard(-r * 0.85, -r * 0.55, r * 0.55, r * 0.16, -0.6, A('rgba(165,243,252,0.8)'), color);
+        crystalShard(r * 0.85, -r * 0.55, r * 0.55, r * 0.16, 0.6, A('rgba(165,243,252,0.8)'), color);
+        poly([[0, -r * 1.15], [r * 0.82, 0], [0, r * 1.15], [-r * 0.82, 0]], dark, color, 3.2);
+        poly([[0, -r * 1.15], [r * 0.82, 0], [0, 0]], A('rgba(103,232,249,0.35)'));
+        ell(0, 0, r * 0.52, r * 0.34, 0, '#031525', color, 2.6);
+        circ(0, 0, r * 0.24, color);
+        circ(0, 0, r * 0.11, '#12081f');
+        circ(-r * 0.07, -r * 0.08, r * 0.045, '#ffffff');
+        break;
+      case 'blade': /* dos hojas cruzadas y capucha pequeña */
+        line([[-r * 0.95, r * 0.95], [r * 0.85, -r * 1.05]], A('#e0f2fe'), Math.max(4, r * 0.11));
+        line([[r * 0.95, r * 0.95], [-r * 0.85, -r * 1.05]], color, Math.max(4, r * 0.11));
+        poly([[r * 0.85, -r * 1.05], [r * 0.62, -r * 0.72], [r * 1.02, -r * 0.66]], A('#e0f2fe'));
+        poly([[-r * 0.85, -r * 1.05], [-r * 0.62, -r * 0.72], [-r * 1.02, -r * 0.66]], color);
+        mantle(r * 0.82, color, dark, 0.72);
+        ell(0, -r * 0.5, r * 0.34, r * 0.42, 0, A('#eef2ff'), color, 2.4);
+        ctx.save();
+        ctx.beginPath(); ctx.ellipse(0, -r * 0.5, r * 0.34, r * 0.42, 0, -Math.PI / 2, Math.PI / 2);
+        ctx.closePath(); ctx.clip();
+        ctx.fillStyle = A('#312e81'); ctx.fillRect(0, -r, r * 0.4, r);
+        ctx.restore();
+        glowEye(-r * 0.13, -r * 0.56, r * 0.08, A('#312e81'));
+        glowEye(r * 0.13, -r * 0.56, r * 0.08, A('#e0f2fe'));
+        break;
+      case 'angles': /* marco cuadrado, compás y cabeza triangular */
+        ctx.save(); ctx.rotate(Math.sin(time * 0.9 + e.wobble) * 0.08);
+        ctx.strokeStyle = color; ctx.lineWidth = 3.4;
+        ctx.strokeRect(-r * 0.85, -r * 0.85, r * 1.7, r * 1.7);
+        ctx.strokeStyle = A('rgba(224,242,254,0.55)'); ctx.lineWidth = 2.2;
+        ctx.strokeRect(-r * 0.62, -r * 0.62, r * 1.24, r * 1.24);
+        ctx.restore();
+        line([[0, -r * 0.35], [-r * 0.62, r * 0.95]], A('#e2e8f0'), 3.6);
+        line([[0, -r * 0.35], [r * 0.62, r * 0.95]], A('#e2e8f0'), 3.6);
+        poly([[0, -r * 1.05], [r * 0.42, -r * 0.3], [-r * 0.42, -r * 0.3]], dark, color, 2.8);
+        circ(0, -r * 0.58, r * 0.13, A('#fbbf24'));
+        circ(0, -r * 0.58, r * 0.055, '#12081f');
+        break;
+      case 'court': /* cortesano con abanico de fragmentos */
+        for (var ci = -2; ci <= 2; ci++) {
+          crystalShard(ci * r * 0.42, -r * 0.72 - Math.abs(ci) * -r * 0.06,
+            r * 0.62, r * 0.15, ci * 0.38, A('rgba(240,171,252,0.75)'), color);
+        }
+        mantle(r, color, dark, 0.88);
+        ell(0, -r * 0.52, r * 0.4, r * 0.48, 0, A('#fdf4ff'), color, 2.6);
+        glowEye(-r * 0.16, -r * 0.6, r * 0.09, A('#a21caf'));
+        glowEye(r * 0.16, -r * 0.6, r * 0.09, A('#a21caf'));
+        line([[-r * 0.14, -r * 0.3], [r * 0.14, -r * 0.3]], A('#a21caf'), 3);
+        crown(r * 0.72, A('#fbbf24'), -r * 0.98, 0.8);
+        poly([[0, r * 0.18], [r * 0.2, r * 0.45], [0, r * 0.72], [-r * 0.2, r * 0.45]], color, 'rgba(255,255,255,0.7)', 2);
+        break;
+      case 'apprentice': /* aprendiz con martillo y delantal */
+        mantle(r, color, dark, 0.76);
+        circ(0, -r * 0.64, r * 0.4, A('#d6d3d1'), color, 2.6);
+        poly([[-r * 0.44, -r * 0.92], [r * 0.44, -r * 0.92], [r * 0.34, -r * 0.76],
+          [-r * 0.34, -r * 0.76]], A('#92400e'), A('#fbbf24'), 2.2);
+        glowEye(-r * 0.15, -r * 0.66, r * 0.09, color);
+        glowEye(r * 0.15, -r * 0.66, r * 0.09, color);
+        poly([[-r * 0.42, -r * 0.08], [r * 0.42, -r * 0.08], [r * 0.52, r * 0.85],
+          [-r * 0.52, r * 0.85]], A('#451a03'), A('#fb923c'), 2.2);
+        ctx.save(); ctx.translate(r * 0.88, -r * 0.2);
+        ctx.rotate(-0.45 + Math.sin(time * 3) * 0.18);
+        line([[0, r * 0.62], [0, -r * 0.42]], A('#92400e'), Math.max(5, r * 0.14));
+        poly([[-r * 0.42, -r * 0.78], [r * 0.42, -r * 0.78], [r * 0.34, -r * 0.34],
+          [-r * 0.34, -r * 0.34]], A('#57534e'), A('#fbbf24'), 2.4);
+        ctx.restore();
+        break;
+      case 'bellows': /* fuelle roto que respira solo */
+        var puff = 1 + Math.sin(time * 3.1) * 0.08;
+        ctx.save(); ctx.scale(puff, 1 / puff);
+        poly([[0, -r * 1.18], [r * 0.92, -r * 0.3], [r * 0.68, r * 0.8],
+          [0, r * 1.05], [-r * 0.68, r * 0.8], [-r * 0.92, -r * 0.3]],
+          A('#7c2d12'), color, 2.6);
+        for (var bf = 0; bf < 3; bf++) {
+          var by2 = -r * 0.42 + bf * r * 0.42;
+          line([[-r * 0.68, by2], [0, by2 + r * 0.15], [r * 0.68, by2]],
+            A('rgba(251,191,36,0.8)'), Math.max(3, r * 0.07));
+        }
+        ctx.restore();
+        poly([[-r * 0.26, r * 0.88], [r * 0.26, r * 0.88], [r * 0.12, r * 1.38],
+          [-r * 0.12, r * 1.38]], A('#44403c'), A('#fbbf24'), 2.2);
+        circ(0, r * 1.44, r * 0.15 + Math.sin(time * 6) * r * 0.03, A('#fdba74'));
+        glowEye(-r * 0.28, -r * 0.58, r * 0.1, A('#fde68a'));
+        glowEye(r * 0.28, -r * 0.58, r * 0.1, A('#fde68a'));
+        line([[r * 0.3, -r * 0.95], [r * 0.78, -r * 1.3]], A('#292524'), Math.max(4, r * 0.11));
+        break;
+      case 'crucible': /* crisol andante con patas de escoria */
+        [-1, 1].forEach(function (side) {
+          line([[side * r * 0.42, r * 0.72], [side * r * 0.72, r * 1.22]],
+            A('#44403c'), Math.max(6, r * 0.15));
+          line([[side * r * 0.72, r * 1.22], [side * r * 0.95, r * 1.3]],
+            A('#d6d3d1'), Math.max(4, r * 0.1));
+        });
+        poly([[-r * 0.92, -r * 0.62], [r * 0.92, -r * 0.62], [r * 0.64, r * 0.78],
+          [-r * 0.64, r * 0.78]], A('#450a0a'), color, 2.6);
+        ell(0, -r * 0.62, r * 0.92, r * 0.28, 0, A('#f97316'), A('#fca5a5'), 2.4);
+        ell(-r * 0.18, -r * 0.66, r * 0.34, r * 0.1, 0, A('#fde68a'));
+        glowEye(-r * 0.3, r * 0.05, r * 0.11, A('#fdba74'));
+        glowEye(r * 0.3, r * 0.05, r * 0.11, A('#fdba74'));
+        ell(0, r * 0.42, r * 0.22, r * 0.13, 0, A('#1c1917'));
+        circ(r * 0.55, r * 0.55 + ((time * 0.8) % 1) * r * 0.5, r * 0.07, A('#fb923c'));
+        break;
+      case 'sword': /* espada flotante sin dueño */
+        ctx.save(); ctx.rotate(Math.sin(time * 2.2) * 0.14);
+        poly([[0, -r * 1.55], [r * 0.2, -r * 0.55], [r * 0.13, r * 0.55],
+          [-r * 0.13, r * 0.55], [-r * 0.2, -r * 0.55]],
+          A('rgba(226,232,240,0.95)'), A('#fbbf24'), 2.4);
+        line([[0, -r * 1.42], [0, r * 0.5]], A('rgba(249,115,22,0.9)'), Math.max(3, r * 0.07));
+        line([[-r * 0.62, r * 0.58], [r * 0.62, r * 0.58]], A('#fbbf24'), Math.max(6, r * 0.15));
+        line([[0, r * 0.58], [0, r * 1.08]], A('#451a03'), Math.max(7, r * 0.17));
+        circ(0, r * 1.2, r * 0.17, A('#f97316'), A('#fde68a'), 2.4);
+        glowEye(0, -r * 0.72, r * 0.13, A('#fdba74'));
+        ctx.restore();
+        [-1, 1].forEach(function (side) {
+          ctx.save(); ctx.translate(side * r * 0.85, r * 0.25);
+          ctx.rotate(side * 0.5 + Math.sin(time * 2.6 + side) * 0.12);
+          poly([[0, -r * 0.72], [r * 0.11, -r * 0.1], [r * 0.07, r * 0.42],
+            [-r * 0.07, r * 0.42], [-r * 0.11, -r * 0.1]],
+            A('rgba(214,211,209,0.9)'), A('#fb923c'), 2);
+          ctx.restore();
+        });
+        break;
+      case 'mouthless': /* capucha sin boca, anillo de anuncio */
+        ctx.strokeStyle = color; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.95, r * 0.72, r * 0.24, -0.18, time * 1.6, time * 1.6 + Math.PI * 1.55);
+        ctx.stroke();
+        mantle(r, color, dark, 0.86);
+        ell(0, -r * 0.55, r * 0.42, r * 0.5, 0, A('#2e1065'), color, 2.8);
+        glowEye(-r * 0.17, -r * 0.66, r * 0.1, color);
+        glowEye(r * 0.17, -r * 0.66, r * 0.1, color);
+        /* Sin boca: solo una costura cerrada. */
+        line([[-r * 0.16, -r * 0.34], [r * 0.16, -r * 0.34]], A('#e9d5ff'), 2.6);
+        circ(0, r * 0.42, r * 0.3, '#03010a', A('#fbbf24'), 2.4);
+        circ(0, r * 0.42, r * 0.1, color);
+        break;
+      case 'twilight': /* mitad sol, mitad luna */
+        for (var ri = 0; ri < 5; ri++) {
+          var ra = Math.PI * 0.62 + ri * Math.PI * 0.19;
+          line([[Math.cos(ra) * r * 0.82, Math.sin(ra) * r * 0.82 - r * 0.1],
+            [Math.cos(ra) * r * 1.22, Math.sin(ra) * r * 1.22 - r * 0.1]],
+            A('#fbbf24'), 4);
+        }
+        circ(0, -r * 0.1, r * 0.78, A('#facc15'), 'rgba(255,255,255,0.65)', 2.6);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(0, -r * 0.1, r * 0.78, -Math.PI / 2, Math.PI / 2);
+        ctx.closePath(); ctx.clip();
+        ctx.fillStyle = A('#1e1b4b'); ctx.fillRect(0, -r, r, r * 1.8);
+        circ(r * 0.34, -r * 0.42, r * 0.3, A('#e2e8f0'));
+        circ(r * 0.48, -r * 0.5, r * 0.26, A('#1e1b4b'));
+        ctx.restore();
+        glowEye(-r * 0.3, -r * 0.2, r * 0.1, A('#92400e'));
+        glowEye(r * 0.3, -r * 0.2, r * 0.1, A('#e0f2fe'));
+        ell(0, r * 0.28, r * 0.16, r * 0.1, 0, '#12081f');
+        mantle(r * 0.72, color, dark, 0.95);
+        break;
+      case 'locksmith': /* cerrajero con aro de llaves y candado */
+        mantle(r, color, dark, 0.84);
+        circ(0, -r * 0.6, r * 0.4, A('#e2e8f0'), color, 2.6);
+        poly([[-r * 0.44, -r * 0.86], [r * 0.44, -r * 0.86], [r * 0.34, -r * 1.08], [-r * 0.34, -r * 1.08]], A('#334155'), color, 2.2);
+        glowEye(-r * 0.15, -r * 0.64, r * 0.09, A('#0f172a'));
+        glowEye(r * 0.15, -r * 0.64, r * 0.09, A('#0f172a'));
+        ctx.strokeStyle = A('#fbbf24'); ctx.lineWidth = 3.6;
+        ctx.beginPath(); ctx.arc(0, r * 0.28, r * 0.3, Math.PI, Math.PI * 2); ctx.stroke();
+        poly([[-r * 0.36, r * 0.28], [r * 0.36, r * 0.28], [r * 0.36, r * 0.85], [-r * 0.36, r * 0.85]], A('#475569'), A('#fbbf24'), 2.6);
+        circ(0, r * 0.52, r * 0.11, '#0f172a');
+        line([[0, r * 0.52], [0, r * 0.72]], '#0f172a', 3.4);
+        ctx.strokeStyle = A('#cbd5e1'); ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(r * 0.88, -r * 0.15, r * 0.24, 0, Math.PI * 2); ctx.stroke();
+        line([[r * 0.88, r * 0.09], [r * 0.88, r * 0.55]], A('#fbbf24'), 3.6);
+        line([[r * 0.88, r * 0.42], [r * 1.08, r * 0.42]], A('#fbbf24'), 3.2);
+        line([[r * 0.88, r * 0.55], [r * 1.04, r * 0.55]], A('#fbbf24'), 3.2);
+        break;
+      case 'pit': /* fosa con anillos y dientes */
+        blackHoleCore(r, time, 1.05);
+        mawTeeth(0, 0, r * 0.92, r * 0.92, 14, r * 0.2, time * 0.35);
+        glowEye(-r * 0.34, -r * 1.02, r * 0.11, color);
+        glowEye(r * 0.34, -r * 1.02, r * 0.11, color);
+        tentacleSet(r * 0.9, A('#500724'), time, e.wobble, 4, 0.55);
+        break;
+      default:
+        circ(0, 0, r * 0.85, dark, color, 3);
+        glowEye(-r * 0.25, -r * 0.15, r * 0.12, color);
+        glowEye(r * 0.25, -r * 0.15, r * 0.12, color);
+    }
+    ctx.shadowBlur = 0;
+    /* Rombo ◆ en el pecho: marca de Eco Hundido. */
+    poly([[0, r * 0.78], [r * 0.16, r * 0.98], [0, r * 1.18], [-r * 0.16, r * 0.98]],
+      color, 'rgba(255,255,255,0.85)', 2);
     ctx.restore();
   }
 
@@ -2336,6 +2959,31 @@
       ctx.beginPath(); ctx.arc(sx, sy, 165, time * 2, time * 2 + Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
+    if (e.isMiniBoss && e.miniState === 'telegraph-signature') {
+      /* Aviso de su ataque propio: cono hacia ti y anillo que se cierra. */
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(Math.atan2(e.chargeY || 0, e.chargeX || 1));
+      ctx.fillStyle = 'rgba(251,191,36,0.16)';
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(330, -120); ctx.lineTo(330, 120);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(251,191,36,0.85)';
+      ctx.lineWidth = 2.5; ctx.setLineDash([9, 7]);
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(330, -120);
+      ctx.moveTo(0, 0); ctx.lineTo(330, 120);
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = e.color; ctx.lineWidth = 3;
+      ctx.setLineDash([12, 9]);
+      ctx.beginPath();
+      ctx.arc(sx, sy, r * 1.55, -time * 2.4, -time * 2.4 + Math.PI * 2);
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+    }
     if (e.isBoss && e.state === 'telegraph') {
       ctx.save();
       ctx.translate(sx, sy);
@@ -2360,6 +3008,8 @@
 
     if (e.isBoss) {
       drawBoss(e, r * 1.18, time, flash);
+    } else if (e.isMiniBoss) {
+      drawSunkEco(e, r, time, flash);
     } else {
       var body = flash ? '#ffffff' : e.color;
       var dark = flash ? '#e2e8f0' : 'rgba(12,8,32,0.92)';
@@ -3531,7 +4181,8 @@
         ctx.stroke();
       }
     } else if (h.kind === 'shard' || h.kind === 'void' || h.kind === 'spike' ||
-        h.kind === 'seed' || h.kind === 'pillar' || h.kind === 'meteor') {
+        h.kind === 'seed' || h.kind === 'pillar' || h.kind === 'meteor' ||
+        h.kind === 'ember') {
       var frac = Math.max(0, Math.min(1, h.delay / 1.05));
       ctx.globalAlpha = 0.2;
       ctx.fillStyle = color;
@@ -3545,7 +4196,7 @@
       ctx.font = 'bold 21px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       var glyph = h.kind === 'void' ? '◉' : h.kind === 'spike' ? '♜' :
         h.kind === 'seed' ? '✿' : h.kind === 'pillar' ? '◆' :
-        h.kind === 'meteor' ? '★' : '◇';
+        h.kind === 'meteor' ? '★' : h.kind === 'ember' ? '♨' : '◇';
       ctx.fillText(glyph, sx, sy);
       if (h.kind === 'meteor' || h.kind === 'pillar') {
         ctx.strokeStyle = 'rgba(255,255,255,0.72)';

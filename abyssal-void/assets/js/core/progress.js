@@ -6,12 +6,25 @@
 
   function isBossDefeated(save, bossId) { return !!(save.defeatedBosses && save.defeatedBosses[bossId]); }
 
-  /* Un mundo se abre al derrotar al Soberano (jefe final) del anterior. */
+  /* Un mundo se abre al derrotar al Soberano (jefe final) del anterior.
+     Nadie pierde un mundo ya alcanzado: si algún Guardián de este mundo
+     (o de uno posterior) ya cayó, sigue abierto. Además, quien ya tenía
+     el Corazón abierto antes de La Forja Muerta (v0.15.0) lo conserva
+     vía save.unlockedWorlds (ver migración en save.js). */
   function isWorldUnlocked(save, worldIndex) {
     if (worldIndex <= 0) return true;
+    var world = AV.WORLDS[worldIndex];
     var prev = AV.WORLDS[worldIndex - 1];
-    if (!prev) return false;
-    return isBossDefeated(save, prev.bosses[prev.bosses.length - 1].id);
+    if (!world || !prev) return false;
+    if (save.unlockedWorlds && save.unlockedWorlds[world.id]) return true;
+    if (isBossDefeated(save, prev.bosses[prev.bosses.length - 1].id)) return true;
+    for (var wi = worldIndex; wi < AV.WORLDS.length; wi++) {
+      var bosses = AV.WORLDS[wi].bosses;
+      for (var bi = 0; bi < bosses.length; bi++) {
+        if (isBossDefeated(save, bosses[bi].id)) return true;
+      }
+    }
+    return false;
   }
 
   /* 'defeated' | 'available' | 'locked' — secuencial dentro del mundo. */
@@ -54,7 +67,7 @@
     return firstTime === false ? Math.max(1, Math.round(full / 3)) : full;
   }
 
-  /* ◆ totales de una run completa de 16 Guardianes por dificultad,
+  /* ◆ totales de una run completa de 20 Guardianes por dificultad,
      primera vez o repetida. */
   function runVoidTotal(difficultyId, firstTime) {
     var total = 0;
@@ -148,8 +161,10 @@
   }
 
   /* ---------- Dificultades de la run completa ----------
-     Normal siempre está abierta. Difícil exige haber derrotado a los 16
+     Normal siempre está abierta. Difícil exige haber derrotado a los 20
      Guardianes en una misma run Normal; Pesadilla, lo mismo en Difícil.
+     Quien ya lo desbloqueó con 16 (antes de La Forja Muerta) lo conserva:
+     runCompletions nunca se revoca al migrar.
      difficultyWins recuerda qué Guardianes ya cayeron en Difícil/
      Pesadilla: su primera victoria ahí paga completo y luego un tercio. */
   function difficultyWins(save, bossId) {
@@ -172,10 +187,10 @@
       { id: 'normal', unlocked: true, cleared: done.normal, lockReason: null },
       { id: 'hard', unlocked: done.normal, cleared: done.hard,
         lockReason: done.normal ? null
-          : 'Completa Normal (16/16)' },
+          : 'Completa Normal (20/20)' },
       { id: 'nightmare', unlocked: done.hard, cleared: done.nightmare,
         lockReason: done.hard ? null
-          : 'Completa Difícil (16/16)' }
+          : 'Completa Difícil (20/20)' }
     ];
   }
 
@@ -295,8 +310,8 @@
      Criaturas: cada variante (tipo × mundo) se desbloquea al derrotar a
      ese tipo en ese mundo. Guardianes: su verdadera forma solo se revela
      al derrotarlos. El contador cuenta lo realmente desbloqueado:
-     variantes de las 4 criaturas (4×4) + Élite + 4 Ecos Hundidos +
-     8 Ecos del Vacío + 16 Guardianes = 45. */
+     variantes de las 4 criaturas (4×5) + Élite + 20 Ecos Hundidos +
+     8 Ecos del Vacío + 20 Guardianes = 69. */
   function unlockBestiary(save, id) {
     if (!save.bestiary) save.bestiary = {};
     if (save.bestiary[id]) return false;
@@ -345,20 +360,26 @@
     return !!(save.bestiary && save.bestiary[ecoId]);
   }
 
-  /* Ecos Hundidos: el Eco de mitad de descenso de cada mundo en run
-     normal (uno por mundo). Solo se revela al derrotarlo allí. */
+  /* Ecos Hundidos: uno distinto por Guardián (20, 4 por mundo), a
+     mitad de su descenso en run normal. Solo se revela al derrotarlo
+     allí; su nombre/silueta no revelan al Guardián. */
+  function sunkEcosForWorld(worldId) {
+    return AV.data.sunkEcosForWorld(worldId);
+  }
+  function sunkEcoForBoss(worldId, bossId) {
+    return AV.data.sunkEcoForBoss(worldId, bossId);
+  }
+  function sunkEcoById(id) { return AV.data.sunkEcoById(id); }
+  /* Compatibilidad: primer Eco Hundido del mundo. */
   function sunkEcoForWorld(worldId) {
-    return (AV.MINI_BOSSES && AV.MINI_BOSSES[worldId]) || null;
+    var list = sunkEcosForWorld(worldId);
+    return list.length ? list[0] : null;
   }
   function isSunkEcoRevealed(save, ecoId) {
     return !!(save.bestiary && save.bestiary[ecoId]);
   }
   function unlockSunkEco(save, ecoId) {
-    var known = AV.WORLDS.some(function (w) {
-      var eco = sunkEcoForWorld(w.id);
-      return eco && eco.id === ecoId;
-    });
-    return known ? unlockBestiary(save, ecoId) : false;
+    return sunkEcoById(ecoId) ? unlockBestiary(save, ecoId) : false;
   }
 
   function bestiaryTotal() {
@@ -366,7 +387,7 @@
     AV.WORLDS.forEach(function (w) { bosses += w.bosses.length; });
     var species = AV.BESTIARY_COMMON.filter(function (e) { return e.kind !== 'elite'; }).length;
     return species * AV.WORLDS.length + 1 /* Élite */ + bosses +
-      AV.WORLDS.length /* Ecos Hundidos, uno por mundo */ +
+      (AV.SUNK_ECOS || []).length /* Ecos Hundidos, uno por Guardián */ +
       (AV.WEEKLY_ECOS || []).length /* Ecos del Vacío */;
   }
 
@@ -384,9 +405,8 @@
     AV.WORLDS.forEach(function (w) {
       w.bosses.forEach(function (b) { if (isBossRevealed(save, b.id)) n += 1; });
     });
-    AV.WORLDS.forEach(function (w) {
-      var eco = sunkEcoForWorld(w.id);
-      if (eco && isSunkEcoRevealed(save, eco.id)) n += 1;
+    (AV.SUNK_ECOS || []).forEach(function (eco) {
+      if (isSunkEcoRevealed(save, eco.id)) n += 1;
     });
     (AV.WEEKLY_ECOS || []).forEach(function (eco) {
       if (isEcoRevealed(save, eco.id)) n += 1;
@@ -550,7 +570,7 @@
   }
 
   function guardianScale(worldIndex, bossIndex) {
-    var idx = Math.max(0, Math.min(15, worldIndex * 4 + bossIndex));
+    var idx = Math.max(0, Math.min(AV.GUARDIAN_SCALE.length - 1, worldIndex * 4 + bossIndex));
     return AV.GUARDIAN_SCALE[idx];
   }
 
@@ -632,6 +652,8 @@
     unlockCreature: unlockCreature, isVariantUnlocked: isVariantUnlocked,
     isCreatureUnlocked: isCreatureUnlocked, isBossRevealed: isBossRevealed,
     isEcoRevealed: isEcoRevealed, sunkEcoForWorld: sunkEcoForWorld,
+    sunkEcosForWorld: sunkEcosForWorld, sunkEcoForBoss: sunkEcoForBoss,
+    sunkEcoById: sunkEcoById,
     isSunkEcoRevealed: isSunkEcoRevealed, unlockSunkEco: unlockSunkEco,
     bestiaryTotal: bestiaryTotal, bestiaryCount: bestiaryCount,
     recordEndless: recordEndless, ownsCharacter: ownsCharacter,

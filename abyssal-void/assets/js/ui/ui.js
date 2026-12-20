@@ -10,23 +10,54 @@
   var screens = ['menuScreen', 'howScreen', 'bestiaryScreen', 'worldsScreen',
     'weeklyScreen', 'charactersScreen', 'skillsScreen', 'diaryScreen',
     'shopScreen', 'changelogScreen', 'levelScreen', 'pauseScreen',
-    'victoryScreen', 'endScreen', 'currencyScreen', 'secondLightScreen',
-    'confirmScreen', 'difficultyScreen'];
+    'victoryScreen', 'relicScreen', 'endScreen', 'currencyScreen', 'secondLightScreen',
+    'confirmScreen', 'difficultyScreen', 'achievementsScreen'];
   var confirmHandler = null;
   var toastTimer = null;
   var currentScreen = 'menuScreen';
   var currencyReturn = 'menuScreen';
+
+  /* Menú y cartas caben enteros sin scroll, ni de página ni interno:
+     los tamaños ya son fluidos según el alto visible (responsive.css)
+     y esto es la red de seguridad. Si aun así el contenido natural
+     supera el hueco (pantalla muy baja, letra del sistema grande…),
+     se escala la caja entera lo justo para que se vea completa, sin
+     cortar ni solapar texto. Nunca agranda por encima de 1. */
+  function fitBox(screen, box) {
+    if (!screen || !box || screen.classList.contains('hidden')) return;
+    box.style.transform = '';
+    var cs = root.getComputedStyle(screen);
+    var availH = screen.clientHeight -
+      parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var availW = screen.clientWidth -
+      parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var rect = box.getBoundingClientRect();
+    if (!rect.height || !rect.width || availH <= 0 || availW <= 0) return;
+    var scale = Math.min(1, availH / rect.height, availW / rect.width);
+    if (scale < 0.999) {
+      box.style.transform = 'scale(' + scale.toFixed(4) + ')';
+    }
+    box.dataset.fitScale = scale.toFixed(3);
+  }
+
+  function fitNoScrollScreens() {
+    fitBox($('menuScreen'),
+      document.querySelector('#menuScreen .menu-panel'));
+    fitBox($('levelScreen'),
+      document.querySelector('#levelScreen .level-wrap'));
+  }
 
   function show(id) {
     if (id) currentScreen = id;
     screens.forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
     /* Un aviso de partida no tapa las cartas ni la pausa. */
     if (id === 'levelScreen' || id === 'pauseScreen' ||
-        id === 'victoryScreen' || id === 'endScreen') {
+        id === 'victoryScreen' || id === 'relicScreen' || id === 'endScreen') {
       $('toast').classList.add('hidden');
       var pickup = $('pickupToast');
       if (pickup) pickup.classList.add('hidden');
     }
+    fitNoScrollScreens();
   }
   function hideAll() { show(null); }
 
@@ -282,7 +313,7 @@
     stats.push(['◎ ' + st.magnet, 'Imán de gemas']);
     stats.push(['Nvl ' + st.level + ' · ' + st.xpPct + '%', 'Siguiente carta']);
     stats.push([run.endless ? '∞ Infinito · ciclo ' + run.cycle : st.difficultyName,
-      'Dificultad · Guardián ' + (st.bossesDefeatedInRun + 1) + '/16']);
+      'Dificultad · Guardián ' + (st.bossesDefeatedInRun + 1) + '/20']);
     stats.push([st.bossName, st.worldName]);
     $('pauseStats').innerHTML = stats.map(function (row) {
       return '<div class="pause-stat"><strong>' + row[0] + '</strong><span>' + row[1] + '</span></div>';
@@ -527,6 +558,78 @@
           '<path d="M19 15 L17 4 L25 10 L32 2 L39 10 L47 4 L45 15 Z" fill="' + gold + '"/>' +
           '<path d="M8 34 L12 26 L15 35 L11 40 Z M52 14 L56 8 L58 16 L54 20 Z" fill="' + c + '" opacity=".85"/>';
         break;
+      case 'capataz-brasas':
+        art = '<path d="M48 58 L58 24" stroke="' + (locked ? '#475569' : '#92400e') + '" stroke-width="4.4" stroke-linecap="round"/>' +
+          '<path d="M46 10 L63 14 L60 27 L43 23 Z" fill="' + (locked ? '#334155' : '#44403c') + '" stroke="' + gold + '" stroke-width="2.4"/>' +
+          '<path d="M32 10 L52 21 L52 45 L32 60 L12 45 L12 21 Z" fill="' + c + '"/>' +
+          '<path d="M32 20 L44 27 L44 41 L32 49 L20 41 L20 27 Z" fill="' + dark + '"/>' +
+          '<circle cx="32" cy="40" r="7" fill="' + (locked ? '#1e293b' : '#451a03') + '" stroke="' + gold + '" stroke-width="2.2"/>' +
+          '<circle cx="32" cy="40" r="3.4" fill="' + (locked ? '#64748b' : '#fdba74') + '"/>' +
+          '<circle cx="26" cy="28" r="2.4" fill="' + (locked ? '#64748b' : '#fde68a') + '"/><circle cx="38" cy="28" r="2.4" fill="' + (locked ? '#64748b' : '#fde68a') + '"/>' +
+          '<path d="M16 16 L10 6 L20 12 M48 16 L54 6 L44 12" fill="' + (locked ? '#334155' : '#57534e') + '" stroke="' + gold + '" stroke-width="1.8"/>';
+        break;
+      case 'madre-fuelle':
+        art = '<path d="M32 6 L52 24 L46 50 L32 60 L18 50 L12 24 Z" fill="' + (locked ? '#1e293b' : '#7c2d12') + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<path d="M16 26 L32 33 L48 26 M18 38 L32 45 L46 38" stroke="' + gold + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+          '<path d="M26 52 L38 52 L34 62 L30 62 Z" fill="' + (locked ? '#334155' : '#44403c') + '" stroke="' + gold + '" stroke-width="2"/>' +
+          '<circle cx="32" cy="63" r="2.6" fill="' + (locked ? '#64748b' : '#fdba74') + '"/>' +
+          '<circle cx="25" cy="19" r="2.4" fill="' + (locked ? '#64748b' : '#fde68a') + '"/><circle cx="39" cy="19" r="2.4" fill="' + (locked ? '#64748b' : '#fde68a') + '"/>' +
+          '<ellipse cx="32" cy="30" rx="5" ry="7" fill="' + (locked ? '#0f172a' : '#451a03') + '" stroke="' + c + '" stroke-width="2"/>' +
+          '<path d="M24 10 L16 3 M40 10 L48 3" stroke="' + (locked ? '#475569' : '#92400e') + '" stroke-width="3.6" stroke-linecap="round"/>' +
+          '<circle cx="15" cy="3" r="3" fill="' + gold + '"/><circle cx="49" cy="3" r="3" fill="' + gold + '"/>';
+        break;
+      case 'fundidor-ciego':
+        art = '<path d="M10 24 L54 24 L46 54 L38 62 L26 62 L18 54 Z" fill="' + (locked ? '#1e293b' : '#450a0a') + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<ellipse cx="32" cy="24" rx="22" ry="6.5" fill="' + (locked ? '#334155' : '#f97316') + '" stroke="' + (locked ? '#475569' : '#fca5a5') + '" stroke-width="2.2"/>' +
+          '<ellipse cx="26" cy="23" rx="8" ry="2.6" fill="' + (locked ? '#475569' : '#fde68a') + '"/>' +
+          '<circle cx="32" cy="13" r="10.5" fill="' + (locked ? '#334155' : '#57534e') + '" stroke="' + c + '" stroke-width="2.4"/>' +
+          '<path d="M21 10 L43 7 L43 14 L21 17 Z" fill="' + (locked ? '#0f172a' : '#292524') + '" stroke="' + gold + '" stroke-width="1.8"/>' +
+          '<path d="M43 10 L54 17" stroke="' + (locked ? '#334155' : '#292524') + '" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M14 38 L4 48 M50 38 L60 48" stroke="' + (locked ? '#475569' : '#44403c') + '" stroke-width="4.4" stroke-linecap="round"/>' +
+          '<path d="M20 46 L32 52 L44 46" stroke="' + (locked ? '#64748b' : '#f97316') + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'primer-herrero':
+        art = '<g fill="' + (locked ? '#475569' : '#e2e8f0') + '" stroke="' + gold + '" stroke-width="1.6">' +
+          '<path d="M14 16 L17 4 L20 16 Z M24 13 L28 1 L32 13 Z M35 13 L39 1 L43 13 Z M45 16 L48 4 L51 16 Z"/></g>' +
+          '<path d="M32 22 Q50 28 48 44 L54 62 L40 55 L32 63 L24 55 L10 62 L16 44 Q14 28 32 22 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<circle cx="32" cy="20" r="10" fill="' + (locked ? '#334155' : '#78716c') + '" stroke="' + c + '" stroke-width="2.4"/>' +
+          '<circle cx="28" cy="19" r="2.2" fill="' + (locked ? '#64748b' : '#fdba74') + '"/><circle cx="36" cy="19" r="2.2" fill="' + (locked ? '#64748b' : '#fdba74') + '"/>' +
+          '<path d="M14 42 L38 42 L50 47 L38 51 L38 57 L43 61 L21 61 L26 57 L26 51 L14 49 Z" fill="' + (locked ? '#1e293b' : '#292524') + '" stroke="' + gold + '" stroke-width="2.2"/>' +
+          '<circle cx="32" cy="46" r="3.6" fill="' + (locked ? '#64748b' : '#fdba74') + '"/>';
+        break;
+      case 'aprendiz-turno':
+        art = '<path d="M46 58 L56 28" stroke="' + (locked ? '#475569' : '#92400e') + '" stroke-width="4" stroke-linecap="round"/>' +
+          '<path d="M45 15 L60 18 L57 29 L42 26 Z" fill="' + (locked ? '#334155' : '#57534e') + '" stroke="' + gold + '" stroke-width="2.2"/>' +
+          '<path d="M28 28 Q44 33 43 46 L48 62 L36 56 L28 63 L20 56 L8 62 L13 46 Q12 33 28 28 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.4"/>' +
+          '<path d="M18 36 L38 36 L41 58 L15 58 Z" fill="' + (locked ? '#1e293b' : '#451a03') + '" stroke="' + c + '" stroke-width="2"/>' +
+          '<circle cx="28" cy="20" r="10" fill="' + (locked ? '#334155' : '#d6d3d1') + '" stroke="' + c + '" stroke-width="2.4"/>' +
+          '<path d="M17 15 L39 15 L36 10 L20 10 Z" fill="' + (locked ? '#1e293b' : '#92400e') + '" stroke="' + gold + '" stroke-width="1.8"/>' +
+          '<circle cx="24" cy="21" r="2.1" fill="' + c + '"/><circle cx="32" cy="21" r="2.1" fill="' + c + '"/>';
+        break;
+      case 'fuelle-roto':
+        art = '<path d="M32 7 L52 25 L46 49 L32 58 L18 49 L12 25 Z" fill="' + (locked ? '#1e293b' : '#7c2d12') + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<path d="M16 27 L32 34 L48 27 M18 39 L32 46 L46 39" stroke="' + gold + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+          '<path d="M26 51 L38 51 L34 61 L30 61 Z" fill="' + (locked ? '#334155' : '#44403c') + '" stroke="' + gold + '" stroke-width="2"/>' +
+          '<circle cx="25" cy="20" r="2.3" fill="' + (locked ? '#64748b' : '#fde68a') + '"/><circle cx="39" cy="20" r="2.3" fill="' + (locked ? '#64748b' : '#fde68a') + '"/>' +
+          '<path d="M40 12 L52 5" stroke="' + (locked ? '#334155' : '#292524') + '" stroke-width="3.4" stroke-linecap="round"/>';
+        break;
+      case 'crisol-andante':
+        art = '<path d="M20 50 L14 62 M44 50 L50 62" stroke="' + (locked ? '#475569' : '#44403c') + '" stroke-width="4.4" stroke-linecap="round"/>' +
+          '<path d="M10 20 L54 20 L46 52 L18 52 Z" fill="' + (locked ? '#1e293b' : '#450a0a') + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<ellipse cx="32" cy="20" rx="22" ry="6.5" fill="' + (locked ? '#334155' : '#f97316') + '" stroke="' + (locked ? '#475569' : '#fca5a5') + '" stroke-width="2.2"/>' +
+          '<ellipse cx="27" cy="19" rx="8" ry="2.6" fill="' + (locked ? '#475569' : '#fde68a') + '"/>' +
+          '<circle cx="25" cy="35" r="2.5" fill="' + (locked ? '#64748b' : '#fdba74') + '"/><circle cx="39" cy="35" r="2.5" fill="' + (locked ? '#64748b' : '#fdba74') + '"/>' +
+          '<ellipse cx="32" cy="44" rx="5" ry="3" fill="' + (locked ? '#0f172a' : '#1c1917') + '"/>';
+        break;
+      case 'espada-sin-dueno':
+        art = '<path d="M32 2 L37 20 L35 42 L29 42 L27 20 Z" fill="' + (locked ? '#475569' : '#e2e8f0') + '" stroke="' + gold + '" stroke-width="2"/>' +
+          '<path d="M32 6 L32 40" stroke="' + (locked ? '#64748b' : '#f97316') + '" stroke-width="2.4"/>' +
+          '<path d="M16 44 L48 44" stroke="' + gold + '" stroke-width="4.4" stroke-linecap="round"/>' +
+          '<path d="M32 44 L32 56" stroke="' + (locked ? '#334155' : '#451a03') + '" stroke-width="5" stroke-linecap="round"/>' +
+          '<circle cx="32" cy="60" r="4.4" fill="' + (locked ? '#334155' : '#f97316') + '" stroke="' + (locked ? '#64748b' : '#fde68a') + '" stroke-width="2"/>' +
+          '<circle cx="32" cy="24" r="3" fill="' + (locked ? '#64748b' : '#fdba74') + '"/>' +
+          '<path d="M12 30 L16 18 L19 32 Z M52 30 L48 18 L45 32 Z" fill="' + (locked ? '#334155' : '#d6d3d1') + '" stroke="' + c + '" stroke-width="1.8"/>';
+        break;
       case 'heraldo-hueco':
         art = '<ellipse cx="32" cy="38" rx="29" ry="10" fill="none" stroke="' + c + '" stroke-width="3" opacity=".8" transform="rotate(-14 32 38)"/>' +
           '<path d="M32 14 Q50 20 48 42 L54 62 L40 55 L32 63 L24 55 L10 62 L16 42 Q14 20 32 14 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
@@ -606,7 +709,7 @@
           '<path d="M32 16 Q48 22 46 41 L51 60 L39 54 L32 62 L25 54 L13 60 L18 41 Q16 22 32 16 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
           '<path d="M32 4 Q44 9 42 23 Q39 31 32 29 Q25 31 22 23 Q20 9 32 4 Z" fill="' + (locked ? '#1e293b' : '#500724') + '" stroke="' + c + '" stroke-width="2.5"/>' +
           '<circle cx="27" cy="18" r="2.1" fill="' + pale + '"/><circle cx="37" cy="18" r="2.1" fill="' + pale + '"/>' +
-          '<ellipse cx="32" cy="25" rx="3" ry="4.4" fill="#12020a" stroke="' + c + '" stroke-width="1.6"/>' +
+          '<path d="M27 25 L37 25" stroke="' + pale + '" stroke-width="2.2" stroke-linecap="round"/>' +
           '<circle cx="32" cy="46" r="8" fill="#03010a" stroke="' + gold + '" stroke-width="2.2"/>' +
           '<circle cx="32" cy="46" r="2.6" fill="' + c + '"/>';
         break;
@@ -704,6 +807,104 @@
           '<ellipse cx="52" cy="14" rx="3.6" ry="2.8" fill="' + gold + '" transform="rotate(-25 52 14)"/>' +
           '<path d="M55 13 L55 3 L60 6" stroke="' + gold + '" stroke-width="2.4" fill="none"/>';
         break;
+      case 'lampara-rota':
+        art = '<path d="M22 16 Q32 4 42 16" stroke="' + c + '" stroke-width="3.2" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="32" cy="24" r="11" fill="' + (locked ? '#1e293b' : '#451a03') + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<circle cx="32" cy="24" r="6" fill="' + gold + '"/><circle cx="32" cy="24" r="2.4" fill="#12081f"/>' +
+          '<path d="M20 60 L25 36 L39 36 L44 60 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<path d="M23 47 L41 47" stroke="' + c + '" stroke-width="3"/>' +
+          '<path d="M10 60 L15 48 L19 60 Z M45 60 L50 50 L54 60 Z" fill="' + pale + '" opacity=".85"/>';
+        break;
+      case 'grumete-sin-barco':
+        art = '<path d="M32 20 Q47 26 45 42 L50 61 L39 55 L32 62 L25 55 L14 61 L19 42 Q17 26 32 20 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<circle cx="32" cy="27" r="9" fill="' + (locked ? '#334155' : '#a5f3fc') + '"/>' +
+          '<path d="M21 21 L32 11 L43 21 L37 19 L27 19 Z" fill="' + (locked ? '#1e293b' : '#0c2a4a') + '" stroke="' + gold + '" stroke-width="2"/>' +
+          '<circle cx="28.5" cy="27" r="1.9" fill="#12081f"/><circle cx="35.5" cy="27" r="1.9" fill="#12081f"/>' +
+          '<circle cx="52" cy="40" r="7" fill="none" stroke="' + pale + '" stroke-width="3"/>' +
+          '<circle cx="52" cy="40" r="3.6" fill="none" stroke="' + pale + '" stroke-width="2.4"/>' +
+          '<path d="M52 47 L52 58 M47 53 Q52 61 57 53" stroke="' + pale + '" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'aleta-hundida':
+        art = '<ellipse cx="32" cy="46" rx="24" ry="12" fill="' + dark + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<path d="M26 40 Q30 12 50 8 Q40 26 44 42 Z" fill="' + c + '" stroke="rgba(255,255,255,.6)" stroke-width="2"/>' +
+          '<path d="M10 46 L2 34 L6 46 L2 58 Z" fill="' + c + '" opacity=".85"/>' +
+          '<ellipse cx="44" cy="49" rx="9" ry="5.5" fill="#04201d" stroke="' + c + '" stroke-width="2"/>' +
+          '<path d="M37 46 L40 51 L43 46 L46 51 L49 46" stroke="' + pale + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="24" cy="42" r="2.5" fill="' + gold + '"/>';
+        break;
+      case 'jardinero-dormido':
+        art = '<path d="M32 24 Q47 30 45 45 L50 61 L39 55 L32 62 L25 55 L14 61 L19 45 Q17 30 32 24 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<ellipse cx="32" cy="32" rx="9" ry="8" fill="#10240a"/>' +
+          '<path d="M25 32 L29 34 M35 34 L39 32" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<path d="M8 26 Q12 7 32 6 Q52 7 56 26 Q32 18 8 26 Z" fill="' + (locked ? '#334155' : '#65a30d') + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<ellipse cx="21" cy="15" rx="4.4" ry="2.7" fill="#fef9c3"/><ellipse cx="37" cy="11" rx="5" ry="3" fill="#fef9c3"/><ellipse cx="47" cy="18" rx="3.5" ry="2.1" fill="#fef9c3"/>' +
+          '<path d="M48 48 L58 42 L60 52 L50 56 Z" fill="' + (locked ? '#1e293b' : '#365314') + '" stroke="' + c + '" stroke-width="2"/>';
+        break;
+      case 'yedra-corredora':
+        art = '<path d="M14 52 Q6 34 20 26 M50 52 Q58 34 44 26 M32 58 Q30 44 32 36" stroke="' + (locked ? '#334155' : '#14532d') + '" stroke-width="4.4" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="32" cy="32" r="17" fill="' + dark + '" stroke="' + c + '" stroke-width="2.8"/>' +
+          '<path d="M20 26 Q32 16 44 26 M20 40 Q32 50 44 40" stroke="' + c + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="13" cy="14" rx="7" ry="3.4" fill="' + (locked ? '#334155' : '#4ade80') + '" transform="rotate(-38 13 14)"/>' +
+          '<ellipse cx="51" cy="14" rx="7" ry="3.4" fill="' + (locked ? '#334155' : '#4ade80') + '" transform="rotate(38 51 14)"/>' +
+          '<ellipse cx="32" cy="8" rx="7" ry="3.4" fill="' + c + '"/>' +
+          '<circle cx="26" cy="31" r="2.5" fill="' + gold + '"/><circle cx="38" cy="31" r="2.5" fill="' + gold + '"/>';
+        break;
+      case 'petalo-errante':
+        art = '<path d="M32 6 Q40 18 32 26 Q24 18 32 6 M52 16 Q52 30 42 33 Q40 20 52 16 M56 38 Q46 46 39 40 Q46 31 56 38 M44 56 Q34 54 33 45 Q43 44 44 56 M20 56 Q21 44 31 45 Q30 54 20 56 M8 38 Q18 31 25 40 Q18 46 8 38 M12 16 Q24 20 22 33 Q12 30 12 16" fill="' + c + '" opacity=".9"/>' +
+          '<ellipse cx="32" cy="32" rx="11" ry="13" fill="' + pale + '" stroke="' + c + '" stroke-width="2.4"/>' +
+          '<circle cx="28" cy="30" r="2" fill="' + (locked ? '#334155' : '#db2777') + '"/><circle cx="36" cy="30" r="2" fill="' + (locked ? '#334155' : '#db2777') + '"/>' +
+          '<ellipse cx="32" cy="38" rx="2.8" ry="4" fill="#2a0618"/>';
+        break;
+      case 'mirilla-cristal':
+        art = '<path d="M8 22 L4 8 L16 16 Z M56 22 L60 8 L48 16 Z" fill="' + c + '" opacity=".9"/>' +
+          '<path d="M32 4 L52 32 L32 60 L12 32 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="3"/>' +
+          '<path d="M32 4 L52 32 L32 32 Z" fill="' + c + '" opacity=".35"/>' +
+          '<ellipse cx="32" cy="32" rx="13" ry="8" fill="#031525" stroke="' + c + '" stroke-width="2.4"/>' +
+          '<circle cx="32" cy="32" r="5.5" fill="' + c + '"/><circle cx="32" cy="32" r="2.4" fill="#12081f"/>';
+        break;
+      case 'aprendiz-angulos':
+        art = '<rect x="10" y="10" width="44" height="44" fill="none" stroke="' + c + '" stroke-width="3"/>' +
+          '<rect x="17" y="17" width="30" height="30" fill="none" stroke="' + pale + '" stroke-width="1.8" opacity=".55"/>' +
+          '<path d="M32 24 L18 56 M32 24 L46 56" stroke="' + pale + '" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M32 6 L43 26 L21 26 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.6"/>' +
+          '<circle cx="32" cy="19" r="3.2" fill="' + gold + '"/><circle cx="32" cy="19" r="1.4" fill="#12081f"/>';
+        break;
+      case 'corte-menor':
+        art = '<path d="M14 22 L10 6 L20 14 Z M26 16 L26 3 L33 13 Z M42 14 L50 4 L51 18 Z" fill="' + c + '" opacity=".85"/>' +
+          '<path d="M32 22 Q48 28 46 44 L51 61 L39 55 L32 62 L25 55 L13 61 L18 44 Q16 28 32 22 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<ellipse cx="32" cy="31" rx="9.5" ry="11" fill="' + pale + '" stroke="' + c + '" stroke-width="2.3"/>' +
+          '<circle cx="28.5" cy="30" r="1.9" fill="' + (locked ? '#334155' : '#a21caf') + '"/><circle cx="35.5" cy="30" r="1.9" fill="' + (locked ? '#334155' : '#a21caf') + '"/>' +
+          '<path d="M28.5 37 L35.5 37" stroke="' + (locked ? '#64748b' : '#a21caf') + '" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<path d="M32 44 L38 51 L32 59 L26 51 Z" fill="' + c + '"/>';
+        break;
+      case 'crepusculo-menor':
+        art = '<path d="M10 18 L4 12 M8 32 L1 32 M12 46 L6 52" stroke="' + gold + '" stroke-width="3.4" stroke-linecap="round"/>' +
+          '<circle cx="32" cy="30" r="19" fill="' + (locked ? '#334155' : '#facc15') + '" stroke="rgba(255,255,255,.6)" stroke-width="2.4"/>' +
+          '<path d="M32 11 A19 19 0 0 1 32 49 Z" fill="' + (locked ? '#1e293b' : '#1e1b4b') + '"/>' +
+          '<circle cx="40" cy="21" r="6.5" fill="' + pale + '"/><circle cx="44" cy="19" r="5.5" fill="' + (locked ? '#1e293b' : '#1e1b4b') + '"/>' +
+          '<circle cx="25" cy="28" r="2.2" fill="#12081f"/><circle cx="39" cy="28" r="2.2" fill="' + pale + '"/>' +
+          '<ellipse cx="32" cy="38" rx="3.6" ry="2.6" fill="#12081f"/>' +
+          '<path d="M18 62 L24 50 L40 50 L46 62 L38 57 L32 62 L26 57 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.2"/>';
+        break;
+      case 'cerrajero-fondo':
+        art = '<path d="M32 20 Q47 26 45 42 L50 61 L39 55 L32 62 L25 55 L14 61 L19 42 Q17 26 32 20 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
+          '<circle cx="32" cy="27" r="9" fill="' + pale + '"/>' +
+          '<path d="M22 21 L42 21 L39 13 L25 13 Z" fill="' + (locked ? '#1e293b' : '#334155') + '" stroke="' + c + '" stroke-width="2"/>' +
+          '<circle cx="28.5" cy="27" r="1.9" fill="#12081f"/><circle cx="35.5" cy="27" r="1.9" fill="#12081f"/>' +
+          '<path d="M24 44 Q24 36 32 36 Q40 36 40 44" stroke="' + gold + '" stroke-width="3.2" fill="none"/>' +
+          '<rect x="22" y="44" width="20" height="15" rx="2" fill="' + (locked ? '#334155' : '#475569') + '" stroke="' + gold + '" stroke-width="2.4"/>' +
+          '<circle cx="32" cy="50" r="2.6" fill="#0f172a"/><path d="M32 50 L32 56" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>' +
+          '<circle cx="54" cy="26" r="5.5" fill="none" stroke="' + pale + '" stroke-width="2.6"/>' +
+          '<path d="M54 32 L54 46 M54 41 L59 41 M54 46 L58 46" stroke="' + gold + '" stroke-width="2.8" stroke-linecap="round"/>';
+        break;
+      case 'fosa-respira':
+        art = '<ellipse cx="32" cy="34" rx="27" ry="10" fill="none" stroke="' + gold + '" stroke-width="3" transform="rotate(-16 32 34)"/>' +
+          '<ellipse cx="32" cy="34" rx="27" ry="10" fill="none" stroke="' + c + '" stroke-width="2.4" opacity=".8" transform="rotate(14 32 34)"/>' +
+          '<circle cx="32" cy="34" r="16" fill="#000" stroke="' + gold + '" stroke-width="2.6"/>' +
+          '<path d="M19 27 L23 33 L27 26 L31 32 L35 26 L39 32 L43 27 L41 36 L36 31 L32 37 L28 31 L23 36 Z" fill="' + pale + '"/>' +
+          '<circle cx="22" cy="10" r="2.6" fill="' + c + '"/><circle cx="42" cy="10" r="2.6" fill="' + c + '"/>' +
+          '<path d="M12 54 Q8 62 14 62 M52 54 Q56 62 50 62" stroke="' + (locked ? '#334155' : '#500724') + '" stroke-width="4" fill="none" stroke-linecap="round"/>';
+        break;
       default:
         art = '<path d="M32 12 Q50 18 48 38 L54 60 L40 52 L32 62 L24 52 L10 60 L16 38 Q14 18 32 12 Z" fill="' + dark + '" stroke="' + c + '" stroke-width="2.5"/>' +
           '<circle cx="32" cy="32" r="10" fill="' + c + '"/><circle cx="32" cy="32" r="4.5" fill="#12081f"/>';
@@ -767,6 +968,12 @@
         mark = '<path d="M32 2 L37 16 L32 21 L27 16 Z" fill="#e0f2fe"/>' +
           '<path d="M16 18 L20 9 L23 18 Z M41 18 L44 9 L48 18 Z" fill="#a5f3fc" opacity=".9"/>' +
           '<path d="M20 48 L32 41 L44 48" stroke="#e0f2fe" stroke-width="2.2" fill="none"/>';
+      } else if (world.id === 'forja') {
+        mark = '<path d="M17 20 L32 9 L47 20 L41 27 L23 27 Z" fill="#44403c" stroke="#fbbf24" stroke-width="2"/>' +
+          '<circle cx="23" cy="20" r="2" fill="#fde68a"/><circle cx="41" cy="20" r="2" fill="#fde68a"/>' +
+          '<circle cx="32" cy="15" r="2" fill="#fde68a"/>' +
+          '<circle cx="20" cy="46" r="2.8" fill="#f97316"/><circle cx="45" cy="43" r="2.4" fill="#f97316"/>' +
+          '<path d="M19 52 L32 46 L45 52" stroke="#e2e8f0" stroke-width="2.2" fill="none"/>';
       } else if (world.id === 'corazon') {
         mark = '<ellipse cx="32" cy="11" rx="11" ry="4" fill="none" stroke="#c084fc" stroke-width="2.4" transform="rotate(-16 32 11)"/>' +
           '<circle cx="32" cy="11" r="3.4" fill="#000" stroke="#fde68a" stroke-width="1.6"/>' +
@@ -842,6 +1049,7 @@
         save.stats.totalKills + ' enemigos derrotados · ' +
         save.stats.bosses + (save.stats.bosses === 1 ? ' Guardián derrotado' : ' Guardianes derrotados')
       : 'Empieza en la Costa de Ceniza.';
+    fitNoScrollScreens();
   }
 
   /* Desafío semanal: modificadores y récord de la semana, hitos ✧
@@ -854,7 +1062,7 @@
     var state = save.weekly && save.weekly.weekKey === challenge.weekKey
       ? save.weekly : null;
     var record = state && state.bestGuardians > 0
-      ? 'Récord: ' + state.bestGuardians + '/16 Ecos · ' +
+      ? 'Récord: ' + state.bestGuardians + '/20 Ecos · ' +
         U.formatTime(state.bestTime)
       : 'Sin récord esta semana.';
     var milestones = challenge.milestones.map(function (m) {
@@ -912,7 +1120,7 @@
     $('worldsVoid').textContent = save.voidFragments;
     $('worldsShards').textContent = save.shards;
     $('worldsTitle').textContent = 'Mundos hundidos';
-    $('worldsSub').textContent = '16 Guardianes en orden con Empezar Run.';
+    $('worldsSub').textContent = '20 Guardianes en orden con Empezar Run.';
     $('worldDetail').classList.add('hidden');
     $('worldsActions').classList.remove('hidden');
     $('worldDetailBackBtn').classList.add('hidden');
@@ -1073,15 +1281,9 @@
       var row = document.createElement('div');
       row.className = 'char-card' + (selected ? ' selected' : '') + (owned ? '' : ' locked');
       row.style.setProperty('--accent', def.color);
-      /* Aspecto SIEMPRE default aquí, aunque tenga rama elegida. */
-      var rec = AV.meta ? AV.meta.recommendedFor(def.id, null) : null;
-      var recLine = rec
-        ? '<span class="char-rec">★ ' + rec.skills.map(function (id) {
-            return AV.upgrades.byId(id).name;
-          }).join(' · ') + '<br>◆ Sinergia: ' + rec.fusions.map(function (id) {
-            return AV.upgrades.byId(id).name;
-          }).join(' · ') + '</span>'
-        : '';
+      /* Aspecto SIEMPRE default aquí, aunque tenga rama elegida.
+         Sin recomendadas ni sinergias en la ficha: eso se ve en las
+         cartas, en Habilidades y en la pausa. */
       row.innerHTML =
         '<span class="char-orb">' + characterSvg(def) + '</span>' +
         '<span class="char-info"><strong>' + def.name + ' <em>' + def.title + '</em></strong>' +
@@ -1089,7 +1291,7 @@
         '<span class="char-stats">' + characterStatsLine(def) +
         (owned ? ' · ◉ ' + P.wandererLevel(save, def.id) +
           ' · Nodos ' + P.treeNodeCount(save, def.id) : '') +
-        '</span>' + recLine + '</span>';
+        '</span></span>';
       var btn = document.createElement('button');
       btn.type = 'button';
       if (selected) {
@@ -1127,7 +1329,7 @@
     save = bestiarySave;
     if (!save) return;
     var creatureTotal = 0, creatureFound = 0, bossTotal = 0, bossFound = 0;
-    var sunkTotal = AV.WORLDS.length, sunkFound = 0;
+    var sunkTotal = (AV.SUNK_ECOS || []).length, sunkFound = 0;
     var voidTotal = (AV.WEEKLY_ECOS || []).length, voidFound = 0;
     var ecoTotal = sunkTotal + voidTotal, ecoFound = 0;
     AV.BESTIARY_COMMON.forEach(function (entry) {
@@ -1147,9 +1349,8 @@
         if (P.isBossRevealed(save, boss.id)) bossFound += 1;
       });
     });
-    AV.WORLDS.forEach(function (world) {
-      var sunk = P.sunkEcoForWorld(world.id);
-      if (sunk && P.isSunkEcoRevealed(save, sunk.id)) sunkFound += 1;
+    (AV.SUNK_ECOS || []).forEach(function (sunk) {
+      if (P.isSunkEcoRevealed(save, sunk.id)) sunkFound += 1;
     });
     (AV.WEEKLY_ECOS || []).forEach(function (eco) {
       if (P.isEcoRevealed(save, eco.id)) voidFound += 1;
@@ -1242,19 +1443,23 @@
     /* Dos tipos de Eco, cada uno con su descripción: Hundidos en run
        normal, por mundo; del Vacío solo en el Desafío semanal. */
     ecoGroupHead('Ecos Hundidos',
-      'Salen a mitad de cada descenso en una run normal.',
+      'Salen a mitad de cada descenso en una run normal. Uno por Guardián.',
       sunkFound, sunkTotal);
     AV.WORLDS.forEach(function (world) {
-      var sunk = P.sunkEcoForWorld(world.id);
-      if (!sunk) return;
-      var open = P.isSunkEcoRevealed(save, sunk.id);
+      var ecos = P.sunkEcosForWorld(world.id);
+      var worldFound = ecos.filter(function (sunk) {
+        return P.isSunkEcoRevealed(save, sunk.id);
+      }).length;
       groupTitle('Ecos Hundidos · ' + world.name + ' · ' +
-        (open ? 1 : 0) + ' de 1');
-      card(open ? bossSvg(sunk, world, false) : mysterySvg(),
-        sunk.name, sunk.title,
-        open ? sunk.desc
-          : 'Derrótalo a mitad de un descenso en este mundo para revelar su ficha.',
-        open, open ? sunk.color : '#475569');
+        worldFound + ' de ' + ecos.length);
+      ecos.forEach(function (sunk) {
+        var open = P.isSunkEcoRevealed(save, sunk.id);
+        card(open ? bossSvg(sunk, world, false) : mysterySvg(),
+          sunk.name, sunk.title,
+          open ? sunk.desc
+            : 'Derrótalo a mitad de un descenso en este mundo para revelar su ficha.',
+          open, open ? sunk.color : '#475569');
+      });
     });
     ecoGroupHead('Ecos del Vacío',
       'Solo en el Desafío semanal. Rotan cada semana.',
@@ -1871,13 +2076,15 @@
         grade.id + '">' + grade.icon + ' ' + grade.name +
         (grade.mult > 1 ? ' ×' + String(grade.mult).replace('.', ',') : '') +
         '</span>';
-      var badge = gradeBadge + (synergy
+      /* Grado y sinergia/recomendada en una sola fila de pastillas:
+         dos filas gastaban alto y en móvil empujaban la carta. */
+      var badge = '<span class="card-badges">' + gradeBadge + (synergy
         ? '<span class="card-badge synergy-badge">◆ Sinergia de ' +
           run.character.name + '</span>'
         : recommended
           ? '<span class="card-badge rec-badge">★ Recomendada para ' +
             run.character.name + '</span>'
-          : '');
+          : '') + '</span>';
       if (fusion) {
         desc = AV.upgrades.descForCard(card, 1);
         levelLine = '<span class="fusion-tag">★ FUSIÓN ★</span> ' +
@@ -1921,6 +2128,7 @@
     var reroll = $('rerollBtn');
     reroll.classList.toggle('hidden', run.rerolls <= 0);
     reroll.textContent = '↻ Cambiar las 3 cartas (' + run.rerolls + ')';
+    fitNoScrollScreens();
   }
 
   var pickupTimer = null;
@@ -2185,7 +2393,7 @@
         result.unlockedWorld.name + '</strong></div>');
     }
     if (result.completedAll && !result.runCompleted) {
-      lines.push('<div class="reward-line unlock">★ 4 mundos conquistados.</div>');
+      lines.push('<div class="reward-line unlock">★ 5 mundos conquistados.</div>');
     }
     if (result.firstTime && result.difficulty === 'normal') {
       lines.push('<div class="reward-line lore">☾ Nueva entrada del Diario</div>');
@@ -2203,7 +2411,7 @@
     });
     if (result.runCompleted) {
       lines.push('<div class="reward-line unlock">★ Run ' +
-        AV.data.difficultyById(result.difficulty).name + ' completada (16/16)' +
+        AV.data.difficultyById(result.difficulty).name + ' completada (20/20)' +
         (result.unlockedDifficulty
           ? '. Se abre <strong>' + AV.data.difficultyById(result.unlockedDifficulty).name + '</strong>'
           : '') + '</div>');
@@ -2225,10 +2433,10 @@
     $('victoryText').textContent = next
       ? 'Botín asegurado. ' +
         (run.mode === 'weekly' ? 'Eco ' : 'Guardián ') +
-        run.bossesDefeatedInRun + '/16.'
+        run.bossesDefeatedInRun + '/20.'
       : run.mode === 'weekly'
-        ? '16/16 Ecos. Botín asegurado.'
-        : '16/16 Guardianes. Botín asegurado.';
+        ? '20/20 Ecos. Botín asegurado.'
+        : '20/20 Guardianes. Botín asegurado.';
     $('victoryRewards').innerHTML = rewardLines(result);
     bindCurrencyButtons($('victoryRewards'));
     var hp = Math.max(0, Math.ceil(run.hp)) + ' / ' + Math.round(run.stats.maxHp);
@@ -2254,6 +2462,26 @@
     }
   }
 
+  /* Ventana emergente al conseguir una reliquia de verdad (result.relic
+     solo llega la primera vez): icono, nombre y qué hace. Al seguir se
+     pasa a la pantalla de victoria (Seguir descendiendo / Guardar). */
+  var relicContinueHandler = null;
+  function showRelic(relic, onContinue) {
+    if (!relic) { if (onContinue) onContinue(); return; }
+    var world = AV.data.worldById(relic.worldId);
+    var panel = document.querySelector('.relic-panel');
+    if (panel && world) panel.style.setProperty('--accent', world.palette.accent);
+    $('relicIcon').textContent = relic.icon;
+    $('relicTitle').textContent = relic.name;
+    $('relicWorld').textContent = world
+      ? 'Reliquia de ' + world.name + ' · permanente' : 'Reliquia permanente';
+    $('relicDesc').textContent = relic.desc;
+    relicContinueHandler = onContinue || null;
+    show('relicScreen');
+    var btn = $('relicContinueBtn');
+    if (btn && btn.focus) btn.focus();
+  }
+
   /* Resumen de run: muerte, huida, run completada, semanal o infinito.
      Build en cuadrados, fusiones, daño, tiempo, récord y código. */
   var lastBuildCode = '';
@@ -2271,8 +2499,8 @@
       : endless ? 'El ciclo te ha vencido' : 'Has caído';
     if (summary.cause === 'victory') {
       $('endCause').textContent = weekly
-        ? '16/16 Ecos. Botín asegurado.'
-        : '16/16 Guardianes en ' + summary.difficultyName +
+        ? '20/20 Ecos. Botín asegurado.'
+        : '20/20 Guardianes en ' + summary.difficultyName +
           '. Botín asegurado.';
     } else if (summary.cause === 'flee') {
       $('endCause').textContent = 'Lo asegurado se queda.';
@@ -2351,7 +2579,7 @@
     }
     $('endStats').innerHTML =
       statBox(endless ? summary.cyclesCleared
-          : summary.bossesDefeated + '/16',
+          : summary.bossesDefeated + '/20',
         endless ? 'Ciclos' : weekly ? 'Ecos' : 'Guardianes') +
       statBox(summary.kills, 'Enemigos') +
       statBox(summary.miniBossKills || 0, 'Ecos') +
@@ -2363,14 +2591,14 @@
     if (recordEl) {
       if (weekly && summary.weekly) {
         recordEl.innerHTML = '☾ Récord semanal: <strong>' +
-          summary.weekly.bestGuardians + '/16 Ecos</strong> · ' +
+          summary.weekly.bestGuardians + '/20 Ecos</strong> · ' +
           U.formatTime(summary.weekly.bestTime);
         recordEl.classList.remove('hidden');
       } else if (summary.record) {
         var r = summary.record;
         recordEl.innerHTML = (r.isRecord ? '★ ¡Nuevo récord! ' : 'Récord ') +
           summary.difficultyName + ' con ' + summary.characterName + ': <strong>' +
-          r.bestGuardians + '/16 Guardianes</strong> · ' +
+          r.bestGuardians + '/20 Guardianes</strong> · ' +
           U.formatTime(r.bestTime);
         recordEl.classList.remove('hidden');
       } else {
@@ -2388,6 +2616,34 @@
       : weekly ? '☾ Desafío semanal otra vez'
       : '▶ Descender de nuevo (' + summary.difficultyName + ')';
     $('endMenuBtn').textContent = 'Volver al menú';
+  }
+
+  /* Logros: progreso x/y y cada logro con qué hacer, avance y
+     recompensa en esquirlas una sola vez. */
+  function renderAchievements(save) {
+    var state = AV.meta.achievementState(save);
+    var progress = $('achievementsProgress');
+    if (progress) {
+      progress.textContent = state.done + '/' + state.total +
+        ' conseguidos · ✧ una sola vez por logro.';
+    }
+    var list = $('achievementsList');
+    if (!list) return;
+    list.innerHTML = state.list.map(function (a) {
+      var pct = Math.round((a.value / a.target) * 100);
+      return '<article class="achievement-card' + (a.done ? ' done' : '') + '">' +
+        '<div class="achievement-icon" aria-hidden="true">' + a.icon + '</div>' +
+        '<div class="achievement-main">' +
+          '<div class="achievement-head"><strong>' + U.esc(a.name) + '</strong>' +
+          '<span class="achievement-reward">' +
+            (a.done ? '★ conseguido' : '✧ +' + a.reward) + '</span></div>' +
+          '<p>' + U.esc(a.desc) + '</p>' +
+          '<div class="achievement-bar" aria-hidden="true"><i style="width:' +
+            pct + '%"></i></div>' +
+        '</div>' +
+        '<div class="achievement-count">' + a.value + '/' + a.target + '</div>' +
+      '</article>';
+    }).join('');
   }
 
   function bind(handlers) {
@@ -2416,6 +2672,12 @@
     $('howBtn').addEventListener('click', handlers.onHow);
     $('howBackBtn').addEventListener('click', handlers.onBackToMenu);
     $('bestiaryBtn').addEventListener('click', handlers.onBestiary);
+    if ($('achievementsBtn') && handlers.onAchievements) {
+      $('achievementsBtn').addEventListener('click', handlers.onAchievements);
+    }
+    if ($('achievementsBackBtn')) {
+      $('achievementsBackBtn').addEventListener('click', handlers.onBackToMenu);
+    }
     $('bestiaryBackBtn').addEventListener('click', handlers.onBackToMenu);
     $('diaryBtn').addEventListener('click', handlers.onDiary);
     $('versionBtn').addEventListener('click', handlers.onChangelog);
@@ -2431,6 +2693,11 @@
     $('pauseBtn').addEventListener('click', handlers.onPause);
     $('resumeBtn').addEventListener('click', handlers.onResume);
     $('retireBtn').addEventListener('click', handlers.onRetire);
+    $('relicContinueBtn').addEventListener('click', function () {
+      var handler = relicContinueHandler;
+      relicContinueHandler = null;
+      if (handler) handler();
+    });
     $('victoryExitBtn').addEventListener('click', handlers.onVictoryExit);
     $('victoryContinueBtn').addEventListener('click', handlers.onVictoryContinue);
     $('againBtn').addEventListener('click', handlers.onAgain);
@@ -2499,9 +2766,18 @@
     }
   }
 
+  /* Al cargar las fuentes el texto puede crecer un poco: reajustar
+     menú/cartas para que sigan cabiendo sin scroll. */
+  if (typeof document !== 'undefined' && document.fonts &&
+      document.fonts.ready) {
+    document.fonts.ready.then(function () { fitNoScrollScreens(); });
+  }
+
   AV.ui = {
     show: show, hideAll: hideAll, setHudVisible: setHudVisible, toast: toast,
+    fitNoScrollScreens: fitNoScrollScreens,
     confirm: confirm, renderMenu: renderMenu, renderBestiary: renderBestiary,
+    renderAchievements: renderAchievements,
     showCurrencyInfo: showCurrencyInfo,
     renderWorlds: renderWorlds, renderWorldDetail: renderWorldDetail,
     renderWeekly: renderWeekly, renderSecondLight: renderSecondLight,
@@ -2510,7 +2786,8 @@
     renderDiaryRelics: renderDiaryRelics,
     renderDiary: renderDiary, renderChangelog: renderChangelog,
     renderShop: renderShop, renderCards: renderCards,
-    updateHud: updateHud, showVictory: showVictory, showEnd: showEnd,
+    updateHud: updateHud, showVictory: showVictory, showRelic: showRelic,
+    showEnd: showEnd,
     bind: bind, renderPause: renderPause, setPauseTab: setPauseTab,
     setShopTab: setShopTab, renderMastery: renderMastery,
     hidePauseDetail: hidePauseDetail, showPickup: showPickup, $: $,

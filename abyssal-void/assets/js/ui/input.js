@@ -56,6 +56,12 @@
     }
     canvas.addEventListener('pointerup', release);
     canvas.addEventListener('pointercancel', release);
+    /* El fin del toque también se escucha en la ventana: al abrirse una
+       ventana (cartas, pausa, victoria) el pointerup puede no llegar al
+       lienzo en iOS y el joystick quedaba trabado andando solo. */
+    root.addEventListener('pointerup', release);
+    root.addEventListener('pointercancel', release);
+    canvas.addEventListener('lostpointercapture', release);
 
     elements.dashBtn.addEventListener('pointerdown', function (ev) {
       ev.preventDefault();
@@ -87,6 +93,15 @@
     if (els) els.joystick.classList.add('hidden');
   }
 
+  /* Suelta todo: joystick, teclas y esquiva encolada. Se llama al
+     abrir/cerrar cartas, pausa o victoria para que ningún toque
+     fantasma deje al personaje andando solo. */
+  function reset() {
+    keys = {};
+    dashQueued = false;
+    endJoy();
+  }
+
   /* Vector de movimiento actual + esquiva encolada (se consume una vez). */
   function read() {
     var x = 0, y = 0;
@@ -101,8 +116,8 @@
   }
 
   AV.input = {
-    init: init, read: read,
-    setEnabled: function (v) { enabled = !!v; if (!v) endJoy(); },
+    init: init, read: read, reset: reset,
+    setEnabled: function (v) { enabled = !!v; if (!v) reset(); },
     queueDash: function () { dashQueued = true; }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -9,7 +9,7 @@
      (la primera entrada debe coincidir con CONFIG.version; lo comprueba
      un test). */
   AV.CONFIG = {
-    version: '0.13.0',
+    version: '0.15.0',
     saveKey: 'abyssal-void-save-v1',
     /* Clave heredada anterior al renombrado: solo para migrar el progreso
        guardado a la clave nueva sin perder nada (ver save.js). */
@@ -39,6 +39,15 @@
      «Correcciones y pulido»). Cada versión, 1–3 líneas cortas y
      sin spoilers de lo que aún no se ha descubierto. */
   AV.CHANGELOG = [
+    { version: '0.15.0', date: '20 dic 2026', items: [
+      'Nuevo mundo: La Forja Muerta, antes del Corazón del Vacío.',
+      'Nueva sección: Logros.',
+      'Mejoras de jugabilidad.'
+    ] },
+    { version: '0.14.0', date: '20 dic 2026', items: [
+      '16 Ecos Hundidos, uno por cada Guardián.',
+      'Al conseguir una reliquia, una ventana te dice cuál es y qué hace.'
+    ] },
     { version: '0.13.0', date: '20 dic 2026', items: [
       'Los Ecos Hundidos ya están en el Bestiario.',
       'Mejoras de interfaz.'

@@ -17,6 +17,14 @@
     };
   }
 
+  /* Escapa texto antes de meterlo en innerHTML (Logros lo usa para
+     nombre y descripción; sin esto la sección no abría). */
+  function esc(text) {
+    return String(text == null ? '' : text)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
   function formatTime(seconds) {
     var s = Math.max(0, Math.floor(seconds));
     var m = Math.floor(s / 60);
@@ -69,7 +77,8 @@
   }
 
   AV.utils = {
-    clamp: clamp, dist2: dist2, makeRng: makeRng, formatTime: formatTime,
+    clamp: clamp, dist2: dist2, makeRng: makeRng, esc: esc,
+    formatTime: formatTime,
     xpForLevel: xpForLevel, enemyHpScale: enemyHpScale,
     enemyDamageScale: enemyDamageScale, spawnInterval: spawnInterval,
     shardsForRun: shardsForRun, fragmentsForRun: shardsForRun, permanentCost: permanentCost

@@ -564,3 +564,135 @@
   #shopScreen .tree-toolbar-hint{font-size:12.5px}
   #shopScreen .reset-tree-btn{min-height:34px;padding:5px 11px}
 }
+
+/* ---------- v0.15.0: menú y cartas sin scroll ----------
+   Ni de página ni interno: las dos pantallas caben enteras. Cada
+   carta crece con su contenido (también la de sinergia/fusión más
+   larga) y los tamaños son fluidos según el alto visible real
+   (--app-h, que descuenta la barra de Safari): letra, iconos y
+   espacios se encogen en pantallas bajas en vez de desplazar.
+   Si aun así no cupiera, ui.js escala la caja entera lo justo
+   (fitNoScrollScreens), sin cortar ni solapar texto. */
+#menuScreen,#levelScreen{overflow:hidden;touch-action:none}
+.menu-panel{flex:0 0 auto;max-height:none;overflow:hidden;touch-action:none}
+.level-wrap{flex:0 0 auto;height:auto;max-height:none;overflow:visible;
+  touch-action:none}
+#cardRow{flex:none;overflow:visible;touch-action:none;
+  grid-auto-rows:max-content;align-content:center;padding:0}
+.upgrade-card{height:100%;min-height:0}
+.card-main{min-width:0;overflow-wrap:anywhere}
+.card-badge{max-width:100%;white-space:normal;text-align:center}
+
+@media (max-width:640px){
+  #menuScreen,#levelScreen{
+    padding:calc(var(--safe-top) + 8px) calc(var(--safe-right) + 8px)
+      calc(var(--safe-bottom) + 8px) calc(var(--safe-left) + 8px)}
+
+  /* Menú entero: título, pastillas, Continuar, modos, rejilla con
+     Logros, estadísticas y versión, todo a la vista. */
+  .menu-panel{width:100%;
+    padding:clamp(10px,calc(var(--app-h)*.021),18px)
+      clamp(12px,4vw,18px)}
+  .menu-panel h1{font-size:clamp(34px,calc(var(--app-h)*.068),54px);
+    line-height:.98;margin:0}
+  .menu-meta{margin:clamp(6px,calc(var(--app-h)*.014),12px) 0;
+    gap:clamp(5px,calc(var(--app-h)*.009),8px)}
+  .menu-meta .meta-pill{min-height:clamp(30px,calc(var(--app-h)*.046),38px);
+    padding:4px 10px;
+    font-size:clamp(12px,calc(var(--app-h)*.0195),14.5px);line-height:1.2}
+  .wanderer-pill{font-size:clamp(11.5px,calc(var(--app-h)*.0185),14px)}
+  .continue-btn{min-height:clamp(42px,calc(var(--app-h)*.068),54px);
+    padding:6px 12px;margin-bottom:clamp(6px,calc(var(--app-h)*.011),9px);
+    font-size:clamp(14px,calc(var(--app-h)*.023),17px);gap:0}
+  .continue-summary{font-size:clamp(11px,calc(var(--app-h)*.017),13px);
+    line-height:1.2}
+  .mode-actions{gap:clamp(6px,calc(var(--app-h)*.011),9px)}
+  .mode-actions .mode-btn{min-height:clamp(44px,calc(var(--app-h)*.07),56px);
+    padding:7px 5px;font-size:clamp(14px,calc(var(--app-h)*.022),16.5px)}
+  .menu-grid{gap:clamp(6px,calc(var(--app-h)*.011),9px);
+    margin-top:clamp(6px,calc(var(--app-h)*.011),9px)}
+  .menu-grid .btn{min-height:clamp(40px,calc(var(--app-h)*.062),50px);
+    padding:7px 5px;font-size:clamp(13.5px,calc(var(--app-h)*.021),15.5px)}
+  .menu-stats{margin-top:clamp(6px,calc(var(--app-h)*.011),9px);
+    font-size:clamp(12px,calc(var(--app-h)*.018),14px);line-height:1.25}
+  .version-pill{margin-top:clamp(5px,calc(var(--app-h)*.009),8px);
+    min-height:clamp(28px,calc(var(--app-h)*.042),34px);
+    padding:3px 12px;font-size:clamp(12px,calc(var(--app-h)*.018),13.5px)}
+
+  /* Cartas 1 de 3: las 3 visibles a la vez con todo su texto. */
+  .level-wrap{width:100%;padding:0}
+  .level-wrap .kicker{font-size:clamp(10px,calc(var(--app-h)*.015),11px);
+    letter-spacing:.24em;line-height:1.2}
+  .level-wrap h2{font-size:clamp(24px,calc(var(--app-h)*.042),37px);
+    line-height:1.05}
+  .level-sub{display:block;
+    font-size:clamp(12px,calc(var(--app-h)*.019),15px);line-height:1.2;
+    margin-top:1px}
+  #cardRow{grid-template-columns:1fr;
+    gap:clamp(6px,calc(var(--app-h)*.012),10px);
+    margin:clamp(7px,calc(var(--app-h)*.014),12px) 0
+      clamp(6px,calc(var(--app-h)*.011),10px)}
+  .upgrade-card{flex-direction:row;align-items:center;text-align:left;
+    gap:clamp(8px,2.6vw,12px);
+    padding:clamp(8px,calc(var(--app-h)*.016),13px)
+      clamp(10px,3.2vw,14px);border-radius:16px}
+  .card-icon{flex:0 0 clamp(38px,calc(var(--app-h)*.066),56px);
+    width:clamp(38px,calc(var(--app-h)*.066),56px);
+    height:clamp(38px,calc(var(--app-h)*.066),56px);
+    font-size:clamp(19px,calc(var(--app-h)*.033),28px);align-self:center}
+  .card-main{align-items:flex-start;justify-content:center;
+    gap:clamp(2px,calc(var(--app-h)*.0055),5px)}
+  .card-badges{justify-content:flex-start}
+  .card-badge{padding:2px 8px;line-height:1.2;
+    font-size:clamp(10px,calc(var(--app-h)*.0165),12px)}
+  .upgrade-card strong{font-size:clamp(15px,calc(var(--app-h)*.026),20px);
+    line-height:1.12}
+  .upgrade-card .card-desc{font-size:clamp(12px,calc(var(--app-h)*.0205),16px);
+    line-height:1.22}
+  .upgrade-card .card-level{margin-top:0;letter-spacing:.06em;
+    font-size:clamp(10.5px,calc(var(--app-h)*.0175),12.5px);line-height:1.2}
+  .upgrade-card .card-hint{font-size:clamp(11px,calc(var(--app-h)*.018),13px);
+    line-height:1.22}
+  .lvl-pip{width:9px;height:9px}
+  #rerollBtn{min-height:clamp(38px,calc(var(--app-h)*.06),46px);
+    padding:6px 16px;font-size:clamp(13px,calc(var(--app-h)*.02),15px)}
+}
+
+/* Horizontal móvil: menú en una línea de título y cartas en fila,
+   también enteros sin scroll. */
+@media (max-height:560px) and (orientation:landscape){
+  #menuScreen,#levelScreen{
+    padding:calc(var(--safe-top) + 6px) calc(var(--safe-right) + 8px)
+      calc(var(--safe-bottom) + 6px) calc(var(--safe-left) + 8px)}
+  .menu-panel{padding:9px 16px}
+  .menu-panel h1{font-size:28px}
+  .menu-meta{margin:5px 0;gap:6px}
+  .menu-meta .meta-pill{min-height:30px;padding:3px 10px;font-size:12.5px}
+  .wanderer-pill{flex:0 1 auto;font-size:12px}
+  .continue-btn{min-height:38px;padding:4px 12px;margin-bottom:5px;
+    font-size:14.5px}
+  .continue-summary{font-size:11.5px}
+  .mode-actions .mode-btn{min-height:40px;padding:5px 6px;font-size:14.5px}
+  .menu-grid{gap:6px;margin-top:6px}
+  .menu-grid .btn{min-height:36px;padding:5px 4px;font-size:13.5px}
+  .menu-stats{margin-top:5px;font-size:12px}
+  .version-pill{margin-top:4px;min-height:26px;padding:2px 11px;
+    font-size:12px}
+  .level-wrap .kicker{font-size:10px}
+  .level-wrap h2{font-size:24px;line-height:1.05}
+  .level-sub{display:none}
+  #cardRow{grid-template-columns:repeat(3,1fr);gap:9px;margin:7px 0 6px}
+  .upgrade-card{flex-direction:column;align-items:center;text-align:center;
+    gap:4px;padding:9px 10px;border-radius:15px}
+  .card-icon{flex:none;width:38px;height:38px;font-size:19px}
+  .card-main{align-items:center;justify-content:flex-start;gap:3px}
+  .card-badges{justify-content:center}
+  .card-badge{padding:1px 7px;font-size:10px;line-height:1.2}
+  .upgrade-card strong{font-size:15px;line-height:1.12}
+  .upgrade-card .card-desc{font-size:12.5px;line-height:1.2}
+  .upgrade-card .card-level{margin-top:0;letter-spacing:.05em;
+    font-size:10.5px;line-height:1.2}
+  .upgrade-card .card-hint{font-size:11px;line-height:1.2}
+  .lvl-pip{width:8px;height:8px}
+  #rerollBtn{min-height:36px;padding:5px 14px;font-size:13px}
+}

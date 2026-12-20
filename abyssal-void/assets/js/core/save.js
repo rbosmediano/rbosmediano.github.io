@@ -23,7 +23,13 @@
    v10 → v11 (v0.12.0): maestría por Errante. Se siembra solo con
    marcas conocidas (récord por Errante y dificultades completadas);
    las recompensas se cobran una vez al abrir Mejoras o al jugar.
-   El checkpoint guarda grados de carta en el historial (id@grado). */
+   El checkpoint guarda grados de carta en el historial (id@grado).
+   v11 → v12 (v0.15.0): La Forja Muerta entra antes del Corazón del
+   Vacío (20 Guardianes) y llega la sección Logros. Quien ya tenía el
+   Corazón abierto lo conserva (unlockedWorlds) y Difícil/Pesadilla ya
+   desbloqueados no se pierden; un checkpoint que apuntaba al primer
+   Guardián del Corazón tras la Ciudad de Cristal pasa a apuntar a La
+   Forja Muerta, que es el siguiente mundo en el nuevo orden. */
 (function (root) {
   'use strict';
   var AV = root.AbyssalVoid = root.AbyssalVoid || {};
@@ -48,7 +54,7 @@
 
   function defaultSave() {
     return {
-      version: 11,
+      version: 12,
       shards: 0,            /* Esquirlas ✧ — Mejoras y Segunda Luz */
       voidFragments: 0,     /* Fragmentos ◆ — Errantes y auras */
       auras: {},            /* aura cosmética por Errante */
@@ -66,7 +72,9 @@
       endlessRecords: {},   /* bossId -> { bestCycle, bestTime } */
       difficultyWins: {},   /* primera victoria ◆ por dificultad: bossId -> { hard, nightmare } */
       runCompletions: { normal: false, hard: false, nightmare: false }, /* run entera */
-      runRecords: { byDifficulty: {}, byCharacter: {} }, /* récord local x/16 */
+      runRecords: { byDifficulty: {}, byCharacter: {} }, /* récord local x/20 */
+      achievements: {},     /* Logros cobrados: id -> true (v0.15.0) */
+      unlockedWorlds: {},   /* mundos conservados al migrar (Corazón) */
       weekly: null,         /* Desafío semanal: semana, récord e hitos */
       mastery: emptyMastery(), /* maestría por Errante (v0.12.0) */
       stats: { runs: 0, bestTime: 0, bestLevel: 0, totalKills: 0, bosses: 0, totalVoid: 0 }
@@ -235,6 +243,18 @@
        recorría los 16 aunque el mundo siguiera sellado en la
        progresión normal, así que no exige desbloqueo. Se reanuda una
        sola vez y se consume al entrar (ver main.js). */
+    /* Checkpoint anterior a La Forja Muerta (v0.15.0) que apuntaba al
+       primer Guardián del Corazón justo tras la Ciudad de Cristal:
+       pasa a apuntar al primer Guardián de La Forja Muerta, el
+       siguiente mundo en el nuevo orden, sin perder vida ni build.
+       Si la Forja ya cayó en otra run, el checkpoint se queda. */
+    if (raw.worldId === 'corazon' && raw.bossId === 'heraldo-hueco' &&
+        !save.defeatedBosses['primer-herrero']) {
+      raw = Object.assign({}, raw, { worldId: 'forja', bossId: 'capataz-brasas' });
+      world = AV.data.worldById(raw.worldId);
+      boss = world && AV.data.bossById(raw.worldId, raw.bossId);
+      if (!world || !boss) return null;
+    }
     var weekly = raw.weekly === true;
     var weekKey = weekly && typeof raw.weekKey === 'string' &&
       /^\d{4}-W\d{2}$/.test(raw.weekKey) ? raw.weekKey : null;
@@ -302,7 +322,7 @@
         }
       });
     }
-    var bossesInRun = Math.min(16, Math.floor(num(raw.bossesDefeatedInRun, defeatedInRun.length)));
+    var bossesInRun = Math.min(20, Math.floor(num(raw.bossesDefeatedInRun, defeatedInRun.length)));
     if (!defeatedInRun.length && bossesInRun > 0) {
       /* Checkpoint antiguo sin lista: solo se reconstruye si el número
          encaja con haber empezado en el primer Guardián (ver abajo). */
@@ -400,10 +420,9 @@
     save.lore.intro = true;
     var bestiaryIds = AV.BESTIARY_COMMON.map(function (e) { return e.id; })
       .concat(bossIds)
-      .concat(AV.WORLDS.map(function (w) {
-        return AV.MINI_BOSSES && AV.MINI_BOSSES[w.id]
-          ? AV.MINI_BOSSES[w.id].id : null;
-      }).filter(Boolean)) /* Ecos Hundidos */
+      .concat((AV.SUNK_ECOS || []).map(function (eco) { return eco.id; }))
+      /* Ecos Hundidos: los 4 ids antiguos se conservan en un Eco de
+         su mundo, así lo ya revelado no se pierde al migrar. */
       .concat((AV.WEEKLY_ECOS || []).map(function (eco) { return eco.id; }));
     save.bestiary = boolMap(raw.bestiary, bestiaryIds);
     /* Migración: un Guardián ya derrotado ya está descubierto. */
@@ -460,7 +479,7 @@
         save.runCompletions.normal = true;
       }
     }
-    /* Récords locales de run (v9): Guardianes x/16 y tiempo. */
+    /* Récords locales de run (v9): Guardianes x/20 y tiempo. */
     save.runRecords = { byDifficulty: {}, byCharacter: {} };
     if (raw.runRecords && typeof raw.runRecords === 'object') {
       ['normal', 'hard', 'nightmare'].forEach(function (diff) {
@@ -468,7 +487,7 @@
           raw.runRecords.byDifficulty[diff];
         if (rec && typeof rec === 'object' && num(rec.guardians, 0) > 0) {
           save.runRecords.byDifficulty[diff] = {
-            guardians: Math.min(16, Math.floor(num(rec.guardians, 0))),
+            guardians: Math.min(20, Math.floor(num(rec.guardians, 0))),
             time: num(rec.time, 0),
             characterId: save.characters[rec.characterId]
               ? rec.characterId : save.selectedCharacter
@@ -480,7 +499,7 @@
           raw.runRecords.byCharacter[c.id];
         if (rec && typeof rec === 'object' && num(rec.guardians, 0) > 0) {
           save.runRecords.byCharacter[c.id] = {
-            guardians: Math.min(16, Math.floor(num(rec.guardians, 0))),
+            guardians: Math.min(20, Math.floor(num(rec.guardians, 0))),
             time: num(rec.time, 0),
             difficulty: ['hard', 'nightmare'].indexOf(rec.difficulty) >= 0
               ? rec.difficulty : 'normal'
@@ -495,7 +514,7 @@
         /^\d{4}-W\d{2}$/.test(raw.weekly.weekKey)) {
       var milestones = {};
       if (raw.weekly.milestones && typeof raw.weekly.milestones === 'object') {
-        [4, 8, 12, 16].forEach(function (g) {
+        [4, 8, 12, 16, 20].forEach(function (g) {
           if (raw.weekly.milestones[g]) milestones[g] = true;
         });
       }
@@ -508,7 +527,7 @@
       }
       save.weekly = {
         weekKey: raw.weekly.weekKey,
-        bestGuardians: Math.min(16, Math.floor(num(raw.weekly.bestGuardians, 0))),
+        bestGuardians: Math.min(20, Math.floor(num(raw.weekly.bestGuardians, 0))),
         bestTime: num(raw.weekly.bestTime, 0),
         milestones: milestones,
         voidClaimed: voidClaimed,
@@ -572,6 +591,20 @@
             Math.max(selectedEntry.guardians, completedCount * 16);
         }
       }
+    }
+    /* Logros (v12): solo ids conocidos ya cobrados. */
+    var achievementIds = AV.meta && AV.meta.ACHIEVEMENTS
+      ? AV.meta.ACHIEVEMENTS.map(function (a) { return a.id; }) : [];
+    save.achievements = boolMap(raw.achievements, achievementIds);
+    /* Mundos conservados: quien ya tenía el Corazón abierto antes de
+       La Forja Muerta (guardado anterior a v12 con la Reina
+       Fragmentada derrotada, o algún Guardián del Corazón caído) no
+       lo pierde aunque aún no haya pasado por la Forja. */
+    save.unlockedWorlds = boolMap(raw.unlockedWorlds,
+      AV.WORLDS.map(function (w) { return w.id; }));
+    var rawVersion = Math.floor(num(raw.version, 0));
+    if (rawVersion < 12 && save.defeatedBosses['reina-fragmentada']) {
+      save.unlockedWorlds.corazon = true;
     }
     save.continueRun = normalizeContinueRun(raw.continueRun, save);
     return save;
@@ -703,6 +736,9 @@
     if (save.relics['corazon-ceniza']) { s.maxHp += 20; s.regen += 0.35; }
     if (save.relics['semilla-eterna']) { s.regen += 0.8; s.dashHeal += 4; s.dashCleanse = true; }
     if (save.relics['prisma-vacio']) { s.critChance += 0.08; s.critMult += 0.5; }
+    if (save.relics['yunque-eterno']) {
+      s.bossDamageMult = (s.bossDamageMult || 1) * 1.12; s.maxHp += 10;
+    }
     if (save.relics['corona-hueca']) {
       s.damage *= 1.10; s.speed *= 1.10; s.maxHp = Math.round(s.maxHp * 1.10);
       s.magnet *= 1.10; s.xpMult *= 1.10; s.dashCharges += 1;
