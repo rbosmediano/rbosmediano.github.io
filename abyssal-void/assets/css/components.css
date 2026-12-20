@@ -476,18 +476,6 @@ button.reward-line.void{width:100%;font-family:inherit}
 .difficulty-option.cleared .difficulty-badge{color:var(--green)}
 .difficulty-option.locked .difficulty-badge{color:var(--muted);text-transform:none;letter-spacing:0}
 
-/* ---------- Variantes por mundo en el Bestiario (sin spoilers) ----------
-   Cada variante solo se ve si derrotaste a ese tipo en ese mundo; hasta
-   entonces, silueta misteriosa con «???» y el nombre del mundo. */
-.variant-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.variant-thumb{flex:0 0 auto;width:58px;text-align:center}
-.variant-thumb svg{width:52px;height:52px;display:block;margin:0 auto}
-.variant-thumb em{display:block;font-style:normal;font-size:10px;font-weight:800;
-  letter-spacing:0;text-transform:uppercase;color:var(--muted);line-height:1.2;margin-top:2px;overflow-wrap:normal;word-break:normal}
-.variant-thumb.locked{opacity:.92}
-.variant-thumb.locked em{color:#7c8db0}
-.variant-note{display:block;color:var(--muted);font-weight:600;font-size:12.5px;margin-top:5px}
-
 /* Explicación breve del nivel de la run (victoria y fin) */
 .level-note{color:var(--muted);font-weight:600;font-size:13.5px;line-height:1.4;
   max-width:52ch;margin:0 auto}
@@ -972,15 +960,16 @@ button.reward-line.void{width:100%;font-family:inherit}
   width:19px;height:19px;border-radius:50%;display:flex;align-items:center;
   justify-content:center;font-size:10.5px;background:rgba(8,12,40,.94);
   border:1px solid rgba(148,197,255,.45)}
-/* Pestañas compactas y reiniciar discreto en la misma fila. */
-#shopScreen .shop-tabs{grid-template-columns:1fr 1fr 1fr 56px;gap:6px;margin:0 0 8px}
+/* Tres pestañas iguales siempre: Reiniciar ya no vive en esta fila,
+   sino dentro del submenú Árbol (ver .tree-toolbar al final). */
+#shopScreen .shop-tabs{grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}
 #shopScreen .shop-tab{min-height:38px;padding:6px 4px;font-size:14px}
-#shopScreen .reset-tree-btn{appearance:none;width:auto;margin:0;padding:3px 2px;
+#shopScreen .reset-tree-btn{appearance:none;width:auto;margin:0;padding:7px 14px;
   min-height:38px;border-radius:999px;color:var(--muted);
   background:rgba(8,12,40,.78);border:1px solid rgba(148,197,255,.32);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:0;font-family:inherit;font-size:15px;line-height:1.05;cursor:pointer}
-#shopScreen .reset-tree-btn small{font-size:9.5px;font-weight:800;letter-spacing:.02em}
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  flex:0 0 auto;white-space:nowrap;
+  font-family:inherit;font-size:14.5px;font-weight:800;line-height:1.1;cursor:pointer}
 #shopScreen .reset-tree-btn:disabled{opacity:.38;cursor:not-allowed}
 /* El árbol desplaza dentro; el detalle queda fijo abajo, sin taparlo. */
 #shopScreen #shopTreeSection{display:flex;flex-direction:column;
@@ -1050,9 +1039,6 @@ button.reward-line.void{width:100%;font-family:inherit}
     linear-gradient(rgba(103,232,249,.6),rgba(103,232,249,.6)) calc(75% + 4px) 12px/3px 14px no-repeat}
 #shopScreen .tree-fork::before{left:calc(50% - min(143.33px,33.333%));
   right:calc(25% - 3px)}
-/* Sin Reiniciar (Maestría/Aura), las pestañas ocupan todo el ancho. */
-#shopScreen .shop-tabs.no-reset{grid-template-columns:repeat(3,1fr)}
-
 /* ---------- v0.12.6: Mejoras siempre del mismo tamaño ----------
    El panel ocupa todo el alto disponible (con su tope de siempre)
    en Árbol, Maestría y Aura: Aura ya no se encoge por tener poco
@@ -1060,3 +1046,12 @@ button.reward-line.void{width:100%;font-family:inherit}
    desplaza dentro si su contenido no cabe. */
 #shopScreen .shop-panel{flex:1 1 auto;min-height:0}
 #shopScreen .shop-section{flex:1 1 auto;min-height:0}
+
+/* ---------- v0.12.9: Reiniciar dentro del submenú Árbol ----------
+   Barra propia encima del árbol que desplaza: no tapa nodos, solo
+   se ve en Árbol y las pestañas Árbol/Maestría/Aura quedan siempre
+   tres, iguales y en el mismo sitio. */
+#shopScreen .tree-toolbar{flex:0 0 auto;display:flex;align-items:center;
+  justify-content:space-between;gap:10px;margin:0 0 8px}
+#shopScreen .tree-toolbar-hint{color:var(--muted);font-weight:700;
+  font-size:13.5px;line-height:1.25;text-align:left}

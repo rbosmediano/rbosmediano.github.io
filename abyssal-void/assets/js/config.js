@@ -9,7 +9,7 @@
      (la primera entrada debe coincidir con CONFIG.version; lo comprueba
      un test). */
   AV.CONFIG = {
-    version: '0.12.8',
+    version: '0.12.9',
     saveKey: 'abyssal-void-save-v1',
     /* Clave heredada anterior al renombrado: solo para migrar el progreso
        guardado a la clave nueva sin perder nada (ver save.js). */
@@ -39,6 +39,9 @@
      «Correcciones y pulido»). Cada versión, 1–3 líneas cortas y
      sin spoilers de lo que aún no se ha descubierto. */
   AV.CHANGELOG = [
+    { version: '0.12.9', date: '20 dic 2026', items: [
+      'Mejoras de interfaz.'
+    ] },
     { version: '0.12.8', date: '20 dic 2026', items: [
       'El Desafío semanal da Fragmentos la primera vez cada semana.',
       'Mejoras de interfaz.'

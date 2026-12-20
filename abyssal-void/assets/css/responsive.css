@@ -111,8 +111,6 @@
   .difficulty-main strong{font-size:17px}
   .difficulty-desc{font-size:13.5px}
   .difficulty-badge{max-width:96px;font-size:12px}
-  .variant-thumb{width:54px}
-  .variant-thumb svg{width:46px;height:46px}
 }
 @media (max-width:640px){
   .continue-btn{padding:12px 14px;font-size:18px}
@@ -523,7 +521,7 @@
   #shopScreen .shop-hero-info strong em{display:none}
   #shopScreen .shop-hero-meta{font-size:12.5px}
   #shopScreen .shop-char-name{font-size:10.5px}
-  #shopScreen .shop-tabs{grid-template-columns:1fr 1fr 1fr 50px;gap:5px}
+  #shopScreen .shop-tabs{grid-template-columns:repeat(3,1fr);gap:5px}
   #shopScreen .shop-tab{font-size:13px}
   #shopScreen .tree-node{min-height:52px}
   #shopScreen .tree-detail-desc{font-size:13px}
@@ -547,4 +545,19 @@
   #shopScreen .shop-tab,#shopScreen .reset-tree-btn{min-height:36px;padding:5px 4px}
   #shopScreen #treeDetail{padding:7px 10px}
   #shopScreen .tree-buy-btn{min-height:44px}
+}
+
+/* ---------- v0.12.9: barra de Reiniciar compacta en pantallas bajas ---------- */
+@media (max-width:380px){
+  #shopScreen .tree-toolbar-hint{font-size:12.5px}
+  #shopScreen .reset-tree-btn{padding:6px 11px;font-size:13.5px}
+}
+@media (max-height:700px) and (orientation:portrait){
+  #shopScreen .tree-toolbar{margin-bottom:6px}
+  #shopScreen .reset-tree-btn{min-height:34px;padding:5px 11px}
+}
+@media (max-height:560px) and (orientation:landscape){
+  #shopScreen .tree-toolbar{margin-bottom:6px}
+  #shopScreen .tree-toolbar-hint{font-size:12.5px}
+  #shopScreen .reset-tree-btn{min-height:34px;padding:5px 11px}
 }

@@ -2252,7 +2252,7 @@ test('v0.9.0 checkpoint antiguo, visuales de fusión y HUD limpio', () => {
     'Corona sustituye cuchillas por núcleos');
   assert.ok(renderer.includes('INMUNE') && !renderer.includes('SIN DAÑO') &&
     renderer.includes('summonedByBoss'), 'INMUNE e invocados se ven en pantalla');
-  assert.strictEqual(AV.CONFIG.version, '0.12.8');
+  assert.strictEqual(AV.CONFIG.version, '0.12.9');
   assert.ok(AV.CHANGELOG[0].items.length <= 3, 'Novedades breves');
 });
 
@@ -2370,7 +2370,7 @@ test('v0.9.0 interfaz: run completa, botones de capturas y pausa Build/Estadíst
   assert.ok(AV.CONFIG.maxParticles <= 150 && AV.CONFIG.maxDamageNumbers <= 30,
     'menos partículas y números de daño');
   /* Novedades: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.12.8');
+  assert.strictEqual(AV.CONFIG.version, '0.12.9');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2668,7 +2668,7 @@ test('v0.10.0 Mejoras reorganizado, menú y pastillas breves', () => {
   assert.ok(html.includes('id="endBuild"') && html.includes('id="copyBuildCodeBtn"'));
   assert.ok(html.includes('assets/js/core/meta.js'), 'meta.js cargado');
   /* Novedades v0.12.0: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.12.8');
+  assert.strictEqual(AV.CONFIG.version, '0.12.9');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2993,7 +2993,7 @@ test('v0.11.0 interfaz: 7 Errantes, aura, Segunda Luz y textos', () => {
     'sin frase de aspecto en Errantes');
   assert.ok(renderer.includes('drawSprout') && renderer.includes('drawAuraDetail'));
   assert.ok(renderer.includes("p.kind === 'arrow'") && renderer.includes("p.kind === 'thorn'"));
-  assert.strictEqual(AV.CHANGELOG[0].version, '0.12.8');
+  assert.strictEqual(AV.CHANGELOG[0].version, '0.12.9');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -3036,7 +3036,7 @@ test('v0.11.0 barra superior: línea de tiempo, roles e INMUNE', () => {
   assert.ok(layout.includes('#bossProgress{--encounter-pad:6px'));
   assert.ok(layout.includes('backdrop-filter:blur(6px)'));
   assert.ok(responsive.includes('100% - var(--safe-left) - var(--safe-right) - 20px'));
-  assert.strictEqual(AV.CONFIG.version, '0.12.8');
+  assert.strictEqual(AV.CONFIG.version, '0.12.9');
 });
 
 
@@ -3467,8 +3467,8 @@ test('v0.12.3 aspecto de antes con scroll solo dentro de las ventanas', () => {
   const responsive = read('css/responsive.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.12.8');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 2, 'Novedades v0.12.8: dos líneas');
+  assert.strictEqual(AV.CONFIG.version, '0.12.9');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.9: una línea');
   /* App fija al viewport visible: sin scroll de página ni recarga. */
   assert.ok(main.includes('visualViewport') && main.includes('--app-h'),
     'tamaño desde visualViewport');
@@ -3501,8 +3501,8 @@ test('v0.12.4 Mejoras: retratos en una fila y árbol visible al entrar', () => {
   const components = read('css/components.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.12.8');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 2, 'Novedades v0.12.8: dos líneas');
+  assert.strictEqual(AV.CONFIG.version, '0.12.9');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.9: una línea');
   /* Cabecera compacta: monedas en fila y subtítulo corto de una línea. */
   assert.ok(html.includes('class="head-pills shop-coins"'));
   assert.ok(components.includes('#shopScreen .shop-coins{flex-direction:row'));
@@ -3533,8 +3533,8 @@ test('v0.12.5 Mejoras: tronco en serpiente y Reiniciar solo en Árbol', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const components = read('css/components.css');
   const ui = read('js/ui/ui.js');
-  assert.strictEqual(AV.CONFIG.version, '0.12.8');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 2, 'Novedades v0.12.8: dos líneas');
+  assert.strictEqual(AV.CONFIG.version, '0.12.9');
+  assert.strictEqual(AV.CHANGELOG[0].items.length, 1, 'Novedades v0.12.9: una línea');
   /* Serpiente visual 1-2-3 / 6-5-4 sin tocar datos, costes ni orden
      de compra: se pinta por índices y cada nodo lleva su paso. */
   assert.ok(ui.includes('[0, 1, 2, 5, 4, 3].forEach'),
@@ -3551,16 +3551,24 @@ test('v0.12.5 Mejoras: tronco en serpiente y Reiniciar solo en Árbol', () => {
   assert.ok(components.includes(
     '#shopScreen .tree-fork::before{left:calc(50% - min(143.33px,33.333%))'),
     'horizontal de la horquilla desde el 6');
-  /* Reiniciar solo en Árbol; sin él, las pestañas ocupan el ancho. */
+  /* Reiniciar solo en Árbol: desde v0.12.9 vive dentro de esa
+     sección y las pestañas son siempre tres iguales. */
   assert.ok(html.includes('id="shopTabs" class="shop-tabs"'));
-  assert.ok(ui.includes(
-    "resetBtn.classList.toggle('hidden', shopTab !== 'tree')"),
-    'Reiniciar oculto en Maestría y Aura');
-  assert.ok(ui.includes(
-    "tabs.classList.toggle('no-reset', shopTab !== 'tree')"));
+  const tabsHtml = html.slice(html.indexOf('id="shopTabs"'),
+    html.indexOf('id="shopTreeSection"'));
+  assert.strictEqual((tabsHtml.match(/data-shop-tab=/g) || []).length, 3,
+    'tres pestañas en la fila');
+  assert.ok(!tabsHtml.includes('resetTreeBtn'),
+    'Reiniciar fuera de la fila de pestañas');
+  assert.ok(html.indexOf('id="shopTreeSection"') <
+    html.indexOf('id="resetTreeBtn"') &&
+    html.indexOf('id="resetTreeBtn"') < html.indexOf('id="treeScroll"'),
+    'Reiniciar dentro de Árbol, encima del árbol');
+  assert.ok(!ui.includes('no-reset'),
+    'sin clase que cambie la disposición de las pestañas');
   assert.ok(components.includes(
-    '#shopScreen .shop-tabs.no-reset{grid-template-columns:repeat(3,1fr)}'),
-    'pestañas a todo el ancho sin Reiniciar');
+    '#shopScreen .shop-tabs{grid-template-columns:repeat(3,1fr)'),
+    'tres pestañas del mismo tamaño en las tres vistas');
 });
 
 
@@ -3569,7 +3577,7 @@ test('v0.12.6 Aura del mismo tamaño y Novedades solo con lo relevante', () => {
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   const components = read('css/components.css');
   const responsive = read('css/responsive.css');
-  assert.strictEqual(AV.CONFIG.version, '0.12.8');
+  assert.strictEqual(AV.CONFIG.version, '0.12.9');
   /* Mejoras ocupa todo el alto en las tres pestañas: Aura no se
      encoge y cada sección desplaza dentro si hace falta. */
   assert.ok(components.includes('v0.12.6: Mejoras siempre del mismo tamaño'));
@@ -3596,7 +3604,7 @@ test('v0.12.6 Aura del mismo tamaño y Novedades solo con lo relevante', () => {
         entry.version + ': sin detalles menores sueltos: ' + item);
     });
   });
-  ['0.12.6', '0.12.5', '0.12.4', '0.12.3', '0.12.2', '0.12.1', '0.8.1', '0.5.3', '0.5.2']
+  ['0.12.9', '0.12.6', '0.12.5', '0.12.4', '0.12.3', '0.12.2', '0.12.1', '0.8.1', '0.5.3', '0.5.2']
     .forEach((v) => {
       assert.deepStrictEqual(
         AV.CHANGELOG.find((entry) => entry.version === v).items,
@@ -3616,7 +3624,7 @@ test('v0.12.7 Desafío semanal independiente de la run guardada', () => {
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   const main = read('js/main.js');
   const ui = read('js/ui/ui.js');
-  assert.strictEqual(AV.CONFIG.version, '0.12.8');
+  assert.strictEqual(AV.CONFIG.version, '0.12.9');
   assert.deepStrictEqual(
     AV.CHANGELOG.find((entry) => entry.version === '0.12.7').items, [
     'El Desafío semanal ya no sustituye tu run guardada.',
@@ -3769,7 +3777,8 @@ test('v0.12.8 semanal: ◆ una vez por Eco y semana, luego solo ✧', () => {
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const ui = read('js/ui/ui.js');
-  assert.deepStrictEqual(AV.CHANGELOG[0].items, [
+  assert.deepStrictEqual(
+    AV.CHANGELOG.find((entry) => entry.version === '0.12.8').items, [
     'El Desafío semanal da Fragmentos la primera vez cada semana.',
     'Mejoras de interfaz.'
   ]);
@@ -3822,6 +3831,97 @@ test('v0.12.8 semanal: ◆ una vez por Eco y semana, luego solo ✧', () => {
   assert.ok(ui.includes('por cobrar. Sin guardar ni huir;'));
   assert.ok(html.includes('Cada Eco da ◆ 20 la primera vez de la semana; luego solo ✧.'));
   assert.ok(!html.includes('No da ◆') && !ui.includes('sin ◆ ni desbloqueo'));
+});
+
+test('v0.12.9 Criaturas por mundos y pestañas de Mejoras fijas', () => {
+  const fs = require('fs');
+  const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const components = read('css/components.css');
+  const responsive = read('css/responsive.css');
+  const ui = read('js/ui/ui.js');
+  const main = read('js/main.js');
+  assert.strictEqual(AV.CONFIG.version, '0.12.9');
+  assert.deepStrictEqual(AV.CHANGELOG[0].items, ['Mejoras de interfaz.']);
+  /* Criaturas como Guardianes: bloque y contador por mundo, con la
+     variante de cada especie; la Élite global cierra en 17. */
+  assert.deepStrictEqual(AV.WORLDS.map((w) => w.name), [
+    'Costa de Ceniza', 'Jardín Ahogado', 'Ciudad de Cristal',
+    'Corazón del Vacío'
+  ]);
+  const species = AV.BESTIARY_COMMON.filter((e) => e.kind !== 'elite');
+  assert.strictEqual(species.length, 4);
+  assert.strictEqual(species.length * AV.WORLDS.length + 1, 17,
+    '4 variantes por mundo + Élite = 17 criaturas');
+  const creatures = ui.slice(ui.indexOf("if (bestiaryTab === 'creatures')"),
+    ui.indexOf("} else if (bestiaryTab === 'ecos')"));
+  assert.ok(creatures.includes('AV.WORLDS.forEach(function (world)'),
+    'Criaturas recorre los mundos');
+  assert.ok(creatures.includes(
+    "groupTitle('Criaturas · ' + world.name + ' · ' + worldFound +"),
+    'encabezado por mundo con contador, como Guardianes');
+  assert.ok(creatures.includes(
+    'P.isVariantUnlocked(save, entry.id, world.id)'),
+    'cada tarjeta depende de su variante en ese mundo');
+  assert.ok(creatures.includes('creatureSvg(entry, false, world)') &&
+    creatures.includes('mysterySvg()'),
+    'variante descubierta con su aspecto; si no, silueta ???');
+  assert.ok(creatures.includes(
+    "groupTitle('Criaturas · Todos los mundos · ' +"),
+    'la Élite global cierra la lista');
+  assert.ok(!ui.includes('variant-row') && !components.includes('.variant-') &&
+    !responsive.includes('.variant-'),
+    'sin miniaturas de variantes: cada tarjeta es la variante');
+  /* Sin spoilers entre mundos y descripciones intactas. */
+  const save = AV.save.defaultSave();
+  P.unlockCreature(save, 'chaser', 'ceniza');
+  assert.strictEqual(P.isVariantUnlocked(save, 'chaser', 'ceniza'), true);
+  assert.strictEqual(P.isVariantUnlocked(save, 'chaser', 'jardin'), false,
+    'conocerla en Costa no revela su variante de Jardín');
+  assert.deepStrictEqual(
+    Object.fromEntries(AV.BESTIARY_COMMON.map((e) => [e.id, e.desc])), {
+      chaser: 'La sombra más común del Vacío: una bestia de púas que solo sabe acercarse a tu luz. Solo es débil; en manada, es la marea.',
+      fast: 'Un pez de ceniza afilado como una flecha. No persigue: se lanza en zigzag buscando tu costado.',
+      shooter: 'Guarda el agua negra en una bolsa hinchada y la escupe desde lejos. Si lo dejas a distancia, te cose a disparos.',
+      tank: 'Un gigante acorazado de los mundos caídos. Lento, enorme y con un corazón que aguanta lo que otros no.',
+      elite: 'Una criatura marcada por el hambre con una estrella dorada. Mucho más dura que las demás, pero al caer suelta un corazón que te cura.'
+    }, 'descripciones del Bestiario sin tocar');
+  /* Mejoras: tres pestañas iguales siempre; Reiniciar dentro de
+     Árbol, encima del scroll y sin tapar nodos. */
+  const tabsHtml = html.slice(html.indexOf('id="shopTabs"'),
+    html.indexOf('id="shopTreeSection"'));
+  assert.deepStrictEqual(
+    [...tabsHtml.matchAll(/data-shop-tab="([^"]+)"/g)].map((m) => m[1]),
+    ['tree', 'mastery', 'aura'], 'solo Árbol, Maestría y Aura');
+  assert.ok(!tabsHtml.includes('resetTreeBtn'),
+    'Reiniciar fuera de la fila de pestañas');
+  const treeHtml = html.slice(html.indexOf('id="shopTreeSection"'),
+    html.indexOf('id="shopMasterySection"'));
+  assert.ok(treeHtml.includes('class="tree-toolbar"') &&
+    treeHtml.indexOf('id="resetTreeBtn"') <
+      treeHtml.indexOf('id="treeScroll"'),
+    'Reiniciar en la barra del submenú Árbol, sobre el árbol');
+  const setTab = ui.slice(ui.indexOf('function setShopTab'),
+    ui.indexOf('function masteryRewardText'));
+  assert.ok(!setTab.includes('resetTreeBtn') && !setTab.includes('no-reset'),
+    'cambiar de pestaña ya no toca Reiniciar ni la disposición');
+  assert.ok(components.includes(
+    '#shopScreen .shop-tabs{grid-template-columns:repeat(3,1fr)') &&
+    responsive.includes(
+      '#shopScreen .shop-tabs{grid-template-columns:repeat(3,1fr);gap:5px}'),
+    'tres columnas iguales también en móvil estrecho');
+  assert.ok(!components.includes('1fr 1fr 1fr 56px') &&
+    !responsive.includes('1fr 1fr 1fr 50px') &&
+    !components.includes('no-reset') && !responsive.includes('no-reset'),
+    'sin cuarta columna ni variante de disposición');
+  assert.ok(components.includes('#shopScreen .tree-toolbar{flex:0 0 auto'),
+    'barra fija sobre el scroll del árbol, sin tapar nodos');
+  /* Misma confirmación y mismo reembolso de siempre. */
+  assert.ok(ui.includes('resetBtn.disabled = spent <= 0'));
+  assert.ok(main.includes("'¿Reiniciar el árbol de ' + character.name + '?'") &&
+    main.includes("'Recuperas ✧ ' + spent") &&
+    main.includes('AV.save.resetTree(save, characterId)'),
+    'confirmación y devolución completa intactas');
 });
 
 console.log(`\n${passed} pruebas superadas`);

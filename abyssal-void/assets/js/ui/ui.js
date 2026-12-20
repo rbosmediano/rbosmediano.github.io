@@ -1154,33 +1154,41 @@
     }
 
     if (bestiaryTab === 'creatures') {
-    groupTitle('Criaturas del Vacío · ' + creatureFound + ' de ' + creatureTotal);
-    AV.BESTIARY_COMMON.forEach(function (entry) {
-      var open = P.isCreatureUnlocked(save, entry.id);
-      var variants = '';
-      var mainSvg = mysterySvg();
-      if (entry.kind !== 'elite') {
-        variants = '<span class="variant-row">' + AV.WORLDS.map(function (w) {
-          var seen = P.isVariantUnlocked(save, entry.id, w.id);
-          if (seen && mainSvg.indexOf('???') >= 0) mainSvg = creatureSvg(entry, false, w);
-          return '<span class="variant-thumb' + (seen ? '' : ' locked') + '" title="' +
-            (seen ? entry.name + ' en ' + w.name
-              : 'Sin descubrir en ' + w.name + ': derrótalo allí para verlo') + '">' +
-            (seen ? creatureSvg(entry, false, w) : mysterySvg()) +
-            '<em>' + ({ ceniza: 'Costa<br>de Ceniza', jardin: 'Jardín<br>Ahogado',
-              cristal: 'Ciudad<br>de Cristal', corazon: 'Corazón<br>del Vacío' }[w.id] || w.name) +
-            '</em></span>';
-        }).join('') + '</span>' +
-        '<span class="variant-note">Se descubre derrotándolo en ese mundo; ' +
-        'en cada descenso lleva el emblema del Guardián.</span>';
-      } else if (open) {
-        mainSvg = creatureSvg(entry, false);
-      }
-      card(mainSvg, entry.name, null,
-        open ? entry.desc
-          : 'Derrota a uno para descubrir su ficha.',
-        open, null, variants);
+    /* Como Guardianes: un bloque por mundo, con su contador y la
+       variante de cada criatura en ese mundo. Una variante sigue en
+       «???» hasta derrotarla allí, aunque ya la conozcas en otro
+       mundo. La Élite no tiene variantes: cierra la lista. */
+    var species = AV.BESTIARY_COMMON.filter(function (entry) {
+      return entry.kind !== 'elite';
     });
+    AV.WORLDS.forEach(function (world) {
+      var worldFound = species.filter(function (entry) {
+        return P.isVariantUnlocked(save, entry.id, world.id);
+      }).length;
+      groupTitle('Criaturas · ' + world.name + ' · ' + worldFound +
+        ' de ' + species.length);
+      species.forEach(function (entry) {
+        var open = P.isVariantUnlocked(save, entry.id, world.id);
+        card(open ? creatureSvg(entry, false, world) : mysterySvg(),
+          entry.name, world.name,
+          open ? entry.desc
+            : 'Derrota a uno en este mundo para descubrir su ficha.',
+          open, open ? world.palette.enemy[entry.kind] : '#475569');
+      });
+    });
+    var elite = AV.BESTIARY_COMMON.filter(function (entry) {
+      return entry.kind === 'elite';
+    })[0];
+    if (elite) {
+      var eliteOpen = P.isCreatureUnlocked(save, elite.id);
+      groupTitle('Criaturas · Todos los mundos · ' +
+        (eliteOpen ? 1 : 0) + ' de 1');
+      card(eliteOpen ? creatureSvg(elite, false) : mysterySvg(),
+        elite.name, 'Todos los mundos',
+        eliteOpen ? elite.desc
+          : 'Derrota a una para descubrir su ficha.',
+        eliteOpen, eliteOpen ? '#fbbf24' : '#475569');
+    }
     } else if (bestiaryTab === 'ecos') {
     groupTitle('Ecos del Vacío · ' + ecoFound + ' de ' + ecoTotal);
     (AV.WEEKLY_ECOS || []).forEach(function (eco) {
@@ -1454,12 +1462,9 @@
       aura: 'Aura cosmética · solo aspecto'
     };
     if ($('shopSub')) $('shopSub').textContent = subs[shopTab];
-    /* Reiniciar solo reinicia el árbol: en Maestría y Aura no sale
-       y las tres pestañas ocupan todo el ancho. */
-    var resetBtn = $('resetTreeBtn');
-    if (resetBtn) resetBtn.classList.toggle('hidden', shopTab !== 'tree');
-    var tabs = $('shopTabs');
-    if (tabs) tabs.classList.toggle('no-reset', shopTab !== 'tree');
+    /* Reiniciar vive dentro de la sección Árbol: al cambiar a
+       Maestría o Aura desaparece con ella y las tres pestañas no
+       cambian ni de tamaño ni de sitio. */
   }
   function masteryRewardText(reward) {
     if (!reward) return '—';
@@ -1554,8 +1559,7 @@
         (aura ? ' · ' + aura.name : '') + '</span></span>';
     }
     var resetBtn = $('resetTreeBtn');
-    resetBtn.innerHTML = '<span aria-hidden="true">↺</span>' +
-      '<small>Reiniciar</small>';
+    resetBtn.innerHTML = '<span aria-hidden="true">↺</span> Reiniciar';
     resetBtn.disabled = spent <= 0;
     resetBtn.setAttribute('aria-label', spent > 0
       ? 'Reiniciar árbol de ' + character.name +
