@@ -26,16 +26,17 @@
     return pairs[pairs.length - 1][0];
   }
 
-  /* Sospecha con lógica pública y privada propia: sospecha total
-     visible, marca de acusación, mis pruebas (zona/testigo/
-     presencia/autopsia), lo que vio la Vidente. Los lobos bot
-     desvían la sospecha lejos de la manada. */
+  /* Sospecha con lógica pública y privada propia: cuántas personas
+     sospechan de cada tarjeta, señalado de últimas palabras, mis
+     pruebas y lo que vio la Vidente. Los lobos bot desvían la
+     sospecha lejos de la manada. */
   function suspectScore(state, me, p, rng) {
     var score = rng() * 2;
-    var totals = engine.suspicionTotals(state);
-    score += Math.max(0, totals[p.id] || 0) * 1.1;
-    if (state.accusation && state.accusation.targetId === p.id &&
-        state.accusation.markDay === state.nightNumber) score += 3;
+    var totals = engine.suspicionCounts(state);
+    score += (totals[p.id] || 0) * 1.1;
+    if (state.finalAccusation &&
+        state.finalAccusation.targetId === p.id &&
+        state.finalAccusation.day === state.nightNumber) score += 3;
     (state.evidence[me.id] || []).forEach(function (card) {
       var effect = card.effect || {};
       if (effect.kind === "zonePlus" && p.home === effect.zone) score += 3.2;
@@ -75,13 +76,12 @@
     return pick(rng, config.PUBLIC_PLACES).id;
   }
   /* Destino nocturno: el pueblo sale a hacer tareas; a veces duerme
-     en casa, seguro pero sin sumar. Los lobos van a un lugar a
-     cazar o fingir tarea; la manada tiende a converger en el mismo
-     lugar para tener presa, como haría hablando en la mesa. */
+     en casa, seguro pero sin sumar. Los lobos NO duermen en casa:
+     siempre salen a un lugar a cazar o fingir tarea; la manada
+     tiende a converger para tener presa, como hablando en la mesa. */
   function chooseDestination(state, me, rng) {
     if (!me.alive) return rng() < 0.8 ? publicPlace(rng) : "casa";
     if (me.role === "lobo") {
-      if (rng() < 0.1) return "casa";
       if (rng() < 0.65) {
         var places = config.PUBLIC_PLACES;
         return places[(state.nightNumber * 2 + 1) % places.length].id;
@@ -263,9 +263,8 @@
       });
       var choice;
       if (me.role === "lobo") {
-        /* El lobo finge investigar; a veces guarda silencio por la ficha. */
-        choice = weighted(rng, [["lugar", 0.35], ["testigos", 0.2],
-                                ["silencio", 0.45]]);
+        /* El lobo finge investigar, sin delatarse. */
+        choice = weighted(rng, [["lugar", 0.6], ["testigos", 0.4]]);
       } else if (sealed.length) {
         /* En la mesa el pueblo se coordina hablando: dos voluntarios
            hacen la autopsia y el resto investiga otra cosa. */
@@ -275,17 +274,44 @@
         if (myTownIndex >= 0 && myTownIndex < 2 && rng() < 0.85)
           choice = "autopsia";
         else
-          choice = weighted(rng, [["lugar", 0.45], ["testigos", 0.35],
-                                  ["silencio", 0.2]]);
+          choice = weighted(rng, [["lugar", 0.55], ["testigos", 0.45]]);
       } else {
-        choice = weighted(rng, [["lugar", 0.45], ["testigos", 0.35],
-                                ["silencio", 0.2]]);
+        choice = weighted(rng, [["lugar", 0.55], ["testigos", 0.45]]);
       }
       return { kind: "investigate", choice: choice,
                target: sealed.length ? sealed[0].id : null };
     }
 
-    /* --- Debate: presentar prueba, ficha, listo --- */
+    /* --- Ronda de pruebas por turnos --- */
+    if (state.phase === "pruebas") {
+      var round = state.evidenceRound;
+      if (!round || round.currentId !== botId) return null;
+      if (round.stage === "shown") return { kind: "evidenceContinue" };
+      var hand = (state.evidence[botId] || []).filter(function (card) {
+        return !card.presented && card.presentable !== false;
+      });
+      var useful = hand.filter(function (card) {
+        var effect = card.effect || {};
+        if (me.role === "lobo") {
+          /* El lobo muestra pruebas que no señalan a la manada. */
+          if (effect.kind === "zonePlus")
+            return !alive.some(function (p) {
+              return p.role === "lobo" && p.home === effect.zone;
+            });
+          if (effect.kind === "playerPlus") {
+            var t = engine.playerById(state, effect.targetId);
+            return t && t.role !== "lobo";
+          }
+          return effect.kind === "selfMinus";
+        }
+        return effect.kind !== "none";
+      });
+      if (useful.length && rng() < 0.85)
+        return { kind: "evidenceShow", evidenceId: useful[0].id };
+      return { kind: "evidenceKeep" };
+    }
+
+    /* --- Debate: sospechar de una persona y dar el listo --- */
     if (state.phase === "debate") {
       if (!me.alive) {
         if (!state.settings.valleVivo || me.silenced ||
@@ -295,52 +321,25 @@
         return { kind: "whisper", target: ghostTarget.id,
                  phrase: pick(rng, config.WHISPERS) };
       }
-      if (state.settings.valleVivo &&
-          state.presentedByDay[botId] !== state.nightNumber) {
-        var hand = (state.evidence[botId] || []).filter(function (card) {
-          return !card.presented && card.presentable !== false;
-        });
-        var useful = hand.filter(function (card) {
-          var effect = card.effect || {};
-          if (me.role === "lobo") {
-            /* El lobo presenta pruebas que no señalan a la manada. */
-            if (effect.kind === "zonePlus")
-              return !alive.some(function (p) {
-                return p.role === "lobo" && p.home === effect.zone;
-              });
-            if (effect.kind === "playerPlus") {
-              var t = engine.playerById(state, effect.targetId);
-              return t && t.role !== "lobo";
-            }
-            return effect.kind === "selfMinus";
-          }
-          return effect.kind !== "none";
-        });
-        if (useful.length && rng() < 0.8)
-          return { kind: "presentEvidence", evidenceId: useful[0].id };
+      if (state.settings.valleVivo && !state.suspicions[botId] &&
+          others.length) {
+        var suspect = mostSuspected(state, me, others, rng);
+        if (suspect) return { kind: "suspect", target: suspect.id };
       }
       return state.debateReady[botId] ? null : { kind: "debateReady" };
     }
 
-    /* --- Sospechar: marcar en silencio y dar el listo --- */
-    if (state.phase === "sospecha") {
-      if (!me.alive || state.suspectReady[botId]) return null;
-      var mine = state.suspicions[botId] || [];
-      if (mine.length < engine.tokensAllowed(state, botId)) {
-        var options3 = others.filter(function (p) {
-          return mine.indexOf(p.id) < 0;
-        });
-        var suspect = mostSuspected(state, me, options3, rng);
-        if (suspect) return { kind: "suspect", target: suspect.id };
-      }
-      return { kind: "suspectReady" };
-    }
-
-    /* --- Acusar: señalar a una persona o a nadie --- */
+    /* --- Acusar: una sola persona, respetando maldición/bendición --- */
     if (state.phase === "acusacion") {
       if (!me.alive || state.accusationConfirmed[botId]) return null;
-      if (rng() < 0.15) return { kind: "accuse", target: null };
-      var accusedBot = mostSuspected(state, me, others, rng);
+      if (state.cursed[botId] === state.nightNumber)
+        return { kind: "accuse", target: null };
+      var accuseOptions = others.filter(function (p) {
+        return state.blessed[p.id] !== state.nightNumber;
+      });
+      if (!accuseOptions.length || rng() < 0.15)
+        return { kind: "accuse", target: null };
+      var accusedBot = mostSuspected(state, me, accuseOptions, rng);
       return { kind: "accuse",
                target: accusedBot ? accusedBot.id : null };
     }

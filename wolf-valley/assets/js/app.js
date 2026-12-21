@@ -63,12 +63,8 @@
     displayAnnouncement: ""
   };
   store(LS_ID, A.playerId);
-  /* Enlace con ?sala=CODIGO: el código llega ya puesto para unirse. */
-  try {
-    var salaParam = new URLSearchParams(global.location.search).get("sala");
-    if (salaParam && net.isValidCode(net.normalizeCode(salaParam)))
-      A.code = net.normalizeCode(salaParam);
-  } catch (e) {}
+  /* Entrada solo con código: se dicta en la mesa y cada uno lo
+     teclea en su móvil. */
   try {
     var saved = JSON.parse(read(LS_SESSION) || "null");
     if (saved && saved.code && saved.role === "guest") A.resumeSession = saved;
@@ -237,7 +233,12 @@
     return [A.game.phase, engine.currentStepRole(A.game) || "",
       A.game.nightNumber, A.game.hunterQueue[0] || "",
       A.game.night ? A.game.night.round || "" : "",
-      A.game.deathCurrent ? A.game.deathCurrent.id : "",
+      A.game.night && A.game.night.gameWindowClosed ? "gameClosed" : "",
+      A.game.evidenceRound
+        ? A.game.evidenceRound.currentId + ":" +
+          A.game.evidenceRound.stage : "",
+      A.game.deathCurrent
+        ? A.game.deathCurrent.id + ":" + A.game.deathCurrent.cause : "",
       A.game.gate ? "gate" + A.game.gate.id : "",
       (A.game.runoffCandidates || []).join(",")].join("|");
   }
@@ -376,15 +377,6 @@
         startNarrationGate();
       } else { A.narrationHold = false; stopGate(); }
     }
-    /* Presentar una prueba suena en el debate: el reloj se alarga
-       lo que dura el clip para que nadie pierda tiempo de debate. */
-    if (!phaseChanged && events && events.some(function (e) {
-      return e.presented;
-    }) && A.deadline && !A.paused) {
-      A.deadline += 4500;
-      A.phaseTotalMs += 4500;
-      schedulePhaseTimer(Math.max(0, A.deadline - Date.now()));
-    }
     broadcastGame();
     scheduleBots();
   }
@@ -427,11 +419,24 @@
       if (!decision) return;
       var quick = ["ready", "wolfConfirm", "voteConfirm", "debateReady",
         "interrogationDone", "seerDone", "nightConfirm", "investigate",
-        "presentEvidence", "hunterPass", "gateReady", "suspectReady",
-        "accuse"]
+        "evidenceShow", "evidenceKeep", "evidenceContinue",
+        "hunterPass", "gateReady", "accuse", "suspect"]
         .indexOf(decision.kind) >= 0;
+      /* El bot juega su minijuego hasta que la ventana se cierra
+         para todos, igual que un humano: su «Listo» llega después
+         del cierre, nunca antes. */
+      var minigameDelay = 1200 + Math.random() * 1800;
+      if (decision.kind === "minigame" && A.game.night &&
+          !A.game.night.gameWindowClosed) {
+        var remainingMs = A.narrationHold
+          ? A.pendingPhaseMs +
+            (A.settings.voice ? voice.estimatedRemainingMs() : 0)
+          : A.deadline ? Math.max(0, A.deadline - Date.now())
+          : A.pendingPhaseMs;
+        minigameDelay = remainingMs + 600 + Math.random() * 2200;
+      }
       var delay = decision.kind === "minigame"
-        ? 8000 + Math.random() * 10000 /* el bot «juega» su minijuego */
+        ? minigameDelay
         : quick ? 600 + Math.random() * 1500
         : A.game.phase === "reveal" ? 900 + Math.random() * 2200
         : A.game.phase === "vote" || A.game.phase === "runoff"
@@ -447,6 +452,14 @@
         if (!A.game || A.paused) return;
         var fresh = bots.decision(A.game, p.id, Math.random);
         if (!fresh) return;
+        /* Si el anfitrión añadió tiempo, el bot sigue jugando. */
+        if (fresh.kind === "minigame" && A.game.night &&
+            A.game.night.round === 2 &&
+            !A.game.night.gameWindowClosed &&
+            (A.narrationHold || A.deadline > Date.now() + 2000)) {
+          scheduleBots();
+          return;
+        }
         applyHostAction(p.id, fresh);
       }, delay);
     });
@@ -814,9 +827,8 @@
     witch: "Pociones decididas.",
     vote: "Voto marcado. Confírmalo cuando lo tengas claro.",
     voteConfirm: "Voto confirmado.",
-    suspect: "Marca de sospecha puesta.",
-    debateReady: "Listo. Cuando estén todos, a sospechar.",
-    suspectReady: "Listo. Cuando estén todos, a acusar.",
+    suspect: "Tu marca se ha movido.",
+    debateReady: "Listo. Cuando estén todos, a acusar.",
     accuse: "Acusación hecha.",
     gateReady: "Listo. Esperando al resto…",
     whisper: "Susurro enviado. Nadie sabrá que fuiste tú.",
@@ -828,7 +840,9 @@
     nightConfirm: "Confirmado.",
     witchDecision: "Decisión confirmada.",
     investigate: "Investigación hecha. Tu prueba es privada.",
-    presentEvidence: "Prueba presentada a todo el valle.",
+    evidenceShow: "Prueba mostrada a todo el pueblo.",
+    evidenceKeep: "Te guardas tu prueba.",
+    evidenceContinue: "Siguiente turno de pruebas.",
     hunterPass: "Guardas tu bala."
   };
   function act(action) {

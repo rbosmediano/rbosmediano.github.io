@@ -88,7 +88,9 @@
     { id: "ultimas-calla", file: "ultimas-calla.mp3", duration: 2.53, text: "Se marcha... en silencio." },
     { id: "sospechar", file: "sospechar.mp3", duration: 3.84, text: "Sospechad en silencio. Marcad a quién creéis lobo." },
     { id: "acusar", file: "acusar.mp3", duration: 3.96, text: "Hora de acusar. Señalad a una persona... para que hable." },
-    { id: "resultado-pista", file: "resultado-pista.mp3", duration: 3.96, text: "Esto es lo que habéis encontrado. Leed vuestra pista." }
+    { id: "resultado-pista", file: "resultado-pista.mp3", duration: 3.96, text: "Esto es lo que habéis encontrado. Leed vuestra pista." },
+    { id: "revelar-pruebas", file: "revelar-pruebas.mp3", duration: 3.49, text: "Por turnos... mostrad vuestras pruebas." },
+    { id: "debate-empieza", file: "debate-empieza.mp3", duration: 2.99, text: "Ahora... que hable el pueblo." }
   ];
 
   var byId = {};
@@ -166,7 +168,8 @@
         if (event.failedHunt) ids.push("caza-fallida");
         break;
       case "unsealed": ids = ["identidad-revelada"]; break;
-      case "evidence": ids = ["pruebas"]; break;
+      case "evidence-round": ids = ["revelar-pruebas"]; break;
+      case "evidence-show": ids = []; break;
       case "sealed": ids = ["identidad-sellada"]; break;
       case "interrogation": ids = ["interrogatorio"]; break;
       case "sospecha": ids = ["sospechar"]; break;
@@ -181,7 +184,7 @@
         ids = event.brutal ? ["no-ha-despertado-brutal"] : [];
         break;
       case "reveal-card": ids = ["carta-se-gira"]; break;
-      case "debate": ids = ["debate-inicio"]; break;
+      case "debate": ids = ["debate-empieza"]; break;
       case "debate-final": ids = ["debate-final"]; break;
       case "vote": ids = ["votacion-inicio"]; break;
       case "runoff": ids = ["votacion-empate"]; break;

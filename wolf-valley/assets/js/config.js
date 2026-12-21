@@ -4,10 +4,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.7.3";
-  /* Página pública del juego: el QR y el enlace de unión del lobby
-     apuntan aquí con ?sala=CODIGO, se abra desde donde se abra. */
-  var JOIN_BASE_URL = "https://rbosmediano.github.io/wolf-valley/";
+  var VERSION = "v0.8.0";
   var MIN_PLAYERS = 4;
   var MAX_PLAYERS = 12;
 
@@ -15,7 +12,7 @@
     lobo: {
       id: "lobo", name: "Lobo", team: "lobos",
       goal: "Objetivo: igualar en número al pueblo sin que os descubran.",
-      desc: "De noche vais a un lugar y solo podéis cazar a quien esté allí. Al entrar sabréis quién está. También elegís el sabotaje.",
+      desc: "De noche no podéis dormir en casa: salís a un lugar y solo podéis cazar a quien esté allí. Al entrar sabréis quién está. También elegís el sabotaje.",
       wake: "Lobos… despertad. Elegid a vuestra presa en silencio.",
       sleep: "Lobos, volved a dormir. Que nadie os haya visto."
     },
@@ -36,7 +33,7 @@
     cazador: {
       id: "cazador", name: "Cazador", team: "pueblo",
       goal: "Objetivo: si caes, llevarte a un lobo contigo.",
-      desc: "De noche duermes o haces una tarea. Si mueres, puedes disparar a un jugador vivo.",
+      desc: "De noche duermes en casa o haces una tarea. Si mueres, puedes disparar a un jugador vivo.",
       wake: "", sleep: ""
     },
     protector: {
@@ -79,16 +76,16 @@
     countdown: 3,    /* cuenta atrás dramática antes de la noche */
     nightStep: 45,   /* noche clásica secuencial, por rol */
     nightRound1: 45, /* Medianoche: mapa (dormir o lugar) + movimiento privado */
-    nightGame: 40,   /* Minijuego: tarea, dormir o caza, todos ocupados */
+    nightGame: 60,   /* Minijuego por rondas: todos ocupados toda la ventana */
     nightRound2: 10, /* Último movimiento: solo esperar, nadie actúa */
-    dawn: 7,         /* leer el amanecer tras la narración */
+    dawn: 0,         /* sin muertes: solo botón Listo, sin temporizador */
+    dawnDeath: 6,    /* muerte al amanecer: nombre en grande y avance automático */
     cinematic: 4,    /* pausa con el nombre de quien ha caído */
     revealCard: 5,   /* carta girada o identidad sellada */
     investigate: 35, /* investigación diurna antes del debate */
     verdict: 6,      /* leer el veredicto */
     debateDefault: 90,
-    sospecha: 30,    /* marcar en silencio a quién crees lobo */
-    acusacion: 30,   /* señalar a una persona para que hable */
+        acusacion: 30,   /* señalar a una persona para que hable */
     interrogation: 0, /* el acusado habla sin tiempo; su botón Listo cierra */
     vote: 45,
     runoff: 30,
@@ -165,7 +162,7 @@
     { id: "faroles", name: "Apagar faroles", icon: "farol",
       desc: "Hoy las investigaciones son más débiles." },
     { id: "mercado", name: "Cerrar mercado", icon: "mercado",
-      desc: "Hoy guardar silencio no da ficha extra de sospecha." },
+      desc: "Hoy no hay ronda de pruebas: nadie muestra su pista." },
     { id: "campana", name: "Campana falsa", icon: "campana",
       desc: "Hoy el debate dura 30 segundos menos." }
   ];
@@ -177,9 +174,7 @@
     { id: "testigos", name: "Preguntar a testigos", icon: "vidente",
       desc: "Si alguien vio algo, sabrás quién fue." },
     { id: "autopsia", name: "Autopsia", icon: "prueba",
-      desc: "2 autopsias desellan la identidad. Sabrás su bando." },
-    { id: "silencio", name: "Guardar silencio", icon: "silencio",
-      desc: "+1 ficha de sospecha hoy." }
+      desc: "2 autopsias desellan la identidad. Sabrás su bando." }
   ];
 
   /* Susurros de los fantasmas: frases cerradas, sin filtrar roles. */
@@ -188,11 +183,11 @@
   /* Poderes de últimas palabras: quien cae elige uno. */
   var LAST_WORD_POWERS = [
     { id: "maldecir", name: "Maldecir", icon: "maldicion",
-      desc: "Alguien recibe +2 sospecha hoy." },
+      desc: "Alguien no podrá acusar en la próxima acusación." },
     { id: "bendecir", name: "Bendecir", icon: "protector",
-      desc: "Alguien gana un escudo que cancela 2 sospecha hoy." },
+      desc: "Alguien no podrá ser acusado en la próxima acusación." },
     { id: "acusar", name: "Acusar", icon: "sospecha",
-      desc: "Marca final: +2 sospecha mañana." },
+      desc: "Alguien quedará señalado ante todo el pueblo." },
     { id: "callar", name: "Callar", icon: "silencio",
       desc: "Sin poder. El silencio también habla." }
   ];
@@ -207,7 +202,6 @@
 
   var config = {
     VERSION: VERSION,
-    JOIN_BASE_URL: JOIN_BASE_URL,
     MIN_PLAYERS: MIN_PLAYERS,
     MAX_PLAYERS: MAX_PLAYERS,
     ROLES: ROLES,

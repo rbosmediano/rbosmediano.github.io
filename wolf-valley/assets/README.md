@@ -1,6 +1,7 @@
-# Wolf Valley — El juego del lobo · v0.7.3
+# Wolf Valley — El juego del lobo · v0.8.0 (vista previa)
 
-Jugar: https://rbosmediano.github.io/wolf-valley/
+Jugar: https://rbosmediano.github.io/wolf-valley/ (allí sigue la
+v0.7.3 publicada; la v0.8.0 está solo en vista previa, sin subir).
 
 Juego social tipo Hombres Lobo para 4–12 jugadores, pensado para
 jugar en persona alrededor de una mesa: cada uno con su móvil y el
@@ -14,7 +15,7 @@ narración grabada de una voz misteriosa (o, si se elige en el lobby,
 con la voz sintetizada del dispositivo). Los clips no dicen nombres:
 el detalle con nombres y roles revelados se lee en pantalla. La
 información privada (roles, destinos, Vidente, caza, pociones,
-pruebas sin presentar, identidad sellada) nunca se anuncia en voz
+pruebas sin mostrar, identidad sellada) nunca se anuncia en voz
 alta ni viaja a clientes no autorizados.
 
 El reloj de cada fase arranca cuando el narrador termina de hablar
@@ -23,8 +24,8 @@ y el reparto no tiene temporizador: cada uno mira su carta de abajo
 cuando están todos, suena la
 cuenta atrás grabada antes de que caiga la noche. El anfitrión elige
 ritmo Tranquilo / Normal / Rápido. Todos los anuncios públicos
-tienen clip grabado (79 en total, incluidos sospechar, acusar y el
-resultado de la investigación).
+tienen clip grabado (81 en total, incluidos revelar pruebas y el
+inicio del debate).
 
 ## «No todos duermen» (modo principal) y botón Listo
 
@@ -40,33 +41,45 @@ mantener el dedo, muestra una sola tarjeta de rol opaca y centrada
 que desaparece al soltar; no se abre donde otra tarjeta ya dice el
 rol (muerte, fin de partida o tu rol ya visible en el tablero).
 
-**Botón Listo.** De día (amanecer, investigación y su resultado,
-debate, sospecha, acusación, votación y veredicto), cuando termina
-la narración o el tiempo de acción, las acciones se bloquean («ya no
-puedes hacer nada más») y no se pasa automáticamente: aparece el
-botón «Listo» para todos los que deben, con cuántos faltan, y se
-sigue cuando están todos. El anfitrión puede forzar el avance desde
-su consola. El pase automático queda solo donde hace falta: fin de
-la noche y de los minijuegos, último movimiento de 10 s, cuenta
-atrás y secuencias cinematográficas (últimas palabras con su barra,
-carta revelada una sola vez a pantalla completa y sin parpadeo).
+**Botón Listo.** De día (investigación y su resultado, debate,
+acusación, votación y veredicto), cuando termina la narración o el
+tiempo de acción, las acciones se bloquean («ya no puedes hacer nada
+más») y no se pasa automáticamente: aparece el botón «Listo» para
+todos los que deben, con cuántos faltan, y se sigue cuando están
+todos. El amanecer sin muertes no tiene temporizador: solo «Listo».
+La ronda de pruebas tampoco tiene reloj. El anfitrión puede forzar
+el avance desde su consola. El pase automático queda solo donde
+hace falta: fin de la noche, cierre de la ventana de minijuegos,
+último movimiento de 10 s, cuenta atrás, amanecer con muerte
+(nombre enorme a pantalla completa y avance tras su barra) y
+secuencias cinematográficas (últimas palabras con su barra, carta
+revelada una sola vez a pantalla completa y sin parpadeo; si la
+muerte termina la partida no hay últimas palabras).
 El acusado habla **sin temporizador**: solo él tiene botón «Listo»
 para terminar; los demás ven que está hablando.
 
 - **Medianoche, el mapa (~45 s):** mapa ilustrado sin rejilla de
   personas. Cada uno elige **dormir en casa** (seguro: ningún lobo
   caza en casas; no suma tarea) o ir a un lugar —Plaza, Pozo,
-  Mercado, Iglesia, Molino—. Después, movimiento privado: Vidente
+  Mercado, Iglesia, Molino—. **Los lobos no duermen en casa:** ven la
+  misma tarjeta bloqueada, con el motivo solo en su pantalla.
+  Después, movimiento privado: Vidente
   (Identidad/Rastro), Protector (Persona/Lugar), Bruja (preparar
   veneno y decidir si salvaría si atacan a alguien), manada (vota el
   sabotaje), fantasma (susurro o tarea). Aldeano y Cazador ya no
   vigilan a nadie. Confirmación manteniendo el dedo sobre la luna.
-- **Minijuego (~40 s):** todos ocupados, misma carcasa. Dormir es
-  siempre respirar con la luna. Cada lugar tiene **dos minijuegos**
-  que se alternan por noche (faroles/banderines, cubos/polea,
-  monedas/báscula, velas/campana, rueda/sacos): nunca toca el mismo
-  dos noches seguidas en ese lugar. Completar suma 2, a medias 1
-  (objetivo: 3 por jugador no lobo).
+- **Minijuego (60 s):** todos ocupados el mismo tiempo, misma
+  carcasa, **por rondas con puntos, niveles y dificultad creciente**.
+  Dormir es siempre respirar con la luna. Cada lugar tiene **dos
+  minijuegos** que se alternan por noche (faroles/banderines,
+  cubos/polea, monedas/báscula, velas/campana, rueda/sacos).
+  Completar el objetivo no termina nada: se sigue con rondas extra
+  hasta que el tiempo acabe para todos, y solo entonces aparece
+  «Listo» en todas las pantallas a la vez. Nadie termina antes y se
+  queda mirando. Completar suma 2, a medias 1 (objetivo: 3 por
+  jugador no lobo). La caza fija su resultado al conseguirla
+  (5 zarpazos) o fallarla (4 fallos), pero el lobo sigue jugando
+  rondas extra igual que el resto.
 - **Privacidad de ubicación:** nadie sabe dónde está quién. Solo el
   lobo, al entrar en su lugar, sabe cuántas personas hay allí y
   quiénes son (solo de ese lugar). Ningún otro cliente recibe
@@ -87,19 +100,31 @@ para terminar; los demás ven que está hablando.
   clip ya dice «pero no todos»; no se añade «no todos duermen»), el
   amanecer no se repite en la carta que cae y el disparo del Cazador
   no suena dos veces.
-- **Investigación y resultado:** elegir investigación, leer tu
-  pista en su pantalla y tocar «Listo». Pruebas privadas
-  presentables en el debate, una por día.
-- **Sospechar ≠ acusar ≠ votar:** en el debate se habla y se
-  presentan pruebas; en **Sospechar** marcas en silencio a quién
-  crees lobo (se ve y se puede cambiar); en **Acusar** señalas
-  formalmente a una persona: con 2 o más acusaciones y sola en
-  cabeza, habla y se defiende sin tiempo; después, en **Votar**,
-  se elige a quién eliminar.
+- **Investigación y resultado:** elegir investigación (examinar el
+  lugar, preguntar a testigos o autopsia), leer tu pista en su
+  pantalla y tocar «Listo».
+- **Pruebas por turnos:** antes del debate y sin temporizador, por
+  orden de jugadores: en tu turno eliges «Mostrar mi prueba» (se ve
+  en grande en todos los móviles y tú tocas Continuar) o
+  «Guardármela». Todos pasan, tengan prueba o no. El sabotaje de
+  mercado lo impide ese día: «Hoy no hay ronda de pruebas».
+- **Sospechar ≠ acusar ≠ votar:** en el **debate** se habla y se
+  sospecha: cada vivo marca a **una sola persona** como sospechosa
+  y en su tarjeta se lee «X personas sospechan» (en la tuya, «de
+  ti»). Sin puntos ni fichas ocultas. Sospechar no elimina a nadie.
+  En **Acusar** llevas a una persona a defenderse y ser votada:
+  solo una, y tu marca se mueve a ella al instante. Con 2 o más
+  acusaciones y sola en cabeza, habla sin tiempo; después, en
+  **Votar**, se elige a quién eliminar.
 - **Muerte cinematográfica e identidad sellada:** campana, nombre
   en grande, últimas palabras a pantalla completa con barra de
-  tiempo y poder (Maldecir, Bendecir, Acusar, Callar), carta girada
-  una sola vez o sellada hasta 2 autopsias o el amanecer siguiente.
+  tiempo y poder claro (Maldecir: hoy/mañana no podrá acusar;
+  Bendecir: no podrá ser acusado; Acusar: queda señalado ante el
+  pueblo; Callar), carta girada una sola vez o sellada hasta
+  2 autopsias o el amanecer siguiente. Una sola tarjeta montada una
+  vez por muerte: las difusiones repetidas no la reinician. Si la
+  muerte termina la partida (p. ej. cae el último lobo) no hay
+  últimas palabras: directo a la victoria.
 - **Menú, Novedades y Cómo jugar:** menú simple (Crear sala /
   Unirse / Cómo jugar), novedades en frases cortas y cómo jugar en
   tarjetas suaves paso a paso.
@@ -129,7 +154,7 @@ assets/
                             muerte cinematográfica y hoja del
                             anfitrión. Sin scroll fuera de ventanas.
   audio/
-    narration/              79 clips MP3 mono de la narración grabada:
+    narration/              81 clips MP3 mono de la narración grabada:
                             bienvenida, roles, cuenta atrás, noches
                             1–12 y genérica, mapa nocturno y madrugada,
                             despertar/dormir de cada rol (solo modo
@@ -143,7 +168,7 @@ assets/
                             fallida, testigo, interrogatorio, debate,
                             votación, Cazador, finales y prueba de voz.
                             Sin nombres de jugadores.
-    narration-data/         Los mismos 79 clips, uno por archivo
+    narration-data/         Los mismos 81 clips, uno por archivo
                             .js codificado en base64: es lo que el
                             navegador del anfitrión descarga y
                             decodifica para reproducir (los
@@ -154,9 +179,6 @@ assets/
                             valle, estilos de caza, sabotajes,
                             investigaciones, poderes de últimas
                             palabras, temporizadores y nombres de bots.
-    qr.js                   Código QR generado en el navegador
-                            (sin servicios externos) para el enlace
-                            de unión de la sala.
     audio-data.js           Carga y decodifica los clips de
                             narration-data/ a Blob MP3 en memoria,
                             solo en el dispositivo del anfitrión.
@@ -195,10 +217,13 @@ assets/
                             transporte de sala cifrado AES-GCM.
     ui-components.js        Iconos dibujados, escape de texto, avatares
                             y chips de composición.
-    minigames.js            Minijuegos nocturnos con la misma carcasa:
-                            dormir (respirar con la luna), tarea de
-                            cada lugar y caza del lobo. Estado propio
-                            que sobrevive a re-renderizados; la pausa
+    minigames.js            Minijuegos nocturnos con la misma carcasa,
+                            por rondas con puntos y niveles: dormir
+                            (respirar con la luna), dos tareas por
+                            lugar y caza del lobo. Llenan toda la
+                            ventana; el «Listo» aparece solo al
+                            cerrarse para todos. Estado propio y nodo
+                            DOM conservado entre difusiones; la pausa
                             del anfitrión los congela.
     ui.js                   Pantallas presenciales (portada, lobby,
                             tablero, noche camuflada, investigación,
@@ -221,16 +246,13 @@ real igualmente. Reglas y constantes viven en un solo sitio
 ## Notas de diseño y seguridad
 
 - Salas privadas con código de 8 caracteres (`ABCD-EFGH`); no hay
-  lista pública de salas. Un enlace con `?sala=CODIGO` rellena el
-  código al abrir la página. En el lobby del anfitrión, junto al
-  código enorme, hay «Copiar enlace» y un QR (generado en el propio
-  navegador) que apunta a
-  `https://rbosmediano.github.io/wolf-valley/?sala=CODIGO`: al
-  escanearlo en la mesa se entra directo a la sala.
+  lista pública de salas. Entrada solo con código: en el lobby se
+  ve enorme con «Copiar código» y se dicta en la mesa; cada uno lo
+  teclea en su móvil.
 - El anfitrión valida cada acción y envía a cada jugador solo su
   vista privada, cifrada con una clave propia acordada con ese
   dispositivo (ECDH + AES-GCM). Destinos, votos y estilo de la
-  manada, sabotaje sin anunciar, pruebas sin presentar e identidad
+  manada, sabotaje sin anunciar, pruebas sin mostrar e identidad
   sellada solo viajan en la vista de quien debe verlos; ni los
   muertos espectadores reciben una identidad sellada ajena.
 - Cada asiento queda atado a un token secreto guardado en el
@@ -257,7 +279,8 @@ real igualmente. Reglas y constantes viven en un solo sitio
   abierta; si se desconecta, los demás ven la partida en pausa.
 - Bots en el lobby y «Prueba rápida con bots» para jugar en solitario.
   Debate de 60 s a 4 minutos (las opciones largas son para Discord).
-- Equilibrio en simulación con bots (200 partidas por tamaño, v0.7.0):
-  el pueblo gana ~66 % con 4, ~85 % con 6, ~62 % con 8, ~26 % con 10
-  y ~50 % con 12. Los bots no debaten como personas; afinar con
+- Equilibrio en simulación con bots (30 partidas por tamaño,
+  v0.8.0): el pueblo gana ~63 % con 4, ~73 % con 5, ~83 % con 6,
+  ~43 % con 7, ~67 % con 8, ~57 % con 9, ~30 % con 10, ~33 % con 11
+  y ~43 % con 12. Los bots no debaten como personas; afinar con
   partidas reales.

@@ -26,7 +26,6 @@
     stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
     repeat: '<path d="M4.5 9a8 8 0 1 1-1 6"/><path d="M4 4v5h5"/>',
     copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-    qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/>',
     users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M16 5.8a3.2 3.2 0 0 1 0 5.9M17.8 15.4c1.7.7 2.9 2.3 3.2 4.6"/>',
     cards: '<rect x="4" y="6" width="11" height="15" rx="2" transform="rotate(-8 9.5 13.5)"/><rect x="10" y="3" width="11" height="15" rx="2" transform="rotate(8 15.5 10.5)"/>',
     vote: '<path d="M5 12.5l4.5 4.5L19 7.5"/><path d="M4 20.5h16"/>',

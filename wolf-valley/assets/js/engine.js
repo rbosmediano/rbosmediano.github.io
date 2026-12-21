@@ -14,12 +14,13 @@
    caza del lobo) y último movimiento de 10 s en el que nadie actúa
    y solo se mira lo pasivo—, caza solo a quien esté en tu lugar y
    con minijuego difícil, testigos, identidad sellada, investigación
-   diurna con pruebas presentables y muerte cinematográfica con
-   últimas palabras con poder. Dormir en casa es seguro: ningún
-   lobo caza en casas; a cambio no suma tarea. Nadie sabe dónde está
-   quién: solo el lobo, al entrar en su lugar, sabe quién está allí.
-   De día: debate, sospecha (marcar en silencio), acusación (señalar
-   a una persona para que hable sin tiempo y sea votada) y votación.
+   diurna con ronda de pruebas por turnos y muerte cinematográfica
+   con últimas palabras con poder. Dormir en casa es seguro para el
+   pueblo: ningún lobo caza en casas y ningún lobo duerme en casa.
+   Nadie sabe dónde está quién: solo el lobo, al entrar en su lugar,
+   sabe quién está allí. De día: pruebas por turnos, debate con una
+   sola marca de sospecha por persona, acusación (señalar a una
+   persona para que hable sin tiempo y sea votada) y votación.
    En las fases diurnas de lectura/decisión, al acabarse el tiempo
    las acciones se bloquean y se espera el «Listo» de todos (puerta
    state.gate); el pase automático queda para la noche, el último
@@ -163,51 +164,22 @@
     return config.SABOTAGES.filter(function (s) { return s.id === id; })[0] || null;
   }
 
-  /* Fichas de sospecha que puede colocar cada jugador hoy: 1, más la
-     extra si guardó silencio en la investigación (salvo sabotaje de
-     mercado, que lo impide al resolver la investigación). */
-  function tokensAllowed(state, playerId) {
-    var base = 1;
-    if (playerId && state.silenceBonus[playerId] === state.nightNumber)
-      base += 1;
-    return base;
-  }
-  function tokenCounts(state) {
+  /* Sospechar es solo señalar a quién crees lobo: cada vivo tiene
+     UNA marca y en cada tarjeta se ve cuántas personas sospechan
+     de ella. No hay fichas extra ni puntos ocultos. */
+  function suspicionCounts(state) {
     var counts = {};
     Object.keys(state.suspicions).forEach(function (voter) {
-      (state.suspicions[voter] || []).forEach(function (target) {
-        counts[target] = (counts[target] || 0) + 1;
-      });
+      var target = state.suspicions[voter];
+      if (target) counts[target] = (counts[target] || 0) + 1;
     });
     return counts;
   }
-  /* Sospecha total visible: fichas + sospecha pública (maldición,
-     pruebas presentadas) + marca de acusación final de hoy. */
-  function suspicionTotals(state) {
-    var totals = tokenCounts(state);
-    Object.keys(state.publicSuspicion).forEach(function (id) {
-      totals[id] = (totals[id] || 0) + state.publicSuspicion[id];
-    });
-    if (state.accusation &&
-        state.accusation.markDay === state.nightNumber) {
-      var t = state.accusation.targetId;
-      totals[t] = (totals[t] || 0) + 2;
-    }
-    return totals;
+  function cursedToday(state, playerId) {
+    return state.cursed[playerId] === state.nightNumber;
   }
-  /* Sospecha pública con escudo de bendición: el escudo cancela
-     hasta 2 puntos de sospecha pública de hoy. */
-  function addPublicSuspicion(state, playerId, points) {
-    if (!playerId || !points) return;
-    var p = playerById(state, playerId);
-    if (!p || !p.alive) return;
-    if (points > 0 && state.shields[playerId] > 0) {
-      var absorbed = Math.min(state.shields[playerId], points);
-      state.shields[playerId] -= absorbed;
-      points -= absorbed;
-    }
-    state.publicSuspicion[playerId] =
-      Math.max(-2, (state.publicSuspicion[playerId] || 0) + points);
+  function blessedToday(state, playerId) {
+    return state.blessed[playerId] === state.nightNumber;
   }
 
   function createMatch(seats, settings, rng) {
@@ -233,7 +205,7 @@
     var state = {
       phase: "reveal",
       /* reveal|countdown|night|dawn|cinematic|lastwords|revealcard|
-         investigate|resultado|debate|sospecha|acusacion|
+         investigate|resultado|pruebas|debate|acusacion|
          interrogation|vote|runoff|verdict|hunter|over */
       nightNumber: 1,
       players: seats.map(function (seat, i) {
@@ -265,16 +237,15 @@
       evidenceSeq: 0,
       presented: null,       /* última prueba presentada (pública) */
       presentedSeq: 0,
-      presentedByDay: {},    /* jugador -> día en que presentó */
-      publicSuspicion: {},   /* jugador -> puntos de hoy */
-      shields: {},           /* jugador -> escudo restante hoy */
-      pendingPublic: [],     /* maldición/bendición para mañana */
-      silenceBonus: {},      /* jugador -> día con ficha extra */
+      presentedByDay: {},    /* jugador -> día en que mostró prueba */
+      evidenceRound: null,   /* ronda de pruebas por turnos */
+      cursed: {},            /* jugador -> día en que no puede acusar */
+      blessed: {},           /* jugador -> día en que no puede ser acusado */
+      finalAccusation: null, /* {targetId, byName, day} de últimas palabras */
       investigation: null,   /* {choices, confirmed, day} */
       autopsyCounts: {},     /* muerto sellado -> autopsias */
-      suspicions: {},        /* jugador -> [objetivos con ficha] */
+      suspicions: {},        /* jugador -> única persona de la que sospecha */
       debateReady: {},
-      suspectReady: {},      /* Listo de la fase de sospecha */
       accusations: {},       /* jugador -> acusado formal o null */
       accusationConfirmed: {},
       gate: null,            /* puerta Listo: {phase, ready, required} */
@@ -283,7 +254,6 @@
       whispersUsed: {},
       whisperInbox: {},
       lastWordsId: null, lastWords: null,
-      accusation: null,      /* {targetId, byName, markDay} */
       ghostTargets: {},
       announcement: "", announcementId: 0, log: [],
       settings: {
@@ -325,13 +295,13 @@
     state.runoffCandidates = null;
     state.suspicions = {};
     state.debateReady = {};
-    state.suspectReady = {};
     state.accusations = {};
     state.accusationConfirmed = {};
     state.gate = null;
     state.interrogationId = null;
     state.whisperInbox = {};
     state.presented = null;
+    state.evidenceRound = null;
     state.evidence = {};
     state.investigation = null;
     state.huntInfo = null;
@@ -357,6 +327,7 @@
       state.night.options = {};
       state.night.confirmed = {};
       state.night.minigames = {};   /* jugador -> resultado del minijuego */
+      state.night.gameWindowClosed = false; /* Listo solo tras la ventana */
       state.night.huntAttempts = []; /* intentos de caza de los lobos */
       state.night.confirmedGame = {};
       state.night.choices2 = {};
@@ -438,14 +409,25 @@
     return NIGHT_DEFAULTS[player.role] || null;
   }
 
-  /* Paso 2, el minijuego: destinos cerrados (quien no eligió duerme
-     en casa). Todos juegan a la vez: dormir, la tarea de su lugar o,
-     si es lobo y hay presa en su lugar, la caza. */
-  function startGameRound(state, events) {
+  /* Paso 2, el minijuego: destinos cerrados. Quien no eligió duerme
+     en casa, salvo los lobos: un lobo que no eligió sale a un lugar
+     del valle, porque los lobos no duermen en casa. Todos juegan a
+     la vez toda la ventana: dormir, la tarea de su lugar o, si es
+     lobo y hay presa en su lugar, la caza. */
+  function startGameRound(state, events, rng) {
+    rng = rng || Math.random;
     var night = state.night;
     night.round = 2;
+    night.gameWindowClosed = false;
     state.players.forEach(function (p) {
-      if (!night.destinations[p.id]) night.destinations[p.id] = "casa";
+      if (!night.destinations[p.id] ||
+          (p.alive && p.role === "lobo" &&
+           night.destinations[p.id] === "casa")) {
+        night.destinations[p.id] = p.alive && p.role === "lobo"
+          ? config.PUBLIC_PLACES[
+              Math.floor(rng() * config.PUBLIC_PLACES.length)].id
+          : "casa";
+      }
       if (!night.options[p.id]) {
         var def = nightDefaultOption(p);
         if (def) night.options[p.id] = def;
@@ -453,7 +435,8 @@
     });
     announce(state, events,
       "Moveos en silencio. Nadie debe saber dónde vais. " +
-      "Que cada uno haga lo suyo… sin hacer ruido.",
+      "Jugad vuestro minijuego por rondas hasta que acabe el tiempo " +
+      "para todos; solo entonces aparecerá «Listo».",
       "night-game");
   }
 
@@ -623,11 +606,15 @@
     /* El último movimiento nunca avanza antes: son 10 s de espera
        para todos y lo cierra el reloj (timeoutPhase). */
     if (night.round === 3) return false;
+    /* El minijuego llena toda su ventana: aunque alguien declare su
+       resultado antes, no se avanza hasta que el tiempo acabe para
+       todos y cada uno toque «Listo». Nadie se queda mirando. */
+    if (night.round === 2 && !night.gameWindowClosed) return false;
     var confirmed = night.round === 1 ? night.confirmed
       : night.confirmedGame;
     if (!state.players.every(function (p) { return confirmed[p.id]; }))
       return false;
-    if (night.round === 1) startGameRound(state, events);
+    if (night.round === 1) startGameRound(state, events, rng);
     else startRound3(state, events, rng);
     return true;
   }
@@ -674,22 +661,11 @@
         : "Amanece en el valle. Y esta vez… nadie ha muerto. El pueblo respira.";
       announce(state, events, classicText, "dawn",
         { deaths: state.deathsLast.length });
+      /* Sin muertes no hay temporizador: solo «Listo». Con muerte,
+         el nombre se anuncia en grande y sigue solo tras su barra. */
+      if (!deaths.length) openGate(state, allPlayerIds(state), {});
       return;
     }
-
-    /* Nuevo día: sospecha pública y escudos de ayer se apagan;
-       maldiciones y bendiciones pendientes caen hoy. */
-    state.publicSuspicion = {};
-    state.shields = {};
-    state.pendingPublic.forEach(function (pending) {
-      if (pending.kind === "shield") {
-        state.shields[pending.targetId] =
-          (state.shields[pending.targetId] || 0) + pending.points;
-      } else {
-        addPublicSuspicion(state, pending.targetId, pending.points);
-      }
-    });
-    state.pendingPublic = [];
 
     /* La identidad sellada de noches anteriores se abre al amanecer
        siguiente. */
@@ -781,8 +757,7 @@
             type: "testigo", icon: "vidente", title: title,
             text: "Viste huir a una sombra hacia las casas de " +
               placeName(state.huntInfo.wolfZone) + ".",
-            effectText: "Al presentarla: +1 sospecha a cada vivo con casa en " +
-              placeName(state.huntInfo.wolfZone) + ".",
+            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
             effect: { kind: "zonePlus", zone: state.huntInfo.wolfZone, points: 1 }
           });
         } else if (style === "enganosa" && state.huntInfo.fakeZone) {
@@ -797,8 +772,8 @@
             type: "testigo", icon: "vidente", title: title,
             text: "Viste plantar un rastro falso. La sombra real iba hacia " +
               placeName(candidates[0]) + " o " + placeName(candidates[1]) + ".",
-            effectText: "Al presentarla: −1 sospecha a cada vivo con casa en " +
-              placeName(state.huntInfo.fakeZone) + " (el rastro era falso).",
+            effectText: "Al mostrarla, el pueblo sabrá que el rastro hacia " +
+              placeName(state.huntInfo.fakeZone) + " era falso.",
             effect: { kind: "zoneMinus", zone: state.huntInfo.fakeZone, points: 1 }
           });
         } else {
@@ -812,8 +787,7 @@
               placeName(state.huntInfo.place) +
               ". Huía hacia las casas de " + placeName(pair[0]) +
               " o de " + placeName(pair[1]) + ".",
-            effectText: "Al presentarla: +1 sospecha a cada vivo con casa en " +
-              placeName(pair[0]) + " o " + placeName(pair[1]) + ".",
+            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
             effect: { kind: "zonesPlus", zones: pair, points: 1 }
           });
         }
@@ -899,6 +873,11 @@
       state.tasks.goal + "." + rewardText;
     if (tasksDoneNow) extra.tasksDone = true;
     announce(state, events, text, "dawn", extra);
+    /* Todos despiertan: sin temporizador, solo «Listo» cuando cada
+       uno haya leído. Si alguien no ha despertado, su nombre se
+       anuncia en grande a pantalla completa y, tras su barra, la
+       secuencia sigue automáticamente, sin «Listo». */
+    if (!deaths.length) openGate(state, allPlayerIds(state), {});
   }
 
   /* ---------- Muerte cinematográfica ---------- */
@@ -928,20 +907,53 @@
     }
   }
 
-  function advanceDeath(state, events) {
+  function hunterCanShoot(state, current) {
+    var p = current ? playerById(state, current.id) : null;
+    return !!(p && p.role === "cazador" && !current.shotDone &&
+      alivePlayers(state).length > 0);
+  }
+
+  /* Tras el nombre en grande: últimas palabras, carta o fin.
+     Si esta muerte ya termina la partida (el último lobo votado,
+     la paridad de la manada…), no hay últimas palabras: directo
+     al final. Solo el Cazador puede aún cambiarlo con su disparo,
+     y en ese caso tampoco habla: va a su carta y decide. */
+  function enterDeathCurrent(state, events) {
     var current = state.deathCurrent;
     if (!current) { finishDeaths(state, events); return; }
     var p = playerById(state, current.id);
+    var winner = checkWinner(state);
+    if (winner && !hunterCanShoot(state, current)) {
+      finishDeaths(state, events);
+      return;
+    }
+    if (current.silenced || winner) {
+      showRevealCard(state, events);
+      return;
+    }
+    state.phase = "lastwords";
+    state.lastWordsId = p.id;
+    announce(state, events,
+      "Silencio. Escuchad las últimas palabras de " + p.name + ".",
+      "lastwords");
+  }
+
+  /* Amanecer con muerte: el nombre ya se anunció en grande en la
+     pantalla del amanecer; no se repite la tarjeta cinematográfica. */
+  function beginDeathAfterDawn(state, events) {
+    if (!state.deathQueue.length) {
+      finishDeaths(state, events);
+      return;
+    }
+    state.deathCurrent = state.deathQueue[0];
+    enterDeathCurrent(state, events);
+  }
+
+  function advanceDeath(state, events) {
+    var current = state.deathCurrent;
+    if (!current) { finishDeaths(state, events); return; }
     if (state.phase === "cinematic") {
-      if (current.silenced) {
-        showRevealCard(state, events);
-      } else {
-        state.phase = "lastwords";
-        state.lastWordsId = p.id;
-        announce(state, events,
-          "Silencio. Escuchad las últimas palabras de " + p.name + ".",
-          "lastwords");
-      }
+      enterDeathCurrent(state, events);
       return;
     }
     if (state.phase === "lastwords" || state.phase === "revealcard") {
@@ -960,11 +972,16 @@
       return;
     }
     var p = playerById(state, current.id);
+    current.sealed = !!p.sealed;
+    current.hunterPending = hunterCanShoot(state, current);
+    /* Si la partida ya terminó y no hay disparo que la cambie,
+       tampoco se gira la carta: directo al final. */
+    if (checkWinner(state) && !current.hunterPending) {
+      finishDeaths(state, events);
+      return;
+    }
     state.phase = "revealcard";
     state.lastWordsId = null;
-    current.sealed = !!p.sealed;
-    current.hunterPending = p.role === "cazador" && !current.shotDone &&
-      alivePlayers(state).length > 0;
     if (current.hunterPending && !p.sealed) {
       announce(state, events,
         p.name + " era el Cazador. Antes de caer… dispara una última vez.",
@@ -1016,7 +1033,7 @@
     var sealed = sealedPlayers(state);
     var text = (prefix || "") +
       "El pueblo investiga. Cada vivo elige una: examinar el lugar, " +
-      "preguntar a testigos, autopsia o guardar silencio.";
+      "preguntar a testigos o hacer una autopsia.";
     if (sealed.length)
       text += " Identidad sellada: " + sealed.map(function (p) {
         return p.name + " (" + (state.autopsyCounts[p.id] || 0) + "/2 autopsias)";
@@ -1024,7 +1041,7 @@
     if (state.sabotage.today === "faroles")
       text += " Los faroles están apagados: las investigaciones son más débiles.";
     if (state.sabotage.today === "mercado")
-      text += " El mercado está cerrado: guardar silencio no da ficha extra.";
+      text += " El mercado está cerrado: hoy no habrá ronda de pruebas.";
     announce(state, events, text, "investigate",
       { failedHunt: !!(state.huntInfo && state.huntInfo.failed) });
   }
@@ -1043,11 +1060,6 @@
     alivePlayers(state).forEach(function (p) {
       var choice = inv.choices[p.id];
       if (!choice) return;
-      if (choice.choice === "silencio") {
-        if (state.sabotage.today !== "mercado")
-          state.silenceBonus[p.id] = state.nightNumber;
-        return;
-      }
       if (choice.choice === "autopsia") {
         var body = playerById(state, choice.target) ||
           sealedPlayers(state)[0];
@@ -1065,7 +1077,7 @@
             text: "Sin faroles no distingues el bando de " + body.name +
               ". La autopsia cuenta igual: " +
               state.autopsyCounts[body.id] + "/2.",
-            effectText: "No se puede presentar.",
+            effectText: "No se puede mostrar.",
             effect: { kind: "none" }, presentable: false
           });
         } else {
@@ -1075,8 +1087,7 @@
             title: "Autopsia",
             text: body.name + " era del bando " +
               (team === "lobos" ? "de los lobos" : "del pueblo") + ".",
-            effectText: "Al presentarla: el bando de " + body.name +
-              " se hace público.",
+            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
             effect: { kind: "teamReveal", targetId: body.id, team: team }
           });
         }
@@ -1089,7 +1100,7 @@
             type: "testigos", icon: "vidente",
             title: "Sin testigos",
             text: "Nadie vio nada anoche. O nadie quiere decirlo.",
-            effectText: "Al presentarla: te limpias 1 sospecha.",
+            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
             effect: { kind: "selfMinus", points: 1 }
           });
         } else if (witnesses.indexOf(p.id) >= 0) {
@@ -1097,7 +1108,7 @@
             type: "testigos", icon: "vidente",
             title: "Tú fuiste testigo",
             text: "Ya tienes tu pista de testigo en la mano.",
-            effectText: "No se puede presentar.",
+            effectText: "No se puede mostrar.",
             effect: { kind: "none" }, presentable: false
           });
         } else if (faroles) {
@@ -1106,7 +1117,7 @@
             title: "Testigo entre sombras",
             text: "Hubo un testigo en " + placeName(hunt.place) +
               ", pero sin faroles no sabes quién fue.",
-            effectText: "Al presentarla: te limpias 1 sospecha.",
+            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
             effect: { kind: "selfMinus", points: 1 }
           });
         } else {
@@ -1118,7 +1129,7 @@
             text: witness.name + " estaba en " + placeName(hunt.place) +
               (hunt.failed ? " cuando el lobo falló."
                            : " cuando cayó la víctima."),
-            effectText: "Al presentarla: +1 sospecha a " + witness.name + ".",
+            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
             effect: { kind: "playerPlus", targetId: witness.id, points: 1 }
           });
         }
@@ -1132,8 +1143,7 @@
             title: "Examinar el lugar",
             text: "Olía a hierbas amargas: a " + poisoned.name +
               " no lo mataron las garras.",
-            effectText: "Al presentarla: −1 sospecha a cada vivo con casa en " +
-              placeName(poisoned.home) + ".",
+            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
             effect: { kind: "zoneMinus", zone: poisoned.home, points: 1 }
           });
         } else if (hunt.style === "sigilosa" && hunt.failed) {
@@ -1147,8 +1157,7 @@
             text: "Garras arañadas en " + placeName(hunt.place) +
               " y barro de las casas de " + placeName(pairZones[0]) +
               " o de " + placeName(pairZones[1]) + ".",
-            effectText: "Al presentarla: +1 sospecha a cada vivo con casa en " +
-              placeName(pairZones[0]) + " o " + placeName(pairZones[1]) + ".",
+            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
             effect: { kind: "zonesPlus", zones: pairZones, points: 1 }
           });
         } else if (hunt.style === "sigilosa" || !hunt.style) {
@@ -1157,7 +1166,7 @@
             title: "Examinar el lugar",
             text: "Sin rastro claro en " + placeName(hunt.place) +
               ". La caza fue limpia.",
-            effectText: "Al presentarla: te limpias 1 sospecha.",
+            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
             effect: { kind: "selfMinus", points: 1 }
           });
         } else {
@@ -1170,8 +1179,7 @@
               title: "Examinar el lugar",
               text: "Rastro borroso: barro de las casas de " +
                 placeName(pair[0]) + " o de " + placeName(pair[1]) + ".",
-              effectText: "Al presentarla: +1 sospecha a cada vivo con casa en " +
-                placeName(pair[0]) + " o " + placeName(pair[1]) + ".",
+              effectText: "Al mostrarla, todo el pueblo verá esta pista.",
               effect: { kind: "zonesPlus", zones: pair, points: 1 }
             });
           } else {
@@ -1179,8 +1187,7 @@
               type: "lugar", icon: "huella",
               title: "Examinar el lugar",
               text: "Garras y barro de las casas de " + placeName(zone) + ".",
-              effectText: "Al presentarla: +1 sospecha a cada vivo con casa en " +
-                placeName(zone) + ".",
+              effectText: "Al mostrarla, todo el pueblo verá esta pista.",
               effect: { kind: "zonePlus", zone: zone, points: 1 }
             });
           }
@@ -1200,7 +1207,10 @@
     state.phase = "resultado";
     openGate(state, allPlayerIds(state), {});
     announce(state, events,
-      "Esto es lo que habéis encontrado. Leed vuestra pista y tocad «Listo».",
+      "Esto es lo que habéis encontrado. Leed vuestra pista y tocad «Listo»." +
+      (state.sabotage.today === "mercado"
+        ? " El mercado cerrado impide mostrar pruebas hoy."
+        : " Después, por turnos, podréis mostrarla o guardárosla."),
       "resultado");
   }
 
@@ -1217,7 +1227,7 @@
      la puerta y cada persona que debe toca «Listo». Cuando están
      todos, la fase avanza (advanceGatedPhase). El anfitrión puede
      forzar el avance desde su consola (timeoutPhase con force). */
-  var GATED_PHASES = ["dawn", "investigate", "debate", "sospecha",
+  var GATED_PHASES = ["dawn", "investigate", "debate",
     "acusacion", "vote", "runoff", "verdict"];
   function isGatedPhase(phase) {
     return GATED_PHASES.indexOf(phase) >= 0;
@@ -1243,7 +1253,6 @@
   function gatePreReadyFor(state) {
     switch (state.phase) {
       case "debate": return state.debateReady;
-      case "sospecha": return state.suspectReady;
       case "acusacion": return state.accusationConfirmed;
       case "vote": case "runoff": return state.voteConfirmed;
       case "investigate":
@@ -1258,7 +1267,9 @@
     switch (state.phase) {
       case "dawn":
         if (valle(state)) {
-          if (state.deathQueue.length) startDeathSequence(state, events);
+          /* El nombre ya se anunció en grande al amanecer: no se
+             repite la tarjeta cinematográfica del primer muerto. */
+          if (state.deathQueue.length) beginDeathAfterDawn(state, events);
           else finishDeaths(state, events);
         } else {
           continueAfterDeaths(state, events);
@@ -1268,13 +1279,16 @@
         resolveInvestigation(state, events, rng);
         break;
       case "resultado":
-        startDebate(state, events);
+        /* Las pruebas se muestran por turnos ANTES de sospechar y
+           del debate: informan la sospecha. El sabotaje del
+           mercado cerrado se salta la ronda, y se dice claro. */
+        if (state.sabotage.today === "mercado")
+          startDebate(state, events,
+            "El mercado está cerrado: hoy nadie muestra pruebas. ");
+        else startEvidenceRound(state, events);
         break;
       case "debate":
         closeDebate(state, events);
-        break;
-      case "sospecha":
-        startAccusation(state, events);
         break;
       case "acusacion":
         resolveAccusation(state, events);
@@ -1291,6 +1305,49 @@
     }
   }
 
+  /* ---------- Ronda de pruebas por turnos ----------
+     Tras investigar y antes de sospechar: cada vivo, por orden,
+     elige «Mostrar mi prueba» o «Guardármela». Si la muestra, se
+     ve en grande en todos los móviles y quien la mostró toca
+     «Continuar». Sin temporizador. Quien no tenga prueba también
+     tiene su turno, para no delatar quién guarda algo. */
+  function evidenceTurnText(state) {
+    var round = state.evidenceRound;
+    var current = round ? playerById(state, round.currentId) : null;
+    return current
+      ? "Turno de " + current.name +
+        ": puede mostrar su prueba o guardársela."
+      : "";
+  }
+  function startEvidenceRound(state, events) {
+    var order = aliveIds(state);
+    if (!order.length) { startDebate(state, events); return; }
+    state.phase = "pruebas";
+    state.gate = null;
+    state.evidenceRound = {
+      order: order, index: 0, currentId: order[0],
+      stage: "choose", shown: null, decisions: {}
+    };
+    announce(state, events,
+      "Por turnos, mostrad vuestras pruebas. " +
+      evidenceTurnText(state) + " Sin prisa.",
+      "evidence-round");
+  }
+  function advanceEvidenceTurn(state, events) {
+    var round = state.evidenceRound;
+    if (!round) { startDebate(state, events); return; }
+    round.index += 1;
+    round.stage = "choose";
+    round.shown = null;
+    if (round.index >= round.order.length) {
+      state.evidenceRound = null;
+      startDebate(state, events);
+      return;
+    }
+    round.currentId = round.order[round.index];
+    announce(state, events, evidenceTurnText(state), null);
+  }
+
   /* ---------- Debate, interrogatorio y votación ---------- */
 
   function startDebate(state, events, prefix) {
@@ -1300,39 +1357,31 @@
     state.voteConfirmed = {};
     state.suspicions = {};
     state.debateReady = {};
-    state.suspectReady = {};
     state.accusations = {};
     state.accusationConfirmed = {};
     announce(state, events,
       (prefix || "") +
-      "El pueblo debate. Hablad en persona" +
-      (valle(state) ? " y presentad vuestras pruebas si queréis" : "") +
-      ". Tenéis " + Math.round(phaseDuration(state)) + " segundos" +
-      (valle(state) ? " antes de sospechar." : " antes de votar."),
+      (valle(state)
+        ? "Ahora que hable el pueblo. Debatid en persona y sospechad " +
+          "durante el debate: tocad a la única persona que creáis lobo. " +
+          "Sospechar solo la señala; no elimina a nadie. Tenéis " +
+          Math.round(phaseDuration(state)) +
+          " segundos antes de acusar."
+        : "El pueblo debate. Hablad en persona. Tenéis " +
+          Math.round(phaseDuration(state)) + " segundos antes de votar."),
       "debate");
   }
 
-  /* Cierre del debate: en el mapa se pasa a sospechar en silencio;
-     en el clásico, directamente a votar. */
+  /* Cierre del debate: en el mapa se acusa (la sospecha ya se marcó
+     durante el debate); en el clásico, directamente a votar. */
   function closeDebate(state, events) {
-    if (valle(state)) { startSuspicion(state, events); return; }
+    if (valle(state)) { startAccusation(state, events); return; }
     startVote(state, events, null);
   }
 
-  /* Sospechar: marcar en silencio a quién crees lobo. Las marcas se
-     ven en el tablero y se pueden cambiar. Todavía no pasa nada con
-     la persona marcada: eso es acusar, el paso siguiente. */
-  function startSuspicion(state, events) {
-    state.phase = "sospecha";
-    state.gate = null;
-    state.suspectReady = {};
-    announce(state, events,
-      "Sospechad en silencio: marcad a quién creéis lobo. " +
-      "Podéis cambiar vuestra marca. Aún no se acusa a nadie.",
-      "sospecha");
-  }
-
-  /* Acusar: señalar formalmente a una persona. Si una persona junta
+  /* Acusar: llevar a una persona a defenderse y votarla. Solo se
+     acusa a una persona a la vez; si acusas a otra distinta de tu
+     sospechada, tu marca se mueve a la nueva. Si una persona junta
      2 o más acusaciones y va sola en cabeza, tendrá que hablar y
      defenderse antes de votar. Si no, se vota directamente. */
   function startAccusation(state, events) {
@@ -1340,10 +1389,21 @@
     state.gate = null;
     state.accusations = {};
     state.accusationConfirmed = {};
-    announce(state, events,
-      "Hora de acusar: señalad a una persona para que hable y sea " +
-      "votada, o no acuséis a nadie.",
-      "acusacion");
+    var text = "Hora de acusar: señalad a una sola persona para que " +
+      "se defienda y sea votada, o no acuséis a nadie.";
+    var cursed = alivePlayers(state).filter(function (p) {
+      return cursedToday(state, p.id);
+    });
+    var blessed = alivePlayers(state).filter(function (p) {
+      return blessedToday(state, p.id);
+    });
+    if (cursed.length)
+      text += " " + cursed.map(function (p) { return p.name; }).join(", ") +
+        " no puede acusar hoy (maldición).";
+    if (blessed.length)
+      text += " " + blessed.map(function (p) { return p.name; }).join(", ") +
+        " no puede ser acusado hoy (bendición).";
+    announce(state, events, text, "acusacion");
   }
 
   function resolveAccusation(state, events) {
@@ -1588,6 +1648,8 @@
           return fail("Último movimiento: solo esperar.");
         }
         if (night.round === 2) {
+          if (night.gameWindowClosed)
+            return fail("El tiempo del minijuego acabó: toca «Listo».");
           /* Minijuego: el lobo marca presa y estilo en directo para
              coordinarse con la manada; el resto ya está jugando. */
           if (me.alive && me.role === "lobo") {
@@ -1637,6 +1699,9 @@
         if (action.destination !== undefined) {
           if (!placeMeta(action.destination))
             return fail("Ese lugar no existe.");
+          if (me.alive && me.role === "lobo" &&
+              action.destination === "casa")
+            return fail("Los lobos no duermen en casa: elige un lugar del valle.");
           night.destinations[playerId] = action.destination;
         }
         if (action.option !== undefined && action.option !== null) {
@@ -1787,59 +1852,75 @@
         })) resolveInvestigation(state, events, rng);
         return { ok: true, events: events };
       }
-      case "presentEvidence": {
-        if (!valle(state) || state.phase !== "debate")
-          return fail("Las pruebas se presentan en el debate.");
-        if (!me.alive) return fail("Los muertos no presentan pruebas.");
-        if (state.presentedByDay[playerId] === state.nightNumber)
-          return fail("Ya has presentado una prueba hoy.");
+      case "evidenceShow": {
+        if (!valle(state) || state.phase !== "pruebas" ||
+            !state.evidenceRound)
+          return fail("Ahora no se muestran pruebas.");
+        if (state.evidenceRound.currentId !== playerId ||
+            state.evidenceRound.stage !== "choose")
+          return fail("No es tu turno de mostrar tu prueba.");
+        if (!me.alive) return fail("Los muertos no muestran pruebas.");
         var hand = state.evidence[playerId] || [];
         var card = hand.filter(function (c) {
           return c.id === action.evidenceId;
         })[0];
         if (!card || card.presented || card.presentable === false)
-          return fail("Esa prueba no se puede presentar.");
+          return fail("Esa prueba no se puede mostrar.");
         card.presented = true;
         state.presentedByDay[playerId] = state.nightNumber;
         state.presentedSeq += 1;
         state.presented = {
           seq: state.presentedSeq, byId: me.id, byName: me.name,
-          title: card.title, text: card.text,
+          icon: card.icon, title: card.title, text: card.text,
           effectText: card.effectText, day: state.nightNumber
         };
-        applyEvidenceEffect(state, me, card);
+        state.evidenceRound.stage = "shown";
+        state.evidenceRound.shown = state.presented;
+        state.evidenceRound.decisions[playerId] = "shown";
         announce(state, events,
-          "Que hablen las pruebas. " + me.name + " presenta: " +
-          card.text + " " + card.effectText,
-          "evidence", { presented: true });
+          me.name + " muestra su prueba: " + card.text + " " +
+          card.effectText,
+          "evidence-show", { presented: true });
+        return { ok: true, events: events };
+      }
+      case "evidenceKeep": {
+        if (!valle(state) || state.phase !== "pruebas" ||
+            !state.evidenceRound)
+          return fail("Ahora no se muestran pruebas.");
+        if (state.evidenceRound.currentId !== playerId ||
+            state.evidenceRound.stage !== "choose")
+          return fail("No es tu turno.");
+        state.evidenceRound.decisions[playerId] = "kept";
+        advanceEvidenceTurn(state, events);
+        return { ok: true, events: events };
+      }
+      case "evidenceContinue": {
+        if (!valle(state) || state.phase !== "pruebas" ||
+            !state.evidenceRound)
+          return fail("Ahora no se muestran pruebas.");
+        if (state.evidenceRound.currentId !== playerId ||
+            state.evidenceRound.stage !== "shown")
+          return fail("Solo quien mostró su prueba toca Continuar.");
+        advanceEvidenceTurn(state, events);
         return { ok: true, events: events };
       }
 
       /* --- Día: sospecha, susurros, votación --- */
       case "suspect": {
-        if (!valle(state) || state.phase !== "sospecha")
+        /* Sospechar durante el debate: una sola persona marcada.
+           Tocar a otra mueve tu marca; tocar a la misma en el
+           debate la quita. Al acusar, tu marca sigue a tu acusado:
+           nunca tienes dos selecciones a la vez. */
+        if (!valle(state) ||
+            (state.phase !== "debate" && state.phase !== "acusacion"))
           return fail("Ahora no se sospecha.");
         if (!me.alive) return fail("Los muertos susurran, no señalan.");
         if (!target || !target.alive) return fail("Esa persona no está viva.");
         if (target.id === me.id) return fail("No puedes sospechar de ti mismo.");
-        var mine = state.suspicions[playerId] || [];
-        var at = mine.indexOf(target.id);
-        if (at >= 0) mine.splice(at, 1);
-        else {
-          mine.push(target.id);
-          while (mine.length > tokensAllowed(state, playerId)) mine.shift();
-        }
-        state.suspicions[playerId] = mine;
-        return { ok: true, events: events };
-      }
-      case "suspectReady": {
-        if (state.phase !== "sospecha") return fail("Ahora no se sospecha.");
-        if (!me.alive) return fail("Los muertos no sospechan.");
-        if (state.suspectReady[playerId]) delete state.suspectReady[playerId];
-        else state.suspectReady[playerId] = true;
-        if (alivePlayers(state).every(function (p) {
-          return state.suspectReady[p.id];
-        })) startAccusation(state, events);
+        if (state.phase === "debate" &&
+            state.suspicions[playerId] === target.id)
+          delete state.suspicions[playerId];
+        else state.suspicions[playerId] = target.id;
         return { ok: true, events: events };
       }
       case "accuse": {
@@ -1847,12 +1928,21 @@
           return fail("Ahora no se acusa.");
         if (!me.alive) return fail("Los muertos no acusan.");
         var accusedId = action.target || null;
+        /* Maldito: no puede acusar, pero sí confirmar «no acuso»
+           para que la fase pueda seguir. */
+        if (accusedId && cursedToday(state, playerId))
+          return fail("Estás maldito: hoy no puedes acusar a nadie.");
         if (accusedId) {
           var accusedP = playerById(state, accusedId);
           if (!accusedP || !accusedP.alive)
             return fail("Esa persona no está viva.");
           if (accusedId === me.id)
             return fail("No puedes acusarte a ti mismo.");
+          if (blessedToday(state, accusedId))
+            return fail(accusedP.name +
+              " está bendito: hoy no puede ser acusado.");
+          /* Selección exclusiva: tu sospecha pasa a tu acusado. */
+          state.suspicions[playerId] = accusedId;
         }
         state.accusations[playerId] = accusedId;
         state.accusationConfirmed[playerId] = true;
@@ -1942,34 +2032,26 @@
         var duringDay = state.deathCurrent &&
           (state.deathCurrent.cause === "votacion" ||
            state.deathCurrent.cause === "cazador");
+        /* Poderes claros, sin puntos: maldecir impide acusar,
+           bendecir impide ser acusado y acusar señala en público.
+           De noche valen hoy; de día, en la próxima acusación. */
+        var effectDay = duringDay
+          ? state.nightNumber + 1 : state.nightNumber;
+        var whenText = duringDay ? "mañana" : "hoy";
         var resultText = "";
         if (power === "maldecir") {
-          if (duringDay) {
-            state.pendingPublic.push(
-              { kind: "curse", targetId: chosen.id, points: 2 });
-            resultText = me.name + " maldice a " + chosen.name +
-              ": +2 sospecha mañana.";
-          } else {
-            addPublicSuspicion(state, chosen.id, 2);
-            resultText = me.name + " maldice a " + chosen.name +
-              ": +2 sospecha hoy.";
-          }
+          state.cursed[chosen.id] = effectDay;
+          resultText = me.name + " maldice a " + chosen.name +
+            ": no podrá acusar a nadie " + whenText + ".";
         } else if (power === "bendecir") {
-          if (duringDay) {
-            state.pendingPublic.push(
-              { kind: "shield", targetId: chosen.id, points: 2 });
-            resultText = me.name + " bendice a " + chosen.name +
-              ": escudo contra 2 sospecha mañana.";
-          } else {
-            state.shields[chosen.id] = (state.shields[chosen.id] || 0) + 2;
-            resultText = me.name + " bendice a " + chosen.name +
-              ": escudo contra 2 sospecha hoy.";
-          }
+          state.blessed[chosen.id] = effectDay;
+          resultText = me.name + " bendice a " + chosen.name +
+            ": no podrá ser acusado " + whenText + ".";
         } else if (power === "acusar") {
-          state.accusation = { targetId: chosen.id, byName: me.name,
-            markDay: state.nightNumber + 1 };
+          state.finalAccusation = { targetId: chosen.id,
+            byName: me.name, day: effectDay };
           resultText = me.name + " acusa a " + chosen.name +
-            ": marca final, +2 sospecha mañana.";
+            ": queda señalado ante todo el pueblo " + whenText + ".";
         } else {
           resultText = me.name + " calla. El silencio también habla.";
         }
@@ -2042,6 +2124,8 @@
     var night = state.night;
     if (!night.destinations[me.id]) night.destinations[me.id] = "casa";
     if (!me.alive) return null;
+    if (me.role === "lobo" && night.destinations[me.id] === "casa")
+      return "Los lobos no duermen en casa: elige un lugar del valle.";
     /* El lobo elige presa en el minijuego, entre quien esté en su
        lugar; en el mapa solo elige dónde ir. */
     if (me.role === "protector") {
@@ -2056,31 +2140,6 @@
         !night.choices[me.id])
       return "Elige a quién envenenar o guarda el veneno.";
     return null;
-  }
-
-  function applyEvidenceEffect(state, presenter, card) {
-    var effect = card.effect || { kind: "none" };
-    function zonePoints(zone, points) {
-      alivePlayers(state).forEach(function (p) {
-        if (p.home === zone) addPublicSuspicion(state, p.id, points);
-      });
-    }
-    switch (effect.kind) {
-      case "zonePlus": zonePoints(effect.zone, effect.points); break;
-      case "zoneMinus": zonePoints(effect.zone, -effect.points); break;
-      case "zonesPlus":
-        (effect.zones || []).forEach(function (z) {
-          zonePoints(z, effect.points);
-        });
-        break;
-      case "playerPlus":
-        addPublicSuspicion(state, effect.targetId, effect.points); break;
-      case "playerMinus":
-        addPublicSuspicion(state, effect.targetId, -effect.points); break;
-      case "selfMinus":
-        addPublicSuspicion(state, presenter.id, -effect.points); break;
-      default: break; /* teamReveal y none: solo información pública */
-    }
   }
 
   function finishWolfStep(state, events, rng) {
@@ -2108,7 +2167,11 @@
       if (force) advanceGatedPhase(state, events, rng);
       return { ok: true, events: events };
     }
-    if (!force && isGatedPhase(state.phase)) {
+    /* Amanecer con muerte: nombre en grande y avance automático,
+       sin puerta «Listo». Sin muertes la puerta ya está abierta. */
+    var dawnDeathAuto = state.phase === "dawn" &&
+      state.deathsLast.length > 0;
+    if (!force && isGatedPhase(state.phase) && !dawnDeathAuto) {
       openGate(state, gateRequiredFor(state), gatePreReadyFor(state));
       return { ok: true, events: events };
     }
@@ -2125,8 +2188,18 @@
         break;
       case "night": {
         if (valle(state)) {
-          if (state.night.round === 1) startGameRound(state, events);
-          else if (state.night.round === 2) startRound3(state, events, rng);
+          if (state.night.round === 1) startGameRound(state, events, rng);
+          else if (state.night.round === 2) {
+            /* Fin de la ventana del minijuego: aparece «Listo» para
+               todos a la vez. Solo se sigue cuando todos lo toquen
+               (o el anfitrión fuerce desde su consola). */
+            if (force || state.night.gameWindowClosed)
+              startRound3(state, events, rng);
+            else {
+              state.night.gameWindowClosed = true;
+              maybeAdvanceNight(state, events, rng);
+            }
+          }
           else resolveSimultaneousNight(state, events, rng);
         } else {
           var role = currentStepRole(state);
@@ -2135,6 +2208,20 @@
         }
         break;
       }
+      case "dawn":
+        /* Con muerte: nombre en grande y avance automático.
+           Sin muertes la puerta «Listo» ya está abierta y este
+           caso solo llega si el anfitrión fuerza. */
+        if (valle(state)) {
+          if (state.deathQueue.length) beginDeathAfterDawn(state, events);
+          else finishDeaths(state, events);
+        } else continueAfterDeaths(state, events);
+        break;
+      case "pruebas":
+        /* Sin temporizador: solo el anfitrión puede saltar un turno
+           si alguien se queda bloqueado. */
+        if (force) advanceEvidenceTurn(state, events);
+        break;
       case "cinematic":
         advanceDeath(state, events);
         break;
@@ -2194,11 +2281,17 @@
       case "night":
         if (valle(state) && state.night && state.night.round === 3)
           return T.nightRound2; /* último movimiento: 10 s exactos */
+        if (valle(state) && state.night && state.night.round === 2 &&
+            state.night.gameWindowClosed)
+          return 0; /* ventana cerrada: esperando el «Listo» de todos */
         return valle(state)
           ? scaled(state.night && state.night.round === 2
               ? T.nightGame : T.nightRound1, 15)
           : scaled(T.nightStep, 15);
-      case "dawn": return scaled(T.dawn, 4);
+      case "dawn":
+        /* Todos despiertan: sin temporizador, solo «Listo».
+           Alguien no despierta: barra y avance automático. */
+        return state.deathsLast.length ? scaled(T.dawnDeath, 4) : 0;
       case "cinematic": return scaled(T.cinematic, 3);
       case "revealcard":
         return state.deathCurrent && state.deathCurrent.hunterPending
@@ -2210,10 +2303,10 @@
         if (state.sabotage.today === "campana") seconds -= 30;
         return scaled(Math.max(30, seconds), 20);
       }
-      case "sospecha": return scaled(T.sospecha, 12);
       case "acusacion": return scaled(T.acusacion, 12);
       case "interrogation": return 0; /* sin tiempo: manda su Listo */
       case "resultado": return 0; /* leer la pista y tocar Listo */
+      case "pruebas": return 0; /* por turnos, sin temporizador */
       case "vote": return scaled(T.vote, 15);
       case "runoff": return scaled(T.runoff, 12);
       case "lastwords": return scaled(T.lastWords, 10);
@@ -2234,7 +2327,7 @@
       state.phase === "verdict" || state.phase === "cinematic" ||
       state.phase === "lastwords" || state.phase === "revealcard";
     var voteTally = tallyVotes(state.votes);
-    var totals = suspicionTotals(state);
+    var totals = suspicionCounts(state);
 
     function roleVisibleFor(p) {
       if (narrator || state.phase === "over") return true;
@@ -2256,14 +2349,18 @@
         home: valle(state) ? p.home : null,
         sealed: !!p.sealed,
         silenced: !!p.silenced,
-        shield: state.shields[p.id] || 0,
-        suspicion: Math.max(0, totals[p.id] || 0),
+        /* Cuántas personas sospechan de esta tarjeta, en claro. */
+        suspicion: totals[p.id] || 0,
+        cursed: cursedToday(state, p.id),
+        blessed: blessedToday(state, p.id),
+        finalAccusedBy: state.finalAccusation &&
+          state.finalAccusation.day === state.nightNumber &&
+          state.finalAccusation.targetId === p.id
+          ? state.finalAccusation.byName : null,
         autopsyCount: p.sealed ? (state.autopsyCounts[p.id] || 0) : 0,
         ready: state.phase === "reveal" ? !!state.ready[p.id] : false,
         debateReady: state.phase === "debate"
           ? !!state.debateReady[p.id] : false,
-        suspectReady: state.phase === "sospecha"
-          ? !!state.suspectReady[p.id] : false,
         accuseConfirmed: state.phase === "acusacion"
           ? !!state.accusationConfirmed[p.id] : false,
         voteTarget: voting ? (state.votes[p.id] || null) : null,
@@ -2312,10 +2409,10 @@
         home: valle(state) ? me.home : null,
         zone: valle(state) ? null : me.zone,
         silenced: !!me.silenced,
-        shield: state.shields[me.id] || 0,
-        mySuspicions: (state.suspicions[me.id] || []).slice(),
+        cursed: cursedToday(state, me.id),
+        blessed: blessedToday(state, me.id),
+        mySuspect: state.suspicions[me.id] || null,
         myDebateReady: !!state.debateReady[me.id],
-        mySuspectReady: !!state.suspectReady[me.id],
         myAccusation: state.phase === "acusacion"
           ? (state.accusations[me.id] || null) : null,
         myAccuseConfirmed: !!state.accusationConfirmed[me.id],
@@ -2323,7 +2420,6 @@
           ? !!night.witchSaveDecision : false,
         myWhispers: (state.whisperInbox[me.id] || []).slice(),
         whisperUsedToday: state.whispersUsed[me.id] === state.nightNumber,
-        tokensAllowedMine: tokensAllowed(state, me.id),
         ghostTarget: state.ghostTargets[me.id] || null,
         /* Noche del mapa: mi destino, objetivo y opción. */
         nightRound: valle(state) && state.phase === "night" && night
@@ -2423,12 +2519,9 @@
           ? Object.assign({}, state.night.wolfConfirmed) : {};
       }
     }
-    var markVisible = state.accusation &&
-      state.accusation.markDay === state.nightNumber &&
-      ["dawn", "cinematic", "lastwords", "revealcard", "investigate",
-       "resultado", "debate", "sospecha", "acusacion",
-       "interrogation", "vote", "runoff"]
-        .indexOf(state.phase) >= 0;
+    var finalAccusation = state.finalAccusation &&
+      state.finalAccusation.day === state.nightNumber
+      ? state.finalAccusation : null;
 
     var deathCurrent = null;
     if (state.deathCurrent &&
@@ -2474,6 +2567,9 @@
       valleVivo: valle(state),
       nightRound: valle(state) && state.phase === "night" && state.night
         ? state.night.round : null,
+      nightGameClosed: !!(valle(state) && state.phase === "night" &&
+        state.night && state.night.round === 2 &&
+        state.night.gameWindowClosed),
       nightConfirmedCount: valle(state) && state.phase === "night" && state.night
         ? Object.keys(state.night.round === 3
             ? state.night.confirmed2
@@ -2498,11 +2594,20 @@
             })
           }
         : null,
-      suspicionTotals: valle(state) ? totals : {},
-      tokensAllowed: tokensAllowed(state),
+      suspicionCounts: valle(state) ? totals : {},
       debateReadyCount: Object.keys(state.debateReady).length,
-      suspectReadyCount: Object.keys(state.suspectReady).length,
       accuseConfirmedCount: Object.keys(state.accusationConfirmed).length,
+      evidenceRound: state.phase === "pruebas" && state.evidenceRound
+        ? {
+            order: state.evidenceRound.order.slice(),
+            index: state.evidenceRound.index,
+            total: state.evidenceRound.order.length,
+            currentId: state.evidenceRound.currentId,
+            stage: state.evidenceRound.stage,
+            shown: state.evidenceRound.shown,
+            decisions: Object.assign({}, state.evidenceRound.decisions)
+          }
+        : null,
       /* Puerta Listo: solo cuántos faltan y si yo ya estoy; nunca
          las elecciones de nadie. */
       gate: state.gate ? {
@@ -2520,7 +2625,7 @@
         ? state.interrogationId : null,
       lastWordsId: state.phase === "lastwords" ? state.lastWordsId : null,
       lastWords: state.lastWords,
-      accusation: markVisible ? state.accusation : null,
+      finalAccusation: finalAccusation,
       composition: compositionList(state.players.length),
       settings: state.settings
     };
@@ -2541,9 +2646,7 @@
     viewFor: viewFor,
     alivePlayers: alivePlayers,
     aliveWolves: aliveWolves,
-    suspicionCounts: suspicionTotals,
-    suspicionTotals: suspicionTotals,
-    tokensAllowed: tokensAllowed,
+    suspicionCounts: suspicionCounts,
     sabotageAvailable: sabotageAvailable,
     huntTargetsFor: huntTargetsFor,
     taskKindFor: taskKindFor,
