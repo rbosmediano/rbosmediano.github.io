@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.8.0";
+  var VERSION = "v0.8.1";
   var MIN_PLAYERS = 4;
   var MAX_PLAYERS = 12;
 
@@ -76,7 +76,8 @@
     countdown: 3,    /* cuenta atrás dramática antes de la noche */
     nightStep: 45,   /* noche clásica secuencial, por rol */
     nightRound1: 45, /* Medianoche: mapa (dormir o lugar) + movimiento privado */
-    nightGame: 60,   /* Minijuego por rondas: todos ocupados toda la ventana */
+    nightGameCap: 45,   /* Tope de seguridad del minijuego: no es su duración */
+    nightGameGrace: 8,  /* Tras el tope, tiempo para tocar «Tarea terminada» */
     nightRound2: 10, /* Último movimiento: solo esperar, nadie actúa */
     dawn: 0,         /* sin muertes: solo botón Listo, sin temporizador */
     dawnDeath: 6,    /* muerte al amanecer: nombre en grande y avance automático */

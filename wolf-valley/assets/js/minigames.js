@@ -4,19 +4,21 @@
    con la luna); cada lugar público tiene dos tareas que se alternan
    por noche; el lobo caza con un minijuego difícil pero justo.
 
-   v0.8.0: los minijuegos se juegan por rondas con puntos y
-   dificultad creciente y LLENAN toda la ventana nocturna. Completar
-   el objetivo no termina nada: se sigue con rondas extra hasta que
-   el tiempo acabe para todos, y solo entonces aparece «Listo». Así
-   nadie termina antes y se queda mirando a los demás en la mesa.
-   La caza fija su resultado al conseguirla o fallarla, pero el lobo
-   sigue jugando rondas extra igual que el resto.
+   v0.8.1: cada minijuego tiene un objetivo claro completable en
+   unos 15-25 s (dormir incluido; la caza, al conseguirla o
+   fallarla). Completar es completar: sin rondas extra obligatorias.
+   Al llegar al objetivo el juego se congela y aparece enseguida el
+   botón grande «Tarea terminada»; al tocarlo avisa con
+   onReady(success, score 0..1) y la interfaz muestra la espera
+   común. Los puntos solo acompañan al objetivo, no lo alargan.
+   Si llega el tope de seguridad del anfitrión (cb.isCapReached)
+   sin completar, la tarea se da por terminada tal como está y el
+   mismo botón aparece igual.
 
    El estado vive aquí y sobrevive a los re-renderizados de ui.js:
    si la clave es la misma y el nodo es el mismo, no se reconstruye
    nada (ni se pierde un dedo apoyado). La pausa del anfitrión
-   congela también el minijuego. Sin reglas de partida: al tocar
-   «Listo» avisa con onReady(success, score 0..1). */
+   congela también el minijuego. Sin reglas de partida. */
 (function (global) {
   "use strict";
 
@@ -33,12 +35,13 @@
 
   var SYMBOLS = ["●", "▲", "■", "◆", "✦", "☾"];
 
-  /* Objetivo de cada minijuego: al llegar, la tarea/caza queda
-     conseguida, pero se sigue jugando por puntos hasta el final. */
+  /* Objetivo de cada minijuego, pensado para completarse en unos
+     15-25 s jugando normal: al llegar, la tarea/caza queda
+     conseguida y aparece «Tarea terminada» al instante. */
   var GOALS = {
-    dormir: 5, plaza: 12, plaza2: 3, pozo: 6, pozo2: 8,
-    mercado: 3, mercado2: 6, iglesia: 3, iglesia2: 7,
-    molino: 6, molino2: 12, caza: 5
+    dormir: 7, plaza: 18, plaza2: 4, pozo: 8, pozo2: 10,
+    mercado: 3, mercado2: 8, iglesia: 4, iglesia2: 10,
+    molino: 12, molino2: 18, caza: 8
   };
   var GOAL_LABEL = {
     dormir: "Respiraciones", plaza: "Faroles", plaza2: "Rondas",
@@ -47,18 +50,18 @@
     molino: "Vueltas", molino2: "Sacos", caza: "Zarpazos"
   };
   var DONE_TEXT = {
-    dormir: "Duermes en paz. Sigue respirando por puntos.",
-    plaza: "Plaza iluminada. Sigue encendiendo faroles por puntos.",
-    plaza2: "Banderines colgados. Otra secuencia, por puntos.",
-    pozo: "Cubos llenos. Sigue llenando por puntos.",
-    pozo2: "Cubo arriba. Sigue tirando de la polea por puntos.",
-    mercado: "Monedas ordenadas. Otra secuencia, por puntos.",
-    mercado2: "Mercancía pesada. Sigue pesando por puntos.",
-    iglesia: "Velas encendidas. Otra ronda, por puntos.",
-    iglesia2: "Campanas al vuelo. Sigue tocando por puntos.",
-    molino: "Grano molido. Sigue girando la rueda por puntos.",
-    molino2: "Sacos guardados. Sigue recogiendo por puntos.",
-    caza: "La garra acierta: caza conseguida. Sigue hasta el final."
+    dormir: "Duermes en paz. Objetivo completado.",
+    plaza: "Plaza iluminada. Objetivo completado.",
+    plaza2: "Banderines colgados. Objetivo completado.",
+    pozo: "Cubos llenos. Objetivo completado.",
+    pozo2: "Cubo arriba. Objetivo completado.",
+    mercado: "Monedas ordenadas. Objetivo completado.",
+    mercado2: "Mercancía pesada. Objetivo completado.",
+    iglesia: "Velas encendidas. Objetivo completado.",
+    iglesia2: "Campanas al vuelo. Objetivo completado.",
+    molino: "Grano molido. Objetivo completado.",
+    molino2: "Sacos guardados. Objetivo completado.",
+    caza: "La garra acierta: caza conseguida."
   };
 
   function isSequence(kind) {
@@ -85,15 +88,15 @@
   }
   function holdZone(kind, done) {
     var width = kind === "dormir"
-      ? Math.max(0.13, 0.22 - done * 0.015)
-      : Math.max(0.11, 0.20 - done * 0.013);
+      ? Math.max(0.12, 0.22 - done * 0.014)
+      : Math.max(0.11, 0.20 - done * 0.011);
     var start = rnd(0.48, 0.86 - width);
     return [start, start + width];
   }
   function timingZone(kind, hits) {
     var width = kind === "caza"
-      ? Math.max(0.16, 0.24 - hits * 0.016)
-      : Math.max(0.13, 0.26 - hits * 0.015);
+      ? Math.max(0.13, 0.21 - hits * 0.012)
+      : Math.max(0.14, 0.25 - hits * 0.012);
     var center = rnd(0.22, 0.78);
     return [clamp(center - width / 2, 0.02, 0.98 - width),
             clamp(center - width / 2, 0.02, 0.98 - width) + width];
@@ -102,53 +105,54 @@
   function newState(kind) {
     var st = {
       t: 0, status: "", points: 0, streak: 0, bestStreak: 0,
-      progress: 0, goalDone: false, closed: false, reported: false,
+      progress: 0, goalDone: false, finished: false, reported: false,
       holding: false, pointerId: null, result: null
     };
     if (kind === "dormir") {
       st.value = 0; st.zone = holdZone(kind, 0);
       st.status = "Mantén pulsada la luna y suelta en la zona verde. " +
-        "Objetivo: 5 respiraciones.";
+        "Objetivo: " + GOALS.dormir + " respiraciones.";
     } else if (kind === "pozo" || kind === "mercado2") {
       st.value = 0; st.zone = holdZone(kind, 0);
       st.status = kind === "pozo"
-        ? "Mantén para llenar el cubo y suelta en la zona verde. Objetivo: 6 cubos."
-        : "Mantén para cargar la báscula y suelta en la zona verde. Objetivo: 6 pesadas.";
+        ? "Mantén para llenar el cubo y suelta en la zona verde. Objetivo: " +
+          GOALS.pozo + " cubos."
+        : "Mantén para cargar la báscula y suelta en la zona verde. Objetivo: " +
+          GOALS.mercado2 + " pesadas.";
     } else if (isSequence(kind)) {
       st.round = 0; st.phase = "show"; st.phaseT = 0;
       st.showIdx = -1; st.inputIdx = 0;
       st.sequence = makeSequence(kind, 0);
       st.status = kind === "mercado"
-        ? "Memoriza el orden de las monedas… Objetivo: 3 rondas."
+        ? "Memoriza el orden de las monedas… Objetivo: " + GOALS.mercado + " rondas."
         : kind === "plaza2"
-          ? "Memoriza el orden de los banderines… Objetivo: 3 rondas."
-          : "Mira qué velas se encienden… Objetivo: 3 rondas.";
+          ? "Memoriza el orden de los banderines… Objetivo: " + GOALS.plaza2 + " rondas."
+          : "Mira qué velas se encienden… Objetivo: " + GOALS.iglesia + " rondas.";
     } else if (isTap(kind)) {
-      st.lit = -1; st.litLeft = 0; st.misses = 0;
+      st.lit = -1; st.litLeft = 0; st.spawnLeft = 0.25; st.misses = 0;
       st.status = kind === "plaza"
-        ? "Toca el farol que se enciende. Objetivo: 12."
-        : "Toca el saco que brilla. Objetivo: 12.";
+        ? "Toca el farol que se enciende. Objetivo: " + GOALS.plaza + "."
+        : "Toca el saco que brilla. Objetivo: " + GOALS.molino2 + ".";
     } else if (kind === "molino") {
       st.angle = 0; st.total = 0; st.velocity = 0;
       st.lastPointerAngle = null; st.wheelMoved = 0;
       st.lastTurns = 0;
-      st.status = "Arrastra en círculo para girar la rueda. Objetivo: 6 vueltas.";
+      st.status = "Arrastra en círculo para girar la rueda. Objetivo: " + GOALS.molino + " vueltas.";
     } else if (isTiming(kind)) {
       st.hits = 0; st.misses = 0; st.pos = 0; st.dir = 1;
       st.zone = timingZone(kind, 0); st.pauseLeft = 0;
       st.status = kind === "caza"
-        ? "Toca para dar el zarpazo en la zona roja: 5 aciertos antes de 4 fallos."
+        ? "Toca para dar el zarpazo en la zona roja: " + GOALS.caza +
+          " aciertos antes de 4 fallos."
         : kind === "pozo2"
-          ? "Toca para tirar de la polea en la zona verde. Objetivo: 8."
-          : "Toca para hacer sonar la campana en la zona dorada. Objetivo: 7.";
+          ? "Toca para tirar de la polea en la zona verde. Objetivo: " +
+            GOALS.pozo2 + "."
+          : "Toca para hacer sonar la campana en la zona dorada. Objetivo: " +
+            GOALS.iglesia2 + ".";
     }
     return st;
   }
 
-  function levelOf() {
-    var st = active.state;
-    return 1 + Math.floor(st.progress / Math.max(1, GOALS[active.kind] / 3));
-  }
   function addPoints(base) {
     var st = active.state;
     st.streak += 1;
@@ -160,15 +164,28 @@
     st.streak = 0;
     st.points = Math.max(0, st.points - (penalty || 5));
   }
+  /* Termina el minijuego: el juego se congela y aparece el botón
+     grande «Tarea terminada» en el pie (paintFoot). */
+  function finishGame(status) {
+    var st = active.state;
+    if (st.finished) return;
+    st.finished = true;
+    st.holding = false;
+    st.pointerId = null;
+    st.lastPointerAngle = null;
+    if (status) st.status = status;
+    paint();
+  }
   function bumpProgress() {
     var st = active.state, kind = active.kind;
+    if (st.finished) return;
     st.progress += 1;
     if (!st.goalDone && st.progress >= GOALS[kind]) {
       st.goalDone = true;
       if (kind === "caza" && !st.result)
         st.result = { success: true, score: 1 };
-      st.status = DONE_TEXT[kind];
       st.points += 50;
+      finishGame(DONE_TEXT[kind]);
     }
   }
 
@@ -186,8 +203,8 @@
     return base;
   }
 
-  /* Resultado al cerrar la ventana: el objetivo manda; los puntos
-     solo redondean la nota de una tarea a medias. */
+  /* Resultado al terminar: el objetivo manda; los puntos solo
+     redondean la nota de una tarea a medias (tope de seguridad). */
   function finalResult() {
     var st = active.state, kind = active.kind;
     if (kind === "caza") {
@@ -216,30 +233,25 @@
       " · " + st.points + " puntos";
   }
 
-  function closeWindow() {
-    var st = active.state;
-    if (st.closed) return;
-    st.closed = true;
-    st.holding = false;
-    st.pointerId = null;
-    st.lastPointerAngle = null;
-    st.status = "Se acabó el tiempo para todos.";
-    paint();
+  /* Tope de seguridad: la tarea se da por terminada tal como está
+     y aparece el mismo botón «Tarea terminada». */
+  function finishAtCap() {
+    finishGame("Se acabó el tiempo. Tu tarea queda como está.");
   }
 
   /* ---------- Lógica por minijuego (dt en segundos) ---------- */
 
   function tickGame(dt) {
     var st = active.state, kind = active.kind;
-    if (st.closed) return;
+    if (st.finished) return;
     st.t += dt;
     if (isHold(kind)) {
       if (st.holding) {
         var fillSeconds = kind === "dormir"
-          ? Math.max(2.1, 3.2 - st.progress * 0.12)
+          ? Math.max(2.3, 3.4 - st.progress * 0.12)
           : kind === "pozo"
-            ? Math.max(1.5, 2.3 - st.progress * 0.1)
-            : Math.max(1.7, 2.7 - st.progress * 0.1);
+            ? Math.max(1.7, 2.9 - st.progress * 0.1)
+            : Math.max(1.9, 3.1 - st.progress * 0.1);
         st.value = clamp(st.value + dt / fillSeconds, 0, 1);
         if (st.value >= 1) {
           st.holding = false; st.value = 0; missPoints(5);
@@ -253,7 +265,7 @@
     } else if (isSequence(kind)) {
       st.phaseT += dt;
       if (st.phase === "between") {
-        if (st.phaseT >= 0.9) startSequenceRound();
+        if (st.phaseT >= 0.75) startSequenceRound();
       } else if (st.phase === "show") {
         var step = Math.max(0.38, 0.62 - st.round * 0.04);
         var idx = Math.floor(st.phaseT / step);
@@ -271,14 +283,19 @@
       }
     } else if (isTap(kind)) {
       if (st.lit < 0) {
-        var next = Math.floor(Math.random() * 8);
-        if (next === st.lastLit) next = (next + 1 + Math.floor(Math.random() * 7)) % 8;
-        st.lit = next; st.lastLit = next;
-        st.litLeft = Math.max(0.55, 1.5 - st.progress * 0.07);
+        /* Pequeña pausa entre faroles/sacos: ritmo, no espera. */
+        st.spawnLeft -= dt;
+        if (st.spawnLeft <= 0) {
+          var next = Math.floor(Math.random() * 8);
+          if (next === st.lastLit) next = (next + 1 + Math.floor(Math.random() * 7)) % 8;
+          st.lit = next; st.lastLit = next;
+          st.litLeft = Math.max(0.65, 1.35 - st.progress * 0.04);
+        }
       } else {
         st.litLeft -= dt;
         if (st.litLeft <= 0) {
-          st.lit = -1; st.misses += 1; missPoints(5);
+          st.lit = -1; st.spawnLeft = 0.4;
+          st.misses += 1; missPoints(5);
           st.status = kind === "plaza"
             ? "Ese farol se apagó. Sigue con el siguiente."
             : "Ese saco se cayó. Sigue con el siguiente.";
@@ -296,10 +313,10 @@
         st.pauseLeft -= dt;
       } else {
         var speed = kind === "caza"
-          ? Math.min(1.25, 0.75 + st.hits * 0.1)
+          ? Math.min(1.0, 0.58 + st.hits * 0.07)
           : kind === "pozo2"
-            ? Math.min(1.05, 0.5 + st.hits * 0.06)
-            : Math.min(1.1, 0.6 + st.hits * 0.07);
+            ? Math.min(0.95, 0.48 + st.hits * 0.05)
+            : Math.min(1.05, 0.55 + st.hits * 0.06);
         st.pos += st.dir * speed * dt;
         if (st.pos > 1) { st.pos = 2 - st.pos; st.dir = -1; }
         if (st.pos < 0) { st.pos = -st.pos; st.dir = 1; }
@@ -317,14 +334,13 @@
       st.sequence = makeSequence(kind, st.round);
     }
     st.phase = "show"; st.phaseT = 0; st.showIdx = -1; st.inputIdx = 0;
-    st.status = st.goalDone
-      ? "Ronda extra: memoriza…"
-      : "Ronda " + (st.round + 1) + ": memoriza…";
+    st.status = "Ronda " + (st.round + 1) + " de " + GOALS[kind] +
+      ": memoriza…";
   }
 
   function releaseHold() {
     var st = active.state, kind = active.kind;
-    if (!st.holding || st.closed) return;
+    if (!st.holding || st.finished) return;
     st.holding = false;
     if (!isHold(kind)) return;
     if (st.value >= st.zone[0] && st.value <= st.zone[1]) {
@@ -332,12 +348,12 @@
       var perfect = Math.abs(st.value - center) <= (st.zone[1] - st.zone[0]) / 4;
       addPoints(perfect ? 20 : 10);
       bumpProgress();
-      if (!st.goalDone || st.progress > GOALS[kind])
-        st.status = perfect
-          ? "¡En el centro! " + progressText() + "."
-          : kind === "dormir" ? "Bien. Otra respiración con la luna."
-            : kind === "pozo" ? "Cubo lleno. Otro más."
-            : "Peso justo. Otra pesada.";
+      if (st.finished) { paint(); return; }
+      st.status = perfect
+        ? "¡En el centro! " + progressText() + "."
+        : kind === "dormir" ? "Bien. Otra respiración con la luna."
+          : kind === "pozo" ? "Cubo lleno. Otro más."
+          : "Peso justo. Otra pesada.";
       st.zone = holdZone(kind, st.progress);
     } else {
       missPoints(5);
@@ -352,15 +368,15 @@
 
   function tapSymbol(index) {
     var st = active.state, kind = active.kind;
-    if (st.closed || st.phase !== "input") return;
+    if (st.finished || st.phase !== "input") return;
     if (index === st.sequence[st.inputIdx]) {
       st.inputIdx += 1;
       addPoints(5);
       if (st.inputIdx >= st.sequence.length) {
         st.round += 1;
         bumpProgress();
-        if (!st.goalDone || st.progress > GOALS[kind])
-          st.status = "¡Ronda completa! Mira la siguiente…";
+        if (st.finished) { paint(); return; }
+        st.status = "¡Ronda completa! Mira la siguiente…";
         st.phase = "between"; st.phaseT = 0;
       } else {
         st.status = "Bien… sigue (" + st.inputIdx + "/" +
@@ -379,12 +395,12 @@
 
   function tapLantern(index) {
     var st = active.state, kind = active.kind;
-    if (st.closed || st.lit < 0) return;
+    if (st.finished || st.lit < 0) return;
     if (index === st.lit) {
-      st.lit = -1;
+      st.lit = -1; st.spawnLeft = 0.4;
       addPoints(10);
       bumpProgress();
-      if (!st.goalDone || st.progress > GOALS[kind])
+      if (!st.finished)
         st.status = (kind === "plaza" ? "Farol encendido: " : "Saco recogido: ") +
           progressText() + ".";
     } else {
@@ -398,52 +414,46 @@
 
   function strike() {
     var st = active.state, kind = active.kind;
-    if (st.closed || st.pauseLeft > 0) return;
+    if (st.finished || st.pauseLeft > 0) return;
     if (st.pos >= st.zone[0] && st.pos <= st.zone[1]) {
       st.hits += 1;
       addPoints(kind === "caza" ? 20 : 12);
-      if (kind === "caza") {
-        if (!st.result && st.hits >= GOALS.caza) {
-          bumpProgress();
-        } else {
-          st.progress = Math.min(st.hits, GOALS.caza);
-          st.status = st.result
-            ? "Otro zarpazo. Sigue hasta que acabe el tiempo."
-            : "¡Acierta! La presa se revuelve… otra vez.";
-        }
+      if (kind === "caza" && st.hits < GOALS.caza) {
+        st.progress = st.hits;
+        st.status = "¡Acierta! La presa se revuelve… otra vez.";
       } else {
         bumpProgress();
-        if (!st.goalDone || st.progress > GOALS[kind])
-          st.status = "¡Bien! Otra vez en la zona.";
+        if (st.finished) { paint(); return; }
+        st.status = "¡Bien! Otra vez en la zona.";
       }
     } else {
       st.misses += 1; missPoints(8);
-      if (kind === "caza" && !st.result && st.misses >= 4) {
+      if (kind === "caza" && st.misses >= 4) {
+        /* Caza fallada: también termina aquí, con su botón. */
         st.result = { success: false,
                       score: clamp(st.hits / GOALS.caza * 0.7, 0, 0.7) };
-        st.status = "La presa escapa y quedan pistas. " +
-          "Sigue jugando hasta que acabe el tiempo para todos.";
-      } else {
-        st.status = kind === "caza"
-          ? (st.result ? "Falla, pero sigue: nadie debe notar nada."
-            : "¡Falla! Te quedan " + (4 - st.misses) + " fallos.")
-          : "Fuera de la zona. Otra vez.";
+        finishGame("La presa escapa y quedan pistas.");
+        paint();
+        return;
       }
+      st.status = kind === "caza"
+        ? "¡Falla! Te quedan " + (4 - st.misses) + " fallos."
+        : "Fuera de la zona. Otra vez.";
     }
     st.zone = timingZone(kind, st.hits);
-    st.pauseLeft = 0.45;
+    st.pauseLeft = 0.4;
     paint();
   }
 
   function wheelProgress() {
     var st = active.state;
     var turns = Math.floor(Math.abs(st.total) / 360);
-    while (st.lastTurns < turns) {
+    while (st.lastTurns < turns && !st.finished) {
       st.lastTurns += 1;
       addPoints(15);
       bumpProgress();
     }
-    if (!st.goalDone || st.progress > GOALS.molino)
+    if (!st.finished)
       st.status = "Girando… " + progressText() + ".";
   }
 
@@ -525,8 +535,7 @@
       '<div class="mg-head"><strong class="mg-title">' +
       esc(active.title) + "</strong>" +
       '<span class="mg-points" aria-label="Puntos"></span></div>' +
-      '<div class="mg-goal"><span class="mg-progress"></span>' +
-      '<span class="mg-level"></span></div>' +
+      '<div class="mg-goal"><span class="mg-progress"></span></div>' +
       '<div class="mg-bar" aria-hidden="true"><i></i></div>' +
       '<div class="mg-area">' + areaHtml() + "</div>" +
       '<p class="mg-status" aria-live="polite"></p>' +
@@ -537,7 +546,6 @@
       title: container.querySelector(".mg-title"),
       points: container.querySelector(".mg-points"),
       progress: container.querySelector(".mg-progress"),
-      level: container.querySelector(".mg-level"),
       bar: container.querySelector(".mg-bar i"),
       status: container.querySelector(".mg-status"),
       foot: container.querySelector(".mg-foot"),
@@ -551,18 +559,18 @@
   function paintFoot() {
     var st = active.state, foot = active.els.foot;
     if (!foot) return;
-    if (st.closed) {
+    if (st.finished) {
       if (foot.dataset.mode !== "ready") {
         foot.dataset.mode = "ready";
         foot.innerHTML =
           '<p class="mg-result">' + esc(resultText()) + "</p>" +
-          '<button type="button" class="btn btn-primary btn-action ' +
-          'mg-ready" data-mg="ready">Listo</button>';
+          '<button type="button" class="btn btn-primary btn-big ' +
+          'mg-ready" data-mg="ready">Tarea terminada</button>';
       }
     } else if (foot.dataset.mode !== "playing") {
       foot.dataset.mode = "playing";
-      foot.innerHTML = '<p class="mg-hint">Sigue jugando: el «Listo» ' +
-        "aparece cuando acabe el tiempo para todos.</p>";
+      foot.innerHTML = '<p class="mg-hint">Completa el objetivo y ' +
+        "aparecerá «Tarea terminada».</p>";
     }
   }
 
@@ -576,7 +584,6 @@
       els.points.textContent = st.points + " pts" +
         (st.streak >= 3 ? " · racha " + st.streak : "");
     if (els.progress) els.progress.textContent = progressText();
-    if (els.level) els.level.textContent = "Nivel " + levelOf();
     if (els.bar)
       els.bar.style.width =
         Math.round(clamp(st.progress / GOALS[kind], 0, 1) * 100) + "%";
@@ -624,9 +631,13 @@
           st.phase === "show" && i === st.showIdx);
       });
     } else if (kind === "iglesia") {
+      /* Breve apagado entre pasos: si una vela se repite en la
+         secuencia, se ve que son dos encendidos, no uno largo. */
+      var stepSecs = Math.max(0.38, 0.62 - st.round * 0.04);
+      var stepT = st.phaseT - st.showIdx * stepSecs;
       qa(".mg-candle").forEach(function (candle, i) {
         var lit = st.phase === "show" && st.showIdx >= 0 &&
-          st.showIdx < st.sequence.length &&
+          st.showIdx < st.sequence.length && stepT > 0.12 &&
           st.sequence[st.showIdx] === i;
         var doneInput = st.phase === "input" &&
           st.sequence.slice(0, st.inputIdx).indexOf(i) >= 0;
@@ -668,12 +679,14 @@
     var st = active.state;
     if (st.pointerId != null && event && event.pointerId != null &&
         event.pointerId !== st.pointerId) return;
+    var hadPointer = st.pointerId != null;
     st.pointerId = null;
-    if (active.kind === "molino" && st.lastPointerAngle != null) {
-      /* Toque sin arrastre: un empujón de verdad, para quien no
-         puede arrastrar en círculo. */
-      if ((st.wheelMoved || 0) < 6 && !st.closed) {
-        st.velocity = 460;
+    if (active.kind === "molino" &&
+        (hadPointer || st.lastPointerAngle != null)) {
+      /* Toque sin arrastre (también en el centro): un empujón de
+         verdad, para quien no puede arrastrar en círculo. */
+      if ((st.wheelMoved || 0) < 6 && !st.finished) {
+        st.velocity = 520;
       }
       st.lastPointerAngle = null;
       paint();
@@ -693,7 +706,7 @@
         reportReady();
         return;
       }
-      if (active.state.closed) return;
+      if (active.state.finished) return;
       if (active.cb.isPaused && active.cb.isPaused()) return;
       if (active.state.pointerId != null) return; /* un dedo manda */
       event.preventDefault();
@@ -712,7 +725,7 @@
       paint();
     };
     container.onpointermove = function (event) {
-      if (!active || active.kind !== "molino" || active.state.closed)
+      if (!active || active.kind !== "molino" || active.state.finished)
         return;
       var st = active.state;
       if (st.pointerId != null && event.pointerId !== st.pointerId)
@@ -748,14 +761,14 @@
       if (event.repeat) return;
       var action = el.dataset.mg;
       if (action === "ready") { reportReady(); return; }
-      if (active.state.closed) return;
+      if (active.state.finished) return;
       if (active.cb.isPaused && active.cb.isPaused()) return;
       if (action === "hold") active.state.holding = true;
       else if (action === "symbol") tapSymbol(Number(el.dataset.i));
       else if (action === "lantern") tapLantern(Number(el.dataset.i));
       else if (action === "strike") strike();
       else if (action === "wheel") {
-        active.state.velocity = 460;
+        active.state.velocity = 520;
       }
       paint();
     };
@@ -783,7 +796,7 @@
 
   function reportReady() {
     var st = active.state;
-    if (!st.closed || st.reported) return;
+    if (!st.finished || st.reported) return;
     st.reported = true;
     var res = finalResult();
     if (active.cb.onReady) active.cb.onReady(res.success, res.score);
@@ -799,15 +812,15 @@
       last = now;
       if (!active) return;
       if (active.cb.isPaused && active.cb.isPaused()) { paint(); return; }
-      if (!active.state.closed && active.cb.isClosed &&
-          active.cb.isClosed()) closeWindow();
+      if (!active.state.finished && active.cb.isCapReached &&
+          active.cb.isCapReached()) finishAtCap();
       tickGame(dt);
     }, 50);
   }
 
   global.Lobo = global.Lobo || {};
   global.Lobo.minigames = {
-    /* spec: {key, kind, title}; cb: {onReady, isPaused, isClosed}.
+    /* spec: {key, kind, title}; cb: {onReady, isPaused, isCapReached}.
        Si la clave y el nodo son los mismos, el juego sigue donde
        iba sin reconstruir el DOM (un dedo apoyado no se pierde). */
     attach: function (container, spec, cb) {
@@ -825,25 +838,27 @@
       ensureTicker();
       if (active.container === container &&
           container.querySelector(".mg-head")) {
-        if (active.cb.isClosed && active.cb.isClosed()) closeWindow();
+        if (active.cb.isCapReached && active.cb.isCapReached())
+          finishAtCap();
         paint();
         return;
       }
       buildDom(container);
-      if (active.cb.isClosed && active.cb.isClosed()) closeWindow();
+      if (active.cb.isCapReached && active.cb.isCapReached())
+        finishAtCap();
     },
     detach: function () { active = null; },
     isActive: function () { return !!active; },
-    /* Para la sonda de pruebas: estado y cierre sin esperar. */
+    /* Para la sonda de pruebas: estado y fin sin esperar. */
     debugState: function () {
       if (!active) return null;
       var st = active.state;
       return { kind: active.kind, progress: st.progress,
                goal: GOALS[active.kind], goalDone: st.goalDone,
-               points: st.points, closed: st.closed,
+               points: st.points, finished: st.finished,
                holding: st.holding, status: st.status,
                result: finalResult() };
     },
-    debugClose: function () { if (active) closeWindow(); }
+    debugFinishAtCap: function () { if (active) finishAtCap(); }
   };
 })(typeof window !== "undefined" ? window : globalThis);

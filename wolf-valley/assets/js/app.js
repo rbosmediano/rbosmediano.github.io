@@ -233,7 +233,7 @@
     return [A.game.phase, engine.currentStepRole(A.game) || "",
       A.game.nightNumber, A.game.hunterQueue[0] || "",
       A.game.night ? A.game.night.round || "" : "",
-      A.game.night && A.game.night.gameWindowClosed ? "gameClosed" : "",
+      A.game.night && A.game.night.gameCapReached ? "gameCap" : "",
       A.game.evidenceRound
         ? A.game.evidenceRound.currentId + ":" +
           A.game.evidenceRound.stage : "",
@@ -409,6 +409,37 @@
     timers.bots = {};
   }
 
+  /* Tiempo que tarda un bot en completar su minijuego y tocar
+     «Tarea terminada»: variado y realista, como un humano (la caza
+     y dormir, un poco antes que una tarea). Nunca espera al tope;
+     si el tope ya llegó, pulsa enseguida. */
+  function minigameBotDelay(p) {
+    var night = A.game.night;
+    if (night && night.gameCapReached)
+      return 500 + Math.random() * 1000;
+    var dest = night && night.destinations
+      ? night.destinations[p.id] || "casa" : "casa";
+    var delay;
+    if (p.alive && p.role === "lobo" &&
+        engine.huntTargetsFor(A.game, p).length)
+      delay = 13000 + Math.random() * 8000;
+    else if (dest === "casa")
+      delay = 14000 + Math.random() * 8000;
+    else
+      delay = 15000 + Math.random() * 10000;
+    /* Si se reprograma tarde (p. ej. tras una pausa), que pulse
+       antes de que la gracia del tope avance sin él. */
+    var remainingMs = A.narrationHold
+      ? A.pendingPhaseMs +
+        (A.settings.voice ? voice.estimatedRemainingMs() : 0)
+      : A.deadline ? Math.max(0, A.deadline - Date.now())
+      : A.pendingPhaseMs;
+    if (remainingMs > 0)
+      delay = Math.min(delay, Math.max(600,
+        remainingMs + config.TIMERS.nightGameGrace * 500));
+    return delay;
+  }
+
   /* Cada bot conserva su temporizador entre difusiones: reprogramar
      a todos en cada cambio hacía las rondas eternas en solitario. */
   function scheduleBots() {
@@ -422,21 +453,8 @@
         "evidenceShow", "evidenceKeep", "evidenceContinue",
         "hunterPass", "gateReady", "accuse", "suspect"]
         .indexOf(decision.kind) >= 0;
-      /* El bot juega su minijuego hasta que la ventana se cierra
-         para todos, igual que un humano: su «Listo» llega después
-         del cierre, nunca antes. */
-      var minigameDelay = 1200 + Math.random() * 1800;
-      if (decision.kind === "minigame" && A.game.night &&
-          !A.game.night.gameWindowClosed) {
-        var remainingMs = A.narrationHold
-          ? A.pendingPhaseMs +
-            (A.settings.voice ? voice.estimatedRemainingMs() : 0)
-          : A.deadline ? Math.max(0, A.deadline - Date.now())
-          : A.pendingPhaseMs;
-        minigameDelay = remainingMs + 600 + Math.random() * 2200;
-      }
       var delay = decision.kind === "minigame"
-        ? minigameDelay
+        ? minigameBotDelay(p)
         : quick ? 600 + Math.random() * 1500
         : A.game.phase === "reveal" ? 900 + Math.random() * 2200
         : A.game.phase === "vote" || A.game.phase === "runoff"
@@ -444,22 +462,16 @@
           : A.game.phase === "debate" ? 1200 + Math.random() * 4500
           : 1400 + Math.random() * 3400;
       /* Los bots esperan a que el narrador termine de anunciar la fase
-         (la bienvenida, quién despierta…) antes de actuar. */
-      if (A.settings.voice && voice.isBusy())
+         (la bienvenida, quién despierta…) antes de actuar. En el
+         minijuego no: juegan mientras suena, como los humanos. */
+      if (decision.kind !== "minigame" &&
+          A.settings.voice && voice.isBusy())
         delay += Math.min(25000, voice.estimatedRemainingMs());
       timers.bots[p.id] = setTimeout(function () {
         delete timers.bots[p.id];
         if (!A.game || A.paused) return;
         var fresh = bots.decision(A.game, p.id, Math.random);
         if (!fresh) return;
-        /* Si el anfitrión añadió tiempo, el bot sigue jugando. */
-        if (fresh.kind === "minigame" && A.game.night &&
-            A.game.night.round === 2 &&
-            !A.game.night.gameWindowClosed &&
-            (A.narrationHold || A.deadline > Date.now() + 2000)) {
-          scheduleBots();
-          return;
-        }
         applyHostAction(p.id, fresh);
       }, delay);
     });
@@ -836,7 +848,7 @@
     lastWords: "Últimas palabras dichas.",
     hunter: "Disparo hecho.",
     nightMove: "Movimiento confirmado.",
-    minigame: "Minijuego terminado.",
+    minigame: "Tarea terminada. Esperando al valle…",
     nightConfirm: "Confirmado.",
     witchDecision: "Decisión confirmada.",
     investigate: "Investigación hecha. Tu prueba es privada.",

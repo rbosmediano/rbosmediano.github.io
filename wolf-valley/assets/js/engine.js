@@ -11,7 +11,9 @@
    (dormir en casa o ir a un lugar y hacer tu movimiento privado:
    la Bruja decide ahí si salvaría y la manada vota el sabotaje),
    minijuego para todos (dormir, una de las dos tareas del lugar o
-   caza del lobo) y último movimiento de 10 s en el que nadie actúa
+   caza del lobo; al completar el objetivo aparece «Tarea terminada»
+   y, cuando todos lo tocan, se sigue sin esperar a ningún reloj) y
+   último movimiento de 10 s en el que nadie actúa
    y solo se mira lo pasivo—, caza solo a quien esté en tu lugar y
    con minijuego difícil, testigos, identidad sellada, investigación
    diurna con ronda de pruebas por turnos y muerte cinematográfica
@@ -327,7 +329,7 @@
       state.night.options = {};
       state.night.confirmed = {};
       state.night.minigames = {};   /* jugador -> resultado del minijuego */
-      state.night.gameWindowClosed = false; /* Listo solo tras la ventana */
+      state.night.gameCapReached = false; /* tope de seguridad alcanzado */
       state.night.huntAttempts = []; /* intentos de caza de los lobos */
       state.night.confirmedGame = {};
       state.night.choices2 = {};
@@ -412,13 +414,16 @@
   /* Paso 2, el minijuego: destinos cerrados. Quien no eligió duerme
      en casa, salvo los lobos: un lobo que no eligió sale a un lugar
      del valle, porque los lobos no duermen en casa. Todos juegan a
-     la vez toda la ventana: dormir, la tarea de su lugar o, si es
-     lobo y hay presa en su lugar, la caza. */
+     la vez: dormir, la tarea de su lugar o, si es lobo y hay presa
+     en su lugar, la caza. Cada objetivo se completa en unos
+     15-25 s; al completarlo aparece «Tarea terminada» y, cuando
+     todos lo han tocado, la noche sigue al instante. El reloj solo
+     es un tope de seguridad para que nadie bloquee la noche. */
   function startGameRound(state, events, rng) {
     rng = rng || Math.random;
     var night = state.night;
     night.round = 2;
-    night.gameWindowClosed = false;
+    night.gameCapReached = false;
     state.players.forEach(function (p) {
       if (!night.destinations[p.id] ||
           (p.alive && p.role === "lobo" &&
@@ -435,8 +440,7 @@
     });
     announce(state, events,
       "Moveos en silencio. Nadie debe saber dónde vais. " +
-      "Jugad vuestro minijuego por rondas hasta que acabe el tiempo " +
-      "para todos; solo entonces aparecerá «Listo».",
+      "Completad vuestra tarea y tocad «Tarea terminada».",
       "night-game");
   }
 
@@ -448,6 +452,26 @@
   function startRound3(state, events, rng) {
     var night = state.night;
     night.round = 3;
+    /* Quien no tocó «Tarea terminada» (tope + gracia agotados, o el
+       anfitrión forzó el avance) queda como no completado: nadie
+       bloquea la noche. Un lobo con presa marcada cuenta como caza
+       fallida, igual que abajo. */
+    state.players.forEach(function (p) {
+      if (night.confirmedGame[p.id]) return;
+      var dest = night.destinations[p.id] || "casa";
+      var markedPrey = p.alive && p.role === "lobo" &&
+        night.wolfVotes[p.id] &&
+        huntTargetsFor(state, p).some(function (q) {
+          return q.id === night.wolfVotes[p.id];
+        });
+      if (!night.minigames[p.id]) {
+        night.minigames[p.id] = {
+          kind: markedPrey ? "caza" : dest === "casa" ? "dormir" : "tarea",
+          place: dest, success: false, score: 0, unfinished: true
+        };
+      }
+      night.confirmedGame[p.id] = true;
+    });
     /* Lobo que marcó presa pero no terminó su minijuego de caza:
        el ataque se queda a medias y deja pistas. */
     aliveWolves(state).forEach(function (w) {
@@ -606,10 +630,8 @@
     /* El último movimiento nunca avanza antes: son 10 s de espera
        para todos y lo cierra el reloj (timeoutPhase). */
     if (night.round === 3) return false;
-    /* El minijuego llena toda su ventana: aunque alguien declare su
-       resultado antes, no se avanza hasta que el tiempo acabe para
-       todos y cada uno toque «Listo». Nadie se queda mirando. */
-    if (night.round === 2 && !night.gameWindowClosed) return false;
+    /* Minijuego: en cuanto todos han tocado «Tarea terminada» se
+       sigue al instante, sin esperar a ningún reloj. */
     var confirmed = night.round === 1 ? night.confirmed
       : night.confirmedGame;
     if (!state.players.every(function (p) { return confirmed[p.id]; }))
@@ -1648,8 +1670,8 @@
           return fail("Último movimiento: solo esperar.");
         }
         if (night.round === 2) {
-          if (night.gameWindowClosed)
-            return fail("El tiempo del minijuego acabó: toca «Listo».");
+          if (night.gameCapReached)
+            return fail("Se acabó el tiempo: toca «Tarea terminada».");
           /* Minijuego: el lobo marca presa y estilo en directo para
              coordinarse con la manada; el resto ya está jugando. */
           if (me.alive && me.role === "lobo") {
@@ -2190,13 +2212,15 @@
         if (valle(state)) {
           if (state.night.round === 1) startGameRound(state, events, rng);
           else if (state.night.round === 2) {
-            /* Fin de la ventana del minijuego: aparece «Listo» para
-               todos a la vez. Solo se sigue cuando todos lo toquen
-               (o el anfitrión fuerce desde su consola). */
-            if (force || state.night.gameWindowClosed)
+            /* Tope de seguridad del minijuego: a quien no haya
+               completado se le da la tarea por terminada y le
+               aparece «Tarea terminada». Si tras la gracia sigue
+               sin tocarlo, se avanza igual; el anfitrión también
+               puede forzar el avance desde su consola. */
+            if (force || state.night.gameCapReached)
               startRound3(state, events, rng);
             else {
-              state.night.gameWindowClosed = true;
+              state.night.gameCapReached = true;
               maybeAdvanceNight(state, events, rng);
             }
           }
@@ -2281,12 +2305,14 @@
       case "night":
         if (valle(state) && state.night && state.night.round === 3)
           return T.nightRound2; /* último movimiento: 10 s exactos */
-        if (valle(state) && state.night && state.night.round === 2 &&
-            state.night.gameWindowClosed)
-          return 0; /* ventana cerrada: esperando el «Listo» de todos */
+        if (valle(state) && state.night && state.night.round === 2)
+          /* Sin duración fija: solo el tope de seguridad y, tras
+             él, la gracia para tocar «Tarea terminada». El ritmo
+             no los recorta ni los estira. */
+          return state.night.gameCapReached
+            ? T.nightGameGrace : T.nightGameCap;
         return valle(state)
-          ? scaled(state.night && state.night.round === 2
-              ? T.nightGame : T.nightRound1, 15)
+          ? scaled(T.nightRound1, 15)
           : scaled(T.nightStep, 15);
       case "dawn":
         /* Todos despiertan: sin temporizador, solo «Listo».
@@ -2567,9 +2593,9 @@
       valleVivo: valle(state),
       nightRound: valle(state) && state.phase === "night" && state.night
         ? state.night.round : null,
-      nightGameClosed: !!(valle(state) && state.phase === "night" &&
+      nightGameCapReached: !!(valle(state) && state.phase === "night" &&
         state.night && state.night.round === 2 &&
-        state.night.gameWindowClosed),
+        state.night.gameCapReached),
       nightConfirmedCount: valle(state) && state.phase === "night" && state.night
         ? Object.keys(state.night.round === 3
             ? state.night.confirmed2

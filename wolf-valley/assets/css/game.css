@@ -1287,8 +1287,8 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
 .presented-banner { padding: 7px 10px; font-size: 0.88rem; }
 .action-zone { max-height: 42dvh; }
 
-/* ---------- v0.8.0: sospecha clara, pruebas por turnos,
-   amanecer en grande y minijuegos por rondas ---------- */
+/* ---------- v0.8.0/v0.8.1: sospecha clara, pruebas por turnos,
+   amanecer en grande y minijuegos con «Tarea terminada» ---------- */
 
 /* Sospecha en palabras dentro de la tarjeta. */
 .card-suspect-line, .card-mark-line {
@@ -1363,8 +1363,9 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   font-size: 1rem; line-height: 1.5; text-align: center;
 }
 
-/* Minijuegos por rondas: puntos, nivel, barra de objetivo y pie
-   con «Listo» solo al cerrar la ventana para todos. */
+/* Minijuegos: puntos, barra de objetivo y pie con el botón grande
+   «Tarea terminada» al completar. El hueco del pie se reserva para
+   que el área de juego no salte cuando el botón aparece. */
 .mg-points {
   font-weight: 800; color: var(--accent); white-space: nowrap;
   font-size: 0.95rem;
@@ -1372,10 +1373,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
 .mg-goal {
   display: flex; align-items: center; justify-content: space-between;
   gap: 10px; flex: none;
-}
-.mg-level {
-  font-weight: 800; color: var(--ink-soft); white-space: nowrap;
-  font-size: 0.85rem;
 }
 .mg-bar {
   flex: none; height: 8px; border-radius: 4px;
@@ -1386,7 +1383,11 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   background: var(--ok); border-radius: 4px;
   transition: width 0.25s ease;
 }
-.mg-foot { flex: none; text-align: center; }
+.mg-foot {
+  flex: none; text-align: center; min-height: 98px;
+  display: flex; flex-direction: column; align-items: stretch;
+  justify-content: center;
+}
 .mg-hint {
   margin: 0; color: var(--ink-soft); font-size: 0.86rem; line-height: 1.35;
 }
@@ -1394,7 +1395,16 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   margin: 0 0 9px; font-weight: 800; font-size: 1.05rem;
   color: var(--accent);
 }
-.mg-ready { width: 100%; }
+.mg-ready { width: 100%; margin: 0; }
+/* Espera tras «Tarea terminada»: igual para todos, centrada. */
+.ready-waiting { text-align: center; }
+.ready-waiting strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 6vw, 2.1rem); line-height: 1.15;
+}
+.ready-waiting .ready-count {
+  color: var(--accent); font-weight: 800; font-size: 1.15rem;
+}
 /* Todo el área del minijuego es táctil sin gestos del navegador. */
 .minigame, .minigame button, .mg-wheel {
   touch-action: none;

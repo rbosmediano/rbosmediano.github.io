@@ -128,7 +128,11 @@
             instruction: view.nightRound === 3
               ? "Último movimiento: solo esperar"
               : view.nightRound === 2
-                ? "Todos ocupados, en silencio"
+                ? (view.private && view.private.myNightConfirmed
+                    ? "Esperando al valle"
+                    : view.nightGameCapReached
+                      ? "Toca «Tarea terminada»"
+                      : "Completa tu tarea, en silencio")
                 : "No todos duermen…" };
         }
         var roleName = step ? config.ROLES[step].name : "";
@@ -317,7 +321,8 @@
         view.phase === "resultado" || view.phase === "reveal" ||
         view.phase === "pruebas" ||
         (view.phase === "dawn" && !view.deathsLast.length) ||
-        (view.phase === "night" && view.nightGameClosed)))
+        (view.phase === "night" && view.nightRound === 2 &&
+          !view.nightGameCapReached)))
       return '<span class="timer-text timer-gate" id="timerText">Sin prisa</span>';
     var hold = A().narrationHold && !A().paused;
     return hold
@@ -696,11 +701,27 @@
   }
 
   function nightHeadHtml(view, label) {
+    var count = view.nightRound === 2
+      ? view.nightConfirmedCount + " de " + view.players.length + " listos"
+      : view.nightConfirmedCount + "/" + view.players.length;
     return '<div class="night-head"><span class="night-round">' +
       icon("moon", "icon-tiny") + " " + esc(label) + "</span>" +
-      '<span class="board-chip">' + view.nightConfirmedCount + "/" +
-      view.players.length + "</span>" +
+      '<span class="board-chip">' + count + "</span>" +
       '<span class="timer-bar"><span id="timerBar"></span></span></div>';
+  }
+
+  /* Espera del minijuego: tranquila e igual para todos, solo
+     cuántos están listos. Sin nombres y sin decir qué ha hecho
+     cada uno (ni si ha completado, ni si ha cazado). */
+  function nightReadyWaitingHtml(view) {
+    return '<section class="night-zone night-waiting" aria-label="Esperando">' +
+      nightHeadHtml(view, "Minijuego") +
+      '<div class="waiting-moon ready-waiting">' +
+      icon("moon", "icon-lastmove") +
+      "<strong>Esperando al valle</strong>" +
+      '<p class="ready-count">' + view.nightConfirmedCount + " de " +
+      view.players.length + " listos</p>" +
+      "<p>En silencio…</p></div></section>";
   }
 
   /* Mapa ilustrado del valle: lugares como zonas con nombre centrado,
@@ -975,24 +996,7 @@
   function nightGameHtml(view) {
     var me = view.me;
     var priv = view.private || {};
-    if (priv.myNightConfirmed) {
-      var result = priv.myMinigame;
-      var text = !result ? "Minijuego terminado."
-        : result.kind === "caza"
-          ? (result.success ? "Caza conseguida. Espera en silencio."
-                            : "La presa escapó. Quedan pistas…")
-          : result.kind === "dormir"
-            ? "Duermes en paz. Espera en silencio."
-            : result.success ? "Tarea completada. Espera en silencio."
-              : "Tarea a medias. Espera en silencio.";
-      return '<section class="night-zone night-waiting" aria-label="Esperando">' +
-        nightHeadHtml(view, "Minijuego") +
-        '<div class="waiting-moon">' +
-        moonHtml("wait", text,
-          "Mantén el dedo sobre la luna · " +
-          view.nightConfirmedCount + "/" + view.players.length, true) +
-        "<p>Todos han tocado «Listo» a la vez: nadie sabe qué has hecho.</p></div></section>";
-    }
+    if (priv.myNightConfirmed) return nightReadyWaitingHtml(view);
     /* El lobo primero decide: cazar a quien esté aquí o fingir tarea. */
     if (me.alive && me.role === "lobo" && !ui.huntMode) {
       var dest = priv.myDestination || "casa";
@@ -1059,12 +1063,12 @@
         nightHeadHtml(view, "Minijuego · La caza") + body +
         '<p class="night-detail">' + icon("moon") + " Compañeros: " +
         esc(pack) + ". Solo una caza cobra por noche.</p>" +
-        (view.nightGameClosed
+        (view.nightGameCapReached
           ? '<p class="night-detail">' + icon("espera") +
-            " Se acabó el tiempo para todos.</p>" +
-            '<button type="button" class="btn btn-primary btn-action ' +
-            'btn-listo" data-action="night-game-ready">' +
-            icon("check") + " Listo</button>"
+            " Se acabó el tiempo.</p>" +
+            '<button type="button" class="btn btn-primary btn-big ' +
+            'mg-ready" data-action="night-game-ready">' +
+            "Tarea terminada</button>"
           : "") +
         "</section>";
     }
@@ -1127,9 +1131,9 @@
   function nightScreenHtml(view) {
     if (!view.me) {
       if (view.nightRound === 3) return nightRound3Html(view);
-      var label = view.nightRound === 2 ? "Minijuego" : "Medianoche";
+      if (view.nightRound === 2) return nightReadyWaitingHtml(view);
       return '<section class="night-zone night-waiting">' +
-        nightHeadHtml(view, label) +
+        nightHeadHtml(view, "Medianoche") +
         '<div class="waiting-moon">' +
         moonHtml("wait", "El valle se mueve en silencio",
           view.nightConfirmedCount + "/" + view.players.length +
@@ -2167,7 +2171,9 @@
       btn("voice-toggle", "speaker",
         "Voz " + (a.settings.voice ? "sí" : "no"), false) +
       btn("force", "skip",
-        view && view.gate ? "Forzar avance" : "Saltar fase", over) +
+        view && (view.gate ||
+          (view.phase === "night" && view.nightRound === 2))
+          ? "Forzar avance" : "Saltar fase", over) +
       btn("end", "stop", "Terminar partida", false, true) +
       "</div>" +
       '<button type="button" class="btn btn-primary btn-action" ' +
@@ -2543,7 +2549,7 @@
         step("moon", "De noche: el mapa",
           "Elige dormir en casa (seguro) o ir a un lugar. Los lobos no duermen en casa. Nadie sabe dónde está quién.") +
         step("plaza", "Minijuegos",
-          "Por rondas, con puntos. Todos jugáis el mismo tiempo: el «Listo» sale para todos a la vez al final.") +
+          "Completa tu objetivo y toca «Tarea terminada». Cuando todos estén listos, el juego sigue.") +
         step("lobo", "La caza",
           "El lobo solo caza a quien esté en su lugar, y debe acertar su minijuego. Si falla, quedan pistas.") +
         step("espera", "Último movimiento",
@@ -2588,8 +2594,11 @@
     return '<div class="modal-backdrop" data-action="close-modal">' +
       '<div class="modal" role="dialog" aria-label="Novedades">' +
         "<h2>Novedades</h2>" +
-        version(config.VERSION + " — Sin tiempo muerto", [
-          "Minijuegos por rondas, con puntos y niveles. Nadie termina antes: el «Listo» sale para todos a la vez.",
+        version(config.VERSION + " — Tarea terminada", [
+          "Los minijuegos ya no duran toda la noche: al completarlos aparece «Tarea terminada» y, cuando todos estén listos, el juego sigue."
+        ]) +
+        version("v0.8.0 — Sin tiempo muerto", [
+          "Minijuegos con puntos. Sospechar, pruebas y amanecer, más claros.",
           "Sospechar es claro: marcas a una persona en el debate y se ve cuántos sospechan de cada tarjeta.",
           "Las pruebas se muestran por turnos, antes del debate y sin tiempo.",
           "Los lobos no duermen en casa.",
@@ -2971,9 +2980,10 @@
   }
 
   /* El minijuego vive en minigames.js y sobrevive a los
-     re-renderizados con su mismo nodo. Juega por rondas hasta que
-     el anfitrión cierra la ventana para todos (nightGameClosed);
-     solo entonces aparece «Listo» y onReady manda el resultado. */
+     re-renderizados con su mismo nodo. Al completar el objetivo
+     aparece «Tarea terminada» y onReady manda el resultado; el
+     tope de seguridad del anfitrión (nightGameCapReached) lo da
+     por terminado tal como esté. */
   function attachMinigame() {
     var el = root ? root.querySelector("[data-minigame]") : null;
     if (!el || !global.Lobo.minigames) return;
@@ -2982,10 +2992,10 @@
       title: el.dataset.title
     }, {
       isPaused: function () { return A().paused; },
-      isClosed: function () {
+      isCapReached: function () {
         var view = A().view;
         return !!(view && view.phase === "night" &&
-          view.nightRound === 2 && view.nightGameClosed);
+          view.nightRound === 2 && view.nightGameCapReached);
       },
       onReady: function (success, score) {
         var view = A().view;
@@ -3021,10 +3031,23 @@
       if (bar) bar.style.transform = "scaleX(0)";
       return;
     }
+    if (a.view.phase === "night" && a.view.nightRound === 2 &&
+        !a.view.nightGameCapReached) {
+      /* Minijuego sin cuenta atrás: la barra marca cuántos están
+         listos, no un reloj que haya que llenar. */
+      texts.forEach(function (el) {
+        if (el.id === "timerText") el.textContent = "Sin prisa";
+      });
+      if (bar) {
+        var total = a.view.players.length || 1;
+        bar.style.transform = "scaleX(" +
+          Math.min(1, a.view.nightConfirmedCount / total).toFixed(3) + ")";
+      }
+      return;
+    }
     if (a.view.phase === "reveal" || a.view.phase === "interrogation" ||
         a.view.phase === "resultado" || a.view.phase === "pruebas" ||
-        (a.view.phase === "dawn" && !a.view.deathsLast.length) ||
-        (a.view.phase === "night" && a.view.nightGameClosed)) {
+        (a.view.phase === "dawn" && !a.view.deathsLast.length)) {
       texts.forEach(function (el) {
         if (el.id === "timerText") el.textContent = "Sin prisa";
       });
@@ -3167,9 +3190,14 @@
         app().act({ kind: "evidenceContinue" });
         break;
       case "night-game-ready":
-        /* El lobo seguía eligiendo presa cuando acabó el tiempo:
-           su Listo confirma que no caza esta noche. */
-        app().act({ kind: "minigame", hunt: false,
+        /* El lobo seguía eligiendo cuando llegó el tope: si ya
+           había marcado presa, la caza queda fallida y deja
+           pistas; si no, simplemente no caza esta noche. */
+        app().act({ kind: "minigame",
+                    hunt: !!ui.selectedTarget,
+                    target: ui.selectedTarget || null,
+                    option: ui.selectedTarget
+                      ? (ui.selectedOption || "sigilosa") : null,
                     success: false, score: 0 });
         break;
       case "witch-save-toggle": {
@@ -3252,6 +3280,13 @@
         break;
       case "hunt-mode":
         ui.huntMode = id;
+        if (id === "tarea" && ui.selectedTarget) {
+          /* Fingir la tarea cancela la presa marcada: no hay caza
+             a medias escondida tras la tarea. */
+          ui.selectedTarget = null;
+          app().act({ kind: "nightChoice", target: null,
+                      option: ui.selectedOption || "sigilosa" });
+        }
         render();
         break;
       case "sabotage-select":

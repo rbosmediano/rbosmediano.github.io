@@ -1,7 +1,6 @@
-# Wolf Valley — El juego del lobo · v0.8.0 (vista previa)
+# Wolf Valley — El juego del lobo · v0.8.1
 
-Jugar: https://rbosmediano.github.io/wolf-valley/ (allí sigue la
-v0.7.3 publicada; la v0.8.0 está solo en vista previa, sin subir).
+Jugar: https://rbosmediano.github.io/wolf-valley/
 
 Juego social tipo Hombres Lobo para 4–12 jugadores, pensado para
 jugar en persona alrededor de una mesa: cada uno con su móvil y el
@@ -49,7 +48,7 @@ todos los que deben, con cuántos faltan, y se sigue cuando están
 todos. El amanecer sin muertes no tiene temporizador: solo «Listo».
 La ronda de pruebas tampoco tiene reloj. El anfitrión puede forzar
 el avance desde su consola. El pase automático queda solo donde
-hace falta: fin de la noche, cierre de la ventana de minijuegos,
+hace falta: fin de la noche, tope de seguridad del minijuego,
 último movimiento de 10 s, cuenta atrás, amanecer con muerte
 (nombre enorme a pantalla completa y avance tras su barra) y
 secuencias cinematográficas (últimas palabras con su barra, carta
@@ -68,18 +67,24 @@ para terminar; los demás ven que está hablando.
   veneno y decidir si salvaría si atacan a alguien), manada (vota el
   sabotaje), fantasma (susurro o tarea). Aldeano y Cazador ya no
   vigilan a nadie. Confirmación manteniendo el dedo sobre la luna.
-- **Minijuego (60 s):** todos ocupados el mismo tiempo, misma
-  carcasa, **por rondas con puntos, niveles y dificultad creciente**.
+- **Minijuego (sin duración fija):** misma carcasa para todos y un
+  objetivo claro completable en unos **15-25 s** (dormir incluido).
   Dormir es siempre respirar con la luna. Cada lugar tiene **dos
   minijuegos** que se alternan por noche (faroles/banderines,
   cubos/polea, monedas/báscula, velas/campana, rueda/sacos).
-  Completar el objetivo no termina nada: se sigue con rondas extra
-  hasta que el tiempo acabe para todos, y solo entonces aparece
-  «Listo» en todas las pantallas a la vez. Nadie termina antes y se
-  queda mirando. Completar suma 2, a medias 1 (objetivo: 3 por
-  jugador no lobo). La caza fija su resultado al conseguirla
-  (5 zarpazos) o fallarla (4 fallos), pero el lobo sigue jugando
-  rondas extra igual que el resto.
+  Completar es completar, sin rondas extra: al llegar al objetivo
+  aparece enseguida el botón grande **«Tarea terminada»**; al
+  tocarlo, espera tranquila e igual para todos con «X de Y listos»
+  (sin nombres) y, cuando todos estén listos, el juego sigue al
+  instante, sin esperar a ningún reloj. Los puntos acompañan sin
+  alargar. Tope de seguridad: a los 45 s la tarea de quien no haya
+  completado se da por terminada tal como está y le aparece el
+  mismo botón; si tras 8 s de gracia no lo toca, se avanza igual
+  (queda como no completado) y el anfitrión puede forzar el avance
+  desde su consola. Los bots completan y pulsan en tiempos
+  variados realistas. Completar suma 2, a medias 1 (objetivo: 3 por
+  jugador no lobo). La caza termina al conseguirla (8 zarpazos) o
+  fallarla (4 fallos), con el mismo botón.
 - **Privacidad de ubicación:** nadie sabe dónde está quién. Solo el
   lobo, al entrar en su lugar, sabe cuántas personas hay allí y
   quiénes son (solo de ese lugar). Ningún otro cliente recibe
@@ -217,14 +222,14 @@ assets/
                             transporte de sala cifrado AES-GCM.
     ui-components.js        Iconos dibujados, escape de texto, avatares
                             y chips de composición.
-    minigames.js            Minijuegos nocturnos con la misma carcasa,
-                            por rondas con puntos y niveles: dormir
-                            (respirar con la luna), dos tareas por
-                            lugar y caza del lobo. Llenan toda la
-                            ventana; el «Listo» aparece solo al
-                            cerrarse para todos. Estado propio y nodo
-                            DOM conservado entre difusiones; la pausa
-                            del anfitrión los congela.
+    minigames.js            Minijuegos nocturnos con la misma carcasa
+                            y objetivo de 15-25 s: dormir (respirar
+                            con la luna), dos tareas por lugar y caza
+                            del lobo. Al completar aparece «Tarea
+                            terminada»; el tope de seguridad lo da
+                            por terminado tal como esté. Estado propio
+                            y nodo DOM conservado entre difusiones;
+                            la pausa del anfitrión los congela.
     ui.js                   Pantallas presenciales (portada, lobby,
                             tablero, noche camuflada, investigación,
                             muerte cinematográfica, dormir/despertar
