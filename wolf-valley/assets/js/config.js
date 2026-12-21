@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.8.1";
+  var VERSION = "v0.8.2";
   var MIN_PLAYERS = 4;
   var MAX_PLAYERS = 12;
 

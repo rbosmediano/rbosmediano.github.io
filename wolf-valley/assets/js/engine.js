@@ -338,7 +338,8 @@
       announce(state, events,
         (prefix || "") + "La noche " + state.nightNumber +
         " cae sobre Wolf Valley. No todos duermen… " +
-        "Elegid: dormir en casa o salir al valle.",
+        "Elegid dónde iréis... " +
+        "¿O... os quedaréis en casa... a salvo?",
         "night", { nightNumber: state.nightNumber, simultaneous: true });
       return;
     }

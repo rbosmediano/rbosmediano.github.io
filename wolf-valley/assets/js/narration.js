@@ -90,7 +90,8 @@
     { id: "acusar", file: "acusar.mp3", duration: 3.96, text: "Hora de acusar. Señalad a una persona... para que hable." },
     { id: "resultado-pista", file: "resultado-pista.mp3", duration: 3.96, text: "Esto es lo que habéis encontrado. Leed vuestra pista." },
     { id: "revelar-pruebas", file: "revelar-pruebas.mp3", duration: 3.49, text: "Por turnos... mostrad vuestras pruebas." },
-    { id: "debate-empieza", file: "debate-empieza.mp3", duration: 2.99, text: "Ahora... que hable el pueblo." }
+    { id: "debate-empieza", file: "debate-empieza.mp3", duration: 2.99, text: "Ahora... que hable el pueblo." },
+    { id: "elegid-donde", file: "elegid-donde.mp3", duration: 6.08, text: "Elegid dónde iréis... ¿O... os quedaréis en casa... a salvo?" }
   ];
 
   var byId = {};
@@ -144,10 +145,15 @@
       case "start": ids = ["inicio-bienvenida", "inicio-roles"]; break;
       case "countdown": ids = ["cuenta-atras"]; break;
       case "night":
-        /* Solo el clip de la noche: ya dice «el pueblo duerme…
-           pero no todos». Añadir «no todos duermen» repetía la
-           misma idea dos veces seguidas. */
+        /* El clip de la noche ya dice «el pueblo duerme… pero no
+           todos» (no se añade «no todos duermen», que repetía la
+           idea). En modo mapa suena justo después, en la misma
+           cola, la pregunta de dónde ir; en clásico no, porque
+           allí cada rol despierta por turnos. La puerta de
+           narración de app.js espera a que acaben ambos clips
+           antes de arrancar el temporizador de elección. */
         ids = [nightClip(event.nightNumber)];
+        if (event.simultaneous) ids.push("elegid-donde");
         break;
       case "night-game": ids = ["mapa-noche"]; break;
       case "night2": ids = ["madrugada"]; break;

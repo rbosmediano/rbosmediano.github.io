@@ -2594,7 +2594,10 @@
     return '<div class="modal-backdrop" data-action="close-modal">' +
       '<div class="modal" role="dialog" aria-label="Novedades">' +
         "<h2>Novedades</h2>" +
-        version(config.VERSION + " — Tarea terminada", [
+        version(config.VERSION + " — Elegid dónde iréis", [
+          "Al caer la noche, el narrador pregunta: «Elegid dónde iréis... ¿O... os quedaréis en casa... a salvo?»"
+        ]) +
+        version("v0.8.1 — Tarea terminada", [
           "Los minijuegos ya no duran toda la noche: al completarlos aparece «Tarea terminada» y, cuando todos estén listos, el juego sigue."
         ]) +
         version("v0.8.0 — Sin tiempo muerto", [

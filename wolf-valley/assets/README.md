@@ -1,4 +1,4 @@
-# Wolf Valley — El juego del lobo · v0.8.1
+# Wolf Valley — El juego del lobo · v0.8.2
 
 Jugar: https://rbosmediano.github.io/wolf-valley/
 
@@ -23,8 +23,8 @@ y el reparto no tiene temporizador: cada uno mira su carta de abajo
 cuando están todos, suena la
 cuenta atrás grabada antes de que caiga la noche. El anfitrión elige
 ritmo Tranquilo / Normal / Rápido. Todos los anuncios públicos
-tienen clip grabado (81 en total, incluidos revelar pruebas y el
-inicio del debate).
+tienen clip grabado (82 en total, incluida la pregunta de dónde
+ir al caer la noche en modo mapa).
 
 ## «No todos duermen» (modo principal) y botón Listo
 
@@ -102,9 +102,12 @@ para terminar; los demás ven que está hablando.
   preparó el veneno se usa, y si dijo que salvaría, salva sin saber
   a quién hasta el amanecer).
 - **Narración sin repeticiones:** la noche suena una sola vez (el
-  clip ya dice «pero no todos»; no se añade «no todos duermen»), el
-  amanecer no se repite en la carta que cae y el disparo del Cazador
-  no suena dos veces.
+  clip ya dice «pero no todos»; no se añade «no todos duermen») y en
+  modo mapa le sigue en la misma cola «Elegís dónde iréis...
+  ¿O... os quedaréis en casa... a salvo?»; el temporizador de
+  elección no arranca hasta que acaban ambos clips y en clásico esa
+  pregunta no suena. El amanecer no se repite en la carta que cae y
+  el disparo del Cazador no suena dos veces.
 - **Investigación y resultado:** elegir investigación (examinar el
   lugar, preguntar a testigos o autopsia), leer tu pista en su
   pantalla y tocar «Listo».
@@ -159,7 +162,7 @@ assets/
                             muerte cinematográfica y hoja del
                             anfitrión. Sin scroll fuera de ventanas.
   audio/
-    narration/              81 clips MP3 mono de la narración grabada:
+    narration/              82 clips MP3 mono de la narración grabada:
                             bienvenida, roles, cuenta atrás, noches
                             1–12 y genérica, mapa nocturno y madrugada,
                             despertar/dormir de cada rol (solo modo
@@ -169,11 +172,12 @@ assets/
                             y su resultado por poder, giro de carta,
                             identidad sellada y revelada, sabotaje
                             (genérico y por tipo), tareas completadas,
-                            no todos duermen, casi-ataque, caza
+                            no todos duermen, elegís dónde iréis,
+                            casi-ataque, caza
                             fallida, testigo, interrogatorio, debate,
                             votación, Cazador, finales y prueba de voz.
                             Sin nombres de jugadores.
-    narration-data/         Los mismos 81 clips, uno por archivo
+    narration-data/         Los mismos 82 clips, uno por archivo
                             .js codificado en base64: es lo que el
                             navegador del anfitrión descarga y
                             decodifica para reproducir (los
