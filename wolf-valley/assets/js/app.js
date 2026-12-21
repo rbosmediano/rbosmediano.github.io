@@ -1,0 +1,1065 @@
+/* Wolf Valley — controlador: anfitrión autoritativo, invitados,
+   bots, temporizadores y sincronización. La interfaz vive en ui.js y
+   las reglas en engine.js. Solo el anfitrión anuncia en voz alta, y
+   solo los anuncios públicos que genera el motor. */
+(function (global) {
+  "use strict";
+  var config = global.Lobo.config;
+  var engine = global.Lobo.engine;
+  var bots = global.Lobo.bots;
+  var net = global.Lobo.net;
+  var voice = global.Lobo.voice;
+  var ambient = global.Lobo.ambient;
+
+  var LS_ID = "wolf-valley-player-id";
+  var LS_NAME = "wolf-valley-name";
+  var LS_SESSION = "wolf-valley-session";
+  var LS_VALLE = "wolf-valley-valle-vivo";
+  var LS_PACE = "wolf-valley-pace";
+  var LS_DEBATE = "wolf-valley-debate-seconds";
+
+  function store(key, value) {
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    } catch (e) {}
+  }
+  function read(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  var A = {
+    screen: "home",            /* home|lobby|game */
+    role: null,                /* host|guest */
+    playerId: read(LS_ID) || ("p-" + net.randomId(10).toLowerCase()),
+    name: read(LS_NAME) || "",
+    code: "",
+    transport: null,
+    connStatus: "connecting",
+    hostLastSeen: 0,
+    firstHostSeen: 0,
+    hostConflict: false,
+    welcomed: false,
+    seatToken: null,
+    lobby: null,               /* vista de lobby (común a todos) */
+    view: null,                /* vista privada de partida */
+    deadline: 0,
+    narrationHold: false,      /* el reloj espera a que acabe el clip */
+    pendingPhaseMs: 0,
+    phaseTotalMs: 0,
+    actionNote: null,          /* confirmación visual inmediata */
+    paused: false,
+    pausedRemainingMs: 0,
+    toast: null,
+    matchId: 0,
+    resumeSession: null,
+    /* Solo anfitrión: */
+    seats: [],                 /* [{id,name,kind:host|guest|bot,connected}] */
+    game: null,
+    settings: { hostPlays: true, voice: true, ambient: ambient.isEnabled(),
+                debateSeconds: Number(read(LS_DEBATE)) || config.TIMERS.debateDefault,
+                valleVivo: read(LS_VALLE) !== "0",
+                pace: config.PACES[read(LS_PACE)] ? read(LS_PACE) : "normal" },
+    displayAnnouncement: ""
+  };
+  store(LS_ID, A.playerId);
+  /* Enlace con ?sala=CODIGO: el código llega ya puesto para unirse. */
+  try {
+    var salaParam = new URLSearchParams(global.location.search).get("sala");
+    if (salaParam && net.isValidCode(net.normalizeCode(salaParam)))
+      A.code = net.normalizeCode(salaParam);
+  } catch (e) {}
+  try {
+    var saved = JSON.parse(read(LS_SESSION) || "null");
+    if (saved && saved.code && saved.role === "guest") A.resumeSession = saved;
+  } catch (e) {}
+
+  var timers = {
+    phase: null, debateWarning: null, heartbeat: null, sync: null,
+    presence: null, hello: null, ping: null, hostWatch: null,
+    bots: {}, toast: null, gate: null, deferred: null
+  };
+  var deferredActions = [];    /* completarían la fase durante un clip */
+  var gateCapAt = 0;
+  var lastSeen = {};           /* anfitrión: playerId -> ts */
+  var phaseKey = "";
+  var debateWarned = false;    /* aviso de fin de debate ya sonado */
+
+  function render() { if (global.Lobo.ui) global.Lobo.ui.render(); }
+
+  /* Las voces del dispositivo pueden llegar tarde (iPhone/Chrome):
+     al aparecer, el selector del lobby se repinta con ellas. */
+  voice.onVoicesChanged(function () {
+    if (A.role === "host" && A.screen === "lobby") render();
+  });
+
+  /* Ambiente según la fase, solo en el móvil del anfitrión: viento
+     nocturno de noche, casi nada de día. */
+  function ambientModeForPhase(phase, winner) {
+    if (phase === "night" || phase === "reveal" ||
+        phase === "cinematic" || phase === "lastwords") return "night";
+    if (phase === "over") return winner === "lobos" ? "night" : "day";
+    return "day";
+  }
+  function syncAmbient() {
+    if (A.role !== "host") return;
+    ambient.setAudible(A.settings.voice);
+    if (!A.settings.voice || !A.settings.ambient) return;
+    var mode = A.game
+      ? ambientModeForPhase(A.game.phase, A.game.winner) : "lobby";
+    if (ambient.isUnlocked()) ambient.start(mode);
+    else ambient.setMode(mode);
+  }
+
+  function toast(text) {
+    A.toast = { text: text, id: Date.now() };
+    render();
+    if (timers.toast) clearTimeout(timers.toast);
+    timers.toast = setTimeout(function () { A.toast = null; render(); }, 4000);
+  }
+
+  function cleanName(name, fallback) {
+    var n = String(name || "").replace(/\s+/g, " ").trim().slice(0, 16);
+    return n || fallback || "Jugador";
+  }
+
+  function uniqueName(base) {
+    var taken = {};
+    A.seats.forEach(function (s) { taken[s.name.toLowerCase()] = true; });
+    if (!taken[base.toLowerCase()]) return base;
+    for (var i = 2; i < 30; i++) {
+      var candidate = base + " " + i;
+      if (!taken[candidate.toLowerCase()]) return candidate;
+    }
+    return base;
+  }
+
+  /* ---------- Lobby (anfitrión) ---------- */
+
+  function playingSeats() {
+    return A.seats.filter(function (s) {
+      return s.kind !== "host" || A.settings.hostPlays;
+    });
+  }
+
+  function lobbyView() {
+    var count = playingSeats().length;
+    return {
+      code: A.code,
+      hostName: A.name,
+      players: A.seats.map(function (s) {
+        return {
+          id: s.id, name: s.name, kind: s.kind,
+          isBot: s.kind === "bot",
+          isHost: s.kind === "host",
+          plays: s.kind !== "host" || A.settings.hostPlays,
+          connected: s.connected !== false
+        };
+      }),
+      seatsCount: count,
+      composition: engine.compositionList(
+        Math.max(config.MIN_PLAYERS, Math.min(config.MAX_PLAYERS, count))),
+      settings: {
+        hostPlays: A.settings.hostPlays,
+        debateSeconds: A.settings.debateSeconds,
+        valleVivo: A.settings.valleVivo,
+        pace: A.settings.pace
+      },
+      started: !!A.game
+    };
+  }
+
+  function broadcastLobby() {
+    A.lobby = lobbyView();
+    if (A.transport) {
+      A.seats.forEach(function (s) {
+        if (s.kind === "guest")
+          A.transport.sendTo(s.id, { t: "lobby", lobby: A.lobby });
+      });
+    }
+    render();
+  }
+
+  /* ---------- Partida (anfitrión) ---------- */
+
+  function syncConnected() {
+    if (!A.game) return;
+    A.game.players.forEach(function (p) {
+      var seat = A.seats.filter(function (s) { return s.id === p.id; })[0];
+      if (seat) p.connected = seat.connected !== false;
+    });
+  }
+
+  function hostView() {
+    syncConnected();
+    var view = engine.viewFor(A.game,
+      A.settings.hostPlays ? A.playerId : null,
+      { narrator: !A.settings.hostPlays });
+    view.deadline = A.deadline;
+    view.narrationHold = A.narrationHold;
+    view.phaseTotalMs = A.phaseTotalMs;
+    view.paused = A.paused;
+    view.pausedRemainingMs = A.pausedRemainingMs;
+    view.announcement = A.displayAnnouncement || view.announcement;
+    view.code = A.code;
+    view.hostName = A.name;
+    view.hostId = A.playerId;
+    view.matchId = A.matchId;
+    return view;
+  }
+
+  function broadcastGame() {
+    if (!A.game) return;
+    syncConnected();
+    A.view = hostView();
+    if (A.transport) {
+      A.seats.forEach(function (s) {
+        if (s.kind !== "guest") return;
+        var view = engine.viewFor(A.game, s.id, {});
+        view.deadline = A.deadline;
+        view.narrationHold = A.narrationHold;
+        view.phaseTotalMs = A.phaseTotalMs;
+        view.paused = A.paused;
+        view.pausedRemainingMs = A.pausedRemainingMs;
+        view.announcement = A.displayAnnouncement || view.announcement;
+        view.code = A.code;
+        view.hostName = A.name;
+        view.hostId = A.playerId;
+        view.matchId = A.matchId;
+        A.transport.sendTo(s.id, { t: "view", view: view });
+      });
+    }
+    render();
+  }
+
+  function currentPhaseKey() {
+    if (!A.game) return "";
+    return [A.game.phase, engine.currentStepRole(A.game) || "",
+      A.game.nightNumber, A.game.hunterQueue[0] || "",
+      A.game.night ? A.game.night.round || "" : "",
+      A.game.deathCurrent ? A.game.deathCurrent.id : "",
+      A.game.gate ? "gate" + A.game.gate.id : "",
+      (A.game.runoffCandidates || []).join(",")].join("|");
+  }
+
+  function schedulePhaseTimer(ms) {
+    if (timers.phase) clearTimeout(timers.phase);
+    timers.phase = null;
+    if (!ms || ms <= 0) return;
+    timers.phase = setTimeout(function () {
+      timers.phase = null;
+      if (!A.game || A.paused) return;
+      var res = engine.timeoutPhase(A.game, Math.random);
+      afterTransition(res.events);
+    }, ms);
+  }
+
+  /* La narración manda sobre el reloj: el temporizador de la fase
+     no arranca hasta que el clip del narrador termina. Mientras
+     tanto la instrucción se ve y el centro dice «Escucha al
+     narrador…». Repetir el anuncio no toca el reloj. */
+  function narrationBusy() {
+    return A.settings.voice && voice.isBusy();
+  }
+  function stopGate() {
+    if (timers.gate) { clearInterval(timers.gate); timers.gate = null; }
+  }
+  function openGate() {
+    stopGate();
+    A.narrationHold = false;
+    if (A.game && !A.paused && A.pendingPhaseMs > 0) {
+      var ms = A.pendingPhaseMs;
+      A.pendingPhaseMs = 0;
+      A.deadline = Date.now() + ms;
+      schedulePhaseTimer(ms);
+      scheduleDebateWarning(ms);
+    }
+    broadcastGame();
+    /* Quien completó la fase durante el clip avanza ahora, con un
+       segundo de respiro tras la última palabra. */
+    if (deferredActions.length && !timers.deferred) {
+      timers.deferred = setTimeout(function () {
+        timers.deferred = null;
+        var pending = deferredActions;
+        deferredActions = [];
+        pending.forEach(function (item) {
+          if (!A.game) return;
+          if (A.paused) { deferredActions.push(item); return; }
+          var res = engine.applyAction(A.game, item.playerId,
+            item.action, Math.random);
+          if (res.ok) afterTransition(res.events);
+        });
+        scheduleBots();
+      }, 1000);
+    }
+  }
+  function startNarrationGate() {
+    stopGate();
+    if (!A.game || A.pendingPhaseMs <= 0) {
+      A.narrationHold = false;
+      return;
+    }
+    if (!narrationBusy()) { openGate(); return; }
+    A.narrationHold = true;
+    /* Red de seguridad: si un clip se atasca, el reloj arranca igual. */
+    gateCapAt = Date.now() + voice.estimatedRemainingMs() + 10000;
+    timers.gate = setInterval(function () {
+      if (!A.game) { stopGate(); return; }
+      if (A.paused) return;
+      if (!narrationBusy() || Date.now() > gateCapAt) openGate();
+    }, 150);
+  }
+
+  /* Aviso grabado a 30 s del fin del debate: el reloj se congela
+     mientras suena y sigue después donde iba. */
+  function scheduleDebateWarning(remainingMs) {
+    if (timers.debateWarning) clearTimeout(timers.debateWarning);
+    timers.debateWarning = null;
+    if (!A.game || A.game.phase !== "debate" || debateWarned) return;
+    if (remainingMs <= 35000) return;
+    timers.debateWarning = setTimeout(function () {
+      timers.debateWarning = null;
+      if (!A.game || A.game.phase !== "debate" || A.paused ||
+          !A.settings.voice) return;
+      if (voice.playClip("debate-final", { onlyIfIdle: true })) {
+        debateWarned = true;
+        A.pendingPhaseMs = Math.max(0, A.deadline - Date.now());
+        A.deadline = 0;
+        if (timers.phase) clearTimeout(timers.phase);
+        timers.phase = null;
+        startNarrationGate();
+        broadcastGame();
+      }
+    }, remainingMs - 30000);
+  }
+
+  /* Tras cada cambio del motor: anunciar en voz alta (solo aquí, en el
+     móvil del anfitrión), reprogramar temporizador y bots, difundir
+     la vista privada de cada jugador. */
+  function afterTransition(events) {
+    var key = currentPhaseKey();
+    var phaseChanged = key !== phaseKey;
+    /* Campana grave al amanecer, en el interrogatorio y al cerrar la
+       votación; la voz espera un instante para no pisarla. */
+    var bellNow = phaseChanged && A.game &&
+      (A.game.phase === "dawn" || A.game.phase === "verdict" ||
+       A.game.phase === "interrogation" || A.game.phase === "lastwords" ||
+       A.game.phase === "cinematic");
+    if (events && events.length) {
+      A.displayAnnouncement = events.map(function (e) { return e.text; }).join(" ");
+      if (bellNow && A.settings.voice && A.settings.ambient) ambient.bell();
+      events.forEach(function (e, i) {
+        voice.announce(e, { delayMs: bellNow && i === 0 ? 900 : 0 });
+      });
+    }
+    if (phaseChanged) {
+      syncAmbient();
+      phaseKey = key;
+      debateWarned = false;
+      A.actionNote = null;
+      if (timers.phase) clearTimeout(timers.phase);
+      timers.phase = null;
+      if (timers.debateWarning) clearTimeout(timers.debateWarning);
+      timers.debateWarning = null;
+      var seconds = engine.phaseDuration(A.game);
+      A.phaseTotalMs = seconds * 1000;
+      A.pendingPhaseMs = seconds * 1000;
+      A.deadline = 0;
+      if (A.game.gate) {
+        /* Puerta «Listo» abierta (o resultado): sin reloj, se sigue
+           cuando todos toquen «Listo» o el anfitrión fuerce. */
+        A.pendingPhaseMs = 0;
+        A.narrationHold = false;
+        stopGate();
+      } else if (seconds > 0) {
+        /* El reloj espera a que el narrador termine de hablar. */
+        startNarrationGate();
+      } else { A.narrationHold = false; stopGate(); }
+    }
+    /* Presentar una prueba suena en el debate: el reloj se alarga
+       lo que dura el clip para que nadie pierda tiempo de debate. */
+    if (!phaseChanged && events && events.some(function (e) {
+      return e.presented;
+    }) && A.deadline && !A.paused) {
+      A.deadline += 4500;
+      A.phaseTotalMs += 4500;
+      schedulePhaseTimer(Math.max(0, A.deadline - Date.now()));
+    }
+    broadcastGame();
+    scheduleBots();
+  }
+
+  /* Aplicar una acción en el anfitrión. Si completaría la fase
+     mientras suena un clip, se difiere hasta que el clip termine
+     (+1 s de respiro en openGate): nadie se pierde la narración ni
+     la fase avanza a mitad de frase. Actuar durante el clip sí se
+     puede; lo que espera es el avance. */
+  function applyHostAction(playerId, action) {
+    var beforeKey = currentPhaseKey();
+    var busyBefore = narrationBusy();
+    var snapshot = busyBefore ? JSON.stringify(A.game) : null;
+    var res = engine.applyAction(A.game, playerId, action, Math.random);
+    if (!res.ok) return res;
+    if (busyBefore && currentPhaseKey() !== beforeKey) {
+      A.game = JSON.parse(snapshot);
+      deferredActions.push({ playerId: playerId, action: action });
+      broadcastGame();
+      return { ok: true, deferred: true, events: [] };
+    }
+    afterTransition(res.events);
+    return res;
+  }
+
+  function clearBotTimers() {
+    Object.keys(timers.bots).forEach(function (id) {
+      clearTimeout(timers.bots[id]);
+    });
+    timers.bots = {};
+  }
+
+  /* Cada bot conserva su temporizador entre difusiones: reprogramar
+     a todos en cada cambio hacía las rondas eternas en solitario. */
+  function scheduleBots() {
+    if (!A.game || A.game.phase === "over" || A.paused) return;
+    A.game.players.forEach(function (p) {
+      if (!p.isBot || timers.bots[p.id]) return;
+      var decision = bots.decision(A.game, p.id, Math.random);
+      if (!decision) return;
+      var quick = ["ready", "wolfConfirm", "voteConfirm", "debateReady",
+        "interrogationDone", "seerDone", "nightConfirm", "investigate",
+        "presentEvidence", "hunterPass", "gateReady", "suspectReady",
+        "accuse"]
+        .indexOf(decision.kind) >= 0;
+      var delay = decision.kind === "minigame"
+        ? 8000 + Math.random() * 10000 /* el bot «juega» su minijuego */
+        : quick ? 600 + Math.random() * 1500
+        : A.game.phase === "reveal" ? 900 + Math.random() * 2200
+        : A.game.phase === "vote" || A.game.phase === "runoff"
+          ? 900 + Math.random() * 3800
+          : A.game.phase === "debate" ? 1200 + Math.random() * 4500
+          : 1400 + Math.random() * 3400;
+      /* Los bots esperan a que el narrador termine de anunciar la fase
+         (la bienvenida, quién despierta…) antes de actuar. */
+      if (A.settings.voice && voice.isBusy())
+        delay += Math.min(25000, voice.estimatedRemainingMs());
+      timers.bots[p.id] = setTimeout(function () {
+        delete timers.bots[p.id];
+        if (!A.game || A.paused) return;
+        var fresh = bots.decision(A.game, p.id, Math.random);
+        if (!fresh) return;
+        applyHostAction(p.id, fresh);
+      }, delay);
+    });
+  }
+
+  function startMatch() {
+    var seats = playingSeats();
+    if (seats.length < config.MIN_PLAYERS) {
+      toast("Hacen falta al menos " + config.MIN_PLAYERS + " jugadores con rol.");
+      return false;
+    }
+    var created = engine.createMatch(seats.map(function (s) {
+      return { id: s.id, name: s.name, isBot: s.kind === "bot",
+               connected: s.connected !== false };
+    }), { debateSeconds: A.settings.debateSeconds,
+          valleVivo: A.settings.valleVivo,
+          pace: A.settings.pace }, Math.random);
+    if (!created) { toast("No se pudo repartir los roles."); return false; }
+    /* Revancha: la narración de la partida anterior no se encadena con
+       la bienvenida de la nueva. */
+    voice.stop();
+    deferredActions = [];
+    A.paused = false;
+    A.pausedRemainingMs = 0;
+    A.game = created.state;
+    A.matchId += 1;
+    A.screen = "game";
+    phaseKey = "";
+    afterTransition(created.events);
+    return true;
+  }
+
+  /* ---------- Transporte común ---------- */
+
+  function stopTimers() {
+    ["phase", "debateWarning", "heartbeat", "sync", "presence",
+     "hello", "ping", "hostWatch", "gate", "deferred"]
+      .forEach(function (k) {
+        if (timers[k]) { clearTimeout(timers[k]); clearInterval(timers[k]); timers[k] = null; }
+      });
+    clearBotTimers();
+    deferredActions = [];
+    A.narrationHold = false;
+    A.pendingPhaseMs = 0;
+  }
+
+  function leaveRoom() {
+    stopTimers();
+    voice.stop();
+    ambient.stop();
+    if (A.transport) { A.transport.close(); A.transport = null; }
+    A.role = null;
+    A.paused = false;
+    A.pausedRemainingMs = 0;
+    A.code = "";
+    A.game = null;
+    A.view = null;
+    A.lobby = null;
+    A.seats = [];
+    A.welcomed = false;
+    A.firstHostSeen = 0;
+    A.hostConflict = false;
+    A.screen = "home";
+    A.resumeSession = null;
+    store(LS_SESSION, null);
+    render();
+  }
+
+  function onStatus(status) {
+    A.connStatus = status;
+    render();
+  }
+
+  /* ---------- Anfitrión ---------- */
+
+  function createRoom(name, quick) {
+    A.name = cleanName(name, "Narrador");
+    store(LS_NAME, A.name);
+    A.role = "host";
+    A.code = net.makeCode();
+    A.settings.hostPlays = true;
+    A.settings.voice = voice.isEnabled();
+    A.settings.ambient = ambient.isEnabled();
+    A.seats = [{ id: A.playerId, name: A.name, kind: "host", connected: true }];
+    A.game = null;
+    A.view = null;
+    A.welcomed = true;
+    A.screen = "lobby";
+    lastSeen = {};
+    voice.prime();
+    if (A.settings.voice && A.settings.ambient) ambient.unlock();
+
+    A.transport = net.createTransport({
+      code: A.code, isHost: true, playerId: A.playerId,
+      onStatus: onStatus,
+      onMessage: hostOnMessage
+    });
+
+    function heartbeat() {
+      if (!A.transport) return;
+      A.transport.publicKey().then(function (pub) {
+        if (A.transport)
+          A.transport.publishPublic({
+            t: "hostHello", pub: pub, hostName: A.name, ts: Date.now()
+          });
+      });
+    }
+    heartbeat();
+    timers.heartbeat = setInterval(heartbeat, 2000);
+    /* Sincronización periódica: recupera vistas perdidas y reconexiones. */
+    timers.sync = setInterval(function () {
+      if (A.game) broadcastGame(); else broadcastLobby();
+    }, 6000);
+    timers.presence = setInterval(function () {
+      var changed = false;
+      A.seats.forEach(function (s) {
+        if (s.kind !== "guest") return;
+        var connected = Date.now() - (lastSeen[s.id] || 0) < 14000;
+        if (s.connected !== connected) { s.connected = connected; changed = true; }
+      });
+      if (changed) { if (A.game) broadcastGame(); else broadcastLobby(); }
+    }, 4000);
+
+    if (quick) {
+      for (var i = 0; i < 6; i++) addBot(true);
+      broadcastLobby();
+      startMatch();
+    } else {
+      broadcastLobby();
+    }
+    render();
+  }
+
+  function hostOnMessage(msg, fromId, meta) {
+    if (!msg || !fromId) return;
+    meta = meta || {};
+    if (msg.t === "hello") {
+      /* El hello debe venir cifrado con la clave acordada a partir de
+         la clave pública del invitado; con la clave común de sala
+         cualquiera podría suplantar a otro jugador. */
+      if (meta.crypto && !meta.authenticated) return;
+      var existing = A.seats.filter(function (s) { return s.id === fromId; })[0];
+      if (existing) {
+        /* Reconexión: solo quien conoce el token secreto del asiento
+           (guardado en su dispositivo) recupera el sitio y puede
+           registrar una clave nueva. Sin token válido, silencio:
+           responder en su tema podría echar al dueño verdadero. */
+        if (existing.token && msg.token !== existing.token) return;
+        A.transport.registerPeer(fromId, meta.key);
+        lastSeen[fromId] = Date.now();
+        existing.connected = true;
+        if (!A.game && msg.name) existing.name = cleanName(msg.name, existing.name);
+      } else if (A.game) {
+        A.transport.sendToWithKey(fromId, meta.key, { t: "rejected",
+          reason: "La partida ya ha empezado en esta sala." });
+        return;
+      } else if (playingSeats().length >= config.MAX_PLAYERS) {
+        A.transport.sendToWithKey(fromId, meta.key, { t: "rejected",
+          reason: "La sala está llena (" + config.MAX_PLAYERS + " jugadores)." });
+        return;
+      } else {
+        if (meta.crypto && !msg.token) return;
+        A.transport.registerPeer(fromId, meta.key);
+        lastSeen[fromId] = Date.now();
+        A.seats.push({
+          id: fromId, kind: "guest", connected: true, token: msg.token || null,
+          name: uniqueName(cleanName(msg.name, "Jugador"))
+        });
+        toast(A.seats[A.seats.length - 1].name + " se ha unido a la sala.");
+      }
+      /* Que el invitado reciba enseguida la clave pública del anfitrión. */
+      A.transport.publicKey().then(function (pub) {
+        if (A.transport)
+          A.transport.publishPublic({
+            t: "hostHello", pub: pub, hostName: A.name, ts: Date.now()
+          });
+      });
+      if (A.game) broadcastGame(); else broadcastLobby();
+      return;
+    }
+
+    /* Acciones y latidos: solo cifrados con la clave del asiento. */
+    if (meta.crypto && !meta.authenticated) return;
+    var seat = A.seats.filter(function (s) { return s.id === fromId; })[0];
+    if (!seat || seat.kind !== "guest") return;
+    lastSeen[fromId] = Date.now();
+    if (!seat.connected) {
+      seat.connected = true;
+      if (A.game) broadcastGame(); else broadcastLobby();
+    }
+    if (msg.t === "ping") return;
+    if (!A.game) return;
+    if (msg.t === "action") {
+      if (A.paused) {
+        A.transport.sendTo(fromId,
+          { t: "toast", text: "La partida está en pausa." });
+        return;
+      }
+      var res = applyHostAction(fromId, msg.action);
+      if (!res.ok)
+        A.transport.sendTo(fromId, { t: "toast", text: res.error });
+    }
+  }
+
+  function addBot(silent) {
+    if (A.role !== "host" || A.game) return;
+    if (playingSeats().length >= config.MAX_PLAYERS) {
+      if (!silent) toast("La sala ya tiene " + config.MAX_PLAYERS + " jugadores.");
+      return;
+    }
+    var used = {};
+    A.seats.forEach(function (s) { used[s.name] = true; });
+    var name = config.BOT_NAMES.filter(function (n) { return !used[n]; })[0] ||
+      uniqueName("Bot");
+    A.seats.push({ id: "bot-" + net.randomId(8).toLowerCase(),
+                   name: name, kind: "bot", connected: true });
+    if (!silent) broadcastLobby();
+  }
+
+  function removeBot(botId) {
+    if (A.role !== "host" || A.game) return;
+    for (var i = A.seats.length - 1; i >= 0; i--) {
+      if (A.seats[i].kind === "bot" && (!botId || A.seats[i].id === botId)) {
+        A.seats.splice(i, 1);
+        break;
+      }
+    }
+    broadcastLobby();
+  }
+
+  function kickGuest(playerId) {
+    if (A.role !== "host" || A.game) return;
+    A.seats = A.seats.filter(function (s) {
+      return !(s.id === playerId && s.kind === "guest");
+    });
+    if (A.transport)
+      A.transport.sendTo(playerId, { t: "rejected",
+        reason: "El anfitrión te ha sacado de la sala." });
+    broadcastLobby();
+  }
+
+  /* ---------- Invitado ---------- */
+
+  function joinRoom(name, codeInput) {
+    var code = net.normalizeCode(codeInput);
+    if (!net.isValidCode(code)) {
+      toast("El código de sala no es válido. Son 8 caracteres, tipo ABCD-EFGH.");
+      return;
+    }
+    A.name = cleanName(name, "Jugador");
+    store(LS_NAME, A.name);
+    A.role = "guest";
+    A.code = code;
+    A.welcomed = false;
+    A.hostLastSeen = 0;
+    A.firstHostSeen = 0;
+    A.hostConflict = false;
+    A.view = null;
+    A.lobby = null;
+    A.screen = "lobby";
+    /* Token secreto del asiento en esta sala: prueba al reconectar
+       que este dispositivo es el dueño del sitio. */
+    var tokenKey = "wolf-valley-seat-" + code;
+    A.seatToken = read(tokenKey) || net.randomId(16);
+    store(tokenKey, A.seatToken);
+    store(LS_SESSION, JSON.stringify({ code: code, role: "guest" }));
+    A.resumeSession = { code: code, role: "guest" };
+
+    A.transport = net.createTransport({
+      code: code, isHost: false, playerId: A.playerId,
+      onStatus: onStatus,
+      onMessage: guestOnMessage
+    });
+
+    function hello() {
+      if (!A.transport || A.hostConflict) return;
+      /* No enviar la identidad (ni el token del asiento) hasta
+         comprobar durante unos segundos que solo hay un narrador:
+         el verdadero anuncia su clave cada 2 s y nadie puede tapar
+         ese anuncio, así que un impostor quedaría al descubierto
+         como segundo narrador antes de recibir nada. */
+      if (!A.firstHostSeen || Date.now() - A.firstHostSeen < 3500) return;
+      A.transport.sendToHost({
+        t: "hello", name: A.name, token: A.seatToken
+      });
+    }
+    hello();
+    timers.hello = setInterval(function () {
+      if (!A.welcomed) hello();
+    }, 1200);
+    timers.ping = setInterval(function () {
+      if (A.transport && A.welcomed)
+        A.transport.sendToHost({ t: "ping" });
+    }, 5000);
+    timers.hostWatch = setInterval(render, 3000);
+    render();
+  }
+
+  function guestOnMessage(msg, fromId, meta) {
+    if (!msg) return;
+    meta = meta || {};
+    /* Solo el latido público viaja con la clave común de sala; la
+       vista privada, los avisos y los rechazos deben venir cifrados
+       con la clave acordada con el anfitrión. */
+    if (msg.t === "hostConflict") {
+      if (!A.welcomed && !A.hostConflict) {
+        A.hostConflict = true;
+        toast("Se han detectado dos narradores con este código. " +
+          "Por seguridad no se ha enviado tu identidad.");
+        render();
+      }
+      return;
+    }
+    if (msg.t !== "hostHello" && meta.crypto && !meta.authenticated) return;
+    if (msg.t === "hostHello") {
+      if (!A.firstHostSeen) A.firstHostSeen = Date.now();
+      A.hostLastSeen = Date.now();
+      render();
+    } else if (msg.t === "lobby") {
+      A.welcomed = true;
+      A.hostLastSeen = Date.now();
+      A.lobby = msg.lobby;
+      if (msg.lobby && !msg.lobby.started) { A.view = null; A.screen = "lobby"; }
+      else if (!A.view) A.screen = "lobby";
+      render();
+    } else if (msg.t === "view") {
+      A.welcomed = true;
+      A.hostLastSeen = Date.now();
+      var prevKey = A.view ? [A.view.phase, A.view.stepRole || "",
+        A.view.nightNumber, A.view.nightRound || ""].join("|") : "";
+      A.view = msg.view;
+      var nextKey = [msg.view.phase, msg.view.stepRole || "",
+        msg.view.nightNumber, msg.view.nightRound || ""].join("|");
+      if (prevKey && prevKey !== nextKey) A.actionNote = null;
+      A.deadline = msg.view.deadline || 0;
+      A.narrationHold = !!msg.view.narrationHold;
+      A.phaseTotalMs = msg.view.phaseTotalMs || 0;
+      A.paused = !!msg.view.paused;
+      A.pausedRemainingMs = msg.view.pausedRemainingMs || 0;
+      A.screen = "game";
+      render();
+    } else if (msg.t === "toast") {
+      toast(msg.text);
+    } else if (msg.t === "rejected") {
+      var reason = msg.reason || "No se pudo entrar en la sala.";
+      leaveRoom();
+      toast(reason);
+    }
+  }
+
+  function hostGone() {
+    return A.role === "guest" && A.welcomed &&
+      Date.now() - A.hostLastSeen > 14000;
+  }
+
+  /* ---------- Acciones desde la interfaz ---------- */
+
+  var ACTION_NOTES = {
+    ready: "Entendido. Esperando al resto del valle…",
+    protect: "Protección enviada.",
+    wolfVote: "Presa marcada. Confirma el ataque cuando estéis de acuerdo.",
+    wolfConfirm: "Ataque confirmado.",
+    seer: "Mirando…",
+    seerDone: "A dormir. Guarda tu secreto.",
+    witch: "Pociones decididas.",
+    vote: "Voto marcado. Confírmalo cuando lo tengas claro.",
+    voteConfirm: "Voto confirmado.",
+    suspect: "Marca de sospecha puesta.",
+    debateReady: "Listo. Cuando estén todos, a sospechar.",
+    suspectReady: "Listo. Cuando estén todos, a acusar.",
+    accuse: "Acusación hecha.",
+    gateReady: "Listo. Esperando al resto…",
+    whisper: "Susurro enviado. Nadie sabrá que fuiste tú.",
+    interrogationDone: "Defensa terminada.",
+    lastWords: "Últimas palabras dichas.",
+    hunter: "Disparo hecho.",
+    nightMove: "Movimiento confirmado.",
+    minigame: "Minijuego terminado.",
+    nightConfirm: "Confirmado.",
+    witchDecision: "Decisión confirmada.",
+    investigate: "Investigación hecha. Tu prueba es privada.",
+    presentEvidence: "Prueba presentada a todo el valle.",
+    hunterPass: "Guardas tu bala."
+  };
+  function act(action) {
+    if (A.paused && A.role === "host") {
+      toast("La partida está en pausa.");
+      return;
+    }
+    if (ACTION_NOTES[action.kind])
+      A.actionNote = { text: ACTION_NOTES[action.kind], at: Date.now() };
+    if (A.role === "host") {
+      if (!A.game || !A.settings.hostPlays) return;
+      var res = applyHostAction(A.playerId, action);
+      if (!res.ok) { A.actionNote = null; toast(res.error); }
+      else render();
+    } else if (A.role === "guest" && A.transport) {
+      A.transport.sendToHost({ t: "action", action: action });
+      render();
+    }
+  }
+
+  global.Lobo = global.Lobo || {};
+  global.Lobo.app = {
+    state: A,
+    toast: toast,
+    hostGone: hostGone,
+    createRoom: function (name) { createRoom(name, false); },
+    quickBots: function (name) { createRoom(name, true); },
+    joinRoom: joinRoom,
+    resume: function () {
+      if (A.resumeSession) joinRoom(A.name, A.resumeSession.code);
+    },
+    leaveRoom: leaveRoom,
+    addBot: function () { addBot(false); },
+    removeBot: function (botId) { removeBot(botId); },
+    kickGuest: kickGuest,
+    setHostPlays: function (value) {
+      if (A.role !== "host" || A.game) return;
+      if (value && !A.settings.hostPlays &&
+          playingSeats().length >= config.MAX_PLAYERS) {
+        toast("Ya hay " + config.MAX_PLAYERS +
+          " jugadores; quita a alguien para jugar también.");
+        render();
+        return;
+      }
+      A.settings.hostPlays = !!value;
+      broadcastLobby();
+    },
+    setVoice: function (value) {
+      A.settings.voice = !!value;
+      voice.setEnabled(value);
+      /* Interruptor general: apagado = silencio total, también el
+         ambiente. Encendido: el ambiente vuelve si estaba activo. */
+      ambient.setAudible(!!value);
+      if (value) syncAmbient();
+      /* Sin narración que esperar, el reloj arranca y los bots
+         vuelven a su ritmo. */
+      if (A.game) scheduleBots();
+      render();
+    },
+    setNarratorMode: function (value) {
+      voice.setMode(value);
+      if (A.settings.voice) voice.unlockAndTest();
+      if (A.game) scheduleBots();
+      render();
+    },
+    setAmbient: function (value) {
+      A.settings.ambient = !!value;
+      ambient.setEnabled(value);
+      if (value && A.settings.voice) {
+        ambient.unlock();
+        syncAmbient();
+        if (!A.game) ambient.start("night");
+      }
+      render();
+    },
+    setVoiceChoice: function (uri) {
+      voice.setChoice(uri);
+      if (A.settings.voice) voice.unlockAndTest();
+      render();
+    },
+    setVoicePreset: function (id) {
+      voice.setPreset(id);
+      if (A.settings.voice) voice.unlockAndTest();
+      render();
+    },
+    setDebate: function (seconds) {
+      if (A.role !== "host" || A.game) return;
+      var allowed = [60, 90, 120, 180, 240];
+      var value = Number(seconds);
+      A.settings.debateSeconds = allowed.indexOf(value) >= 0
+        ? value : config.TIMERS.debateDefault;
+      store(LS_DEBATE, String(A.settings.debateSeconds));
+      broadcastLobby();
+    },
+    setValleVivo: function (value) {
+      if (A.role !== "host" || A.game) return;
+      A.settings.valleVivo = !!value;
+      store(LS_VALLE, value ? "1" : "0");
+      broadcastLobby();
+    },
+    setPace: function (value) {
+      if (A.role !== "host" || A.game) return;
+      A.settings.pace = config.PACES[value] ? value : "normal";
+      store(LS_PACE, A.settings.pace);
+      broadcastLobby();
+    },
+    startGame: function () {
+      if (A.role !== "host") return;
+      voice.prime();
+      if (A.settings.voice && A.settings.ambient) ambient.unlock();
+      startMatch();
+      syncAmbient();
+    },
+    rematch: function () {
+      if (A.role !== "host") return;
+      voice.prime();
+      if (A.settings.voice && A.settings.ambient) ambient.unlock();
+      startMatch();
+      syncAmbient();
+    },
+    backToLobby: function () {
+      if (A.role !== "host") return;
+      voice.stop();
+      A.game = null;
+      A.view = null;
+      A.screen = "lobby";
+      syncAmbient();
+      if (timers.phase) clearTimeout(timers.phase);
+      if (timers.debateWarning) clearTimeout(timers.debateWarning);
+      stopGate();
+      deferredActions = [];
+      A.narrationHold = false;
+      A.pendingPhaseMs = 0;
+      A.paused = false;
+      A.pausedRemainingMs = 0;
+      A.deadline = 0;
+      clearBotTimers();
+      broadcastLobby();
+      /* Avisar a los invitados de que volvemos al lobby. */
+      A.seats.forEach(function (s) {
+        if (s.kind === "guest" && A.transport)
+          A.transport.sendTo(s.id, { t: "lobby", lobby: A.lobby });
+      });
+    },
+    forceAdvance: function () {
+      if (A.role !== "host" || !A.game) return;
+      /* Saltar corta el audio en curso al instante (no se encola
+         tras él) y avanza de fase. Si estaba en pausa, se sale de
+         la pausa sin reanudar el clip viejo. */
+      A.paused = false;
+      A.pausedRemainingMs = 0;
+      voice.stop();
+      deferredActions = [];
+      if (timers.deferred) { clearTimeout(timers.deferred); timers.deferred = null; }
+      var res = engine.timeoutPhase(A.game, Math.random, { force: true });
+      afterTransition(res.events);
+      scheduleBots();
+    },
+    pauseGame: function () {
+      if (A.role !== "host" || !A.game || A.paused ||
+          A.game.phase === "over") return;
+      A.paused = true;
+      A.pausedRemainingMs = A.narrationHold ? A.pendingPhaseMs
+        : A.deadline ? Math.max(0, A.deadline - Date.now()) : 0;
+      A.deadline = 0;
+      if (timers.phase) clearTimeout(timers.phase);
+      timers.phase = null;
+      if (timers.debateWarning) clearTimeout(timers.debateWarning);
+      timers.debateWarning = null;
+      clearBotTimers();
+      voice.pause();
+      broadcastGame();
+    },
+    resumeGame: function () {
+      if (A.role !== "host" || !A.game || !A.paused) return;
+      A.paused = false;
+      var remaining = A.pausedRemainingMs;
+      A.pausedRemainingMs = 0;
+      voice.resume();
+      if (A.narrationHold) {
+        /* La puerta sigue esperando a que acabe el clip reanudado. */
+        gateCapAt = Date.now() + voice.estimatedRemainingMs() + 10000;
+        if (!timers.gate) startNarrationGate();
+        else if (!narrationBusy()) openGate();
+      } else {
+        A.deadline = remaining ? Date.now() + remaining : 0;
+        schedulePhaseTimer(remaining);
+        scheduleDebateWarning(remaining);
+      }
+      broadcastGame();
+      scheduleBots();
+    },
+    addTime: function () {
+      if (A.role !== "host" || !A.game || A.game.phase === "over") return;
+      if (A.game.gate) return; /* esperando Listo: no hay reloj */
+      if (A.narrationHold) {
+        A.pendingPhaseMs += 30000;
+        A.phaseTotalMs += 30000;
+        if (A.paused) A.pausedRemainingMs = A.pendingPhaseMs;
+      } else if (A.paused) {
+        A.pausedRemainingMs += 30000;
+        A.phaseTotalMs += 30000;
+      } else if (A.deadline) {
+        A.deadline += 30000;
+        A.phaseTotalMs += 30000;
+        var remaining = Math.max(0, A.deadline - Date.now());
+        schedulePhaseTimer(remaining);
+        scheduleDebateWarning(remaining);
+      } else {
+        return;
+      }
+      broadcastGame();
+    },
+    act: act,
+    testVoice: function () {
+      A.settings.voice = true;
+      voice.setEnabled(true);
+      ambient.setAudible(true);
+      /* El mismo toque desbloquea voz y ambiente: se oye la muestra
+         sobre el viento nocturno, que baja mientras habla. */
+      if (A.settings.ambient) {
+        ambient.unlock();
+        syncAmbient();
+        if (!A.game) ambient.start("night");
+      }
+      if (!voice.unlockAndTest())
+        toast("Este navegador no puede reproducir la narración; los anuncios se verán en texto.");
+      render();
+    },
+    repeatAnnouncement: function () {
+      if (!voice.repeatLast()) toast("Todavía no hay anuncio que repetir.");
+    }
+  };
+})(window);

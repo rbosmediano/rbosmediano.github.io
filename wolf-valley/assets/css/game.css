@@ -1,0 +1,1288 @@
+/* Wolf Valley — partida presencial.
+   Rol siempre arriba del todo, instrucción centrada, tablero o mapa
+   en el centro y acción abajo. Sin scroll fuera de ventanas
+   internas, sin solapes ni saltos al cambiar de fase. Cada texto
+   centrado y ajustado a su tarjeta, rejilla o botón. */
+
+.screen-game {
+  gap: 8px; position: relative; overflow: hidden;
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+}
+.game-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex: none;
+}
+.game-phase {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  font-family: var(--font-display); font-size: 1.05rem;
+}
+.game-phase strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.game-phase .conn { font-size: 0.8rem; color: var(--ink-soft); white-space: nowrap; }
+.head-btns { display: flex; gap: 6px; flex: none; }
+
+.instruction-zone { flex: none; text-align: center; padding: 0 4px; }
+.instruction-zone h2 {
+  font-size: clamp(1.25rem, 5.2vw, 1.7rem); line-height: 1.12; margin: 0;
+}
+.instruction-zone p {
+  margin: 3px auto 0; max-width: 720px;
+  color: var(--ink-soft); font-size: 0.92rem; line-height: 1.35;
+  max-height: 5.4em; overflow-y: auto; overscroll-behavior: contain;
+  text-align: center;
+}
+
+/* ---------- Tablero del valle ---------- */
+
+.board-zone, .night-zone {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 8px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 10px;
+}
+.board-head, .night-head {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  flex: none; min-height: 30px;
+}
+.timer-text {
+  font-family: var(--font-display); font-weight: 700; font-size: 1.05rem;
+  min-width: 52px;
+}
+.timer-hold { font-size: 0.9rem; color: var(--accent); }
+.timer-low { color: var(--danger); }
+.timer-bar {
+  flex: 1 1 70px; min-width: 46px; height: 6px; border-radius: 3px;
+  background: var(--line); overflow: hidden;
+}
+.timer-bar > span {
+  display: block; height: 100%; width: 100%;
+  background: var(--accent); transform-origin: left;
+  transform: scaleX(0);
+}
+.timer-pulse { animation: timer-pulse 0.45s ease; }
+@keyframes timer-pulse {
+  0% { transform: scale(1); } 40% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+.board-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel-2);
+  font-size: 0.82rem; font-weight: 700; white-space: nowrap;
+}
+.board-sabotage { color: var(--danger); border-color: var(--danger); }
+.board-paused { color: var(--accent); }
+.task-bar {
+  display: inline-block; width: 54px; height: 7px; border-radius: 4px;
+  background: var(--line); overflow: hidden; vertical-align: middle;
+}
+.task-bar > span { display: block; height: 100%; background: var(--ok); }
+
+.presented-banner {
+  display: flex; gap: 9px; align-items: flex-start; flex: none;
+  padding: 9px 11px; border-radius: 12px;
+  border: 2px solid var(--accent); background: var(--panel-2);
+  font-size: 0.94rem; line-height: 1.35;
+  animation: presented-in 0.35s ease;
+}
+@keyframes presented-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.board-grid {
+  flex: 1; min-height: 0;
+  display: grid; gap: 8px;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+.player-card {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 4px;
+  min-height: 0; min-width: 0; padding: 7px 6px;
+  border-radius: 14px; border: 1.5px solid var(--line);
+  background: var(--panel-2); color: var(--ink);
+  text-align: left; overflow: hidden;
+}
+.player-card:disabled { opacity: 1; cursor: default; }
+.card-selectable { cursor: pointer; }
+.card-selectable:active { transform: scale(0.985); }
+.card-selected, .card-my-suspect {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.card-me { border-style: dashed; }
+.card-dead { opacity: 0.62; filter: saturate(0.55); }
+.card-dim { opacity: 0.45; }
+.card-spotlight, .card-hunter {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 1.5px var(--danger);
+}
+.card-avatar {
+  position: relative; flex: none;
+  width: clamp(34px, 9vw, 46px); height: clamp(34px, 9vw, 46px);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  color: #fff; font-weight: 800; font-size: 1.15rem;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+}
+.card-x {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: #fff; font-size: 1.3rem; font-weight: 800;
+  background: rgba(20, 10, 10, 0.45); border-radius: 50%;
+}
+.card-main {
+  width: 100%; min-width: 0; display: flex; flex-direction: column;
+  align-items: center; text-align: center;
+}
+.card-name {
+  font-weight: 800; font-size: clamp(0.92rem, 4vw, 1.18rem);
+  line-height: 1.15; text-align: center; max-width: 100%;
+  overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+.card-meta {
+  color: var(--ink-soft); font-size: 0.78rem; line-height: 1.25;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  max-width: 100%; text-align: center; overflow-wrap: anywhere;
+}
+.card-badges {
+  display: flex; gap: 4px; justify-content: center; flex-wrap: wrap;
+  min-height: 21px;
+}
+.card-badge {
+  display: inline-flex; align-items: center; gap: 2px;
+  min-width: 21px; height: 21px; padding: 0 5px;
+  border-radius: 999px; justify-content: center;
+  font-size: 0.78rem; font-weight: 800;
+  background: var(--panel); border: 1px solid var(--line);
+}
+.card-votes { background: var(--danger); color: var(--danger-ink); border: none; }
+.card-wolf { background: var(--role-lobo); color: #fff; border: none; }
+.card-suspect { background: var(--accent); color: var(--accent-ink); border: none; }
+.card-shield { color: var(--role-protector); }
+.card-accused { color: var(--danger); border-color: var(--danger); }
+.card-ready { color: var(--ok); }
+.card-off { color: var(--ink-soft); }
+
+/* ---------- Noche: destino y movimiento ---------- */
+
+.night-round { font-family: var(--font-display); font-weight: 700; }
+.night-step {
+  margin: 0; flex: none; font-weight: 800; font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+.place-grid, .sabotage-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px; flex: none;
+}
+.sabotage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.place-card {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 5px; min-height: 64px;
+  border-radius: 13px; border: 1.5px solid var(--line);
+  background: var(--panel-2); color: var(--ink); text-align: center;
+}
+.place-card strong { font-size: 0.95rem; line-height: 1.15; }
+.place-card small {
+  color: var(--ink-soft); font-size: 0.72rem; line-height: 1.25;
+}
+.place-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.place-card:disabled { opacity: 0.45; }
+
+.night-grid {
+  flex: 1; min-height: 0;
+  display: grid; gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+.night-seat {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2px;
+  min-height: 0; min-width: 0; padding: 5px 3px;
+  border-radius: 12px; border: 1.5px solid var(--line);
+  background: var(--panel-2); color: var(--ink);
+}
+.night-seat-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.night-seat-me { border-style: dashed; }
+.night-seat-dead { opacity: 0.55; }
+.night-avatar {
+  position: relative; flex: none;
+  width: clamp(30px, 8vw, 40px); height: clamp(30px, 8vw, 40px);
+  border-radius: 50%; display: grid; place-items: center;
+  color: #fff; font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+}
+.night-avatar .card-badge {
+  position: absolute; top: -6px; right: -10px;
+}
+.night-name {
+  max-width: 100%; font-weight: 700; font-size: 0.84rem; line-height: 1.15;
+  text-align: center; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+.night-home {
+  color: var(--ink-soft); font-size: 0.7rem; line-height: 1.2;
+  display: flex; align-items: center; gap: 3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 100%;
+}
+.night-detail {
+  margin: 0; flex: none; font-size: 0.9rem; line-height: 1.35;
+  display: flex; gap: 7px; align-items: flex-start;
+}
+.night-detail-big { font-size: 1.05rem; padding: 6px 2px; }
+.option-row {
+  display: flex; gap: 6px; flex-wrap: wrap; flex: none;
+}
+.option-chip {
+  flex: 1; min-width: 96px; padding: 9px 8px;
+  border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--panel-2); color: var(--ink);
+  font-weight: 800; font-size: 0.9rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+.option-active {
+  border-color: var(--accent); background: var(--accent);
+  color: var(--accent-ink);
+}
+.option-desc {
+  margin: 0; flex: none; color: var(--ink-soft);
+  font-size: 0.84rem; line-height: 1.35;
+}
+.night-toggles { flex: none; }
+
+/* Luna que se mantiene pulsada */
+.moon-hold {
+  flex: none; width: 100%;
+  display: flex; align-items: center; gap: 13px;
+  padding: 10px 14px; border-radius: 16px;
+  border: 1.5px solid var(--accent);
+  background: var(--panel-2); color: var(--ink);
+  text-align: left; touch-action: none;
+  -webkit-user-select: none; user-select: none;
+}
+.moon-hold:disabled { opacity: 0.5; border-color: var(--line); }
+.moon-hold strong { display: block; font-size: 1rem; line-height: 1.2; }
+.moon-hold small { color: var(--ink-soft); font-size: 0.82rem; }
+.moon-ring {
+  flex: none; width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(circle at center, var(--panel) 58%, transparent 59%),
+    conic-gradient(var(--accent) calc(var(--moon-fill) * 1turn),
+      var(--line) 0);
+  animation: moon-breathe 3.2s ease-in-out infinite;
+}
+.moon-hold { --moon-fill: 0; }
+.moon-hold .moon-ring {
+  background:
+    radial-gradient(circle at center, var(--panel) 58%, transparent 59%),
+    conic-gradient(var(--accent) calc(var(--moon-fill, 0) * 1turn),
+      var(--line) 0);
+}
+.icon-moon { width: 30px; height: 30px; color: var(--accent); }
+@keyframes moon-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+.waiting-moon {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px; text-align: center; padding: 12px;
+}
+.waiting-moon p { color: var(--ink-soft); margin: 0; }
+.waiting-moon .moon-hold { max-width: 460px; }
+
+/* ---------- Investigación ---------- */
+
+.investigation-grid {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr); gap: 9px;
+}
+.investigation-card { justify-content: center; gap: 6px; padding: 14px 10px; }
+.investigation-card strong { font-size: 1.12rem; }
+.investigation-card small { font-size: 0.88rem; }
+
+/* ---------- Pruebas en la mano ---------- */
+
+.evidence-hand {
+  display: flex; flex-direction: column; gap: 7px;
+  max-height: 168px; overflow-y: auto; overscroll-behavior: contain;
+  padding-right: 2px;
+}
+.evidence-card {
+  display: flex; gap: 9px; align-items: flex-start;
+  padding: 9px 11px; border-radius: 12px;
+  border: 1.5px dashed var(--accent); background: var(--panel-2);
+  font-size: 0.9rem; line-height: 1.35; text-align: left;
+}
+.evidence-card > span { flex: 1; }
+.evidence-presented { opacity: 0.65; border-style: solid; }
+.evidence-done { color: var(--ok); font-weight: 800; white-space: nowrap; }
+
+/* ---------- Muerte cinematográfica ---------- */
+
+.death-overlay {
+  position: absolute; inset: 0; z-index: 40;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px;
+  padding: 84px 18px max(28px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  background: radial-gradient(ellipse at 50% 38%,
+    rgba(24, 18, 38, 0.94), rgba(5, 6, 16, 0.985) 72%);
+  color: #f5edd9; text-align: center;
+  overflow-y: auto; overscroll-behavior: contain;
+  animation: death-in 0.6s ease;
+}
+@keyframes death-in {
+  from { opacity: 0; } to { opacity: 1; }
+}
+.death-bell { color: var(--accent); animation: bell-swing 1.6s ease-in-out infinite; }
+@keyframes bell-swing {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+.cinematic-cause {
+  margin: 0; letter-spacing: 0.14em; text-transform: uppercase;
+  font-size: 0.85rem; color: #cdc4ab; font-weight: 800;
+}
+.cinematic-name {
+  font-size: clamp(2.6rem, 13vw, 4.6rem); line-height: 1.02; margin: 0;
+  animation: name-in 0.9s ease;
+}
+.cinematic-name-small { font-size: clamp(1.9rem, 9vw, 3rem); }
+@keyframes name-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.cinematic-note { margin: 0; color: #cdc4ab; font-size: 1rem; }
+.cinematic-result {
+  margin: 0; max-width: 520px; padding: 11px 15px; border-radius: 13px;
+  border: 1.5px solid var(--accent); background: rgba(238, 194, 94, 0.13);
+  font-size: 1.05rem; line-height: 1.4;
+}
+.death-timer {
+  width: min(420px, 100%); display: flex; align-items: center; gap: 10px;
+}
+.death-timer .timer-text { color: #f5edd9; }
+.death-card {
+  width: min(300px, 82vw); padding: 30px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  border-radius: 20px; border: 2px solid var(--accent);
+  background: rgba(32, 40, 68, 0.92); color: #f5edd9;
+  animation: card-flip 0.8s ease;
+}
+.death-card strong { font-family: var(--font-display); font-size: 1.7rem; }
+.death-card span { color: #cdc4ab; }
+.death-card-sealed { border-color: #8d94b8; }
+@keyframes card-flip {
+  from { transform: rotateY(88deg); opacity: 0.2; }
+  to { transform: rotateY(0); opacity: 1; }
+}
+.power-grid {
+  width: min(560px, 100%);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.power-card {
+  background: rgba(32, 40, 68, 0.92); color: #f5edd9;
+  border-color: rgba(245, 237, 217, 0.35); min-height: 92px;
+  justify-content: center;
+}
+.power-card small { color: #cdc4ab; }
+.power-card.place-selected { border-color: var(--accent); }
+.death-targets {
+  width: min(560px, 100%); flex: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.death-targets .night-seat {
+  background: rgba(32, 40, 68, 0.92); color: #f5edd9;
+  border-color: rgba(245, 237, 217, 0.35); min-height: 74px;
+}
+.death-overlay .btn { min-height: 52px; }
+
+/* ---------- Zona de acción ---------- */
+
+.action-zone { flex: none; max-height: 46%; display: flex; flex-direction: column; }
+.action-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.action-note-line {
+  flex: none; min-height: 20px; text-align: center;
+  color: var(--ok); font-size: 0.85rem; font-weight: 700;
+}
+.action-main, .action-waiting, .action-spectator, .action-narrator {
+  background: var(--panel-solid); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 13px 15px; display: flex; flex-direction: column; gap: 10px;
+}
+.action-main p, .action-waiting p, .action-spectator p,
+.action-narrator p { margin: 0; line-height: 1.45; }
+.action-waiting, .action-spectator, .action-narrator {
+  align-items: center; text-align: center;
+}
+.action-split {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 9px; align-items: stretch;
+}
+.action-debate {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+}
+.action-debate p { margin: 0; line-height: 1.45; }
+.action-over { justify-content: center; }
+.whisper-received { color: var(--accent); }
+.whisper-row { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+.whisper-btn { flex: 1; min-width: 118px; }
+.whisper-active { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.seer-result { font-size: 1.08rem; }
+.confirm-box {
+  background: var(--panel); border: 2px solid var(--danger);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 15px; text-align: center;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.confirm-box p { margin: 0; font-size: 1.05rem; }
+
+/* Carta de rol que se mira manteniendo pulsado */
+.hold-card {
+  width: 100%; min-height: 92px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 15px; border-radius: var(--radius);
+  border: 1.5px dashed var(--line);
+  background: var(--panel); color: var(--ink); text-align: left;
+  touch-action: none;
+}
+.hold-card span { display: flex; flex-direction: column; gap: 2px; }
+.hold-card strong { font-family: var(--font-display); font-size: 1.25rem; }
+.hold-card small { color: var(--ink-soft); line-height: 1.35; }
+.hold-open { border-style: solid; }
+.role-bg-lobo { border-color: var(--role-lobo); }
+.role-bg-vidente { border-color: var(--role-vidente); }
+.role-bg-bruja { border-color: var(--role-bruja); }
+.role-bg-cazador { border-color: var(--role-cazador); }
+.role-bg-protector { border-color: var(--role-protector); }
+.role-bg-aldeano { border-color: var(--role-aldeano); }
+.role-lobo { color: var(--role-lobo); }
+.role-vidente { color: var(--role-vidente); }
+.role-bruja { color: var(--role-bruja); }
+.role-cazador { color: var(--role-cazador); }
+.role-protector { color: var(--role-protector); }
+.role-aldeano { color: var(--role-aldeano); }
+.screen-awake .board-zone { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+
+/* Pociones de la Bruja (clásico) */
+.potions { display: flex; gap: 14px; justify-content: center; }
+.potion { display: flex; align-items: center; gap: 8px; text-align: left; }
+.potion span { display: flex; flex-direction: column; }
+.potion small { color: var(--ink-soft); }
+.potion-flask {
+  width: 26px; height: 38px; border: 2px solid var(--line);
+  border-radius: 6px 6px 11px 11px; overflow: hidden;
+  display: flex; align-items: flex-end;
+}
+.potion-fill { display: block; width: 100%; height: 68%; }
+.potion-life .potion-fill { background: #d95f6a; }
+.potion-death .potion-fill { background: #5fc4c0; }
+.potion-empty { opacity: 0.45; }
+.potion-empty .potion-fill { height: 8%; }
+
+/* Dormir / espectador del modo clásico */
+.night-overlay {
+  position: absolute; inset: 0; z-index: 40;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 13px;
+  padding: 84px 20px max(28px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  background: radial-gradient(ellipse at 50% 40%,
+    rgba(16, 20, 44, 0.96), rgba(4, 6, 18, 0.99) 75%);
+  color: #f5edd9; text-align: center;
+}
+.night-overlay strong { font-family: var(--font-display); font-size: 1.7rem; }
+.night-overlay span { color: #cdc4ab; max-width: 420px; line-height: 1.45; }
+.icon-sleep { width: 64px; height: 64px; color: var(--accent); }
+.timer-dim { font-size: 1.2rem; }
+.spectator-roles {
+  display: flex; flex-wrap: wrap; gap: 7px; justify-content: center;
+  max-width: 560px;
+}
+.spectator-roles span {
+  padding: 5px 10px; border-radius: 999px;
+  border: 1px solid rgba(245, 237, 217, 0.3); font-size: 0.88rem;
+}
+
+.phase-card {
+  position: absolute; inset: 0; z-index: 35;
+  display: grid; place-items: center; pointer-events: none;
+  animation: phase-card 1.5s ease forwards;
+}
+.phase-card strong {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 10vw, 3.4rem);
+  padding: 16px 34px; border-radius: 20px;
+  background: var(--panel-solid); border: 1.5px solid var(--accent);
+  box-shadow: var(--shadow);
+}
+@keyframes phase-card {
+  0% { opacity: 0; transform: scale(0.94); }
+  18% { opacity: 1; transform: scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.banners {
+  position: absolute; top: 8px; left: 12px; right: 12px; z-index: 60;
+  display: flex; flex-direction: column; gap: 7px;
+}
+
+@media (max-width: 560px) {
+  .screen-game { padding: 8px 10px; gap: 6px; }
+  .instruction-zone p { -webkit-line-clamp: 2; font-size: 0.86rem; }
+  .board-zone, .night-zone { padding: 8px; gap: 6px; }
+  .board-grid { gap: 6px; }
+  .player-card { gap: 7px; padding: 6px 8px; border-radius: 12px; }
+  .card-meta { font-size: 0.76rem; }
+  .game-phase .conn { display: none; }
+  .board-chip { padding: 3px 7px; font-size: 0.76rem; }
+  .task-bar { width: 32px; }
+  .timer-text { min-width: 44px; font-size: 0.98rem; }
+  .action-split { grid-template-columns: minmax(0, 1fr); }
+  .hold-card { min-height: 72px; }
+  .place-card { min-height: 58px; padding: 6px 3px; }
+  .place-card small { display: none; }
+  .sabotage-grid .place-card small,
+  .power-card small,
+  .investigation-card small { display: block; }
+  .night-grid { gap: 5px; }
+  .night-home { display: none; }
+  .option-chip { min-width: 82px; padding: 8px 5px; font-size: 0.85rem; }
+  .moon-ring { width: 50px; height: 50px; }
+}
+@media (min-width: 900px) {
+  .board-grid { gap: 11px; }
+  .player-card { padding: 12px 14px; }
+  .card-name { font-size: 1.3rem; }
+  .night-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .place-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* ---------- v0.6.0: banda de rol, mapa, minijuegos, consola ---------- */
+
+.role-band {
+  flex: none; display: flex; align-items: center; gap: 10px;
+  padding: 6px 8px; border-radius: 16px;
+  background: var(--panel-solid); border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.role-chip {
+  display: flex; align-items: center; gap: 9px; min-width: 0; max-width: 46%; flex: none;
+  padding: 6px 12px 6px 8px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--panel-2-solid);
+  color: var(--ink); text-align: left; touch-action: none;
+}
+.role-chip .icon-role { width: 30px; height: 30px; color: var(--accent); flex: none; }
+.role-chip span { display: flex; flex-direction: column; min-width: 0; }
+.role-chip strong {
+  font-family: var(--font-display); font-size: 1.12rem; line-height: 1.1;
+  white-space: nowrap;
+}
+.role-chip small {
+  color: var(--ink-soft); font-size: 0.78rem; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.band-timer {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  gap: 0; min-width: 62px;
+}
+.band-timer .timer-text { min-width: 0; text-align: center; font-size: 1.2rem; }
+.band-timer .conn { margin: 0; }
+.btn-host-paused { border-color: var(--accent); color: var(--accent); }
+
+.paused-banner {
+  flex: none; display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 14px;
+  border: 1.5px solid var(--accent); background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.paused-banner span { flex: 1; line-height: 1.35; }
+.paused-banner .btn { flex: none; min-height: 48px; }
+
+.role-detail-backdrop {
+  position: absolute; inset: 0; z-index: 45;
+  display: grid; place-items: center;
+  padding: 96px 16px max(20px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 55%, var(--sky-3) 100%);
+}
+.role-detail {
+  width: min(440px, 100%); max-height: 100%; overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px; padding: 26px 22px 20px; text-align: center;
+  border-radius: 22px; border: 2px solid var(--accent);
+  background: var(--panel-solid); color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.role-detail .icon-huge { color: var(--accent); flex: none; }
+.role-detail strong {
+  font-family: var(--font-display); font-size: 1.9rem; line-height: 1.1;
+}
+.role-detail p {
+  margin: 0; line-height: 1.45; color: var(--ink-soft);
+  max-width: 36ch; text-wrap: balance;
+}
+.role-detail-hint { color: var(--ink-soft); opacity: 0.8; margin-top: 4px; }
+.role-chip-static { cursor: default; }
+
+.reveal-role {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 6px; margin: 0; text-align: center;
+}
+.reveal-role .icon-big { color: var(--accent); flex: none; }
+.reveal-role span {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  min-width: 0;
+}
+.reveal-role strong { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.1; }
+.reveal-role small {
+  color: var(--ink-soft); line-height: 1.35; max-width: 44ch;
+  text-wrap: balance;
+}
+
+/* Mapa ilustrado del valle */
+.valley-map {
+  position: relative; flex: 1; min-height: 250px;
+  border-radius: 18px; overflow: hidden;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #101a38 0%, #1a2748 55%, #14213c 100%);
+}
+body[data-theme="day"] .valley-map {
+  background: linear-gradient(180deg, #bcd3a8 0%, #9dbb86 55%, #87a96f 100%);
+}
+.valley-map-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-hill { fill: rgba(255,255,255,0.07); }
+.map-hill2 { fill: rgba(0,0,0,0.16); }
+.map-river { stroke: rgba(126,184,232,0.75); stroke-width: 9; stroke-linecap: round; }
+.map-path { stroke: rgba(245,237,217,0.35); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; }
+.map-trees { fill: rgba(8,20,14,0.55); }
+.map-place {
+  position: absolute; transform: translate(-50%, -50%);
+  width: min(31%, 150px); min-height: 78px;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2px; padding: 8px 6px;
+  border-radius: 16px; border: 1.5px solid rgba(245,237,217,0.4);
+  background: rgba(18,24,46,0.88); color: #f5edd9; text-align: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+}
+body[data-theme="day"] .map-place {
+  background: rgba(255,251,240,0.92); color: #2f2b24;
+  border-color: rgba(47,43,36,0.3);
+}
+.map-place .icon { width: 27px; height: 27px; color: var(--accent); }
+.map-place strong { font-size: 1rem; line-height: 1.12; }
+.map-place small { font-size: 0.72rem; line-height: 1.25; opacity: 0.82; }
+.map-place.place-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent), 0 8px 20px rgba(0,0,0,0.35);
+}
+.map-iglesia { left: 21%; top: 27%; }
+.map-molino { left: 80%; top: 25%; }
+.map-plaza { left: 50%; top: 50%; }
+.map-pozo { left: 22%; top: 76%; }
+.map-mercado { left: 79%; top: 75%; }
+.sleep-card {
+  flex: none; width: 100%; display: flex; align-items: center;
+  justify-content: center; gap: 12px; padding: 12px 14px;
+  border-radius: 16px; border: 1.5px solid var(--line);
+  background: var(--panel-2); color: var(--ink); text-align: center;
+}
+.sleep-card .icon { width: 30px; height: 30px; color: var(--accent); }
+.sleep-card span { display: flex; flex-direction: column; gap: 1px; }
+.sleep-card strong { font-size: 1.05rem; }
+.sleep-card small { color: var(--ink-soft); }
+.sleep-card.place-selected {
+  border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.night-nav { margin: 0; }
+.night-nav .btn { flex: 0 1 auto; }
+.hunt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); flex: none; }
+.hunt-grid .night-seat { min-height: 108px; }
+
+/* Minijuegos: misma carcasa para dormir, tarea y caza */
+.minigame {
+  position: relative; flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px; border-radius: 18px;
+  border: 1px solid var(--line); background: var(--panel-2);
+}
+.mg-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex: none;
+}
+.mg-head strong {
+  font-family: var(--font-display); font-size: 1.15rem; text-align: center;
+}
+.mg-progress {
+  font-weight: 800; color: var(--ink-soft); white-space: nowrap;
+  font-size: 0.9rem;
+}
+.mg-area {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
+}
+.mg-status {
+  flex: none; margin: 0; text-align: center; line-height: 1.4;
+  color: var(--ink-soft); font-size: 0.98rem; min-height: 2.8em;
+  display: flex; align-items: center; justify-content: center;
+}
+.mg-paused {
+  position: absolute; inset: 0; z-index: 5;
+  display: grid; place-items: center; border-radius: 18px;
+  background: rgba(5,8,20,0.72); color: #f5edd9;
+  font-family: var(--font-display); font-size: 1.5rem; font-weight: 700;
+}
+.mg-paused[hidden] { display: none; }
+
+.mg-moon {
+  position: relative; width: min(62vw, 240px); aspect-ratio: 1;
+  border-radius: 50%; border: none; background: transparent;
+  display: grid; place-items: center; touch-action: none;
+  -webkit-user-select: none; user-select: none;
+}
+.mg-moon-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%);
+  mask: radial-gradient(circle, transparent 62%, #000 63%);
+}
+.mg-moon-face {
+  font-size: 6rem; line-height: 1; color: var(--accent);
+  text-shadow: 0 0 34px rgba(238,194,94,0.45);
+}
+.mg-bucket {
+  position: relative; width: min(58vw, 220px); height: min(46dvh, 300px);
+  border-radius: 12px 12px 26px 26px; overflow: hidden;
+  border: 3px solid var(--line); background: var(--panel);
+  touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.mg-water {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 0;
+  background: linear-gradient(180deg, #7eb8e8, #3d7ab8);
+}
+.mg-zone {
+  position: absolute; left: 0; right: 0;
+  background: rgba(143,209,143,0.4);
+  border-top: 2px dashed #8fd18f; border-bottom: 2px dashed #8fd18f;
+}
+.mg-bucket-label {
+  position: absolute; inset: auto 0 10px; text-align: center;
+  font-weight: 800; color: var(--ink);
+}
+.mg-sequence { display: flex; gap: 10px; justify-content: center; }
+.mg-seq-dot {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 1.25rem;
+  border: 1.5px solid var(--line); background: var(--panel);
+}
+.mg-seq-on { border-color: var(--accent); color: var(--accent); }
+.mg-symbols {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px; width: min(92%, 340px);
+}
+.mg-symbol {
+  min-height: 72px; border-radius: 16px; font-size: 1.9rem;
+  border: 1.5px solid var(--line); background: var(--panel);
+  color: var(--accent);
+}
+.mg-symbol:active { transform: scale(0.96); }
+.mg-candles { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.mg-candle {
+  width: 62px; min-height: 150px; border-radius: 14px;
+  border: 1.5px solid var(--line); background: var(--panel);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-end; gap: 6px; padding: 12px 6px;
+}
+.mg-flame {
+  width: 18px; height: 30px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: var(--line); opacity: 0.35;
+}
+.mg-candle.mg-lit .mg-flame {
+  background: radial-gradient(circle at 50% 72%, #fff3cf, #f0a04b 68%, #d96f2e);
+  opacity: 1; box-shadow: 0 0 24px 6px rgba(240,160,75,0.55);
+}
+.mg-wax { width: 26px; height: 64px; border-radius: 5px; background: #e9dcb4; }
+.mg-lanterns {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px; width: min(96%, 420px);
+}
+.mg-lantern {
+  min-height: 92px; border-radius: 14px;
+  border: 1.5px solid var(--line); background: var(--panel);
+  display: grid; place-items: center;
+}
+.mg-lantern-glass {
+  width: 34px; height: 48px; border-radius: 8px;
+  border: 2px solid var(--line); background: var(--panel-2);
+}
+.mg-lantern.mg-lit { border-color: var(--accent); }
+.mg-lantern.mg-lit .mg-lantern-glass {
+  background: radial-gradient(circle, #fff3cf, #f7c65c 72%);
+  box-shadow: 0 0 26px 8px rgba(247,198,92,0.55);
+}
+.mg-wheel {
+  position: relative; width: min(68vw, 270px); aspect-ratio: 1;
+  border-radius: 50%; border: 3px dashed var(--line);
+  background: var(--panel); touch-action: none;
+  -webkit-user-select: none; user-select: none; cursor: grab;
+}
+.mg-blades { position: absolute; inset: 7%; display: block; }
+.mg-blades i {
+  position: absolute; left: 50%; top: 50%; width: 15%; height: 46%;
+  border-radius: 10px; background: var(--accent); opacity: 0.88;
+  transform-origin: 50% 0;
+}
+.mg-blades i:nth-child(1) { transform: translate(-50%, 0) rotate(0deg); }
+.mg-blades i:nth-child(2) { transform: translate(-50%, 0) rotate(90deg); }
+.mg-blades i:nth-child(3) { transform: translate(-50%, 0) rotate(180deg); }
+.mg-blades i:nth-child(4) { transform: translate(-50%, 0) rotate(270deg); }
+.mg-hub {
+  position: absolute; left: 50%; top: 50%; width: 17%; aspect-ratio: 1;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: var(--panel-2); border: 2px solid var(--accent);
+}
+.mg-hunt {
+  width: min(96%, 460px); padding: 20px 14px; border-radius: 18px;
+  border: 1.5px solid var(--danger); background: var(--panel);
+  color: var(--ink); display: flex; flex-direction: column; gap: 16px;
+  align-items: center; touch-action: manipulation;
+}
+.mg-hunt-track {
+  position: relative; display: block; width: 100%; height: 34px;
+  border-radius: 999px; background: var(--panel-2);
+  border: 1px solid var(--line); overflow: hidden;
+}
+.mg-hunt-zone {
+  position: absolute; top: 0; bottom: 0;
+  background: rgba(224,101,90,0.55);
+  border-left: 2px solid var(--danger); border-right: 2px solid var(--danger);
+}
+.mg-hunt-claw {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  font-size: 1.35rem; color: var(--ink);
+}
+.mg-hunt-label { font-weight: 800; font-size: 1.1rem; }
+
+/* Hoja inferior del anfitrión */
+.host-sheet h2 { text-align: center; }
+.host-sheet-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px; margin: 14px 0 4px;
+}
+.host-sheet-btn {
+  min-height: 64px; padding: 12px 10px; border-radius: 16px;
+  border: 1.5px solid var(--line); background: var(--panel-2);
+  color: var(--ink); font-weight: 800; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  text-align: center;
+}
+.host-sheet-btn:disabled { opacity: 0.42; }
+.host-sheet-danger { color: var(--danger); border-color: var(--danger); }
+
+@media (max-width: 560px) {
+  .head-btns .btn-icon { width: 38px; height: 42px; }
+  .role-band { gap: 6px; }
+  .role-chip { max-width: 40%; }
+  .band-timer { min-width: 50px; }
+  .role-chip { gap: 6px; padding: 5px 9px 5px 6px; }
+  .role-chip .icon-role { width: 25px; height: 25px; }
+  .role-chip strong { font-size: 1rem; }
+  .role-chip small { font-size: 0.72rem; }
+  .band-timer .conn { display: none; }
+  .valley-map { min-height: 228px; }
+  .map-place { min-height: 70px; width: 33%; }
+  .map-place small { font-size: 0.66rem; }
+  .mg-candle { width: 54px; min-height: 132px; }
+  .mg-lantern { min-height: 78px; }
+}
+@media (min-width: 900px) {
+  .board-grid.board-many { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .valley-map { min-height: 340px; }
+}
+
+/* ---------- v0.7.0: Listo, rasguños, rol tapado y fases claras ---------- */
+
+/* La banda de rol queda por encima del overlay de muerte. */
+.role-band { position: relative; z-index: 50; }
+.role-chip-covered { border-style: dashed; }
+.role-chip { -webkit-touch-callout: none; }
+.reveal-hold { min-height: 96px; justify-content: center; text-align: center; }
+.reveal-hold span { align-items: center; }
+
+/* Rasguños de lobo sobre la foto al dar el listo en el reparto. */
+.claw-marks {
+  position: absolute; inset: -4px; display: grid; place-items: center;
+  pointer-events: none;
+}
+.claw-marks svg { width: 112%; height: 112%; overflow: visible; }
+.claw-marks path {
+  fill: none; stroke: #ff5a4e; stroke-width: 4.6; stroke-linecap: round;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.65));
+}
+.claw-fresh path {
+  stroke-dasharray: 60; stroke-dashoffset: 60;
+  animation: claw-draw 0.5s ease forwards;
+}
+.claw-fresh path:nth-child(2) { animation-delay: 0.09s; }
+.claw-fresh path:nth-child(3) { animation-delay: 0.18s; }
+@keyframes claw-draw { to { stroke-dashoffset: 0; } }
+
+/* Puerta Listo */
+.gate-panel { text-align: center; }
+.gate-panel p { text-align: center; }
+.btn-listo { min-height: 62px; font-size: 1.18rem; width: 100%; }
+.timer-gate { font-size: 0.95rem; color: var(--accent); white-space: nowrap; }
+
+/* Sospechar (suave) frente a acusar (fuerte) */
+.phase-tag {
+  margin: 0; font-weight: 800; font-size: 0.92rem;
+  display: flex; align-items: center; gap: 6px;
+}
+.phase-tag-soft { color: var(--accent); }
+.phase-tag-strong { color: var(--danger); }
+.action-sospecha { border-color: var(--accent); }
+.action-acusacion {
+  border: 2px solid var(--danger);
+}
+.board-accuse { color: var(--danger); border-color: var(--danger); }
+.card-accusing {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+.action-accused { border: 2px solid var(--danger); text-align: center; }
+.action-accused p { text-align: center; }
+
+/* Resultado de la investigación */
+.resultado-zone { align-items: stretch; }
+.result-card {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 10px; text-align: center;
+  padding: 22px 18px; border-radius: 18px;
+  border: 1.5px dashed var(--accent); background: var(--panel-2);
+}
+.result-card .icon-big { color: var(--accent); }
+.result-card strong { font-family: var(--font-display); font-size: 1.5rem; }
+.result-card p { margin: 0; font-size: 1.08rem; line-height: 1.5; max-width: 480px; }
+.result-card small { color: var(--ink-soft); line-height: 1.4; }
+
+/* Último movimiento: solo esperar */
+.night-lastmove { align-items: center; text-align: center; }
+.night-lastmove .night-head { align-self: stretch; }
+.lastmove-moon { flex: 1; display: grid; place-items: center; min-height: 0; }
+.icon-lastmove {
+  width: clamp(110px, 34vw, 170px); height: clamp(110px, 34vw, 170px);
+  color: var(--accent);
+  filter: drop-shadow(0 0 34px rgba(238,194,94,0.45));
+  animation: moon-breathe 3.2s ease-in-out infinite;
+}
+.lastmove-text {
+  margin: 0; font-family: var(--font-display);
+  font-size: clamp(1.5rem, 6vw, 2.1rem); line-height: 1.25;
+}
+.lastmove-passive {
+  justify-content: center; text-align: center;
+  padding: 10px 14px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--panel-2);
+  max-width: 520px;
+}
+.witch-save-toggle { width: 100%; min-height: 54px; }
+
+/* Muerte: solo la barra, grande y clara */
+.death-timer { width: min(460px, 100%); }
+.death-bar { height: 10px; border-radius: 5px; background: rgba(245,237,217,0.25); }
+.death-bar > span { background: var(--accent); }
+
+/* Minijuegos nuevos: banderines, báscula, sacos y zonas de tiempo */
+.mg-flag { border-radius: 6px 16px 16px 6px; }
+.mg-load { background: linear-gradient(180deg, #e8b45a, #c47b2a); }
+.mg-sack-body { border-radius: 46% 46% 38% 38% / 58% 58% 34% 34%; }
+.mg-timing-pozo2 { border-color: var(--ok); }
+.mg-timing-pozo2 .mg-hunt-zone {
+  background: rgba(143,209,143,0.5);
+  border-left-color: var(--ok); border-right-color: var(--ok);
+}
+.mg-timing-iglesia2 { border-color: var(--accent); }
+.mg-timing-iglesia2 .mg-hunt-zone {
+  background: rgba(238,194,94,0.5);
+  border-left-color: var(--accent); border-right-color: var(--accent);
+}
+
+/* ---------- v0.7.2: rol tapado también en el reparto ---------- */
+
+/* Mantener para mirar, sin selección, menú de iPhone, zoom ni
+   animación: el cambio tapado/abierto es instantáneo y estable. */
+[data-hold], [data-hold] * {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.reveal-secret-card, .role-detail, .hold-card, .role-chip {
+  animation: none;
+  transition: none;
+}
+
+/* Carta boca abajo del reparto. Tapada y revelada miden lo mismo,
+   así «Entendido» no salta y el tablero no parpadea al mantener,
+   soltar o recibir una difusión. Fondo siempre opaco. */
+.reveal-secret-card {
+  width: 100%;
+  min-height: clamp(224px, 29dvh, 240px);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 4px;
+  padding: 14px 18px;
+  border: 2px dashed var(--accent);
+  border-radius: 18px;
+  background:
+    repeating-linear-gradient(135deg,
+      rgba(238, 194, 94, 0.055) 0 10px, transparent 10px 20px),
+    var(--panel-solid);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.reveal-secret-card .icon-big {
+  width: 34px; height: 34px; color: var(--accent); flex: none;
+}
+.reveal-secret-card strong {
+  font-family: var(--font-display);
+  font-size: 1.55rem; line-height: 1.12; text-wrap: balance;
+}
+.reveal-secret-card small {
+  color: var(--ink-soft);
+  font-size: 0.92rem; line-height: 1.32;
+  max-width: 54ch; text-wrap: balance;
+}
+.reveal-secret-open {
+  border-style: solid;
+  background: var(--panel-2-solid);
+}
+.reveal-secret-open.role-bg-lobo { border-color: var(--role-lobo); }
+.reveal-secret-open.role-bg-vidente { border-color: var(--role-vidente); }
+.reveal-secret-open.role-bg-bruja { border-color: var(--role-bruja); }
+.reveal-secret-open.role-bg-cazador { border-color: var(--role-cazador); }
+.reveal-secret-open.role-bg-protector { border-color: var(--role-protector); }
+.reveal-secret-open.role-bg-aldeano { border-color: var(--role-aldeano); }
+.reveal-secret-title {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+}
+.reveal-secret-hint { opacity: 0.82; }
+
+@media (max-width: 560px) {
+  .reveal-secret-card {
+    min-height: clamp(234px, 29dvh, 244px);
+    padding: 12px 14px;
+  }
+  .reveal-secret-card .icon-big { width: 30px; height: 30px; }
+  .reveal-secret-card strong { font-size: 1.42rem; }
+  .reveal-secret-card small { font-size: 0.88rem; line-height: 1.3; }
+}
+
+/* ---------- v0.7.3: rejilla que encaja entera, sin recarga ---------- */
+
+/* La rejilla se adapta al alto real que le deja cada fase (reparto,
+   debate, sospechar, acusar, votar, tablero): ui.js mide la fila y
+   marca data-fit. Foto, nombre, datos e insignias encogen juntos y
+   centrados; ninguna tarjeta se corta ni queda bajo la acción
+   inferior. Solo si ni la densidad mínima cabe, la rejilla hace
+   scroll interno propio con aviso visible (.grid-scroll), nunca
+   corte silencioso ni scroll de página. */
+.board-grid, .night-grid { align-content: stretch; }
+.card-meta {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.card-meta .icon-tiny { flex: none; }
+
+/* Rasguños dentro de la foto: no tapan el nombre de debajo. */
+.claw-marks { inset: 0; }
+.claw-marks svg { width: 100%; height: 100%; }
+
+.board-grid[data-fit="roomy"] .player-card { gap: 4px; padding: 7px 6px; }
+.board-grid[data-fit="roomy"] .card-avatar {
+  width: clamp(38px, 10vw, 46px); height: clamp(38px, 10vw, 46px);
+}
+.board-grid[data-fit="compact"] .player-card { gap: 3px; padding: 5px 5px; }
+.board-grid[data-fit="compact"] .card-avatar {
+  width: 31px; height: 31px; font-size: 1rem;
+}
+.board-grid[data-fit="compact"] .card-name { font-size: 0.98rem; }
+.board-grid[data-fit="compact"] .card-meta { font-size: 0.72rem; }
+.board-grid[data-fit="compact"] .card-badges { min-height: 18px; }
+.board-grid[data-fit="compact"] .card-badge {
+  min-width: 18px; height: 18px; font-size: 0.72rem; padding: 0 4px;
+}
+.board-grid[data-fit="tight"] .player-card { gap: 2px; padding: 4px 4px; }
+.board-grid[data-fit="tight"] .card-avatar {
+  width: 24px; height: 24px; font-size: 0.88rem;
+}
+.board-grid[data-fit="tight"] .card-name {
+  font-size: 0.87rem; line-height: 1.12;
+  display: block; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.board-grid[data-fit="tight"] .card-meta { font-size: 0.68rem; }
+/* En densidad mínima las insignias van a la esquina, sin robar alto
+   al nombre ni a los datos. */
+.board-grid[data-fit="tight"] .card-badges {
+  position: absolute; top: 3px; right: 3px; min-height: 0;
+}
+.board-grid[data-fit="tight"] .card-badge {
+  min-width: 17px; height: 17px; font-size: 0.7rem; padding: 0 4px;
+}
+
+/* Scroll interno de la rejilla: solo cuando no cabe entera. */
+.board-grid.grid-scroll, .night-grid.grid-scroll {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  align-content: start;
+  scrollbar-width: thin;
+  padding-right: 2px;
+}
+.board-grid.grid-scroll { grid-auto-rows: 94px; }
+.night-grid.grid-scroll { grid-auto-rows: 84px; }
+.board-scroll-hint {
+  display: none; flex: none;
+  align-items: center; justify-content: center; gap: 6px;
+  margin: 0; padding: 2px 0 0;
+  color: var(--accent); font-size: 0.82rem; font-weight: 800;
+  text-align: center;
+}
+.board-zone.board-can-scroll .board-scroll-hint { display: flex; }
+
+/* Rejilla nocturna de personas (elegir a quién mirar/guardar):
+   mismas densidades, sin cortarse. */
+.night-grid[data-fit="compact"] .night-seat { gap: 2px; padding: 4px 3px; }
+.night-grid[data-fit="compact"] .night-avatar {
+  width: 29px; height: 29px; font-size: 0.95rem;
+}
+.night-grid[data-fit="compact"] .night-name { font-size: 0.8rem; }
+.night-grid[data-fit="tight"] .night-seat { gap: 1px; padding: 3px 2px; }
+.night-grid[data-fit="tight"] .night-avatar {
+  width: 23px; height: 23px; font-size: 0.85rem;
+}
+.night-grid[data-fit="tight"] .night-name {
+  font-size: 0.76rem; line-height: 1.1;
+  display: block; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.night-grid[data-fit="tight"] .night-home { display: none; }
+
+/* La carta del reparto deja de robar alto al tablero: tapada y
+   revelada miden lo mismo (sin saltos al mantener/soltar) y el
+   texto del rol cabe entero dentro. */
+.reveal-secret-card {
+  position: relative;
+  height: clamp(142px, 20dvh, 168px);
+  min-height: 0;
+  gap: 3px; padding: 10px 16px;
+}
+.reveal-secret-card .icon-big { width: 28px; height: 28px; }
+.reveal-secret-card strong { font-size: 1.38rem; }
+.reveal-secret-card small {
+  font-size: clamp(0.79rem, 2dvh, 0.9rem); line-height: 1.32;
+}
+
+/* La acción inferior nunca tapa la rejilla ni esconde su botón:
+   si su contenido es largo hace scroll dentro y el botón principal
+   queda pegado abajo, siempre visible y tocable. */
+.action-zone { max-height: 44dvh; }
+.action-body .btn-action,
+.action-body .btn-row {
+  position: sticky; bottom: 0; z-index: 2;
+}
+.action-body .btn-action {
+  box-shadow: 0 -6px 16px rgba(5, 8, 20, 0.35);
+}
+.evidence-hand { max-height: 108px; }
+
+@media (max-width: 560px) {
+  .player-card { gap: 4px; }
+  /* Anuncio en dos líneas como máximo: el alto va a la rejilla. */
+  .instruction-zone h2 { font-size: clamp(1.18rem, 5.4vw, 1.5rem); }
+  .instruction-zone p {
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+    max-height: none; font-size: 0.84rem;
+  }
+  .action-main, .action-debate { padding: 10px 12px; gap: 8px; }
+  .reveal-secret-card {
+    height: clamp(140px, 20dvh, 160px);
+    padding: 9px 13px;
+  }
+  .reveal-secret-card strong { font-size: 1.3rem; }
+}
+
+/* En el reparto el anuncio repite lo que ya dicen la instrucción y
+   la carta: fuera, y ese alto va a la rejilla para que los 12
+   encajen enteros también en pantallas cortas. */
+body[data-phase="reveal"] .instruction-zone p { display: none; }
+.board-head, .night-head { min-height: 26px; }
+.action-note-line { min-height: 16px; }
+
+/* Densidad mínima: foto, nombre y datos siguen visibles y
+   centrados; solo si ni así cabe entra el scroll señalado. */
+.board-grid[data-fit="mini"] .player-card { gap: 1px; padding: 3px; }
+.board-grid[data-fit="mini"] .card-avatar {
+  width: 19px; height: 19px; font-size: 0.78rem;
+}
+.board-grid[data-fit="mini"] .card-name {
+  font-size: 0.82rem; line-height: 1.1;
+  display: block; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.board-grid[data-fit="mini"] .card-meta { font-size: 0.64rem; }
+.board-grid[data-fit="mini"] .card-badges {
+  position: absolute; top: 2px; right: 2px; min-height: 0;
+}
+.board-grid[data-fit="mini"] .card-badge {
+  min-width: 16px; height: 16px; font-size: 0.68rem; padding: 0 3px;
+}
+.night-grid[data-fit="mini"] .night-seat { gap: 1px; padding: 2px; }
+.night-grid[data-fit="mini"] .night-avatar {
+  width: 19px; height: 19px; font-size: 0.78rem;
+}
+.night-grid[data-fit="mini"] .night-name {
+  font-size: 0.74rem; line-height: 1.1;
+  display: block; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.night-grid[data-fit="mini"] .night-home { display: none; }
+
+/* Sin márgenes extra en las filas de botones de la acción: ese
+   alto también va a la rejilla. */
+.action-main .btn-row, .action-debate .btn-row { margin: 0; }
+
+/* Carta del reparto: el texto del rol más largo (lobo con manada)
+   cabe entero sin robarle el sitio a los 12. */
+.reveal-secret-card small {
+  font-size: clamp(0.78rem, 1.85dvh, 0.86rem);
+}
+@media (max-width: 560px) {
+  .reveal-secret-card { height: clamp(158px, 22.5dvh, 170px); }
+}
+
+/* Debate con prueba presentada y mano de pruebas: todo un poco
+   más fino para que la rejilla conserve el mayor alto posible. */
+.evidence-hand { max-height: 88px; }
+.presented-banner { padding: 7px 10px; font-size: 0.88rem; }
+.action-zone { max-height: 42dvh; }

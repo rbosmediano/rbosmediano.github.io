@@ -1,0 +1,184 @@
+/* Wolf Valley — tema día/noche y escena del valle protagonista:
+   cielo, luna o sol que avanza con la fase, estrellas, niebla,
+   montañas en capas y casas con ventanas encendidas. Solo se animan
+   transform y opacity. */
+:root {
+  color-scheme: dark;
+  --font-display: "Alegreya", Georgia, "Times New Roman", serif;
+  --font-body: "Alegreya Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 16px;
+  --tap: 56px;
+  --role-lobo: #e0655a;
+  --role-vidente: #b79ced;
+  --role-bruja: #5fc4c0;
+  --role-cazador: #e0a458;
+  --role-protector: #7aa8e8;
+  --role-aldeano: #c9c2ae;
+}
+body[data-theme="night"] {
+  --sky-1: #070b1e;
+  --sky-2: #141c38;
+  --sky-3: #26304f;
+  --panel: rgba(18, 24, 46, 0.96);
+  --panel-2: rgba(32, 40, 68, 0.96);
+  --panel-solid: #12182e;
+  --panel-2-solid: #202844;
+  --ink: #f5edd9;
+  --ink-soft: #cdc4ab;
+  --line: rgba(245, 237, 217, 0.2);
+  --accent: #eec25e;
+  --accent-ink: #2a1e05;
+  --danger: #e0655a;
+  --danger-ink: #fff5f2;
+  --ok: #8fd18f;
+  --mountain: #1a2342;
+  --mountain-2: #121a33;
+  --hill: #10172e;
+  --hill-2: #0a0f22;
+  --house: #070c1c;
+  --window: #f7cd72;
+  --stars: 1;
+  --fog: 0.5;
+  --moon-opacity: 1;
+  --sun-opacity: 0;
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+body[data-theme="day"] {
+  color-scheme: light;
+  --sky-1: #f6cf8e;
+  --sky-2: #f3e0ba;
+  --sky-3: #e6edd4;
+  --panel: rgba(255, 251, 240, 0.97);
+  --panel-2: rgba(250, 240, 218, 0.97);
+  --panel-solid: #fffbf0;
+  --panel-2-solid: #faf0da;
+  --ink: #2f2b24;
+  --ink-soft: #5f5747;
+  --line: rgba(47, 43, 36, 0.22);
+  --accent: #a84a24;
+  --accent-ink: #fff7ea;
+  --danger: #a83226;
+  --danger-ink: #fff7ea;
+  --ok: #35703a;
+  --mountain: #b7c2a4;
+  --mountain-2: #9db38a;
+  --hill: #8aa873;
+  --hill-2: #718f5c;
+  --house: #5f4c38;
+  --window: #f7e7bd;
+  --stars: 0;
+  --fog: 0.12;
+  --moon-opacity: 0;
+  --sun-opacity: 1;
+  --shadow: 0 18px 44px rgba(90, 70, 40, 0.3);
+  --role-vidente: #6a439e;
+  --role-bruja: #1f7a76;
+  --role-protector: #2f5fa3;
+  --role-aldeano: #5f5747;
+}
+/* Amanecer cálido y atardecer de votación. */
+body[data-phase="dawn"] {
+  --sky-1: #f2b880;
+  --sky-2: #f6d9ae;
+  --sky-3: #e9e4c8;
+}
+body[data-phase="vote"], body[data-phase="runoff"],
+body[data-phase="verdict"], body[data-phase="hunter"],
+body[data-phase="interrogation"], body[data-phase="lastwords"],
+body[data-phase="cinematic"], body[data-phase="revealcard"],
+body[data-phase="investigate"] {
+  --sky-1: #e8a56b;
+  --sky-2: #f0cf9e;
+  --sky-3: #e3dfc2;
+}
+
+/* Escena de fondo en capas. */
+.scene {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.scene .stars {
+  position: absolute; inset: 0; opacity: var(--stars);
+  transition: opacity 1.4s ease;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 16%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 28% 8%, #fff 50%, transparent 51%),
+    radial-gradient(1.8px 1.8px at 44% 20%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 61% 11%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 76% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 88% 7%, #fff 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 6% 32%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 94% 28%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 36% 30%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 68% 34%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 52% 6%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 20% 42%, #fff 50%, transparent 51%);
+  animation: twinkle 4.5s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from { opacity: calc(var(--stars) * 0.72); }
+  to { opacity: var(--stars); }
+}
+.scene .moon, .scene .sun {
+  position: absolute; top: 4vh; right: 7vw;
+  width: 72px; height: 72px; border-radius: 50%;
+  transition: opacity 1.4s ease, transform 2.2s ease;
+}
+.scene .moon {
+  opacity: var(--moon-opacity);
+  background: radial-gradient(circle at 38% 36%, #fdf6dd, #e9dcb4 62%, #d8c892);
+  box-shadow: 0 0 48px 14px rgba(245, 232, 190, 0.32);
+}
+.scene .sun {
+  opacity: var(--sun-opacity);
+  background: radial-gradient(circle at 42% 40%, #fff3cf, #f7c65c 66%, #eda93c);
+  box-shadow: 0 0 58px 18px rgba(247, 198, 92, 0.42);
+}
+/* La luna y el sol avanzan con la fase. */
+body[data-phase="night"] .scene .moon { transform: translate(-34vw, 3vh); }
+body[data-phase="dawn"] .scene .sun { transform: translate(-6vw, 16vh); }
+body[data-phase="debate"] .scene .sun { transform: translate(-38vw, -1vh); }
+body[data-phase="vote"] .scene .sun,
+body[data-phase="runoff"] .scene .sun,
+body[data-phase="verdict"] .scene .sun,
+body[data-phase="interrogation"] .scene .sun,
+body[data-phase="lastwords"] .scene .sun,
+body[data-phase="cinematic"] .scene .sun,
+body[data-phase="revealcard"] .scene .sun,
+body[data-phase="investigate"] .scene .sun,
+body[data-phase="hunter"] .scene .sun { transform: translate(-68vw, 13vh); }
+body[data-phase="countdown"] .scene .moon { transform: translate(-20vw, 2vh); }
+body[data-phase="over"] .scene .sun { transform: translate(-38vw, 2vh); }
+
+.scene .fog {
+  position: absolute; left: -20%; right: -20%; bottom: 12vh; height: 18vh;
+  opacity: var(--fog);
+  background:
+    radial-gradient(46% 90% at 24% 60%, rgba(226, 232, 248, 0.5), transparent 70%),
+    radial-gradient(52% 100% at 72% 45%, rgba(226, 232, 248, 0.42), transparent 70%);
+  transition: opacity 1.4s ease;
+  animation: fog-drift 26s ease-in-out infinite alternate;
+}
+@keyframes fog-drift {
+  from { transform: translateX(-2.5%); }
+  to { transform: translateX(2.5%); }
+}
+.scene svg.village {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  width: 100%; height: min(42vh, 380px);
+  display: block;
+}
+.scene .mountain { fill: var(--mountain); }
+.scene .mountain-2 { fill: var(--mountain-2); }
+.scene .hill { fill: var(--hill); }
+.scene .hill-2 { fill: var(--hill-2); }
+.scene .house { fill: var(--house); }
+.scene .window { fill: var(--window); }
+body[data-theme="night"] .scene .window {
+  filter: drop-shadow(0 0 5px rgba(247, 205, 114, 0.9));
+}
+
+/* En partida manda el tablero: el pueblo de fondo se apaga un poco
+   y sus ventanas no asoman como cuadrados amarillos cortados bajo
+   las tarjetas ni en los bordes de la pantalla. */
+body[data-screen="game"] .scene svg.village { opacity: 0.55; }
+body[data-screen="game"] .scene .window { display: none; }

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Wolf Valley · El juego del lobo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;0,800;1,500&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/theme.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/screens.css" />
+    <link rel="stylesheet" href="assets/css/game.css" />
+  </head>
+  <body data-theme="night">
+    <!-- Escena del valle: cielo, luna o sol según la fase, niebla, montañas y pueblo. -->
+    <div class="scene" aria-hidden="true">
+      <div class="stars"></div>
+      <div class="moon"></div>
+      <div class="sun"></div>
+      <div class="fog"></div>
+      <svg class="village" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">
+        <path class="mountain" d="M0 210 L150 70 L270 170 L420 45 L560 165 L700 60 L850 175 L980 80 L1200 200 V300 H0 Z" />
+        <path class="mountain-2" d="M0 245 L190 120 L340 215 L520 105 L680 220 L860 125 L1030 225 L1200 150 V300 H0 Z" />
+        <path class="hill" d="M0 190 Q 220 110 460 165 T 900 150 T 1200 175 V300 H0 Z" />
+        <path class="hill-2" d="M0 240 Q 300 175 620 220 T 1200 225 V300 H0 Z" />
+        <g class="house">
+          <path d="M120 238 l34-30 34 30 v44 h-68 Z" />
+          <path d="M300 252 l26-23 26 23 v34 h-52 Z" />
+          <path d="M520 232 l40-34 40 34 v52 h-80 Z" />
+          <path d="M545 198 v-26 h14 v20 Z" />
+          <path d="M760 248 l30-26 30 26 v38 h-60 Z" />
+          <path d="M960 236 l36-31 36 31 v48 h-72 Z" />
+          <path d="M1060 256 l24-21 24 21 v30 h-48 Z" />
+        </g>
+        <g class="window">
+          <rect x="144" y="244" width="10" height="13" rx="2" />
+          <rect x="316" y="256" width="9" height="11" rx="2" />
+          <rect x="548" y="240" width="11" height="14" rx="2" />
+          <rect x="572" y="240" width="11" height="14" rx="2" />
+          <rect x="782" y="254" width="10" height="12" rx="2" />
+          <rect x="986" y="243" width="10" height="13" rx="2" />
+          <rect x="1074" y="260" width="8" height="10" rx="2" />
+        </g>
+        <g class="house">
+          <path d="M210 286 l10-34 10 34 Z" />
+          <path d="M680 290 l11-38 11 38 Z" />
+          <path d="M880 288 l9-30 9 30 Z" />
+          <path d="M60 292 l9-30 9 30 Z" />
+          <path d="M1140 290 l10-33 10 33 Z" />
+        </g>
+      </svg>
+    </div>
+
+    <main id="app"></main>
+    <!-- Reproductor único de la narración grabada (solo anfitrión). -->
+    <audio id="narrationPlayer" preload="none" aria-hidden="true"></audio>
+    <noscript>
+      <p style="position:relative;z-index:2;padding:20px;text-align:center">
+        Wolf Valley necesita JavaScript para funcionar.
+      </p>
+    </noscript>
+
+    <!-- Scripts clásicos en orden de dependencia (sin módulos ES):
+         configuración, narración, reglas, voz, red, interfaz,
+         controlador, arranque. -->
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/narration.js"></script>
+    <script src="assets/js/qr.js"></script>
+    <script src="assets/js/audio-data.js"></script>
+    <script src="assets/js/engine.js"></script>
+    <script src="assets/js/bots.js"></script>
+    <script src="assets/js/ambient.js"></script>
+    <script src="assets/js/voice.js"></script>
+    <script src="assets/js/network.js"></script>
+    <script src="assets/js/ui-components.js"></script>
+    <script src="assets/js/minigames.js"></script>
+    <script src="assets/js/ui.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/main.js"></script>
+  </body>
+</html>

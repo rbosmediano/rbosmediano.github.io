@@ -1,0 +1,263 @@
+# Wolf Valley — El juego del lobo · v0.7.3
+
+Jugar: https://rbosmediano.github.io/wolf-valley/
+
+Juego social tipo Hombres Lobo para 4–12 jugadores, pensado para
+jugar en persona alrededor de una mesa: cada uno con su móvil y el
+del anfitrión en el centro narrando (también vale online hablando por
+Discord). Sin chat: el debate es en persona y los lobos se coordinan
+solo con sus votos en directo, visibles entre ellos.
+
+Quien crea la sala es el narrador, pero narra la aplicación: los
+anuncios públicos suenan solo en el móvil del anfitrión, con
+narración grabada de una voz misteriosa (o, si se elige en el lobby,
+con la voz sintetizada del dispositivo). Los clips no dicen nombres:
+el detalle con nombres y roles revelados se lee en pantalla. La
+información privada (roles, destinos, Vidente, caza, pociones,
+pruebas sin presentar, identidad sellada) nunca se anuncia en voz
+alta ni viaja a clientes no autorizados.
+
+El reloj de cada fase arranca cuando el narrador termina de hablar
+y el reparto no tiene temporizador: cada uno mira su carta de abajo
+(la única que dice su rol en esa pantalla), toca «Entendido» y,
+cuando están todos, suena la
+cuenta atrás grabada antes de que caiga la noche. El anfitrión elige
+ritmo Tranquilo / Normal / Rápido. Todos los anuncios públicos
+tienen clip grabado (79 en total, incluidos sospechar, acusar y el
+resultado de la investigación).
+
+## «No todos duermen» (modo principal) y botón Listo
+
+Apagado en el lobby = clásico secuencial con pantalla de dormir.
+Activado, la noche es simultánea y camuflada: nadie cierra los ojos
+ni apaga su pantalla. Todos hacen lo suyo a la vez en tres pasos con
+la misma carcasa visual. El rol se ve una sola vez por pantalla:
+en el reparto manda la carta inferior («Eres X», objetivo, poder y
+casa) y la banda superior queda tapada como «Tu rol», sin abrir
+nada al mantenerla; el «listo» de cada jugador son rasguños de lobo
+sobre su foto. Fuera del reparto la banda sigue tapada y, al
+mantener el dedo, muestra una sola tarjeta de rol opaca y centrada
+que desaparece al soltar; no se abre donde otra tarjeta ya dice el
+rol (muerte, fin de partida o tu rol ya visible en el tablero).
+
+**Botón Listo.** De día (amanecer, investigación y su resultado,
+debate, sospecha, acusación, votación y veredicto), cuando termina
+la narración o el tiempo de acción, las acciones se bloquean («ya no
+puedes hacer nada más») y no se pasa automáticamente: aparece el
+botón «Listo» para todos los que deben, con cuántos faltan, y se
+sigue cuando están todos. El anfitrión puede forzar el avance desde
+su consola. El pase automático queda solo donde hace falta: fin de
+la noche y de los minijuegos, último movimiento de 10 s, cuenta
+atrás y secuencias cinematográficas (últimas palabras con su barra,
+carta revelada una sola vez a pantalla completa y sin parpadeo).
+El acusado habla **sin temporizador**: solo él tiene botón «Listo»
+para terminar; los demás ven que está hablando.
+
+- **Medianoche, el mapa (~45 s):** mapa ilustrado sin rejilla de
+  personas. Cada uno elige **dormir en casa** (seguro: ningún lobo
+  caza en casas; no suma tarea) o ir a un lugar —Plaza, Pozo,
+  Mercado, Iglesia, Molino—. Después, movimiento privado: Vidente
+  (Identidad/Rastro), Protector (Persona/Lugar), Bruja (preparar
+  veneno y decidir si salvaría si atacan a alguien), manada (vota el
+  sabotaje), fantasma (susurro o tarea). Aldeano y Cazador ya no
+  vigilan a nadie. Confirmación manteniendo el dedo sobre la luna.
+- **Minijuego (~40 s):** todos ocupados, misma carcasa. Dormir es
+  siempre respirar con la luna. Cada lugar tiene **dos minijuegos**
+  que se alternan por noche (faroles/banderines, cubos/polea,
+  monedas/báscula, velas/campana, rueda/sacos): nunca toca el mismo
+  dos noches seguidas en ese lugar. Completar suma 2, a medias 1
+  (objetivo: 3 por jugador no lobo).
+- **Privacidad de ubicación:** nadie sabe dónde está quién. Solo el
+  lobo, al entrar en su lugar, sabe cuántas personas hay allí y
+  quiénes son (solo de ese lugar). Ningún otro cliente recibe
+  ubicaciones ajenas en su vista (`viewFor`).
+- **La caza:** el lobo solo puede cazar a quien esté en su mismo
+  lugar, con estilo (sigilosa/brutal/engañosa) y superando el
+  minijuego difícil. Si falla: no hay muerte, quedan pistas y al
+  amanecer suena «Alguien casi fue atacado… El lobo falló». Máximo
+  una muerte de lobo por noche; quien sobreviva en el lugar recibe
+  pista de testigo.
+- **Último movimiento (10 s):** nadie puede hacer nada, solo
+  esperar, con pantalla tranquila igual para todos. Lo privado se
+  muestra en pasivo: la Vidente ve su resultado y la Bruja si
+  atacaron a alguien (su decisión ya la tomó en Medianoche: si
+  preparó el veneno se usa, y si dijo que salvaría, salva sin saber
+  a quién hasta el amanecer).
+- **Narración sin repeticiones:** la noche suena una sola vez (el
+  clip ya dice «pero no todos»; no se añade «no todos duermen»), el
+  amanecer no se repite en la carta que cae y el disparo del Cazador
+  no suena dos veces.
+- **Investigación y resultado:** elegir investigación, leer tu
+  pista en su pantalla y tocar «Listo». Pruebas privadas
+  presentables en el debate, una por día.
+- **Sospechar ≠ acusar ≠ votar:** en el debate se habla y se
+  presentan pruebas; en **Sospechar** marcas en silencio a quién
+  crees lobo (se ve y se puede cambiar); en **Acusar** señalas
+  formalmente a una persona: con 2 o más acusaciones y sola en
+  cabeza, habla y se defiende sin tiempo; después, en **Votar**,
+  se elige a quién eliminar.
+- **Muerte cinematográfica e identidad sellada:** campana, nombre
+  en grande, últimas palabras a pantalla completa con barra de
+  tiempo y poder (Maldecir, Bendecir, Acusar, Callar), carta girada
+  una sola vez o sellada hasta 2 autopsias o el amanecer siguiente.
+- **Menú, Novedades y Cómo jugar:** menú simple (Crear sala /
+  Unirse / Cómo jugar), novedades en frases cortas y cómo jugar en
+  tarjetas suaves paso a paso.
+- **Consola del anfitrión:** hoja inferior con Pausa/Reanudar,
+  Repetir anuncio, +30 s, Voz sí/no, Saltar fase / Forzar avance
+  (si se espera el «Listo») y Terminar con confirmación.
+
+## Árbol de archivos
+
+```
+index.html                  Estructura y escena del valle; sin estilos
+                            ni scripts inline.
+assets/
+  css/
+    theme.css               Tema día/noche y escena del valle: luna/sol
+                            que avanza con la fase, estrellas, niebla,
+                            montañas en capas y casas con ventanas.
+    base.css                Shell fijo 100dvh con safe-areas, sin scroll
+                            fuera de ventanas ni pull-to-refresh.
+    components.css          Botones grandes, campos, pasos visuales,
+                            chips, insignias, modales y toast.
+    screens.css             Portada con pasos y lobby presencial con
+                            código enorme y ajustes del anfitrión.
+    game.css                Partida: banda de rol siempre arriba,
+                            tablero en rejilla, mapa ilustrado del
+                            valle, minijuegos, investigación, pruebas,
+                            muerte cinematográfica y hoja del
+                            anfitrión. Sin scroll fuera de ventanas.
+  audio/
+    narration/              79 clips MP3 mono de la narración grabada:
+                            bienvenida, roles, cuenta atrás, noches
+                            1–12 y genérica, mapa nocturno y madrugada,
+                            despertar/dormir de cada rol (solo modo
+                            clásico), amaneceres, quien no ha
+                            despertado (y variante brutal),
+                            investigación, pruebas, últimas palabras
+                            y su resultado por poder, giro de carta,
+                            identidad sellada y revelada, sabotaje
+                            (genérico y por tipo), tareas completadas,
+                            no todos duermen, casi-ataque, caza
+                            fallida, testigo, interrogatorio, debate,
+                            votación, Cazador, finales y prueba de voz.
+                            Sin nombres de jugadores.
+    narration-data/         Los mismos 79 clips, uno por archivo
+                            .js codificado en base64: es lo que el
+                            navegador del anfitrión descarga y
+                            decodifica para reproducir (los
+                            invitados nunca bajan el audio). El
+                            .mp3 queda como respaldo.
+  js/
+    config.js               Roles y objetivos, reparto, lugares del
+                            valle, estilos de caza, sabotajes,
+                            investigaciones, poderes de últimas
+                            palabras, temporizadores y nombres de bots.
+    qr.js                   Código QR generado en el navegador
+                            (sin servicios externos) para el enlace
+                            de unión de la sala.
+    audio-data.js           Carga y decodifica los clips de
+                            narration-data/ a Blob MP3 en memoria,
+                            solo en el dispositivo del anfitrión.
+    narration.js            Mapa de la narración grabada: clip, texto
+                            exacto y duración de cada MP3, y traducción
+                            de cada anuncio público del motor a sus
+                            clips. Solo datos; sin reproducción.
+    engine.js               Reglas puras y autoritativas: fases, noche
+                            con destinos/tareas/sabotaje/estilos,
+                            testigos, identidad sellada, investigación
+                            y pruebas, muerte cinematográfica,
+                            votaciones, victoria y vista privada por
+                            jugador. Sin DOM ni red; se prueba desde
+                            Node.
+    bots.js                 Decisiones de los bots usando las reglas del
+                            motor y solo su información privada;
+                            devuelve acciones como un humano.
+    ambient.js              Ambiente WebAudio sin archivos (viento
+                            nocturno, búho, campana), solo anfitrión,
+                            con ducking bajo la voz.
+    voice.js                Reproducción y cola única sin solapes, con
+                            pausa/reanudación. Narrador «Grabado» por
+                            defecto (clips de narration.js, precargados
+                            al probar la voz en el lobby; si un clip
+                            falla, ese anuncio cae a la voz del
+                            dispositivo) o «Voz del dispositivo»
+                            (speechSynthesis: mejor voz en español,
+                            selector manual, presets
+                            Misteriosa/Clara/Grave, frases con pausas
+                            de 350–600 ms). Solo en el anfitrión;
+                            narrador, elección, preset y ambiente se
+                            guardan en su dispositivo (claves
+                            wolf-valley-*).
+    network.js              Cliente MQTT 3.1.1 propio sobre WebSocket
+                            seguro (EMQX/HiveMQ/Mosquitto a la vez) y
+                            transporte de sala cifrado AES-GCM.
+    ui-components.js        Iconos dibujados, escape de texto, avatares
+                            y chips de composición.
+    minigames.js            Minijuegos nocturnos con la misma carcasa:
+                            dormir (respirar con la luna), tarea de
+                            cada lugar y caza del lobo. Estado propio
+                            que sobrevive a re-renderizados; la pausa
+                            del anfitrión los congela.
+    ui.js                   Pantallas presenciales (portada, lobby,
+                            tablero, noche camuflada, investigación,
+                            muerte cinematográfica, dormir/despertar
+                            del clásico, consola del anfitrión,
+                            modales) y eventos; sin reglas de juego.
+    app.js                  Controlador: anfitrión autoritativo,
+                            invitados, temporizadores que esperan a la
+                            narración, pausa/+30 s, presencia,
+                            reconexión y sincronización.
+    main.js                 Arranque.
+  README.md                 Este archivo.
+```
+
+Scripts clásicos cargados en orden de dependencia (no módulos ES),
+por compatibilidad con la vista previa; la separación en archivos es
+real igualmente. Reglas y constantes viven en un solo sitio
+(`config.js` + `engine.js`) y las reutilizan interfaz, bots y tests.
+
+## Notas de diseño y seguridad
+
+- Salas privadas con código de 8 caracteres (`ABCD-EFGH`); no hay
+  lista pública de salas. Un enlace con `?sala=CODIGO` rellena el
+  código al abrir la página. En el lobby del anfitrión, junto al
+  código enorme, hay «Copiar enlace» y un QR (generado en el propio
+  navegador) que apunta a
+  `https://rbosmediano.github.io/wolf-valley/?sala=CODIGO`: al
+  escanearlo en la mesa se entra directo a la sala.
+- El anfitrión valida cada acción y envía a cada jugador solo su
+  vista privada, cifrada con una clave propia acordada con ese
+  dispositivo (ECDH + AES-GCM). Destinos, votos y estilo de la
+  manada, sabotaje sin anunciar, pruebas sin presentar e identidad
+  sellada solo viajan en la vista de quien debe verlos; ni los
+  muertos espectadores reciben una identidad sellada ajena.
+- Cada asiento queda atado a un token secreto guardado en el
+  dispositivo del jugador: reconectar con el ID de otro sin su token
+  no recupera su sitio ni su rol. Antes de enviar su identidad, quien
+  entra comprueba unos segundos que solo hay un narrador anunciándose
+  con ese código; si aparece un segundo con otra clave, no se envía
+  nada y se avisa en pantalla.
+- El anfitrión puede jugar con rol secreto (cuenta dentro de los 12)
+  o solo narrar (entonces caben 12 jugadores además de él). Su consola
+  en partida permite pausar/reanudar, repetir el anuncio, dar +30 s,
+  encender/apagar la voz, saltar la fase y terminar la partida.
+- La pantalla de partida no hace scroll fuera de ventanas internas
+  (mano de pruebas, acción, modales): el tablero en rejilla no se
+  mueve al cambiar de fase ni al votar. La rejilla de jugadores se
+  adapta al alto de cada fase (densidades en game.css, medición en
+  ui.js) para encajar entera de 4 a 12; solo si ni en mínimo cabe
+  hace scroll interno con aviso visible. Arrastrar hacia abajo no
+  recarga: shell fijo, overscroll bloqueado y gesto táctil frenado
+  fuera de los scrolls internos reales. Solo hacen scroll el lobby,
+  la portada y los modales, conservando su posición al re-renderizar.
+- ID de jugador persistente en el dispositivo: si un invitado recarga,
+  recupera su asiento y su rol. El anfitrión debe mantener la página
+  abierta; si se desconecta, los demás ven la partida en pausa.
+- Bots en el lobby y «Prueba rápida con bots» para jugar en solitario.
+  Debate de 60 s a 4 minutos (las opciones largas son para Discord).
+- Equilibrio en simulación con bots (200 partidas por tamaño, v0.7.0):
+  el pueblo gana ~66 % con 4, ~85 % con 6, ~62 % con 8, ~26 % con 10
+  y ~50 % con 12. Los bots no debaten como personas; afinar con
+  partidas reales.
