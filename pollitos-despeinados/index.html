@@ -3501,7 +3501,7 @@
   .dance-lane[data-lane="2"]{left:50%}
   .dance-lane[data-lane="3"]{left:75%}
   .dance-target{
-    position:absolute;left:50%;bottom:9px;transform:translateX(-50%);
+    position:absolute;left:50%;bottom:9px;transform:translateX(-50%) scale(var(--beat-scale,1));
     width:50px;height:50px;border-radius:15px;
     display:flex;align-items:center;justify-content:center;
     font-size:27px;font-weight:900;line-height:1;color:#fff;
@@ -4883,6 +4883,108 @@
   .pet-acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px}
   @media (max-width:640px){.pet-acc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+  /* ---------- v2.17.0: cuidados Pou, misión semanal, álbum de
+     peces, muffins, carrera de mascotas, libro de visitas,
+     ajustes y accesibilidad ---------- */
+  .pet-stage-wrap{position:relative;width:190px;margin:2px auto 0}
+  .pet-stage-wrap .pet-stage{width:100%;margin:0}
+  .pet-fx{position:absolute;inset:-8px 0 auto;height:120px;pointer-events:none;overflow:visible}
+  .pet-fx span{position:absolute;font-size:24px;line-height:1;animation:petFxFloat 1.5s ease-out forwards}
+  @keyframes petFxFloat{0%{transform:translateY(18px) scale(.7);opacity:0}25%{opacity:1}100%{transform:translateY(-42px) scale(1.15);opacity:0}}
+  .pet-mood{text-align:center;font-weight:900;color:#40566a;margin:8px 0 0;font-size:15px}
+  .pet-needs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 2px}
+  .pet-need{background:#fff;border:3px solid #f2d7ae;border-radius:16px;padding:8px 10px}
+  .pet-need-top{display:flex;justify-content:space-between;gap:8px;font-weight:900;color:#173f5f;font-size:13.5px}
+  .pet-need-bar{height:12px;border-radius:999px;background:#e8eef4;overflow:hidden;margin-top:6px;border:2px solid rgba(23,63,95,.14)}
+  .pet-need-fill{display:block;height:100%;border-radius:999px;transition:width .45s ease}
+  .pet-need.low{border-color:#f2a7a7;background:#fff7f7}
+  .pet-food-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+  .pet-food-btn{border:3px solid #e8b45a;background:linear-gradient(#fff8e6,#ffe9bd);color:#6b4a08;border-radius:16px;min-height:58px;padding:7px 4px;font-family:"Fredoka",sans-serif;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #c98d2e}
+  .pet-food-btn small{display:block;font-size:11px;font-weight:900;opacity:.85}
+  .pet-food-btn:disabled,.care-grid .big-btn:disabled{opacity:.5;cursor:default}
+  .pet-stage.care-shower svg{animation:petShower .9s ease}
+  .pet-stage.care-eat svg{animation:petEat .9s ease}
+  .pet-stage.care-play svg{animation:petJump .8s ease}
+  .pet-stage.care-sleep svg{transform:scaleY(.88) translateY(5%)}
+  @keyframes petShower{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) translateY(-4%)}55%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}
+  @keyframes petEat{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(4%) scale(1.04,.94)}65%{transform:translateY(-3%) scale(.98,1.03)}}
+  .diff-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
+  .diff-btn{border:3px solid #bcd9f2;background:#fff;color:#173f5f;border-radius:999px;min-height:44px;padding:7px 15px;font-family:"Fredoka",sans-serif;font-weight:800;cursor:pointer;box-shadow:0 3px 0 rgba(23,63,95,.22)}
+  .diff-btn.sel{background:linear-gradient(#ffd93b,#ffb52e);border-color:#a86e04;color:#6b4a08}
+  .diff-btn:disabled{opacity:.55;cursor:default}
+  .diff-note{text-align:center;font-size:12.5px;font-weight:900;color:var(--muted);margin:6px 0 0}
+  .weekly-card{margin-top:14px;border-color:#9b72cf;background:linear-gradient(#f7f1ff,#fff)}
+  .weekly-card .progress-fill{background:linear-gradient(#b388e6,#7d54b8)}
+  .fish-album-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}
+  .fish-card{background:#fff;border:3px solid #bcd9f2;border-radius:17px;padding:10px 6px;text-align:center}
+  .fish-card.locked{filter:grayscale(.85);opacity:.62}
+  .fish-card .fish-emo{font-size:34px;line-height:1.1}
+  .fish-card b{display:block;color:#173f5f;font-size:13px;line-height:1.2;margin-top:3px}
+  .fish-card small{display:block;color:var(--muted);font-weight:900;font-size:11.5px;line-height:1.35;margin-top:3px}
+  .events-card{background:linear-gradient(#173f5f,#2b5f8f);color:#fff;border:3.5px solid #0f2c46;border-radius:20px;padding:13px 15px;margin:14px 0}
+  .events-card h3{margin:0 0 7px;font-family:"Fredoka",sans-serif;font-size:20px}
+  .events-card ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-weight:800;font-size:14.5px;line-height:1.4}
+  .events-card .event-next{margin:9px 0 0;color:#ffe9a8;font-weight:900}
+  .muffin-order{background:linear-gradient(#fff8e6,#ffe9bd);border:3.5px solid #e8b45a;border-radius:20px;padding:13px;text-align:center;margin-top:4px}
+  .muffin-order .muffin-customer{font-size:42px;line-height:1}
+  .muffin-order b{display:block;font-size:19px;color:#6b4a08;margin-top:4px}
+  .muffin-order small{font-weight:900;color:#8a6a2a}
+  .muffin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+  .muffin-btn{min-height:82px;border:3.5px solid #d9a05b;background:#fff;border-radius:19px;color:#173f5f;font-family:"Fredoka",sans-serif;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 4px 0 rgba(138,90,43,.35);padding:8px}
+  .muffin-btn .muffin-emo{display:block;font-size:36px;line-height:1.1}
+  .muffin-btn:disabled{opacity:.55;cursor:default}
+  .muffin-btn.wrong{animation:sledCrash .4s ease;border-color:#e63946}
+  .petrace-track{display:grid;gap:9px;margin-top:6px}
+  .petrace-lane{position:relative;height:62px;border:3px solid #bcd9f2;border-radius:17px;background:linear-gradient(90deg,#eaf7ff,#fff 78%,#ffe9bd);overflow:hidden}
+  .petrace-lane.me{border-color:#f2b705;background:linear-gradient(90deg,#fff8e6,#fff 78%,#ffe9bd)}
+  .petrace-runner{position:absolute;left:2%;bottom:3px;width:52px;transition:left .12s linear;text-align:center}
+  .petrace-runner svg{width:100%;height:auto;display:block;overflow:visible}
+  .petrace-name{position:absolute;left:10px;top:5px;font-size:12px;font-weight:900;color:#40566a;background:rgba(255,255,255,.82);border-radius:999px;padding:1px 8px;z-index:2}
+  .petrace-finish{position:absolute;right:7px;top:0;bottom:0;width:16px;background:repeating-conic-gradient(#173f5f 0 25%,#fff 0 50%) 0 0/16px 16px;opacity:.75}
+  .settings-box{margin-top:22px;padding-top:14px;border-top:2px dashed #c8d8e4}
+  .settings-box h3{font-family:"Fredoka",sans-serif;color:var(--blue-d);margin:0 0 4px;font-size:21px}
+  .settings-note{font-size:13.5px;font-weight:800;color:var(--muted);line-height:1.5;margin:0 0 10px}
+  .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:3px solid #d9ecfb;border-radius:16px;padding:10px 12px;margin-top:8px;text-align:left}
+  .setting-row b{color:#173f5f}
+  .setting-row small{display:block;color:var(--muted);font-weight:800;line-height:1.35;margin-top:2px}
+  .setting-toggle{flex:none;border:3px solid #9fd0f5;background:#eaf5ff;color:#155aab;border-radius:999px;min-height:44px;padding:7px 14px;font-family:"Fredoka",sans-serif;font-weight:800;cursor:pointer}
+  .setting-toggle[aria-pressed="true"]{background:linear-gradient(#7ed957,#4caf2e);border-color:#2c7a1e;color:#fff}
+  .backup-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+  .backup-msg{font-size:13px;font-weight:900;color:var(--muted);margin:9px 0 0;min-height:18px;text-align:center}
+  .backup-msg.warn{color:#b03a2e}
+  #guestbookBtn{position:absolute;z-index:58;left:12px;bottom:12px;border:3.5px solid #6d4fa1;background:linear-gradient(#c9a7eb,#9b72cf);color:#fff;border-radius:999px;min-height:46px;padding:8px 16px;font-family:"Fredoka",sans-serif;font-weight:800;box-shadow:0 4px 0 #5b3a8f;cursor:pointer}
+  #guestbookBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #5b3a8f}
+  .guest-entry{background:#fff;border:3px solid #e3d4f7;border-radius:16px;padding:10px 12px;margin-top:9px}
+  .guest-entry b{color:#5b3a8f}
+  .guest-entry p{margin:3px 0;font-weight:700;color:var(--text);line-height:1.45}
+  .guest-entry small{color:var(--muted);font-weight:900}
+  #guestbookText{width:100%;border:3px solid #c9a7eb;border-radius:16px;padding:11px 14px;font-size:16px;font-weight:700;color:#173f5f;background:#fff;min-height:52px;margin-top:12px}
+  body.text-large{font-size:18px}
+  body.text-large .modal-body,body.text-large .panel-hint,body.text-large .help-card span,
+  body.text-large .news-item-text,body.text-large .mission-text,body.text-large .album-note,
+  body.text-large .friend-status,body.text-large .settings-note{font-size:17px;line-height:1.55}
+  body.text-large .big-btn,body.text-large .wardrobe-btn,body.text-large .setting-toggle,
+  body.text-large .diff-btn,body.text-large .muffin-btn{font-size:18px;min-height:54px}
+  body.text-large .mg-status,body.text-large .mg-record,body.text-large .progress-label,
+  body.text-large .pet-mood,body.text-large .pet-hearts{font-size:17px}
+  body.text-large .game-card p,body.text-large .shop-item .iblurb{font-size:15px;line-height:1.5}
+  body.text-large #chatInput{font-size:18px}
+  @media (max-width:560px){
+    .pet-stage-wrap{width:158px}
+    .pet-needs{grid-template-columns:1fr 1fr;gap:7px}
+    .fish-album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .backup-row{grid-template-columns:1fr}
+    #guestbookBtn{left:9px;bottom:9px;font-size:13.5px;min-height:42px;padding:6px 12px}
+    .petrace-lane{height:56px}.petrace-runner{width:46px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .pet-fx span,.pet-stage.care-shower svg,.pet-stage.care-eat svg,.muffin-btn.wrong{animation:none!important}
+    .pet-need-fill,.petrace-runner{transition:none}
+  }
+  body.no-anim .pet-fx span,body.no-anim .pet-stage.care-shower svg,
+  body.no-anim .pet-stage.care-eat svg,body.no-anim .muffin-btn.wrong{animation:none!important}
+  body.no-anim .pet-need-fill,body.no-anim .petrace-runner{transition:none}
+
 </style>
 </head>
 <body>
@@ -4969,6 +5071,7 @@
       <span id="nestRateStars" role="group" aria-label="Vota este nido con estrellitas, de 1 a 5. Solo se puede votar una vez."></span>
     </div>
     <button id="nestPostBtn" type="button" style="display:none">💌 Dejar una postal en este nido</button>
+    <button id="guestbookBtn" type="button" style="display:none">📖 Libro de visitas</button>
     <div id="decorateBar" role="toolbar" aria-label="Modo decorar">
       <span id="decorateHint">Toca un mueble para moverlo</span>
       <button class="decorate-action" id="decorateCatalogBtn" type="button">🛋️ Catálogo</button>
@@ -5076,13 +5179,15 @@
       <div class="help-card"><span class="help-art art-purple" data-icon="note" aria-hidden="true"></span><b>La Discoteca</b><span>🪩 Entra desde la Plaza central por su puerta ENTRA, baila bajo la bola de espejos y compite en el Concurso de baile: sigue las flechas al ritmo. Para salir, toca su puerta SALIR. La Cafetería está en la Plaza de tiendas.</span></div>
       <div class="help-card"><span class="help-art art-yellow" data-icon="book" aria-hidden="true"></span><b>La Biblioteca</b><span>📚 Entra tocando su edificio en la Plaza central, siéntate junto a la chimenea y toca el atril de cuentos para leer historietas de la isla.</span></div>
       <div class="help-card"><span class="help-art art-green" data-icon="coffee" aria-hidden="true"></span><b>Cafetería y asientos</b><span>☕ Entra por su puerta ENTRA en la Plaza de tiendas. Toca la pizarra o el mostrador para pedir algo del menú y tomártelo. Toca una silla, un sofá o un banco para sentarte; toca el suelo para levantarte.</span></div>
-      <div class="help-card"><span class="help-art art-orange" data-icon="car" aria-hidden="true"></span><b>Coches de montaña</b><span>🏎️ En la Pista de carreras, sube y baja montañas suaves en solitario: salta con ↑, W, Espacio o el botón Salto para agarrar monedas y pasar rocas y conos, y recoge bidones antes de quedarte sin gasolina.</span></div>
-      <div class="help-card"><span class="help-art art-purple" data-icon="galaxy" aria-hidden="true"></span><b>Saltos a la galaxia</b><span>🚀 Junto al Faro, rebota de plataforma en plataforma hasta la galaxia. Muévete de lado a lado: si te caes, pierdes.</span></div>
+      <div class="help-card"><span class="help-art art-orange" data-icon="car" aria-hidden="true"></span><b>Coches de montaña</b><span>🏎️ En la Pista de carreras conduces tú, con tu aspecto: salta para agarrar monedas y pasar rocas y conos, y recoge bidones. Si se acaba la gasolina, el coche se para y se acaba la partida.</span></div>
+      <div class="help-card"><span class="help-art art-purple" data-icon="galaxy" aria-hidden="true"></span><b>Saltos a la galaxia</b><span>🚀 Junto al Faro, tu pollito rebota de plataforma en plataforma. Cuanto más subas, más estrechas y movidas, y algunas se rompen. Si te caes, pierdes.</span></div>
       <div class="help-card"><span class="help-art art-pink" data-icon="bag" aria-hidden="true"></span><b>Compra</b><span>Entra en la TIENDA o en MASCOTAS desde la Plaza de tiendas y toca el catálogo que hay dentro de la sala: ropa para el cuerpo, cosas para las manos, objetos para la espalda y, cada mes, seis objetos de temporada.</span></div>
-      <div class="help-card"><span class="help-art art-orange" data-icon="paw" aria-hidden="true"></span><b>Tu mascota</b><span>Adóptala dentro de la Tienda de mascotas, cuídala en el PioMóvil y te seguirá. En el catálogo de accesorios de esa sala puedes ponerle un solo accesorio a cada mascota.</span></div>
-      <div class="help-card"><span class="help-art art-purple" data-icon="home" aria-hidden="true"></span><b>Tu nido</b><span>Decóralo, prueba los estilos de lujo del catálogo y visita el de tus amigos.</span></div>
+      <div class="help-card"><span class="help-art art-orange" data-icon="paw" aria-hidden="true"></span><b>Tu mascota</b><span>Adóptala en la Tienda de mascotas y cuídala en «Mi mascota»: dale de comer, dúchala, juega, acaríciala y acuéstate a dormir. Sus medidores bajan despacio y nunca le pasa nada malo. También puede correr la Carrera de mascotas en el Parque.</span></div>
+      <div class="help-card"><span class="help-art art-purple" data-icon="home" aria-hidden="true"></span><b>Tu nido</b><span>Decóralo, lee tu 📖 Libro de visitas y visita el de tus amigos para firmar el suyo. En «Mi pollito» puedes poner tu nido privado, solo para amigos.</span></div>
+      <div class="help-card"><span class="help-art art-yellow" data-icon="coffee" aria-hidden="true"></span><b>Muffins y dificultad</b><span>🧁 En la Cafetería, sirve muffins contra reloj desde su menú. Pesca y Trineo tienen niveles 🌱 Fácil, Normal y 🔥 Difícil: a más reto, más premio.</span></div>
+      <div class="help-card"><span class="help-art art-green" data-icon="star" aria-hidden="true"></span><b>Ajustes y copia</b><span>⚙️ En «Mi pollito»: texto grande, menos animaciones, vibración al tocar y exportar o importar tu partida como copia de seguridad.</span></div>
       <div class="help-card"><span class="help-art art-blue" data-icon="snowball" aria-hidden="true"></span><b>Bolas de nieve</b><span>Activa «☃️ Bolas» y toca cualquier sitio: lanzas ahí y no te mueves.</span></div>
-      <div class="help-card"><span class="help-art art-yellow" data-icon="medal" aria-hidden="true"></span><b>Sellos</b><span>Cada sello nuevo, +50 <span class="maiz-symbol" aria-hidden="true">M</span>; la misión del día, +25. En tu 📱 PioMóvil.</span></div>
+      <div class="help-card"><span class="help-art art-yellow" data-icon="medal" aria-hidden="true"></span><b>Sellos</b><span>Cada sello nuevo, +50 <span class="maiz-symbol" aria-hidden="true">M</span>; la misión del día, +25 y la de la semana, +100. En Sellos también está tu álbum de peces.</span></div>
     </div>
     <p class="help-note">👆 Toca a otro pollito para saludarlo, enviarle una petición de amistad (solo seréis amigos si la acepta), mandarle una postal o silenciarlo. En el Faro, toca la puerta ENTRA de la torre para entrar dentro y el cartel SALTOS para rebotar hasta la galaxia. La Tienda y Mascotas se entran desde la Plaza de tiendas; la Biblioteca y la Discoteca, desde la Plaza central. La Pista de carreras está tras la Granja y también en el Mapa.</p>
     <p class="help-note help-safe">🔒 Plaza pública: usa un apodo y no compartas datos personales.</p>
@@ -5150,6 +5255,36 @@
       </div>
       <div id="profileMsg" role="status" aria-live="polite"></div>
       <div id="profileSlots"></div>
+      <section class="settings-box" aria-labelledby="settingsTitle">
+        <h3 id="settingsTitle">⚙️ Ajustes y tu partida</h3>
+        <p class="settings-note">Se guardan en este dispositivo. La copia de seguridad es un archivo tuyo: guárdalo donde quieras y úsalo para recuperar tu partida en otro navegador o dispositivo.</p>
+        <div class="setting-row">
+          <div><b>🏠 Mi nido</b><small id="nestPrivacyNote">Público: cualquier pollito conectado puede entrar.</small></div>
+          <button class="setting-toggle" id="nestPrivacyBtn" type="button" aria-pressed="false">Público</button>
+        </div>
+        <div class="setting-row">
+          <div><b>🔎 Texto grande</b><small>Letras más grandes en ventanas, botones y mensajes.</small></div>
+          <button class="setting-toggle" id="textLargeBtn" type="button" aria-pressed="false">No</button>
+        </div>
+        <div class="setting-row">
+          <div><b>🐢 Menos animaciones</b><small>Calma los movimientos del juego.</small></div>
+          <button class="setting-toggle" id="lessAnimBtn" type="button" aria-pressed="false">No</button>
+        </div>
+        <div class="setting-row">
+          <div><b>📳 Vibración al tocar</b><small id="vibrateNote">Solo si tu dispositivo lo permite.</small></div>
+          <button class="setting-toggle" id="vibrateBtn" type="button" aria-pressed="false">No</button>
+        </div>
+        <div class="backup-row">
+          <button class="big-btn blue" id="exportSaveBtn" type="button">💾 Exportar mi partida</button>
+          <button class="big-btn" id="importSaveBtn" type="button">📂 Importar copia</button>
+        </div>
+        <input id="importSaveFile" type="file" accept="application/json,.json" hidden aria-label="Elige tu copia de seguridad de Pio Island">
+        <div class="backup-row" id="importConfirmRow" hidden>
+          <button class="big-btn" id="importConfirmBtn" type="button">Sí, sustituir mi partida</button>
+          <button class="big-btn blue" id="importCancelBtn" type="button">Cancelar</button>
+        </div>
+        <p class="backup-msg" id="backupMsg" role="status" aria-live="polite"></p>
+      </section>
       <div id="adminBox">
         <button id="adminToggleBtn" type="button" aria-expanded="false" aria-controls="adminPanel">🔧 Modo admin</button>
         <div id="adminPanel" hidden>
@@ -5206,7 +5341,7 @@
       <button class="modal-close" id="closeGames" type="button" aria-label="Cerrar los minijuegos">✕</button>
     </div>
     <div class="modal-body">
-      <p class="panel-hint" style="text-align:center">Elige un juego: irás a su sala y tocarás su cartel. Carrera, Memoria, Baile y Escondite, <b>en línea</b>. 🎮</p>
+      <p class="panel-hint" style="text-align:center">Elige un juego: irás a su sala y tocarás su cartel. Carrera, Memoria, Baile y Escondite, <b>en línea</b>. Pesca y Trineo tienen dificultad. 🎮</p>
       <div class="game-cards">
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="fish" aria-hidden="true"></span></div>
@@ -5265,6 +5400,20 @@
           <button class="big-btn" id="hubCarBtn" type="button" aria-label="Ir a la Pista de carreras a jugar a Coches de montaña"><span class="ico" data-icon="car" aria-hidden="true"></span> Ir →</button>
         </div>
         <div class="game-card">
+          <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="coffee" aria-hidden="true"></span></div>
+          <h3>Servir muffins</h3>
+          <p>En la Cafetería, contra reloj: sirve el muffin que pide cada pollito. Acertar mucho da más maíces.</p>
+          <span class="g-record" id="hubMuffinRecord"></span>
+          <button class="big-btn" id="hubMuffinBtn" type="button" aria-label="Ir a la Cafetería a servir muffins"><span class="ico" data-icon="coffee" aria-hidden="true"></span> Ir →</button>
+        </div>
+        <div class="game-card">
+          <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="paw" aria-hidden="true"></span></div>
+          <h3>Carrera de mascotas</h3>
+          <p>En el Parque, con tu mascota: toca «¡Corre!» rapidísimo contra tres mascotas del barrio.</p>
+          <span class="g-record" id="hubPetRaceRecord"></span>
+          <button class="big-btn" id="hubPetRaceBtn" type="button" aria-label="Ir al Parque a la carrera de mascotas"><span class="ico" data-icon="paw" aria-hidden="true"></span> Ir →</button>
+        </div>
+        <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="galaxy" aria-hidden="true"></span></div>
           <h3>Saltos a la galaxia</h3>
           <p>Junto al Faro: rebota de plataforma en plataforma hasta la galaxia. Si te caes, pierdes; llegar arriba da 35 <span class="maiz-symbol" aria-hidden="true">M</span>.</p>
@@ -5302,6 +5451,30 @@
         <button class="big-btn" id="claimMissionBtn" type="button" disabled>Completa la misión para reclamar</button>
       </section>
 
+      <section class="mission-card weekly-card" aria-labelledby="weeklyTitle">
+        <div class="mission-top">
+          <span class="ico m-ico" id="weeklyIcon" aria-hidden="true"></span>
+          <div>
+            <h3 id="weeklyTitle">🗓️ Misión semanal</h3>
+            <span class="mission-date" id="weeklyDate"></span>
+          </div>
+          <span class="mission-reward" id="weeklyReward"></span>
+        </div>
+        <p class="mission-text" id="weeklyText"></p>
+        <div class="progress-track" role="progressbar" id="weeklyProgress" aria-label="Progreso de la misión semanal" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+          <div class="progress-fill" id="weeklyFill"></div>
+        </div>
+        <p class="progress-label" id="weeklyProgressLabel"></p>
+        <button class="big-btn" id="claimWeeklyBtn" type="button" disabled>Completa la misión semanal</button>
+      </section>
+
+      <div class="album-head">
+        <h3>🎣 Álbum de peces</h3>
+        <span class="album-count" id="fishAlbumCount">0 de 4</span>
+      </div>
+      <p class="album-note" id="fishAlbumNote">Pesca en el Parque para completar tu álbum.</p>
+      <div class="fish-album-grid" id="fishAlbumGrid"></div>
+
       <div class="album-head">
         <h3>🏅 Álbum de sellos</h3>
         <span class="album-count" id="albumCount">0 de 0</span>
@@ -5336,6 +5509,8 @@
           <div id="bobber" aria-hidden="true"></div>
           <div id="fishJump" aria-hidden="true"></div>
         </div>
+        <div class="diff-row" id="fishDiffRow" role="group" aria-label="Dificultad de Pesca"></div>
+        <p class="diff-note" id="fishDiffNote"></p>
         <div class="mg-status" id="fishStatus" role="status" aria-live="polite"></div>
         <button class="big-btn blue" id="fishBtn" type="button">Lanzar la caña</button>
         <p class="mg-record" id="fishRecord"></p>
@@ -5440,6 +5615,8 @@
           <button class="sled-move-btn" id="sledLeftBtn" type="button" aria-label="Mover el trineo a la izquierda">←</button>
           <button class="sled-move-btn" id="sledRightBtn" type="button" aria-label="Mover el trineo a la derecha">→</button>
         </div>
+        <div class="diff-row" id="sledDiffRow" role="group" aria-label="Dificultad de la Bajada en trineo"></div>
+        <p class="diff-note" id="sledDiffNote"></p>
         <div class="mg-status" id="sledStatus" role="status" aria-live="polite"></div>
         <button class="big-btn blue" id="sledBtn" type="button">¡A bajar! 🛷</button>
         <p class="mg-record" id="sledRecord"></p>
@@ -5486,6 +5663,19 @@
         <div class="mg-status" id="skyStatus" role="status" aria-live="polite"></div>
         <button class="big-btn blue" id="skyBtn" type="button">¡A saltar! 🚀</button>
         <p class="mg-record" id="skyRecord"></p>
+      </div>
+      <div id="muffinView" style="display:none">
+        <div class="muffin-order" id="muffinOrder" aria-live="polite"></div>
+        <div class="muffin-grid" id="muffinGrid" role="group" aria-label="Elige el muffin que te piden"></div>
+        <div class="mg-status" id="muffinStatus" role="status" aria-live="polite"></div>
+        <button class="big-btn" id="muffinBtn" type="button">🧁 Empezar a servir</button>
+        <p class="mg-record" id="muffinRecord"></p>
+      </div>
+      <div id="petRaceView" style="display:none">
+        <div class="petrace-track" id="petRaceTrack" aria-label="Pista de la carrera de mascotas"></div>
+        <div class="mg-status" id="petRaceStatus" role="status" aria-live="polite"></div>
+        <button class="big-btn" id="petRaceBtn" type="button">🐾 Empezar la carrera</button>
+        <p class="mg-record" id="petRaceRecord"></p>
       </div>
     </div>
   </div>
@@ -5603,7 +5793,7 @@
         <div id="friendRequestsOut"></div>
       </div>
       <h3 class="slot-title">🏠 Nidos en la isla ahora</h3>
-      <p class="nest-list-note">Entra en el nido de cualquier jugador conectado y vota con estrellitas: <b>solo se puede votar una vez</b> y tu voto queda marcado y bloqueado. Cada nido enseña su media y su número de votos. El recuento se comparte por el relevo entre quienes coinciden en la isla, así que es el que ha llegado a este dispositivo: si el dueño o algún votante no ha coincidido contigo, puede faltar algún voto hasta que os encontréis.</p>
+      <p class="nest-list-note">Entra en los nidos públicos de jugadores conectados; los privados 🔒 son solo para sus amigos y vota con estrellitas: <b>solo se puede votar una vez</b> y tu voto queda marcado y bloqueado. Cada nido enseña su media y su número de votos. El recuento se comparte por el relevo entre quienes coinciden en la isla, así que es el que ha llegado a este dispositivo: si el dueño o algún votante no ha coincidido contigo, puede faltar algún voto hasta que os encontréis.</p>
       <div id="nestList"></div>
       <h3 class="slot-title">⭐ Mis amigos</h3>
       <div id="friendList"></div>
@@ -5882,7 +6072,26 @@
     <div class="modal-body">
       <p class="cafe-menu-intro">Elige algo rico: tu pollito se acercará y se lo tomará con calma ☕</p>
       <div class="cafe-menu-grid" id="cafeMenuGrid"></div>
+      <button class="big-btn" id="cafeServeBtn" type="button" style="margin-top:14px">🧁 Servir muffins contra reloj</button>
       <p class="cafe-menu-msg" id="cafeMenuMsg" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+
+<div id="guestbook" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="guestbookTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="guestbookTitle">📖 Libro de visitas</h2>
+      <button class="modal-close" id="closeGuestbook" type="button" aria-label="Cerrar el libro de visitas">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="panel-hint" id="guestbookHint"></p>
+      <div id="guestbookList"></div>
+      <div id="guestbookForm">
+        <input id="guestbookText" type="text" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="Deja un mensajito bonito…" aria-label="Tu mensaje para el libro de visitas">
+        <button class="big-btn" id="guestbookSendBtn" type="button" style="margin-top:12px">📖 Firmar el libro</button>
+      </div>
+      <div class="panel-msg" id="guestbookMsg" role="status" aria-live="polite"></div>
     </div>
   </div>
 </div>
@@ -5940,8 +6149,8 @@ var store = {
    El número de versión se ve en la entrada y en el menú, y el
    registro de cambios cuenta qué trae cada versión: así siempre
    sabes si tu navegador cargó la última o una guardada en caché. */
-var VERSION = "2.16.0";
-var VERSION_NAME = "Puertas ENTRA, tiendas por dentro y saltos en coche";
+var VERSION = "2.17.0";
+var VERSION_NAME = "Baile al compás, mascotas mimadas y mucho más";
 function versionAtLeast(v, major, minor) {
   var m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v || ""));
   if (!m) return false;
@@ -5959,7 +6168,22 @@ function versionAtLeastPatch(v, major, minor, patch) {
     (b === minor && c >= patch)));
 }
 var CHANGELOG = [
-  { version: "2.16.0", date: "17 de diciembre de 2026", name: VERSION_NAME, items: [
+  { version: "2.17.0", date: "22 de diciembre de 2026", name: VERSION_NAME, items: [
+    ["🪩 Baile al compás", "Las flechas llegan justo con la música. Canción más suave."],
+    ["🚀 Saltos con reto", "Plataformas más difíciles al subir. Saltas con tu pollito y tu ropa."],
+    ["🏎️ Coches", "Conduces con tu pollito. Sin gasolina, el coche se para y termina."],
+    ["🎒 Mochilas", "De espaldas, la mochila se ve en la espalda."],
+    ["🐾 Mascota tipo Pou", "Comer, ducharse, jugar, dormir y medidores de cuidados."],
+    ["🎯 Vida en la isla", "Misión semanal, álbum de peces, eventos con hora en Novedades y cuentos nuevos."],
+    ["🧁 Minijuegos nuevos", "Servir muffins contra reloj y carrera de mascotas."],
+    ["🎣 Dificultad", "Pesca y Trineo con nivel fácil, normal y difícil."],
+    ["🏠 Tu nido", "Libro de visitas y nido público o solo para amigos."],
+    ["💾 Tu partida", "Copia de seguridad para exportar e importar en «Mi pollito»."],
+    ["♿ Accesibilidad", "Texto grande, menos animaciones y vibración al tocar."],
+    ["✨ Mejoras de interfaz", "Botones y ventanas más claros."],
+    ["🎮 Mejoras de jugabilidad", "Premios y récords una sola vez por partida."]
+  ] },
+  { version: "2.16.0", date: "17 de diciembre de 2026", name: "Puertas ENTRA, tiendas por dentro y saltos en coche", items: [
     ["📱 Salas sin estirar en el móvil", "los fondos de Cafetería, Faro y demás salas conservan en el móvil las proporciones del navegador: ventanas, chimeneas y puertas ya no se estiran en vertical y el suelo se aprovecha para caminar sin deformar el escenario."],
     ["🚪 Puertas que se entienden", "todas las salas a las que se entra (Tienda, Mascotas, Cafetería, Biblioteca, Discoteca y Faro) llevan un letrerito brillante ENTRA en la puerta, y dentro la salida dice SALIR. La Discoteca ya tiene su puerta visible para volver a la Plaza central."],
     ["🛍️ Tienda y Mascotas por dentro", "salas nuevas: entra tocando el edificio en la Plaza de tiendas y dentro toca el catálogo para hojearlo. Delante de las tiendas ya no hay puestos tapando las fachadas, sino maceteros de flores y farolas. En el Mapa ya no hay chinchetas de Tienda, Mascotas, Biblioteca ni Discoteca: se llega desde su plaza."],
@@ -6966,12 +7190,12 @@ function backBehindSVG(id, back) {
   } else if (id === "backpack" && !back) {
     s += '<rect x="12" y="56" width="96" height="62" rx="24" fill="#2a9d8f" stroke="' + INK + '" stroke-width="3.5"/>' +
       '<rect x="12" y="56" width="96" height="20" rx="10" fill="#21867a"/>';
-  } else if (id === "mochila-maiz") {
+  } else if (id === "mochila-maiz" && !back) {
     s += '<ellipse cx="13" cy="47" rx="10" ry="19" transform="rotate(-30 13 47)" fill="#4caf2e" stroke="' + INK + '" stroke-width="3"/>' +
       '<ellipse cx="107" cy="47" rx="10" ry="19" transform="rotate(30 107 47)" fill="#6fce7e" stroke="' + INK + '" stroke-width="3"/>' +
       '<rect x="7" y="56" width="106" height="62" rx="25" fill="#ffd93b" stroke="' + INK + '" stroke-width="3.5"/>' +
       '<path d="M15 68 v38 M105 68 v38" stroke="#f5b921" stroke-width="4" stroke-linecap="round"/>';
-  } else if (id === "mochila-cohete") {
+  } else if (id === "mochila-cohete" && !back) {
     s += '<rect x="7" y="50" width="23" height="60" rx="11.5" fill="#dbe7f3" stroke="' + INK + '" stroke-width="3.4"/>' +
       '<rect x="90" y="50" width="23" height="60" rx="11.5" fill="#dbe7f3" stroke="' + INK + '" stroke-width="3.4"/>' +
       '<path d="M7 62 a11.5 11.5 0 0 1 23 0 Z M90 62 a11.5 11.5 0 0 1 23 0 Z" fill="#e63946"/>' +
@@ -7097,7 +7321,10 @@ function chickSVG(colorId, accsInput, back, frame) {
      cara) y, de espaldas, el objeto de espalda entero sobre
      la ropa: mochila, cohete, capa o el centro de las alas */
   s += bodyClothesSVG(accs.body, back);
-  if (back) s += backOverSVG(accs.back, true);
+  /* El objeto de espalda entero se dibuja más abajo, tras las
+     alitas, lo de las manos y la bufanda: de espaldas queda
+     SOBRE la espalda y nada le cruza por encima como si
+     estuviera en el pecho. */
   /* LAS DOS alitas, sobre el cuerpo y bien visibles siempre:
      de frente y de espaldas, quieto, caminando, saludando (una
      saluda y la otra se ve), bailando, sentado y con accesorios.
@@ -7166,6 +7393,11 @@ function chickSVG(colorId, accsInput, back, frame) {
       '<path d="M' + (tx + 4) + ' ' + (100 + tlen) + ' v6 M' + (tx + 8.5) + ' ' + (100 + tlen) + ' v6 M' + (tx + 13) + ' ' + (100 + tlen) +
       ' v6" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round"/>';
   }
+  /* Espalda de espaldas: mochila, cohete, capa o el centro de
+     las alas, enteros y sobre la ropa, la bufanda y las manos.
+     De frente aquí no va nada: solo asoman los lados (capa
+     trasera) y las correas del pecho ya se dibujaron antes. */
+  if (back) s += backOverSVG(accs.back, true);
   /* Ranura cabeza */
   if (accs.head === "cap") {
     s += '<path d="M29 40 A33 27 0 0 1 91 40 Z" fill="#2b84d8" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
@@ -10156,7 +10388,7 @@ var bestFish = (function () {
   var maiz = Number(typeof raw.maiz === "number" ? raw.maiz : raw.coins);
   var name = cleanDisplayName(raw.name, "", 40);
   if (!name || !isFinite(maiz)) return null;
-  return { name: name, maiz: clamp(Math.floor(maiz), 0, 25),
+  return { name: name, maiz: clamp(Math.floor(maiz), 0, 40),
     emoji: typeof raw.emoji === "string" ? raw.emoji.slice(0, 8) : "" };
 })();
 var raceWins = cleanCount(store.get("raceWins", 0));
@@ -10180,6 +10412,11 @@ var hideWins = cleanCount(store.get("hideWins", 0));
 var hidePlayed = cleanCount(store.get("hidePlayed", 0));
 var danceWins = cleanCount(store.get("danceWins", 0));
 var dancePlayed = cleanCount(store.get("dancePlayed", 0));
+var muffinBest = cleanCount(store.get("muffinBest", 0), 999);
+var muffinPlayed = cleanCount(store.get("muffinPlayed", 0));
+var petRaceWins = cleanCount(store.get("petRaceWins", 0));
+var petRacePlayed = cleanCount(store.get("petRacePlayed", 0));
+if (petRacePlayed < petRaceWins) petRacePlayed = petRaceWins;
 if (dancePlayed < danceWins) dancePlayed = danceWins;
 store.set("catchBest", catchBest);
 store.set("catchPlayed", catchPlayed);
@@ -10187,6 +10424,10 @@ store.set("memoryBest", memoryBest);
 store.set("memoryDone", memoryDone);
 store.set("danceWins", danceWins);
 store.set("dancePlayed", dancePlayed);
+store.set("muffinBest", muffinBest);
+store.set("muffinPlayed", muffinPlayed);
+store.set("petRaceWins", petRaceWins);
+store.set("petRacePlayed", petRacePlayed);
 store.set("sledBest", sledBest);
 store.set("sledPlayed", sledPlayed);
 store.set("carBest", carBest);
@@ -10276,6 +10517,47 @@ function petDef(id) {
   for (var i = 0; i < PET_DEFS.length; i++) if (PET_DEFS[i].id === id) return PET_DEFS[i];
   return null;
 }
+/* Cuidados tipo Pou por mascota: comida, limpieza, felicidad
+   y energía. Bajan muy despacio, nunca por debajo de 12 y sin
+   castigos: la mascota solo pide mimos. Los guardados antiguos
+   entran con valores sanos y la hora de ahora. */
+function cleanPetNeed(v, fallback) {
+  v = Number(v);
+  return isFinite(v) ? clamp(Math.round(v), 12, 100) : fallback;
+}
+function defaultPetCare() {
+  return { hearts: 0, fed: 0, tricks: {},
+    needs: { hunger: 82, clean: 80, happy: 85, energy: 84 },
+    sleeping: false, updatedAt: Date.now(),
+    showers: 0, plays: 0, sleeps: 0 };
+}
+function cleanPetCare(rawCare) {
+  rawCare = rawCare && typeof rawCare === "object" ? rawCare : {};
+  var rawNeeds = rawCare.needs && typeof rawCare.needs === "object"
+    ? rawCare.needs : {};
+  var tricks = {};
+  ["spin", "jump", "paw", "roll"].forEach(function (t) {
+    if (rawCare.tricks && rawCare.tricks[t] === true) tricks[t] = true;
+  });
+  var updatedAt = Number(rawCare.updatedAt);
+  if (!isFinite(updatedAt) || updatedAt <= 0 ||
+      updatedAt > Date.now() + 5 * 60 * 1000)
+    updatedAt = Date.now();
+  return { hearts: cleanCount(rawCare.hearts),
+    fed: cleanCount(rawCare.fed), tricks: tricks,
+    needs: {
+      hunger: cleanPetNeed(rawNeeds.hunger,
+        cleanCount(rawCare.fed) > 0 ? 85 : 78),
+      clean: cleanPetNeed(rawNeeds.clean, 76),
+      happy: cleanPetNeed(rawNeeds.happy, 82),
+      energy: cleanPetNeed(rawNeeds.energy, 80)
+    },
+    sleeping: rawCare.sleeping === true,
+    updatedAt: updatedAt,
+    showers: cleanCount(rawCare.showers),
+    plays: cleanCount(rawCare.plays),
+    sleeps: cleanCount(rawCare.sleeps) };
+}
 var petsState = (function () {
   var raw = store.get("pets", null);
   var st = { owned: {}, active: null, accOwned: [] };
@@ -10284,16 +10566,10 @@ var petsState = (function () {
       Object.keys(raw.owned).forEach(function (id) {
         var def = petDef(id);
         if (!def) return;
-        var rawCare = (raw.owned[id] && raw.owned[id].care) || {};
-        var tricks = {};
-        ["spin", "jump", "paw", "roll"].forEach(function (t) {
-          if (rawCare.tricks && rawCare.tricks[t] === true) tricks[t] = true;
-        });
         st.owned[id] = { name: cleanDisplayName(
             raw.owned[id] && raw.owned[id].name, def.defName, 12),
           acc: cleanPetAcc(raw.owned[id] && raw.owned[id].acc),
-          care: { hearts: cleanCount(rawCare.hearts),
-            fed: cleanCount(rawCare.fed), tricks: tricks } };
+          care: cleanPetCare(raw.owned[id] && raw.owned[id].care) };
       });
     }
     if (typeof raw.active === "string" && st.owned[raw.active]) st.active = raw.active;
@@ -10483,6 +10759,62 @@ function nestPresenceData() {
 }
 /* De quién es el nido en el que estás: null = el tuyo */
 var nestHostId = null;
+/* Nido privado: solo tus amigos pueden entrar. Viaja en la
+   presencia como campo nuevo; las versiones antiguas lo ignoran
+   y siguen viendo el nido como público, porque sin servidor no
+   hay forma de cerrarlo en clientes que no conocen el ajuste. */
+var nestPrivate = store.get("nestPrivate", false) === true;
+function canVisitNest(a) {
+  if (!a || a.kind !== "remote") return false;
+  if (!a.nestPrivate) return !!a.nest;
+  /* Privado: la decoración no viaja en la presencia general.
+     Solo un amigo puede pedirla y el dueño se la manda a él. */
+  return isFriend(a.name);
+}
+var pendingNestVisit = null;
+function visitRemoteNest(a) {
+  if (!a || !canVisitNest(a)) return;
+  if (a.nest) {
+    setZone("nido", true, a.id);
+    queueToast("home", "🏠 Nido de " + a.name,
+      "Estás de visita: mira su decoración, califícalo con las estrellitas o fírmale el libro.",
+      null);
+    return;
+  }
+  pendingNestVisit = { id: a.id, name: a.name, at: Date.now() };
+  netSend({ t: "social", kind: "nestRequest", to: a.id });
+  setTimeout(function () {
+    if (pendingNestVisit && pendingNestVisit.id === a.id) {
+      pendingNestVisit = null;
+      queueToast("home", "🔒 No se pudo entrar en el nido de " + a.name,
+        "No ha respondido. Puede que ya no estéis en la lista de amigos de los dos o que se haya desconectado.",
+        null);
+    }
+  }, 9000);
+  queueToast("home", "🔒 Nido privado de " + a.name,
+    "Como sois amigos, le estamos pidiendo la llave: entrarás en cuanto responda.",
+    null);
+}
+/* Libro de visitas de tu nido: firmas que te dejan quienes te
+   visitan estando tú conectado. Se guardan en tu dispositivo. */
+var guestbookState = (function () {
+  var raw = store.get("guestbook", []);
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(function (e) {
+    return e && typeof e === "object" &&
+      typeof e.name === "string" && e.name.trim() &&
+      typeof e.text === "string" && e.text.trim();
+  }).slice(0, 30).map(function (e) {
+    return { name: cleanDisplayName(e.name, "Pollito", 16),
+      text: filterText(e.text).trim().slice(0, 100),
+      at: typeof e.at === "number" && isFinite(e.at) ? e.at : 0 };
+  }).filter(function (e) { return e.text; });
+})();
+function saveGuestbook() { store.set("guestbook", guestbookState); }
+saveGuestbook();
+/* Accesibilidad: texto grande y vibración al tocar */
+var textLargeOn = store.get("textLarge", false) === true;
+var vibrateOn = store.get("vibrate", false) === true;
 function currentNestData() {
   if (me.zone === "nido" && nestHostId) {
     var host = actors[nestHostId];
@@ -10590,7 +10922,21 @@ var STAMP_DEFS = [
   { id: "piloto", icon: "car", color: "#e63946", bg: "#ffe3e6",
     name: "Piloto de montaña", hint: "Llega a 400 metros en Coches de montaña, en la Pista de carreras." },
   { id: "galaxia", icon: "galaxy", color: "#6d4fa1", bg: "#efe7fb",
-    name: "¡Hasta la galaxia!", hint: "Salta de plataforma en plataforma en el Faro y llega a la galaxia." }
+    name: "¡Hasta la galaxia!", hint: "Salta de plataforma en plataforma en el Faro y llega a la galaxia." },
+  { id: "burbujas", icon: "cloud", color: "#2b84d8", bg: "#e3f1fd",
+    name: "¡A la ducha!", hint: "Ducha a tu mascota en «Mi mascota»." },
+  { id: "mimada", icon: "heart", color: "#e6396b", bg: "#ffe3ec",
+    name: "Mascota mimada", hint: "Ten comida, limpieza, felicidad y energía de tu mascota en 75 o más a la vez." },
+  { id: "muffins", icon: "coffee", color: "#b95d08", bg: "#ffedd9",
+    name: "Camarero estrella", hint: "Sirve 12 muffins en una partida de Servir muffins, en la Cafetería." },
+  { id: "carrera-mascotas", icon: "paw", color: "#14707a", bg: "#ddf3f5",
+    name: "¡Corre, corre!", hint: "Gana una Carrera de mascotas en el Parque." },
+  { id: "album-peces", icon: "fish", color: "#1b6ac9", bg: "#e3f1fd",
+    name: "Álbum completo", hint: "Pesca el pececito, el pez de colores, el pez dorado y… la bota vieja." },
+  { id: "libro-visitas", icon: "book", color: "#6d4fa1", bg: "#f1eafd",
+    name: "Libro de visitas", hint: "Firma el libro de visitas en el nido de otro pollito." },
+  { id: "mision-semanal", icon: "medal", color: "#7d54b8", bg: "#f1eafd",
+    name: "Semana cumplida", hint: "Completa y reclama una misión semanal." }
 ];
 var MISSION_DEFS = [
   { event: "fish", icon: "fish", goal: 3, reward: 25,
@@ -10631,6 +10977,28 @@ var MISSION_DEFS = [
     text: "Salta hacia la galaxia desde el Faro 🚀", unit: "saltos al cielo hoy" },
   { event: "cafeDrink", icon: "coffee", goal: 1, reward: 25,
     text: "Tómate algo del menú de la Cafetería ☕", unit: "meriendas hoy" }
+];
+var WEEKLY_DEFS = [
+  { event: "fish", icon: "fish", goal: 12, reward: 100,
+    text: "Pesca 12 peces en el Parque 🎣", unit: "peces esta semana" },
+  { event: "petcare", icon: "paw", goal: 10, reward: 100,
+    text: "Cuida a tu mascota 10 veces: comer, ducha, juegos, caricias o trucos 🐾", unit: "cuidados esta semana" },
+  { event: "zones", icon: "tree", goal: 8, reward: 100,
+    text: "Visita 8 zonas distintas de la isla 🗺️", unit: "zonas esta semana" },
+  { event: "danceGame", icon: "note", goal: 3, reward: 100,
+    text: "Baila 3 veces en el Concurso de baile 🪩", unit: "concursos esta semana" },
+  { event: "muffin", icon: "coffee", goal: 3, reward: 100,
+    text: "Juega 3 partidas a Servir muffins en la Cafetería 🧁", unit: "partidas esta semana" },
+  { event: "petrace", icon: "paw", goal: 3, reward: 100,
+    text: "Corre 3 Carreras de mascotas en el Parque 🐾", unit: "carreras esta semana" },
+  { event: "sky", icon: "galaxy", goal: 4, reward: 100,
+    text: "Salta hacia la galaxia 4 veces desde el Faro 🚀", unit: "saltos esta semana" },
+  { event: "car", icon: "car", goal: 4, reward: 100,
+    text: "Conduce 4 veces en Coches de montaña 🏎️", unit: "viajes esta semana" },
+  { event: "sled", icon: "sled", goal: 4, reward: 100,
+    text: "Baja 4 veces en trineo en la Montaña 🛷", unit: "bajadas esta semana" },
+  { event: "snowball", icon: "snowball", goal: 20, reward: 100,
+    text: "Acierta 20 bolas de nieve ☃️", unit: "bolas esta semana" }
 ];
 function stampDef(id) {
   for (var i = 0; i < STAMP_DEFS.length; i++) if (STAMP_DEFS[i].id === id) return STAMP_DEFS[i];
@@ -10724,16 +11092,184 @@ function missionClaimable() {
   var def = todayMission();
   return !stampsState.mission.claimed && missionProgressValue() >= def.goal;
 }
+
+/* Misión semanal y álbum de peces: claves nuevas, sin tocar
+   la misión del día ni los sellos guardados. */
+function weekKeyOf(d) {
+  var date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  var day = (date.getDay() + 6) % 7; /* lunes = 0 */
+  date.setDate(date.getDate() - day);
+  return todayKeyOf(date);
+}
+function todayWeeklyDef() {
+  var p = weekKeyOf(new Date()).split("-");
+  var weeks = Math.floor(Date.UTC(Number(p[0]), Number(p[1]) - 1,
+    Number(p[2])) / (7 * 86400000));
+  var idx = ((weeks % WEEKLY_DEFS.length) + WEEKLY_DEFS.length) %
+    WEEKLY_DEFS.length;
+  return WEEKLY_DEFS[idx];
+}
+var weeklyState = (function () {
+  var raw = store.get("weeklyMission", null);
+  if (raw && typeof raw === "object" &&
+      typeof raw.week === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.week))
+    return { week: raw.week,
+      progress: clamp(Math.floor(Number(raw.progress) || 0), 0, 999),
+      zones: Array.isArray(raw.zones)
+        ? raw.zones.filter(function (z) { return typeof z === "string"; }).slice(0, 20)
+        : [],
+      claimed: raw.claimed === true };
+  return { week: "", progress: 0, zones: [], claimed: false };
+})();
+function saveWeekly() { store.set("weeklyMission", weeklyState); }
+function ensureWeekly() {
+  var key = weekKeyOf(new Date());
+  if (weeklyState.week === key) return;
+  weeklyState = { week: key, progress: 0, zones: [], claimed: false };
+  saveWeekly();
+}
+function weeklyProgressValue() {
+  ensureWeekly();
+  var def = todayWeeklyDef();
+  var v = def.event === "zones" ? weeklyState.zones.length
+    : weeklyState.progress;
+  return Math.min(def.goal, Math.max(0, v));
+}
+function weeklyClaimable() {
+  ensureWeekly();
+  return !weeklyState.claimed &&
+    weeklyProgressValue() >= todayWeeklyDef().goal;
+}
+function weeklyProgressEvent(type, zoneId, amount) {
+  ensureWeekly();
+  var def = todayWeeklyDef();
+  if (def.event !== type || weeklyState.claimed) return;
+  var before = weeklyProgressValue();
+  if (type === "zones") {
+    if (zoneId && weeklyState.zones.indexOf(zoneId) < 0)
+      weeklyState.zones.push(zoneId);
+    weeklyState.progress = weeklyState.zones.length;
+  } else {
+    weeklyState.progress = Math.min(def.goal,
+      weeklyState.progress + Math.max(1, Math.floor(amount) || 1));
+  }
+  var after = weeklyProgressValue();
+  saveWeekly();
+  if (before < def.goal && after >= def.goal) {
+    queueToast("medal", "🗓️ ¡Misión semanal completada!",
+      "Reclama tus " + maizAmount(def.reward) +
+      " en la app Sellos de tu 📱 PioMóvil.", "stamp");
+  }
+  if ($("#stamps").classList.contains("show")) renderStamps();
+}
+var FISH_ALBUM_DEFS = [
+  { kind: "small", emoji: "🐟", name: "Pececito" },
+  { kind: "color", emoji: "🐠", name: "Pez de colores" },
+  { kind: "golden", emoji: "🌟🐠", name: "Pez dorado" },
+  { kind: "boot", emoji: "🥾", name: "Bota vieja" }
+];
+var fishAlbum = (function () {
+  var raw = store.get("fishAlbum", null), out = {};
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    FISH_ALBUM_DEFS.forEach(function (d) {
+      var e = raw[d.kind];
+      if (e && typeof e === "object")
+        out[d.kind] = { count: cleanCount(e.count),
+          best: cleanCount(e.best, 999),
+          first: typeof e.first === "string" &&
+            /^\d{4}-\d{2}-\d{2}$/.test(e.first) ? e.first : "" };
+    });
+  }
+  return out;
+})();
+function recordFishAlbum(kind, prize) {
+  var known = FISH_ALBUM_DEFS.some(function (d) { return d.kind === kind; });
+  if (!known) return;
+  var e = fishAlbum[kind] ||
+    (fishAlbum[kind] = { count: 0, best: 0, first: todayKey() });
+  e.count += 1;
+  if (prize > e.best) e.best = prize;
+  if (!e.first) e.first = todayKey();
+  store.set("fishAlbum", fishAlbum);
+  if (FISH_ALBUM_DEFS.every(function (d) {
+        return fishAlbum[d.kind] && fishAlbum[d.kind].count > 0;
+      }))
+    grantStamp("album-peces");
+}
+function renderWeeklyAndFishAlbum() {
+  ensureWeekly();
+  var def = todayWeeklyDef();
+  var progress = weeklyProgressValue();
+  var claimed = weeklyState.claimed;
+  var complete = progress >= def.goal;
+  $("#weeklyIcon").innerHTML = iconSVG(def.icon);
+  var monday = dateFromKey(weeklyState.week);
+  var sunday = new Date(monday.getFullYear(), monday.getMonth(),
+    monday.getDate() + 6);
+  $("#weeklyDate").textContent = "Del " +
+    monday.toLocaleDateString("es-ES", { day: "numeric", month: "long" }) +
+    " al " + sunday.toLocaleDateString("es-ES",
+      { day: "numeric", month: "long" });
+  $("#weeklyReward").innerHTML = "+" + maizAmountHTML(def.reward);
+  $("#weeklyText").textContent = def.text;
+  $("#weeklyFill").style.width =
+    (def.goal ? progress / def.goal * 100 : 0) + "%";
+  var bar = $("#weeklyProgress");
+  bar.setAttribute("aria-valuemax", String(def.goal));
+  bar.setAttribute("aria-valuenow", String(progress));
+  $("#weeklyProgressLabel").textContent = claimed
+    ? "Completada y recompensa reclamada ✓ La semana que viene habrá otra."
+    : complete
+      ? "¡Completada! 🎉 Reclama tu recompensa cuando quieras."
+      : progress + " de " + def.goal + " · " + def.unit;
+  var claimBtn = $("#claimWeeklyBtn");
+  claimBtn.disabled = claimed || !complete;
+  claimBtn.classList.toggle("claimed", claimed);
+  claimBtn.innerHTML = claimed
+    ? "Recompensa reclamada ✓"
+    : complete
+      ? "Reclamar +" + maizAmountHTML(def.reward)
+      : "Completa la misión semanal para reclamar +" +
+        maizAmountHTML(def.reward);
+  var grid = $("#fishAlbumGrid");
+  grid.innerHTML = "";
+  var got = 0;
+  FISH_ALBUM_DEFS.forEach(function (d) {
+    var e = fishAlbum[d.kind];
+    var has = !!(e && e.count > 0);
+    if (has) got++;
+    var card = document.createElement("div");
+    card.className = "fish-card" + (has ? "" : " locked");
+    var emo = document.createElement("div");
+    emo.className = "fish-emo"; emo.setAttribute("aria-hidden", "true");
+    emo.textContent = has ? d.emoji : "❔";
+    var name = document.createElement("b");
+    name.textContent = has ? d.name : "¿Qué será?";
+    var small = document.createElement("small");
+    small.textContent = has
+      ? "×" + e.count + (e.best ? " · mejor +" + e.best + " " + MAIZ_SYMBOL : "") +
+        (e.first ? " · desde el " + fmtStampDate(e.first) : "")
+      : "Aún sin pescar";
+    card.appendChild(emo); card.appendChild(name); card.appendChild(small);
+    grid.appendChild(card);
+  });
+  $("#fishAlbumCount").textContent = got + " de " + FISH_ALBUM_DEFS.length;
+  $("#fishAlbumNote").textContent = got === FISH_ALBUM_DEFS.length
+    ? "¡Álbum completo! 🎣 Eres un pescador de leyenda."
+    : fishCount > 0 && got === 0
+      ? "Ya llevas " + fishCount + " peces pescados de antes: el álbum empieza a contar desde ahora, sin inventar especies."
+      : "Pesca en el Parque para completar tu álbum: pececito, pez de colores, pez dorado y la famosa bota.";
+}
 /* Indicador discreto: 🌽 en el botón Menú y aviso en la opción */
 function updateMissionIndicator() {
-  var ready = missionClaimable();
+  var ready = missionClaimable() || weeklyClaimable();
   var badge = $("#menuBadge");
   if (badge) badge.classList.toggle("show", ready);
   var hint = $("#stampsMenuHint");
   if (hint) {
     hint.textContent = ready ? "¡Reclamar! " + MAIZ_SYMBOL
-      : stampsState.mission.claimed ? "hecha hoy ✓"
-      : "reto diario";
+      : stampsState.mission.claimed ? "hecha hoy ✓ · semanal en curso"
+      : "retos y álbum";
     hint.classList.toggle("claimable", ready);
   }
   var stampsApp = $("#stampsBtn");
@@ -10792,6 +11328,7 @@ function grantStamp(id, retro) {
 }
 function missionProgressEvent(type, zoneId, amount) {
   ensureMissionToday();
+  weeklyProgressEvent(type, zoneId, amount);
   var def = todayMission();
   if (def.event !== type || stampsState.mission.claimed) return;
   var before = missionProgressValue();
@@ -10905,6 +11442,8 @@ function stampEvent(type, data) {
     grantStamp("temporada");
   } else if (type === "petcare") {
     if (data.fed) grantStamp("cuidador");
+    if (data.shower) grantStamp("burbujas");
+    if (data.mimada) grantStamp("mimada");
     missionProgressEvent("petcare");
   } else if (type === "pettrick") {
     if ((data.distinct || 0) >= 3) grantStamp("trucos");
@@ -10918,6 +11457,16 @@ function stampEvent(type, data) {
   } else if (type === "sky") {
     if (data.reached) grantStamp("galaxia");
     missionProgressEvent("sky");
+  } else if (type === "muffin") {
+    if ((data.served || 0) >= 12) grantStamp("muffins");
+    missionProgressEvent("muffin");
+  } else if (type === "petrace") {
+    if (data.win) grantStamp("carrera-mascotas");
+    missionProgressEvent("petrace");
+  } else if (type === "guestbook") {
+    grantStamp("libro-visitas");
+  } else if (type === "weeklyClaim") {
+    grantStamp("mision-semanal");
   } else if (type === "aurora") {
     grantStamp("aurora");
   } else if (type === "fireworks") {
@@ -10929,6 +11478,7 @@ function stampEvent(type, data) {
 }
 function renderStamps() {
   ensureMissionToday();
+  renderWeeklyAndFishAlbum();
   var def = todayMission();
   var progress = missionProgressValue();
   var claimed = stampsState.mission.claimed;
@@ -11029,6 +11579,23 @@ $("#stampsBtn").addEventListener("click", openStamps);
 $("#closeStamps").addEventListener("click", closeStamps);
 $("#stamps").addEventListener("click", function (e) { if (e.target === this) closeStamps(); });
 $("#claimMissionBtn").addEventListener("click", claimMission);
+function claimWeekly() {
+  ensureWeekly();
+  var def = todayWeeklyDef();
+  if (weeklyState.claimed || weeklyProgressValue() < def.goal) {
+    renderStamps(); updateMissionIndicator(); return;
+  }
+  /* Marcada y guardada antes de sumar: una sola vez */
+  weeklyState.claimed = true;
+  saveWeekly();
+  awardMaiz(def.reward, true, $("#claimWeeklyBtn"));
+  stampEvent("weeklyClaim");
+  sfx("fanfare");
+  setTimeout(function () { sfx("coin"); }, 650);
+  renderStamps();
+  updateMissionIndicator();
+}
+$("#claimWeeklyBtn").addEventListener("click", claimWeekly);
 /* Lo ya conseguido antes de que existiera el álbum entra sin aviso
    y sin fecha inventada: nadie pierde lo que ya había hecho */
 if (fishCount > 0) grantStamp("primer-pez", true);
@@ -11208,6 +11775,10 @@ function updatePet(a, now, dt) {
   a.petEl.classList.toggle("happy", !!happy && animationsOn);
   a.petEl.classList.toggle("flying", def.kind === "owl");
   a.petEl.classList.toggle("sliding", def.kind === "penguin" && !!ps.walking);
+  var ownCare = a.kind === "me" && petsState.owned[a.pet.id]
+    ? petsState.owned[a.pet.id].care : null;
+  a.petEl.classList.toggle("sleeping",
+    !!(ownCare && ownCare.sleeping && !ps.walking));
   var p = roomProject(ps.x, ps.y, a.zone);
   a.petEl.style.width = (roomGeom.chickW * 0.62 * p.scale) + "px";
   a.petEl.style.zIndex = String(9 + Math.round(p.v * 100));
@@ -12120,8 +12691,13 @@ function renderPlayerCard() {
     : "");
   /* Visitar su nido: solo jugadores reales, y solo si su versión
      manda la decoración (si no, no hay nido que ver) */
-  var canVisit = a.kind === "remote" && a.nest;
-  $("#cardVisitBtn").style.display = canVisit ? "" : "none";
+  var canVisit = canVisitNest(a);
+  var visitBtn = $("#cardVisitBtn");
+  visitBtn.style.display = a.kind === "remote" &&
+    (a.nest || a.nestPrivate) ? "" : "none";
+  visitBtn.disabled = !canVisit;
+  visitBtn.textContent = canVisit
+    ? "🏠 Visitar su nido" : "🔒 Nido solo para amigos";
   var muted = isMutedActor(a);
   $("#cardMuteNote").textContent = muted
     ? "🔇 Silenciado: no ves su chat ni sus emociones en esta sesión."
@@ -12224,12 +12800,9 @@ $("#cardMuteBtn").addEventListener("click", function () {
 });
 $("#cardVisitBtn").addEventListener("click", function () {
   var a = actors[cardTargetId];
-  if (!a || a.kind !== "remote") { closePlayerCard(); return; }
-  var hostId = a.id, hostName = a.name;
+  if (!a || !canVisitNest(a)) { closePlayerCard(); return; }
   closePlayerCard();
-  setZone("nido", true, hostId);
-  queueToast("home", "🏠 Nido de " + hostName,
-    "Estás de visita: mira su decoración. Vuelve con 📱 PioMóvil → Mapa → Mi nido o el letrero de la Plaza.", null);
+  visitRemoteNest(a);
 });
 $("#cardSnowBtn").addEventListener("click", function () {
   var a = cardTarget(); if (!a) { closePlayerCard(); return; }
@@ -12690,7 +13263,22 @@ var LIBRARY_STORIES = [
     pages: [
       "Una mañana, Pío encontró unas huellitas en la nieve de la Plaza. Eran pequeñitas, de tres dedos, y llevaban… ¿a dónde? Pío se puso su gorra de explorador y las siguió.",
       "Las huellitas cruzaron el Parque, rodearon el estanque helado, pasaron por la Plaza de tiendas y subieron hasta la puerta de la Biblioteca. Dentro, junto a la chimenea, dormía una mascota con las patitas mojadas y un libro abierto del revés.",
-      "Pío le dio la vuelta al libro y se sentó a leerle un cuento. Desde aquel día, en la Biblioteca siempre hay un sillón libre junto al fuego, por si llegan huellitas nuevas."] }
+      "Pío le dio la vuelta al libro y se sentó a leerle un cuento. Desde aquel día, en la Biblioteca siempre hay un sillón libre junto al fuego, por si llegan huellitas nuevas."] },
+  { title: "El muffin que no quería esperar", author: "por Teo, de la Cafetería", color: "#b95d08",
+    pages: [
+      "En la Cafetería Maíz Feliz, un muffin de maíz recién horneado miraba la puerta. «Quiero que me sirvan el primero», decía, hinchando su copete dorado.",
+      "Pero cada pollito pedía una cosa distinta: café con leche, chocolate, tarta de nieve… El muffin rodó por el mostrador, saludó a las tazas y aprendió todos los pedidos de memoria.",
+      "Al final, una pollita lo eligió con una sonrisa. «Ha merecido la pena esperar», suspiró el muffin. Y Teo puso un cartelito: aquí, cada pedido llega a su pollito."] },
+  { title: "La carrera de las mascotas", author: "por Baloo, con ayuda de su pollito", color: "#14707a",
+    pages: [
+      "Un sábado en el Parque, las mascotas decidieron correr hasta el estanque. El perrito movía la cola, la gata se estiraba, el pingüino resbalaba de barriga y el búho volaba bajito.",
+      "¡Piiip! Salieron todos a la vez. El pingüino iba primero en la nieve, la gata saltó una rama, el perrito se paró a saludar a una mariposa y el búho… se distrajo mirando las nubes.",
+      "Llegaron juntos, riendo y con las patitas llenas de nieve. «La próxima semana, otra vez», ladró el perrito. Y desde entonces, en el Parque siempre hay una meta esperando."] },
+  { title: "El libro de visitas del nido", author: "por Mayesita", color: "#9b72cf",
+    pages: [
+      "En un nido muy bonito había un libro junto a la puerta. No era de cuentos: era para que cada visita dejara un mensajito antes de irse.",
+      "«Tu sofá es el más cómodo de la isla», escribió un pollito. «He dormido una siesta de campeona», puso una gata. Hasta el búho dejó una pluma entre las páginas.",
+      "Cuando el dueño del nido se sentía solo, abría el libro y leía. Y el nido, de repente, estaba lleno de amigos otra vez."] }
 ];
 var libraryStoryIdx = 0;
 function renderLibraryBook() {
@@ -13567,8 +14155,9 @@ function netSendPresence() {
        ignoran estos campos sin romperse. */
     pet: me.pet ? { id: me.pet.id, name: me.pet.name, acc: me.pet.acc || "" } : null,
     /* Mascotas que se quedan en tu nido, para quien te visite */
-    homePets: ownHomePets(),
-    nest: nestPresenceData(),
+    homePets: nestPrivate ? [] : ownHomePets(),
+    nest: nestPrivate ? null : nestPresenceData(),
+    nestPrivate: nestPrivate,
     /* Versión del juego: permite saber si el otro pollito
        entiende el escondite para 4 y las peticiones de amistad.
        Las versiones antiguas ignoran este campo. */
@@ -13689,7 +14278,7 @@ function createRemote(msg, pub) {
     id: msg.id, kind: "remote", name: "Pollito", color: "amarillo",
     accs: emptyAccs(), acc: "none",
     zone: msg.zone, x: x, y: y, tx: x, ty: y,
-    pet: null, homePets: [], nest: null, nestHost: null, version: "",
+    pet: null, homePets: [], nest: null, nestPrivate: false, nestHost: null, version: "",
     facing: 1, walking: false, sitting: false, seatLift: 0, vel: 0, dir: "front",
     bubbleUntil: 0, actionUntil: 0, drinkUntil: 0, activity: "", lastSeen: Date.now(),
     _pub: pub || null, _pubFp: pub ? pubFingerprint(pub) : null,
@@ -13748,7 +14337,9 @@ function applyPresence(a, msg) {
   a.activity = (msg.activity === "fish" || msg.activity === "race" ||
       msg.activity === "catch" || msg.activity === "memory" ||
       msg.activity === "dance" || msg.activity === "sled" ||
-      msg.activity === "hide")
+      msg.activity === "hide" || msg.activity === "car" ||
+      msg.activity === "sky" || msg.activity === "muffin" ||
+      msg.activity === "petrace")
     ? msg.activity : "";
   /* Mascota y nido (versiones antiguas no los mandan: sin mascota) */
   var newPet = normalizePet(msg.pet);
@@ -13758,6 +14349,7 @@ function applyPresence(a, msg) {
   }
   /* Mascotas en su casa (versiones antiguas no las mandan) */
   a.homePets = normalizeHomePets(msg.homePets, newPet ? newPet.id : null);
+  a.nestPrivate = msg.nestPrivate === true;
   var newNest = msg.nest ? normalizeNestData(msg.nest) : null;
   var nestChanged = JSON.stringify(a.nest) !== JSON.stringify(newNest);
   a.nest = newNest;
@@ -13795,13 +14387,21 @@ function basicNetMessageOk(msg) {
   if (msg.t === "social") {
     if (!validPlayerId(msg.to)) return false;
     if (["confetti", "snowball", "postcard", "friendReq", "friendRes",
-         "friendRemove", "nestVote", "nestVotes"]
+         "friendRemove", "nestVote", "nestVotes", "guestbook",
+         "nestRequest", "nestData"]
         .indexOf(msg.kind) < 0)
       return false;
     if (msg.kind === "postcard" &&
         (typeof msg.text !== "string" || !msg.text.trim() || msg.text.length > 160))
       return false;
-    if (msg.nest !== undefined && typeof msg.nest !== "boolean") return false;
+    if (msg.kind === "guestbook" &&
+        (typeof msg.text !== "string" || !msg.text.trim() || msg.text.length > 100))
+      return false;
+    if (msg.kind === "nestData") {
+      if (!msg.nest || typeof msg.nest !== "object" ||
+          Array.isArray(msg.nest)) return false;
+    } else if (msg.nest !== undefined && typeof msg.nest !== "boolean")
+      return false;
     if (msg.kind === "nestVote") {
       /* Voto a un nido: dueño por nombre y 1-5 estrellas */
       if (typeof msg.owner !== "string" || !msg.owner.trim() ||
@@ -13990,7 +14590,8 @@ function processNetMessage(msg) {
     var rateType = msg.t === "social" &&
       (msg.kind === "friendReq" || msg.kind === "friendRes" ||
        msg.kind === "friendRemove" || msg.kind === "nestVote" ||
-       msg.kind === "nestVotes")
+       msg.kind === "nestVotes" || msg.kind === "nestRequest" ||
+       msg.kind === "nestData")
       ? "friend" : msg.t;
     if (!takeRateToken(a, rateType)) return;
     a.lastSeen = Date.now();
@@ -14026,10 +14627,30 @@ function processNetMessage(msg) {
          tengas silenciado a quien los manda: no enseñan texto
          suyo, solo mantienen tu lista y el recuento al día. */
       if (msg.to === myId && (msg.kind === "friendRemove" ||
-          msg.kind === "nestVote" || msg.kind === "nestVotes")) {
+          msg.kind === "nestVote" || msg.kind === "nestVotes" ||
+          msg.kind === "nestRequest" || msg.kind === "nestData")) {
         if (msg.kind === "friendRemove") receiveFriendRemoval(a);
         else if (msg.kind === "nestVote") receiveNestVote(a, msg);
-        else receiveNestVotes(a, msg);
+        else if (msg.kind === "nestVotes") receiveNestVotes(a, msg);
+        else if (msg.kind === "nestRequest") {
+          /* Solo a amigos, y solo si tu nido es privado: la
+             decoración va dirigida a ese pollito, no a todos. */
+          if (nestPrivate && isFriend(a.name))
+            netSend({ t: "social", kind: "nestData", to: a.id,
+              nest: nestPresenceData(), homePets: ownHomePets() });
+        } else if (msg.kind === "nestData") {
+          if (pendingNestVisit && pendingNestVisit.id === a.id &&
+              Date.now() - pendingNestVisit.at < 30000) {
+            a.nest = normalizeNestData(msg.nest);
+            a.homePets = normalizeHomePets(msg.homePets,
+              a.pet ? a.pet.id : null);
+            var hostName2 = a.name;
+            pendingNestVisit = null;
+            setZone("nido", true, a.id);
+            queueToast("home", "🏠 Nido de " + hostName2,
+              "¡Llave recibida! Estás de visita en su nido privado.", null);
+          }
+        }
       } else if (msg.to === myId && !isMutedActor(a)) {
         if (msg.kind === "confetti" && actorVisible(a)) {
           spawnParticles(me, "🎉", 6);
@@ -14039,6 +14660,8 @@ function processNetMessage(msg) {
           incomingSnowball(a);
         } else if (msg.kind === "postcard") {
           receivePostcard(a.name, msg.text, msg.nest === true);
+        } else if (msg.kind === "guestbook") {
+          receiveGuestbook(a.name, msg.text);
         } else if (msg.kind === "friendReq") {
           receiveFriendRequest(a, msg.reqId);
         } else if (msg.kind === "friendRes") {
@@ -14396,7 +15019,9 @@ function frame() {
         : a.activity === "sled" ? icoSpan("sled")
         : a.activity === "hide" ? icoSpan("hide")
         : a.activity === "car" ? icoSpan("car")
-        : a.activity === "sky" ? icoSpan("galaxy") : "";
+        : a.activity === "sky" ? icoSpan("galaxy")
+        : a.activity === "muffin" ? icoSpan("coffee")
+        : a.activity === "petrace" ? icoSpan("paw") : "";
     }
     a.activityEl.style.display = a.activity ? "block" : "none";
     a.el.classList.toggle("walking", !!a.walking && animationsOn && a.zone !== "pista");
@@ -14907,6 +15532,282 @@ function awardMaiz(n, silent, sourceEl) {
     if (!silent) sfx("coin");
   }
 }
+/* ---------- Ajustes, copia de seguridad y libro de visitas ---------- */
+function renderSettings() {
+  var privacyBtn = $("#nestPrivacyBtn");
+  if (!privacyBtn) return;
+  privacyBtn.textContent = nestPrivate ? "🔒 Privado" : "🌍 Público";
+  privacyBtn.setAttribute("aria-pressed", String(nestPrivate));
+  $("#nestPrivacyNote").textContent = nestPrivate
+    ? "Privado: solo tus amigos pueden entrar en tu nido."
+    : "Público: cualquier pollito conectado puede entrar.";
+  var largeBtn = $("#textLargeBtn");
+  largeBtn.textContent = textLargeOn ? "Sí ✓" : "No";
+  largeBtn.setAttribute("aria-pressed", String(textLargeOn));
+  var lessBtn = $("#lessAnimBtn");
+  lessBtn.textContent = !animationsOn ? "Sí ✓" : "No";
+  lessBtn.setAttribute("aria-pressed", String(!animationsOn));
+  var vibBtn = $("#vibrateBtn");
+  var canVibrate = typeof navigator !== "undefined" &&
+    typeof navigator.vibrate === "function";
+  vibBtn.textContent = vibrateOn ? "Sí ✓" : "No";
+  vibBtn.setAttribute("aria-pressed", String(vibrateOn));
+  vibBtn.disabled = !canVibrate;
+  $("#vibrateNote").textContent = canVibrate
+    ? "Un toquecito al pulsar botones."
+    : "Este dispositivo no permite vibrar desde la página.";
+}
+function applyAccessibility() {
+  document.body.classList.toggle("text-large", textLargeOn);
+  renderSettings();
+}
+function backupMessage(text, warn) {
+  var m = $("#backupMsg");
+  m.textContent = text;
+  m.className = "backup-msg" + (warn ? " warn" : "");
+}
+$("#nestPrivacyBtn").addEventListener("click", function () {
+  nestPrivate = !nestPrivate;
+  store.set("nestPrivate", nestPrivate);
+  renderSettings();
+  netSendPresence();
+  backupMessage(nestPrivate
+    ? "🔒 Tu nido ahora es privado: solo tus amigos pueden entrar."
+    : "🌍 Tu nido ahora es público: puede entrar cualquier pollito conectado.");
+  sfx("pop");
+});
+$("#textLargeBtn").addEventListener("click", function () {
+  textLargeOn = !textLargeOn;
+  store.set("textLarge", textLargeOn);
+  applyAccessibility();
+  sfx("pop");
+});
+$("#lessAnimBtn").addEventListener("click", function () {
+  animationsOn = !animationsOn;
+  store.set("anim", animationsOn);
+  applyAnimSetting();
+  renderSettings();
+  sfx("pop");
+});
+$("#vibrateBtn").addEventListener("click", function () {
+  vibrateOn = !vibrateOn;
+  store.set("vibrate", vibrateOn);
+  renderSettings();
+  if (vibrateOn && navigator.vibrate) navigator.vibrate(25);
+  sfx("pop");
+});
+var lastVibrateAt = 0;
+document.addEventListener("click", function (e) {
+  if (!vibrateOn || !navigator.vibrate) return;
+  if (!e.target.closest || !e.target.closest("button")) return;
+  var now = performance.now();
+  if (now - lastVibrateAt < 90) return;
+  lastVibrateAt = now;
+  navigator.vibrate(12);
+}, true);
+/* Copia de seguridad: un archivo JSON con tu partida de este
+   dispositivo. Nunca incluye el modo admin ni claves ajenas. */
+function isBackupKey(key) {
+  return key.indexOf("pollitos-") === 0 &&
+    key.toLowerCase().indexOf("admin") < 0;
+}
+$("#exportSaveBtn").addEventListener("click", function () {
+  try {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (key && isBackupKey(key)) data[key] = localStorage.getItem(key);
+    }
+    var payload = { app: "Pio Island", version: VERSION,
+      exportedAt: new Date().toISOString(), data: data };
+    var blob = new Blob([JSON.stringify(payload, null, 2)],
+      { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "pio-island-partida-" +
+      new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    backupMessage("💾 Copia descargada. Guárdala bien: lleva tu progreso, amigos, postales y ajustes.");
+    sfx("sparkle");
+  } catch (e) {
+    backupMessage("No se pudo crear la copia en este navegador.", true);
+  }
+});
+var pendingImport = null;
+$("#importSaveBtn").addEventListener("click", function () {
+  $("#importSaveFile").click();
+});
+$("#importSaveFile").addEventListener("change", function () {
+  var file = this.files && this.files[0];
+  this.value = "";
+  pendingImport = null;
+  $("#importConfirmRow").hidden = true;
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    backupMessage("Ese archivo es demasiado grande para ser una copia de Pio Island.", true);
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var parsed = JSON.parse(String(reader.result || ""));
+      if (!parsed || parsed.app !== "Pio Island" ||
+          !parsed.data || typeof parsed.data !== "object" ||
+          Array.isArray(parsed.data))
+        throw new Error("formato");
+      var keys = Object.keys(parsed.data).filter(isBackupKey);
+      if (!keys.length || keys.length > 300) throw new Error("claves");
+      var clean = {};
+      keys.forEach(function (key) {
+        var value = parsed.data[key];
+        if (typeof value !== "string" || value.length > 500000)
+          throw new Error("valor");
+        JSON.parse(value); /* cada valor debe ser JSON válido */
+        clean[key] = value;
+      });
+      pendingImport = clean;
+      $("#importConfirmRow").hidden = false;
+      backupMessage("📂 Copia válida" +
+        (parsed.version ? " (versión " + parsed.version + ")" : "") +
+        ". Si confirmas, sustituirá tu partida de este dispositivo y la página se recargará.");
+    } catch (e) {
+      pendingImport = null;
+      backupMessage("Ese archivo no es una copia válida de Pio Island.", true);
+    }
+  };
+  reader.onerror = function () {
+    backupMessage("No se pudo leer ese archivo.", true);
+  };
+  reader.readAsText(file);
+});
+$("#importCancelBtn").addEventListener("click", function () {
+  pendingImport = null;
+  $("#importConfirmRow").hidden = true;
+  backupMessage("Importación cancelada: tu partida sigue como estaba.");
+});
+$("#importConfirmBtn").addEventListener("click", function () {
+  if (!pendingImport) return;
+  try {
+    var remove = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (key && isBackupKey(key)) remove.push(key);
+    }
+    remove.forEach(function (key) { localStorage.removeItem(key); });
+    Object.keys(pendingImport).forEach(function (key) {
+      localStorage.setItem(key, pendingImport[key]);
+    });
+    backupMessage("✅ Partida importada. Recargando la isla…");
+    setTimeout(function () { location.reload(); }, 500);
+  } catch (e) {
+    backupMessage("No se pudo importar la copia en este navegador.", true);
+  }
+});
+/* Libro de visitas */
+function guestbookMessage(text, warn) {
+  var m = $("#guestbookMsg");
+  m.textContent = text;
+  m.className = "panel-msg show" + (warn ? " warn" : "");
+}
+function renderGuestbook() {
+  var host = nestHostId ? actors[nestHostId] : null;
+  var list = $("#guestbookList");
+  list.innerHTML = "";
+  $("#guestbookTitle").textContent = host
+    ? "📖 Libro de " + host.name : "📖 Libro de visitas";
+  $("#guestbookHint").textContent = host
+    ? "Deja una firma bonita en el nido de " + host.name +
+      ". Se quedará guardada en su libro."
+    : "Las firmas que te dejan quienes visitan tu nido. Se guardan en este dispositivo.";
+  $("#guestbookForm").style.display = host ? "" : "none";
+  if (host) {
+    var note = document.createElement("p");
+    note.className = "panel-hint";
+    note.textContent = "Las firmas de otros visitantes se quedan en el libro del dueño: aquí solo escribes la tuya.";
+    list.appendChild(note);
+    return;
+  }
+  if (!guestbookState.length) {
+    var empty = document.createElement("p");
+    empty.className = "panel-hint";
+    empty.textContent = "Todavía nadie ha firmado. Cuando un pollito te visite y firme, aparecerá aquí.";
+    list.appendChild(empty);
+    return;
+  }
+  guestbookState.forEach(function (entry) {
+    var card = document.createElement("div");
+    card.className = "guest-entry";
+    var who = document.createElement("b");
+    who.textContent = "🐣 " + entry.name;
+    var text = document.createElement("p");
+    text.textContent = "«" + entry.text + "»";
+    card.appendChild(who);
+    card.appendChild(text);
+    if (entry.at) {
+      var when = document.createElement("small");
+      when.textContent = new Date(entry.at).toLocaleDateString("es-ES",
+        { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+      card.appendChild(when);
+    }
+    list.appendChild(card);
+  });
+}
+function openGuestbook() {
+  renderGuestbook();
+  $("#guestbookMsg").className = "panel-msg";
+  $("#guestbookText").value = "";
+  $("#guestbook").classList.add("show");
+  resetModalScroll("#guestbook");
+  if (nestHostId) $("#guestbookText").focus();
+  else $("#closeGuestbook").focus();
+}
+function closeGuestbook() {
+  $("#guestbook").classList.remove("show");
+}
+function receiveGuestbook(name, rawText) {
+  var text = filterText(rawText).trim().slice(0, 100);
+  if (!text) return;
+  guestbookState.unshift({ name: cleanDisplayName(name, "Pollito", 16),
+    text: text, at: Date.now() });
+  guestbookState = guestbookState.slice(0, 30);
+  saveGuestbook();
+  queueToast("home", "📖 ¡Nueva firma en tu libro!",
+    name + " ha firmado tu libro de visitas: «" + text + "»", "sparkle");
+  if ($("#guestbook").classList.contains("show")) renderGuestbook();
+  updateNestPostBtn();
+}
+$("#guestbookBtn").addEventListener("click", openGuestbook);
+$("#closeGuestbook").addEventListener("click", closeGuestbook);
+$("#guestbook").addEventListener("click", function (e) {
+  if (e.target === this) closeGuestbook();
+});
+function sendGuestbook() {
+  var host = nestHostId ? actors[nestHostId] : null;
+  if (!host) return;
+  var text = filterText($("#guestbookText").value).trim().slice(0, 100);
+  if (!text) {
+    guestbookMessage("Escribe un mensajito bonito primero 💛", true);
+    return;
+  }
+  if (!netOnline) {
+    guestbookMessage("Ahora no hay conexión con la isla: la firma solo llega si coincidís los dos en línea.", true);
+    return;
+  }
+  netSend({ t: "social", kind: "guestbook", to: host.id, text: text });
+  $("#guestbookText").value = "";
+  guestbookMessage("📖 ¡Firma enviada al libro de " + host.name + "!");
+  stampEvent("guestbook");
+  sfx("sparkle");
+}
+$("#guestbookSendBtn").addEventListener("click", sendGuestbook);
+$("#guestbookText").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") { e.preventDefault(); sendGuestbook(); }
+});
+
 /* ---------- Modo admin (solo en este dispositivo) ----------
    Se activa con un código de 4 caracteres desde el final de
    «Mi pollito» y queda guardado en este dispositivo hasta
@@ -15052,6 +15953,85 @@ function danceRecordText() {
     ? "Victorias: " + danceWins + " de " + dancePlayed + (dancePlayed === 1 ? " concurso" : " concursos")
     : "Aún sin bailar: ¡sal a la pista de la Discoteca!";
 }
+/* Dificultad de Pesca y Trineo: fácil da más margen y menos
+   premio; difícil aprieta y paga más. Se recuerda en el
+   dispositivo y no se puede cambiar en mitad de la partida. */
+var FISH_DIFFS = {
+  facil: { label: "🌱 Fácil", wait: [1300, 3400], bite: 2200,
+    weights: { boot: 0.07, small: 0.52, color: 0.29, golden: 0.12 },
+    prizeMul: 0.8, note: "Pica antes, tienes más tiempo para tocar y casi no hay botas. Premio un poco menor." },
+  normal: { label: "🐟 Normal", wait: [1800, 5000], bite: 1500,
+    weights: { boot: 0.15, small: 0.50, color: 0.25, golden: 0.10 },
+    prizeMul: 1, note: "La pesca de siempre: paciencia y toque rápido." },
+  dificil: { label: "🔥 Difícil", wait: [2400, 6500], bite: 900,
+    weights: { boot: 0.24, small: 0.44, color: 0.22, golden: 0.10 },
+    prizeMul: 1.6, note: "Tarda más, pica un instante y hay más botas… pero cada pez paga mucho más." }
+};
+var SLED_DIFFS = {
+  facil: { label: "🌱 Fácil", hearts: 4, spawn: [700, 1050],
+    corn: 0.48, speedMul: 0.82, prizeMul: 0.8,
+    note: "4 corazones, pista tranquila y más maíces. Premio un poco menor." },
+  normal: { label: "🛷 Normal", hearts: 3, spawn: [560, 860],
+    corn: 0.38, speedMul: 1, prizeMul: 1,
+    note: "La bajada de siempre: 3 corazones y a esquivar." },
+  dificil: { label: "🔥 Difícil", hearts: 3, spawn: [430, 680],
+    corn: 0.3, speedMul: 1.28, prizeMul: 1.5,
+    note: "Todo viene más rápido y junto… pero la meta paga mucho más." }
+};
+var fishDiff = store.get("fishDiff", "normal");
+if (!FISH_DIFFS[fishDiff]) fishDiff = "normal";
+var sledDiff = store.get("sledDiff", "normal");
+if (!SLED_DIFFS[sledDiff]) sledDiff = "normal";
+function renderDiffRow(rowSel, noteSel, defs, current, locked, onPick) {
+  var row = $(rowSel);
+  if (!row) return;
+  row.innerHTML = "";
+  Object.keys(defs).forEach(function (id) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "diff-btn" + (id === current ? " active" : "");
+    b.textContent = defs[id].label;
+    b.disabled = !!locked;
+    b.setAttribute("aria-pressed", id === current ? "true" : "false");
+    b.addEventListener("click", function () { onPick(id); });
+    row.appendChild(b);
+  });
+  $(noteSel).textContent = defs[current].note;
+}
+function renderFishDiff() {
+  renderDiffRow("#fishDiffRow", "#fishDiffNote", FISH_DIFFS, fishDiff,
+    fish.state === "waiting" || fish.state === "bite",
+    function (id) {
+      fishDiff = id;
+      store.set("fishDiff", id);
+      renderFishDiff();
+      sfx("pop");
+    });
+}
+function renderSledDiff() {
+  renderDiffRow("#sledDiffRow", "#sledDiffNote", SLED_DIFFS, sledDiff,
+    sled.state === "running",
+    function (id) {
+      sledDiff = id;
+      store.set("sledDiff", id);
+      sled.hearts = SLED_DIFFS[id].hearts;
+      sled.maxHearts = SLED_DIFFS[id].hearts;
+      sledHud();
+      renderSledDiff();
+      sfx("pop");
+    });
+}
+function muffinRecordText() {
+  return muffinPlayed
+    ? "Récord: " + muffinBest + " muffins servidos · Partidas: " + muffinPlayed
+    : "Aún sin servir: ¡la Cafetería necesita ayuda! 🧁";
+}
+function petRaceRecordText() {
+  return petRacePlayed
+    ? "Victorias: " + petRaceWins + " de " + petRacePlayed +
+      (petRacePlayed === 1 ? " carrera" : " carreras")
+    : "Aún sin correr: tu mascota contra tres rivales 🐾";
+}
 function renderMgRecords() {
   $("#hubFishRecord").textContent = fishRecordText();
   $("#hubRaceRecord").textContent = raceRecordText();
@@ -15062,6 +16042,8 @@ function renderMgRecords() {
   $("#hubHideRecord").textContent = hideRecordText();
   $("#hubCarRecord").textContent = carRecordText();
   $("#hubSkyRecord").textContent = skyRecordText();
+  $("#hubMuffinRecord").textContent = muffinRecordText();
+  $("#hubPetRaceRecord").textContent = petRaceRecordText();
   $("#fishRecord").textContent = fishRecordText();
   $("#raceRecord").textContent = raceRecordText();
   $("#catchRecord").textContent = catchRecordText();
@@ -15071,6 +16053,8 @@ function renderMgRecords() {
   $("#hideRecord").textContent = hideRecordText();
   $("#carRecord").textContent = carRecordText();
   $("#skyRecord").textContent = skyRecordText();
+  $("#muffinRecord").textContent = muffinRecordText();
+  $("#petRaceRecord").textContent = petRaceRecordText();
   $("#mgMaiz").textContent = maizTotal;
   $("#gamesMaiz").textContent = maizTotal;
 }
@@ -15104,7 +16088,11 @@ var MG_DEFS = {
   car:    { title: "Coches de montaña", icon: "car", zone: "circuito", view: "#carView",
     place: "la Pista de carreras", sign: "el cartel COCHE" },
   sky:    { title: "Saltos a la galaxia", icon: "galaxy", zone: "faro", view: "#skyView",
-    place: "el Faro", sign: "el cartel SALTOS" }
+    place: "el Faro", sign: "el cartel SALTOS" },
+  muffin: { title: "Servir muffins", icon: "star", zone: "cafe", view: "#muffinView",
+    place: "la Cafetería", sign: "el menú de la Cafetería" },
+  petrace: { title: "Carrera de mascotas", icon: "paw", zone: "parque", view: "#petRaceView",
+    place: "el Parque", sign: "el cartel PESCA junto al estanque" }
 };
 /* Desde la app Juegos no se abre el minijuego directamente:
    tu pollito va hasta la sala donde está el juego y allí se
@@ -15145,6 +16133,8 @@ function openMinigame(kind) {
   else if (kind === "hide") setupHideLobby();
   else if (kind === "car") setupCar();
   else if (kind === "sky") setupSky();
+  else if (kind === "muffin") setupMuffin();
+  else if (kind === "petrace") setupPetRace();
   else setupDanceLobby();
   $("#minigame").classList.add("show");
   showInPhone("minigame", "gamesBtn");
@@ -15171,6 +16161,10 @@ function closeMinigame(keepPhone) {
   carGame.state = "idle";
   cleanupSky();
   skyGame.state = "idle";
+  cleanupMuffin();
+  muffinGame.state = "idle";
+  cleanupPetRace();
+  petRace.state = "idle";
   $("#minigame").classList.remove("memory-open", "car-open", "sky-open");
   mgOpen = null;
   me.activity = "";
@@ -15205,7 +16199,301 @@ function mgSpace() {
     else carMainButton();
   } else if (mgOpen === "sky") {
     skyMainButton();
+  } else if (mgOpen === "muffin") {
+    muffinMainButton();
+  } else if (mgOpen === "petrace") {
+    petRaceMainButton();
   }
+}
+
+/* ----- 🧁 Servir muffins (Cafetería, contra reloj) -----
+   Cada cliente pide un muffin: toca el suyo antes de que se
+   acabe el tiempo. Acertar suma y mantiene la racha; fallar
+   la rompe y te quita 2 segundos. Premio una sola vez. */
+var MUFFINS = [
+  { id: "maiz", emo: "🌽", name: "de maíz" },
+  { id: "fresa", emo: "🍓", name: "de fresa" },
+  { id: "choco", emo: "🍫", name: "de chocolate" },
+  { id: "nieve", emo: "❄️", name: "de nieve" }
+];
+var muffinGame = { state: "idle", order: null, served: 0, streak: 0,
+  bestStreak: 0, endsAt: 0, timer: null, rewarded: false };
+function muffinOrderText() {
+  var m = muffinGame.order;
+  if (!m) return "🧁 Los clientes están llegando…";
+  return "🧁 ¡Un muffin " + m.name + "! " + m.emo;
+}
+function setupMuffin() {
+  cleanupMuffin();
+  muffinGame.state = "idle";
+  muffinGame.order = null;
+  muffinGame.served = 0; muffinGame.streak = 0;
+  muffinGame.bestStreak = 0; muffinGame.rewarded = false;
+  var grid = $("#muffinGrid");
+  grid.innerHTML = "";
+  MUFFINS.forEach(function (m) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "muffin-btn";
+    b.dataset.muffin = m.id;
+    b.innerHTML = m.emo + "🧁<small>Muffin " + m.name + "</small>";
+    b.setAttribute("aria-label", "Servir muffin " + m.name);
+    b.addEventListener("click", function () { serveMuffin(m, b); });
+    grid.appendChild(b);
+  });
+  $("#muffinOrder").textContent = "🧁 La Cafetería abre su barra de muffins";
+  $("#muffinStatus").textContent =
+    "Tienes 45 segundos: sirve el muffin que pide cada cliente. Acertar seguido da racha 🔥; fallar rompe la racha y quita 2 segundos.";
+  var btn = $("#muffinBtn");
+  btn.disabled = false;
+  btn.textContent = "¡A servir! 🧁";
+  renderMgRecords();
+}
+function cleanupMuffin() {
+  if (muffinGame.timer) { clearInterval(muffinGame.timer); muffinGame.timer = null; }
+}
+function nextMuffinOrder() {
+  var prev = muffinGame.order;
+  do { muffinGame.order = pick(MUFFINS); }
+  while (prev && muffinGame.order.id === prev.id);
+  $("#muffinOrder").textContent = muffinOrderText();
+}
+function muffinHud() {
+  var left = Math.max(0, Math.ceil((muffinGame.endsAt - performance.now()) / 1000));
+  $("#muffinStatus").textContent =
+    "⏰ " + left + " s · 🧁 Servidos: " + muffinGame.served +
+    " · 🔥 Racha: " + muffinGame.streak;
+}
+function startMuffin() {
+  cleanupMuffin();
+  muffinGame.state = "running";
+  muffinGame.served = 0; muffinGame.streak = 0;
+  muffinGame.bestStreak = 0; muffinGame.rewarded = false;
+  muffinGame.endsAt = performance.now() + 45000;
+  nextMuffinOrder();
+  muffinHud();
+  var btn = $("#muffinBtn");
+  btn.disabled = true;
+  btn.textContent = "Sirviendo… 🧁💨";
+  sfx("go");
+  muffinGame.timer = setInterval(function () {
+    if (muffinGame.state !== "running") return;
+    if (performance.now() >= muffinGame.endsAt) finishMuffin();
+    else muffinHud();
+  }, 200);
+}
+function serveMuffin(m, btn) {
+  if (muffinGame.state !== "running") return;
+  if (performance.now() >= muffinGame.endsAt) { finishMuffin(); return; }
+  if (m.id === muffinGame.order.id) {
+    muffinGame.served++;
+    muffinGame.streak++;
+    muffinGame.bestStreak = Math.max(muffinGame.bestStreak, muffinGame.streak);
+    sfx("sparkle");
+    if (btn && animationsOn && !reducedMotion()) {
+      btn.classList.remove("served");
+      void btn.offsetWidth;
+      btn.classList.add("served");
+    }
+    nextMuffinOrder();
+    muffinHud();
+  } else {
+    muffinGame.streak = 0;
+    muffinGame.endsAt -= 2000;
+    sfx("splat");
+    if (btn && animationsOn && !reducedMotion()) {
+      btn.classList.remove("wrong");
+      void btn.offsetWidth;
+      btn.classList.add("wrong");
+    }
+    $("#muffinStatus").textContent =
+      "🙈 ¡Ese no era! El cliente quería " + muffinGame.order.emo +
+      " muffin " + muffinGame.order.name + ". −2 s";
+    if (performance.now() >= muffinGame.endsAt) finishMuffin();
+  }
+}
+function finishMuffin() {
+  if (muffinGame.state !== "running") return;
+  muffinGame.state = "finished";
+  cleanupMuffin();
+  var prize = muffinGame.served === 0 ? 5
+    : Math.min(45, 8 + muffinGame.served * 2 + muffinGame.bestStreak);
+  if (!muffinGame.rewarded) {
+    muffinGame.rewarded = true;
+    muffinPlayed++;
+    store.set("muffinPlayed", muffinPlayed);
+    if (muffinGame.served > muffinBest) {
+      muffinBest = muffinGame.served;
+      store.set("muffinBest", muffinBest);
+    }
+    awardMaiz(prize, false, $("#muffinGrid"));
+    stampEvent("muffin", { served: muffinGame.served });
+  }
+  $("#muffinOrder").textContent = "🧁 ¡Se acabó el turno!";
+  $("#muffinStatus").textContent =
+    "Has servido " + muffinGame.served + " muffins" +
+    (muffinGame.bestStreak >= 3
+      ? " con una racha de " + muffinGame.bestStreak + " 🔥" : "") +
+    ". +" + maizAmount(prize);
+  showBubble(me, "🧁 ¡Muffins servidos: " + muffinGame.served + "!", 3000);
+  sfx("fanfare");
+  var btn = $("#muffinBtn");
+  btn.disabled = false;
+  btn.textContent = "Servir otra vez 🧁";
+  renderMgRecords();
+}
+function muffinMainButton() {
+  if (muffinGame.state === "idle" || muffinGame.state === "finished")
+    startMuffin();
+}
+
+/* ----- 🐾 Carrera de mascotas (Parque) -----
+   Tu mascota contra tres rivales: toca «¡Corre!» sin parar
+   para darle impulso. Premio según el puesto, una sola vez. */
+var petRace = { state: "idle", racers: [], raf: null, lastFrame: 0,
+  startedAt: 0, rewarded: false };
+function petRaceRecordLine() { return petRaceRecordText(); }
+function setupPetRace() {
+  cleanupPetRace();
+  petRace.state = "idle";
+  petRace.rewarded = false;
+  var track = $("#petRaceTrack");
+  track.innerHTML = "";
+  petRace.racers = [];
+  var btn = $("#petRaceBtn");
+  if (!me.pet) {
+    $("#petRaceStatus").textContent =
+      "🐾 Necesitas una mascota contigo para correr. Adopta una en la Tienda de mascotas y vuelve al Parque.";
+    btn.disabled = false;
+    btn.textContent = "Ir a por una mascota 🐾";
+    renderMgRecords();
+    return;
+  }
+  var botNames = ["Nube", "Trueno", "Bolita", "Pompón"];
+  var botPets = PETS.filter(function (d) { return d.id !== me.pet.id; });
+  var racers = [{ id: me.pet.id, name: me.pet.name, acc: me.pet.acc,
+    me: true, pos: 0, vel: 0, base: 0, phase: 0 }];
+  for (var i = 0; i < 3; i++) {
+    var def = botPets[i % botPets.length];
+    racers.push({ id: def.id, name: botNames[i], acc: "",
+      me: false, pos: 0, vel: 0, base: rand(7.4, 9.6),
+      phase: rand(0, 6.28) });
+  }
+  petRace.racers = racers;
+  racers.forEach(function (r) {
+    var lane = document.createElement("div");
+    lane.className = "petrace-lane" + (r.me ? " me-lane" : "");
+    var runner = document.createElement("div");
+    runner.className = "petrace-runner";
+    runner.innerHTML = '<span class="petrace-name"></span>' +
+      petSVG(r.id, 1, r.acc);
+    runner.querySelector(".petrace-name").textContent =
+      r.me ? r.name + " (tú)" : r.name;
+    var finish = document.createElement("span");
+    finish.className = "petrace-finish";
+    finish.textContent = "🏁";
+    lane.appendChild(runner);
+    lane.appendChild(finish);
+    track.appendChild(lane);
+    r.el = runner;
+  });
+  drawPetRace();
+  $("#petRaceStatus").textContent =
+    "🏁 " + me.pet.name + " contra Nube, Trueno y Bolita. Cuando salgas, toca «¡Corre!» sin parar para darle impulso.";
+  btn.disabled = false;
+  btn.textContent = "¡A correr! 🐾";
+  renderMgRecords();
+}
+function cleanupPetRace() {
+  if (petRace.raf) cancelAnimationFrame(petRace.raf);
+  petRace.raf = null;
+}
+function drawPetRace() {
+  petRace.racers.forEach(function (r) {
+    if (!r.el) return;
+    var pct = clamp(r.pos, 0, 100);
+    r.el.style.left = "calc(" + pct + "% - " + (pct * 0.54) + "px)";
+  });
+}
+function startPetRace() {
+  if (!me.pet) {
+    closeMinigame(false);
+    goToTiendas("MASCOTAS");
+    return;
+  }
+  setupPetRace();
+  petRace.state = "running";
+  petRace.rewarded = false;
+  petRace.startedAt = performance.now();
+  petRace.lastFrame = performance.now();
+  $("#petRaceStatus").textContent = "🐾 ¡Corre, " + me.pet.name + ", corre!";
+  var btn = $("#petRaceBtn");
+  btn.disabled = false;
+  btn.textContent = "¡Corre! 🐾💨";
+  sfx("go");
+  petRace.raf = requestAnimationFrame(petRaceFrame);
+}
+function petRaceTap() {
+  if (petRace.state !== "running") return;
+  var mine = petRace.racers[0];
+  if (mine) mine.vel = Math.min(27, mine.vel + 6.5);
+  sfx("pop");
+}
+function petRaceFrame(now) {
+  if (petRace.state !== "running") return;
+  var dt = Math.min(0.05, (now - petRace.lastFrame) / 1000);
+  petRace.lastFrame = now;
+  var elapsed = (now - petRace.startedAt) / 1000;
+  var finished = null;
+  petRace.racers.forEach(function (r) {
+    if (r.me) {
+      r.vel *= Math.pow(0.16, dt);
+      r.pos += r.vel * dt;
+    } else {
+      var wobble = 1 + Math.sin(elapsed * 1.7 + r.phase) * 0.22;
+      r.pos += r.base * wobble * dt;
+    }
+    if (r.pos >= 100 && !finished) finished = r;
+  });
+  drawPetRace();
+  if (finished || elapsed > 35) { finishPetRace(); return; }
+  petRace.raf = requestAnimationFrame(petRaceFrame);
+}
+function finishPetRace() {
+  if (petRace.state !== "running") return;
+  petRace.state = "finished";
+  cleanupPetRace();
+  var sorted = petRace.racers.slice().sort(function (a, b) {
+    return b.pos - a.pos;
+  });
+  var place = sorted.indexOf(petRace.racers[0]) + 1;
+  var prizes = [35, 22, 14, 8];
+  var prize = prizes[place - 1] || 8;
+  if (!petRace.rewarded) {
+    petRace.rewarded = true;
+    petRacePlayed++;
+    if (place === 1) petRaceWins++;
+    store.set("petRacePlayed", petRacePlayed);
+    store.set("petRaceWins", petRaceWins);
+    awardMaiz(prize, false, $("#petRaceTrack"));
+    stampEvent("petrace", { win: place === 1 });
+  }
+  var medals = ["🥇 ¡Victoria!", "🥈 ¡Segundo puesto!",
+    "🥉 ¡Tercer puesto!", "🐾 Cuarto puesto"];
+  $("#petRaceStatus").textContent =
+    medals[place - 1] + " " + me.pet.name + " ha llegado " +
+    (place === 1 ? "primera" : "en el puesto " + place) +
+    ". +" + maizAmount(prize);
+  showBubble(me, "🐾 " + me.pet.name + ": puesto " + place + " 🏁", 3000);
+  sfx(place === 1 ? "fanfare" : "sparkle");
+  var btn = $("#petRaceBtn");
+  btn.disabled = false;
+  btn.textContent = "Correr otra vez 🐾";
+  renderMgRecords();
+}
+function petRaceMainButton() {
+  if (petRace.state === "running") petRaceTap();
+  else startPetRace();
 }
 
 /* ----- 🎣 Pesca ----- */
@@ -15220,8 +16508,12 @@ var CATCHES = [
     msg: "🌟🐠 ¡EL PEZ DORADO! ¡Qué suerte! +25 ₥" }
 ];
 function rollCatch() {
+  var weights = FISH_DIFFS[fishDiff].weights;
   var r = Math.random(), acc = 0;
-  for (var i = 0; i < CATCHES.length; i++) { acc += CATCHES[i].w; if (r < acc) return CATCHES[i]; }
+  for (var i = 0; i < CATCHES.length; i++) {
+    acc += weights[CATCHES[i].kind] || CATCHES[i].w;
+    if (r < acc) return CATCHES[i];
+  }
   return CATCHES[1];
 }
 function setFishUI(status, btnText, bite) {
@@ -15239,6 +16531,7 @@ function resetFishing() {
   $("#line").style.height = "0px";
   $("#fishJump").style.opacity = "0";
   setFishUI("El estanque está tranquilo… Lanza la caña y espera a que pique. 🐟", "Lanzar la caña", false);
+  renderFishDiff();
 }
 function fishSplash(n) {
   if (!animationsOn) return;
@@ -15263,6 +16556,7 @@ function fishCast() {
   if (fish.state === "result" && performance.now() - fish.endedAt < 900) return;
   clearTimeout(fish.waitTimer); clearTimeout(fish.biteTimer);
   fish.state = "waiting"; fish.rewarded = false;
+  renderFishDiff();
   sfx("cast");
   $("#fishJump").style.opacity = "0";
   var bobber = $("#bobber");
@@ -15284,8 +16578,8 @@ function fishCast() {
       if (fish.state !== "bite") return;
       sfx("escape");
       fishEnd("💨 ¡Se escapó! El pez era más rápido… Prueba otra vez.", "Lanzar otra vez");
-    }, 1500);
-  }, rand(1800, 5000));
+    }, FISH_DIFFS[fishDiff].bite);
+  }, rand(FISH_DIFFS[fishDiff].wait[0], FISH_DIFFS[fishDiff].wait[1]));
 }
 function fishEnd(status, btnText) {
   clearTimeout(fish.waitTimer); clearTimeout(fish.biteTimer);
@@ -15297,6 +16591,7 @@ function fishEnd(status, btnText) {
   $("#ripple").className = "ripple";
   $("#line").style.height = "0px";
   setFishUI(status, btnText, false);
+  renderFishDiff();
 }
 function fishTap() {
   if (fish.state === "waiting") {
@@ -15322,18 +16617,23 @@ function fishTap() {
     ], { duration: 850, easing: "ease-out" }).onfinish = function () { jump.style.opacity = "1"; };
     jump.style.opacity = "1";
   } else jump.style.opacity = "1";
+  var prize = Math.round(caught.maiz * FISH_DIFFS[fishDiff].prizeMul);
+  recordFishAlbum(caught.kind, prize);
+  var msg = caught.emoji + " ¡Has pescado " + caught.name + "!" +
+    (prize > 0 ? " +" + prize + " ₥" : " 0 ₥, pero suma al álbum 📖");
   if (caught.maiz > 0) {
     fishCount += 1;
     store.set("fishCount", fishCount);
-    if (!bestFish || caught.maiz > bestFish.maiz) {
-      bestFish = { name: caught.name, maiz: caught.maiz, emoji: caught.emoji };
+    if (!bestFish || prize > bestFish.maiz) {
+      bestFish = { name: caught.name, maiz: prize, emoji: caught.emoji };
       store.set("bestFish", bestFish);
     }
-    awardMaiz(caught.maiz, false, $("#fishJump"));
+    awardMaiz(prize, false, $("#fishJump"));
     stampEvent("fish", { kind: caught.kind });
-    showBubble(me, "🎣 " + caught.msg, 3200);
+    showBubble(me, "🎣 " + msg, 3200);
   }
-  fishEnd(caught.msg, "Lanzar otra vez");
+  /* La bota suma al álbum, pero no cuenta como pez en misiones */
+  fishEnd(msg, "Lanzar otra vez");
   renderMgRecords();
 }
 
@@ -16168,7 +17468,11 @@ var dance = { state: "idle", mode: "lobby", room: null, rivalId: null,
   notes: [], judged: 0, rewarded: false, finishedAt: 0,
   myDone: false, rivalDone: false, timers: [], raf: null,
   watchTimer: null, lastRivalAt: 0, musicStopped: false,
-  travelMs: 1450, intervalMs: 560 };
+  /* Un solo reloj para música, flechas y juicio: BPM fijo,
+     cada nota cae durante 3 pulsos y llega en un pulso. */
+  bpm: 112, beatMs: 60000 / 112, travelMs: 3 * 60000 / 112,
+  intervalMs: 60000 / 112, perfStart: 0, musicTimer: null,
+  nextBeat: 0, lastBeatShown: -1 };
 var DANCE_ARROWS = ["←", "↑", "↓", "→"];
 var DANCE_TILTS = ["tilt-left", "tilt-up", "tilt-down", "tilt-right"];
 var DANCE_TOTAL = 28;
@@ -16186,6 +17490,9 @@ function danceChart() {
 function cleanupDance() {
   dance.timers.forEach(clearTimeout);
   dance.timers = [];
+  if (dance.musicTimer) { clearInterval(dance.musicTimer); dance.musicTimer = null; }
+  var track = $("#danceTrack");
+  if (track) track.style.removeProperty("--beat-scale");
   if (dance.raf) { cancelAnimationFrame(dance.raf); dance.raf = null; }
   if (dance.watchTimer) { clearInterval(dance.watchTimer); dance.watchTimer = null; }
   dance.notes.forEach(function (n) { if (n.el) n.el.remove(); });
@@ -16290,19 +17597,26 @@ function beginDance(mode, rivalInfo, rivalId, steps) {
   $("#danceStatus").textContent = "🎵 ¡Prepárate, " + me.name +
     "! Pulsa ← ↑ ↓ → cuando cada flecha llegue a su casilla.";
   syncDanceLobbyButtons();
-  /* Cuenta atrás con la bola de espejos: 3, 2, 1… ¡a bailar! */
+  /* Cuenta atrás en el mismo compás que la canción:
+     3, 2, 1… ¡a bailar!, un número por pulso. */
+  var slowCount = (!animationsOn || reducedMotion());
+  dance.bpm = slowCount ? 96 : 112;
+  dance.beatMs = 60000 / dance.bpm;
+  dance.intervalMs = dance.beatMs;
+  dance.travelMs = dance.beatMs * 3;
   var cd = $("#danceCountdown");
   ["3", "2", "1", "¡A bailar! 🪩"].forEach(function (label, i) {
     dance.timers.push(setTimeout(function () {
       if (mgOpen !== "dance" || dance.state !== "countdown") return;
       cd.textContent = label;
       cd.className = "show";
-      sfx(label.indexOf("bailar") >= 0 ? "go" : "beep");
+      danceCountSound(i === 3);
       if (i === 3) {
-        dance.timers.push(setTimeout(function () { cd.className = ""; }, 520));
+        dance.timers.push(setTimeout(function () { cd.className = ""; },
+          Math.round(dance.beatMs * 0.9)));
         startDanceChart();
       }
-    }, 560 * (i + 1)));
+    }, Math.round(dance.beatMs * i)));
   });
   if (mode === "online") {
     dance.watchTimer = setInterval(function () {
@@ -16330,47 +17644,88 @@ function beginBotDance() {
   $("#danceStatus").textContent = "🤖 " + d.name +
     " sale a la pista contigo. ¡Que gane el mejor baile!";
 }
-/* La canción del concurso: bombo y melodía en cada flecha,
-   con la música de la sala en pausa para no desafinar */
-function danceBeatSound(i) {
+/* La canción del concurso, suave y al compás: bajo redondo en
+   cada pulso, acorde cálido por compás, un brillo bajito a
+   contratiempo y melodía de triángulo solo en algunos pulsos.
+   Nada de ondas cuadradas ni pitidos: se puede bailar sin
+   que canse el oído. Cada nota de la pista llega a su casilla
+   exactamente en un pulso de esta canción. */
+function danceCountSound(go) {
   if (!sfxReady()) return;
-  var t = audioCtx.currentTime + 0.01;
-  tone(120, t, 0.16, "sine", 0.11, "sfx", 55);
-  noiseHit(t, 0.05, 0.022, "highpass", 6000, 8000, "sfx");
-  var scale = [69, 72, 76, 79, 81, 79, 76, 72];
-  var mel = scale[i % scale.length] + (Math.floor(i / 8) % 2 ? 3 : 0);
-  tone(midiHz(mel), t, 0.3, "square", 0.028, "sfx");
-  tone(midiHz(mel) * 2, t, 0.18, "sine", 0.014, "sfx");
-  if (i % 2 === 1)
-    noiseHit(t, 0.09, 0.03, "bandpass", 1800, 1200, "sfx");
+  tone(go ? 784 : 523, audioCtx.currentTime + 0.01, go ? 0.34 : 0.2,
+    "triangle", 0.04, "sfx");
+}
+function danceScheduleBeat(k, at) {
+  if (!audioCtx) return;
+  var beatSec = dance.beatMs / 1000;
+  var bar = Math.floor(k / 4) % 4;
+  var roots = [45, 41, 43, 45];            /* La, Fa, Sol, La */
+  var chords = [[57, 60, 64], [53, 57, 60], [55, 59, 62], [57, 60, 64]];
+  /* Bajo en cada pulso: es el pulso que marcan las flechas */
+  tone(midiHz(roots[bar]), at, 0.34, "sine", 0.055, "sfx");
+  if (k % 4 === 0 || k % 4 === 2)
+    tone(92, at, 0.16, "sine", 0.045, "sfx", 54);
+  /* Acorde cálido al empezar cada compás */
+  if (k % 4 === 0) {
+    chords[bar].forEach(function (m) {
+      tone(midiHz(m), at, beatSec * 3.8, "triangle", 0.016, "sfx");
+    });
+  }
+  /* Brillo muy bajito a contratiempo */
+  noiseHit(at + beatSec / 2, 0.05, 0.007, "highpass", 7000, 9000, "sfx");
+  /* Melodía suave solo cuando ya caen flechas, un pulso sí y otro no */
+  if (k >= 3 && k % 2 === 1) {
+    var scale = [69, 72, 76, 79, 76, 72, 74, 72];
+    var mel = scale[Math.floor((k - 3) / 2) % scale.length];
+    tone(midiHz(mel), at, 0.3, "triangle", 0.024, "sfx");
+  }
+}
+function danceMusicScheduler() {
+  if (dance.state !== "playing") return;
+  var now = performance.now();
+  var lastBeat = dance.notes.length + 3;
+  while (dance.nextBeat <= lastBeat) {
+    var beatPerf = dance.perfStart + dance.nextBeat * dance.beatMs;
+    if (beatPerf < now - 90) { dance.nextBeat++; continue; }
+    if (beatPerf > now + 230) break;
+    if (soundOn && ensureAudio() && audioCtx.state === "running") {
+      /* El mismo instante, en el reloj del audio */
+      var at = audioCtx.currentTime + Math.max(0, (beatPerf - now) / 1000);
+      danceScheduleBeat(dance.nextBeat, at);
+    }
+    dance.nextBeat++;
+  }
 }
 function danceHitSound(perfect) {
   if (!sfxReady()) return;
   var t = audioCtx.currentTime + 0.01;
-  var f = 660 + Math.min(dance.combo, 16) * 36;
-  tone(f, t, 0.16, "triangle", perfect ? 0.075 : 0.055, "sfx");
-  if (perfect) tone(f * 1.5, t + 0.05, 0.2, "sine", 0.045, "sfx");
+  tone(perfect ? 880 : 740, t, 0.16, "triangle",
+    perfect ? 0.035 : 0.028, "sfx");
+  if (perfect) tone(1175, t + 0.05, 0.2, "sine", 0.02, "sfx");
 }
 function startDanceChart() {
   if (dance.state !== "countdown") return;
   dance.state = "playing";
-  var slow = (!animationsOn || reducedMotion());
-  dance.travelMs = slow ? 1750 : 1450;
-  dance.intervalMs = slow ? 640 : 560;
-  var t0 = performance.now() + 350;
+  /* Origen único: el pulso 0 es ahora + un respiro; la primera
+     flecha aparece en el pulso 0 y llega en el pulso 3, y cada
+     flecha siguiente llega un pulso después. */
+  dance.perfStart = performance.now() + 280;
+  dance.nextBeat = 0;
+  dance.lastBeatShown = -1;
   dance.notes.forEach(function (n, i) {
-    n.hitAt = t0 + dance.travelMs + i * dance.intervalMs;
+    n.hitAt = dance.perfStart + (i + 3) * dance.beatMs;
   });
-  if (soundOn) { stopMusic(); dance.musicStopped = true; }
+  if (soundOn) { stopMusic(); dance.musicStopped = true; ensureAudio(); }
   $("#danceStatus").textContent =
-    "🪩 ¡A bailar! Flechas al ritmo: perfecto 100, bien 60 y bonus de combo 🔥";
+    "🪩 ¡A bailar! Cada flecha llega con el pulso: perfecto 100, bien 60 y bonus de combo 🔥";
   syncDanceLobbyButtons();
-  /* Ritmo y baile del bot, nota a nota */
+  danceMusicScheduler();
+  dance.musicTimer = setInterval(danceMusicScheduler, 25);
+  /* Baile del rival y marcador del bot, nota a nota */
   dance.notes.forEach(function (n, i) {
     var delay = Math.max(0, n.hitAt - performance.now());
     dance.timers.push(setTimeout(function () {
       if (dance.state !== "playing") return;
-      danceBeatSound(i);
       danceSideBounce("#danceRivalSide", false);
     }, delay));
     if (dance.mode === "bot") {
@@ -16415,7 +17770,19 @@ function danceFrame() {
   var now = performance.now();
   var track = $("#danceTrack");
   var trackH = track.clientHeight || 200;
-  var targetY = trackH - 34;
+  /* Centro exacto de la casilla en cualquier tamaño: la flecha
+     la tapa justo en su pulso, en móvil y en escritorio. */
+  var targetEl = danceTargetEl(0);
+  var targetY = targetEl
+    ? targetEl.offsetTop + targetEl.offsetHeight / 2
+    : trackH - 34;
+  /* La pista respira con el pulso de la canción */
+  if (dance.perfStart && animationsOn && !reducedMotion()) {
+    var beatFloat = (now - dance.perfStart) / dance.beatMs;
+    var phase = beatFloat - Math.floor(beatFloat);
+    var pulse = beatFloat < 0 ? 1 : 1 + Math.max(0, 0.14 - phase * 0.35);
+    track.style.setProperty("--beat-scale", pulse.toFixed(3));
+  }
   dance.notes.forEach(function (n) {
     if (n.judged) return;
     var until = n.hitAt - now;
@@ -16431,7 +17798,7 @@ function danceFrame() {
     }
     var y = targetY - (until / dance.travelMs) * (targetY + 42);
     n.el.style.top = y + "px";
-    if (until < -195) danceMiss(n);
+    if (until < -170) danceMiss(n);
   });
   if (dance.state === "playing")
     dance.raf = requestAnimationFrame(danceFrame);
@@ -16478,15 +17845,15 @@ function dancePress(dir) {
   void side.offsetWidth;
   side.classList.add(DANCE_TILTS[dir]);
   setTimeout(function () { side.classList.remove(DANCE_TILTS[dir]); }, 210);
-  if (!best || bestDt > 195) {
+  if (!best || bestDt > 170) {
     /* Flecha sin nota: se rompe el combo, sin perder puntos */
     if (dance.combo >= 3) updateDanceUI("🫣 ¡Uy! Combo roto");
     dance.combo = 0;
     updateDanceUI();
-    if (sfxReady()) tone(240, audioCtx.currentTime + 0.01, 0.14, "sine", 0.04, "sfx", 170);
+    if (sfxReady()) tone(330, audioCtx.currentTime + 0.01, 0.13, "sine", 0.028, "sfx", 262);
     return;
   }
-  var perfect = bestDt <= 88;
+  var perfect = bestDt <= 80;
   danceJudgeNote(best, perfect);
   dance.combo += 1;
   if (dance.combo > dance.bestCombo) dance.bestCombo = dance.combo;
@@ -16561,6 +17928,7 @@ function finishDance(forfeit, reason) {
 /* ----- 🛷 Bajada en trineo (Montaña) ----- */
 var sled = { state: "idle", x: 0.5, targetX: 0.5, keys: { left: false, right: false },
   items: [], raf: null, lastFrame: 0, spawnAt: 0, endsAt: 0, hearts: 3,
+  maxHearts: 3, duration: 24000,
   corns: 0, invulnUntil: 0, rewarded: false, pointerId: null };
 function sledRecordText() {
   return sledPlayed
@@ -16576,7 +17944,8 @@ function sledChickArt() {
 }
 function sledHud() {
   $("#sledHearts").textContent =
-    "❤️".repeat(Math.max(0, sled.hearts)) + "🤍".repeat(Math.max(0, 3 - sled.hearts));
+    "❤️".repeat(Math.max(0, sled.hearts)) +
+    "🤍".repeat(Math.max(0, (sled.maxHearts || 3) - sled.hearts));
   $("#sledCorns").textContent = "🌽 " + sled.corns;
 }
 function clearSledItems() {
@@ -16586,7 +17955,8 @@ function clearSledItems() {
 function setupSled() {
   cleanupSled();
   sled.state = "idle"; sled.x = 0.5; sled.targetX = 0.5;
-  sled.hearts = 3; sled.corns = 0; sled.rewarded = false;
+  sled.maxHearts = SLED_DIFFS[sledDiff].hearts;
+  sled.hearts = sled.maxHearts; sled.corns = 0; sled.rewarded = false;
   $("#sledChick").innerHTML = sledChickArt();
   $("#sledChick").style.left = "50%";
   $("#sledProgressFill").style.width = "0%";
@@ -16596,6 +17966,7 @@ function setupSled() {
   var btn = $("#sledBtn");
   btn.style.display = ""; btn.disabled = false;
   btn.textContent = "¡A bajar! 🛷";
+  renderSledDiff();
   renderMgRecords();
 }
 function cleanupSled() {
@@ -16608,10 +17979,12 @@ function cleanupSled() {
 function startSled() {
   cleanupSled();
   sled.state = "running"; sled.x = 0.5; sled.targetX = 0.5;
-  sled.hearts = 3; sled.corns = 0; sled.rewarded = false;
+  sled.maxHearts = SLED_DIFFS[sledDiff].hearts;
+  sled.hearts = sled.maxHearts; sled.corns = 0; sled.rewarded = false;
   sled.invulnUntil = 0;
-  var dur = animationsOn && !reducedMotion() ? 24000 : 28000;
-  sled.endsAt = performance.now() + dur;
+  sled.duration = animationsOn && !reducedMotion() ? 24000 : 28000;
+  sled.endsAt = performance.now() + sled.duration;
+  renderSledDiff();
   sled.spawnAt = performance.now() + 500;
   sled.lastFrame = performance.now();
   $("#sledChick").innerHTML = sledChickArt();
@@ -16624,7 +17997,7 @@ function startSled() {
 }
 function spawnSledItem(now) {
   var scene = $("#sledScene");
-  var corn = Math.random() < 0.38;
+  var corn = Math.random() < SLED_DIFFS[sledDiff].corn;
   var el = document.createElement("span");
   el.className = "sled-item";
   el.textContent = corn ? "🌽" : pick(["🌲", "🪨", "☃️", "🌲"]);
@@ -16633,13 +18006,14 @@ function spawnSledItem(now) {
   el.style.top = "12%";
   scene.appendChild(el);
   sled.items.push({ el: el, x: x, y: 0.12, corn: corn, hit: false });
-  sled.spawnAt = now + rand(560, 860);
+  sled.spawnAt = now + rand(SLED_DIFFS[sledDiff].spawn[0],
+    SLED_DIFFS[sledDiff].spawn[1]);
 }
 function sledFrame(now) {
   if (sled.state !== "running") return;
   var dt = Math.min(0.05, (now - sled.lastFrame) / 1000);
   sled.lastFrame = now;
-  var total = 24000;
+  var total = sled.duration || 24000;
   var remain = sled.endsAt - now;
   var progress = clamp(1 - remain / total, 0, 1);
   $("#sledProgressFill").style.width = (progress * 100) + "%";
@@ -16652,7 +18026,7 @@ function sledFrame(now) {
   chick.style.transform = "translateX(-50%) rotate(" +
     clamp((sled.targetX - sled.x) * 40, -12, 12) + "deg)";
   if (now >= sled.spawnAt) spawnSledItem(now);
-  var speed = 0.34 + progress * 0.3;
+  var speed = (0.34 + progress * 0.3) * SLED_DIFFS[sledDiff].speedMul;
   sled.items = sled.items.filter(function (it) {
     it.y += speed * dt;
     it.el.style.top = (it.y * 100) + "%";
@@ -16690,7 +18064,8 @@ function finishSled(finished) {
   if (sled.state !== "running") return;
   sled.state = "finished";
   cleanupSled();
-  var prize = finished ? Math.min(35, 20 + sled.corns) : 10;
+  var basePrize = finished ? Math.min(35, 20 + sled.corns) : 10;
+  var prize = Math.round(basePrize * SLED_DIFFS[sledDiff].prizeMul);
   if (!sled.rewarded) {
     sled.rewarded = true;
     sledPlayed += 1;
@@ -16712,12 +18087,44 @@ function finishSled(finished) {
   var btn = $("#sledBtn");
   btn.disabled = false;
   btn.textContent = "Bajar otra vez 🛷";
+  renderSledDiff();
   renderMgRecords();
 }
 function sledMainButton() {
   if (sled.state === "idle" || sled.state === "finished") startSled();
 }
 
+
+
+/* Tu pollito de verdad, también dentro de un canvas: el mismo
+   SVG de la sala (color, ropa y accesorios) convertido en
+   imagen y cacheado por aspecto. Lo usan Coches y Saltos para
+   que el protagonista seas tú y no un pollito genérico. */
+var chickSpriteCache = {};
+function myChickSprite() {
+  var accs = normalizeAccs(me.accs);
+  var key = me.color + "|" + accs.head + "," + accs.eyes + "," +
+    accs.neck + "," + accs.body + "," + accs.hands + "," + accs.back;
+  var hit = chickSpriteCache[key];
+  if (hit) return hit;
+  var img = new Image();
+  var svg = chickSVG(me.color, accs, false, 2)
+    .replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="272" ');
+  try {
+    img.src = URL.createObjectURL(new Blob([svg],
+      { type: "image/svg+xml;charset=utf-8" }));
+  } catch (e) {
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  chickSpriteCache[key] = img;
+  /* Solo se guarda el aspecto actual y alguno reciente */
+  var keys = Object.keys(chickSpriteCache);
+  if (keys.length > 4) delete chickSpriteCache[keys[0]];
+  return img;
+}
+function chickSpriteReady(img) {
+  return !!(img && img.complete && img.naturalWidth > 0);
+}
 
 /* ----- 🏎️ Coches de montaña (Pista de carreras, en solitario) -----
    Sube y baja montañas con el gas y el freno: la gasolina se
@@ -16726,7 +18133,8 @@ function sledMainButton() {
 var carGame = { state: "idle", x: 0, y: 0, vx: 0, vy: 0, angle: 0,
   fuel: 100, coins: 0, keys: { gas: false, brake: false, jump: false },
   raf: null, lastFrame: 0, rewarded: false, stopFor: 0, camY: 0,
-  takenCoins: {}, takenFuel: {}, wheel: 0, air: false, crashCd: 0 };
+  takenCoins: {}, takenFuel: {}, wheel: 0, air: false, crashCd: 0,
+  outOfFuel: false };
 function carRecordText() {
   return carPlayed
     ? "Récord: " + carBest + " m · Viajes: " + carPlayed
@@ -16744,7 +18152,7 @@ function carObstacle(i) {
 }
 function carJump() {
   var g = carGame;
-  if (g.state !== "running" || g.air) return;
+  if (g.state !== "running" || g.air || g.outOfFuel || g.fuel <= 0) return;
   if (g.y > carTerrain(g.x) + 0.75) return;
   g.air = true;
   g.vy = 10.8 + Math.min(2, Math.abs(g.vx) * 0.12);
@@ -16777,10 +18185,12 @@ function setupCar() {
   carGame.vx = 0; carGame.vy = 0; carGame.angle = 0;
   carGame.fuel = 100; carGame.coins = 0; carGame.rewarded = false;
   carGame.takenCoins = {}; carGame.takenFuel = {}; carGame.air = false; carGame.crashCd = 0;
+  carGame.outOfFuel = false; carGame.stopFor = 0;
   carGame.camY = carGame.y;
+  myChickSprite();
   carHud();
   $("#carStatus").textContent =
-    "🏎️ Gas con → o D y freno con ← o A. Salta con ↑, W, Espacio o el botón Salto para agarrar las 🪙 monedas altas y pasar rocas, conos y cajas. Recoge ⛽ bidones: llegar a 250 m ya da 20 ₥ o más.";
+    "🏎️ Gas con → o D y freno con ← o A. Salta con ↑, W, Espacio o el botón Salto para agarrar las 🪙 monedas altas y pasar rocas, conos y cajas. Recoge ⛽ bidones: si se acaba la gasolina, el coche se para y se acaba la partida.";
   var btn = $("#carBtn");
   btn.disabled = false;
   btn.textContent = "¡A conducir! 🏎️";
@@ -16802,6 +18212,8 @@ function startCar() {
   carGame.vx = 0; carGame.vy = 0; carGame.angle = 0;
   carGame.fuel = 100; carGame.coins = 0; carGame.rewarded = false;
   carGame.stopFor = 0; carGame.takenCoins = {}; carGame.takenFuel = {}; carGame.air = false; carGame.crashCd = 0;
+  carGame.outOfFuel = false;
+  myChickSprite();
   carGame.camY = carGame.y;
   carGame.lastFrame = performance.now();
   carHud();
@@ -16825,26 +18237,41 @@ function carFrame(now) {
   var ground = carTerrain(g.x) + 0.55;
   var grounded = !g.air && g.y <= ground + 0.03;
   if (g.crashCd > 0) g.crashCd -= dt;
-  if (g.fuel > 0) {
+  if (g.fuel > 0 && !g.outOfFuel) {
     g.fuel -= dt * (2.7 + (g.keys.gas ? 2.1 : 0));
     if (g.fuel <= 0) {
+      /* Sin gasolina se acaba: el coche frena, se queda quieto
+         ahí mismo y la partida termina con su premio una vez.
+         Nada de seguir rodando cuesta abajo ni marcha atrás. */
       g.fuel = 0;
-      $("#carStatus").textContent = "⛽ ¡Sin gasolina! Aprovecha las bajadas…";
+      g.outOfFuel = true;
+      g.keys.gas = false; g.keys.brake = false; g.keys.jump = false;
+      $("#carStatus").textContent = "⛽ ¡Sin gasolina! El coche se para…";
       sfx("beep");
     }
   }
   if (grounded) {
-    var accel = -11.5 * Math.sin(Math.atan(slope));
-    if (g.keys.gas && g.fuel > 0) accel += 8.5;
-    if (g.keys.brake) accel += g.vx > 0.6 ? -15 : (g.fuel > 0 ? -6.5 : 0);
-    accel -= g.vx * 0.29;
-    g.vx = clamp(g.vx + accel * dt, -6, 13);
+    if (g.outOfFuel) {
+      g.vx *= Math.pow(0.015, dt);
+      if (Math.abs(g.vx) < 0.08) g.vx = 0;
+    } else {
+      var accel = -11.5 * Math.sin(Math.atan(slope));
+      if (g.keys.gas) accel += 8.5;
+      if (g.keys.brake) accel += g.vx > 0.6 ? -15 : -6.5;
+      accel -= g.vx * 0.29;
+      g.vx = clamp(g.vx + accel * dt, -6, 13);
+    }
     g.vy = g.vx * slope;
     g.angle += (Math.atan(slope) - g.angle) * Math.min(1, dt * 10);
   } else {
     g.vy -= 23 * dt;
-    if (g.keys.gas) g.angle -= 1.5 * dt;
-    if (g.keys.brake) g.angle += 1.5 * dt;
+    if (g.outOfFuel) {
+      g.vx *= Math.pow(0.2, dt);
+      g.angle += (Math.atan(slope) - g.angle) * Math.min(1, dt * 6);
+    } else {
+      if (g.keys.gas) g.angle -= 1.5 * dt;
+      if (g.keys.brake) g.angle += 1.5 * dt;
+    }
     g.angle = clamp(g.angle, -1.25, 1.25);
     g.vx = clamp(g.vx, -6, 13);
   }
@@ -16861,7 +18288,7 @@ function carFrame(now) {
   var oi = Math.max(0, Math.floor((g.x - 120) / 85));
   for (var o = oi; o <= oi + 1; o++) {
     var ob = carObstacle(o);
-    if (g.crashCd <= 0 && Math.abs(ob.x - g.x) < 1.15 &&
+    if (!g.outOfFuel && g.crashCd <= 0 && Math.abs(ob.x - g.x) < 1.15 &&
         g.y < carTerrain(ob.x) + 1.5) {
       g.crashCd = 1.2;
       g.vx *= 0.32;
@@ -16893,7 +18320,7 @@ function carFrame(now) {
   for (var f = fi; f <= fi + 1; f++) {
     if (g.takenFuel[f]) continue;
     var fx = 190 + f * 230;
-    if (Math.abs(fx - g.x) < 1.6 && Math.abs(carTerrain(fx) + 1 - g.y) < 1.9) {
+    if (!g.outOfFuel && Math.abs(fx - g.x) < 1.6 && Math.abs(carTerrain(fx) + 1 - g.y) < 1.9) {
       g.takenFuel[f] = true;
       g.fuel = Math.min(100, g.fuel + 32);
       sfx("sparkle");
@@ -16903,9 +18330,14 @@ function carFrame(now) {
   }
   carHud();
   drawCar(now);
-  if (g.fuel <= 0 && grounded && Math.abs(g.vx) < 0.45) {
+  if (g.outOfFuel) {
     g.stopFor += dt;
-    if (g.stopFor > 1.1) { finishCar(); return; }
+    var nowGrounded = !g.air && g.y <= carTerrain(g.x) + 0.58;
+    if ((nowGrounded && g.vx === 0) || g.stopFor > 2.2) {
+      g.vx = 0; g.vy = 0;
+      finishCar();
+      return;
+    }
   } else g.stopFor = 0;
   g.raf = requestAnimationFrame(carFrame);
 }
@@ -17103,33 +18535,42 @@ function drawCar(now) {
   ctx.rotate(-g.angle);
   var carK = clamp(scale / 15, 0.74, 1.12);
   ctx.scale(carK, carK);
-  var col = colorOf(me.color);
-  /* carrocería */
+  /* Tu pollito de verdad al volante: color, ropa y accesorios.
+     Se dibuja tras el cristal y la carrocería le tapa la parte
+     baja, como sentado en el coche. */
+  ctx.fillStyle = "#bdeffd";
+  ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(-23, -46, 44, 24, 9);
+  else ctx.rect(-23, -46, 44, 24);
+  ctx.fill(); ctx.stroke();
+  var driver = myChickSprite();
+  if (chickSpriteReady(driver)) {
+    ctx.drawImage(driver, -27, -64, 50, 57);
+  } else {
+    var col = colorOf(me.color);
+    ctx.fillStyle = col.body;
+    ctx.beginPath(); ctx.arc(-2, -31, 14, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f28c28";
+    ctx.beginPath();
+    ctx.moveTo(9, -32); ctx.lineTo(21, -28); ctx.lineTo(9, -24);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(4, -35, 2.6, 0, 7); ctx.fill();
+  }
+  /* carrocería sobre la parte baja de tu pollito */
   ctx.fillStyle = "#e63946";
   ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
   ctx.beginPath();
   if (ctx.roundRect) ctx.roundRect(-34, -24, 68, 24, 11);
   else ctx.rect(-34, -24, 68, 24);
   ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#bdeffd";
-  ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(-18, -38, 34, 17, 8);
-  else ctx.rect(-18, -38, 34, 17);
-  ctx.fill(); ctx.stroke();
-  /* tu pollito asomando por la ventanilla */
-  ctx.fillStyle = col.body;
-  ctx.strokeStyle = INK; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(-2, -31, 14, 0, 7); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#f28c28";
-  ctx.beginPath();
-  ctx.moveTo(9, -32); ctx.lineTo(21, -28); ctx.lineTo(9, -24);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = INK;
-  ctx.beginPath(); ctx.arc(4, -35, 2.6, 0, 7); ctx.fill();
-  ctx.strokeStyle = col.wing; ctx.lineWidth = 4; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(-4, -44); ctx.lineTo(-1, -52); ctx.stroke();
+  /* volante y faro */
+  ctx.strokeStyle = INK; ctx.lineWidth = 3.4;
+  ctx.beginPath(); ctx.arc(17, -25, 7, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(17, -25); ctx.lineTo(12, -17); ctx.stroke();
   ctx.fillStyle = "#ffd93b";
-  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(31, -14, 5, 0, 7); ctx.fill(); ctx.stroke();
   /* ruedas */
   [-21, 21].forEach(function (wx3) {
@@ -17170,18 +18611,47 @@ function skyRecordText() {
     : "Aún sin saltar: ¡la galaxia te espera sobre el Faro! 🚀";
 }
 function buildSkyPlatforms() {
-  var plats = [{ x: 5, y: 0, w: 4.6, type: "ground", phase: 0 }];
-  var x = 5;
-  for (var i = 1; i * 2.7 < SKY_GOAL + 8; i++) {
-    var y = i * 2.7;
-    x = clamp(x + rand(-3.1, 3.1), 1.1, 8.9);
-    var prog = y / SKY_GOAL;
-    var type = i % 15 === 0 ? "spring"
-      : (y > 55 && Math.random() < 0.24 ? "moving" : "normal");
-    plats.push({ x: x, y: y, w: 2.7 - prog * 0.95, type: type,
-      phase: rand(0, 6.28) });
+  /* Dificultad progresiva y justa: al subir, las plataformas se
+     separan un poco, se estrechan, se mueven más y algunas se
+     rompen tras rebotar. Cada pocas hay una segura y ancha, y
+     los muelles siguen ayudando: difícil, no imposible. El
+     salto (vy 13,9, gravedad 27) sube unos 3,6 m, así que la
+     separación máxima de 3,15 m siempre se puede salvar. */
+  var plats = [{ x: 5, y: 0, w: 4.6, type: "ground", phase: 0,
+    amp: 0, speed: 0, broken: false, brokenAt: 0 }];
+  var x = 5, y = 0, prevType = "ground";
+  for (var i = 1; y < SKY_GOAL + 8; i++) {
+    var prog = clamp(y / SKY_GOAL, 0, 1);
+    var gap = 2.5 + prog * 0.65 + rand(-0.08, 0.08);
+    y += gap;
+    var maxShift = 2.5 + prog * 1.45;
+    x = clamp(x + rand(-maxShift, maxShift), 1.05, 8.95);
+    var safe = i % 6 === 0;
+    var type = "normal";
+    if (i % 15 === 0) type = "spring";
+    else if (!safe && prevType !== "break" && prevType !== "moving") {
+      var roll = Math.random();
+      var breakChance = y < 70 ? 0 : 0.06 + prog * 0.17;
+      var moveChance = y < 45 ? 0.08 : 0.16 + prog * 0.24;
+      if (roll < breakChance) type = "break";
+      else if (roll < breakChance + moveChance) type = "moving";
+    }
+    var w = safe ? 2.55 - prog * 0.45
+      : 2.5 - prog * 1.12 + rand(-0.08, 0.08);
+    plats.push({ x: x, y: y, w: Math.max(1.32, w), type: type,
+      phase: rand(0, 6.28),
+      amp: type === "moving" ? 0.8 + prog * 0.75 : 0,
+      speed: type === "moving" ? 0.85 + prog * 0.85 : 0,
+      broken: false, brokenAt: 0 });
+    prevType = type;
   }
   return plats;
+}
+function skyPlatformX(pl, now) {
+  return pl.type === "moving"
+    ? pl.x + Math.sin(now / 1000 * (pl.speed || 1) + pl.phase) *
+        (pl.amp || 1.1)
+    : pl.x;
 }
 function skyHud() {
   $("#skyHeight").textContent = Math.max(0, Math.floor(skyGame.maxY)) + " m";
@@ -17194,10 +18664,10 @@ function setupSky() {
   skyGame.x = 5; skyGame.y = 0.6; skyGame.vx = 0; skyGame.vy = 0;
   skyGame.camY = 0; skyGame.maxY = 0; skyGame.rewarded = false;
   skyGame.platforms = buildSkyPlatforms();
+  myChickSprite();
   skyHud();
   $("#skyStatus").textContent =
-    "🚀 Tu pollito rebota solo: muévelo arrastrando, con los botones o ← →. Sube de plataforma en plataforma hasta la galaxia (" +
-    SKY_GOAL + " m). ¡Si te caes, pierdes!";
+    "🚀 Tu pollito rebota solo: muévelo arrastrando, con los botones o ← →. Cuanto más subas, más estrechas y movidas serán las plataformas, y algunas se rompen. ¡Si te caes, pierdes!";
   var btn = $("#skyBtn");
   btn.disabled = false;
   btn.textContent = "¡A saltar! 🚀";
@@ -17215,7 +18685,8 @@ function cleanupSky() {
 function startSky() {
   cleanupSky();
   skyGame.state = "running";
-  skyGame.x = 5; skyGame.y = 0.6; skyGame.vx = 0; skyGame.vy = 14.2;
+  skyGame.x = 5; skyGame.y = 0.6; skyGame.vx = 0; skyGame.vy = 13.9;
+  myChickSprite();
   skyGame.camY = 0; skyGame.maxY = 0.6; skyGame.rewarded = false;
   skyGame.milestone = 0;
   skyGame.platforms = buildSkyPlatforms();
@@ -17235,13 +18706,13 @@ function skyFrame(now) {
   var g = skyGame;
   var dir = (g.keys.right ? 1 : 0) - (g.keys.left ? 1 : 0);
   if (dir) {
-    g.vx = clamp(g.vx + dir * 42 * dt, -7.2, 7.2);
+    g.vx = clamp(g.vx + dir * 42 * dt, -7, 7);
     g.targetX = null;
   } else if (g.targetX !== null) {
     var dx = g.targetX - g.x;
     if (dx > 5) dx -= 10;
     if (dx < -5) dx += 10;
-    g.vx = clamp(dx * 7, -7.2, 7.2);
+    g.vx = clamp(dx * 7, -7, 7);
   } else {
     g.vx *= Math.pow(0.12, dt);
   }
@@ -17257,18 +18728,24 @@ function skyFrame(now) {
     for (var i = 0; i < g.platforms.length; i++) {
       var pl = g.platforms[i];
       if (pl.y > prevY + 0.05 || pl.y < g.y - 0.45) continue;
-      var plx = pl.type === "moving"
-        ? pl.x + Math.sin(now / 900 + pl.phase) * 1.15 : pl.x;
+      if (pl.broken) continue;
+      var plx = skyPlatformX(pl, now);
       var ddx = Math.abs(g.x - plx);
       if (ddx > 5) ddx = 10.8 - ddx;
       if (ddx < pl.w / 2 + 0.34 && prevY >= pl.y - 0.05 && g.y <= pl.y + 0.35) {
         g.y = pl.y + 0.35;
         if (pl.type === "spring") {
-          g.vy = 21;
+          g.vy = 20.5;
           sfx("sparkle");
           $("#skyStatus").textContent = "🌀 ¡Muellazo! ¡A volar!";
         } else {
-          g.vy = 14.2;
+          g.vy = 13.9;
+          if (pl.type === "break") {
+            pl.broken = true;
+            pl.brokenAt = now;
+            sfx("splat");
+            $("#skyStatus").textContent = "💥 ¡Esa plataforma se ha roto! Sigue subiendo…";
+          }
         }
         break;
       }
@@ -17280,11 +18757,14 @@ function skyFrame(now) {
     if (mile > g.milestone && g.maxY < SKY_GOAL) {
       g.milestone = mile;
       sfx("beep");
-      $("#skyStatus").textContent = "✨ ¡" + (mile * 50) + " metros! Sigue subiendo…";
+      $("#skyStatus").textContent = "✨ ¡" + (mile * 50) + " metros! " +
+        (mile >= 3 ? "Plataformas estrechas y que se rompen: ¡cuidado!"
+          : mile >= 2 ? "Ahora se mueven más…"
+          : "Sigue subiendo…");
     }
     skyHud();
   }
-  var targetCam = Math.max(0, g.y - 6.2);
+  var targetCam = Math.max(0, g.y - 5.9);
   if (targetCam > g.camY) g.camY += (targetCam - g.camY) * Math.min(1, dt * 7);
   drawSky(now);
   if (g.maxY >= SKY_GOAL) { finishSky(true); return; }
@@ -17414,73 +18894,83 @@ function drawSky(now) {
     ctx.textAlign = "center";
     ctx.fillText("🌌 LA GALAXIA", w / 2, gy + 62);
   }
-  /* Plataformas nevadas */
+  /* Plataformas: normales, muelle, móviles con flechitas y
+     frágiles agrietadas que se rompen tras rebotar */
   g.platforms.forEach(function (pl) {
     var py = sy(pl.y);
-    if (py < -30 || py > h + 30) return;
-    var plx = pl.type === "moving"
-      ? pl.x + Math.sin(now / 900 + pl.phase) * 1.15 : pl.x;
+    if (py < -40 || py > h + 50) return;
+    var plx = skyPlatformX(pl, now);
     var pw = pl.w / 10 * w;
     var px = sx(plx) - pw / 2;
+    var pth = clamp(h / 38, 11, 18);
+    if (pl.broken) {
+      var fall = Math.min(46, (now - pl.brokenAt) / 12);
+      if (fall < 46) {
+        ctx.fillStyle = "#d9b48c";
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.rect(px, py + fall, pw / 2 - 3, pth - 3);
+        ctx.rect(px + pw / 2 + 3, py + fall + 5, pw / 2 - 3, pth - 3);
+        ctx.fill(); ctx.stroke();
+      }
+      return;
+    }
     ctx.fillStyle = pl.type === "spring" ? "#ff8fab"
-      : pl.type === "moving" ? "#ffd9a8" : "#ffffff";
+      : pl.type === "moving" ? "#ffd9a8"
+      : pl.type === "break" ? "#e8c39a" : "#ffffff";
     ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
     ctx.beginPath();
-    var pth = clamp(h / 38, 11, 18);
     if (ctx.roundRect) ctx.roundRect(px, py, pw, pth, pth / 2);
     else ctx.rect(px, py, pw, pth);
     ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "rgba(127,182,221,.8)";
-    ctx.fillRect(px + 4, py + pth - 4, pw - 8, 3);
+    ctx.fillStyle = pl.type === "break"
+      ? "rgba(138,90,43,.75)" : "rgba(127,182,221,.8)";
+    ctx.fillRect(px + 4, py + pth - 4, Math.max(0, pw - 8), 3);
     if (pl.type === "spring") {
       ctx.font = "17px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("🌀", sx(plx), py - 3);
+    } else if (pl.type === "moving") {
+      ctx.fillStyle = "#8a5a2b";
+      ctx.font = "900 12px Fredoka, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("← →", sx(plx), py + pth - 3);
+    } else if (pl.type === "break") {
+      ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sx(plx) - pw * 0.28, py + 2);
+      ctx.lineTo(sx(plx) - pw * 0.08, py + pth - 3);
+      ctx.lineTo(sx(plx) + pw * 0.12, py + 3);
+      ctx.lineTo(sx(plx) + pw * 0.3, py + pth - 3);
+      ctx.stroke();
     }
   });
-  /* Tu pollito saltando */
+  /* Tu pollito de verdad saltando: color, ropa y accesorios */
   var chickX = sx(g.x), chickY = sy(g.y);
-  var stretch = clamp(1 + g.vy * 0.012, 0.82, 1.22);
-  var col = colorOf(me.color);
+  var stretch = clamp(1 + g.vy * 0.01, 0.86, 1.18);
+  var chickK = clamp(Math.min(w, h) / 330, 0.85, 1.5);
+  var sprite = myChickSprite();
   ctx.save();
-  var chickK = clamp(Math.min(w, h) / 340, 0.85, 1.5);
-  ctx.translate(chickX, chickY - 17 * stretch * chickK);
+  ctx.translate(chickX, chickY + 4 * chickK);
+  ctx.rotate(clamp(g.vx * 0.035, -0.24, 0.24));
   ctx.scale(g.facing * chickK, stretch * chickK);
-  ctx.fillStyle = col.body;
-  ctx.strokeStyle = INK; ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 17, 19, 0, 0, 7);
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = col.belly;
-  ctx.beginPath();
-  ctx.ellipse(3, 7, 10, 11, 0, 0, 7);
-  ctx.fill();
-  /* alitas batiendo */
-  var flap = Math.sin(now / 90) * 0.7;
-  ctx.fillStyle = col.wing;
-  ctx.save();
-  ctx.translate(-13, 0); ctx.rotate(-0.6 - flap);
-  ctx.beginPath(); ctx.ellipse(-7, 0, 10, 5.5, 0, 0, 7); ctx.fill(); ctx.stroke();
-  ctx.restore();
-  ctx.save();
-  ctx.translate(13, 0); ctx.rotate(0.6 + flap);
-  ctx.beginPath(); ctx.ellipse(7, 0, 10, 5.5, 0, 0, 7); ctx.fill(); ctx.stroke();
-  ctx.restore();
-  /* pico, ojo y plumita */
-  ctx.fillStyle = "#f28c28";
-  ctx.beginPath();
-  ctx.moveTo(12, -5); ctx.lineTo(24, -1); ctx.lineTo(12, 3);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = INK;
-  ctx.beginPath(); ctx.arc(7, -8, 2.8, 0, 7); ctx.fill();
-  ctx.strokeStyle = col.wing; ctx.lineWidth = 4; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(-2, -18); ctx.lineTo(1, -27); ctx.stroke();
-  /* patitas */
-  ctx.strokeStyle = "#f28c28"; ctx.lineWidth = 3.4;
-  ctx.beginPath();
-  ctx.moveTo(-6, 18); ctx.lineTo(-8, 25);
-  ctx.moveTo(6, 18); ctx.lineTo(8, 25);
-  ctx.stroke();
+  if (chickSpriteReady(sprite)) {
+    ctx.drawImage(sprite, -25, -57, 50, 57);
+  } else {
+    var col = colorOf(me.color);
+    ctx.fillStyle = col.body;
+    ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, -24, 17, 19, 0, 0, 7);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col.belly;
+    ctx.beginPath(); ctx.ellipse(3, -17, 10, 11, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f28c28";
+    ctx.beginPath();
+    ctx.moveTo(12, -29); ctx.lineTo(24, -25); ctx.lineTo(12, -21);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(7, -32, 2.8, 0, 7); ctx.fill();
+  }
   ctx.restore();
   if (g.state === "idle") {
     ctx.fillStyle = "rgba(23,63,95,.85)";
@@ -18161,6 +19651,14 @@ $("#hubRaceBtn").addEventListener("click", function () { goToMinigamePlace("race
 $("#hubCatchBtn").addEventListener("click", function () { goToMinigamePlace("catch"); });
 $("#hubMemoryBtn").addEventListener("click", function () { goToMinigamePlace("memory"); });
 $("#hubDanceBtn").addEventListener("click", function () { goToMinigamePlace("dance"); });
+$("#hubMuffinBtn").addEventListener("click", function () { goToMinigamePlace("muffin"); });
+$("#hubPetRaceBtn").addEventListener("click", function () { goToMinigamePlace("petrace"); });
+$("#muffinBtn").addEventListener("click", muffinMainButton);
+$("#petRaceBtn").addEventListener("click", petRaceMainButton);
+$("#cafeServeBtn").addEventListener("click", function () {
+  closeCafeMenu();
+  openMinigame("muffin");
+});
 $("#hubSledBtn").addEventListener("click", function () { goToMinigamePlace("sled"); });
 $("#hubHideBtn").addEventListener("click", function () { goToMinigamePlace("hide"); });
 $("#hubCarBtn").addEventListener("click", function () { goToMinigamePlace("car"); });
@@ -18388,6 +19886,7 @@ function renderProfile(fromOpen) {
   $("#profileBalance").innerHTML = maizAmountHTML(maizTotal) +
     (maizTotal === 1 ? " maíz" : " maíces") +
     " · se ganan jugando y con la misión del día";
+  renderSettings();
   $("#profileStats").textContent = fishRecordText() + " · " + raceRecordText() +
     " · " + catchRecordText() + " · " + memoryRecordText() +
     " · " + danceRecordText();
@@ -18792,7 +20291,7 @@ function adoptOrEquipPet(def, card, input) {
   /* Adopción: se descuenta una sola vez y te sigue al momento */
   maizTotal -= def.price;
   petsState.owned[def.id] = { name: name, acc: "",
-    care: { hearts: 0, fed: 0, tricks: {} } };
+    care: defaultPetCare() };
   saveMaiz();
   updateCounters();
   equipPet(def.id);
@@ -19544,6 +21043,7 @@ buildCoverChicks();
 refreshPreview();
 updateCounters();
 applyAnimSetting();
+applyAccessibility();
 
 function applyAnimSetting() {
   document.body.classList.toggle("no-anim", !animationsOn);
@@ -19558,6 +21058,7 @@ $("#animBtn").addEventListener("click", function () {
   animationsOn = !animationsOn;
   store.set("anim", animationsOn);
   applyAnimSetting();
+  renderSettings();
 });
 
 /* ---------- PioMóvil: apps dentro del teléfono ----------
@@ -20781,7 +22282,9 @@ function updateNestRateBox() {
 var nestListSignature = "";
 function nestListRows() {
   var remotes = Object.keys(actors).map(function (id) { return actors[id]; })
-    .filter(function (a) { return a.kind === "remote" && a.nest; })
+    .filter(function (a) {
+      return a.kind === "remote" && (a.nest || a.nestPrivate);
+    })
     .sort(function (a, b) {
       var fa = isFriend(a.name) ? 0 : 1, fb = isFriend(b.name) ? 0 : 1;
       return fa - fb || a.name.localeCompare(b.name, "es");
@@ -20789,7 +22292,8 @@ function nestListRows() {
   return {
     remotes: remotes,
     rows: [{ me: true, name: me.name, color: me.color, accs: me.accs,
-      zone: me.zone, nest: nestPresenceData() }].concat(remotes)
+      zone: me.zone, nest: nestPresenceData(),
+      nestPrivate: nestPrivate }].concat(remotes)
   };
 }
 function nestRowsSignature(rows) {
@@ -20798,7 +22302,7 @@ function nestRowsSignature(rows) {
       a.nest && a.nest.style,
       a.nest && a.nest.placed && a.nest.placed.length,
       nestRatingFor(a.name), nestTallyText(a.name),
-      isFriend(a.name) ? 1 : 0].join("|");
+      isFriend(a.name) ? 1 : 0, a.nestPrivate ? 1 : 0].join("|");
   }).join(";");
 }
 function renderNestList() {
@@ -20824,6 +22328,7 @@ function renderNestList() {
     var placed = a.nest && Array.isArray(a.nest.placed) ? a.nest.placed.length : 0;
     meta.textContent = style.emoji + " " + style.name + " · " +
       placed + (placed === 1 ? " mueble" : " muebles") + " · " +
+      (a.nestPrivate ? "🔒 solo amigos · " : "") +
       (a.me ? "tu nido" : a.zone === "nido" ? "en un nido" :
         a.zone === "faroInt" ? "en el Faro" : ZONES[a.zone].name);
     info.appendChild(nm); info.appendChild(meta);
@@ -20841,17 +22346,19 @@ function renderNestList() {
     btns.className = "friend-btns";
     var visit = document.createElement("button");
     visit.type = "button"; visit.className = "wardrobe-btn";
-    visit.textContent = a.me ? "🏠 Ir a mi nido" : "🏠 Entrar";
+    var blocked = !a.me && !canVisitNest(a);
+    visit.textContent = a.me ? "🏠 Ir a mi nido"
+      : blocked ? "🔒 Solo amigos" : "🏠 Entrar";
+    visit.disabled = blocked;
     visit.setAttribute("aria-label",
-      a.me ? "Ir a tu nido" : "Entrar en el nido de " + a.name);
+      a.me ? "Ir a tu nido"
+        : blocked ? "El nido de " + a.name + " es solo para sus amigos"
+        : "Entrar en el nido de " + a.name);
     visit.addEventListener("click", function () {
+      if (blocked) return;
       closeFriends();
       if (a.me) setZone("nido", true);
-      else {
-        setZone("nido", true, a.id);
-        queueToast("home", "🏠 Nido de " + a.name,
-          "Estás de visita: califícalo con las estrellitas de arriba a la derecha o déjale una postal.", null);
-      }
+      else visitRemoteNest(a);
     });
     btns.appendChild(visit);
     row.appendChild(thumb); row.appendChild(info); row.appendChild(btns);
@@ -20972,11 +22479,20 @@ function updateFriendsHint() {
 function updateNestPostBtn() {
   var btn = $("#nestPostBtn");
   if (!btn) return;
+  var bookBtn = $("#guestbookBtn");
   btn.classList.toggle("own-unread", !nestHostId);
   if (!entered || me.zone !== "nido" || decorateMode) {
     btn.style.display = "none";
+    if (bookBtn) bookBtn.style.display = "none";
     updateNestRateBox();
     return;
+  }
+  if (bookBtn) {
+    bookBtn.style.display = "";
+    bookBtn.textContent = nestHostId
+      ? "📖 Firmar el libro"
+      : "📖 Libro de visitas" +
+        (guestbookState.length ? " (" + guestbookState.length + ")" : "");
   }
   if (nestHostId) {
     btn.style.display = "";
@@ -21057,15 +22573,14 @@ function renderFriends() {
     info.appendChild(nm); info.appendChild(st);
     var btns = document.createElement("div");
     btns.className = "friend-btns";
-    if (online && online.kind === "remote" && online.nest) {
+    if (online && online.kind === "remote" &&
+        (online.nest || online.nestPrivate)) {
       var visit = document.createElement("button");
       visit.type = "button"; visit.className = "wardrobe-btn";
       visit.textContent = "🏠 Visitar su nido";
       visit.addEventListener("click", function () {
         closeFriends();
-        setZone("nido", true, online.id);
-        queueToast("home", "🏠 Nido de " + online.name,
-          "Estás de visita: puedes dejarle una postal con el botón rosa.", null);
+        visitRemoteNest(online);
       });
       btns.appendChild(visit);
     }
@@ -21307,14 +22822,43 @@ var lastCareAt = {};
 function petCareState(id) {
   var owned = petsState.owned[id];
   if (!owned) return null;
-  if (!owned.care || typeof owned.care !== "object")
-    owned.care = { hearts: 0, fed: 0, tricks: {} };
-  owned.care.hearts = cleanCount(owned.care.hearts);
-  owned.care.fed = cleanCount(owned.care.fed);
-  if (!owned.care.tricks || typeof owned.care.tricks !== "object") owned.care.tricks = {};
-  return owned.care;
+  owned.care = cleanPetCare(owned.care);
+  var care = owned.care;
+  var now = Date.now();
+  var elapsedMs = now - care.updatedAt;
+  if (elapsedMs >= 60000) {
+    var hours = Math.min(72, elapsedMs / 3600000);
+    var n = care.needs;
+    if (care.sleeping) {
+      n.energy = cleanPetNeed(n.energy + hours * 28, n.energy);
+      n.hunger = cleanPetNeed(n.hunger - hours * 2, n.hunger);
+      n.clean = cleanPetNeed(n.clean - hours * 1, n.clean);
+      n.happy = cleanPetNeed(n.happy - hours * 1.5, n.happy);
+      if (n.energy >= 100) care.sleeping = false;
+    } else {
+      n.hunger = cleanPetNeed(n.hunger - hours * 5, n.hunger);
+      n.clean = cleanPetNeed(n.clean - hours * 3.5, n.clean);
+      n.happy = cleanPetNeed(n.happy - hours * 4, n.happy);
+      n.energy = cleanPetNeed(n.energy - hours * 4.5, n.energy);
+    }
+    care.updatedAt = now;
+    savePets();
+  }
+  return care;
+}
+function petMood(care) {
+  if (!care) return { icon: "🐾", text: "cuidados" };
+  if (care.sleeping) return { icon: "💤", text: "durmiendo y recuperando energía" };
+  var n = care.needs;
+  var lowest = Math.min(n.hunger, n.clean, n.happy, n.energy);
+  if (lowest >= 75) return { icon: "💛", text: "feliz y mimada" };
+  if (n.hunger === lowest) return { icon: "🍪", text: "tiene un poquito de hambre" };
+  if (n.clean === lowest) return { icon: "🫧", text: "le vendría bien una ducha" };
+  if (n.energy === lowest) return { icon: "💤", text: "está cansada" };
+  return { icon: "🎾", text: "quiere jugar y mimos" };
 }
 function petLevel(hearts) {
+  if (hearts >= 45) return "Familia 💛💛💛💛";
   if (hearts >= 25) return "Inseparables 💛💛💛";
   if (hearts >= 12) return "Mejores amigos 💛💛";
   if (hearts >= 5) return "Buenos amigos 💛";
@@ -21325,7 +22869,8 @@ function updatePetCareHint() {
   if (!hint) return;
   if (me.pet) {
     var care = petCareState(me.pet.id);
-    hint.textContent = me.pet.name + " · ❤️ " + (care ? care.hearts : 0);
+    hint.textContent = me.pet.name + " · ❤️ " + (care ? care.hearts : 0) +
+      (care ? " · " + petMood(care).icon : "");
   } else hint.textContent = "cuidados";
 }
 function petCareMessage(text, warn) {
@@ -21347,6 +22892,49 @@ function petTrickLabel(trick, def) {
   return { dog: "🐾 Dar la pata", cat: "🐾 Dar la pata",
     penguin: "🐧 Dar la aleta", owl: "🦉 Dar el ala" }[def.kind] || trick.label;
 }
+var PET_FOODS = [
+  { id: "cookie", emo: "🍪", name: "Galleta de maíz", hunger: 30, happy: 5, clean: -2 },
+  { id: "corn", emo: "🌽", name: "Maíz dulce", hunger: 20, happy: 10, clean: -1 },
+  { id: "cake", emo: "🍰", name: "Tarta de nieve", hunger: 40, happy: 13, clean: -8 }
+];
+function petNeedRow(label, icon, value, color) {
+  var row = document.createElement("div");
+  row.className = "pet-need" + (value < 40 ? " low" : "");
+  var top = document.createElement("div");
+  top.className = "pet-need-top";
+  var name = document.createElement("span");
+  name.textContent = icon + " " + label;
+  var pct = document.createElement("span");
+  pct.textContent = Math.round(value) + "%";
+  top.appendChild(name); top.appendChild(pct);
+  var bar = document.createElement("div");
+  bar.className = "pet-need-bar";
+  bar.setAttribute("role", "meter");
+  bar.setAttribute("aria-label", label + ": " + Math.round(value) + " por ciento");
+  bar.setAttribute("aria-valuemin", "0");
+  bar.setAttribute("aria-valuemax", "100");
+  bar.setAttribute("aria-valuenow", String(Math.round(value)));
+  var fill = document.createElement("i");
+  fill.className = "pet-need-fill";
+  fill.style.width = clamp(value, 0, 100) + "%";
+  fill.style.background = color;
+  bar.appendChild(fill);
+  row.appendChild(top); row.appendChild(bar);
+  return row;
+}
+function petCareFx(emojis) {
+  var fx = $("#petFx");
+  if (!fx || !animationsOn || reducedMotion()) return;
+  emojis.forEach(function (emo, i) {
+    var sp = document.createElement("span");
+    sp.textContent = emo;
+    sp.style.left = (12 + i * 16 + rand(-4, 4)) + "%";
+    sp.style.top = rand(8, 42) + "px";
+    sp.style.animationDelay = (i * 0.13) + "s";
+    fx.appendChild(sp);
+    setTimeout(function () { sp.remove(); }, 1900 + i * 140);
+  });
+}
 function renderPetCare() {
   $("#petCareMaiz").textContent = maizTotal;
   var body = $("#petCareBody");
@@ -21354,7 +22942,7 @@ function renderPetCare() {
   if (!me.pet) {
     var p = document.createElement("p");
     p.className = "panel-hint";
-    p.textContent = "Todavía no tienes una mascota contigo. Adopta un perrito 🐶, un gato 🐱, un pingüino 🐧 o un búho 🦉 y podrás alimentarle, acariciarle y enseñarle trucos con corazones.";
+    p.textContent = "Todavía no tienes una mascota contigo. Adopta un perrito 🐶, un gato 🐱, un pingüino 🐧 o un búho 🦉 y podrás darle de comer, ducharle, jugar, acostarle y enseñarle trucos.";
     body.appendChild(p);
     var adopt = document.createElement("button");
     adopt.type = "button";
@@ -21370,11 +22958,27 @@ function renderPetCare() {
   }
   var def = petDef(me.pet.id);
   var care = petCareState(me.pet.id);
+  var mood = petMood(care);
+  var wrap = document.createElement("div");
+  wrap.className = "pet-stage-wrap";
   var stage = document.createElement("div");
-  stage.className = "pet-stage";
+  stage.className = "pet-stage" + (care.sleeping ? " care-sleep" : "");
   stage.id = "petStage";
   stage.setAttribute("aria-hidden", "true");
-  stage.innerHTML = petSVG(me.pet.id, 2, me.pet.acc);
+  stage.innerHTML = petSVG(me.pet.id, care.sleeping ? 3 : 2, me.pet.acc);
+  var fx = document.createElement("div");
+  fx.className = "pet-fx"; fx.id = "petFx";
+  fx.setAttribute("aria-hidden", "true");
+  if (care.sleeping) {
+    ["💤", "💤", "💤"].forEach(function (emo, i) {
+      var sp = document.createElement("span");
+      sp.textContent = emo;
+      sp.style.left = (58 + i * 13) + "%";
+      sp.style.top = (4 + i * 16) + "px";
+      fx.appendChild(sp);
+    });
+  }
+  wrap.appendChild(stage); wrap.appendChild(fx);
   var name = document.createElement("div");
   name.className = "pet-name-big";
   name.textContent = (petEmoji(def) + " ") + me.pet.name;
@@ -21383,12 +22987,45 @@ function renderPetCare() {
   hearts.innerHTML = "❤️ " + care.hearts + " corazones";
   var lvl = document.createElement("small");
   lvl.textContent = petLevel(care.hearts) +
-    " · trucos aprendidos: " + Object.keys(care.tricks).length + " de " + PET_TRICKS.length;
+    " · trucos aprendidos: " + Object.keys(care.tricks).length +
+    " de " + PET_TRICKS.length;
   hearts.appendChild(lvl);
+  var moodEl = document.createElement("p");
+  moodEl.className = "pet-mood";
+  moodEl.textContent = mood.icon + " " + me.pet.name + " está " + mood.text + ".";
+  var needs = document.createElement("div");
+  needs.className = "pet-needs";
+  needs.appendChild(petNeedRow("Comida", "🍪", care.needs.hunger,
+    "linear-gradient(90deg,#ffb347,#f28c28)"));
+  needs.appendChild(petNeedRow("Limpieza", "🫧", care.needs.clean,
+    "linear-gradient(90deg,#7ed6f2,#2b84d8)"));
+  needs.appendChild(petNeedRow("Felicidad", "💛", care.needs.happy,
+    "linear-gradient(90deg,#ff8fab,#e6396b)"));
+  needs.appendChild(petNeedRow("Energía", "⚡", care.needs.energy,
+    "linear-gradient(90deg,#a8e063,#4caf2e)"));
   var hint = document.createElement("p");
   hint.className = "panel-hint";
   hint.style.textAlign = "center";
-  hint.textContent = "Aliméntale, acaríciale y enséñale trucos: cada cuidado suma corazones y desbloquea trucos nuevos. Los demás pollitos también verán sus trucos.";
+  hint.textContent = care.sleeping
+    ? "Está durmiendo: su energía se recupera sola. Despiértala cuando quieras."
+    : "Dale de comer, dúchala, juega, acaríciala o acuéstate a dormir. Los medidores bajan muy despacio y nunca le pasa nada malo.";
+  var foods = document.createElement("div");
+  foods.className = "pet-food-row";
+  foods.setAttribute("role", "group");
+  foods.setAttribute("aria-label", "Comida para tu mascota");
+  PET_FOODS.forEach(function (food) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pet-food-btn";
+    b.disabled = care.sleeping;
+    b.innerHTML = food.emo + " " + food.name +
+      "<small>comida +" + food.hunger + "</small>";
+    b.setAttribute("aria-label", "Dar " + food.name.toLowerCase() +
+      " a " + me.pet.name);
+    if (!care.sleeping)
+      b.addEventListener("click", function () { careAction("feed", food); });
+    foods.appendChild(b);
+  });
   var grid = document.createElement("div");
   grid.className = "care-grid";
   function careBtn(label, small, fn, locked) {
@@ -21401,95 +23038,202 @@ function renderPetCare() {
     grid.appendChild(b);
     return b;
   }
-  careBtn("🍪 Alimentar", "una galleta de maíz", function () { careAction("feed"); });
+  careBtn("🫧 Duchar", "burbujas y limpieza",
+    function () { careAction("shower"); }, care.sleeping);
+  careBtn("🎾 Jugar", "felicidad a tope",
+    function () { careAction("play"); }, care.sleeping);
+  careBtn(care.sleeping ? "☀️ Despertar" : "💤 Dormir",
+    care.sleeping ? "energía recuperándose" : "a recuperar energía",
+    function () { careAction("sleep"); }, false);
   careBtn("💛 Acariciar",
     { dog: "¡guau de alegría!", cat: "ronroneo asegurado",
       penguin: "¡a deslizar de alegría!", owl: "¡uhuu de alegría!" }[def.kind],
-    function () { careAction("stroke"); });
+    function () { careAction("stroke"); }, care.sleeping);
   PET_TRICKS.forEach(function (trick) {
-    var locked = care.hearts < trick.unlock;
+    var locked = care.sleeping || care.hearts < trick.unlock;
     var learned = !!care.tricks[trick.id];
     careBtn(petTrickLabel(trick, def),
-      locked ? "🔒 con " + trick.unlock + " ❤️"
+      care.sleeping ? "durmiendo 💤"
+        : care.hearts < trick.unlock ? "🔒 con " + trick.unlock + " ❤️"
         : learned ? "aprendido ✓" : "¡a practicar!",
       function () { careAction("trick", trick); }, locked);
   });
-  body.appendChild(stage);
+  var raceBtn = document.createElement("button");
+  raceBtn.type = "button";
+  raceBtn.className = "big-btn";
+  raceBtn.style.marginTop = "12px";
+  raceBtn.textContent = "🏁 Carrera de mascotas en el Parque";
+  raceBtn.addEventListener("click", function () {
+    closePetCare();
+    openMinigame("petrace");
+  });
+  body.appendChild(wrap);
   body.appendChild(name);
   body.appendChild(hearts);
+  body.appendChild(moodEl);
+  body.appendChild(needs);
   body.appendChild(hint);
+  body.appendChild(foods);
   body.appendChild(grid);
+  body.appendChild(raceBtn);
 }
-function careAction(kind, trick) {
+function careAction(kind, arg) {
   if (!me.pet) return;
   var now = performance.now();
-  var key = kind + (trick ? ":" + trick.id : "");
-  if (now - (lastCareAt[key] || 0) < 2600) {
-    petCareMessage("Espera un poquito, que " + me.pet.name + " está disfrutando… 💛", true);
+  var key = me.pet.id + ":" + kind +
+    (arg && arg.id ? ":" + arg.id : "");
+  if (now - (lastCareAt[key] || 0) < 900) {
+    petCareMessage("Espera un poquito, que " + me.pet.name +
+      " está disfrutando… 💛", true);
     return;
   }
   lastCareAt[key] = now;
   var def = petDef(me.pet.id);
   var care = petCareState(me.pet.id);
-  var stage = $("#petStage");
-  function stageTrick(cls) {
-    if (!stage) return;
-    stage.classList.remove("trick-spin", "trick-jump", "trick-paw", "trick-roll");
-    void stage.offsetWidth;
-    if (cls) stage.classList.add(cls);
+  var n = care.needs;
+  if (care.sleeping && kind !== "sleep") {
+    petCareMessage("💤 " + me.pet.name +
+      " está durmiendo. Despiértala primero.", true);
+    return;
+  }
+  /* Corazones con calma: cada tipo de cuidado suma si hacía
+     un rato o si de verdad lo necesitaba. Así mimar cuenta,
+     pero tocar sin parar no fabrica corazones. */
+  var heartKey = me.pet.id + ":heart:" + kind;
+  var needy = (kind === "feed" && n.hunger < 60) ||
+    (kind === "shower" && n.clean < 60) ||
+    (kind === "play" && n.happy < 60) ||
+    (kind === "sleep" && n.energy < 60);
+  var heartAwarded = needy ||
+    now - (lastCareAt[heartKey] || 0) >= 25000;
+  if (heartAwarded) lastCareAt[heartKey] = now;
+  function addHearts(amount) {
+    if (!heartAwarded) return 0;
+    care.hearts += amount;
+    return amount;
+  }
+  function worldPet(bubble, particles) {
+    if (!me.petState) return;
+    me.petState.happyUntil = now + 1800;
+    me.petBubbleEl.textContent = bubble;
+    me.petBubbleEl.classList.add("show");
+    me.petState.bubbleUntil = now + 2200;
+    (particles || ["💛"]).forEach(function (emo) {
+      spawnParticles(me.petState, emo, 4);
+    });
+  }
+  function finish(stageCls, fxEmojis, message, stampData) {
+    care.updatedAt = Date.now();
+    savePets();
+    renderPetCare();
+    var stage = $("#petStage");
+    if (stage && stageCls) {
+      stage.classList.remove("trick-spin", "trick-jump", "trick-paw",
+        "trick-roll", "care-shower", "care-eat", "care-play");
+      void stage.offsetWidth;
+      stage.classList.add(stageCls);
+    }
+    petCareFx(fxEmojis);
+    if (heartAwarded || (stampData && stampData.learned)) {
+      stampData = stampData || {};
+      stampData.mimada =
+        n.hunger >= 75 && n.clean >= 75 &&
+        n.happy >= 75 && n.energy >= 75;
+      stampEvent(kind === "trick" ? "pettrick" : "petcare", stampData);
+    }
+    petCareMessage(message);
+    updatePetCareHint();
   }
   if (kind === "feed") {
-    care.hearts += 2;
+    var food = arg && arg.hunger ? arg : PET_FOODS[0];
+    n.hunger = cleanPetNeed(n.hunger + food.hunger, n.hunger);
+    n.happy = cleanPetNeed(n.happy + food.happy, n.happy);
+    n.clean = cleanPetNeed(n.clean + food.clean, n.clean);
     care.fed++;
-    savePets();
-    stageTrick("trick-jump");
-    if (me.petState) {
-      me.petState.happyUntil = now + 1800;
-      me.petBubbleEl.textContent = "🍪 ¡Ñam, ñam! 💛";
-      me.petBubbleEl.classList.add("show");
-      me.petState.bubbleUntil = now + 2200;
-      spawnParticles(me.petState, "🍪", 4);
-      spawnParticles(me.petState, "💛", 4);
-    }
+    var gainedFeed = addHearts(2);
+    worldPet(food.emo + " ¡Ñam, ñam! 💛", [food.emo, "💛"]);
     sfx(petSound(def));
     setTimeout(function () { sfx("heart"); }, 220);
-    stampEvent("petcare", { fed: true });
-    renderPetCare();
-    petCareMessage("🍪 " + me.pet.name + " se ha comido su galleta de maíz. +2 ❤️ (ahora " + care.hearts + ")");
-  } else if (kind === "stroke") {
-    care.hearts += 1;
-    savePets();
-    stageTrick("trick-paw");
-    if (me.petState) {
-      me.petState.happyUntil = now + 1600;
-      me.petBubbleEl.textContent = petBubbleText(def);
-      me.petBubbleEl.classList.add("show");
-      me.petState.bubbleUntil = now + 2000;
-      spawnParticles(me.petState, "💛", 6);
-    }
+    finish("care-eat", [food.emo, "💛", "✨", food.emo, "💛"],
+      food.emo + " " + me.pet.name + " se ha comido " +
+      food.name.toLowerCase() + "." +
+      (gainedFeed ? " +" + gainedFeed + " ❤️" : "") +
+      " Comida al " + Math.round(n.hunger) + "%.",
+      { fed: true });
+  } else if (kind === "shower") {
+    n.clean = 100;
+    n.happy = cleanPetNeed(n.happy + 8, n.happy);
+    care.showers++;
+    var gainedShower = addHearts(2);
+    worldPet("🫧 ¡Qué fresquita! 💛", ["🫧", "💛"]);
+    sfx("splash");
+    setTimeout(function () { sfx(petSound(def)); }, 260);
+    finish("care-shower", ["🫧", "🫧", "💧", "🫧", "✨", "🫧"],
+      "🫧 Ducha con burbujas para " + me.pet.name +
+      ": limpieza al 100%." +
+      (gainedShower ? " +" + gainedShower + " ❤️" : ""),
+      { shower: true });
+  } else if (kind === "play") {
+    n.happy = cleanPetNeed(n.happy + 26, n.happy);
+    n.energy = cleanPetNeed(n.energy - 7, n.energy);
+    n.hunger = cleanPetNeed(n.hunger - 5, n.hunger);
+    care.plays++;
+    var gainedPlay = addHearts(2);
+    worldPet("🎾 ¡A jugar! 💛", ["🎾", "💛"]);
+    animatePetTrick(me, "jump");
     sfx(petSound(def));
-    stampEvent("petcare", { fed: false });
-    renderPetCare();
-    petCareMessage("💛 Caricia para " + me.pet.name + ". +1 ❤️ (ahora " + care.hearts + ")");
-  } else if (kind === "trick" && trick) {
+    finish("care-play", ["🎾", "💛", "⭐", "💛", "🎾"],
+      "🎾 ¡Qué bien se lo pasa " + me.pet.name + " jugando!" +
+      (gainedPlay ? " +" + gainedPlay + " ❤️" : "") +
+      " Felicidad al " + Math.round(n.happy) + "%.", {});
+  } else if (kind === "sleep") {
+    if (care.sleeping) {
+      care.sleeping = false;
+      n.happy = cleanPetNeed(n.happy + 5, n.happy);
+      worldPet("☀️ ¡Buenos días! 💛", ["☀️", "💛"]);
+      sfx(petSound(def));
+      finish("care-play", ["☀️", "💛", "✨"],
+        "☀️ " + me.pet.name + " se despierta con energía al " +
+        Math.round(n.energy) + "%.", {});
+    } else {
+      care.sleeping = true;
+      care.sleeps++;
+      var gainedSleep = addHearts(1);
+      worldPet("💤 A dormir…", ["💤"]);
+      sfx("heart");
+      finish("care-sleep", ["💤", "💤", "💤"],
+        "💤 " + me.pet.name +
+        " se acuesta a dormir. Su energía se recuperará sola." +
+        (gainedSleep ? " +" + gainedSleep + " ❤️" : ""), {});
+    }
+  } else if (kind === "stroke") {
+    n.happy = cleanPetNeed(n.happy + 12, n.happy);
+    var gainedStroke = addHearts(1);
+    worldPet(petBubbleText(def), ["💛"]);
+    sfx(petSound(def));
+    finish("trick-paw", ["💛", "💛", "💛", "💛"],
+      "💛 Caricia para " + me.pet.name + "." +
+      (gainedStroke ? " +" + gainedStroke + " ❤️" : ""), {});
+  } else if (kind === "trick" && arg) {
+    var trick = arg;
     if (care.hearts < trick.unlock) return;
     var isNew = !care.tricks[trick.id];
     care.tricks[trick.id] = true;
-    care.hearts += 1;
-    savePets();
-    stageTrick("trick-" + trick.id);
-    /* El truco se ve en la sala y viaja a los demás pollitos */
+    n.happy = cleanPetNeed(n.happy + 8, n.happy);
+    n.energy = cleanPetNeed(n.energy - 3, n.energy);
+    var gainedTrick = addHearts(1);
     animatePetTrick(me, trick.id);
     if (me.petState) spawnParticles(me.petState, "💛", 5);
     doAction(me, trick.action, true);
     sfx(petSound(def));
     setTimeout(function () { sfx("sparkle"); }, 300);
-    stampEvent("pettrick", { distinct: Object.keys(care.tricks).length });
-    renderPetCare();
-    petCareMessage((isNew ? "🎉 ¡" + me.pet.name + " ha aprendido un truco nuevo! " : "🐾 ¡Qué bien lo hace " + me.pet.name + "! ") +
-      petTrickLabel(trick, def) + " · +1 ❤️ (ahora " + care.hearts + ")");
+    finish("trick-" + trick.id, ["💛", "⭐", "💛"],
+      (isNew ? "🎉 ¡" + me.pet.name + " ha aprendido un truco nuevo! "
+        : "🐾 ¡Qué bien lo hace " + me.pet.name + "! ") +
+      petTrickLabel(trick, def) +
+      (gainedTrick ? " · +" + gainedTrick + " ❤️" : ""),
+      { distinct: Object.keys(care.tricks).length, learned: isNew });
   }
-  updatePetCareHint();
 }
 function openPetCare() {
   renderPetCare();
@@ -21561,6 +23305,34 @@ function renderNews() {
       head.appendChild(badge2); head.appendChild(name2);
       head.appendChild(date2);
       section.appendChild(head);
+    }
+    if (relIdx === 0) {
+      /* Eventos con hora, con su estado según tu reloj */
+      var nowEv = new Date();
+      var evCard = document.createElement("div");
+      evCard.className = "events-card";
+      var evTitle = document.createElement("h3");
+      evTitle.textContent = "🕘 Eventos de la isla";
+      evCard.appendChild(evTitle);
+      var evLines = [
+        "🎆 Fuegos artificiales: cada día a las 21:00, unos minutos sobre las zonas exteriores." +
+          (fireworksActive(nowEv) ? " ¡Ahora mismo!" : ""),
+        "🌌 Aurora boreal: de 22:00 a 06:00 en las zonas exteriores." +
+          (isNightTime(nowEv) ? " ¡Ahora mismo!" : ""),
+        isWinterMonth(nowEv)
+          ? "❄️ Es invierno: nieva más fuerte en toda la isla."
+          : "❄️ En invierno (diciembre, enero y febrero) nieva más fuerte."
+      ];
+      evLines.forEach(function (line) {
+        var row = document.createElement("p");
+        row.textContent = line;
+        evCard.appendChild(row);
+      });
+      var evNote = document.createElement("p");
+      evNote.className = "events-note";
+      evNote.textContent = "Según la hora de tu dispositivo. Verlos en directo da sello.";
+      evCard.appendChild(evNote);
+      section.appendChild(evCard);
     }
     var ul = document.createElement("ul");
     ul.className = "news-list";
