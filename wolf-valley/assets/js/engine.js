@@ -7,14 +7,14 @@
    solo en viewFor() de cada jugador. Cargable desde Node para tests.
 
    Modo principal «No todos duermen» (settings.valleVivo): noche
-   simultánea camuflada en tres pasos con la misma carcasa —mapa
+   simultánea camuflada en dos pasos con la misma carcasa —mapa
    (dormir en casa o ir a un lugar y hacer tu movimiento privado:
-   la Bruja decide ahí si salvaría y la manada vota el sabotaje),
-   minijuego para todos (dormir, una de las dos tareas del lugar o
-   caza del lobo; al completar el objetivo aparece «Tarea terminada»
-   y, cuando todos lo tocan, se sigue sin esperar a ningún reloj) y
-   último movimiento de 10 s en el que nadie actúa
-   y solo se mira lo pasivo—, caza solo a quien esté en tu lugar y
+   la Bruja decide ahí si salvaría y la manada vota el sabotaje) y
+   minijuego para todos (dormir, una de las cuatro tareas del lugar
+   o caza del lobo; al completar el objetivo aparece «Tarea
+   terminada» y, cuando todos lo tocan, amanece sin pantalla de
+   espera)—. Los muertos no eligen lugar: esperan con la misma
+   carcasa y duermen con la luna. Caza solo a quien esté en tu lugar y
    con dificultad según la situación (presa sola fácil; testigos y
    estilo brutal la endurecen), carrera de tareas cada noche (casi
    todos los no-lobos vivos tienen que completar su tarea en un
@@ -30,8 +30,8 @@
    persona para que hable sin tiempo y sea votada) y votación.
    En las fases diurnas de lectura/decisión, al acabarse el tiempo
    las acciones se bloquean y se espera el «Listo» de todos (puerta
-   state.gate); el pase automático queda para la noche, el último
-   movimiento, la cuenta atrás y las secuencias cinematográficas.
+   state.gate); el pase automático queda para la noche, la cuenta
+   atrás y las secuencias cinematográficas.
    Modo clásico: noche secuencial por roles, como siempre. */
 (function (global) {
   "use strict";
@@ -230,6 +230,7 @@
           potions: { life: true, death: true },
           protectorLast: null,
           protectorLastPerson: null, protectorLastPlace: null,
+          lastTaskKind: null,
           seerHistory: []
         };
       }),
@@ -277,17 +278,11 @@
       whispersUsed: {},
       whisperInbox: {},
       lastWordsId: null, lastWords: null,
-      ghostTargets: {},
       announcement: "", announcementId: 0, log: [],
       settings: {
         debateSeconds: (settings && settings.debateSeconds) || config.TIMERS.debateDefault,
         valleVivo: !settings || settings.valleVivo !== false,
-        pace: paceId,
-        /* Primera partida guiada: solo frases en pantalla la
-           primera noche y el primer día (config.guideText); no
-           cambia ninguna regla. Explícita: la activa el
-           anfitrión al crear la sala (activada por defecto). */
-        guided: !!(settings && settings.guided)
+        pace: paceId
       }
     };
     var events = [];
@@ -354,7 +349,7 @@
          anuncia. */
       state.steps = [];
       state.stepIndex = 0;
-      state.night.round = 1; /* 1 mapa · 2 minijuego · 3 madrugada */
+      state.night.round = 1; /* 1 mapa · 2 minijuego */
       state.night.destinations = {};
       state.night.choices = {};
       state.night.options = {};
@@ -363,9 +358,16 @@
       state.night.gameCapReached = false; /* tope de seguridad alcanzado */
       state.night.huntAttempts = []; /* intentos de caza de los lobos */
       state.night.confirmedGame = {};
-      state.night.choices2 = {};
-      state.night.confirmed2 = {};
+      state.night.sabotageVotes = {};
+      state.night.taskKinds = {}; /* jugador -> minijuego asignado */
       state.night.witchSaveDecision = false;
+      /* Los muertos no eligen dónde ir: casa y espera camuflada. */
+      state.players.forEach(function (p) {
+        if (!p.alive) {
+          state.night.destinations[p.id] = "casa";
+          state.night.options[p.id] = "espera";
+        }
+      });
       announce(state, events,
         (prefix || "") + "La noche " + state.nightNumber +
         " cae sobre Wolf Valley. No todos duermen… " +
@@ -430,15 +432,22 @@
       huntWitnessesFor(state, wolf, targetId), style);
   }
 
-  /* Dos minijuegos por lugar, alternando por noche: en el mismo
-     lugar nunca toca el mismo dos noches seguidas. */
-  function taskKindFor(placeId, nightNumber) {
+  /* Cuatro minijuegos por lugar. A cada persona se le asigna uno
+     al cerrar destinos y, si vuelve al mismo lugar, nunca el que
+     hizo la noche anterior cuando hay alternativa. */
+  function taskKindFor(placeId, nightNumber, lastKind, rng) {
     var place = placeMeta(placeId);
     if (!place || !place.tasks || !place.tasks.length) return "dormir";
     if (place.tasks.length === 1) return place.tasks[0].id;
+    var candidates = place.tasks.filter(function (task) {
+      return task.id !== lastKind;
+    });
+    if (!candidates.length) candidates = place.tasks;
+    if (rng) return candidates[Math.floor(rng() * candidates.length)].id;
     var idx = config.PUBLIC_PLACES.map(function (p) { return p.id; })
       .indexOf(placeId);
-    return place.tasks[(nightNumber + Math.max(0, idx)) % 2].id;
+    return candidates[(nightNumber + Math.max(0, idx)) %
+      candidates.length].id;
   }
   function taskNameFor(kind) {
     for (var i = 0; i < config.PLACES.length; i++) {
@@ -451,7 +460,7 @@
 
   var NIGHT_DEFAULTS = {
     lobo: "sigilosa", vidente: "identidad", protector: "persona",
-    bruja: "guardar", fantasma: "susurro"
+    bruja: "guardar", fantasma: "espera"
   };
   function nightDefaultOption(player) {
     if (!player.alive) return NIGHT_DEFAULTS.fantasma;
@@ -472,10 +481,12 @@
     night.round = 2;
     night.gameCapReached = false;
     state.players.forEach(function (p) {
-      if (!night.destinations[p.id] ||
-          (p.alive && p.role === "lobo" &&
-           night.destinations[p.id] === "casa")) {
-        night.destinations[p.id] = p.alive && p.role === "lobo"
+      if (!p.alive) {
+        night.destinations[p.id] = "casa";
+        night.options[p.id] = "espera";
+      } else if (!night.destinations[p.id] ||
+          (p.role === "lobo" && night.destinations[p.id] === "casa")) {
+        night.destinations[p.id] = p.role === "lobo"
           ? config.PUBLIC_PLACES[
               Math.floor(rng() * config.PUBLIC_PLACES.length)].id
           : "casa";
@@ -484,6 +495,10 @@
         var def = nightDefaultOption(p);
         if (def) night.options[p.id] = def;
       }
+      var dest = night.destinations[p.id] || "casa";
+      night.taskKinds[p.id] = dest === "casa" ? "dormir"
+        : taskKindFor(dest, state.nightNumber, p.lastTaskKind, rng);
+      if (dest !== "casa") p.lastTaskKind = night.taskKinds[p.id];
     });
     announce(state, events,
       "Moveos en silencio. Nadie debe saber dónde vais. " +
@@ -491,14 +506,11 @@
       "night-game");
   }
 
-  /* Paso 3, el último movimiento: 10 segundos en los que nadie
-     puede hacer nada. Se resuelve la caza (máximo una muerte de
-     lobo por noche; los demás ataques dejan testigo) y cada uno
-     solo mira lo suyo en pasivo: la Vidente su resultado, la Bruja
-     si atacaron a alguien. Las decisiones ya se tomaron antes. */
-  function startRound3(state, events, rng) {
+  /* Cierre del minijuego: se resuelve la caza (máximo una muerte
+     de lobo por noche; los demás ataques dejan testigo) y amanece
+     enseguida. No hay pantalla de espera entre la tarea y el alba. */
+  function closeNightGames(state, events, rng) {
     var night = state.night;
-    night.round = 3;
     /* Quien no tocó «Tarea terminada» (tope + gracia agotados, o el
        anfitrión forzó el avance) queda como no completado: nadie
        bloquea la noche. Un lobo con presa marcada cuenta como caza
@@ -575,9 +587,7 @@
         place: night.seerType === "rastro" ? night.seerResult : null
       });
     }
-    announce(state, events,
-      "La noche se hace más profunda. Último movimiento: nadie se mueva.",
-      "night2");
+    resolveSimultaneousNight(state, events, rng);
   }
 
   function addEvidence(state, playerId, card) {
@@ -623,8 +633,7 @@
         witch.potions.life = false;
         night.witchSaved = true;
       }
-      /* El veneno preparado en Medianoche se usa: no hay cancelación
-         en el último movimiento. */
+      /* El veneno preparado en Medianoche se usa esta noche. */
       var prepared = night.options[witch.id] === "veneno"
         ? (night.choices[witch.id] || null) : null;
       if (prepared && witch.potions.death) {
@@ -635,10 +644,9 @@
     /* Carrera de esta noche. Primero se cuentan solo las tareas
        de esta noche: cada tarea completada en un lugar por un
        no-lobo vivo suma 1. Dormir en casa, dejarla a medias o
-       fallarla suma 0; el lobo que finge tarea suma 0. El fantasma
-       del pueblo que ya existía y eligió tarea fantasma suma 1 si
-       la completa; quien muere esta noche cuenta como vivo, porque
-       hizo su tarea antes de caer. Nada se acumula de noches
+       fallarla suma 0; el lobo que finge tarea suma 0. Los muertos
+       no salen ni suman. Quien muere esta noche cuenta como vivo,
+       porque hizo su tarea antes de caer. Nada se acumula de noches
        anteriores: progress se sustituye, no se suma. */
     var tonightDone = 0;
     state.players.forEach(function (p) {
@@ -647,8 +655,7 @@
       if (dest === "casa") return;
       var game = night.minigames[p.id];
       if (!game || game.kind !== "tarea" || !game.success) return;
-      if (p.alive || night.options[p.id] === "tarea")
-        tonightDone += 1;
+      if (p.alive) tonightDone += 1;
     });
     state.tasks.progress = tonightDone;
     state.tasks.lastNight = state.nightNumber;
@@ -663,7 +670,7 @@
     state.sabotage.blocked = null;
     if (sabotageAvailable(state)) {
       var sabotage = majorityChoice(
-        aliveWolves(state).map(function (w) { return night.choices2[w.id]; }),
+        aliveWolves(state).map(function (w) { return night.sabotageVotes[w.id]; }),
         config.SABOTAGES.map(function (s) { return s.id; }));
       if (sabotage && goalReached) {
         state.sabotage.blocked = sabotage;
@@ -673,31 +680,19 @@
         state.sabotage.today = sabotage;
       }
     }
-    /* Fantasmas: a quién susurrarán hoy. */
-    state.players.forEach(function (p) {
-      if (p.alive || p.silenced) return;
-      if (night.options[p.id] === "tarea") {
-        delete state.ghostTargets[p.id];
-      } else if (night.choices[p.id]) {
-        state.ghostTargets[p.id] = night.choices[p.id];
-      }
-    });
     resolveNight(state, events, rng);
   }
 
   function maybeAdvanceNight(state, events, rng) {
     var night = state.night;
-    /* El último movimiento nunca avanza antes: son 10 s de espera
-       para todos y lo cierra el reloj (timeoutPhase). */
-    if (night.round === 3) return false;
-    /* Minijuego: en cuanto todos han tocado «Tarea terminada» se
-       sigue al instante, sin esperar a ningún reloj. */
+    /* En cuanto todos confirman, se sigue al instante: del mapa al
+       minijuego y del minijuego directo al amanecer. */
     var confirmed = night.round === 1 ? night.confirmed
       : night.confirmedGame;
     if (!state.players.every(function (p) { return confirmed[p.id]; }))
       return false;
     if (night.round === 1) startGameRound(state, events, rng);
-    else startRound3(state, events, rng);
+    else closeNightGames(state, events, rng);
     return true;
   }
 
@@ -829,17 +824,16 @@
        sigilosa solo deja una sombra entre dos zonas. */
     if (state.huntInfo && attempts.length) {
       witnesses.forEach(function (witnessId) {
-        var isPrey = attempts.some(function (a) {
-          return a.targetId === witnessId;
-        });
-        var title = isPrey ? "Casi te cazan" : "Fuiste testigo";
         var style = state.huntInfo.style;
         if (style === "brutal") {
           addEvidence(state, witnessId, {
-            type: "testigo", icon: "vidente", title: title,
-            text: "Viste huir a una sombra hacia las casas de " +
+            type: "testigo", icon: "huella", title: "Barro en las botas",
+            text: "Barro fresco de " + placeName(state.huntInfo.place) +
+              " en unas botas que huían hacia las casas de " +
+              placeName(state.huntInfo.wolfZone) +
+              ". El lobo vive junto a " +
               placeName(state.huntInfo.wolfZone) + ".",
-            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
+            effectText: "Si la muestras, todos verán esta pista.",
             effect: { kind: "zonePlus", zone: state.huntInfo.wolfZone, points: 1 }
           });
         } else if (style === "enganosa" && state.huntInfo.fakeZone) {
@@ -851,11 +845,14 @@
           var decoy = others[Math.floor(rng() * others.length)];
           var candidates = shuffle([state.huntInfo.wolfZone, decoy], rng);
           addEvidence(state, witnessId, {
-            type: "testigo", icon: "vidente", title: title,
-            text: "Viste plantar un rastro falso. La sombra real iba hacia " +
-              placeName(candidates[0]) + " o " + placeName(candidates[1]) + ".",
-            effectText: "Al mostrarla, el pueblo sabrá que el rastro hacia " +
-              placeName(state.huntInfo.fakeZone) + " era falso.",
+            type: "testigo", icon: "huella", title: "Rastro falso",
+            text: "Viste plantar barro de " +
+              placeName(state.huntInfo.fakeZone) +
+              " para despistar. La huida real iba hacia " +
+              placeName(candidates[0]) + " o " + placeName(candidates[1]) +
+              ": el lobo vive junto a una de esas dos zonas.",
+            effectText: "Si la muestras, todos sabrán que " +
+              placeName(state.huntInfo.fakeZone) + " era el despiste.",
             effect: { kind: "zoneMinus", zone: state.huntInfo.fakeZone, points: 1 }
           });
         } else {
@@ -864,12 +861,12 @@
           var shadow = pool[Math.floor(rng() * pool.length)];
           var pair = shuffle([state.huntInfo.wolfZone, shadow], rng);
           addEvidence(state, witnessId, {
-            type: "testigo", icon: "vidente", title: title,
-            text: "Solo viste una sombra en " +
-              placeName(state.huntInfo.place) +
-              ". Huía hacia las casas de " + placeName(pair[0]) +
-              " o de " + placeName(pair[1]) + ".",
-            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
+            type: "testigo", icon: "eyeOff", title: "Una sombra",
+            text: "Una sombra salió de " + placeName(state.huntInfo.place) +
+              " hacia las casas de " + placeName(pair[0]) + " o de " +
+              placeName(pair[1]) + ". El lobo vive junto a " +
+              placeName(pair[0]) + " o junto a " + placeName(pair[1]) + ".",
+            effectText: "Si la muestras, todos verán esta pista.",
             effect: { kind: "zonesPlus", zones: pair, points: 1 }
           });
         }
@@ -1113,8 +1110,7 @@
                             day: state.nightNumber };
     var sealed = sealedPlayers(state);
     var text = (prefix || "") +
-      "El pueblo investiga. Cada vivo elige una: examinar el lugar, " +
-      "preguntar a testigos o hacer una autopsia.";
+      "Investigad: elegid una pista que buscar.";
     if (sealed.length)
       text += " Identidad sellada: " + sealed.map(function (p) {
         return p.name + " (" + (state.autopsyCounts[p.id] || 0) + "/2 autopsias)";
@@ -1155,9 +1151,9 @@
           addEvidence(state, p.id, {
             type: "autopsia", icon: "prueba",
             title: "Autopsia sin luz",
-            text: "Sin faroles no distingues el bando de " + body.name +
-              ". La autopsia cuenta igual: " +
-              state.autopsyCounts[body.id] + "/2.",
+            text: "La linterna se apagó sobre " + body.name +
+              ": no viste si era lobo o pueblo. La autopsia cuenta: van " +
+              state.autopsyCounts[body.id] + " de 2.",
             effectText: "No se puede mostrar.",
             effect: { kind: "none" }, presentable: false
           });
@@ -1166,9 +1162,10 @@
           addEvidence(state, p.id, {
             type: "autopsia", icon: "prueba",
             title: "Autopsia",
-            text: body.name + " era del bando " +
-              (team === "lobos" ? "de los lobos" : "del pueblo") + ".",
-            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
+            text: team === "lobos"
+              ? body.name + " era lobo. Ya no puede cazar: buscad a su manada."
+              : body.name + " era del pueblo. No era el lobo que buscáis.",
+            effectText: "Si la muestras, todos verán esta pista.",
             effect: { kind: "teamReveal", targetId: body.id, team: team }
           });
         }
@@ -1180,25 +1177,27 @@
           addEvidence(state, p.id, {
             type: "testigos", icon: "vidente",
             title: "Sin testigos",
-            text: "Nadie vio nada anoche. O nadie quiere decirlo.",
-            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
+            text: "Nadie vio al lobo anoche. Esta pista no señala a nadie.",
+            effectText: "Si la muestras, todos verán esta pista.",
             effect: { kind: "selfMinus", points: 1 }
           });
         } else if (witnesses.indexOf(p.id) >= 0) {
           addEvidence(state, p.id, {
             type: "testigos", icon: "vidente",
-            title: "Tú fuiste testigo",
-            text: "Ya tienes tu pista de testigo en la mano.",
+            title: "Tú estabas allí",
+            text: "Estuviste en " + placeName(hunt.place) +
+              " cuando atacó el lobo. Tu otra pista es la que cuenta.",
             effectText: "No se puede mostrar.",
             effect: { kind: "none" }, presentable: false
           });
         } else if (faroles) {
           addEvidence(state, p.id, {
             type: "testigos", icon: "vidente",
-            title: "Testigo entre sombras",
-            text: "Hubo un testigo en " + placeName(hunt.place) +
-              ", pero sin faroles no sabes quién fue.",
-            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
+            title: "Alguien estaba allí",
+            text: "Alguien estaba en " + placeName(hunt.place) +
+              " cuando atacó el lobo, pero no viste quién. " +
+              "Preguntad quién salió anoche.",
+            effectText: "Si la muestras, todos verán esta pista.",
             effect: { kind: "selfMinus", points: 1 }
           });
         } else {
@@ -1208,9 +1207,9 @@
             type: "testigos", icon: "vidente",
             title: "Un testigo",
             text: witness.name + " estaba en " + placeName(hunt.place) +
-              (hunt.failed ? " cuando el lobo falló."
-                           : " cuando cayó la víctima."),
-            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
+              " cuando atacó el lobo. Pregúntale qué vio; " +
+              "estar allí no significa que sea el lobo.",
+            effectText: "Si la muestras, todos verán esta pista.",
             effect: { kind: "playerPlus", targetId: witness.id, points: 1 }
           });
         }
@@ -1221,10 +1220,10 @@
           var poisoned = playerById(state, hunt.poisonVictimId);
           addEvidence(state, p.id, {
             type: "lugar", icon: "bruja",
-            title: "Examinar el lugar",
-            text: "Olía a hierbas amargas: a " + poisoned.name +
-              " no lo mataron las garras.",
-            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
+            title: "Hierbas amargas",
+            text: "Olía a hierbas amargas junto a " + poisoned.name +
+              ". No lo mató un lobo: fue veneno de la Bruja.",
+            effectText: "Si la muestras, todos verán esta pista.",
             effect: { kind: "zoneMinus", zone: poisoned.home, points: 1 }
           });
         } else if (hunt.style === "sigilosa" && hunt.failed) {
@@ -1234,20 +1233,22 @@
           var pairZones = shuffle([hunt.wolfZone, secondZone], rng);
           addEvidence(state, p.id, {
             type: "lugar", icon: "huella",
-            title: "Pistas de la caza fallida",
+            title: "Garras en el suelo",
             text: "Garras arañadas en " + placeName(hunt.place) +
-              " y barro de las casas de " + placeName(pairZones[0]) +
-              " o de " + placeName(pairZones[1]) + ".",
-            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
+              " y barro de " + placeName(pairZones[0]) + " o de " +
+              placeName(pairZones[1]) + ". El lobo vive junto a " +
+              placeName(pairZones[0]) + " o junto a " +
+              placeName(pairZones[1]) + ".",
+            effectText: "Si la muestras, todos verán esta pista.",
             effect: { kind: "zonesPlus", zones: pairZones, points: 1 }
           });
         } else if (hunt.style === "sigilosa" || !hunt.style) {
           addEvidence(state, p.id, {
             type: "lugar", icon: "eyeOff",
-            title: "Examinar el lugar",
-            text: "Sin rastro claro en " + placeName(hunt.place) +
-              ". La caza fue limpia.",
-            effectText: "Al mostrarla, todo el pueblo verá esta pista.",
+            title: "Ni una huella",
+            text: "Ni una huella clara en " + placeName(hunt.place) +
+              ". La caza sigilosa no dejó ninguna zona que seguir.",
+            effectText: "Si la muestras, todos verán esta pista.",
             effect: { kind: "selfMinus", points: 1 }
           });
         } else {
@@ -1257,18 +1258,21 @@
             var pair = shuffle([zone, second], rng);
             addEvidence(state, p.id, {
               type: "lugar", icon: "huella",
-              title: "Examinar el lugar",
-              text: "Rastro borroso: barro de las casas de " +
-                placeName(pair[0]) + " o de " + placeName(pair[1]) + ".",
-              effectText: "Al mostrarla, todo el pueblo verá esta pista.",
+              title: "Barro borroso",
+              text: "Barro borroso de " + placeName(pair[0]) + " o de " +
+                placeName(pair[1]) + " en " + placeName(hunt.place) +
+                ". Una zona es la pista; la otra puede ser despiste.",
+              effectText: "Si la muestras, todos verán esta pista.",
               effect: { kind: "zonesPlus", zones: pair, points: 1 }
             });
           } else {
             addEvidence(state, p.id, {
               type: "lugar", icon: "huella",
-              title: "Examinar el lugar",
-              text: "Garras y barro de las casas de " + placeName(zone) + ".",
-              effectText: "Al mostrarla, todo el pueblo verá esta pista.",
+              title: "Barro fresco",
+              text: "Barro fresco de " + placeName(hunt.place) +
+                " y huellas hacia las casas de " + placeName(zone) +
+                ". El lobo vive junto a " + placeName(zone) + ".",
+              effectText: "Si la muestras, todos verán esta pista.",
               effect: { kind: "zonePlus", zone: zone, points: 1 }
             });
           }
@@ -1288,10 +1292,9 @@
     state.phase = "resultado";
     openGate(state, allPlayerIds(state), {});
     announce(state, events,
-      "Esto es lo que habéis encontrado. Leed vuestra pista y tocad «Listo»." +
-      (state.sabotage.today === "mercado"
-        ? " El mercado cerrado impide mostrar pruebas hoy."
-        : " Después, por turnos, podréis mostrarla o guardárosla."),
+      state.sabotage.today === "mercado"
+        ? "Leed vuestra pista. Hoy no se muestran pruebas."
+        : "Leed vuestra pista.",
       "resultado");
   }
 
@@ -1410,8 +1413,7 @@
       stage: "choose", shown: null, decisions: {}
     };
     announce(state, events,
-      "Por turnos, mostrad vuestras pruebas. " +
-      evidenceTurnText(state) + " Sin prisa.",
+      "Pruebas por turnos. " + evidenceTurnText(state),
       "evidence-round");
   }
   function advanceEvidenceTurn(state, events) {
@@ -1443,13 +1445,8 @@
     announce(state, events,
       (prefix || "") +
       (valle(state)
-        ? "Ahora que hable el pueblo. Debatid en persona y sospechad " +
-          "durante el debate: tocad a la única persona que creáis lobo. " +
-          "Sospechar solo la señala; no elimina a nadie. Tenéis " +
-          Math.round(phaseDuration(state)) +
-          " segundos antes de acusar."
-        : "El pueblo debate. Hablad en persona. Tenéis " +
-          Math.round(phaseDuration(state)) + " segundos antes de votar."),
+        ? "Debate. Hablad en persona: ¿de quién sospecháis?"
+        : "Debate. Hablad en persona: ¿quién miente?"),
       "debate");
   }
 
@@ -1470,8 +1467,7 @@
     state.gate = null;
     state.accusations = {};
     state.accusationConfirmed = {};
-    var text = "Hora de acusar: señalad a una sola persona para que " +
-      "se defienda y sea votada, o no acuséis a nadie.";
+    var text = "¿A quién acusáis? Con dos acusaciones, se defenderá.";
     var cursed = alivePlayers(state).filter(function (p) {
       return cursedToday(state, p.id);
     });
@@ -1495,9 +1491,7 @@
         state.phase = "interrogation";
         state.interrogationId = accused.id;
         announce(state, events,
-          "El pueblo acusa a " + accused.name + " con " + tally.best +
-          " acusaciones. Que hable y se defienda, sin prisa. " +
-          "Después, a votar.",
+          accused.name + " está acusado. Que se defienda.",
           "interrogation");
         return;
       }
@@ -1514,15 +1508,13 @@
       state.runoffCandidates = candidates.slice();
       var names = candidates.map(function (id) { return playerById(state, id).name; });
       announce(state, events,
-        "Empate. El valle contiene la respiración. Segunda votación, solo entre " +
-        names.join(" y ") +
-        ". Si vuelve a haber empate, nadie será eliminado.",
+        "Empate entre " + names.join(" y ") + ". Votad otra vez.",
         "runoff");
     } else {
       state.phase = "vote";
       state.runoffCandidates = null;
       announce(state, events,
-        "Hora de votar. Señalad a quien creáis que es un lobo. Podéis cambiar vuestro voto hasta que se cierre.",
+        "¿A quién votáis?",
         "vote");
     }
   }
@@ -1602,7 +1594,7 @@
     vidente: ["identidad", "rastro"],
     protector: ["persona", "lugar"],
     bruja: ["veneno", "guardar"],
-    fantasma: ["susurro", "tarea"]
+    fantasma: ["espera"]
   };
 
   function applyAction(state, playerId, action, rng) {
@@ -1718,16 +1710,12 @@
         return { ok: true, events: events };
       }
 
-      /* --- Noche del mapa: mapa, minijuego y madrugada --- */
+      /* --- Noche del mapa: mapa y minijuego --- */
       case "nightChoice":
       case "nightMove": {
         if (!valle(state) || state.phase !== "night")
           return fail("Ahora no es de noche.");
         var night = state.night;
-        if (night.round === 3) {
-          /* Último movimiento: nadie puede hacer nada, solo esperar. */
-          return fail("Último movimiento: solo esperar.");
-        }
         if (night.round === 2) {
           if (night.gameCapReached)
             return fail("Se acabó el tiempo: toca «Tarea terminada».");
@@ -1760,7 +1748,30 @@
         /* Medianoche: destino en el mapa y movimiento privado, en
            directo. La presa del lobo aún no se elige: dependerá de
            quién vaya a su lugar. La manada vota aquí el sabotaje y
-           la Bruja decide aquí si salvaría si atacan a alguien. */
+           la Bruja decide aquí si salvaría si atacan a alguien.
+           Los muertos no eligen lugar, opción ni persona: solo
+           confirman la espera camuflada. */
+        if (!me.alive) {
+          if (action.destination !== undefined &&
+              action.destination !== "casa")
+            return fail("Los muertos no eligen dónde ir.");
+          if (action.option !== undefined && action.option !== null &&
+              action.option !== "espera")
+            return fail("Los muertos no eligen dónde ir.");
+          if (action.target !== undefined && action.target !== null)
+            return fail("Los muertos no eligen dónde ir.");
+          if (action.sabotage !== undefined ||
+              action.saveIfAttacked !== undefined)
+            return fail("Los muertos solo esperan.");
+          night.destinations[playerId] = "casa";
+          night.options[playerId] = "espera";
+          night.acted[playerId] = true;
+          if (action.kind === "nightMove") {
+            night.confirmed[playerId] = true;
+            maybeAdvanceNight(state, events, rng);
+          }
+          return { ok: true, events: events };
+        }
         if (action.sabotage !== undefined) {
           if (!me.alive || me.role !== "lobo")
             return fail("Solo la manada sabotea.");
@@ -1768,8 +1779,8 @@
             return fail("Sabotaje no válido.");
           if (action.sabotage && !sabotageAvailable(state))
             return fail("Esta noche no podéis sabotear.");
-          if (action.sabotage) night.choices2[playerId] = action.sabotage;
-          else delete night.choices2[playerId];
+          if (action.sabotage) night.sabotageVotes[playerId] = action.sabotage;
+          else delete night.sabotageVotes[playerId];
         }
         if (action.saveIfAttacked !== undefined) {
           if (!me.alive || me.role !== "bruja")
@@ -1786,8 +1797,7 @@
           night.destinations[playerId] = action.destination;
         }
         if (action.option !== undefined && action.option !== null) {
-          var allowed = !me.alive ? NIGHT_OPTIONS.fantasma
-            : NIGHT_OPTIONS[me.role] || [];
+          var allowed = NIGHT_OPTIONS[me.role] || [];
           if (allowed.indexOf(action.option) < 0)
             return fail("Esa opción no es para ti.");
           night.options[playerId] = action.option;
@@ -1803,9 +1813,7 @@
             targetId = null;
           }
           if (targetId) {
-            if (!me.alive) {
-              /* Fantasma: a quién susurrará. */
-            } else if (me.role === "lobo") {
+            if (me.role === "lobo") {
               return fail("La presa se elige en tu lugar, en el minijuego.");
             } else if (targetId === me.id) {
               return fail(me.role === "protector"
@@ -1882,8 +1890,6 @@
           var problem = validateNightConfirm(state, me);
           if (problem) return fail(problem);
           state.night.confirmed[playerId] = true;
-        } else if (state.night.round === 3) {
-          return fail("Último movimiento: solo esperar.");
         } else if (state.night.round === 2) {
           /* Confirmar sin jugar cuenta como minijuego fallado. */
           if (!state.night.minigames[playerId])
@@ -1900,8 +1906,6 @@
         return { ok: true, events: events };
       }
       case "witchDecision": {
-        /* La Bruja ya no decide en el último movimiento: decide en
-           Medianoche si salvaría si atacan a alguien. */
         return fail("La Bruja decide en Medianoche, antes de la caza.");
       }
 
@@ -2203,8 +2207,12 @@
 
   function validateNightConfirm(state, me) {
     var night = state.night;
+    if (!me.alive) {
+      night.destinations[me.id] = "casa";
+      night.options[me.id] = "espera";
+      return null;
+    }
     if (!night.destinations[me.id]) night.destinations[me.id] = "casa";
-    if (!me.alive) return null;
     if (me.role === "lobo" && night.destinations[me.id] === "casa")
       return "Los lobos no duermen en casa: elige un lugar del valle.";
     /* El lobo elige presa en el minijuego, entre quien esté en su
@@ -2277,13 +2285,13 @@
                sin tocarlo, se avanza igual; el anfitrión también
                puede forzar el avance desde su consola. */
             if (force || state.night.gameCapReached)
-              startRound3(state, events, rng);
+              closeNightGames(state, events, rng);
             else {
               state.night.gameCapReached = true;
               maybeAdvanceNight(state, events, rng);
             }
           }
-          else resolveSimultaneousNight(state, events, rng);
+          else closeNightGames(state, events, rng);
         } else {
           var role = currentStepRole(state);
           if (role === "lobo") finishWolfStep(state, events, rng);
@@ -2362,8 +2370,6 @@
       case "reveal": return 0;
       case "countdown": return T.countdown;
       case "night":
-        if (valle(state) && state.night && state.night.round === 3)
-          return T.nightRound2; /* último movimiento: 10 s exactos */
         if (valle(state) && state.night && state.night.round === 2)
           /* Sin duración fija: solo el tope de seguridad y, tras
              él, la gracia para tocar «Tarea terminada». El ritmo
@@ -2479,8 +2485,7 @@
               place: night.seerType === "rastro" ? night.seerResult : null }
           : null,
         witchVictim: (me.role === "bruja" && night &&
-          (stepRole === "bruja" ||
-           (valle(state) && state.phase === "night" && night.round === 3)))
+          stepRole === "bruja")
           ? (night.wolfVictim
               ? { id: night.wolfVictim,
                   name: playerById(state, night.wolfVictim).name }
@@ -2505,7 +2510,6 @@
           ? !!night.witchSaveDecision : false,
         myWhispers: (state.whisperInbox[me.id] || []).slice(),
         whisperUsedToday: state.whispersUsed[me.id] === state.nightNumber,
-        ghostTarget: state.ghostTargets[me.id] || null,
         /* Noche del mapa: mi destino, objetivo y opción. */
         nightRound: valle(state) && state.phase === "night" && night
           ? night.round : null,
@@ -2516,8 +2520,7 @@
         myNightOption: night && night.options
           ? (night.options[me.id] || null) : null,
         myNightConfirmed: night
-          ? !!((night.round === 3 ? night.confirmed2
-              : night.round === 2 ? night.confirmedGame
+          ? !!((night.round === 2 ? night.confirmedGame
               : night.confirmed) || {})[me.id] : false,
         myMinigame: night && night.minigames
           ? (night.minigames[me.id] || null) : null,
@@ -2537,16 +2540,13 @@
           : null,
         /* Qué minijuego de tarea toca esta noche en mi lugar. */
         myTaskKind: (night && state.phase === "night")
-          ? taskKindFor(night.destinations && night.destinations[me.id]
-              ? night.destinations[me.id] : "casa", state.nightNumber)
+          ? (night.taskKinds && night.taskKinds[me.id]) ||
+            taskKindFor(night.destinations && night.destinations[me.id]
+              ? night.destinations[me.id] : "casa", state.nightNumber,
+              me.lastTaskKind)
           : null,
-        huntFailed: (me.alive && me.role === "bruja" && night &&
-            state.phase === "night" && night.round === 3)
-          ? (night.huntAttempts || []).some(function (a) {
-              return !a.success;
-            }) : false,
-        mySabotageVote: night && night.choices2
-          ? (night.choices2[me.id] || null) : null,
+        mySabotageVote: night && night.sabotageVotes
+          ? (night.sabotageVotes[me.id] || null) : null,
         sabotageAvailable: sabotageAvailable(state),
         witchPrepared: me.role === "bruja" && night && night.choices &&
             night.options && night.options[me.id] === "veneno"
@@ -2574,15 +2574,14 @@
                 destination: night.destinations
                   ? (night.destinations[w.id] || null) : null,
                 style: night.options ? (night.options[w.id] || null) : null,
-                sabotage: night.choices2
-                  ? (night.choices2[w.id] || null) : null,
+                sabotage: night.sabotageVotes
+                  ? (night.sabotageVotes[w.id] || null) : null,
                 hunt: (night.huntAttempts || []).filter(function (a) {
                   return a.wolfId === w.id;
                 }).map(function (a) {
                   return { targetId: a.targetId, success: a.success };
                 })[0] || null,
-                confirmed: !!((night.round === 3 ? night.confirmed2
-                  : night.round === 2 ? night.confirmedGame
+                confirmed: !!((night.round === 2 ? night.confirmedGame
                   : night.confirmed) || {})[w.id]
               };
             })
@@ -2656,11 +2655,9 @@
         state.night && state.night.round === 2 &&
         state.night.gameCapReached),
       nightConfirmedCount: valle(state) && state.phase === "night" && state.night
-        ? Object.keys(state.night.round === 3
-            ? state.night.confirmed2
-            : state.night.round === 2
-              ? state.night.confirmedGame
-              : state.night.confirmed).length : 0,
+        ? Object.keys(state.night.round === 2
+            ? state.night.confirmedGame
+            : state.night.confirmed).length : 0,
       /* Carrera de tareas, solo datos públicos agregados: de
          noche, el objetivo de esta noche (el conteo en vivo no
          viaja: rompería el camuflaje); al amanecer y de día, el
@@ -2676,7 +2673,8 @@
       } : null,
       sabotageToday: valle(state) ? state.sabotage.today : null,
       huntPlace: valle(state) && state.huntInfo ? state.huntInfo.place : null,
-      presented: valle(state) ? state.presented : null,
+      presented: valle(state) && state.phase === "pruebas"
+        ? state.presented : null,
       investigation: state.phase === "investigate" && state.investigation
         ? {
             confirmedCount: Object.keys(state.investigation.confirmed).length,

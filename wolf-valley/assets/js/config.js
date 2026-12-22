@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.8.6";
+  var VERSION = "v0.9.0";
   var MIN_PLAYERS = 4;
   var MAX_PLAYERS = 12;
 
@@ -13,7 +13,6 @@
       id: "lobo", name: "Lobo", team: "lobos",
       goal: "Objetivo: igualar en número al pueblo sin que os descubran.",
       desc: "De noche no podéis dormir en casa: salís a un lugar y solo podéis cazar a quien esté allí. Al entrar sabréis quién está. También elegís el sabotaje.",
-      tip: "Consejo: sal a un lugar y finge tu tarea. Solo cazas a quien esté allí.",
       wake: "Lobos… despertad. Elegid a vuestra presa en silencio.",
       sleep: "Lobos, volved a dormir. Que nadie os haya visto."
     },
@@ -21,7 +20,6 @@
       id: "vidente", name: "Vidente", team: "pueblo",
       goal: "Objetivo: descubrir a los lobos y guiar al pueblo sin delatarte.",
       desc: "Cada noche eliges a una persona: sabrás si es lobo o dónde estuvo.",
-      tip: "Consejo: mira a alguien cada noche y guarda lo que sepas.",
       wake: "Vidente… despierta. Mira a quien quieras conocer.",
       sleep: "Vidente, vuelve a dormir. Guarda bien tu secreto."
     },
@@ -29,7 +27,6 @@
       id: "bruja", name: "Bruja", team: "pueblo",
       goal: "Objetivo: usar tus dos pociones en el momento justo.",
       desc: "Decides antes de la caza: si atacan a alguien, ¿lo salvas? Y si preparas tu veneno, se usará. Cada poción, una sola vez.",
-      tip: "Consejo: decide antes de la caza si salvarías a quien ataquen.",
       wake: "Bruja… despierta. Tus pociones te esperan.",
       sleep: "Bruja, vuelve a dormir."
     },
@@ -37,14 +34,12 @@
       id: "cazador", name: "Cazador", team: "pueblo",
       goal: "Objetivo: si caes, llevarte a un lobo contigo.",
       desc: "De noche duermes en casa o haces una tarea. Si mueres, puedes disparar a un jugador vivo.",
-      tip: "Consejo: si caes, tu disparo puede llevarse a un lobo.",
       wake: "", sleep: ""
     },
     protector: {
       id: "protector", name: "Protector", team: "pueblo",
       goal: "Objetivo: guardar cada noche a quien los lobos quieren cazar.",
       desc: "Cada noche guardas a una persona o el lugar al que vas. No repitas dos noches seguidas.",
-      tip: "Consejo: guarda a una persona o tu lugar, sin repetir.",
       wake: "Protector… despierta. Elige a quién vas a proteger esta noche.",
       sleep: "Protector, vuelve a dormir."
     },
@@ -52,7 +47,6 @@
       id: "aldeano", name: "Aldeano", team: "pueblo",
       goal: "Objetivo: debatir, sospechar y votar bien.",
       desc: "De noche duermes en casa o haces una tarea en un lugar. De día investigas, sospechas y votas.",
-      tip: "Consejo: sal a hacer tareas y de día pregunta y sospecha.",
       wake: "", sleep: ""
     }
   };
@@ -84,7 +78,6 @@
     nightRound1: 45, /* Medianoche: mapa (dormir o lugar) + movimiento privado */
     nightGameCap: 45,   /* Tope de seguridad del minijuego: no es su duración */
     nightGameGrace: 8,  /* Tras el tope, tiempo para tocar «Tarea terminada» */
-    nightRound2: 10, /* Último movimiento: solo esperar, nadie actúa */
     dawn: 0,         /* sin muertes: solo botón Listo, sin temporizador */
     dawnDeath: 6,    /* muerte al amanecer: nombre en grande y avance automático */
     cinematic: 4,    /* pausa con el nombre de quien ha caído */
@@ -121,33 +114,43 @@
      los lugares públicos dan tarea, testigos y pruebas. La casa de
      cada jugador está junto a uno de los cinco lugares públicos:
      esa es su zona cuando una prueba apunta a una zona. */
-  /* Cada lugar tiene dos minijuegos de tarea que se alternan por
-     noche: nunca toca el mismo dos noches seguidas en ese lugar.
-     Dormir en casa es siempre el mismo. */
+  /* Cada lugar tiene cuatro minijuegos. El motor asigna uno a cada
+     persona al entrar en el lugar y evita repetirle el de la noche
+     anterior si vuelve al mismo sitio. Dormir es siempre el mismo. */
   var PLACES = [
     { id: "casa",    name: "Casa propia", icon: "casa",
       task: "Dormir · respira con la luna",
       tasks: [{ id: "dormir", name: "Respira con la luna" }] },
     { id: "plaza",   name: "Plaza",       icon: "plaza",
-      task: "Faroles o banderines",
+      task: "Una tarea de la Plaza",
       tasks: [{ id: "plaza", name: "Encender faroles" },
-              { id: "plaza2", name: "Ordenar banderines" }] },
+              { id: "plaza2", name: "Ordenar banderines" },
+              { id: "plaza3", name: "Barrer la plaza" },
+              { id: "plaza4", name: "Colgar farolillos" }] },
     { id: "pozo",    name: "Pozo",        icon: "pozo",
-      task: "Cubos o polea",
+      task: "Una tarea del Pozo",
       tasks: [{ id: "pozo", name: "Llenar cubos" },
-              { id: "pozo2", name: "Subir la polea" }] },
+              { id: "pozo2", name: "Subir la polea" },
+              { id: "pozo3", name: "Recoger gotas" },
+              { id: "pozo4", name: "Atar la cuerda" }] },
     { id: "mercado", name: "Mercado",     icon: "mercado",
-      task: "Monedas o báscula",
+      task: "Una tarea del Mercado",
       tasks: [{ id: "mercado", name: "Memoria de monedas" },
-              { id: "mercado2", name: "Pesar la mercancía" }] },
+              { id: "mercado2", name: "Pesar la mercancía" },
+              { id: "mercado3", name: "Apartar manzanas podridas" },
+              { id: "mercado4", name: "Cargar cajas" }] },
     { id: "iglesia", name: "Iglesia",     icon: "iglesia",
-      task: "Velas o campana",
+      task: "Una tarea de la Iglesia",
       tasks: [{ id: "iglesia", name: "Encender velas" },
-              { id: "iglesia2", name: "Tocar la campana" }] },
+              { id: "iglesia2", name: "Tocar la campana" },
+              { id: "iglesia3", name: "Limpiar vidrieras" },
+              { id: "iglesia4", name: "Preparar el incensario" }] },
     { id: "molino",  name: "Molino",      icon: "molino",
-      task: "Rueda o sacos",
+      task: "Una tarea del Molino",
       tasks: [{ id: "molino", name: "Girar la rueda" },
-              { id: "molino2", name: "Recoger sacos" }] }
+              { id: "molino2", name: "Recoger sacos" },
+              { id: "molino3", name: "Separar piedras del grano" },
+              { id: "molino4", name: "Ajustar la muela" }] }
   ];
   var PUBLIC_PLACES = PLACES.filter(function (p) { return p.id !== "casa"; });
 
@@ -244,11 +247,11 @@
   /* Investigación diurna tras una muerte nocturna. */
   var INVESTIGATIONS = [
     { id: "lugar", name: "Examinar el lugar", icon: "interrogatorio",
-      desc: "Pista según el estilo de caza." },
+      desc: "Busca barro y huellas: pueden señalar la zona del lobo." },
     { id: "testigos", name: "Preguntar a testigos", icon: "vidente",
-      desc: "Si alguien vio algo, sabrás quién fue." },
+      desc: "Si alguien estaba allí, sabrás a quién preguntar." },
     { id: "autopsia", name: "Autopsia", icon: "prueba",
-      desc: "2 autopsias desellan la identidad. Sabrás su bando." }
+      desc: "Sabrás su bando. Con 2, su identidad se abre." }
   ];
 
   /* Susurros de los fantasmas: frases cerradas, sin filtrar roles. */
@@ -274,70 +277,6 @@
   var BOT_NAMES = ["Luna", "Bruno", "Carmen", "Diego", "Elena", "Fabio",
     "Gala", "Hugo", "Irene", "Jorge", "Kira", "Mateo"];
 
-  /* Primera partida guiada (v0.8.6): opción del anfitrión al crear
-     la sala. Si está activada, solo en el reparto, la primera noche
-     y el primer día cada fase trae UNA frase cortísima que enseña
-     jugando; desde la segunda noche desaparece sola. La frase es
-     pública y la misma para todos (también para el narrador y los
-     muertos): no depende del rol ni de nada privado, así que no
-     rompe el camuflaje nocturno. Los consejos de rol viven en
-     ROLES[].tip y solo se ven dentro de la tarjeta que se mantiene
-     pulsada. Apagada, no hay frase ninguna: la partida es la de
-     siempre. Sin temporizadores nuevos: la guía solo se lee. */
-  function guideText(view) {
-    if (!view || !view.settings || !view.settings.guided) return "";
-    if (view.nightNumber !== 1) return "";
-    switch (view.phase) {
-      case "reveal":
-        return "Mantén para ver tu rol. Que nadie lo vea.";
-      case "countdown":
-        return view.valleVivo
-          ? "Ojos abiertos y en silencio: empieza la noche."
-          : "Cerrad los ojos: empieza la noche.";
-      case "night":
-        if (!view.valleVivo)
-          return "Escucha al narrador: solo despierta quien él llame.";
-        if (view.nightRound === 2)
-          return "Completa tu tarea y toca «Tarea terminada».";
-        if (view.nightRound === 3)
-          return "Ya está hecho: solo espera en silencio.";
-        return "En casa estás a salvo, pero no ayudas. " +
-          "Fuera haces tu tarea y puedes cruzarte con el lobo.";
-      case "dawn":
-        return "Amanece: leed qué ha pasado esta noche.";
-      case "cinematic":
-        return "Alguien ha caído. Escuchad en silencio.";
-      case "lastwords":
-        return "Quien cae habla y deja un poder.";
-      case "revealcard":
-        return "Su carta dice quién era… o queda sellada.";
-      case "investigate":
-        return "Elige cómo buscar pistas.";
-      case "resultado":
-        return "Lee tu pista. Solo tú la ves.";
-      case "pruebas":
-        return "Muestra tu prueba o guárdatela.";
-      case "debate":
-        return view.valleVivo
-          ? "Hablad y sospechad: sospechar solo marca."
-          : "Hablad en persona: ¿quién miente?";
-      case "acusacion":
-        return "Acusar hace que hable y se vote.";
-      case "interrogation":
-        return "Escuchad al acusado. Después votaréis.";
-      case "vote":
-        return "Vota a quien creas lobo.";
-      case "runoff":
-        return "Empate: votad otra vez entre ellos.";
-      case "verdict":
-        return "El pueblo ha decidido. Cae la noche.";
-      case "hunter":
-        return "El Cazador elige su último disparo.";
-      default:
-        return "";
-    }
-  }
-
   var config = {
     VERSION: VERSION,
     MIN_PLAYERS: MIN_PLAYERS,
@@ -354,7 +293,6 @@
     HUNT_LEVELS: HUNT_LEVELS,
     huntDifficulty: huntDifficulty,
     taskGoalFor: taskGoalFor,
-    guideText: guideText,
     SABOTAGES: SABOTAGES,
     INVESTIGATIONS: INVESTIGATIONS,
     WHISPERS: WHISPERS,

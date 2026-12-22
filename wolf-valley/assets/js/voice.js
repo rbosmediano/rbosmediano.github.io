@@ -27,12 +27,30 @@
   /* Fuente reproducible de un clip: primero su archivo de datos
      codificado (Blob en memoria) y, si fallara, el .mp3. */
   function resolveClipSrc(clip) {
+    if (resolvedSrcCache[clip.id])
+      return Promise.resolve(resolvedSrcCache[clip.id]);
     var audioData = global.Lobo && global.Lobo.audioData;
-    if (!audioData || !audioData.urlFor)
+    if (!audioData || !audioData.urlFor) {
+      resolvedSrcCache[clip.id] = clip.src;
       return Promise.resolve(clip.src);
+    }
     return audioData.urlFor(clip.id).then(function (url) {
-      return url || clip.src;
-    }).catch(function () { return clip.src; });
+      resolvedSrcCache[clip.id] = url || clip.src;
+      return resolvedSrcCache[clip.id];
+    }).catch(function () {
+      resolvedSrcCache[clip.id] = clip.src;
+      return clip.src;
+    });
+  }
+  /* Aviso de «ya suena»: se dispara una sola vez, cuando el clip o
+     la frase empieza de verdad (no al encolarse). La interfaz lo
+     usa para revelar la carta en el mismo instante que el audio. */
+  function fireStart(item) {
+    if (!item || item.startFired) return;
+    item.startFired = true;
+    if (item.onStart) {
+      try { item.onStart(); } catch (e) {}
+    }
   }
 
   var LS_MODE = "wolf-valley-narrator-mode";
@@ -72,6 +90,7 @@
   var pauseTimer = null;
   var player = null;     /* único <audio> reutilizado: se desbloquea una vez */
   var preloadCache = {}; /* id -> Audio de precarga */
+  var resolvedSrcCache = {}; /* id -> src ya resuelto (Blob o mp3) */
   var preloaded = false;
   var primeToken = 0;    /* invalida el desbloqueo silencioso si algo suena */
   var paused = false;    /* pausa del anfitrión: congela cola y clip */
@@ -241,9 +260,9 @@
     });
   }
 
-  function clipItem(id, fallbackText) {
+  function clipItem(id, fallbackText, onStart) {
     return { kind: "clip", id: id, fallbackText: fallbackText || "",
-             pauseAfter: CLIP_PAUSE };
+             pauseAfter: CLIP_PAUSE, onStart: onStart || null };
   }
 
   function enqueueItems(items, delayMs) {
@@ -266,6 +285,11 @@
 
   function finishItem(item) {
     if (current !== item) return;
+    fireStart(item); /* si nunca arrancó, la imagen no espera más */
+    if (item.onEnd && !item.endFired) {
+      item.endFired = true;
+      try { item.onEnd(); } catch (e) {}
+    }
     current = null;
     if (item.watchdog) { clearTimeout(item.watchdog); item.watchdog = null; }
     if (item.resumeTimer) { clearInterval(item.resumeTimer); item.resumeTimer = null; }
@@ -281,6 +305,11 @@
     var clip = narration.clip(item.id);
     var text = item.fallbackText || (clip && clip.text) || "";
     var items = deviceSupported() ? speechItems(text) : [];
+    if (items.length && item.onStart && !item.startFired)
+      items[0].onStart = item.onStart;
+    else if (!items.length) fireStart(item);
+    if (items.length && item.onEnd)
+      items[items.length - 1].onEnd = item.onEnd;
     if (items.length) {
       /* La última frase hereda la pausa del clip. */
       items[items.length - 1].pauseAfter =
@@ -343,6 +372,7 @@
     item.waitingResume = false;
     audio.onended = item.onEnded;
     audio.onerror = item.onError;
+    audio.onplaying = function () { fireStart(item); };
     /* Red de seguridad: si el navegador no avisa del final, la cola
        sigue tras la duración conocida del clip. */
     if (item.watchdog) clearTimeout(item.watchdog);
@@ -352,8 +382,9 @@
       audio.src = item.resolvedSrc || clip.src;
       audio.load();
       var promise = audio.play();
-      if (promise && typeof promise.catch === "function")
-        promise.catch(item.onError);
+      if (promise && typeof promise.then === "function")
+        promise.then(function () { fireStart(item); })
+          .catch(item.onError);
     } catch (e) {
       item.onError();
     }
@@ -379,6 +410,7 @@
     }
     u.onend = finish;
     u.onerror = finish;
+    u.onstart = function () { fireStart(item); };
     /* Red de seguridad: si el navegador no avisa del final, no
        bloquear la cola. Y un resume periódico contra el corte de
        Chrome en locuciones largas. */
@@ -509,26 +541,34 @@
     }
   }
 
-  /* Precarga de los 82 clips para que durante la partida
+  /* Precarga de los 81 clips para que durante la partida
      suenen al instante. Se pide desde el toque de «Activar y probar
      la voz» en el lobby del anfitrión; los invitados nunca precargan. */
+  function preloadOne(clip) {
+    if (!clip || preloadCache[clip.id]) return;
+    preloadCache[clip.id] = true;
+    resolveClipSrc(clip).then(function (src) {
+      try {
+        var audio = new global.Audio();
+        audio.preload = "auto";
+        audio.src = src;
+        audio.load();
+        preloadCache[clip.id] = audio;
+      } catch (e) {}
+    });
+  }
   function preload() {
     if (!recordedSupported()) return 0;
-    narration.CLIPS.forEach(function (clip) {
-      if (preloadCache[clip.id]) return;
-      preloadCache[clip.id] = true;
-      resolveClipSrc(clip).then(function (src) {
-        try {
-          var audio = new global.Audio();
-          audio.preload = "auto";
-          audio.src = src;
-          audio.load();
-          preloadCache[clip.id] = audio;
-        } catch (e) {}
-      });
-    });
+    narration.CLIPS.forEach(preloadOne);
     preloaded = true;
     return Object.keys(preloadCache).length;
+  }
+  /* Precarga dirigida: los clips de la secuencia de muerte se
+     resuelven antes de empezarla para que suenen al instante. */
+  function preloadClips(ids) {
+    if (!recordedSupported()) return 0;
+    (ids || []).forEach(function (id) { preloadOne(narration.clip(id)); });
+    return (ids || []).length;
   }
 
   /* ---------- Anuncios ---------- */
@@ -546,9 +586,13 @@
     lastAnnouncement = { text: text, clips: clips.slice() };
     if (!enabled && !opts.force) return true;
     if (mode === "recorded" && clips.length) {
-      enqueueItems(clips.map(function (id) {
+      enqueueItems(clips.map(function (id, i) {
         var clip = narration.clip(id);
-        return clipItem(id, clips.length === 1 ? text : (clip && clip.text));
+        var item = clipItem(id,
+          clips.length === 1 ? text : (clip && clip.text),
+          i === 0 ? opts.onStart : null);
+        if (i === clips.length - 1 && opts.onEnd) item.onEnd = opts.onEnd;
+        return item;
       }), opts.delayMs || 0);
     } else if (mode === "recorded") {
       /* Todos los anuncios públicos del motor tienen clip grabado;
@@ -558,7 +602,11 @@
          mezclada con la misteriosa. */
       return true;
     } else {
-      enqueueItems(speechItems(text), opts.delayMs || 0);
+      var items = speechItems(text);
+      if (items.length && opts.onStart) items[0].onStart = opts.onStart;
+      if (items.length && opts.onEnd)
+        items[items.length - 1].onEnd = opts.onEnd;
+      enqueueItems(items, opts.delayMs || 0);
     }
     return true;
   }
@@ -740,6 +788,7 @@
     unlockAndTest: unlockAndTest,
     prime: prime,
     preload: preload,
+    preloadClips: preloadClips,
     isPreloaded: function () { return preloaded; },
     announce: announce,
     playClip: playClip,

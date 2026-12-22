@@ -80,7 +80,7 @@
      siempre salen a un lugar a cazar o fingir tarea; la manada
      tiende a converger para tener presa, como hablando en la mesa. */
   function chooseDestination(state, me, rng) {
-    if (!me.alive) return rng() < 0.8 ? publicPlace(rng) : "casa";
+    if (!me.alive) return "casa"; /* los muertos no eligen lugar */
     if (me.role === "lobo") {
       if (rng() < 0.65) {
         var places = config.PUBLIC_PLACES;
@@ -117,8 +117,7 @@
     if (state.phase === "night" && state.settings.valleVivo) {
       var night = state.night;
       var confirmed = night.round === 1 ? night.confirmed[botId]
-        : night.round === 2 ? night.confirmedGame[botId]
-        : night.confirmed2[botId];
+        : night.confirmedGame[botId];
       if (confirmed) return null;
       if (night.round === 2) {
         var dest = night.destinations[botId] || "casa";
@@ -148,17 +147,13 @@
         return { kind: "minigame", hunt: false, success: okBot,
                  score: okBot ? 1 : 0 };
       }
-      if (night.round === 3) return null; /* último movimiento: esperar */
       if (night.round === 1) {
         var destination = chooseDestination(state, me, rng);
         if (!me.alive) {
-          if (me.silenced || rng() < 0.45)
-            return { kind: "nightMove", destination: destination,
-                     option: "tarea", target: null };
-          var ghostPick = mostSuspected(state, me, alive, rng);
-          return { kind: "nightMove", destination: destination,
-                   option: "susurro",
-                   target: ghostPick ? ghostPick.id : null };
+          /* Espera camuflada: sin lugar, sin tarea y sin objetivo.
+             El susurro, si toca, se elige de día en el debate. */
+          return { kind: "nightMove", destination: "casa",
+                   option: "espera", target: null };
         }
         if (me.role === "lobo") {
           /* En el mapa elige dónde ir y vota el sabotaje; la presa

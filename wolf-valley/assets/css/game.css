@@ -104,18 +104,6 @@
 }
 .death-overlay .tasks-done-banner { color: var(--accent); }
 
-.presented-banner {
-  display: flex; gap: 9px; align-items: flex-start; flex: none;
-  padding: 9px 11px; border-radius: 12px;
-  border: 2px solid var(--accent); background: var(--panel-2);
-  font-size: 0.94rem; line-height: 1.35;
-  animation: presented-in 0.35s ease;
-}
-@keyframes presented-in {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: none; }
-}
-
 .board-grid {
   flex: 1; min-height: 0;
   display: grid; gap: 8px;
@@ -548,24 +536,6 @@
   border: 1px solid rgba(245, 237, 217, 0.3); font-size: 0.88rem;
 }
 
-.phase-card {
-  position: absolute; inset: 0; z-index: 35;
-  display: grid; place-items: center; pointer-events: none;
-  animation: phase-card 1.5s ease forwards;
-}
-.phase-card strong {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 10vw, 3.4rem);
-  padding: 16px 34px; border-radius: 20px;
-  background: var(--panel-solid); border: 1.5px solid var(--accent);
-  box-shadow: var(--shadow);
-}
-@keyframes phase-card {
-  0% { opacity: 0; transform: scale(0.94); }
-  18% { opacity: 1; transform: scale(1); }
-  78% { opacity: 1; }
-  100% { opacity: 0; }
-}
 .banners {
   position: absolute; top: 8px; left: 12px; right: 12px; z-index: 60;
   display: flex; flex-direction: column; gap: 7px;
@@ -976,25 +946,6 @@ body[data-theme="day"] .map-place {
 .btn-listo { min-height: 62px; font-size: 1.18rem; width: 100%; }
 .timer-gate { font-size: 0.95rem; color: var(--accent); white-space: nowrap; }
 
-/* Sospechar (suave) frente a acusar (fuerte) */
-.phase-tag {
-  margin: 0; font-weight: 800; font-size: 0.92rem;
-  display: flex; align-items: center; gap: 6px;
-}
-.phase-tag-soft { color: var(--accent); }
-.phase-tag-strong { color: var(--danger); }
-.action-sospecha { border-color: var(--accent); }
-.action-acusacion {
-  border: 2px solid var(--danger);
-}
-.board-accuse { color: var(--danger); border-color: var(--danger); }
-.card-accusing {
-  border-color: var(--danger);
-  box-shadow: inset 0 0 0 2px var(--danger);
-}
-.action-accused { border: 2px solid var(--danger); text-align: center; }
-.action-accused p { text-align: center; }
-
 /* Resultado de la investigación */
 .resultado-zone { align-items: stretch; }
 .result-card {
@@ -1009,26 +960,6 @@ body[data-theme="day"] .map-place {
 .result-card p { margin: 0; font-size: 1.08rem; line-height: 1.5; max-width: 480px; }
 .result-card small { color: var(--ink-soft); line-height: 1.4; }
 
-/* Último movimiento: solo esperar */
-.night-lastmove { align-items: center; text-align: center; }
-.night-lastmove .night-head { align-self: stretch; }
-.lastmove-moon { flex: 1; display: grid; place-items: center; min-height: 0; }
-.icon-lastmove {
-  width: clamp(110px, 34vw, 170px); height: clamp(110px, 34vw, 170px);
-  color: var(--accent);
-  filter: drop-shadow(0 0 34px rgba(238,194,94,0.45));
-  animation: moon-breathe 3.2s ease-in-out infinite;
-}
-.lastmove-text {
-  margin: 0; font-family: var(--font-display);
-  font-size: clamp(1.5rem, 6vw, 2.1rem); line-height: 1.25;
-}
-.lastmove-passive {
-  justify-content: center; text-align: center;
-  padding: 10px 14px; border-radius: 14px;
-  border: 1px solid var(--line); background: var(--panel-2);
-  max-width: 520px;
-}
 .witch-save-toggle { width: 100%; min-height: 54px; }
 
 /* Muerte: solo la barra, grande y clara */
@@ -1186,15 +1117,6 @@ body[data-theme="day"] .map-place {
 }
 .board-grid.grid-scroll { grid-auto-rows: 94px; }
 .night-grid.grid-scroll { grid-auto-rows: 84px; }
-.board-scroll-hint {
-  display: none; flex: none;
-  align-items: center; justify-content: center; gap: 6px;
-  margin: 0; padding: 2px 0 0;
-  color: var(--accent); font-size: 0.82rem; font-weight: 800;
-  text-align: center;
-}
-.board-zone.board-can-scroll .board-scroll-hint { display: flex; }
-
 /* Rejilla nocturna de personas (elegir a quién mirar/guardar):
    mismas densidades, sin cortarse. */
 .night-grid[data-fit="compact"] .night-seat { gap: 2px; padding: 4px 3px; }
@@ -1239,7 +1161,6 @@ body[data-theme="day"] .map-place {
 .action-body .btn-action {
   box-shadow: 0 -6px 16px rgba(5, 8, 20, 0.35);
 }
-.evidence-hand { max-height: 108px; }
 
 @media (max-width: 560px) {
   .player-card { gap: 4px; }
@@ -1307,10 +1228,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   .reveal-secret-card { height: clamp(158px, 22.5dvh, 170px); }
 }
 
-/* Debate con prueba presentada y mano de pruebas: todo un poco
-   más fino para que la rejilla conserve el mayor alto posible. */
-.evidence-hand { max-height: 88px; }
-.presented-banner { padding: 7px 10px; font-size: 0.88rem; }
 .action-zone { max-height: 42dvh; }
 
 /* ---------- v0.8.0/v0.8.1: sospecha clara, pruebas por turnos,
@@ -1441,44 +1358,201 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   }
 }
 
-/* ---------- v0.8.6: primera partida guiada ---------- */
+/* ---------- v0.9.0: todo más sencillo ---------- */
 
-/* Una frase cortísima por fase, en grande y centrada bajo la
-   instrucción. No es un botón ni tapa nada: el tablero o el mapa
-   ceden el alto y la rejilla se adapta como siempre. */
-.guide-line {
-  flex: none; align-self: center;
-  margin: 0 auto; max-width: 680px;
-  padding: 9px 18px; border-radius: 18px;
-  border: 1.5px solid var(--accent);
-  background: var(--panel-2);
-  color: var(--ink); text-align: center; text-wrap: balance;
-  font-family: var(--font-display); font-weight: 700;
-  font-size: clamp(1.08rem, 4.6vw, 1.32rem); line-height: 1.28;
+/* Tarjeta = article con botón principal; en Acusar, la marcada
+   lleva su botón «Acusar» dentro, sin anidar botones. */
+.card-main-button {
+  flex: 1; width: 100%; min-height: 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 4px;
+  padding: 0; border: 0; background: transparent; color: inherit;
 }
-.guide-tag {
-  display: inline-block; vertical-align: 2px;
-  margin-right: 9px; padding: 2px 10px; border-radius: 999px;
-  background: var(--accent); color: var(--accent-ink);
-  font-family: var(--font-body); font-weight: 800;
-  font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+.card-main-button:disabled { opacity: 1; cursor: default; }
+.card-selectable .card-main-button { cursor: pointer; }
+.card-selectable .card-main-button:active { transform: scale(0.985); }
+/* Insignias a la esquina: no roban alto al nombre. */
+.card-badges {
+  position: absolute; top: 5px; right: 5px;
+  min-height: 0; justify-content: flex-end;
 }
-/* Dentro de overlays oscuros (amanecer, muerte, dormir): misma
-   frase, colores del overlay. */
-.guide-line-overlay {
-  background: rgba(32, 40, 68, 0.92);
-  border-color: rgba(238, 194, 94, 0.65);
-  color: #f5edd9;
+.card-accuse-btn {
+  flex: none; width: 100%; min-height: 40px; margin-top: 5px;
+  border: 0; border-radius: 11px;
+  background: var(--danger); color: var(--danger-ink);
+  font-weight: 800; font-size: 0.98rem;
 }
-.guide-line-overlay .guide-tag { background: #eec25e; color: #2a1e05; }
-/* Consejo privado de rol: solo dentro de la tarjeta mantenida. */
-.role-tip { color: var(--accent); font-weight: 700; }
-.reveal-secret-card .role-tip { color: var(--accent); }
+.card-accuse-btn:disabled { opacity: 0.72; cursor: default; }
+.board-grid[data-fit="tight"] .card-accuse-btn,
+.board-grid[data-fit="mini"] .card-accuse-btn {
+  min-height: 33px; font-size: 0.86rem; margin-top: 3px;
+}
+.action-sospecha { border-color: var(--accent); }
+.action-acusacion { border: 2px solid var(--danger); }
+.action-accused { border: 2px solid var(--danger); text-align: center; }
+.action-accused p { text-align: center; }
+.action-count {
+  color: var(--ink-soft); font-size: 0.88rem; text-align: center;
+}
+.seer-vision {
+  margin: 0; text-align: center; font-size: 1.02rem; line-height: 1.45;
+  padding: 9px 12px; border-radius: 12px;
+  border: 1.5px solid var(--role-vidente); background: var(--panel-2);
+}
+.death-overlay .seer-vision {
+  background: rgba(32, 40, 68, 0.88); color: #f5edd9;
+}
+/* Votar: tarjetas con nombre y foto grandes. */
+.board-vote .card-name { font-size: clamp(1.05rem, 4.6vw, 1.3rem); }
+.board-vote .card-avatar {
+  width: clamp(42px, 11vw, 54px); height: clamp(42px, 11vw, 54px);
+  font-size: 1.3rem;
+}
+.board-vote .board-grid[data-fit="tight"] .card-avatar,
+.board-vote .board-grid[data-fit="mini"] .card-avatar {
+  width: 30px; height: 30px; font-size: 0.95rem;
+}
+.icon-waiting-moon {
+  width: clamp(90px, 28vw, 140px); height: clamp(90px, 28vw, 140px);
+  color: var(--accent);
+  filter: drop-shadow(0 0 30px rgba(238,194,94,0.45));
+  animation: moon-breathe 3.2s ease-in-out infinite;
+}
 
+/* Minijuegos nuevos: pieles temáticas sobre las mecánicas de siempre. */
+.mg-knots .mg-symbol {
+  border-radius: 50%; border: 3px dashed var(--accent);
+}
+.mg-incense .mg-water {
+  background: linear-gradient(180deg, rgba(220,214,240,0.9), rgba(140,130,190,0.75));
+}
+.mg-leaves .mg-lantern-glass {
+  width: 40px; height: 40px;
+  border-radius: 85% 6px 85% 6px; transform: rotate(45deg);
+  background: rgba(96, 140, 84, 0.45);
+}
+.mg-leaves .mg-lit .mg-lantern-glass {
+  background: radial-gradient(circle, #eaffd8, #8fd18f 75%);
+  box-shadow: 0 0 24px 7px rgba(143,209,143,0.55);
+}
+.mg-drops .mg-lantern-glass {
+  width: 36px; height: 36px;
+  border-radius: 4px 50% 50% 50%; transform: rotate(45deg);
+  background: rgba(96, 150, 200, 0.4);
+}
+.mg-drops .mg-lit .mg-lantern-glass {
+  background: radial-gradient(circle, #e8f6ff, #7ec3ee 75%);
+  box-shadow: 0 0 24px 7px rgba(126,195,238,0.55);
+}
+.mg-crates .mg-lantern-glass {
+  width: 44px; height: 44px; border-radius: 6px;
+  background:
+    linear-gradient(45deg, transparent 46%, rgba(0,0,0,0.28) 46%, rgba(0,0,0,0.28) 54%, transparent 54%),
+    linear-gradient(-45deg, transparent 46%, rgba(0,0,0,0.28) 46%, rgba(0,0,0,0.28) 54%, transparent 54%),
+    rgba(150, 104, 58, 0.55);
+}
+.mg-crates .mg-lit .mg-lantern-glass {
+  background:
+    linear-gradient(45deg, transparent 46%, rgba(0,0,0,0.3) 46%, rgba(0,0,0,0.3) 54%, transparent 54%),
+    linear-gradient(-45deg, transparent 46%, rgba(0,0,0,0.3) 46%, rgba(0,0,0,0.3) 54%, transparent 54%),
+    radial-gradient(circle, #ffe9bd, #d99a4e 78%);
+  box-shadow: 0 0 24px 7px rgba(217,154,78,0.55);
+}
+.mg-panes .mg-lantern-glass {
+  width: 40px; height: 40px; border-radius: 7px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, rgba(150,110,200,0.5), rgba(90,140,210,0.5));
+}
+.mg-panes .mg-lit .mg-lantern-glass {
+  background: linear-gradient(135deg, #e6ccff, #9fd0ff 55%, #ffe9a8);
+  box-shadow: 0 0 26px 8px rgba(190,160,255,0.6);
+}
+.mg-sacks .mg-lantern-glass {
+  width: 42px; height: 50px;
+  border-radius: 46% 46% 38% 38% / 58% 58% 34% 34%;
+  background: rgba(176, 146, 96, 0.5);
+}
+.mg-sacks .mg-lit .mg-lantern-glass {
+  background: radial-gradient(circle, #fff3cf, #d9b96a 75%);
+  box-shadow: 0 0 24px 7px rgba(217,185,106,0.55);
+}
+/* Elegir el distinto: manzana podrida / piedra entre el grano. */
+.mg-choices {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px; width: min(96%, 420px);
+}
+.mg-choice {
+  min-height: 92px; border-radius: 16px;
+  border: 1.5px solid var(--line); background: var(--panel);
+  display: grid; place-items: center;
+}
+.mg-choice span { font-size: 2.3rem; line-height: 1; }
+.mg-choice:active { transform: scale(0.96); }
+.mg-choices-mercado3 .mg-choice span { color: #c94f4f; }
+.mg-choices-mercado3 .mg-choice-odd span { color: #8a6a3b; }
+.mg-choices-molino3 .mg-choice span { color: #d9a94e; }
+.mg-choices-molino3 .mg-choice-odd span { color: #9aa0ad; }
+.mg-choice-wait { opacity: 0.55; }
+.mg-timing-plaza4 { border-color: var(--accent); }
+.mg-timing-plaza4 .mg-hunt-zone {
+  background: rgba(238,194,94,0.5);
+  border-left-color: var(--accent); border-right-color: var(--accent);
+}
+.mg-timing-molino4 { border-color: var(--ok); }
+.mg-timing-molino4 .mg-hunt-zone {
+  background: rgba(143,209,143,0.5);
+  border-left-color: var(--ok); border-right-color: var(--ok);
+}
 @media (max-width: 560px) {
-  .guide-line { padding: 7px 13px; border-radius: 15px; }
-  /* Con guía, el mapa cede alto para que dormir, el detalle y el
-     botón sigan enteros en pantalla la primera noche. */
-  body[data-guide="on"] .valley-map { min-height: 196px; }
-  body[data-guide="on"] .tasks-progress { padding: 6px 10px; }
+  .mg-choice { min-height: 78px; }
 }
+
+/* Fin de partida: anuncio grande estable, roles y botones después. */
+.end-overlay { z-index: 55; justify-content: center; }
+.end-bell { color: var(--accent); }
+.end-bell .icon-big { width: 64px; height: 64px; }
+.end-winner {
+  margin: 0; text-align: center;
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(2.4rem, 11vw, 4rem); line-height: 1.08;
+  color: var(--accent);
+  animation: name-in 0.9s ease;
+}
+.end-roles {
+  width: min(560px, 100%); min-height: 0; overflow-y: auto;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px; padding: 4px 2px;
+}
+.end-role {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 10px; border-radius: 14px;
+  border: 1px solid rgba(245,237,217,0.28);
+  background: rgba(32, 40, 68, 0.88); text-align: left;
+}
+.end-role-dead { opacity: 0.72; }
+.end-role .card-avatar { width: 38px; height: 38px; font-size: 1rem; }
+.end-role-main {
+  min-width: 0; display: flex; flex-direction: column; gap: 1px;
+}
+.end-role-main strong {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.end-role-main small { color: #cdc4ab; }
+.end-actions {
+  width: min(560px, 100%); flex: none;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.end-actions .btn-big { margin: 0; }
+@media (max-width: 560px) {
+  .end-roles { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .end-role { padding: 6px 8px; }
+}
+
+/* Tarjeta marcada en Acusar: avatar pequeño y sin meta para que
+   nombre, sospechas y botón quepan sin recortes. */
+.card-has-accuse .card-avatar { width: 30px; height: 30px; font-size: 0.85rem; }
+.card-has-accuse .card-meta,
+.card-has-accuse .card-mark-line { display: none; }
+.card-has-accuse .card-name { font-size: 0.95rem; }
+.card-has-accuse .card-main-button { gap: 2px; }

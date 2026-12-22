@@ -56,14 +56,13 @@
     /* Solo anfitrión: */
     seats: [],                 /* [{id,name,kind:host|guest|bot,connected}] */
     game: null,
-    /* guided: primera partida guiada, activada por defecto en
-       cada sala nueva; no se guarda entre salas. */
-    settings: { hostPlays: true, guided: true, voice: true,
+    settings: { hostPlays: true, voice: true,
                 ambient: ambient.isEnabled(),
                 debateSeconds: Number(read(LS_DEBATE)) || config.TIMERS.debateDefault,
                 valleVivo: read(LS_VALLE) !== "0",
                 pace: config.PACES[read(LS_PACE)] ? read(LS_PACE) : "normal" },
-    displayAnnouncement: ""
+    displayAnnouncement: "",
+    overStage: null /* anuncio|roles en la pantalla final */
   };
   store(LS_ID, A.playerId);
   /* Entrada solo con código: se dicta en la mesa y cada uno lo
@@ -76,8 +75,29 @@
   var timers = {
     phase: null, debateWarning: null, heartbeat: null, sync: null,
     presence: null, hello: null, ping: null, hostWatch: null,
-    bots: {}, toast: null, gate: null, deferred: null
+    bots: {}, toast: null, gate: null, deferred: null, syncHold: null,
+    overReveal: null
   };
+  /* Revelación retenida hasta que su clip empieza a sonar: la
+     imagen espera al audio, nunca al revés. Mientras tanto no se
+     difunde la fase nueva (ni la sincronización periódica). */
+  var heldSync = null; /* {token, phase} */
+  var heldSyncSeq = 0;
+  var DEATH_CLIPS = ["votacion-eliminado", "no-ha-despertado-brutal",
+    "ultimas-palabras-foco", "ultimas-maldice", "ultimas-bendice",
+    "ultimas-acusa", "ultimas-calla", "carta-se-gira",
+    "identidad-sellada", "identidad-revelada", "cazador-dispara",
+    "cazador-resultado", "interrogatorio"];
+  function clearHeldSync() {
+    heldSync = null;
+    if (timers.syncHold) { clearTimeout(timers.syncHold); timers.syncHold = null; }
+  }
+  function releaseHeldSync(token) {
+    if (!heldSync || (token && heldSync.token !== token)) return;
+    clearHeldSync();
+    broadcastGame();
+    scheduleBots();
+  }
   var deferredActions = [];    /* completarían la fase durante un clip */
   var gateCapAt = 0;
   var lastSeen = {};           /* anfitrión: playerId -> ts */
@@ -160,7 +180,6 @@
         Math.max(config.MIN_PLAYERS, Math.min(config.MAX_PLAYERS, count))),
       settings: {
         hostPlays: A.settings.hostPlays,
-        guided: A.settings.guided,
         debateSeconds: A.settings.debateSeconds,
         valleVivo: A.settings.valleVivo,
         pace: A.settings.pace
@@ -205,11 +224,12 @@
     view.hostName = A.name;
     view.hostId = A.playerId;
     view.matchId = A.matchId;
+    view.overStage = A.overStage;
     return view;
   }
 
   function broadcastGame() {
-    if (!A.game) return;
+    if (!A.game || heldSync) return;
     syncConnected();
     A.view = hostView();
     if (A.transport) {
@@ -226,6 +246,7 @@
         view.hostName = A.name;
         view.hostId = A.playerId;
         view.matchId = A.matchId;
+        view.overStage = A.overStage;
         A.transport.sendTo(s.id, { t: "view", view: view });
       });
     }
@@ -350,11 +371,43 @@
       (A.game.phase === "dawn" || A.game.phase === "verdict" ||
        A.game.phase === "interrogation" || A.game.phase === "lastwords" ||
        A.game.phase === "cinematic");
+    /* Sincronía audio-imagen en la secuencia de muerte y en la
+       defensa: la pantalla nueva (nombre, últimas palabras, carta
+       girada) no se difunde hasta que su clip empieza a sonar.
+       Los clips de la secuencia se precargan al empezarla. */
+    var syncCues = {
+      dawn: ["dawn"], cinematic: ["cinematic-vote", "cinematic-night",
+        "hunter-result"], lastwords: ["lastwords"],
+      revealcard: ["reveal-card", "sealed", "hunter"],
+      interrogation: ["interrogation"],
+      over: ["victory-pueblo", "victory-lobos"]
+    };
+    var syncIndex = -1;
+    if (phaseChanged && A.settings.voice && A.game && events &&
+        syncCues[A.game.phase] &&
+        (A.game.phase !== "dawn" || A.game.deathsLast.length)) {
+      if (voice.preloadClips) voice.preloadClips(DEATH_CLIPS);
+      events.forEach(function (e, i) {
+        if (syncIndex < 0 && syncCues[A.game.phase].indexOf(e.cue) >= 0 &&
+            !(e.cue === "cinematic-night" && !e.brutal) &&
+            !(e.cue === "hunter-result" && e.cinematic))
+          syncIndex = i;
+      });
+    }
+    var holdToken = 0;
+    if (syncIndex >= 0) {
+      holdToken = ++heldSyncSeq;
+      heldSync = { token: holdToken, phase: A.game.phase };
+    }
     if (events && events.length) {
       A.displayAnnouncement = events.map(function (e) { return e.text; }).join(" ");
       if (bellNow && A.settings.voice && A.settings.ambient) ambient.bell();
       events.forEach(function (e, i) {
-        voice.announce(e, { delayMs: bellNow && i === 0 ? 900 : 0 });
+        voice.announce(e, {
+          delayMs: bellNow && i === 0 ? 900 : 0,
+          onStart: i === syncIndex
+            ? function () { releaseHeldSync(holdToken); } : null
+        });
       });
     }
     if (phaseChanged) {
@@ -380,6 +433,43 @@
         /* El reloj espera a que el narrador termine de hablar. */
         startNarrationGate();
       } else { A.narrationHold = false; stopGate(); }
+    }
+    if (phaseChanged && A.game && A.game.phase === "over") {
+      /* Primero el anuncio en grande; cuando el clip termina (o
+         tras una pausa sin voz), roles y botones. */
+      A.overStage = "anuncio";
+      if (timers.overReveal) clearTimeout(timers.overReveal);
+      var revealDelay = A.settings.voice
+        ? voice.estimatedRemainingMs() + 700 : 2600;
+      var revealRoles = function () {
+        timers.overReveal = null;
+        if (!A.game || A.game.phase !== "over") return;
+        if (A.paused) {
+          timers.overReveal = setTimeout(revealRoles, 1000);
+          return;
+        }
+        A.overStage = "roles";
+        broadcastGame();
+      };
+      timers.overReveal = setTimeout(revealRoles, revealDelay);
+    } else if (phaseChanged && A.game && A.game.phase !== "over") {
+      A.overStage = null;
+    }
+    if (heldSync && heldSync.token === holdToken) {
+      /* Red de seguridad: si el audio no arrancara, la imagen sale
+         igual tras la espera estimada; en pausa, se reprograma. */
+      var safety = function () {
+        timers.syncHold = null;
+        if (!heldSync || heldSync.token !== holdToken) return;
+        if (A.paused) {
+          timers.syncHold = setTimeout(safety, 1000);
+          return;
+        }
+        releaseHeldSync(holdToken);
+      };
+      timers.syncHold = setTimeout(safety,
+        voice.estimatedRemainingMs() + 10000);
+      return;
     }
     broadcastGame();
     scheduleBots();
@@ -492,12 +582,14 @@
                connected: s.connected !== false };
     }), { debateSeconds: A.settings.debateSeconds,
           valleVivo: A.settings.valleVivo,
-          pace: A.settings.pace,
-          guided: A.settings.guided }, Math.random);
+          pace: A.settings.pace }, Math.random);
     if (!created) { toast("No se pudo repartir los roles."); return false; }
     /* Revancha: la narración de la partida anterior no se encadena con
        la bienvenida de la nueva. */
     voice.stop();
+    clearHeldSync();
+    A.overStage = null;
+    if (timers.overReveal) { clearTimeout(timers.overReveal); timers.overReveal = null; }
     deferredActions = [];
     A.paused = false;
     A.pausedRemainingMs = 0;
@@ -524,6 +616,9 @@
   }
 
   function leaveRoom() {
+    clearHeldSync();
+    A.overStage = null;
+    if (timers.overReveal) { clearTimeout(timers.overReveal); timers.overReveal = null; }
     stopTimers();
     voice.stop();
     ambient.stop();
@@ -558,7 +653,6 @@
     A.role = "host";
     A.code = net.makeCode();
     A.settings.hostPlays = true;
-    A.settings.guided = true; /* mesa nueva: guía activada */
     A.settings.voice = voice.isEnabled();
     A.settings.ambient = ambient.isEnabled();
     A.seats = [{ id: A.playerId, name: A.name, kind: "host", connected: true }];
@@ -908,11 +1002,6 @@
       A.settings.hostPlays = !!value;
       broadcastLobby();
     },
-    setGuided: function (value) {
-      if (A.role !== "host" || A.game) return;
-      A.settings.guided = !!value;
-      broadcastLobby();
-    },
     setVoice: function (value) {
       A.settings.voice = !!value;
       voice.setEnabled(value);
@@ -988,6 +1077,9 @@
     },
     backToLobby: function () {
       if (A.role !== "host") return;
+      clearHeldSync();
+      A.overStage = null;
+      if (timers.overReveal) { clearTimeout(timers.overReveal); timers.overReveal = null; }
       voice.stop();
       A.game = null;
       A.view = null;
@@ -1017,6 +1109,7 @@
          la pausa sin reanudar el clip viejo. */
       A.paused = false;
       A.pausedRemainingMs = 0;
+      clearHeldSync();
       voice.stop();
       deferredActions = [];
       if (timers.deferred) { clearTimeout(timers.deferred); timers.deferred = null; }

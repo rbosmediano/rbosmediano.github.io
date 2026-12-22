@@ -1,4 +1,4 @@
-# Wolf Valley — El juego del lobo · v0.8.6
+# Wolf Valley — El juego del lobo · v0.9.0
 
 Jugar: https://rbosmediano.github.io/wolf-valley/
 
@@ -23,15 +23,16 @@ y el reparto no tiene temporizador: cada uno mira su carta de abajo
 cuando están todos, suena la
 cuenta atrás grabada antes de que caiga la noche. El anfitrión elige
 ritmo Tranquilo / Normal / Rápido. Todos los anuncios públicos
-tienen clip grabado (82 en total, incluida la pregunta de dónde
+tienen clip grabado (81 en total, incluida la pregunta de dónde
 ir al caer la noche en modo mapa).
 
 ## «No todos duermen» (modo principal) y botón Listo
 
 Apagado en el lobby = clásico secuencial con pantalla de dormir.
 Activado, la noche es simultánea y camuflada: nadie cierra los ojos
-ni apaga su pantalla. Todos hacen lo suyo a la vez en tres pasos con
-la misma carcasa visual. El rol se ve una sola vez por pantalla:
+ni apaga su pantalla. Todos hacen lo suyo a la vez en dos pasos
+(mapa y minijuego) con la misma carcasa visual; al terminar el
+minijuego se pasa directo a la resolución del amanecer. El rol se ve una sola vez por pantalla:
 en el reparto manda la carta inferior («Eres X», objetivo, poder y
 casa) y la banda superior queda tapada como «Tu rol», sin abrir
 nada al mantenerla; el «listo» de cada jugador son rasguños de lobo
@@ -40,26 +41,16 @@ mantener el dedo, muestra una sola tarjeta de rol opaca y centrada
 que desaparece al soltar; no se abre donde otra tarjeta ya dice el
 rol (muerte, fin de partida o tu rol ya visible en el tablero).
 
-**Primera partida guiada (v0.8.6):** opción activable al crear la
-sala, el primer ajuste del lobby y activada por defecto en cada
-sala nueva (no se guarda entre salas; en revancha o al volver al
-lobby se conserva lo elegido para esa mesa). Con la guía activada,
-solo en el reparto, la primera noche y el primer día cada fase
-muestra una frase cortísima en grande y centrada que enseña
-jugando (mantén para ver tu rol; en casa a salvo pero sin ayudar,
-fuera tarea y riesgo; completa tu tarea y toca «Tarea terminada»;
-amanecer; elige cómo buscar pistas; muestra tu prueba o
-guárdatela; sospechar solo marca; acusar hace que hable y se vote;
-escuchad al acusado; vota a quien creas lobo), también dentro de
-los overlays de amanecer con muerte, muerte y dormir del clásico.
-La frase es pública e igual para todos —no depende del rol—, así
-que no rompe el camuflaje nocturno; el consejo privado de cada rol
-solo se ve dentro de la tarjeta que se mantiene pulsada. Sin
-temporizadores nuevos y sin bloquear botones. Desde la segunda
-noche desaparece sola; apagada, la partida es exactamente la de
-siempre. Las frases viven en `config.guideText` (puras, probables
-desde Node) y el ajuste viaja en la vista de cada jugador
-(`settings.guided`).
+**Todo más sencillo (v0.9.0):** sala de espera con filas alineadas
+(avatar, nombre, insignia Anfitrión/Narrador y «Quitar» a la
+derecha; la lista hace scroll interno y «Empezar» siempre se ve) y
+ajustes como filas uniformes con interruptor propio del juego, en
+su zona con scroll interno. Sin guía y sin pantalla de espera al
+final de la noche. Cada fase del día hace una sola pregunta:
+«¿De quién sospechas?», «¿A quién acusas?» (botón «Acusar» en la
+tarjeta marcada) y «¿A quién votas?». Las pruebas solo se ven en
+su ronda por turnos, nunca sobre acusar, la defensa o votar. Cada
+pista dice en una frase qué se ve y qué se deduce de ella.
 
 **Botón Listo.** De día (investigación y su resultado, debate,
 acusación, votación y veredicto), cuando termina la narración o el
@@ -70,7 +61,7 @@ todos. El amanecer sin muertes no tiene temporizador: solo «Listo».
 La ronda de pruebas tampoco tiene reloj. El anfitrión puede forzar
 el avance desde su consola. El pase automático queda solo donde
 hace falta: fin de la noche, tope de seguridad del minijuego,
-último movimiento de 10 s, cuenta atrás, amanecer con muerte
+cuenta atrás, amanecer con muerte
 (nombre enorme a pantalla completa y avance tras su barra) y
 secuencias cinematográficas (últimas palabras con su barra, carta
 revelada una sola vez a pantalla completa y sin parpadeo; si la
@@ -86,13 +77,19 @@ para terminar; los demás ven que está hablando.
   Después, movimiento privado: Vidente
   (Identidad/Rastro), Protector (Persona/Lugar), Bruja (preparar
   veneno y decidir si salvaría si atacan a alguien), manada (vota el
-  sabotaje), fantasma (susurro o tarea). Aldeano y Cazador ya no
-  vigilan a nadie. Confirmación manteniendo el dedo sobre la luna.
+  sabotaje). Aldeano y Cazador ya no vigilan a nadie. **Los
+  muertos no eligen dónde ir:** ven la misma carcasa nocturna con
+  su luna de espera, sin mapa ni lugar, y de noche juegan el
+  minijuego de dormir sin sumar tarea; de día pueden susurrar una
+  vez en el debate. Confirmación manteniendo el dedo sobre la luna.
 - **Minijuego (sin duración fija):** misma carcasa para todos y un
   objetivo claro completable en unos **15-25 s** (dormir incluido).
-  Dormir es siempre respirar con la luna. Cada lugar tiene **dos
-  minijuegos** que se alternan por noche (faroles/banderines,
-  cubos/polea, monedas/báscula, velas/campana, rueda/sacos).
+  Dormir es siempre respirar con la luna. Cada lugar tiene
+  **cuatro minijuegos** (Plaza: faroles, banderines, barrer,
+  farolillos; Pozo: cubos, polea, gotas, nudos; Mercado: monedas,
+  báscula, manzanas podridas, cajas; Iglesia: velas, campana,
+  vidrieras, incensario; Molino: rueda, sacos, piedras, muela) y
+  la rotación evita repetir el de anoche a la misma persona.
   Completar es completar, sin rondas extra: al llegar al objetivo
   aparece enseguida el botón grande **«Tarea terminada»**; al
   tocarlo, espera tranquila e igual para todos con «X de Y listos»
@@ -109,8 +106,8 @@ para terminar; los demás ven que está hablando.
   no-lobos vivos tienen que completar su tarea en un lugar **esa
   misma noche** para que el sabotaje intentado esa noche fracase.
   Cada tarea completada suma **1**; dormir en casa, dejarla a
-  medias o el lobo fingiendo suma **0**. El fantasma del pueblo que
-  ya existía suma 1 si completa su tarea fantasma. El progreso
+  medias o el lobo fingiendo suma **0**; los muertos tampoco
+  suman. El progreso
   **no se acumula**: cada noche empieza en 0 y el objetivo se
   recalcula con los no-lobos vivos al caer la noche
   (`config.taskGoalFor`: no-lobos vivos menos 1, mínimo 2; 2 con 3
@@ -150,12 +147,10 @@ para terminar; los demás ven que está hablando.
   amanecer suena «Alguien casi fue atacado… El lobo falló». Máximo
   una muerte de lobo por noche; quien sobreviva en el lugar recibe
   pista de testigo.
-- **Último movimiento (10 s):** nadie puede hacer nada, solo
-  esperar, con pantalla tranquila igual para todos. Lo privado se
-  muestra en pasivo: la Vidente ve su resultado y la Bruja si
-  atacaron a alguien (su decisión ya la tomó en Medianoche: si
-  preparó el veneno se usa, y si dijo que salvaría, salva sin saber
-  a quién hasta el amanecer).
+- **Directo al amanecer:** al terminar todos su minijuego (o al
+  llegar el tope), la noche se resuelve sin pantalla intermedia.
+  La visión de la Vidente se lee en privado en el amanecer; la
+  Bruja ve el resultado en los hechos del amanecer.
 - **Narración sin repeticiones:** la noche suena una sola vez (el
   clip ya dice «pero no todos»; no se añade «no todos duermen») y en
   modo mapa le sigue en la misma cola «Elegís dónde iréis...
@@ -169,16 +164,20 @@ para terminar; los demás ven que está hablando.
 - **Pruebas por turnos:** antes del debate y sin temporizador, por
   orden de jugadores: en tu turno eliges «Mostrar mi prueba» (se ve
   en grande en todos los móviles y tú tocas Continuar) o
-  «Guardármela». Todos pasan, tengan prueba o no. El sabotaje de
+  «Guardármela». Todos pasan, tengan prueba o no. Es el único
+  momento en que las pruebas se ven: nunca sobre acusar, la
+  defensa del acusado o votar (la vista privada ni siquiera lleva
+  la prueba presentada fuera de esta ronda). El sabotaje de
   mercado lo impide ese día: «Hoy no hay ronda de pruebas».
-- **Sospechar ≠ acusar ≠ votar:** en el **debate** se habla y se
-  sospecha: cada vivo marca a **una sola persona** como sospechosa
-  y en su tarjeta se lee «X personas sospechan» (en la tuya, «de
-  ti»). Sin puntos ni fichas ocultas. Sospechar no elimina a nadie.
-  En **Acusar** llevas a una persona a defenderse y ser votada:
-  solo una, y tu marca se mueve a ella al instante. Con 2 o más
-  acusaciones y sola en cabeza, habla sin tiempo; después, en
-  **Votar**, se elige a quién eliminar.
+- **Sospechar ≠ acusar ≠ votar:** tres pantallas, una pregunta en
+  cada una. «¿De quién sospechas?»: tocar una tarjeta marca a esa
+  persona (una sola marca por jugador; tocar otra la mueve) y en
+  la tarjeta se lee «1 sospecha» / «2 sospechan». «¿A quién
+  acusas?»: la tarjeta marcada lleva su botón «Acusar»; con 2 o
+  más acusaciones y sola en cabeza, esa persona se defiende sin
+  tiempo. «¿A quién votas?»: tarjetas grandes y confirmar. La
+  rejilla de 12 cabe entera en un iPhone normal, sin aviso de
+  deslizar.
 - **Muerte cinematográfica e identidad sellada:** campana, nombre
   en grande, últimas palabras a pantalla completa con barra de
   tiempo y poder claro (Maldecir: hoy/mañana no podrá acusar;
@@ -188,6 +187,18 @@ para terminar; los demás ven que está hablando.
   vez por muerte: las difusiones repetidas no la reinician. Si la
   muerte termina la partida (p. ej. cae el último lobo) no hay
   últimas palabras: directo a la victoria.
+- **Muerte sin parpadeo y en sincronía:** la tarjeta de muerte
+  (amanecer, nombre, últimas palabras, carta girada) es un solo
+  nodo estable por muerte que se parchea en sitio con cada
+  difusión; las animaciones no se repiten. La pantalla de cada
+  paso no se difunde hasta que su clip empieza a sonar (los clips
+  de la secuencia se precargan al empezarla): la carta se gira
+  cuando suena «Y su carta… se gira», no antes. Igual en la
+  defensa del acusado.
+- **Fin de partida:** anuncio en grande a pantalla completa
+  («¡Gana el pueblo!» / «¡Ganan los lobos!») con su clip; después,
+  quién era quién y los botones «Revancha» y «Volver al lobby»
+  (solo anfitrión). No se vuelve al tablero de la partida.
 - **Menú, Novedades y Cómo jugar:** menú simple (Crear sala /
   Unirse / Cómo jugar), novedades en frases cortas y cómo jugar en
   tarjetas suaves paso a paso.
@@ -209,17 +220,18 @@ assets/
                             fuera de ventanas ni pull-to-refresh.
     components.css          Botones grandes, campos, pasos visuales,
                             chips, insignias, modales y toast.
-    screens.css             Portada con pasos y lobby presencial con
-                            código enorme y ajustes del anfitrión.
+    screens.css             Portada y lobby: filas de jugadores
+                            alineadas, ajustes uniformes con
+                            interruptor propio y «Empezar» fijo.
     game.css                Partida: banda de rol siempre arriba,
                             tablero en rejilla, mapa ilustrado del
                             valle, minijuegos, investigación, pruebas,
                             muerte cinematográfica y hoja del
                             anfitrión. Sin scroll fuera de ventanas.
   audio/
-    narration/              82 clips MP3 mono de la narración grabada:
+    narration/              81 clips MP3 mono de la narración grabada:
                             bienvenida, roles, cuenta atrás, noches
-                            1–12 y genérica, mapa nocturno y madrugada,
+                            1–12 y genérica, mapa nocturno,
                             despertar/dormir de cada rol (solo modo
                             clásico), amaneceres, quien no ha
                             despertado (y variante brutal),
@@ -232,16 +244,16 @@ assets/
                             fallida, testigo, interrogatorio, debate,
                             votación, Cazador, finales y prueba de voz.
                             Sin nombres de jugadores.
-    narration-data/         Los mismos 82 clips, uno por archivo
+    narration-data/         Los mismos 81 clips, uno por archivo
                             .js codificado en base64: es lo que el
                             navegador del anfitrión descarga y
                             decodifica para reproducir (los
                             invitados nunca bajan el audio). El
                             .mp3 queda como respaldo.
   js/
-    config.js               Roles, objetivos y consejos, frases de la
-                            primera partida guiada, reparto, lugares del
-                            valle, estilos de caza, sabotajes,
+    config.js               Roles, objetivos, reparto, lugares del
+                            valle con sus 4 tareas, estilos de caza,
+                            sabotajes,
                             investigaciones, poderes de últimas
                             palabras, temporizadores y nombres de bots.
     audio-data.js           Carga y decodifica los clips de
@@ -284,7 +296,7 @@ assets/
                             y chips de composición.
     minigames.js            Minijuegos nocturnos con la misma carcasa
                             y objetivo de 15-25 s: dormir (respirar
-                            con la luna), dos tareas por lugar y caza
+                            con la luna), cuatro tareas por lugar y caza
                             del lobo. Al completar aparece «Tarea
                             terminada»; el tope de seguridad lo da
                             por terminado tal como esté. Estado propio
@@ -331,14 +343,15 @@ real igualmente. Reglas y constantes viven en un solo sitio
   en partida permite pausar/reanudar, repetir el anuncio, dar +30 s,
   encender/apagar la voz, saltar la fase y terminar la partida.
 - La pantalla de partida no hace scroll fuera de ventanas internas
-  (mano de pruebas, acción, modales): el tablero en rejilla no se
+  (acción, modales): el tablero en rejilla no se
   mueve al cambiar de fase ni al votar. La rejilla de jugadores se
   adapta al alto de cada fase (densidades en game.css, medición en
-  ui.js) para encajar entera de 4 a 12; solo si ni en mínimo cabe
-  hace scroll interno con aviso visible. Arrastrar hacia abajo no
+  ui.js) para encajar entera de 4 a 12 en un iPhone normal.
+  Arrastrar hacia abajo no
   recarga: shell fijo, overscroll bloqueado y gesto táctil frenado
-  fuera de los scrolls internos reales. Solo hacen scroll el lobby,
-  la portada y los modales, conservando su posición al re-renderizar.
+  fuera de los scrolls internos reales. Solo hacen scroll la lista
+  de jugadores, los ajustes, la portada y los modales, conservando
+  su posición al re-renderizar.
 - ID de jugador persistente en el dispositivo: si un invitado recarga,
   recupera su asiento y su rol. El anfitrión debe mantener la página
   abierta; si se desconecta, los demás ven la partida en pausa.

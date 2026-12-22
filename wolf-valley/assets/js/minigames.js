@@ -1,14 +1,15 @@
 /* Wolf Valley — minijuegos nocturnos estilo Among Us.
    Todos ocupados a la vez y con la misma carcasa visual (camuflaje):
    dormir en casa es siempre el mismo minijuego tranquilo (respirar
-   con la luna); cada lugar público tiene dos tareas que se alternan
-   por noche; el lobo caza con un minijuego cuya dificultad
+   con la luna); cada lugar público tiene cuatro tareas y el motor
+   evita repetir la de anoche a la misma persona; el lobo caza con
+   un minijuego cuya dificultad
    depende de la situación (presa sola: zona ancha y garra lenta;
    testigos o estilo brutal: zona estrecha y garra rápida), según
    el modelo compartido de config.huntDifficulty.
 
-   v0.8.1: cada minijuego tiene un objetivo claro completable en
-   unos 15-25 s (dormir incluido; la caza, al conseguirla o
+   Cada minijuego tiene un objetivo claro completable en unos
+   15-25 s (dormir incluido; la caza, al conseguirla o
    fallarla). Completar es completar: sin rondas extra obligatorias.
    Al llegar al objetivo el juego se congela y aparece enseguida el
    botón grande «Tarea terminada»; al tocarlo avisa con
@@ -44,41 +45,84 @@
      15-25 s jugando normal: al llegar, la tarea/caza queda
      conseguida y aparece «Tarea terminada» al instante. */
   var GOALS = {
-    dormir: 7, plaza: 18, plaza2: 4, pozo: 8, pozo2: 10,
-    mercado: 3, mercado2: 8, iglesia: 4, iglesia2: 10,
-    molino: 12, molino2: 18, caza: 8
+    dormir: 7,
+    plaza: 18, plaza2: 4, plaza3: 16, plaza4: 9,
+    pozo: 8, pozo2: 10, pozo3: 16, pozo4: 4,
+    mercado: 3, mercado2: 8, mercado3: 14, mercado4: 16,
+    iglesia: 4, iglesia2: 10, iglesia3: 16, iglesia4: 7,
+    molino: 12, molino2: 18, molino3: 14, molino4: 9,
+    caza: 8
   };
   var GOAL_LABEL = {
-    dormir: "Respiraciones", plaza: "Faroles", plaza2: "Rondas",
-    pozo: "Cubos", pozo2: "Tirones", mercado: "Rondas",
-    mercado2: "Pesadas", iglesia: "Rondas", iglesia2: "Campanadas",
-    molino: "Vueltas", molino2: "Sacos", caza: "Zarpazos"
+    dormir: "Respiraciones",
+    plaza: "Faroles", plaza2: "Rondas", plaza3: "Montones",
+    plaza4: "Farolillos",
+    pozo: "Cubos", pozo2: "Tirones", pozo3: "Gotas", pozo4: "Rondas",
+    mercado: "Rondas", mercado2: "Pesadas", mercado3: "Podridas",
+    mercado4: "Cajas",
+    iglesia: "Rondas", iglesia2: "Campanadas", iglesia3: "Vidrieras",
+    iglesia4: "Brasas",
+    molino: "Vueltas", molino2: "Sacos", molino3: "Piedras",
+    molino4: "Ajustes", caza: "Zarpazos"
   };
   var DONE_TEXT = {
-    dormir: "Duermes en paz. Objetivo completado.",
-    plaza: "Plaza iluminada. Objetivo completado.",
-    plaza2: "Banderines colgados. Objetivo completado.",
-    pozo: "Cubos llenos. Objetivo completado.",
-    pozo2: "Cubo arriba. Objetivo completado.",
-    mercado: "Monedas ordenadas. Objetivo completado.",
-    mercado2: "Mercancía pesada. Objetivo completado.",
-    iglesia: "Velas encendidas. Objetivo completado.",
-    iglesia2: "Campanas al vuelo. Objetivo completado.",
-    molino: "Grano molido. Objetivo completado.",
-    molino2: "Sacos guardados. Objetivo completado.",
+    dormir: "Duermes en paz.",
+    plaza: "Plaza iluminada.", plaza2: "Banderines colgados.",
+    plaza3: "Plaza barrida.", plaza4: "Farolillos colgados.",
+    pozo: "Cubos llenos.", pozo2: "Cubo arriba.",
+    pozo3: "Gotas recogidas.", pozo4: "Cuerda atada.",
+    mercado: "Monedas ordenadas.", mercado2: "Mercancía pesada.",
+    mercado3: "Manzanas apartadas.", mercado4: "Cajas cargadas.",
+    iglesia: "Velas encendidas.", iglesia2: "Campanas al vuelo.",
+    iglesia3: "Vidrieras limpias.", iglesia4: "Incensario listo.",
+    molino: "Grano molido.", molino2: "Sacos guardados.",
+    molino3: "Grano limpio.", molino4: "Muela ajustada.",
     caza: "La garra acierta: caza conseguida."
+  };
+  /* Una instrucción corta por minijuego; el objetivo ya se ve en
+     la barra de progreso. */
+  var INSTRUCTION = {
+    dormir: "Mantén la luna y suelta en la zona verde.",
+    plaza: "Toca el farol que se enciende.",
+    plaza2: "Memoriza el orden de los banderines.",
+    plaza3: "Toca el montón de hojas que brilla.",
+    plaza4: "Toca cuando el farolillo pase por la zona dorada.",
+    pozo: "Mantén para llenar el cubo y suelta en la zona verde.",
+    pozo2: "Toca para tirar de la polea en la zona verde.",
+    pozo3: "Toca la gota que brilla.",
+    pozo4: "Memoriza el orden de los nudos.",
+    mercado: "Memoriza el orden de las monedas.",
+    mercado2: "Mantén para cargar la báscula y suelta en la zona verde.",
+    mercado3: "Toca la manzana podrida.",
+    mercado4: "Toca la caja que brilla.",
+    iglesia: "Mira qué velas se encienden.",
+    iglesia2: "Toca para hacer sonar la campana en la zona dorada.",
+    iglesia3: "Toca la vidriera que brilla.",
+    iglesia4: "Mantén para avivar las brasas y suelta en la zona verde.",
+    molino: "Arrastra en círculo para girar la rueda.",
+    molino2: "Toca el saco que brilla.",
+    molino3: "Toca la piedra entre el grano.",
+    molino4: "Toca cuando la muela pase por la zona verde.",
+    caza: "Toca para dar el zarpazo en la zona roja."
   };
 
   function isSequence(kind) {
-    return kind === "mercado" || kind === "iglesia" || kind === "plaza2";
+    return ["mercado", "iglesia", "plaza2", "pozo4"].indexOf(kind) >= 0;
   }
   function isHold(kind) {
-    return kind === "dormir" || kind === "pozo" || kind === "mercado2";
+    return ["dormir", "pozo", "mercado2", "iglesia4"].indexOf(kind) >= 0;
   }
   function isTiming(kind) {
-    return kind === "caza" || kind === "pozo2" || kind === "iglesia2";
+    return ["caza", "pozo2", "iglesia2", "plaza4", "molino4"]
+      .indexOf(kind) >= 0;
   }
-  function isTap(kind) { return kind === "plaza" || kind === "molino2"; }
+  function isTap(kind) {
+    return ["plaza", "plaza3", "pozo3", "mercado4", "iglesia3", "molino2"]
+      .indexOf(kind) >= 0;
+  }
+  function isChoice(kind) {
+    return kind === "mercado3" || kind === "molino3";
+  }
 
   function seqLength(kind, round) {
     var base = kind === "mercado" ? 4 : 3;
@@ -132,53 +176,30 @@
 
   function newState(kind, difficulty) {
     var st = {
-      t: 0, status: "",
+      t: 0, status: INSTRUCTION[kind] || "Completa tu tarea.",
       progress: 0, goalDone: false, finished: false, reported: false,
-      holding: false, pointerId: null, result: null
+      holding: false, pointerId: null, result: null, misses: 0
     };
-    if (kind === "dormir") {
+    if (kind === "caza" && huntParams(difficulty).phrase)
+      st.status = huntParams(difficulty).phrase + " " + st.status;
+    if (isHold(kind)) {
       st.value = 0; st.zone = holdZone(kind, 0);
-      st.status = "Mantén pulsada la luna y suelta en la zona verde. " +
-        "Objetivo: " + GOALS.dormir + " respiraciones.";
-    } else if (kind === "pozo" || kind === "mercado2") {
-      st.value = 0; st.zone = holdZone(kind, 0);
-      st.status = kind === "pozo"
-        ? "Mantén para llenar el cubo y suelta en la zona verde. Objetivo: " +
-          GOALS.pozo + " cubos."
-        : "Mantén para cargar la báscula y suelta en la zona verde. Objetivo: " +
-          GOALS.mercado2 + " pesadas.";
     } else if (isSequence(kind)) {
       st.round = 0; st.phase = "show"; st.phaseT = 0;
       st.showIdx = -1; st.inputIdx = 0;
       st.sequence = makeSequence(kind, 0);
-      st.status = kind === "mercado"
-        ? "Memoriza el orden de las monedas… Objetivo: " + GOALS.mercado + " rondas."
-        : kind === "plaza2"
-          ? "Memoriza el orden de los banderines… Objetivo: " + GOALS.plaza2 + " rondas."
-          : "Mira qué velas se encienden… Objetivo: " + GOALS.iglesia + " rondas.";
     } else if (isTap(kind)) {
-      st.lit = -1; st.litLeft = 0; st.spawnLeft = 0.25; st.misses = 0;
-      st.status = kind === "plaza"
-        ? "Toca el farol que se enciende. Objetivo: " + GOALS.plaza + "."
-        : "Toca el saco que brilla. Objetivo: " + GOALS.molino2 + ".";
+      st.lit = -1; st.lastLit = -1; st.litLeft = 0; st.spawnLeft = 0.25;
+    } else if (isChoice(kind)) {
+      st.choiceTarget = Math.floor(Math.random() * 6);
+      st.choiceWait = 0;
     } else if (kind === "molino") {
       st.angle = 0; st.total = 0; st.velocity = 0;
       st.lastPointerAngle = null; st.wheelMoved = 0;
       st.lastTurns = 0;
-      st.status = "Arrastra en círculo para girar la rueda. Objetivo: " + GOALS.molino + " vueltas.";
     } else if (isTiming(kind)) {
-      st.hits = 0; st.misses = 0; st.pos = 0; st.dir = 1;
+      st.hits = 0; st.pos = 0; st.dir = 1;
       st.zone = timingZone(kind, 0, difficulty); st.pauseLeft = 0;
-      st.status = kind === "caza"
-        ? (huntParams(difficulty).phrase
-            ? huntParams(difficulty).phrase + " " : "") +
-          "Toca para dar el zarpazo en la zona roja: " + GOALS.caza +
-          " aciertos antes de 4 fallos."
-        : kind === "pozo2"
-          ? "Toca para tirar de la polea en la zona verde. Objetivo: " +
-            GOALS.pozo2 + "."
-          : "Toca para hacer sonar la campana en la zona dorada. Objetivo: " +
-            GOALS.iglesia2 + ".";
     }
     return st;
   }
@@ -267,7 +288,9 @@
           ? Math.max(2.3, 3.4 - st.progress * 0.12)
           : kind === "pozo"
             ? Math.max(1.7, 2.9 - st.progress * 0.1)
-            : Math.max(1.9, 3.1 - st.progress * 0.1);
+            : kind === "iglesia4"
+              ? Math.max(1.8, 3.0 - st.progress * 0.1)
+              : Math.max(1.9, 3.1 - st.progress * 0.1);
         st.value = clamp(st.value + dt / fillSeconds, 0, 1);
         if (st.value >= 1) {
           st.holding = false; st.value = 0;
@@ -275,7 +298,9 @@
             ? "Demasiado aire. Suelta antes, en la zona verde."
             : kind === "pozo"
               ? "¡Se desborda! Suelta en la zona verde."
-              : "¡Demasiado peso! Suelta en la zona verde.";
+              : kind === "iglesia4"
+                ? "Demasiado humo. Suelta en la zona verde."
+                : "¡Demasiado peso! Suelta en la zona verde.";
         }
       }
     } else if (isSequence(kind)) {
@@ -293,7 +318,9 @@
               ? "Ahora toca las monedas en ese orden."
               : kind === "plaza2"
                 ? "Ahora cuelga los banderines en ese orden."
-                : "Ahora enciende las velas en ese orden.";
+                : kind === "pozo4"
+                  ? "Ahora ata los nudos en ese orden."
+                  : "Ahora enciende las velas en ese orden.";
           }
         }
       }
@@ -312,9 +339,18 @@
         if (st.litLeft <= 0) {
           st.lit = -1; st.spawnLeft = 0.4;
           st.misses += 1;
-          st.status = kind === "plaza"
-            ? "Ese farol se apagó. Sigue con el siguiente."
-            : "Ese saco se cayó. Sigue con el siguiente.";
+          st.status = "Se te escapó. Toca el siguiente que brille.";
+        }
+      }
+    } else if (isChoice(kind)) {
+      if (st.choiceWait > 0) {
+        st.choiceWait -= dt;
+        if (st.choiceWait <= 0) {
+          var nextChoice = Math.floor(Math.random() * 6);
+          if (nextChoice === st.lastChoice)
+            nextChoice = (nextChoice + 1 + Math.floor(Math.random() * 5)) % 6;
+          st.choiceTarget = nextChoice;
+          st.status = INSTRUCTION[kind];
         }
       }
     } else if (kind === "molino") {
@@ -330,7 +366,7 @@
       } else {
         var speed = kind === "caza"
           ? huntSpeed(st.hits, active.difficulty)
-          : kind === "pozo2"
+          : kind === "pozo2" || kind === "molino4"
             ? Math.min(0.95, 0.48 + st.hits * 0.05)
             : Math.min(1.05, 0.55 + st.hits * 0.06);
         st.pos += st.dir * speed * dt;
@@ -365,15 +401,17 @@
       bumpProgress();
       if (st.finished) { paint(); return; }
       st.status = perfect
-        ? "¡En el centro! " + progressText() + "."
+        ? "¡En el centro! Otra vez."
         : kind === "dormir" ? "Bien. Otra respiración con la luna."
           : kind === "pozo" ? "Cubo lleno. Otro más."
+          : kind === "iglesia4" ? "Brasa justa. Otra más."
           : "Peso justo. Otra pesada.";
       st.zone = holdZone(kind, st.progress);
     } else {
       st.status = kind === "dormir"
         ? "Suelta dentro de la zona verde."
         : kind === "pozo" ? "Se derrama. Suelta en la zona verde."
+        : kind === "iglesia4" ? "Humo flojo. Suelta en la zona verde."
         : "Peso mal. Suelta en la zona verde.";
     }
     st.value = 0;
@@ -411,14 +449,31 @@
     if (index === st.lit) {
       st.lit = -1; st.spawnLeft = 0.4;
       bumpProgress();
-      if (!st.finished)
-        st.status = (kind === "plaza" ? "Farol encendido: " : "Saco recogido: ") +
-          progressText() + ".";
+      if (!st.finished) st.status = "Bien. Espera al siguiente.";
     } else {
       st.misses += 1;
-      st.status = kind === "plaza"
-        ? "Ese farol no brillaba. Toca el encendido."
-        : "Ese saco no brilla. Toca el que brilla.";
+      st.status = "Ese no brilla. Toca el que brilla.";
+    }
+    paint();
+  }
+
+  function tapChoice(index) {
+    var st = active.state, kind = active.kind;
+    if (st.finished || st.choiceWait > 0 || st.choiceTarget < 0) return;
+    if (index === st.choiceTarget) {
+      st.lastChoice = st.choiceTarget;
+      st.choiceTarget = -1;
+      st.choiceWait = 0.65;
+      bumpProgress();
+      if (!st.finished)
+        st.status = kind === "mercado3"
+          ? "Podrida fuera. Busca la siguiente."
+          : "Piedra fuera. Busca la siguiente.";
+    } else {
+      st.misses += 1;
+      st.status = kind === "mercado3"
+        ? "Esa manzana está buena. Busca la podrida."
+        : "Eso es grano. Busca la piedra.";
     }
     paint();
   }
@@ -476,27 +531,30 @@
         '<span class="mg-moon-ring"></span>' +
         '<span class="mg-moon-face">☾</span></button>';
     }
-    if (kind === "pozo" || kind === "mercado2") {
-      var isScale = kind === "mercado2";
-      return '<button type="button" class="mg-bucket' +
-        (isScale ? " mg-scale" : "") + '" data-mg="hold" ' +
-        'aria-label="' + (isScale
-          ? "Mantén para cargar la báscula y suelta en la zona verde"
-          : "Mantén para llenar el cubo y suelta en la zona verde") + '">' +
-        '<span class="mg-water' + (isScale ? " mg-load" : "") + '"></span>' +
+    if (kind === "pozo" || kind === "mercado2" || kind === "iglesia4") {
+      var skin = kind === "mercado2" ? " mg-scale"
+        : kind === "iglesia4" ? " mg-incense" : "";
+      var label = kind === "mercado2" ? "Báscula"
+        : kind === "iglesia4" ? "Incensario" : "Cubo";
+      return '<button type="button" class="mg-bucket' + skin +
+        '" data-mg="hold" aria-label="' + esc(INSTRUCTION[kind]) + '">' +
+        '<span class="mg-water' +
+        (kind === "mercado2" ? " mg-load" : "") + '"></span>' +
         '<span class="mg-zone"></span>' +
-        '<span class="mg-bucket-label">' +
-        (isScale ? "Báscula" : "Cubo") + "</span></button>";
+        '<span class="mg-bucket-label">' + label + "</span></button>";
     }
-    if (kind === "mercado" || kind === "plaza2") {
+    if (kind === "mercado" || kind === "plaza2" || kind === "pozo4") {
+      var seqSkin = kind === "plaza2" ? " mg-flags"
+        : kind === "pozo4" ? " mg-knots" : "";
+      var seqName = kind === "plaza2" ? "Banderín "
+        : kind === "pozo4" ? "Nudo " : "Moneda ";
       return '<div class="mg-sequence" aria-hidden="true"></div>' +
-        '<div class="mg-symbols' + (kind === "plaza2" ? " mg-flags" : "") +
-        '">' + SYMBOLS.map(function (sym, i) {
+        '<div class="mg-symbols' + seqSkin + '">' +
+        SYMBOLS.map(function (sym, i) {
           return '<button type="button" class="mg-symbol' +
             (kind === "plaza2" ? " mg-flag" : "") +
             '" data-mg="symbol" data-i="' + i + '" aria-label="' +
-            (kind === "plaza2" ? "Banderín " : "Moneda ") + sym + '">' +
-            sym + "</button>";
+            seqName + sym + '">' + sym + "</button>";
         }).join("") + "</div>";
     }
     if (kind === "iglesia") {
@@ -507,14 +565,26 @@
       }).join("") + "</div>";
     }
     if (isTap(kind)) {
-      var sack = kind === "molino2";
-      return '<div class="mg-lanterns' + (sack ? " mg-sacks" : "") + '">' +
+      var tapSkin = {
+        plaza: ["", "Farol"], plaza3: [" mg-leaves", "Montón"],
+        pozo3: [" mg-drops", "Gota"], mercado4: [" mg-crates", "Caja"],
+        iglesia3: [" mg-panes", "Vidriera"], molino2: [" mg-sacks", "Saco"]
+      }[kind];
+      return '<div class="mg-lanterns' + tapSkin[0] + '">' +
         [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) {
-          return '<button type="button" class="mg-lantern' +
-            (sack ? " mg-sack" : "") + '" data-mg="lantern" data-i="' + i +
-            '" aria-label="' + (sack ? "Saco " : "Farol ") + (i + 1) + '">' +
-            '<span class="mg-lantern-glass' +
-            (sack ? " mg-sack-body" : "") + '"></span></button>';
+          return '<button type="button" class="mg-lantern" ' +
+            'data-mg="lantern" data-i="' + i + '" aria-label="' +
+            tapSkin[1] + " " + (i + 1) + '">' +
+            '<span class="mg-lantern-glass"></span></button>';
+        }).join("") + "</div>";
+    }
+    if (isChoice(kind)) {
+      var choiceName = kind === "mercado3" ? "Manzana" : "Grano";
+      return '<div class="mg-choices mg-choices-' + kind + '">' +
+        [0, 1, 2, 3, 4, 5].map(function (i) {
+          return '<button type="button" class="mg-choice" ' +
+            'data-mg="choice" data-i="' + i + '" aria-label="' +
+            choiceName + " " + (i + 1) + '"><span></span></button>';
         }).join("") + "</div>";
     }
     if (kind === "molino") {
@@ -524,14 +594,13 @@
         '<span class="mg-hub"></span></div>';
     }
     if (isTiming(kind)) {
-      var label = kind === "caza" ? "¡Zarpazo!"
-        : kind === "pozo2" ? "¡Tira de la polea!" : "¡Campanada!";
-      var aria = kind === "caza"
-        ? "Toca para dar el zarpazo en la zona roja"
-        : kind === "pozo2" ? "Toca para tirar de la polea en la zona verde"
-        : "Toca para hacer sonar la campana en la zona dorada";
+      var label = {
+        caza: "¡Zarpazo!", pozo2: "¡Tira de la polea!",
+        iglesia2: "¡Campanada!", plaza4: "¡Cuelga el farolillo!",
+        molino4: "¡Ajusta la muela!"
+      }[kind];
       return '<button type="button" class="mg-hunt mg-timing-' + kind +
-        '" data-mg="strike" aria-label="' + aria + '">' +
+        '" data-mg="strike" aria-label="' + esc(INSTRUCTION[kind]) + '">' +
         '<span class="mg-hunt-track"><span class="mg-hunt-zone"></span>' +
         '<span class="mg-hunt-claw">✦</span></span>' +
         '<span class="mg-hunt-label">' + label + "</span></button>";
@@ -610,8 +679,9 @@
         "deg, var(--line) " + (st.zone[1] * 360) + "deg)";
       if (face) face.style.transform =
         "scale(" + (0.72 + st.value * 0.55).toFixed(3) + ")";
-    } else if (kind === "pozo" || kind === "mercado2") {
-      /* La báscula pinta igual que el cubo: carga y zona. */
+    } else if (kind === "pozo" || kind === "mercado2" ||
+               kind === "iglesia4") {
+      /* Cubo, báscula e incensario pintan igual: carga y zona. */
       var water = q(".mg-water"), zone = q(".mg-zone");
       if (water) water.style.height = Math.round(st.value * 100) + "%";
       if (zone) {
@@ -619,7 +689,8 @@
         zone.style.height =
           Math.round((st.zone[1] - st.zone[0]) * 100) + "%";
       }
-    } else if (kind === "mercado" || kind === "plaza2") {
+    } else if (kind === "mercado" || kind === "plaza2" ||
+               kind === "pozo4") {
       var dotsBox = q(".mg-sequence");
       if (dotsBox && dotsBox.children.length !== st.sequence.length) {
         dotsBox.innerHTML = st.sequence.map(function () {
@@ -651,6 +722,15 @@
     } else if (isTap(kind)) {
       qa(".mg-lantern").forEach(function (lantern, i) {
         lantern.classList.toggle("mg-lit", i === st.lit);
+      });
+    } else if (isChoice(kind)) {
+      qa(".mg-choice").forEach(function (choice, i) {
+        var odd = i === st.choiceTarget;
+        choice.classList.toggle("mg-choice-odd", odd);
+        choice.classList.toggle("mg-choice-wait", st.choiceWait > 0);
+        var glyph = choice.querySelector("span");
+        if (glyph) glyph.textContent = kind === "mercado3"
+          ? (odd ? "✕" : "●") : (odd ? "■" : "✦");
       });
     } else if (kind === "molino") {
       var blades = q(".mg-blades");
@@ -720,6 +800,7 @@
       if (action === "hold") active.state.holding = true;
       else if (action === "symbol") tapSymbol(Number(el.dataset.i));
       else if (action === "lantern") tapLantern(Number(el.dataset.i));
+      else if (action === "choice") tapChoice(Number(el.dataset.i));
       else if (action === "strike") strike();
       else if (action === "wheel") {
         active.state.lastPointerAngle = pointerAngle(event);
@@ -771,6 +852,7 @@
       if (action === "hold") active.state.holding = true;
       else if (action === "symbol") tapSymbol(Number(el.dataset.i));
       else if (action === "lantern") tapLantern(Number(el.dataset.i));
+      else if (action === "choice") tapChoice(Number(el.dataset.i));
       else if (action === "strike") strike();
       else if (action === "wheel") {
         active.state.velocity = 520;
@@ -871,6 +953,16 @@
                speed: active.kind === "caza"
                  ? huntSpeed(st.hits || 0, active.difficulty) : null,
                hits: st.hits || 0, misses: st.misses || 0,
+               lit: st.lit == null ? -1 : st.lit,
+               choiceTarget: st.choiceTarget == null ? -1 : st.choiceTarget,
+               choiceWait: st.choiceWait || 0,
+               phase: st.phase || null,
+               sequence: st.sequence ? st.sequence.slice() : null,
+               inputIdx: st.inputIdx || 0,
+               value: st.value == null ? null : st.value,
+               zone: st.zone ? st.zone.slice() : null,
+               pos: st.pos == null ? null : st.pos,
+               pauseLeft: st.pauseLeft || 0,
                result: finalResult() };
     },
     debugFinishAtCap: function () { if (active) finishAtCap(); }

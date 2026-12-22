@@ -61,7 +61,6 @@
     { id: "interrogatorio", file: "interrogatorio.mp3", duration: 4.76, text: "El pueblo señala a alguien. Que hable... y se defienda." },
     { id: "ultimas-palabras", file: "ultimas-palabras.mp3", duration: 3.89, text: "Antes de caer... que diga sus últimas palabras." },
     { id: "noche-movimiento", file: "noche-movimiento.mp3", duration: 4.89, text: "Que nadie hable. Cada uno... haga su movimiento en secreto." },
-    { id: "madrugada", file: "madrugada.mp3", duration: 5.76, text: "La noche se hace más profunda. Aún queda... un último movimiento." },
     { id: "investigacion", file: "investigacion.mp3", duration: 3.94, text: "El pueblo investiga. Buscad... la verdad." },
     { id: "pruebas", file: "pruebas.mp3", duration: 2.08, text: "Que hablen las pruebas." },
     { id: "ultimas-palabras-foco", file: "ultimas-palabras-foco.mp3", duration: 3.94, text: "Silencio. Escuchad sus últimas palabras." },
@@ -156,7 +155,6 @@
         if (event.simultaneous) ids.push("elegid-donde");
         break;
       case "night-game": ids = ["mapa-noche"]; break;
-      case "night2": ids = ["madrugada"]; break;
       case "wake": ids = [roleClip(event.role, true)]; break;
       case "sleep": ids = [roleClip(event.role, false)]; break;
       case "dawn":
