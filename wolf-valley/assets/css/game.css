@@ -80,6 +80,30 @@
 }
 .task-bar > span { display: block; height: 100%; background: var(--ok); }
 
+/* Progreso de tareas en el mapa de noche: una frase y su barra. */
+.tasks-progress {
+  margin: 0; flex: none; text-align: center;
+  padding: 8px 12px; border-radius: 12px;
+  border: 1.5px solid var(--accent); background: var(--panel-2);
+  font-size: 0.94rem; line-height: 1.35;
+}
+.tasks-progress .task-bar {
+  display: block; width: min(280px, 80%); height: 8px;
+  margin: 6px auto 0;
+}
+/* Amanecer con el sabotaje frenado: en grande, sin parpadeos. */
+.tasks-done-banner {
+  margin: 0; text-align: center; color: var(--accent);
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(1.45rem, 6vw, 2.1rem); line-height: 1.15;
+}
+.tasks-done-banner small {
+  display: block; margin-top: 4px;
+  font-family: var(--font-body, inherit); font-weight: 700;
+  font-size: 1rem; color: inherit; opacity: 0.92;
+}
+.death-overlay .tasks-done-banner { color: var(--accent); }
+
 .presented-banner {
   display: flex; gap: 9px; align-items: flex-start; flex: none;
   padding: 9px 11px; border-radius: 12px;
@@ -262,6 +286,8 @@
   margin: 0; flex: none; color: var(--ink-soft);
   font-size: 0.84rem; line-height: 1.35;
 }
+/* Frase privada del lobo: por qué la caza es fácil o difícil. */
+.hunt-difficulty { color: var(--accent); font-weight: 800; }
 .night-toggles { flex: none; }
 
 /* Luna que se mantiene pulsada */
@@ -725,8 +751,8 @@ body[data-theme="day"] .map-place {
   border: 1px solid var(--line); background: var(--panel-2);
 }
 .mg-head {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px; flex: none; text-align: center;
 }
 .mg-head strong {
   font-family: var(--font-display); font-size: 1.15rem; text-align: center;
@@ -1363,13 +1389,10 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   font-size: 1rem; line-height: 1.5; text-align: center;
 }
 
-/* Minijuegos: puntos, barra de objetivo y pie con el botón grande
-   «Tarea terminada» al completar. El hueco del pie se reserva para
-   que el área de juego no salte cuando el botón aparece. */
-.mg-points {
-  font-weight: 800; color: var(--accent); white-space: nowrap;
-  font-size: 0.95rem;
-}
+/* Minijuegos: barra de objetivo y pie con el botón grande
+   «Tarea terminada» al completar, sin puntos. El hueco del pie se
+   reserva para que el área de juego no salte cuando el botón
+   aparece. */
 .mg-goal {
   display: flex; align-items: center; justify-content: space-between;
   gap: 10px; flex: none;
@@ -1416,4 +1439,46 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   .death-overlay, .cinematic-name, .death-card, .death-bell {
     animation: none;
   }
+}
+
+/* ---------- v0.8.6: primera partida guiada ---------- */
+
+/* Una frase cortísima por fase, en grande y centrada bajo la
+   instrucción. No es un botón ni tapa nada: el tablero o el mapa
+   ceden el alto y la rejilla se adapta como siempre. */
+.guide-line {
+  flex: none; align-self: center;
+  margin: 0 auto; max-width: 680px;
+  padding: 9px 18px; border-radius: 18px;
+  border: 1.5px solid var(--accent);
+  background: var(--panel-2);
+  color: var(--ink); text-align: center; text-wrap: balance;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(1.08rem, 4.6vw, 1.32rem); line-height: 1.28;
+}
+.guide-tag {
+  display: inline-block; vertical-align: 2px;
+  margin-right: 9px; padding: 2px 10px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink);
+  font-family: var(--font-body); font-weight: 800;
+  font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+}
+/* Dentro de overlays oscuros (amanecer, muerte, dormir): misma
+   frase, colores del overlay. */
+.guide-line-overlay {
+  background: rgba(32, 40, 68, 0.92);
+  border-color: rgba(238, 194, 94, 0.65);
+  color: #f5edd9;
+}
+.guide-line-overlay .guide-tag { background: #eec25e; color: #2a1e05; }
+/* Consejo privado de rol: solo dentro de la tarjeta mantenida. */
+.role-tip { color: var(--accent); font-weight: 700; }
+.reveal-secret-card .role-tip { color: var(--accent); }
+
+@media (max-width: 560px) {
+  .guide-line { padding: 7px 13px; border-radius: 15px; }
+  /* Con guía, el mapa cede alto para que dormir, el detalle y el
+     botón sigan enteros en pantalla la primera noche. */
+  body[data-guide="on"] .valley-map { min-height: 196px; }
+  body[data-guide="on"] .tasks-progress { padding: 6px 10px; }
 }

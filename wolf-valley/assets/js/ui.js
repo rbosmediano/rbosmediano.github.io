@@ -235,6 +235,25 @@
     }
   }
 
+  /* ---------- Primera partida guiada (v0.8.6) ---------- */
+
+  /* Una frase cortísima por fase, en grande y centrada, solo el
+     reparto, la primera noche y el primer día si el anfitrión la
+     activó al crear la sala. La misma para todos: no dice nada del
+     rol de nadie y no bloquea botones ni añade relojes. Cuando un
+     overlay a pantalla completa manda (amanecer con muerte, muerte,
+     dormir en el clásico), la frase va dentro del overlay. */
+  function guideActive(view) {
+    return !!config.guideText(view);
+  }
+  function guideHtml(view, extraClass) {
+    var text = config.guideText(view);
+    if (!text) return "";
+    return '<p class="guide-line' + (extraClass ? " " + extraClass : "") +
+      '" role="note"><span class="guide-tag">Guía</span>' +
+      esc(text) + "</p>";
+  }
+
   /* ---------- Tablero del valle (rejilla de tarjetas) ---------- */
 
   function selectableIds(view) {
@@ -331,18 +350,27 @@
       : '<span class="timer-text" id="timerText">–:––</span>';
   }
 
-  /* Franja superior del tablero: reloj, tareas del valle, sabotaje
+  /* Franja superior del tablero: reloj, tareas del pueblo, sabotaje
      de hoy y última prueba presentada. */
   function boardHeadHtml(view) {
     var chips = "";
     if (view.valleVivo && view.tasks) {
-      var pct = view.tasks.goal
-        ? Math.round(100 * view.tasks.progress / view.tasks.goal) : 0;
-      chips += '<span class="board-chip board-tasks">' +
-        icon("plaza", "icon-tiny") + " Tareas " +
-        view.tasks.progress + "/" + view.tasks.goal +
-        '<span class="task-bar"><span style="width:' + pct +
-        '%"></span></span></span>';
+      /* De noche solo el objetivo de esta noche (sin conteo en
+         vivo, por camuflaje); de día, el resultado de anoche. */
+      if (view.phase === "night" || !view.tasks.lastNight) {
+        chips += '<span class="board-chip board-tasks">' +
+          icon("plaza", "icon-tiny") + " Esta noche: " +
+          view.tasks.goal + " tareas</span>";
+      } else {
+        var pct = view.tasks.goal
+          ? Math.min(100, Math.round(
+              100 * view.tasks.progress / view.tasks.goal)) : 0;
+        chips += '<span class="board-chip board-tasks">' +
+          icon("plaza", "icon-tiny") + " Tareas anoche " +
+          view.tasks.progress + "/" + view.tasks.goal +
+          '<span class="task-bar"><span style="width:' + pct +
+          '%"></span></span></span>';
+      }
     }
     if (view.sabotageToday) {
       var sab = config.SABOTAGES.filter(function (x) {
@@ -607,7 +635,7 @@
     if (!me.alive)
       return [
         { id: "susurro", label: "Susurro", desc: "Prepara tu susurro" },
-        { id: "tarea", label: "Tarea fantasma", desc: "+1 tarea si vas a un lugar" }
+        { id: "tarea", label: "Tarea fantasma", desc: "+1 si la completas en un lugar" }
       ];
     if (me.role === "lobo")
       return config.HUNT_STYLES.map(function (s) {
@@ -756,6 +784,40 @@
       }).join("") + "</div>";
   }
 
+  /* Carrera de tareas: en el mapa, antes de salir, el objetivo de
+     esta noche (sin conteo en vivo: rompería el camuflaje); al
+     amanecer, el resultado de anoche. Sin decir quién hizo qué. */
+  function tasksProgressHtml(view) {
+    if (!view.valleVivo || !view.tasks) return "";
+    if (view.phase === "night") {
+      return '<p class="tasks-progress" role="status">' +
+        "<strong>Esta noche: " + view.tasks.goal +
+        " tareas para frenar el sabotaje.</strong> " +
+        "Dormir, fingir o dejarla a medias suma 0.</p>";
+    }
+    var pct = view.tasks.goal
+      ? Math.min(100, Math.round(
+          100 * view.tasks.progress / view.tasks.goal)) : 0;
+    var verdict = view.tasks.justBlocked
+      ? "El sabotaje fracasó."
+      : view.tasks.progress >= view.tasks.goal
+        ? "Objetivo cumplido."
+        : "No llegaron al objetivo.";
+    return '<p class="tasks-progress" role="status">' +
+      "<strong>Tareas de anoche: " + view.tasks.progress +
+      " de " + view.tasks.goal + ".</strong> " + verdict +
+      '<span class="task-bar" aria-hidden="true"><span style="width:' +
+      pct + '%"></span></span></p>';
+  }
+
+  /* Amanecer con el sabotaje frenado: en grande, la frase tal cual. */
+  function tasksBannerHtml(view) {
+    return view.tasks && view.tasks.justBlocked
+      ? '<p class="tasks-done-banner">El pueblo completó sus ' +
+        "tareas.<small>El sabotaje fracasó.</small></p>"
+      : "";
+  }
+
   /* Medianoche, paso 1: el mapa. Dormir en casa o salir a un lugar. */
   function nightMapHtml(view) {
     var priv = view.private || {};
@@ -787,7 +849,7 @@
         ? "Dormir en casa: seguro, ningún lobo caza en casas. No suma tarea."
         : destination
           ? "Tarea en " + (components.placeMeta(destination) || {}).name +
-            ": si la completas, suma 2 al pueblo (a medias, 1)."
+            ": si la completas, suma 1 para frenar el sabotaje de esta noche. A medias, 0."
           : "Dormir es seguro pero no suma. Salir suma tarea… y te expone.";
     }
     /* El lobo ve la misma tarjeta de dormir, bloqueada y con el
@@ -796,6 +858,7 @@
     return '<section class="night-zone" aria-label="Mapa del valle">' +
       nightHeadHtml(view, "Medianoche · El mapa") +
       '<p class="night-step">¿Dormir o salir al valle?</p>' +
+      tasksProgressHtml(view) +
       valleyMapHtml(view, destination) +
       '<button type="button" class="sleep-card' +
         (destination === "casa" && !wolfCantSleep ? " place-selected" : "") +
@@ -833,7 +896,7 @@
         "esté allí. Esta noche no hay sabotaje.</p></div>";
     }
     var options = [{ id: "", name: "Sin sabotaje", icon: "silencio",
-      desc: "Guardar el sabotaje para otra noche." }]
+      desc: "No sabotear esta noche." }]
       .concat(config.SABOTAGES);
     var selected = ui.selectedSabotage !== undefined
       ? ui.selectedSabotage : (priv.mySabotageVote || "");
@@ -841,6 +904,8 @@
       return w.name + "→" + (w.sabotage || "…");
     }).join(" · ");
     return '<p class="night-step">Sabotaje de esta noche (se anuncia al amanecer)</p>' +
+      '<p class="option-desc">Si casi todo el pueblo completa su ' +
+      "tarea esta noche, el sabotaje fracasará.</p>" +
       '<div class="sabotage-grid">' +
       shuffled(view, options, "sabotaje").map(function (sab) {
         return '<button type="button" class="place-card' +
@@ -963,6 +1028,19 @@
       "<p>Soltar no castiga. Nadie sabe dónde has ido.</p></div></section>";
   }
 
+  /* Dificultad situacional de la caza, solo en la pantalla
+     privada del lobo: testigos = presas en su lugar menos la
+     elegida (da igual cuál elija, el número no cambia) y estilo
+     marcado. La frase se ve al elegir presa y estilo, y viaja
+     al minijuego como zona y velocidad; a los demás no les llega
+     nada de esto y la carcasa del minijuego no cambia. */
+  function huntDifficulty(view) {
+    var priv = view.private || {};
+    var prey = priv.huntTargets || [];
+    return config.huntDifficulty(Math.max(0, prey.length - 1),
+      ui.selectedOption || "sigilosa");
+  }
+
   /* Paso 2: el minijuego. Misma carcasa para dormir, tarea y caza. */
   function minigameKindFor(view) {
     var priv = view.private || {};
@@ -1047,7 +1125,10 @@
               '" data-action="hunt-style" data-id="' + s.id + '">' +
               icon(s.icon, "icon-tiny") + " " + esc(s.name) + "</button>";
           }).join("") + "</div>" +
-          '<p class="option-desc">' + esc((config.HUNT_STYLES.filter(
+          '<p class="option-desc" aria-live="polite">' +
+          '<strong class="hunt-difficulty">' +
+          esc(huntDifficulty(view).phrase) + "</strong> " +
+          esc((config.HUNT_STYLES.filter(
             function (s) { return s.id === style; })[0] || {}).desc || "") +
           " Si hay testigos y sobreviven, recibirán una pista.</p>" +
           '<div class="btn-row">' +
@@ -1075,7 +1156,11 @@
     var kind = minigameKindFor(view);
     var title = minigameTitleFor(view, kind);
     var key = view.matchId + "|" + view.nightNumber + "|" + kind + "|" +
-      (priv.myDestination || "casa") + "|" + (ui.huntMode || "");
+      (priv.myDestination || "casa") + "|" + (ui.huntMode || "") +
+      (kind === "caza"
+        ? "|" + huntDifficulty(view).level + "|" +
+          (ui.selectedOption || "sigilosa")
+        : "");
     return '<section class="night-zone" aria-label="Minijuego">' +
       nightHeadHtml(view, "Minijuego") +
       '<div class="minigame" data-minigame="' + kind +
@@ -1348,10 +1433,13 @@
       '<div class="death-bell">' + icon("campana", "icon-big") + "</div>" +
       '<p class="cinematic-cause">No ha despertado</p>' +
       '<h2 class="cinematic-name">' + esc(first.name) + "</h2>" +
+      guideHtml(view, "guide-line-overlay") +
       (others.length
         ? '<p class="cinematic-note">Tampoco despierta: ' +
           esc(others.map(function (d) { return d.name; }).join(", ")) +
           "</p>" : "") +
+      tasksBannerHtml(view) +
+      tasksProgressHtml(view) +
       (view.announcement
         ? '<p class="dawn-details">' + esc(view.announcement) + "</p>"
         : "") +
@@ -1478,6 +1566,7 @@
       esc(overlayKey) + '" role="alert" aria-label="' +
       esc(dc.name) + ' ha caído">' +
       '<div class="death-bell">' + icon("campana", "icon-big") + "</div>" +
+      guideHtml(view, "guide-line-overlay") +
       body +
       '<div class="death-timer" aria-hidden="true">' +
       '<span class="timer-bar death-bar"><span id="timerBar"></span></span></div>' +
@@ -1612,8 +1701,13 @@
     var gate = view.gate;
     var missing = gate.requiredCount - gate.readyCount;
     var me = view.me;
+    /* Amanecer sin muertes: la puerta Listo es la pantalla, así que
+       el sabotaje frenado (en grande) y el resultado viven aquí. */
+    var dawnExtra = view.phase === "dawn"
+      ? tasksBannerHtml(view) + tasksProgressHtml(view)
+      : "";
     if (!me) {
-      return '<div class="action-waiting gate-panel">' +
+      return '<div class="action-waiting gate-panel">' + dawnExtra +
         icon("espera", "icon-big") +
         "<p><strong>Esperando el «Listo» de todos.</strong> " +
         (missing > 0 ? "Faltan " + missing + "." : "Ya están todos.") +
@@ -1624,7 +1718,7 @@
           : "") + "</div>";
     }
     if (!gate.iMustReady) {
-      return '<div class="action-waiting gate-panel">' +
+      return '<div class="action-waiting gate-panel">' + dawnExtra +
         icon("espera", "icon-big") +
         "<p>Esperando a que el resto toque «Listo». Faltan " +
         missing + ".</p></div>";
@@ -1634,7 +1728,8 @@
       : view.phase === "dawn"
         ? "Todos han despertado. Cuando lo hayáis leído, toca Listo."
         : "Tiempo acabado: ya no puedes hacer nada más.";
-    return '<div class="action-main gate-panel"><p>' + intro + "</p>" +
+    return '<div class="action-main gate-panel">' + dawnExtra +
+      "<p>" + intro + "</p>" +
       '<button type="button" class="btn btn-primary btn-action btn-listo" ' +
       'data-action="gate-ready"' + (gate.myReady ? " disabled" : "") + ">" +
       icon("check") + " " +
@@ -1728,6 +1823,8 @@
             "<strong>Eres " + esc(role.name) + "</strong></span>" +
             "<small>" + esc(role.goal) + "</small>" +
             "<small>" + esc(role.desc) + "</small>" +
+            (guideActive(view) && role.tip
+              ? '<small class="role-tip">' + esc(role.tip) + "</small>" : "") +
             (cardExtra ? "<small>" + esc(cardExtra) + "</small>" : "") +
             "</button>";
         } else {
@@ -1864,6 +1961,8 @@
         html = view.deathsLast.length
           ? ""
           : '<div class="action-waiting">' + icon("dawn", "icon-big") +
+            tasksBannerHtml(view) +
+            tasksProgressHtml(view) +
             "<p>El pueblo despierta. Leedlo y tocad «Listo».</p></div>";
         break;
       case "verdict":
@@ -2136,6 +2235,8 @@
       (me.alive ? "" : " · fantasma") + "</strong>" +
       "<p>" + esc(role.goal) + "</p>" +
       "<p>" + esc(role.desc) + "</p>" +
+      (guideActive(view) && role.tip
+        ? '<p class="role-tip">' + esc(role.tip) + "</p>" : "") +
       (extra ? "<p>" + esc(extra) + "</p>" : "") +
       '<small class="role-detail-hint">Suelta para taparlo</small>' +
       "</div></div>";
@@ -2201,6 +2302,7 @@
       return '<div class="night-overlay" aria-label="Duerme">' +
         icon("moon", "icon-sleep") +
         "<strong>Duerme… cierra los ojos</strong>" +
+        guideHtml(view, "guide-line-overlay") +
         "<span>Escucha al narrador. Tu pantalla se iluminará si despiertas.</span>" +
         '<span class="timer-text timer-dim" id="sleepTimer">–:––</span>' +
         "</div>";
@@ -2217,6 +2319,7 @@
       return '<div class="night-overlay night-spectator" aria-label="Espectador">' +
         icon("eyeOff", "icon-sleep") +
         "<strong>Observa en silencio</strong>" +
+        guideHtml(view, "guide-line-overlay") +
         "<span>No filtres nada a los vivos.</span>" + roles +
         '<button type="button" class="btn btn-ghost" data-hold="spectator">' +
           "Mantén pulsado para ver los roles</button>" +
@@ -2237,6 +2340,11 @@
     if (a.connStatus === "failed" && a.role === "guest")
       banners += '<div class="banner banner-bad">Sin conexión. Reintentando…</div>';
 
+    var overlayGuide = isSleeping(view) ||
+      (view.phase === "night" && !view.valleVivo && isSpectator(view)) ||
+      (view.phase === "dawn" && view.deathsLast.length) ||
+      (["cinematic", "lastwords", "revealcard"].indexOf(view.phase) >= 0 &&
+        view.deathCurrent);
     return '<div class="screen screen-game' +
       (isAwake(view) ? " screen-awake" : "") + '">' +
       roleBandHtml(view, meta) +
@@ -2245,6 +2353,7 @@
         "<h2>" + esc(meta.instruction) + "</h2>" +
         "<p>" + esc(view.announcement || "") + "</p>" +
       "</div>" +
+      (overlayGuide ? "" : guideHtml(view)) +
       (isNightValle(view) ? nightScreenHtml(view)
         : view.phase === "investigate" ? investigationHtml(view)
         : view.phase === "resultado" ? resultadoHtml(view)
@@ -2406,6 +2515,15 @@
       }).join("");
       hostSettings =
         '<div class="settings"><h3>Ajustes del anfitrión</h3>' +
+          '<label class="switch-row guide-toggle"><span>' +
+            "<strong>Primera partida guiada</strong> " +
+            "<small>La primera noche y el primer día, cada pantalla " +
+            "trae una frase corta que enseña jugando. Después " +
+            "desaparece sola. Apagada, la partida es la de " +
+            "siempre.</small></span>" +
+            '<input type="checkbox" id="guidedToggle" ' +
+            'aria-label="Primera partida guiada"' +
+            (a.settings.guided ? " checked" : "") + "></label>" +
           '<label class="switch-row"><span>No todos duermen ' +
             "<small>Mapa secreto, minijuegos de tarea y de caza, sabotaje, " +
             "testigos, identidad sellada, investigación con pruebas y " +
@@ -2483,7 +2601,11 @@
         ", debate de " + lobby.settings.debateSeconds + " segundos." +
         (lobby.settings.hostPlays
           ? " El narrador también juega con un rol secreto."
-          : " El narrador no juega, solo narra.") + "</p>" +
+          : " El narrador no juega, solo narra.") +
+        (lobby.settings.guided
+          ? " Primera partida guiada: la primera noche y el primer " +
+            "día veréis frases cortas que enseñan jugando."
+          : "") + "</p>" +
         animationsToggle + "</div>";
       footer = '<p class="action-wait">Esperando a que el anfitrión empiece…</p>';
     }
@@ -2550,8 +2672,10 @@
           "Elige dormir en casa (seguro) o ir a un lugar. Los lobos no duermen en casa. Nadie sabe dónde está quién.") +
         step("plaza", "Minijuegos",
           "Completa tu objetivo y toca «Tarea terminada». Cuando todos estén listos, el juego sigue.") +
+        step("check", "Tareas del pueblo",
+          "Cada noche, si casi todo el pueblo completa su tarea en un lugar, el sabotaje de esa noche fracasa. Dormir, fingir o dejarla a medias suma 0. El objetivo se ve en el mapa y cada noche empieza de cero.") +
         step("lobo", "La caza",
-          "El lobo solo caza a quien esté en su lugar, y debe acertar su minijuego. Si falla, quedan pistas.") +
+          "El lobo solo caza a quien esté en su lugar. Presa sola: caza fácil. Con testigos o estilo brutal: más difícil; sigilosa: más fácil. Si falla, quedan pistas.") +
         step("espera", "Último movimiento",
           "10 segundos en los que nadie hace nada. Solo esperar.") +
         step("dawn", "Amanecer",
@@ -2572,6 +2696,11 @@
         '<div class="howto-note">' + icon("bruja") +
           "<p><strong>La Bruja</strong> decide antes de la caza si salvaría " +
           "si atacan a alguien. No sabrá a quién hasta el amanecer.</p></div>" +
+        '<div class="howto-note">' + icon("question") +
+          "<p><strong>Primera partida guiada:</strong> si el anfitrión " +
+          "la activa al crear la sala, la primera noche y el primer " +
+          "día cada pantalla trae una frase corta que enseña jugando. " +
+          "Después desaparece sola.</p></div>" +
         '<div class="howto-note">' + icon("eyeOff") +
           "<p><strong>Tu rol</strong> siempre está tapado. En el reparto, " +
           "mantén tu carta de abajo para verlo. Después, mantén «Tu rol» " +
@@ -2594,14 +2723,29 @@
     return '<div class="modal-backdrop" data-action="close-modal">' +
       '<div class="modal" role="dialog" aria-label="Novedades">' +
         "<h2>Novedades</h2>" +
-        version(config.VERSION + " — Elegid dónde iréis", [
+        version(config.VERSION + " — Primera partida guiada", [
+          "Al crear la sala puedes activar «Primera partida guiada». Viene activada.",
+          "La primera noche y el primer día, cada pantalla trae una frase corta que enseña jugando.",
+          "Desde la segunda noche, la guía desaparece sola.",
+          "Apagada, la partida es exactamente la de siempre."
+        ]) +
+        version("v0.8.5 — El sabotaje se frena esa noche", [
+          "Si casi todo el pueblo completa su tarea esa noche, el sabotaje fracasa.",
+          "Cada noche empieza de cero. El objetivo se ve en el mapa antes de salir.",
+          "Sin puntos en los minijuegos: solo completar la tarea. Dormir o dejarla a medias suma 0.",
+          "Los lobos pueden intentar sabotear cada noche."
+        ]) +
+        version("v0.8.3 — Que dependa de la situación", [
+          "La caza depende de la situación: presa sola, fácil; con testigos o brutal, difícil."
+        ]) +
+        version("v0.8.2 — Elegid dónde iréis", [
           "Al caer la noche, el narrador pregunta: «Elegid dónde iréis... ¿O... os quedaréis en casa... a salvo?»"
         ]) +
         version("v0.8.1 — Tarea terminada", [
           "Los minijuegos ya no duran toda la noche: al completarlos aparece «Tarea terminada» y, cuando todos estén listos, el juego sigue."
         ]) +
         version("v0.8.0 — Sin tiempo muerto", [
-          "Minijuegos con puntos. Sospechar, pruebas y amanecer, más claros.",
+          "Minijuegos nuevos. Sospechar, pruebas y amanecer, más claros.",
           "Sospechar es claro: marcas a una persona en el debate y se ve cuántos sospechan de cada tarjeta.",
           "Las pruebas se muestran por turnos, antes del debate y sin tiempo.",
           "Los lobos no duermen en casa.",
@@ -2766,6 +2910,8 @@
     document.body.dataset.phase =
       a.screen === "game" && a.view ? a.view.phase : a.screen;
     document.body.dataset.animations = ui.animations ? "on" : "off";
+    document.body.dataset.guide =
+      a.screen === "game" && a.view && guideActive(a.view) ? "on" : "off";
 
     if (a.view && a.view.matchId !== ui.lastMatchId) {
       ui.lastMatchId = a.view.matchId;
@@ -2992,7 +3138,9 @@
     if (!el || !global.Lobo.minigames) return;
     global.Lobo.minigames.attach(el, {
       key: el.dataset.key, kind: el.dataset.minigame,
-      title: el.dataset.title
+      title: el.dataset.title,
+      difficulty: el.dataset.minigame === "caza" && A().view
+        ? huntDifficulty(A().view) : null
     }, {
       isPaused: function () { return A().paused; },
       isCapReached: function () {
@@ -3407,7 +3555,8 @@
 
   function onChange(event) {
     var id = event.target.id;
-    if (id === "hostPlaysToggle") app().setHostPlays(event.target.checked);
+    if (id === "guidedToggle") app().setGuided(event.target.checked);
+    else if (id === "hostPlaysToggle") app().setHostPlays(event.target.checked);
     else if (id === "voiceToggle") app().setVoice(event.target.checked);
     else if (id === "ambientToggle") app().setAmbient(event.target.checked);
     else if (id === "narratorModeSelect") app().setNarratorMode(event.target.value);

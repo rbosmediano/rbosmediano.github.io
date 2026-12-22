@@ -91,9 +91,11 @@
     return rng() < 0.72 ? publicPlace(rng) : "casa";
   }
 
-  /* Probabilidades de acierto de los minijuegos bot. La caza es
-     difícil a propósito: el lobo bot falla a menudo y deja pistas. */
-  var MINIGAME_SKILL = { dormir: 0.95, tarea: 0.82, caza: 0.72 };
+  /* Probabilidades de acierto de los minijuegos bot de tarea. La
+     caza no tiene una fija: depende de la situación (testigos en
+     el lugar y estilo), con la probabilidad equivalente del
+     modelo compartido (config.huntDifficulty). */
+  var MINIGAME_SKILL = { dormir: 0.95, tarea: 0.82 };
 
   function botDecision(state, botId, rng) {
     rng = rng || Math.random;
@@ -129,20 +131,22 @@
             var styleBot = weighted(rng, [
               ["sigilosa", 0.45], ["enganosa", 0.3], ["brutal", 0.25]
             ]);
-            var huntOk = rng() < MINIGAME_SKILL.caza;
+            var difficulty = engine.huntDifficultyFor(
+              state, me, preyBot.id, styleBot);
+            var huntOk = rng() < difficulty.botChance;
             return { kind: "minigame", hunt: true,
                      target: preyBot.id, option: styleBot,
-                     success: huntOk,
-                     score: huntOk ? 1 : 0.33 + rng() * 0.34 };
+                     success: huntOk, score: huntOk ? 1 : 0 };
           }
           /* Sin presa en su lugar: finge la tarea. */
+          var fakeOk = rng() < MINIGAME_SKILL.tarea;
           return { kind: "minigame", hunt: false,
-                   success: rng() < MINIGAME_SKILL.tarea, score: rng() };
+                   success: fakeOk, score: fakeOk ? 1 : 0 };
         }
         var kindBot = dest === "casa" ? "dormir" : "tarea";
         var okBot = rng() < MINIGAME_SKILL[kindBot];
         return { kind: "minigame", hunt: false, success: okBot,
-                 score: okBot ? 0.8 + rng() * 0.2 : rng() * 0.7 };
+                 score: okBot ? 1 : 0 };
       }
       if (night.round === 3) return null; /* último movimiento: esperar */
       if (night.round === 1) {

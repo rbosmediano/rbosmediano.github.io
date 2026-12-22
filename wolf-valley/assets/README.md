@@ -1,4 +1,4 @@
-# Wolf Valley — El juego del lobo · v0.8.2
+# Wolf Valley — El juego del lobo · v0.8.6
 
 Jugar: https://rbosmediano.github.io/wolf-valley/
 
@@ -40,6 +40,27 @@ mantener el dedo, muestra una sola tarjeta de rol opaca y centrada
 que desaparece al soltar; no se abre donde otra tarjeta ya dice el
 rol (muerte, fin de partida o tu rol ya visible en el tablero).
 
+**Primera partida guiada (v0.8.6):** opción activable al crear la
+sala, el primer ajuste del lobby y activada por defecto en cada
+sala nueva (no se guarda entre salas; en revancha o al volver al
+lobby se conserva lo elegido para esa mesa). Con la guía activada,
+solo en el reparto, la primera noche y el primer día cada fase
+muestra una frase cortísima en grande y centrada que enseña
+jugando (mantén para ver tu rol; en casa a salvo pero sin ayudar,
+fuera tarea y riesgo; completa tu tarea y toca «Tarea terminada»;
+amanecer; elige cómo buscar pistas; muestra tu prueba o
+guárdatela; sospechar solo marca; acusar hace que hable y se vote;
+escuchad al acusado; vota a quien creas lobo), también dentro de
+los overlays de amanecer con muerte, muerte y dormir del clásico.
+La frase es pública e igual para todos —no depende del rol—, así
+que no rompe el camuflaje nocturno; el consejo privado de cada rol
+solo se ve dentro de la tarjeta que se mantiene pulsada. Sin
+temporizadores nuevos y sin bloquear botones. Desde la segunda
+noche desaparece sola; apagada, la partida es exactamente la de
+siempre. Las frases viven en `config.guideText` (puras, probables
+desde Node) y el ajuste viaja en la vista de cada jugador
+(`settings.guided`).
+
 **Botón Listo.** De día (investigación y su resultado, debate,
 acusación, votación y veredicto), cuando termina la narración o el
 tiempo de acción, las acciones se bloquean («ya no puedes hacer nada
@@ -76,22 +97,56 @@ para terminar; los demás ven que está hablando.
   aparece enseguida el botón grande **«Tarea terminada»**; al
   tocarlo, espera tranquila e igual para todos con «X de Y listos»
   (sin nombres) y, cuando todos estén listos, el juego sigue al
-  instante, sin esperar a ningún reloj. Los puntos acompañan sin
-  alargar. Tope de seguridad: a los 45 s la tarea de quien no haya
+  instante, sin esperar a ningún reloj. Sin puntos: solo la barra
+  del objetivo. Tope de seguridad: a los 45 s la tarea de quien no haya
   completado se da por terminada tal como está y le aparece el
   mismo botón; si tras 8 s de gracia no lo toca, se avanza igual
   (queda como no completado) y el anfitrión puede forzar el avance
   desde su consola. Los bots completan y pulsan en tiempos
-  variados realistas. Completar suma 2, a medias 1 (objetivo: 3 por
-  jugador no lobo). La caza termina al conseguirla (8 zarpazos) o
+  variados realistas. La caza termina al conseguirla (8 zarpazos) o
   fallarla (4 fallos), con el mismo botón.
+- **Carrera de tareas (v0.8.5):** cada noche, casi todos los
+  no-lobos vivos tienen que completar su tarea en un lugar **esa
+  misma noche** para que el sabotaje intentado esa noche fracase.
+  Cada tarea completada suma **1**; dormir en casa, dejarla a
+  medias o el lobo fingiendo suma **0**. El fantasma del pueblo que
+  ya existía suma 1 si completa su tarea fantasma. El progreso
+  **no se acumula**: cada noche empieza en 0 y el objetivo se
+  recalcula con los no-lobos vivos al caer la noche
+  (`config.taskGoalFor`: no-lobos vivos menos 1, mínimo 2; 2 con 3
+  no-lobos, 4 con 5, 8 con 9). En el mapa, antes de salir, se ve
+  «Esta noche: X tareas para frenar el sabotaje» (sin conteo en
+  vivo, por camuflaje); el resultado se lee al amanecer, sin decir
+  quién hizo qué. Si se llega al objetivo, el sabotaje de esa
+  noche **no se aplica** y se anuncia en grande «El pueblo
+  completó sus tareas. El sabotaje fracasó» con el clip de tareas
+  completadas; si no se llega, se aplica como siempre. **Sin
+  enfriamiento:** la manada puede intentar sabotear cada noche.
+  Simulación v0.8.5 (bots sin coordinar: salen el 72 %, completan
+  el 82 %; 400 partidas completas por tamaño, 4–12): la manada lo
+  intentó el 70–91 % de las noches, quedó bloqueado el 42–63 % de
+  los intentos (35–47 % de las noches) y se aplicó el 27–53 % de
+  las noches. La primera noche es la más dura en mesas grandes
+  (bloqueado el 7 % de los intentos a 12 jugadores, 67 % a 4):
+  con personas coordinadas en la mesa, saliendo casi todos, se
+  frena mucho más.
 - **Privacidad de ubicación:** nadie sabe dónde está quién. Solo el
   lobo, al entrar en su lugar, sabe cuántas personas hay allí y
   quiénes son (solo de ese lugar). Ningún otro cliente recibe
   ubicaciones ajenas en su vista (`viewFor`).
 - **La caza:** el lobo solo puede cazar a quien esté en su mismo
-  lugar, con estilo (sigilosa/brutal/engañosa) y superando el
-  minijuego difícil. Si falla: no hay muerte, quedan pistas y al
+  lugar, con estilo (sigilosa/brutal/engañosa). La dificultad
+  depende de la situación (`config.huntDifficulty`, un solo
+  modelo para humano, bots y frase privada): presa sola con el
+  lobo, zona ancha y garra lenta (casi segura); cada testigo en
+  el lugar la endurece (tope de 3 testigos), la sigilosa ayuda,
+  la engañosa es intermedia y la brutal cuesta a cambio de
+  silenciar las últimas palabras. Al elegir presa y estilo, el
+  lobo ve en su pantalla una frase («Está sola. Caza fácil.» /
+  «Hay testigos. Caza difícil.»); a los demás no les llega nada
+  y la carcasa del minijuego no cambia. Los bots usan la
+  probabilidad equivalente de la misma cuenta. Si falla: no hay
+  muerte, quedan pistas y al
   amanecer suena «Alguien casi fue atacado… El lobo falló». Máximo
   una muerte de lobo por noche; quien sobreviva en el lugar recibe
   pista de testigo.
@@ -184,7 +239,8 @@ assets/
                             invitados nunca bajan el audio). El
                             .mp3 queda como respaldo.
   js/
-    config.js               Roles y objetivos, reparto, lugares del
+    config.js               Roles, objetivos y consejos, frases de la
+                            primera partida guiada, reparto, lugares del
                             valle, estilos de caza, sabotajes,
                             investigaciones, poderes de últimas
                             palabras, temporizadores y nombres de bots.
@@ -288,8 +344,9 @@ real igualmente. Reglas y constantes viven en un solo sitio
   abierta; si se desconecta, los demás ven la partida en pausa.
 - Bots en el lobby y «Prueba rápida con bots» para jugar en solitario.
   Debate de 60 s a 4 minutos (las opciones largas son para Discord).
-- Equilibrio en simulación con bots (30 partidas por tamaño,
-  v0.8.0): el pueblo gana ~63 % con 4, ~73 % con 5, ~83 % con 6,
-  ~43 % con 7, ~67 % con 8, ~57 % con 9, ~30 % con 10, ~33 % con 11
-  y ~43 % con 12. Los bots no debaten como personas; afinar con
-  partidas reales.
+- Equilibrio en simulación con bots: el pueblo gana más en mesas
+  pequeñas y los lobos en mesas grandes (los bots no debaten como
+  personas; afinar con partidas reales). Caza v0.8.3, 3.600
+  partidas completadas de 4 a 12 jugadores (11.614 intentos):
+  acierto global 80,6 %; presa sola 85,4 %, con testigos 71,2 %,
+  sigilosa 87,2 %, engañosa 83,3 % y brutal 66,2 %.

@@ -15,7 +15,12 @@
    y, cuando todos lo tocan, se sigue sin esperar a ningún reloj) y
    último movimiento de 10 s en el que nadie actúa
    y solo se mira lo pasivo—, caza solo a quien esté en tu lugar y
-   con minijuego difícil, testigos, identidad sellada, investigación
+   con dificultad según la situación (presa sola fácil; testigos y
+   estilo brutal la endurecen), carrera de tareas cada noche (casi
+   todos los no-lobos vivos tienen que completar su tarea en un
+   lugar esa noche; si llegan al objetivo, el sabotaje intentado
+   esa misma noche fracasa, y cada noche empieza de cero),
+   testigos, identidad sellada, investigación
    diurna con ronda de pruebas por turnos y muerte cinematográfica
    con últimas palabras con poder. Dormir en casa es seguro para el
    pueblo: ningún lobo caza en casas y ningún lobo duerme en casa.
@@ -145,6 +150,11 @@
   function aliveWolves(state) {
     return state.players.filter(function (p) { return p.alive && p.role === "lobo"; });
   }
+  function aliveNonWolves(state) {
+    return state.players.filter(function (p) {
+      return p.alive && p.role !== "lobo";
+    }).length;
+  }
   function checkWinner(state) {
     var wolves = aliveWolves(state).length;
     var others = alivePlayers(state).length - wolves;
@@ -231,9 +241,20 @@
       deathQueue: [], deathCurrent: null, afterDeaths: null,
       winner: null,
       /* Secretos en el mapa */
-      tasks: { progress: 0, goal: nonWolves * 3, rewarded: false,
-               lightNight: 0 },
-      sabotage: { today: null, lastNight: -10 },
+      /* Carrera de tareas de cada noche: goal es el objetivo de
+         esta noche (casi todos los no-lobos vivos) y progress las
+         tareas completadas la última noche resuelta (0 antes de la
+         primera y al caer cada noche: nunca se acumula).
+         lastNight es la última noche ya contada;
+         lastCompletedNight, la última en que se llegó al objetivo,
+         y lastBlockedNight, la última en que eso hizo fracasar el
+         sabotaje intentado. */
+      tasks: { progress: 0, goal: config.taskGoalFor(nonWolves),
+               lastNight: 0, lastCompletedNight: 0,
+               lastBlockedNight: 0, blockedCount: 0 },
+      /* today: sabotaje que se aplica hoy. blocked: sabotaje
+         intentado anoche que fracasó por las tareas. */
+      sabotage: { today: null, blocked: null },
       huntInfo: null,        /* caza de anoche, para investigar */
       evidence: {},          /* jugador -> cartas de prueba privadas */
       evidenceSeq: 0,
@@ -261,7 +282,12 @@
       settings: {
         debateSeconds: (settings && settings.debateSeconds) || config.TIMERS.debateDefault,
         valleVivo: !settings || settings.valleVivo !== false,
-        pace: paceId
+        pace: paceId,
+        /* Primera partida guiada: solo frases en pantalla la
+           primera noche y el primer día (config.guideText); no
+           cambia ninguna regla. Explícita: la activa el
+           anfitrión al crear la sala (activada por defecto). */
+        guided: !!(settings && settings.guided)
       }
     };
     var events = [];
@@ -308,6 +334,11 @@
     state.investigation = null;
     state.huntInfo = null;
     state.sabotage.today = null;
+    state.sabotage.blocked = null;
+    /* Carrera nueva: el progreso de anoche no se guarda y el
+       objetivo se recalcula con los no-lobos vivos de esta noche. */
+    state.tasks.progress = 0;
+    state.tasks.goal = config.taskGoalFor(aliveNonWolves(state));
     state.night = {
       protectTarget: null, protectPlace: null,
       wolfVotes: {}, wolfConfirmed: {}, wolfVictim: null,
@@ -361,11 +392,11 @@
     }
   }
 
+  /* Sin enfriamiento: la manada puede intentar sabotear cada
+     noche. Lo que lo frena no es un reloj, es la carrera de
+     tareas de esa misma noche (resolveSimultaneousNight). */
   function sabotageAvailable(state) {
-    return valle(state) &&
-      state.nightNumber - state.sabotage.lastNight >= 2 &&
-      state.tasks.lightNight !== state.nightNumber &&
-      aliveWolves(state).length > 0;
+    return valle(state) && aliveWolves(state).length > 0;
   }
 
   /* Quién está en un lugar esta noche (destinos ya cerrados). */
@@ -382,6 +413,21 @@
     return atPlace(state, dest).filter(function (p) {
       return p.role !== "lobo";
     });
+  }
+  /* Testigos de una caza: quien no es lobo, está en el lugar y no
+     es la presa. Si la presa está sola con el lobo, cero. Es el
+     dato que endurece la caza (config.huntDifficulty). */
+  function huntWitnessesFor(state, wolf, targetId) {
+    return huntTargetsFor(state, wolf).filter(function (p) {
+      return p.id !== targetId;
+    }).length;
+  }
+  /* Dificultad situacional de cazar a esa presa con ese estilo:
+     misma cuenta para el minijuego humano, el bot y la frase
+     privada del lobo. */
+  function huntDifficultyFor(state, wolf, targetId, style) {
+    return config.huntDifficulty(
+      huntWitnessesFor(state, wolf, targetId), style);
   }
 
   /* Dos minijuegos por lugar, alternando por noche: en el mismo
@@ -586,34 +632,47 @@
         night.witchPoison = prepared;
       }
     }
-    /* Sabotaje de la manada, votado en Medianoche. */
-    if (sabotageAvailable(state)) {
-      var sabotage = majorityChoice(
-        aliveWolves(state).map(function (w) { return night.choices2[w.id]; }),
-        config.SABOTAGES.map(function (s) { return s.id; }));
-      if (sabotage) {
-        state.sabotage.today = sabotage;
-        state.sabotage.lastNight = state.nightNumber;
-      }
-    }
-    /* Tareas del pueblo: solo suma el minijuego de tarea en un
-       lugar público. Acertar suma 2; quedarse a medias, 1; fallar
-       o dormir en casa, 0. Los lobos fingen tarea y no suman.
-       Fantasma del pueblo: 1 si acierta su tarea. */
+    /* Carrera de esta noche. Primero se cuentan solo las tareas
+       de esta noche: cada tarea completada en un lugar por un
+       no-lobo vivo suma 1. Dormir en casa, dejarla a medias o
+       fallarla suma 0; el lobo que finge tarea suma 0. El fantasma
+       del pueblo que ya existía y eligió tarea fantasma suma 1 si
+       la completa; quien muere esta noche cuenta como vivo, porque
+       hizo su tarea antes de caer. Nada se acumula de noches
+       anteriores: progress se sustituye, no se suma. */
+    var tonightDone = 0;
     state.players.forEach(function (p) {
       if (p.role === "lobo") return;
       var dest = night.destinations[p.id];
       if (dest === "casa") return;
       var game = night.minigames[p.id];
-      if (!game || game.kind !== "tarea") return;
-      if (p.alive)
-        state.tasks.progress += game.success ? 2
-          : (game.score >= 0.5 ? 1 : 0);
-      else if (night.options[p.id] === "tarea" && game.success)
-        state.tasks.progress += 1;
+      if (!game || game.kind !== "tarea" || !game.success) return;
+      if (p.alive || night.options[p.id] === "tarea")
+        tonightDone += 1;
     });
-    if (state.tasks.progress > state.tasks.goal)
-      state.tasks.progress = state.tasks.goal;
+    state.tasks.progress = tonightDone;
+    state.tasks.lastNight = state.nightNumber;
+    var goalReached = tonightDone >= state.tasks.goal;
+    if (goalReached)
+      state.tasks.lastCompletedNight = state.nightNumber;
+    /* Sabotaje de la manada, votado en Medianoche: si el pueblo
+       llegó al objetivo esta noche, el sabotaje intentado fracasa
+       y no se aplica su efecto; si no llegó, se aplica como
+       siempre. Sin intento no hay nada que frenar. */
+    state.sabotage.today = null;
+    state.sabotage.blocked = null;
+    if (sabotageAvailable(state)) {
+      var sabotage = majorityChoice(
+        aliveWolves(state).map(function (w) { return night.choices2[w.id]; }),
+        config.SABOTAGES.map(function (s) { return s.id; }));
+      if (sabotage && goalReached) {
+        state.sabotage.blocked = sabotage;
+        state.tasks.lastBlockedNight = state.nightNumber;
+        state.tasks.blockedCount += 1;
+      } else if (sabotage) {
+        state.sabotage.today = sabotage;
+      }
+    }
     /* Fantasmas: a quién susurrarán hoy. */
     state.players.forEach(function (p) {
       if (p.alive || p.silenced) return;
@@ -667,8 +726,8 @@
       .map(function (d) { return d.id; });
   }
 
-  /* Amanecer. En el mapa: identidad sellada, sabotaje, testigo,
-     tareas y recompensa; luego la secuencia cinematográfica. */
+  /* Amanecer. En el mapa: identidad sellada, sabotaje, testigo y
+     tareas del pueblo; luego la secuencia cinematográfica. */
   function resolveNight(state, events, rng) {
     var night = state.night;
     var deaths = [];
@@ -816,30 +875,19 @@
         }
       });
     }
-    /* Recompensa de tareas, una sola vez: desella una identidad si
-       la hay; si no, luz del valle (mañana noche sin sabotaje). */
-    var tasksDoneNow = false;
-    var rewardText = "";
-    if (!state.tasks.rewarded &&
-        state.tasks.progress >= state.tasks.goal) {
-      state.tasks.rewarded = true;
-      tasksDoneNow = true;
-      var sealedNow = state.players.filter(function (p) {
-        return !p.alive && p.sealed;
-      })[0];
-      state.tasks.lightNight = state.nightNumber + 1;
-      rewardText = " Las tareas del valle están completas: luz del " +
-        "valle, la próxima noche no habrá sabotaje.";
-      if (sealedNow) {
-        sealedNow.sealed = false;
-        rewardText += " La luz desella la identidad de " +
-          sealedNow.name + ", que era " +
-          ROLES[sealedNow.role].name + ".";
-        state.deathsLast.forEach(function (d) {
-          if (d.id === sealedNow.id) d.sealed = false;
-        });
-      }
-    }
+    /* Resultado de la carrera de anoche, ya resuelto en
+       resolveSimultaneousNight: objetivo alcanzado y, si la
+       manada lo intentó, sabotaje fracasado. El progreso y el
+       objetivo se quedan como quedaron anoche para poder leerlos
+       al amanecer y durante el día; al caer la próxima noche
+       vuelven a cero con el objetivo recalculado (startNight).
+       La identidad sellada no se abre por tareas: solo por
+       autopsia o al amanecer siguiente. */
+    var tasksDoneNow =
+      state.tasks.lastCompletedNight === state.nightNumber;
+    var sabotageBlockedNow =
+      state.tasks.lastBlockedNight === state.nightNumber &&
+      !!state.sabotage.blocked;
 
     state.phase = "dawn";
     /* Se investiga si hubo muerte o si una caza falló y dejó
@@ -892,8 +940,18 @@
       extra.witness = true;
       text += " Alguien vio algo en la oscuridad.";
     }
-    text += " Tareas del valle: " + state.tasks.progress + " de " +
-      state.tasks.goal + "." + rewardText;
+    if (sabotageBlockedNow) {
+      /* En grande en pantalla (ui.js) y con el clip de tareas
+         completadas: el sabotaje de anoche no se aplica. */
+      extra.sabotageBlocked = state.sabotage.blocked;
+      text += " El pueblo completó sus tareas. El sabotaje fracasó.";
+    } else if (tasksDoneNow) {
+      text += " El pueblo completó sus tareas.";
+    }
+    text += " Tareas de anoche: " +
+      state.tasks.progress + " de " + state.tasks.goal + "." +
+      (state.sabotage.today
+        ? " No bastaron para frenar el sabotaje." : "");
     if (tasksDoneNow) extra.tasksDone = true;
     announce(state, events, text, "dawn", extra);
     /* Todos despiertan: sin temporizador, solo «Listo» cuando cada
@@ -2603,10 +2661,18 @@
             : state.night.round === 2
               ? state.night.confirmedGame
               : state.night.confirmed).length : 0,
+      /* Carrera de tareas, solo datos públicos agregados: de
+         noche, el objetivo de esta noche (el conteo en vivo no
+         viaja: rompería el camuflaje); al amanecer y de día, el
+         resultado de anoche. Nunca quién hizo qué. */
       tasks: valle(state) ? {
         progress: state.tasks.progress, goal: state.tasks.goal,
-        rewarded: state.tasks.rewarded,
-        lightTonight: state.tasks.lightNight === state.nightNumber
+        lastNight: state.tasks.lastNight,
+        justCompleted: state.phase === "dawn" &&
+          state.tasks.lastCompletedNight === state.nightNumber,
+        justBlocked: state.phase === "dawn" &&
+          state.tasks.lastBlockedNight === state.nightNumber,
+        blockedCount: state.tasks.blockedCount
       } : null,
       sabotageToday: valle(state) ? state.sabotage.today : null,
       huntPlace: valle(state) && state.huntInfo ? state.huntInfo.place : null,
@@ -2673,9 +2739,12 @@
     viewFor: viewFor,
     alivePlayers: alivePlayers,
     aliveWolves: aliveWolves,
+    aliveNonWolves: aliveNonWolves,
     suspicionCounts: suspicionCounts,
     sabotageAvailable: sabotageAvailable,
     huntTargetsFor: huntTargetsFor,
+    huntWitnessesFor: huntWitnessesFor,
+    huntDifficultyFor: huntDifficultyFor,
     taskKindFor: taskKindFor,
     taskNameFor: taskNameFor,
     isGatedPhase: isGatedPhase,

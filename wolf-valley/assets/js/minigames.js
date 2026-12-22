@@ -2,7 +2,10 @@
    Todos ocupados a la vez y con la misma carcasa visual (camuflaje):
    dormir en casa es siempre el mismo minijuego tranquilo (respirar
    con la luna); cada lugar público tiene dos tareas que se alternan
-   por noche; el lobo caza con un minijuego difícil pero justo.
+   por noche; el lobo caza con un minijuego cuya dificultad
+   depende de la situación (presa sola: zona ancha y garra lenta;
+   testigos o estilo brutal: zona estrecha y garra rápida), según
+   el modelo compartido de config.huntDifficulty.
 
    v0.8.1: cada minijuego tiene un objetivo claro completable en
    unos 15-25 s (dormir incluido; la caza, al conseguirla o
@@ -10,7 +13,9 @@
    Al llegar al objetivo el juego se congela y aparece enseguida el
    botón grande «Tarea terminada»; al tocarlo avisa con
    onReady(success, score 0..1) y la interfaz muestra la espera
-   común. Los puntos solo acompañan al objetivo, no lo alargan.
+   común. Sin puntos: solo la barra del objetivo y, al completarlo,
+   «Tarea terminada». Completar una tarea en un lugar suma 1 al
+   pueblo; a medias suma 0.
    Si llega el tope de seguridad del anfitrión (cb.isCapReached)
    sin completar, la tarea se da por terminada tal como está y el
    mismo botón aparece igual.
@@ -93,18 +98,41 @@
     var start = rnd(0.48, 0.86 - width);
     return [start, start + width];
   }
-  function timingZone(kind, hits) {
-    var width = kind === "caza"
-      ? Math.max(0.13, 0.21 - hits * 0.012)
-      : Math.max(0.14, 0.25 - hits * 0.012);
+  /* Dificultad de la caza que trae la interfaz (solo lobo):
+     ancho de zona y velocidad base según testigos y estilo.
+     Sin datos, nivel normal. La rampa dentro de la caza es suave:
+     la zona se estrecha un poco y la garra acelera un poco con
+     cada acierto, sin borrar la ventaja de cazar a una presa sola. */
+  function huntParams(difficulty) {
+    var d = difficulty || {};
+    return {
+      zoneWidth: clamp(Number(d.zoneWidth) || 0.22, 0.08, 0.4),
+      speed: clamp(Number(d.speed) || 0.62, 0.3, 1.1),
+      level: d.level == null ? null : d.level,
+      label: d.label || "",
+      phrase: d.phrase || ""
+    };
+  }
+  function timingZone(kind, hits, difficulty) {
+    var width;
+    if (kind === "caza") {
+      var base = huntParams(difficulty).zoneWidth;
+      width = Math.max(base * 0.58, base - hits * 0.009);
+    } else {
+      width = Math.max(0.14, 0.25 - hits * 0.012);
+    }
     var center = rnd(0.22, 0.78);
     return [clamp(center - width / 2, 0.02, 0.98 - width),
             clamp(center - width / 2, 0.02, 0.98 - width) + width];
   }
+  function huntSpeed(hits, difficulty) {
+    var base = huntParams(difficulty).speed;
+    return Math.min(base + 0.3, base + hits * 0.045);
+  }
 
-  function newState(kind) {
+  function newState(kind, difficulty) {
     var st = {
-      t: 0, status: "", points: 0, streak: 0, bestStreak: 0,
+      t: 0, status: "",
       progress: 0, goalDone: false, finished: false, reported: false,
       holding: false, pointerId: null, result: null
     };
@@ -140,9 +168,11 @@
       st.status = "Arrastra en círculo para girar la rueda. Objetivo: " + GOALS.molino + " vueltas.";
     } else if (isTiming(kind)) {
       st.hits = 0; st.misses = 0; st.pos = 0; st.dir = 1;
-      st.zone = timingZone(kind, 0); st.pauseLeft = 0;
+      st.zone = timingZone(kind, 0, difficulty); st.pauseLeft = 0;
       st.status = kind === "caza"
-        ? "Toca para dar el zarpazo en la zona roja: " + GOALS.caza +
+        ? (huntParams(difficulty).phrase
+            ? huntParams(difficulty).phrase + " " : "") +
+          "Toca para dar el zarpazo en la zona roja: " + GOALS.caza +
           " aciertos antes de 4 fallos."
         : kind === "pozo2"
           ? "Toca para tirar de la polea en la zona verde. Objetivo: " +
@@ -153,17 +183,6 @@
     return st;
   }
 
-  function addPoints(base) {
-    var st = active.state;
-    st.streak += 1;
-    st.bestStreak = Math.max(st.bestStreak, st.streak);
-    st.points += base + Math.min(20, st.streak * 2);
-  }
-  function missPoints(penalty) {
-    var st = active.state;
-    st.streak = 0;
-    st.points = Math.max(0, st.points - (penalty || 5));
-  }
   /* Termina el minijuego: el juego se congela y aparece el botón
      grande «Tarea terminada» en el pie (paintFoot). */
   function finishGame(status) {
@@ -184,7 +203,6 @@
       st.goalDone = true;
       if (kind === "caza" && !st.result)
         st.result = { success: true, score: 1 };
-      st.points += 50;
       finishGame(DONE_TEXT[kind]);
     }
   }
@@ -203,8 +221,9 @@
     return base;
   }
 
-  /* Resultado al terminar: el objetivo manda; los puntos solo
-     redondean la nota de una tarea a medias (tope de seguridad). */
+  /* Resultado al terminar: completar es completar. La nota solo
+     refleja cuánto objetivo se hizo si llegó el tope; para el
+     pueblo, una tarea a medias suma 0. */
   function finalResult() {
     var st = active.state, kind = active.kind;
     if (kind === "caza") {
@@ -215,8 +234,7 @@
     var ratio = clamp(st.progress / GOALS[kind], 0, 1);
     return {
       success: st.goalDone,
-      score: st.goalDone ? 1
-        : clamp(ratio * 0.85 + Math.min(0.15, st.points / 3000), 0, 0.99)
+      score: st.goalDone ? 1 : clamp(ratio, 0, 0.99)
     };
   }
   function resultText() {
@@ -224,13 +242,11 @@
     var res = finalResult();
     if (kind === "caza")
       return res.success
-        ? "Caza conseguida · " + st.points + " puntos"
-        : "La presa escapó y quedan pistas · " + st.points + " puntos";
+        ? "Caza conseguida"
+        : "La presa escapó y quedan pistas";
     if (kind === "dormir")
-      return (res.success ? "Duermes en paz" : "Sueño ligero") +
-        " · " + st.points + " puntos";
-    return (res.success ? "Tarea hecha" : "Tarea a medias") +
-      " · " + st.points + " puntos";
+      return res.success ? "Duermes en paz" : "Sueño ligero";
+    return res.success ? "Tarea hecha" : "Tarea a medias: no suma";
   }
 
   /* Tope de seguridad: la tarea se da por terminada tal como está
@@ -254,7 +270,7 @@
             : Math.max(1.9, 3.1 - st.progress * 0.1);
         st.value = clamp(st.value + dt / fillSeconds, 0, 1);
         if (st.value >= 1) {
-          st.holding = false; st.value = 0; missPoints(5);
+          st.holding = false; st.value = 0;
           st.status = kind === "dormir"
             ? "Demasiado aire. Suelta antes, en la zona verde."
             : kind === "pozo"
@@ -295,7 +311,7 @@
         st.litLeft -= dt;
         if (st.litLeft <= 0) {
           st.lit = -1; st.spawnLeft = 0.4;
-          st.misses += 1; missPoints(5);
+          st.misses += 1;
           st.status = kind === "plaza"
             ? "Ese farol se apagó. Sigue con el siguiente."
             : "Ese saco se cayó. Sigue con el siguiente.";
@@ -313,7 +329,7 @@
         st.pauseLeft -= dt;
       } else {
         var speed = kind === "caza"
-          ? Math.min(1.0, 0.58 + st.hits * 0.07)
+          ? huntSpeed(st.hits, active.difficulty)
           : kind === "pozo2"
             ? Math.min(0.95, 0.48 + st.hits * 0.05)
             : Math.min(1.05, 0.55 + st.hits * 0.06);
@@ -346,7 +362,6 @@
     if (st.value >= st.zone[0] && st.value <= st.zone[1]) {
       var center = (st.zone[0] + st.zone[1]) / 2;
       var perfect = Math.abs(st.value - center) <= (st.zone[1] - st.zone[0]) / 4;
-      addPoints(perfect ? 20 : 10);
       bumpProgress();
       if (st.finished) { paint(); return; }
       st.status = perfect
@@ -356,7 +371,6 @@
           : "Peso justo. Otra pesada.";
       st.zone = holdZone(kind, st.progress);
     } else {
-      missPoints(5);
       st.status = kind === "dormir"
         ? "Suelta dentro de la zona verde."
         : kind === "pozo" ? "Se derrama. Suelta en la zona verde."
@@ -371,7 +385,6 @@
     if (st.finished || st.phase !== "input") return;
     if (index === st.sequence[st.inputIdx]) {
       st.inputIdx += 1;
-      addPoints(5);
       if (st.inputIdx >= st.sequence.length) {
         st.round += 1;
         bumpProgress();
@@ -383,7 +396,6 @@
           st.sequence.length + ").";
       }
     } else {
-      missPoints(10);
       st.phase = "between"; st.phaseT = 0;
       st.status = "Ese no era. Te lo muestro otra vez…";
       /* Repetir la misma secuencia: entre medias, startSequenceRound
@@ -398,13 +410,12 @@
     if (st.finished || st.lit < 0) return;
     if (index === st.lit) {
       st.lit = -1; st.spawnLeft = 0.4;
-      addPoints(10);
       bumpProgress();
       if (!st.finished)
         st.status = (kind === "plaza" ? "Farol encendido: " : "Saco recogido: ") +
           progressText() + ".";
     } else {
-      st.misses += 1; missPoints(5);
+      st.misses += 1;
       st.status = kind === "plaza"
         ? "Ese farol no brillaba. Toca el encendido."
         : "Ese saco no brilla. Toca el que brilla.";
@@ -417,7 +428,6 @@
     if (st.finished || st.pauseLeft > 0) return;
     if (st.pos >= st.zone[0] && st.pos <= st.zone[1]) {
       st.hits += 1;
-      addPoints(kind === "caza" ? 20 : 12);
       if (kind === "caza" && st.hits < GOALS.caza) {
         st.progress = st.hits;
         st.status = "¡Acierta! La presa se revuelve… otra vez.";
@@ -427,7 +437,7 @@
         st.status = "¡Bien! Otra vez en la zona.";
       }
     } else {
-      st.misses += 1; missPoints(8);
+      st.misses += 1;
       if (kind === "caza" && st.misses >= 4) {
         /* Caza fallada: también termina aquí, con su botón. */
         st.result = { success: false,
@@ -440,7 +450,7 @@
         ? "¡Falla! Te quedan " + (4 - st.misses) + " fallos."
         : "Fuera de la zona. Otra vez.";
     }
-    st.zone = timingZone(kind, st.hits);
+    st.zone = timingZone(kind, st.hits, active.difficulty);
     st.pauseLeft = 0.4;
     paint();
   }
@@ -450,7 +460,6 @@
     var turns = Math.floor(Math.abs(st.total) / 360);
     while (st.lastTurns < turns && !st.finished) {
       st.lastTurns += 1;
-      addPoints(15);
       bumpProgress();
     }
     if (!st.finished)
@@ -534,7 +543,7 @@
     container.innerHTML =
       '<div class="mg-head"><strong class="mg-title">' +
       esc(active.title) + "</strong>" +
-      '<span class="mg-points" aria-label="Puntos"></span></div>' +
+      "</div>" +
       '<div class="mg-goal"><span class="mg-progress"></span></div>' +
       '<div class="mg-bar" aria-hidden="true"><i></i></div>' +
       '<div class="mg-area">' + areaHtml() + "</div>" +
@@ -544,7 +553,6 @@
     active.container = container;
     active.els = {
       title: container.querySelector(".mg-title"),
-      points: container.querySelector(".mg-points"),
       progress: container.querySelector(".mg-progress"),
       bar: container.querySelector(".mg-bar i"),
       status: container.querySelector(".mg-status"),
@@ -580,9 +588,6 @@
     var st = active.state, kind = active.kind, els = active.els;
     if (els.title && els.title.textContent !== active.title)
       els.title.textContent = active.title;
-    if (els.points)
-      els.points.textContent = st.points + " pts" +
-        (st.streak >= 3 ? " · racha " + st.streak : "");
     if (els.progress) els.progress.textContent = progressText();
     if (els.bar)
       els.bar.style.width =
@@ -820,7 +825,8 @@
 
   global.Lobo = global.Lobo || {};
   global.Lobo.minigames = {
-    /* spec: {key, kind, title}; cb: {onReady, isPaused, isCapReached}.
+    /* spec: {key, kind, title, difficulty?} (difficulty solo en la
+       caza); cb: {onReady, isPaused, isCapReached}.
        Si la clave y el nodo son los mismos, el juego sigue donde
        iba sin reconstruir el DOM (un dedo apoyado no se pierde). */
     attach: function (container, spec, cb) {
@@ -828,12 +834,14 @@
       if (!active || active.key !== spec.key) {
         active = {
           key: spec.key, kind: spec.kind, title: spec.title,
-          cb: cb || {}, state: newState(spec.kind),
+          difficulty: spec.difficulty || null,
+          cb: cb || {}, state: newState(spec.kind, spec.difficulty),
           container: null, els: {}
         };
       } else {
         active.cb = cb || active.cb;
         active.title = spec.title;
+        if (spec.difficulty) active.difficulty = spec.difficulty;
       }
       ensureTicker();
       if (active.container === container &&
@@ -855,8 +863,14 @@
       var st = active.state;
       return { kind: active.kind, progress: st.progress,
                goal: GOALS[active.kind], goalDone: st.goalDone,
-               points: st.points, finished: st.finished,
+               finished: st.finished,
                holding: st.holding, status: st.status,
+               difficulty: active.kind === "caza"
+                 ? huntParams(active.difficulty) : null,
+               zoneWidth: st.zone ? st.zone[1] - st.zone[0] : null,
+               speed: active.kind === "caza"
+                 ? huntSpeed(st.hits || 0, active.difficulty) : null,
+               hits: st.hits || 0, misses: st.misses || 0,
                result: finalResult() };
     },
     debugFinishAtCap: function () { if (active) finishAtCap(); }

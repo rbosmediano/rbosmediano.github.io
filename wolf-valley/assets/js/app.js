@@ -56,7 +56,10 @@
     /* Solo anfitrión: */
     seats: [],                 /* [{id,name,kind:host|guest|bot,connected}] */
     game: null,
-    settings: { hostPlays: true, voice: true, ambient: ambient.isEnabled(),
+    /* guided: primera partida guiada, activada por defecto en
+       cada sala nueva; no se guarda entre salas. */
+    settings: { hostPlays: true, guided: true, voice: true,
+                ambient: ambient.isEnabled(),
                 debateSeconds: Number(read(LS_DEBATE)) || config.TIMERS.debateDefault,
                 valleVivo: read(LS_VALLE) !== "0",
                 pace: config.PACES[read(LS_PACE)] ? read(LS_PACE) : "normal" },
@@ -157,6 +160,7 @@
         Math.max(config.MIN_PLAYERS, Math.min(config.MAX_PLAYERS, count))),
       settings: {
         hostPlays: A.settings.hostPlays,
+        guided: A.settings.guided,
         debateSeconds: A.settings.debateSeconds,
         valleVivo: A.settings.valleVivo,
         pace: A.settings.pace
@@ -488,7 +492,8 @@
                connected: s.connected !== false };
     }), { debateSeconds: A.settings.debateSeconds,
           valleVivo: A.settings.valleVivo,
-          pace: A.settings.pace }, Math.random);
+          pace: A.settings.pace,
+          guided: A.settings.guided }, Math.random);
     if (!created) { toast("No se pudo repartir los roles."); return false; }
     /* Revancha: la narración de la partida anterior no se encadena con
        la bienvenida de la nueva. */
@@ -553,6 +558,7 @@
     A.role = "host";
     A.code = net.makeCode();
     A.settings.hostPlays = true;
+    A.settings.guided = true; /* mesa nueva: guía activada */
     A.settings.voice = voice.isEnabled();
     A.settings.ambient = ambient.isEnabled();
     A.seats = [{ id: A.playerId, name: A.name, kind: "host", connected: true }];
@@ -900,6 +906,11 @@
         return;
       }
       A.settings.hostPlays = !!value;
+      broadcastLobby();
+    },
+    setGuided: function (value) {
+      if (A.role !== "host" || A.game) return;
+      A.settings.guided = !!value;
       broadcastLobby();
     },
     setVoice: function (value) {

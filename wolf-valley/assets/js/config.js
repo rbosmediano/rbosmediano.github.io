@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.8.2";
+  var VERSION = "v0.8.6";
   var MIN_PLAYERS = 4;
   var MAX_PLAYERS = 12;
 
@@ -13,6 +13,7 @@
       id: "lobo", name: "Lobo", team: "lobos",
       goal: "Objetivo: igualar en número al pueblo sin que os descubran.",
       desc: "De noche no podéis dormir en casa: salís a un lugar y solo podéis cazar a quien esté allí. Al entrar sabréis quién está. También elegís el sabotaje.",
+      tip: "Consejo: sal a un lugar y finge tu tarea. Solo cazas a quien esté allí.",
       wake: "Lobos… despertad. Elegid a vuestra presa en silencio.",
       sleep: "Lobos, volved a dormir. Que nadie os haya visto."
     },
@@ -20,6 +21,7 @@
       id: "vidente", name: "Vidente", team: "pueblo",
       goal: "Objetivo: descubrir a los lobos y guiar al pueblo sin delatarte.",
       desc: "Cada noche eliges a una persona: sabrás si es lobo o dónde estuvo.",
+      tip: "Consejo: mira a alguien cada noche y guarda lo que sepas.",
       wake: "Vidente… despierta. Mira a quien quieras conocer.",
       sleep: "Vidente, vuelve a dormir. Guarda bien tu secreto."
     },
@@ -27,6 +29,7 @@
       id: "bruja", name: "Bruja", team: "pueblo",
       goal: "Objetivo: usar tus dos pociones en el momento justo.",
       desc: "Decides antes de la caza: si atacan a alguien, ¿lo salvas? Y si preparas tu veneno, se usará. Cada poción, una sola vez.",
+      tip: "Consejo: decide antes de la caza si salvarías a quien ataquen.",
       wake: "Bruja… despierta. Tus pociones te esperan.",
       sleep: "Bruja, vuelve a dormir."
     },
@@ -34,12 +37,14 @@
       id: "cazador", name: "Cazador", team: "pueblo",
       goal: "Objetivo: si caes, llevarte a un lobo contigo.",
       desc: "De noche duermes en casa o haces una tarea. Si mueres, puedes disparar a un jugador vivo.",
+      tip: "Consejo: si caes, tu disparo puede llevarse a un lobo.",
       wake: "", sleep: ""
     },
     protector: {
       id: "protector", name: "Protector", team: "pueblo",
       goal: "Objetivo: guardar cada noche a quien los lobos quieren cazar.",
       desc: "Cada noche guardas a una persona o el lugar al que vas. No repitas dos noches seguidas.",
+      tip: "Consejo: guarda a una persona o tu lugar, sin repetir.",
       wake: "Protector… despierta. Elige a quién vas a proteger esta noche.",
       sleep: "Protector, vuelve a dormir."
     },
@@ -47,6 +52,7 @@
       id: "aldeano", name: "Aldeano", team: "pueblo",
       goal: "Objetivo: debatir, sospechar y votar bien.",
       desc: "De noche duermes en casa o haces una tarea en un lugar. De día investigas, sospechas y votas.",
+      tip: "Consejo: sal a hacer tareas y de día pregunta y sospecha.",
       wake: "", sleep: ""
     }
   };
@@ -150,15 +156,82 @@
      brutal (el orden de esta lista). */
   var HUNT_STYLES = [
     { id: "sigilosa", name: "Sigilosa", icon: "eyeOff",
-      desc: "Pista débil: quien sobreviva en el lugar solo verá una sombra entre dos zonas." },
+      desc: "Pista débil: una sombra entre dos zonas." },
     { id: "enganosa", name: "Engañosa", icon: "huella",
-      desc: "Prueba falsa hacia vuestro destino mayoritario. Un testigo recibe una pista verdadera parcial." },
+      desc: "Prueba falsa; un testigo recibe una pista parcial." },
     { id: "brutal", name: "Brutal", icon: "lobo",
-      desc: "La víctima no susurra ni usa últimas palabras. Pero deja prueba clara y los testigos saben la zona de un lobo." }
+      desc: "Sin últimas palabras; prueba clara y zona conocida." }
   ];
 
-  /* Sabotajes de la manada (votados en Medianoche, no dos
-     noches seguidas). Se anuncian al amanecer. */
+  /* Dificultad de la caza según la situación (v0.8.3): la presa
+     sola con el lobo es fácil y casi segura; cada testigo en el
+     lugar la endurece (tope: 3 testigos cuentan) y el estilo
+     mueve el riesgo —sigilosa ayuda, engañosa es intermedia y
+     brutal cuesta a cambio de silenciar las últimas palabras—.
+     Un solo modelo para todos: el humano lo juega como zona de
+     acierto y velocidad de la garra (minigames.js), el bot como
+     probabilidad equivalente (bots.js) y la pantalla privada del
+     lobo lo resume en una frase (ui.js). Objetivo: acierto global
+     en torno al 80 %, para que fallar sea raro y dé historia. */
+  var HUNT_LEVELS = [
+    { label: "muy fácil",       zoneWidth: 0.29, speed: 0.46 },
+    { label: "fácil",           zoneWidth: 0.25, speed: 0.54 },
+    { label: "normal",          zoneWidth: 0.22, speed: 0.62 },
+    { label: "difícil",         zoneWidth: 0.19, speed: 0.70 },
+    { label: "muy difícil",     zoneWidth: 0.16, speed: 0.78 },
+    { label: "extrema",         zoneWidth: 0.14, speed: 0.85 },
+    { label: "casi imposible",  zoneWidth: 0.12, speed: 0.92 }
+  ];
+  function huntDifficulty(witnesses, style) {
+    var wit = Math.max(0, Math.floor(witnesses || 0));
+    var capped = Math.min(wit, 3); /* tope: el 4.º testigo no suma */
+    var styleId = style === "sigilosa" || style === "brutal"
+      ? style : "enganosa";
+    /* Nivel: presa sola engañosa = fácil; sigilosa baja un
+       escalón, brutal sube dos y cada testigo sube uno. */
+    var level = 1 + capped +
+      (styleId === "sigilosa" ? -1 : styleId === "brutal" ? 2 : 0);
+    level = Math.max(0, Math.min(HUNT_LEVELS.length - 1, level));
+    /* Probabilidad bot equivalente: sola engañosa 88 %, cada
+       testigo −11, sigilosa +3 y brutal −16 (suelo 38 %). */
+    var botChance = 0.88 - 0.11 * capped +
+      (styleId === "sigilosa" ? 0.03 : styleId === "brutal" ? -0.16 : 0);
+    botChance = Math.max(0.38, Math.min(0.95, botChance));
+    var meta = HUNT_LEVELS[level];
+    var reason = wit === 0 ? "Está sola."
+      : wit === 1 ? "Hay un testigo."
+      : wit === 2 ? "Hay testigos."
+      : "Hay muchos testigos.";
+    var verdict = styleId === "brutal"
+      ? "La brutal la hace " + meta.label + "."
+      : styleId === "sigilosa" && wit > 0
+        ? "La sigilosa ayuda: caza " + meta.label + "."
+        : "Caza " + meta.label + ".";
+    return {
+      witnesses: wit, style: styleId, level: level,
+      label: meta.label, zoneWidth: meta.zoneWidth,
+      speed: meta.speed, botChance: botChance,
+      phrase: reason + " " + verdict
+    };
+  }
+
+  /* Carrera de cada noche (v0.8.5): casi todos los no-lobos vivos
+     tienen que completar su tarea en un lugar esa misma noche
+     para que el sabotaje intentado esa noche fracase. Dormir en
+     casa, fingir (lobos) o dejarla a medias suma 0; el fantasma
+     del pueblo que ya existía suma 1 si completa la suya. El
+     progreso no se acumula: cada noche empieza en 0 y el objetivo
+     se recalcula con los no-lobos vivos al caer la noche. Solo
+     puede fallar (o quedarse en casa) uno. */
+  function taskGoalFor(aliveNonWolves) {
+    var n = Math.max(0, Math.floor(aliveNonWolves || 0));
+    return Math.max(2, n - 1);
+  }
+
+  /* Sabotajes de la manada (votados en Medianoche). Sin
+     enfriamiento: pueden intentarlo cada noche, y cada noche el
+     pueblo puede frenarlo completando sus tareas. Se anuncian al
+     amanecer, también cuando fracasan. */
   var SABOTAGES = [
     { id: "faroles", name: "Apagar faroles", icon: "farol",
       desc: "Hoy las investigaciones son más débiles." },
@@ -201,6 +274,70 @@
   var BOT_NAMES = ["Luna", "Bruno", "Carmen", "Diego", "Elena", "Fabio",
     "Gala", "Hugo", "Irene", "Jorge", "Kira", "Mateo"];
 
+  /* Primera partida guiada (v0.8.6): opción del anfitrión al crear
+     la sala. Si está activada, solo en el reparto, la primera noche
+     y el primer día cada fase trae UNA frase cortísima que enseña
+     jugando; desde la segunda noche desaparece sola. La frase es
+     pública y la misma para todos (también para el narrador y los
+     muertos): no depende del rol ni de nada privado, así que no
+     rompe el camuflaje nocturno. Los consejos de rol viven en
+     ROLES[].tip y solo se ven dentro de la tarjeta que se mantiene
+     pulsada. Apagada, no hay frase ninguna: la partida es la de
+     siempre. Sin temporizadores nuevos: la guía solo se lee. */
+  function guideText(view) {
+    if (!view || !view.settings || !view.settings.guided) return "";
+    if (view.nightNumber !== 1) return "";
+    switch (view.phase) {
+      case "reveal":
+        return "Mantén para ver tu rol. Que nadie lo vea.";
+      case "countdown":
+        return view.valleVivo
+          ? "Ojos abiertos y en silencio: empieza la noche."
+          : "Cerrad los ojos: empieza la noche.";
+      case "night":
+        if (!view.valleVivo)
+          return "Escucha al narrador: solo despierta quien él llame.";
+        if (view.nightRound === 2)
+          return "Completa tu tarea y toca «Tarea terminada».";
+        if (view.nightRound === 3)
+          return "Ya está hecho: solo espera en silencio.";
+        return "En casa estás a salvo, pero no ayudas. " +
+          "Fuera haces tu tarea y puedes cruzarte con el lobo.";
+      case "dawn":
+        return "Amanece: leed qué ha pasado esta noche.";
+      case "cinematic":
+        return "Alguien ha caído. Escuchad en silencio.";
+      case "lastwords":
+        return "Quien cae habla y deja un poder.";
+      case "revealcard":
+        return "Su carta dice quién era… o queda sellada.";
+      case "investigate":
+        return "Elige cómo buscar pistas.";
+      case "resultado":
+        return "Lee tu pista. Solo tú la ves.";
+      case "pruebas":
+        return "Muestra tu prueba o guárdatela.";
+      case "debate":
+        return view.valleVivo
+          ? "Hablad y sospechad: sospechar solo marca."
+          : "Hablad en persona: ¿quién miente?";
+      case "acusacion":
+        return "Acusar hace que hable y se vote.";
+      case "interrogation":
+        return "Escuchad al acusado. Después votaréis.";
+      case "vote":
+        return "Vota a quien creas lobo.";
+      case "runoff":
+        return "Empate: votad otra vez entre ellos.";
+      case "verdict":
+        return "El pueblo ha decidido. Cae la noche.";
+      case "hunter":
+        return "El Cazador elige su último disparo.";
+      default:
+        return "";
+    }
+  }
+
   var config = {
     VERSION: VERSION,
     MIN_PLAYERS: MIN_PLAYERS,
@@ -214,6 +351,10 @@
     PLACES: PLACES,
     PUBLIC_PLACES: PUBLIC_PLACES,
     HUNT_STYLES: HUNT_STYLES,
+    HUNT_LEVELS: HUNT_LEVELS,
+    huntDifficulty: huntDifficulty,
+    taskGoalFor: taskGoalFor,
+    guideText: guideText,
     SABOTAGES: SABOTAGES,
     INVESTIGATIONS: INVESTIGATIONS,
     WHISPERS: WHISPERS,
