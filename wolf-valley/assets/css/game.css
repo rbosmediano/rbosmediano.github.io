@@ -52,15 +52,7 @@
 }
 .timer-hold { font-size: 0.9rem; color: var(--accent); }
 .timer-low { color: var(--danger); }
-.timer-bar {
-  flex: 1 1 70px; min-width: 46px; height: 6px; border-radius: 3px;
-  background: var(--line); overflow: hidden;
-}
-.timer-bar > span {
-  display: block; height: 100%; width: 100%;
-  background: var(--accent); transform-origin: left;
-  transform: scaleX(0);
-}
+/* Sin barra de tiempo: el tiempo es un número fijo arriba. */
 .timer-pulse { animation: timer-pulse 0.45s ease; }
 @keyframes timer-pulse {
   0% { transform: scale(1); } 40% { transform: scale(1.04); }
@@ -151,11 +143,10 @@
   align-items: center; text-align: center;
 }
 .card-name {
-  font-weight: 800; font-size: clamp(0.92rem, 4vw, 1.18rem);
-  line-height: 1.15; text-align: center; max-width: 100%;
-  overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical; overflow: hidden;
+  font-family: var(--font-body);
+  font-weight: 800; font-size: var(--player-name-size);
+  line-height: 1.15; text-align: center; width: 100%; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .card-meta {
   color: var(--ink-soft); font-size: 0.78rem; line-height: 1.25;
@@ -240,10 +231,11 @@
   position: absolute; top: -6px; right: -10px;
 }
 .night-name {
-  max-width: 100%; font-weight: 700; font-size: 0.84rem; line-height: 1.15;
-  text-align: center; overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical; overflow: hidden;
+  font-family: var(--font-body);
+  width: 100%; max-width: 100%;
+  font-weight: 800; font-size: var(--player-name-size); line-height: 1.15;
+  text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .night-home {
   color: var(--ink-soft); font-size: 0.7rem; line-height: 1.2;
@@ -566,7 +558,6 @@
 @media (min-width: 900px) {
   .board-grid { gap: 11px; }
   .player-card { padding: 12px 14px; }
-  .card-name { font-size: 1.3rem; }
   .night-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .place-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
@@ -962,9 +953,6 @@ body[data-theme="day"] .map-place {
 .witch-save-toggle { width: 100%; min-height: 54px; }
 
 /* Muerte: solo la barra, grande y clara */
-.death-timer { width: min(460px, 100%); }
-.death-bar { height: 10px; border-radius: 5px; background: rgba(245,237,217,0.25); }
-.death-bar > span { background: var(--accent); }
 
 /* Minijuegos nuevos: banderines, báscula, sacos y zonas de tiempo */
 .mg-flag { border-radius: 6px 16px 16px 6px; }
@@ -1080,7 +1068,7 @@ body[data-theme="day"] .map-place {
 .board-grid[data-fit="compact"] .card-avatar {
   width: 31px; height: 31px; font-size: 1rem;
 }
-.board-grid[data-fit="compact"] .card-name { font-size: 0.98rem; }
+.board-grid[data-fit="compact"] .card-name { font-size: var(--player-name-size); }
 .board-grid[data-fit="compact"] .card-meta { font-size: 0.72rem; }
 .board-grid[data-fit="compact"] .card-badges { min-height: 18px; }
 .board-grid[data-fit="compact"] .card-badge {
@@ -1091,9 +1079,7 @@ body[data-theme="day"] .map-place {
   width: 24px; height: 24px; font-size: 0.88rem;
 }
 .board-grid[data-fit="tight"] .card-name {
-  font-size: 0.87rem; line-height: 1.12;
-  display: block; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis;
+  font-size: var(--player-name-size); line-height: 1.15;
 }
 .board-grid[data-fit="tight"] .card-meta { font-size: 0.68rem; }
 /* En densidad mínima las insignias van a la esquina, sin robar alto
@@ -1122,15 +1108,13 @@ body[data-theme="day"] .map-place {
 .night-grid[data-fit="compact"] .night-avatar {
   width: 29px; height: 29px; font-size: 0.95rem;
 }
-.night-grid[data-fit="compact"] .night-name { font-size: 0.8rem; }
+.night-grid[data-fit="compact"] .night-name { font-size: var(--player-name-size); }
 .night-grid[data-fit="tight"] .night-seat { gap: 1px; padding: 3px 2px; }
 .night-grid[data-fit="tight"] .night-avatar {
   width: 23px; height: 23px; font-size: 0.85rem;
 }
 .night-grid[data-fit="tight"] .night-name {
-  font-size: 0.76rem; line-height: 1.1;
-  display: block; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis;
+  font-size: var(--player-name-size); line-height: 1.15;
 }
 .night-grid[data-fit="tight"] .night-home { display: none; }
 
@@ -1192,9 +1176,7 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   width: 19px; height: 19px; font-size: 0.78rem;
 }
 .board-grid[data-fit="mini"] .card-name {
-  font-size: 0.82rem; line-height: 1.1;
-  display: block; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis;
+  font-size: var(--player-name-size); line-height: 1.15;
 }
 .board-grid[data-fit="mini"] .card-meta { font-size: 0.64rem; }
 .board-grid[data-fit="mini"] .card-badges {
@@ -1208,9 +1190,7 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   width: 19px; height: 19px; font-size: 0.78rem;
 }
 .night-grid[data-fit="mini"] .night-name {
-  font-size: 0.74rem; line-height: 1.1;
-  display: block; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis;
+  font-size: var(--player-name-size); line-height: 1.15;
 }
 .night-grid[data-fit="mini"] .night-home { display: none; }
 
@@ -1402,7 +1382,7 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   background: rgba(32, 40, 68, 0.88); color: #f5edd9;
 }
 /* Votar: tarjetas con nombre y foto grandes. */
-.board-vote .card-name { font-size: clamp(1.05rem, 4.6vw, 1.3rem); }
+.board-vote .card-name { font-size: var(--player-name-size); }
 .board-vote .card-avatar {
   width: clamp(42px, 11vw, 54px); height: clamp(42px, 11vw, 54px);
   font-size: 1.3rem;
@@ -1535,6 +1515,8 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   min-width: 0; display: flex; flex-direction: column; gap: 1px;
 }
 .end-role-main strong {
+  font-family: var(--font-body); font-weight: 800;
+  font-size: var(--player-name-size); line-height: 1.15;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .end-role-main small { color: #cdc4ab; }
@@ -1553,7 +1535,7 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
 .card-has-accuse .card-avatar { width: 30px; height: 30px; font-size: 0.85rem; }
 .card-has-accuse .card-meta,
 .card-has-accuse .card-mark-line { display: none; }
-.card-has-accuse .card-name { font-size: 0.95rem; }
+.card-has-accuse .card-name { font-size: var(--player-name-size); }
 .card-has-accuse .card-main-button { gap: 2px; }
 
 /* ---------- v0.10.0: sin esperas raras ---------- */
@@ -1573,7 +1555,11 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
 .prediction-box { display: flex; flex-direction: column; gap: 8px; }
 .prediction-box p { margin: 0; line-height: 1.4; }
 .prediction-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.prediction-btn { flex: 1 1 auto; min-width: 84px; padding: 8px 10px; }
+.prediction-btn {
+  flex: 1 1 auto; min-width: 84px; padding: 8px 10px;
+  font-family: var(--font-body); font-weight: 800;
+  font-size: var(--player-name-size);
+}
 .prediction-active {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1.5px var(--accent); font-weight: 800;
@@ -1596,3 +1582,373 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   background: rgba(32, 40, 68, 0.92);
 }
 .end-predictions p { margin: 4px 0 0; color: #cdc4ab; font-size: 0.92rem; }
+
+/* ---------- v0.10.1: sala clara ---------- */
+
+/* Tiempo como número en su sitio fijo: centrado en la banda
+   superior, con dígitos de ancho fijo. Pasar de «Escucha…» a
+   0:20 o de 0:20 a 0:19 no mueve ni la rejilla ni los botones. */
+.band-timer { min-width: 76px; }
+.band-timer .timer-text {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; text-align: center;
+  min-width: 4.2ch;
+}
+.timer-text { font-variant-numeric: tabular-nums; }
+
+/* Franjas sin barra: chips a la izquierda y alto reservado, para
+   que aparecer o desaparecer un chip no desajuste la rejilla. */
+.board-head, .night-head { min-height: 30px; align-content: center; }
+.night-head { justify-content: space-between; }
+.board-sabotage-btn { min-height: 30px; }
+
+/* Ventana sobrepuesta del sabotaje: centrada, bonita y sin
+   empujar nada. Se cierra tocando fuera o con «Entendido». */
+.sabotage-backdrop {
+  align-items: center;
+  background: rgba(4, 6, 14, 0.72);
+}
+.sabotage-modal {
+  text-align: center;
+  padding: 26px 24px 20px;
+  border: 1.5px solid var(--danger);
+  border-radius: 24px;
+}
+.sabotage-modal-icon {
+  margin: 0 auto 10px;
+  width: 76px; height: 76px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--danger);
+  border: 1.5px solid var(--danger);
+  background: var(--panel-2);
+}
+.sabotage-modal-icon .icon-huge { width: 44px; height: 44px; }
+.sabotage-modal-kicker {
+  margin: 0; color: var(--danger);
+  font-size: 0.82rem; font-weight: 800;
+  letter-spacing: 0.12em; text-transform: uppercase;
+}
+.sabotage-modal h2 {
+  margin: 4px 0 8px;
+  font-size: clamp(1.7rem, 7vw, 2.2rem); line-height: 1.1;
+}
+.sabotage-modal-desc {
+  margin: 0 auto; max-width: 34ch;
+  font-size: 1.08rem; line-height: 1.5; color: var(--ink-soft);
+  text-wrap: balance;
+}
+.sabotage-modal .btn-action { margin-top: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  .sabotage-modal { animation: sabotage-in 0.22s ease; }
+  @keyframes sabotage-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+}
+/* La banda superior no se pisa: la tarjeta de rol puede encoger
+   (su texto lleva puntos suspensivos) y el número manda en el centro. */
+.role-chip { flex: 0 1 auto; min-width: 0; }
+.band-timer { flex: 1 1 auto; min-width: 64px; }
+@media (max-width: 560px) {
+  .band-timer .timer-text { font-size: 1.08rem; }
+}
+
+/* ---------- v0.11.0: consejo de fantasmas ---------- */
+
+/* Muerto de noche: consejo con scroll interno propio; la carcasa
+   sigue siendo la de la noche y nada empuja la pantalla. */
+.ghost-night { overflow: hidden; }
+.ghost-council {
+  flex: 1; min-height: 0; overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 4px 2px;
+}
+.ghost-council > p { margin: 0; line-height: 1.45; }
+.ghost-score { line-height: 1.45; }
+.ghost-ranking {
+  margin: 0; color: var(--ink-soft); font-size: 0.9rem;
+  line-height: 1.4;
+}
+.night-overlay .ghost-score,
+.night-overlay .ghost-ranking,
+.night-overlay .ghost-bell p { color: #f5edd9; }
+.prediction-none { border-style: dashed; }
+.ghost-bell {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 12px; border-radius: 14px;
+  border: 1.5px solid var(--accent); background: var(--panel-2);
+}
+.ghost-bell p { margin: 0; line-height: 1.45; }
+.ghost-bell-btn { width: 100%; min-height: 52px; }
+.ghost-bell-note { color: var(--ink-soft); font-size: 0.92rem; }
+.ghost-bell-used { opacity: 0.85; }
+.ghost-clue {
+  flex: none; margin: 0; display: flex; gap: 8px; align-items: flex-start;
+  padding: 9px 12px; border-radius: 13px;
+  border: 1.5px solid var(--accent); background: var(--panel-2);
+  line-height: 1.4; text-align: left;
+}
+.ghost-clue .icon { flex: none; color: var(--accent); margin-top: 1px; }
+.ghost-panel .ghost-clue { margin-top: 2px; }
+.night-overlay .ghost-bell {
+  background: rgba(32, 40, 68, 0.92); color: #f5edd9;
+  width: min(520px, 100%);
+}
+.night-overlay .ghost-clue {
+  background: rgba(32, 40, 68, 0.92); color: #f5edd9;
+}
+
+/* Elección privada de presa de la manada. */
+.victim-choice { overflow-y: auto; overscroll-behavior: contain; }
+.victim-choice > p { margin: 0; line-height: 1.45; }
+.victim-options {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(104px, 1fr); gap: 9px;
+}
+.victim-card {
+  justify-content: center; gap: 5px; padding: 12px 8px;
+  min-height: 104px;
+}
+.victim-card strong {
+  font-family: var(--font-body); font-weight: 800;
+  font-size: var(--player-name-size); line-height: 1.15;
+}
+.victim-card small { display: block; line-height: 1.35; }
+.victim-votes {
+  padding: 2px 9px; border-radius: 999px;
+  border: 1.5px solid var(--danger); color: var(--danger);
+  font-weight: 800; font-size: 0.85rem;
+}
+@media (max-width: 560px) {
+  .victim-options { grid-auto-rows: minmax(96px, 1fr); }
+  .victim-card { min-height: 96px; }
+  .victim-card small { display: block; font-size: 0.82rem; }
+}
+
+/* Investigación sin menú de tipos: una tarjeta de pista y, si hay
+   identidad sellada, la de autopsia al lado. */
+.investigation-grid {
+  flex: 0 1 auto; margin: auto 0;
+  grid-auto-rows: minmax(210px, auto);
+}
+.investigation-grid-1 { grid-template-columns: minmax(0, 1fr); }
+.investigation-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 560px) {
+  .investigation-grid { grid-auto-rows: minmax(168px, auto); }
+  .investigation-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .investigation-card { min-height: 0; }
+}
+
+/* ---------- v0.11.1: amanecer en dos momentos ---------- */
+.dawn-headline {
+  margin: 0; text-align: center; max-width: 12ch;
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(2rem, 9vw, 3.4rem); line-height: 1.08;
+  color: #f5edd9;
+}
+.dawn-subline {
+  margin: 0; text-align: center; max-width: 34ch;
+  font-size: clamp(1.05rem, 4.6vw, 1.35rem); line-height: 1.35;
+  color: #e8dfc8;
+}
+.dawn-task-count {
+  width: min(420px, 100%); display: flex; flex-direction: column;
+  gap: 8px; padding: 14px 16px; border-radius: 16px;
+  border: 1px solid rgba(245,237,217,0.35);
+  background: rgba(10,14,32,0.72); color: #f5edd9;
+  font-size: 1.05rem; text-align: center;
+}
+.dawn-task-count .task-bar {
+  display: block; height: 10px; border-radius: 999px;
+  background: rgba(245,237,217,0.22); overflow: hidden;
+}
+.dawn-task-count .task-bar > span {
+  display: block; height: 100%; border-radius: 999px;
+  background: var(--accent);
+}
+.dawn-sabotage-chip {
+  margin: 0; padding: 9px 16px; border-radius: 999px;
+  border: 1.5px solid var(--accent); color: #f5edd9;
+  font-size: 1rem; display: flex; align-items: center; gap: 7px;
+}
+.dawn-wake-note {
+  margin: 0; text-align: center; max-width: 36ch;
+  font-size: 1.05rem; line-height: 1.4; color: #e8dfc8;
+}
+
+/* ---------- v0.11.1: consejo de fantasmas ---------- */
+.ghost-zone, .ghost-night {
+  display: flex; flex-direction: column; min-height: 0;
+}
+.ghost-council {
+  flex: 1; min-height: 0; width: min(560px, 100%); margin: 0 auto;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 6px 2px 2px; overflow: hidden;
+}
+.ghost-score-line {
+  flex: none; display: flex; align-items: center;
+  justify-content: center; gap: 8px; flex-wrap: wrap;
+}
+.ghost-points, .ghost-streak, .ghost-last {
+  padding: 5px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel-2);
+  color: var(--ink); font-weight: 800; font-size: 0.92rem;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.ghost-streak, .ghost-last { color: var(--ink-soft); font-weight: 700; }
+.ghost-question {
+  flex: none; margin: 0; text-align: center;
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(1.5rem, 6.4vw, 2rem); line-height: 1.12;
+}
+.ghost-grid {
+  flex: 1; min-height: 0; display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr); gap: 8px;
+}
+.ghost-card {
+  position: relative; min-height: 0; padding: 8px 4px;
+  border-radius: 16px; border: 1.5px solid var(--line);
+  background: var(--panel); color: var(--ink);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 3px; text-align: center;
+  overflow: hidden;
+}
+.ghost-card-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  background: var(--panel-2);
+}
+.ghost-avatar { width: 38px; height: 38px; font-size: 1rem; }
+.ghost-card-name {
+  font-family: var(--font-body); font-weight: 800;
+  font-size: var(--player-name-size); line-height: 1.12;
+  max-width: 100%; overflow-wrap: anywhere;
+}
+.ghost-card-meta {
+  color: var(--ink-soft); font-size: 0.76rem; line-height: 1.2;
+  max-width: 100%; overflow-wrap: anywhere;
+}
+.ghost-card-check {
+  position: absolute; top: 5px; right: 7px;
+  color: var(--accent); font-weight: 900; font-size: 1rem;
+}
+.ghost-none-icon { color: var(--ink-soft); display: grid; place-items: center; height: 38px; }
+.ghost-locked {
+  flex: 1; margin: 0; display: grid; place-items: center;
+  text-align: center; font-size: 1.15rem;
+}
+.ghost-bell-btn {
+  flex: none; width: 100%; min-height: 54px;
+  display: flex; align-items: center; justify-content: center;
+  gap: 9px; font-size: 1.02rem;
+}
+.ghost-bell-on { border-color: var(--accent); color: var(--accent); }
+.ghost-bell-count {
+  padding: 2px 10px; border-radius: 999px;
+  border: 1.5px solid currentColor; font-weight: 900;
+}
+.ghost-bell-note {
+  flex: none; margin: 0; text-align: center;
+  color: var(--ink-soft); font-size: 0.88rem;
+}
+.ghost-bell-used {
+  flex: none; text-align: center; color: var(--ink-soft);
+  display: flex; flex-direction: column; gap: 6px; align-items: center;
+}
+.ghost-action p { margin: 0 0 8px; text-align: center; }
+@media (max-height: 700px) {
+  .ghost-avatar { width: 30px; height: 30px; }
+  .ghost-none-icon { height: 30px; }
+  .ghost-card-meta { display: none; }
+  .ghost-question { font-size: 1.35rem; }
+}
+
+/* ---------- v0.11.1: sabotaje de la manada en vivo ---------- */
+.pack-sabotage {
+  display: flex; flex-direction: column; gap: 4px;
+  width: min(460px, 100%); margin: 0 auto;
+  padding: 10px 14px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--panel-2);
+}
+.pack-sabotage-row {
+  margin: 0; display: flex; justify-content: space-between;
+  gap: 12px; font-size: 1rem; line-height: 1.3;
+}
+.pack-sabotage-row span { color: var(--ink-soft); }
+.pack-sabotage-me strong { color: var(--accent); }
+.sabotage-voters { color: var(--accent); font-weight: 800; }
+.sabotage-final {
+  flex: none; margin: 0 auto; width: fit-content; max-width: 100%;
+  padding: 8px 16px; border-radius: 999px;
+  border: 1.5px solid var(--accent); background: var(--panel-2);
+  color: var(--ink); font-size: 1rem;
+  display: flex; align-items: center; gap: 7px; text-align: center;
+}
+
+/* ---------- v0.11.1: últimas palabras escritas ---------- */
+.lastwords-write {
+  width: min(520px, 100%); display: flex; flex-direction: column;
+  gap: 6px; text-align: left; color: #f5edd9; font-weight: 800;
+}
+.lastwords-write textarea {
+  width: 100%; box-sizing: border-box; resize: none;
+  padding: 12px 14px; border-radius: 14px;
+  border: 1.5px solid rgba(245,237,217,0.4);
+  background: rgba(10,14,32,0.78); color: #f5edd9;
+  font: inherit; font-weight: 500; font-size: 1.05rem; line-height: 1.35;
+}
+.lastwords-write textarea::placeholder { color: rgba(245,237,217,0.55); }
+.lastwords-write-meta {
+  display: flex; justify-content: space-between; gap: 12px;
+  color: rgba(245,237,217,0.78); font-weight: 500;
+}
+.lastwords-actions { width: min(520px, 100%); }
+.lastwords-actions .btn-action { flex: 1; }
+.lastwords-quote {
+  margin: 0; max-width: 30ch; text-align: center;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(1.6rem, 7vw, 2.6rem); line-height: 1.25;
+  color: #f5edd9; overflow-wrap: anywhere;
+}
+.lastwords-quote-small { font-size: clamp(1.15rem, 5vw, 1.5rem); }
+
+/* ---------- v0.11.1: minijuegos limpios y centrados ---------- */
+.minigame { gap: 8px; padding: 12px; overflow: hidden; }
+.mg-goal { flex: none; text-align: center; }
+.mg-bar {
+  flex: none; height: 8px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line);
+  overflow: hidden;
+}
+.mg-bar i {
+  display: block; height: 100%; width: 0;
+  background: var(--accent); border-radius: 999px;
+}
+.mg-area { gap: 10px; overflow: hidden; }
+.mg-status { min-height: 1.45em; font-size: 1rem; }
+.mg-foot {
+  flex: none; min-height: 58px;
+  display: flex; align-items: center; justify-content: center;
+}
+.mg-foot .mg-ready { width: min(420px, 100%); }
+.mg-wheel { width: min(62vw, 240px, 36dvh); }
+.mg-moon { width: min(58vw, 225px, 34dvh); }
+.mg-moon-face { font-size: clamp(3.6rem, 18vw, 5.4rem); }
+.mg-bucket { width: min(52vw, 205px); height: min(34dvh, 260px); }
+.mg-symbols { width: min(88%, 320px); }
+.mg-symbol { min-height: clamp(54px, 11dvh, 72px); }
+.mg-candle { min-height: clamp(104px, 22dvh, 150px); }
+.mg-wax { height: clamp(38px, 9dvh, 64px); }
+.mg-lanterns { width: min(94%, 400px); }
+.mg-lantern { min-height: clamp(62px, 13dvh, 92px); }
+.mg-seq-dot { width: 38px; height: 38px; }
+.mg-hunt { padding: 16px 14px; gap: 12px; }
+@media (max-height: 700px) {
+  .mg-wheel { width: min(56vw, 205px, 32dvh); }
+  .mg-moon { width: min(52vw, 195px, 30dvh); }
+  .mg-bucket { height: min(30dvh, 225px); }
+  .mg-status { font-size: 0.95rem; }
+}

@@ -1,4 +1,4 @@
-# Wolf Valley — El juego del lobo · v0.9.0
+# Wolf Valley — El juego del lobo · v0.11.1
 
 Jugar: https://rbosmediano.github.io/wolf-valley/
 
@@ -77,11 +77,22 @@ para terminar; los demás ven que está hablando.
   Después, movimiento privado: Vidente
   (Identidad/Rastro), Protector (Persona/Lugar), Bruja (preparar
   veneno y decidir si salvaría si atacan a alguien), manada (vota el
-  sabotaje). Aldeano y Cazador ya no vigilan a nadie. **Los
-  muertos no eligen dónde ir:** ven la misma carcasa nocturna con
-  su luna de espera, sin mapa ni lugar, y de noche juegan el
-  minijuego de dormir sin sumar tarea; de día pueden susurrar una
-  vez en el debate. Confirmación manteniendo el dedo sobre la luna.
+  sabotaje: cada lobo ve en vivo qué elige cada compañero con su
+  nombre —o «aún no ha elegido» / «Sin sabotaje»— y, al cerrarse,
+  el sabotaje elegido queda destacado en su pantalla durante el
+  minijuego; al pueblo no le llega hasta el amanecer). Aldeano y
+  Cazador ya no vigilan a nadie. **Los
+  muertos no eligen dónde ir:** ven la misma carcasa nocturna, sin
+  mapa, lugar ni minijuego de dormir. Forman el consejo de
+  fantasmas: predicen en secreto quién morirá esa noche y quién
+  será votado de día (puntos y rachas; al final, el fantasma que
+  más sabía), susurran una vez al día y, una vez por partida, si
+  la mayoría toca la campana del más allá durante el día, el
+  pueblo ve una pista verdadera. Nunca dan el listo ni bloquean
+  fases. Su pantalla es una pregunta («¿Quién morirá esta
+  noche?» / «¿Quién será votado hoy?») con tarjetas de personas,
+  puntos discretos y la campana como botón claro. Confirmación
+  manteniendo el dedo sobre la luna.
 - **Minijuego (sin duración fija):** misma carcasa para todos y un
   objetivo claro completable en unos **15-25 s** (dormir incluido).
   Dormir es siempre respirar con la luna. Cada lugar tiene
@@ -114,10 +125,12 @@ para terminar; los demás ven que está hablando.
   no-lobos, 4 con 5, 8 con 9). En el mapa, antes de salir, se ve
   «Esta noche: X tareas para frenar el sabotaje» (sin conteo en
   vivo, por camuflaje); el resultado se lee al amanecer, sin decir
-  quién hizo qué. Si se llega al objetivo, el sabotaje de esa
-  noche **no se aplica** y se anuncia en grande «El pueblo
-  completó sus tareas. El sabotaje fracasó» con el clip de tareas
-  completadas; si no se llega, se aplica como siempre. **Sin
+  quién hizo qué. El amanecer va en **dos momentos separados**:
+  primero, en grande, el resultado de tareas y sabotaje («El
+  pueblo completó sus tareas. El sabotaje fracasó: X» o lo que
+  toque, dicho tal cual con la voz del dispositivo, sin el clip
+  que dice «el valle respira»); después, en grande, quién no ha
+  despertado con su clip. Nada mezclado en la misma tarjeta. **Sin
   enfriamiento:** la manada puede intentar sabotear cada noche.
   Simulación v0.8.5 (bots sin coordinar: salen el 72 %, completan
   el 82 %; 400 partidas completas por tamaño, 4–12): la manada lo
@@ -142,15 +155,18 @@ para terminar; los demás ven que está hablando.
   lobo ve en su pantalla una frase («Está sola. Caza fácil.» /
   «Hay testigos. Caza difícil.»); a los demás no les llega nada
   y la carcasa del minijuego no cambia. Los bots usan la
-  probabilidad equivalente de la misma cuenta. Si falla: no hay
-  muerte, quedan pistas y al
-  amanecer suena «Alguien casi fue atacado… El lobo falló». Máximo
-  una muerte de lobo por noche; quien sobreviva en el lugar recibe
-  pista de testigo.
+  probabilidad equivalente de la misma cuenta. Si dos o más lobos
+  cazan bien a personas distintas, la manada vota en privado qué
+  presa cae (empate: al azar entre las más votadas); las demás
+  sobreviven sin que el pueblo sepa quién fue atacado. Con un solo
+  acierto, esa es la presa. Máximo una muerte de lobo por noche;
+  la protección o la poción de vida pueden salvar a la elegida.
+  Si todos fallan: no hay muerte, quedan pistas y al amanecer
+  suena «Alguien casi fue atacado… El lobo falló».
 - **Directo al amanecer:** al terminar todos su minijuego (o al
-  llegar el tope), la noche se resuelve sin pantalla intermedia.
-  La visión de la Vidente se lee en privado en el amanecer; la
-  Bruja ve el resultado en los hechos del amanecer.
+  llegar el tope), la noche se resuelve sin pantalla intermedia y
+  el amanecer se anuncia en sus dos momentos. La visión de la
+  Vidente se lee en privado en el segundo momento.
 - **Narración sin repeticiones:** la noche suena una sola vez (el
   clip ya dice «pero no todos»; no se añade «no todos duermen») y en
   modo mapa le sigue en la misma cola «Elegís dónde iréis...
@@ -158,17 +174,25 @@ para terminar; los demás ven que está hablando.
   elección no arranca hasta que acaban ambos clips y en clásico esa
   pregunta no suena. El amanecer no se repite en la carta que cae y
   el disparo del Cazador no suena dos veces.
-- **Investigación y resultado:** elegir investigación (examinar el
-  lugar, preguntar a testigos o autopsia), leer tu pista en su
-  pantalla y tocar «Listo».
+- **Investigación y resultado:** ya no se elige tipo de pista.
+  Cada vivo recibe una pista personal según dónde estuvo anoche y
+  qué pasó cerca: una zona o dos nombres, nunca «X es el lobo».
+  La caza engañosa planta una pista falsa con la misma pinta y
+  apagar faroles las hace más borrosas. Si hay identidad sellada,
+  puedes ayudar en la autopsia en vez de recoger tu pista: es
+  clara siempre (lobo o pueblo) y con 2 autopsias se desella.
+  Después lees tu resultado y tocas «Listo».
 - **Pruebas por turnos:** antes del debate y sin temporizador, por
   orden de jugadores: en tu turno eliges «Mostrar mi prueba» (se ve
   en grande en todos los móviles y tú tocas Continuar) o
   «Guardármela». Todos pasan, tengan prueba o no. Es el único
   momento en que las pruebas se ven: nunca sobre acusar, la
   defensa del acusado o votar (la vista privada ni siquiera lleva
-  la prueba presentada fuera de esta ronda). El sabotaje de
-  mercado lo impide ese día: «Hoy no hay ronda de pruebas».
+  la prueba presentada fuera de esta ronda). Mostrar, guardar y
+  continuar avanzan siempre al siguiente turno, suene lo que
+  suene; si un dispositivo se queda bloqueado, el anfitrión puede
+  saltar ese turno. El sabotaje de mercado lo impide ese día:
+  «Hoy no hay ronda de pruebas».
 - **Sospechar ≠ acusar ≠ votar:** tres pantallas, una pregunta en
   cada una. «¿De quién sospechas?»: tocar una tarjeta marca a esa
   persona (una sola marca por jugador; tocar otra la mueve) y en
@@ -179,10 +203,14 @@ para terminar; los demás ven que está hablando.
   rejilla de 12 cabe entera en un iPhone normal, sin aviso de
   deslizar.
 - **Muerte cinematográfica e identidad sellada:** campana, nombre
-  en grande, últimas palabras a pantalla completa con barra de
-  tiempo y poder claro (Maldecir: hoy/mañana no podrá acusar;
-  Bendecir: no podrá ser acusado; Acusar: queda señalado ante el
-  pueblo; Callar), carta girada una sola vez o sellada hasta
+  en grande, últimas palabras a pantalla completa con poder
+  claro (Maldecir: hoy/mañana no podrá acusar; Bendecir: no
+  podrá ser acusado; Acusar: queda señalado ante el pueblo;
+  Callar) y, además, un **texto corto opcional** (140 caracteres)
+  que el dispositivo del narrador lee en alto con la voz del
+  sistema antes de anunciar su acción y girar su carta; sin
+  texto, el flujo es el de siempre. Carta girada una sola vez o
+  sellada hasta
   2 autopsias o el amanecer siguiente. Una sola tarjeta montada una
   vez por muerte: las difusiones repetidas no la reinician. Si la
   muerte termina la partida (p. ej. cae el último lobo) no hay

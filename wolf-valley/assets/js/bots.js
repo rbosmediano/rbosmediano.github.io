@@ -44,6 +44,8 @@
           (effect.zones || []).indexOf(p.home) >= 0) score += 1.2;
       if (effect.kind === "zoneMinus" && p.home === effect.zone) score -= 1.5;
       if (effect.kind === "playerPlus" && effect.targetId === p.id) score += 2.5;
+      if (effect.kind === "pairPlus" &&
+          (effect.targetIds || []).indexOf(p.id) >= 0) score += 2;
       if (effect.kind === "playerMinus" && effect.targetId === p.id) score -= 2;
     });
     if (me.role === "vidente") {
@@ -72,15 +74,63 @@
     return best;
   }
 
-  /* Predicción secreta del fantasma bot: una por día. */
-  function ghostPrediction(state, me, rng) {
+  /* Consejo de fantasmas bot: de noche predice quién morirá
+     (suele caer alguien en quien el pueblo confía; a veces, nadie)
+     y de día quién será votado (el más sospechado; a veces, nadie).
+     Nunca da el listo. */
+  function ghostPrediction(state, me, rng, kind) {
     var alive = engine.alivePlayers(state);
     if (!alive.length) return null;
     var picks = state.predictions[me.id] || [];
-    if (picks.some(function (x) { return x.day === state.nightNumber; }))
-      return null;
-    var target = mostSuspected(state, me, alive, rng);
-    return target ? { kind: "predict", target: target.id } : null;
+    if (picks.some(function (x) {
+      return x.kind === kind && x.day === state.nightNumber;
+    })) return null;
+    if (kind === "night") {
+      if (rng() < 0.18)
+        return { kind: "predict", predictionKind: "night", target: null };
+      var preyOptions = alive.filter(function (p) {
+        return me.role !== "lobo" || p.role !== "lobo";
+      });
+      var prey = leastSuspected(state, me,
+        preyOptions.length ? preyOptions : alive, rng);
+      return prey ? { kind: "predict", predictionKind: "night",
+                      target: prey.id } : null;
+    }
+    if (rng() < 0.12)
+      return { kind: "predict", predictionKind: "day", target: null };
+    var voted = mostSuspected(state, me, alive, rng);
+    return voted ? { kind: "predict", predictionKind: "day",
+                     target: voted.id } : null;
+  }
+  function ghostBellDecision(state, me, rng) {
+    if (me.alive || !state.ghostBell || state.ghostBell.used) return null;
+    if (["investigate", "resultado", "pruebas", "debate", "acusacion"]
+        .indexOf(state.phase) < 0) return null;
+    if (state.ghostBell.day === state.nightNumber &&
+        state.ghostBell.votes[me.id]) return null;
+    var deadCount = state.players.filter(function (p) {
+      return !p.alive;
+    }).length;
+    var wolves = engine.aliveWolves(state).length;
+    var others = engine.alivePlayers(state).length - wolves;
+    var urgent = wolves >= others - 1;
+    /* Voluntad estable por fantasma, día y fase: si no quiere
+       tocarla ahora, no se retira el dado en cada difusión. */
+    var seedText = me.id + "|" + state.nightNumber + "|" + state.phase +
+      "|" + deadCount + "|" + wolves + "|" + others;
+    var seed = 0;
+    for (var i = 0; i < seedText.length; i++)
+      seed = (seed * 31 + seedText.charCodeAt(i)) >>> 0;
+    var willing = ((seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    if ((urgent && willing < 0.7) ||
+        (state.nightNumber >= 3 && willing < 0.35) ||
+        (deadCount >= 3 && state.phase === "acusacion" && willing < 0.25))
+      return { kind: "ghostBell" };
+    return null;
+  }
+  function ghostDayDecision(state, me, rng) {
+    return ghostPrediction(state, me, rng, "day") ||
+      ghostBellDecision(state, me, rng);
   }
 
   function publicPlace(rng) {
@@ -118,6 +168,16 @@
     if (state.phase === "reveal")
       return state.ready[botId] ? null : { kind: "ready" };
 
+    /* Muertos de día: predicción y campana, también con la puerta
+       «Listo» abierta para los vivos. Nunca dan el listo. */
+    if (!me.alive && ["dawn", "investigate", "resultado", "pruebas",
+        "debate", "acusacion", "interrogation"].indexOf(state.phase) >= 0) {
+      var ghostDay = ghostDayDecision(state, me, rng);
+      if (ghostDay) return ghostDay;
+      if (state.phase !== "acusacion" && state.phase !== "debate")
+        return null;
+    }
+
     /* Puerta «Listo»: los bots dan el listo solos. */
     if (state.gate) {
       return state.gate.required.indexOf(botId) >= 0 &&
@@ -127,6 +187,19 @@
     /* --- Noche del mapa --- */
     if (state.phase === "night" && state.settings.valleVivo) {
       var night = state.night;
+      if (!me.alive) return ghostPrediction(state, me, rng, "night");
+      if (night.round === 3) {
+        if (me.role !== "lobo") return null;
+        if (night.victimConfirmed[botId]) return null;
+        if (night.victimVotes[botId]) return { kind: "victimConfirm" };
+        var victimOptions = (night.victimOptions || []).map(function (a) {
+          return engine.playerById(state, a.targetId);
+        }).filter(Boolean);
+        if (!victimOptions.length) return null;
+        var chosenPrey = leastSuspected(state, me, victimOptions, rng);
+        return chosenPrey ? { kind: "victimVote", target: chosenPrey.id }
+          : null;
+      }
       var confirmed = night.round === 1 ? night.confirmed[botId]
         : night.confirmedGame[botId];
       if (confirmed) return null;
@@ -223,6 +296,7 @@
 
     /* --- Noche clásica --- */
     if (state.phase === "night") {
+      if (!me.alive) return ghostPrediction(state, me, rng, "night");
       var role = engine.currentStepRole(state);
       if (!me.alive || me.role !== role) return null;
       if (role === "protector") {
@@ -269,29 +343,22 @@
       return null;
     }
 
-    /* --- Investigación diurna --- */
+    /* --- Investigación diurna: pista personal o autopsia --- */
     if (state.phase === "investigate") {
-      if (!me.alive) return ghostPrediction(state, me, rng);
+      if (!me.alive) return ghostDayDecision(state, me, rng);
       if (state.investigation.confirmed[botId]) return null;
       var sealed = state.players.filter(function (p) {
         return !p.alive && p.sealed;
       });
-      var choice;
-      if (me.role === "lobo") {
-        /* El lobo finge investigar, sin delatarse. */
-        choice = weighted(rng, [["lugar", 0.6], ["testigos", 0.4]]);
-      } else if (sealed.length) {
+      var choice = "pista";
+      if (sealed.length && me.role !== "lobo") {
         /* En la mesa el pueblo se coordina hablando: dos voluntarios
-           hacen la autopsia y el resto investiga otra cosa. */
+           hacen la autopsia y el resto recoge su pista. */
         var townAlive = alive.filter(function (p) { return p.role !== "lobo"; });
         var myTownIndex = townAlive.map(function (p) { return p.id; })
           .indexOf(botId);
         if (myTownIndex >= 0 && myTownIndex < 2 && rng() < 0.85)
           choice = "autopsia";
-        else
-          choice = weighted(rng, [["lugar", 0.55], ["testigos", 0.45]]);
-      } else {
-        choice = weighted(rng, [["lugar", 0.55], ["testigos", 0.45]]);
       }
       return { kind: "investigate", choice: choice,
                target: sealed.length ? sealed[0].id : null };
@@ -317,6 +384,11 @@
             var t = engine.playerById(state, effect.targetId);
             return t && t.role !== "lobo";
           }
+          if (effect.kind === "pairPlus")
+            return !(effect.targetIds || []).some(function (id) {
+              var pairPlayer = engine.playerById(state, id);
+              return pairPlayer && pairPlayer.role === "lobo";
+            });
           return effect.kind === "selfMinus";
         }
         return effect.kind !== "none";
@@ -328,15 +400,16 @@
 
     /* --- Debate clásico: dar el listo --- */
     if (state.phase === "debate") {
-      if (!me.alive) return ghostPrediction(state, me, rng);
+      if (!me.alive) return ghostDayDecision(state, me, rng);
       return state.debateReady[botId] ? null : { kind: "debateReady" };
     }
 
     /* --- Sospechar y acusar, en una sola fase --- */
     if (state.phase === "acusacion") {
       if (!me.alive) {
-        /* El fantasma predice y susurra; nunca da el listo. */
-        var prediction = ghostPrediction(state, me, rng);
+        /* El fantasma predice, puede tocar la campana y susurra;
+           nunca da el listo. */
+        var prediction = ghostDayDecision(state, me, rng);
         if (prediction) return prediction;
         if (me.silenced ||
             state.whispersUsed[botId] === state.nightNumber ||
@@ -417,11 +490,10 @@
       return classicShot ? { kind: "hunter", target: classicShot.id } : null;
     }
 
-    /* --- Fantasma en el resto del día: su predicción --- */
-    if (!me.alive && ["dawn", "resultado", "pruebas",
-        "interrogation", "vote", "runoff", "verdict"]
+    /* --- Fantasma en el resto del día: predicción y campana --- */
+    if (!me.alive && ["dawn", "resultado", "pruebas", "interrogation"]
         .indexOf(state.phase) >= 0)
-      return ghostPrediction(state, me, rng);
+      return ghostDayDecision(state, me, rng);
 
     /* --- Votación --- */
     if (state.phase === "vote" || state.phase === "runoff") {

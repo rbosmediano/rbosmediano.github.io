@@ -66,7 +66,7 @@
   };
   store(LS_ID, A.playerId);
   /* Entrada solo con código: se dicta en la mesa y cada uno lo
-     teclea en su móvil. */
+     teclea en su dispositivo. */
   try {
     var saved = JSON.parse(read(LS_SESSION) || "null");
     if (saved && saved.code && saved.role === "guest") A.resumeSession = saved;
@@ -112,7 +112,7 @@
     if (A.role === "host" && A.screen === "lobby") render();
   });
 
-  /* Ambiente según la fase, solo en el móvil del anfitrión: viento
+  /* Ambiente según la fase, solo en el dispositivo del anfitrión: viento
      nocturno de noche, casi nada de día. */
   function ambientModeForPhase(phase, winner) {
     if (phase === "night" || phase === "reveal" ||
@@ -264,6 +264,8 @@
           A.game.evidenceRound.stage : "",
       A.game.deathCurrent
         ? A.game.deathCurrent.id + ":" + A.game.deathCurrent.cause : "",
+      A.game.dawnStage || "",
+      A.game.lastWordsVoice ? "lwvoice" + A.game.lastWordsVoice.seq : "",
       A.game.gate ? "gate" + A.game.gate.id : "",
       (A.game.runoffCandidates || []).join(",")].join("|");
   }
@@ -290,6 +292,45 @@
   function stopGate() {
     if (timers.gate) { clearInterval(timers.gate); timers.gate = null; }
   }
+  /* Aplica las acciones diferidas por la narración. Esto tiene que
+     ocurrir SIEMPRE que la voz termina, también en fases sin
+     temporizador (pruebas por turnos): antes, en esas fases nadie
+     llamaba a openGate y la acción quedaba diferida para siempre,
+     con la ronda muerta. */
+  function flushDeferredActions() {
+    if (!deferredActions.length || timers.deferred) return;
+    timers.deferred = setTimeout(function () {
+      timers.deferred = null;
+      var pending = deferredActions;
+      deferredActions = [];
+      pending.forEach(function (item) {
+        if (!A.game) return;
+        if (A.paused) { deferredActions.push(item); return; }
+        var res = engine.applyAction(A.game, item.playerId,
+          item.action, Math.random);
+        if (res.ok) afterTransition(res.events);
+      });
+      scheduleBots();
+      if (deferredActions.length) watchDeferredActions();
+    }, 1000);
+  }
+  var deferredWatch = null;
+  var deferredCapAt = 0;
+  function watchDeferredActions() {
+    if (deferredWatch || !deferredActions.length) return;
+    deferredCapAt = Date.now() +
+      (A.settings.voice ? voice.estimatedRemainingMs() : 0) + 10000;
+    deferredWatch = setInterval(function () {
+      if (!A.game || !deferredActions.length) {
+        clearInterval(deferredWatch); deferredWatch = null; return;
+      }
+      if (A.paused) return;
+      if (!narrationBusy() || Date.now() > deferredCapAt) {
+        clearInterval(deferredWatch); deferredWatch = null;
+        flushDeferredActions();
+      }
+    }, 150);
+  }
   function openGate() {
     stopGate();
     A.narrationHold = false;
@@ -303,21 +344,7 @@
     broadcastGame();
     /* Quien completó la fase durante el clip avanza ahora, con un
        segundo de respiro tras la última palabra. */
-    if (deferredActions.length && !timers.deferred) {
-      timers.deferred = setTimeout(function () {
-        timers.deferred = null;
-        var pending = deferredActions;
-        deferredActions = [];
-        pending.forEach(function (item) {
-          if (!A.game) return;
-          if (A.paused) { deferredActions.push(item); return; }
-          var res = engine.applyAction(A.game, item.playerId,
-            item.action, Math.random);
-          if (res.ok) afterTransition(res.events);
-        });
-        scheduleBots();
-      }, 1000);
-    }
+    flushDeferredActions();
   }
   function startNarrationGate() {
     stopGate();
@@ -362,7 +389,7 @@
   }
 
   /* Tras cada cambio del motor: anunciar en voz alta (solo aquí, en el
-     móvil del anfitrión), reprogramar temporizador y bots, difundir
+     dispositivo del anfitrión), reprogramar temporizador y bots, difundir
      la vista privada de cada jugador. */
   function afterTransition(events) {
     var key = currentPhaseKey();
@@ -370,8 +397,10 @@
     /* Campana grave al amanecer, en el interrogatorio y al cerrar la
        votación; la voz espera un instante para no pisarla. */
     var bellNow = phaseChanged && A.game &&
-      (A.game.phase === "dawn" || A.game.phase === "verdict" ||
-       A.game.phase === "interrogation" || A.game.phase === "lastwords" ||
+      ((A.game.phase === "dawn" && A.game.dawnStage !== "wake") ||
+       A.game.phase === "verdict" ||
+       A.game.phase === "interrogation" ||
+       (A.game.phase === "lastwords" && !A.game.lastWordsVoice) ||
        A.game.phase === "cinematic");
     /* Sincronía audio-imagen en la secuencia de muerte y en la
        defensa: la pantalla nueva (nombre, últimas palabras, carta
@@ -387,7 +416,8 @@
     var syncIndex = -1;
     if (phaseChanged && A.settings.voice && A.game && events &&
         syncCues[A.game.phase] &&
-        (A.game.phase !== "dawn" || A.game.deathsLast.length)) {
+        (A.game.phase !== "dawn" ||
+          (A.game.dawnStage === "wake" && A.game.deathsLast.length))) {
       if (voice.preloadClips) voice.preloadClips(DEATH_CLIPS);
       events.forEach(function (e, i) {
         if (syncIndex < 0 && syncCues[A.game.phase].indexOf(e.cue) >= 0 &&
@@ -404,6 +434,8 @@
     if (events && events.length) {
       A.displayAnnouncement = events.map(function (e) { return e.text; }).join(" ");
       if (bellNow && A.settings.voice && A.settings.ambient) ambient.bell();
+      if (events.some(function (e) { return e.ghostBell; }) &&
+          A.settings.voice && A.settings.ambient) ambient.bell();
       events.forEach(function (e, i) {
         voice.announce(e, {
           delayMs: bellNow && i === 0 ? 900 : 0,
@@ -422,6 +454,13 @@
       if (timers.debateWarning) clearTimeout(timers.debateWarning);
       timers.debateWarning = null;
       var seconds = engine.phaseDuration(A.game);
+      /* Leyendo las últimas palabras escritas: si la voz del
+         sistema está sonando, tras ella solo un respiro; si no
+         hay voz, la duración estimada es el tiempo de leerlas
+         en grande en el dispositivo del narrador. */
+      if (A.game.phase === "lastwords" && A.game.lastWordsVoice &&
+          A.settings.voice && voice.deviceSupported())
+        seconds = 2;
       A.phaseTotalMs = seconds * 1000;
       A.pendingPhaseMs = seconds * 1000;
       A.deadline = 0;
@@ -484,7 +523,14 @@
      puede; lo que espera es el avance. */
   function applyHostAction(playerId, action) {
     var beforeKey = currentPhaseKey();
-    var busyBefore = narrationBusy();
+    /* La ronda de pruebas nunca se difiere: mostrar, guardar y
+       continuar avanzan siempre al siguiente turno, suene lo que
+       suene. Esos anuncios no tienen clip y la ronda no tiene
+       temporizador que la rescate si se queda esperando. */
+    var evidenceKinds = ["evidenceShow", "evidenceKeep",
+      "evidenceContinue"];
+    var busyBefore = narrationBusy() &&
+      evidenceKinds.indexOf(action.kind) < 0;
     var snapshot = busyBefore ? JSON.stringify(A.game) : null;
     var res = engine.applyAction(A.game, playerId, action, Math.random);
     if (!res.ok) return res;
@@ -502,6 +548,9 @@
         });
       if (!alreadyQueued)
         deferredActions.push({ playerId: playerId, action: action });
+      /* Red de seguridad: aunque la fase no tenga temporizador,
+         en cuanto la voz calle la acción se aplica. */
+      watchDeferredActions();
       broadcastGame();
       return { ok: true, deferred: true, events: [] };
     }
@@ -559,7 +608,7 @@
         "interrogationDone", "seerDone", "nightConfirm", "investigate",
         "evidenceShow", "evidenceKeep", "evidenceContinue",
         "hunterPass", "gateReady", "accuse", "suspect", "predict",
-        "whisper"]
+        "whisper", "ghostBell", "victimVote", "victimConfirm"]
         .indexOf(decision.kind) >= 0;
       var delay = decision.kind === "minigame"
         ? minigameBotDelay(p)
@@ -965,10 +1014,13 @@
     minigame: "Tarea terminada. Esperando al valle…",
     nightConfirm: "Confirmado.",
     witchDecision: "Decisión confirmada.",
-    investigate: "Investigación hecha. Tu prueba es privada.",
+    investigate: "Investigación hecha. Tu resultado es privado.",
     evidenceShow: "Prueba mostrada a todo el pueblo.",
     evidenceKeep: "Para el pueblo: sin prueba.",
     predict: "Predicción guardada en secreto.",
+    ghostBell: "Toque registrado en el consejo de fantasmas.",
+    victimVote: "Presa marcada para la manada.",
+    victimConfirm: "Elección confirmada.",
     evidenceContinue: "Siguiente turno de pruebas.",
     hunterPass: "Guardas tu bala."
   };

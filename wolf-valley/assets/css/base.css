@@ -82,7 +82,7 @@ body[data-animations="off"] *::after {
   }
 }
 
-/* En móvil el panel tapa la luna y se ve como un disco gris: fuera. */
+/* En pantallas estrechas el panel tapa la luna y se ve como un disco gris: fuera. */
 @media (max-width: 560px) {
   .scene .moon, .scene .sun { display: none; }
 }

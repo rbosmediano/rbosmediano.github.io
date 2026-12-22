@@ -158,14 +158,21 @@
       case "wake": ids = [roleClip(event.role, true)]; break;
       case "sleep": ids = [roleClip(event.role, false)]; break;
       case "dawn":
+        /* Segundo momento del amanecer: quién no ha despertado.
+           Tareas y sabotaje ya sonaron antes, en su momento. */
         ids = [dawnClip(event.deaths)];
         if (event.unsealed) ids.push("identidad-revelada");
         if (event.almostAttack) ids.push("casi-ataque");
-        if (event.sabotage)
-          ids.push(byId["sabotaje-" + event.sabotage]
-            ? "sabotaje-" + event.sabotage : "sabotaje");
-        if (event.witness) ids.push("testigo");
-        if (event.tasksDone) ids.push("tareas-completadas");
+        break;
+      case "dawn-tasks":
+        /* Primer momento: se dice tal cual con la voz del
+           dispositivo (deviceSpeech en voice.js). El clip grabado
+           de tareas dice «el valle respira» y no se usa. */
+        ids = [];
+        break;
+      case "lastwords-written":
+        /* Texto escrito por quien cae: voz del dispositivo. */
+        ids = [];
         break;
       case "investigate":
         ids = ["investigacion"];

@@ -1,5 +1,5 @@
 /* Wolf Valley — ambiente sonoro del narrador.
-   Solo suena en el móvil del anfitrión (app.js nunca lo arranca para
+   Solo suena en el dispositivo del anfitrión (app.js nunca lo arranca para
    un invitado). Todo generado con WebAudio, sin archivos: viento
    nocturno (ruido filtrado con vaivén lento), un búho lejano de vez
    en cuando y una campana grave al amanecer y al cerrar la votación.

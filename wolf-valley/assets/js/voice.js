@@ -583,8 +583,27 @@
     var text = typeof event === "string" ? event : (event.text || "");
     var clips = typeof event === "string" ? [] : narration.clipsForEvent(event);
     if (!text && !clips.length) return false;
-    lastAnnouncement = { text: text, clips: clips.slice() };
+    lastAnnouncement = { text: text, clips: clips.slice(),
+      deviceSpeech: !!(event && typeof event === "object" &&
+        event.deviceSpeech) };
     if (!enabled && !opts.force) return true;
+    if (event && typeof event === "object" && event.deviceSpeech) {
+      /* Texto que solo puede decir la voz del dispositivo: el
+         resultado de tareas del amanecer y las últimas palabras
+         escritas. Suena en la misma cola, solo en el anfitrión,
+         también con el narrador grabado. Si no hay voz del
+         sistema, el texto se ve en grande en ese dispositivo. */
+      if (!deviceSupported()) {
+        if (opts.onStart) opts.onStart();
+        return false;
+      }
+      var speech = speechItems(text);
+      if (speech.length && opts.onStart) speech[0].onStart = opts.onStart;
+      if (speech.length && opts.onEnd)
+        speech[speech.length - 1].onEnd = opts.onEnd;
+      enqueueItems(speech, opts.delayMs || 0);
+      return true;
+    }
     if (mode === "recorded" && clips.length) {
       enqueueItems(clips.map(function (id, i) {
         var clip = narration.clip(id);
@@ -640,7 +659,8 @@
     if (!lastAnnouncement) return false;
     var last = lastAnnouncement;
     stop();
-    return announce({ text: last.text, clips: last.clips },
+    return announce({ text: last.text, clips: last.clips,
+        deviceSpeech: !!last.deviceSpeech },
       { force: true });
   }
 

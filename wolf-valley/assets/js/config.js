@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.10.0";
+  var VERSION = "v0.11.1";
   var MIN_PLAYERS = 4;
   var PROTECTOR_MAX_USES = 3;
   var MAX_PLAYERS = 12;
@@ -13,7 +13,7 @@
     lobo: {
       id: "lobo", name: "Lobo", team: "lobos",
       goal: "Objetivo: igualar en número al pueblo sin que os descubran.",
-      desc: "De noche no podéis dormir en casa: salís a un lugar y solo podéis cazar a quien esté allí. Al entrar sabréis quién está. También elegís el sabotaje.",
+      desc: "De noche no podéis dormir en casa: salís a un lugar y solo podéis cazar a quien esté allí. Si cazáis bien a personas distintas, la manada elige quién cae. También elegís el sabotaje.",
       wake: "Lobos… despertad. Elegid a vuestra presa en silencio.",
       sleep: "Lobos, volved a dormir. Que nadie os haya visto."
     },
@@ -47,7 +47,7 @@
     aldeano: {
       id: "aldeano", name: "Aldeano", team: "pueblo",
       goal: "Objetivo: debatir, sospechar y votar bien.",
-      desc: "De noche duermes en casa o haces una tarea en un lugar. De día investigas, sospechas y votas.",
+      desc: "De noche duermes en casa o haces una tarea en un lugar. De día lees tu pista, sospechas y votas.",
       wake: "", sleep: ""
     }
   };
@@ -80,10 +80,12 @@
     nightGameCap: 45,   /* Tope de seguridad del minijuego: no es su duración */
     nightGameGrace: 8,  /* Tras el tope, tiempo para tocar «Tarea terminada» */
     dawn: 0,         /* sin muertes: solo botón Listo, sin temporizador */
-    dawnDeath: 6,    /* muerte al amanecer: nombre en grande y avance automático */
+    dawnTasks: 5,    /* primer momento: tareas y sabotaje, en grande */
+    dawnDeath: 6,    /* segundo momento: quién no ha despertado, en grande */
     cinematic: 4,    /* pausa con el nombre de quien ha caído */
     revealCard: 5,   /* carta girada o identidad sellada */
-    investigate: 35, /* investigación diurna antes del debate */
+    investigate: 20, /* recoger la pista o ayudar en la autopsia */
+    victimChoice: 20, /* la manada elige entre presas cazadas */
     verdict: 6,      /* leer el veredicto */
     debateDefault: 90,
     acusacion: 30,   /* no manda: la fase unificada usa debateSeconds */
@@ -160,11 +162,11 @@
      brutal (el orden de esta lista). */
   var HUNT_STYLES = [
     { id: "sigilosa", name: "Sigilosa", icon: "eyeOff",
-      desc: "Pista débil: una sombra entre dos zonas." },
+      desc: "Pista borrosa: dos zonas o dos nombres posibles." },
     { id: "enganosa", name: "Engañosa", icon: "huella",
-      desc: "Prueba falsa; un testigo recibe una pista parcial." },
+      desc: "Planta una pista falsa con la misma pinta que una verdadera." },
     { id: "brutal", name: "Brutal", icon: "lobo",
-      desc: "Sin últimas palabras; prueba clara y zona conocida." }
+      desc: "Sin últimas palabras; deja una pista más clara." }
   ];
 
   /* Dificultad de la caza según la situación (v0.8.3): la presa
@@ -238,25 +240,36 @@
      amanecer, también cuando fracasan. */
   var SABOTAGES = [
     { id: "faroles", name: "Apagar faroles", icon: "farol",
-      desc: "Hoy las investigaciones dan pistas más débiles." },
+      desc: "Hoy las pistas son más borrosas. La autopsia sigue clara." },
     { id: "mercado", name: "Cerrar mercado", icon: "mercado",
       desc: "Hoy no hay ronda de pruebas: nadie muestra su pista." },
     { id: "campana", name: "Campana falsa", icon: "campana",
       desc: "Hoy solo hay 10 segundos para sospechar y acusar." }
   ];
 
-  /* Investigación diurna tras una muerte nocturna. */
+  /* Investigación diurna: ya no se elige tipo de pista. Cada vivo
+     recibe una pista según dónde estuvo y qué pasó cerca; solo
+     puede cambiarla por ayudar en una autopsia si hay identidad
+     sellada. La autopsia es clara a propósito. */
   var INVESTIGATIONS = [
-    { id: "lugar", name: "¿Dónde pasó?", icon: "interrogatorio",
-      desc: "Obtendrás la zona de donde huyó el lobo, o dos zonas posibles." },
-    { id: "testigos", name: "¿Quién andaba cerca?", icon: "vidente",
-      desc: "Obtendrás el nombre de alguien que estaba allí, si lo hubo." },
-    { id: "autopsia", name: "Autopsia", icon: "prueba",
-      desc: "Obtendrás su bando: lobo o pueblo. Con 2 autopsias, su identidad se abre." }
+    { id: "pista", name: "Recoger mi pista", icon: "huella",
+      desc: "Saldrá de dónde estuviste anoche y de lo que pasó cerca. Señala una zona o dos nombres, nunca a un lobo seguro." },
+    { id: "autopsia", name: "Ayudar en la autopsia", icon: "prueba",
+      desc: "En vez de tu pista, sabrás si era lobo o pueblo. Con 2 autopsias, su identidad se abre." }
   ];
+
+  /* Consejo de fantasmas: predicciones con puntos y rachas, y un
+     único poder colectivo por partida. */
+  var GHOST_BELL_TEXT =
+    "Campana del más allá: si la mayoría de fantasmas la toca, " +
+    "el pueblo verá una pista verdadera. Solo una vez por partida.";
 
   /* Susurros de los fantasmas: frases cerradas, sin filtrar roles. */
   var WHISPERS = ["Cuidado", "No confíes", "Confía", "Mira a tu lado"];
+
+  /* Últimas palabras escritas: texto corto y opcional. Lo lee en
+     alto el dispositivo del narrador con la voz del sistema. */
+  var LAST_WORDS_TEXT_MAX = 140;
 
   /* Poderes de últimas palabras: quien cae elige uno. */
   var LAST_WORD_POWERS = [
@@ -297,7 +310,9 @@
     taskGoalFor: taskGoalFor,
     SABOTAGES: SABOTAGES,
     INVESTIGATIONS: INVESTIGATIONS,
+    GHOST_BELL_TEXT: GHOST_BELL_TEXT,
     WHISPERS: WHISPERS,
+    LAST_WORDS_TEXT_MAX: LAST_WORDS_TEXT_MAX,
     LAST_WORD_POWERS: LAST_WORD_POWERS,
     AVATAR_COLORS: AVATAR_COLORS,
     BOT_NAMES: BOT_NAMES

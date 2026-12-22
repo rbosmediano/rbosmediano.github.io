@@ -31,6 +31,7 @@
     investigationChoice: null,
     investigationTarget: null,
     lastWordsPower: null,
+    lastWordsText: "",   /* texto escrito opcional, sin enviar aún */
     witchSave: false,
     confirm: null,          /* {kind:"witch"|"hunter", ...} */
     held: null,             /* "role"|"spectator" mientras se mantiene */
@@ -45,9 +46,13 @@
     vibratedKey: "",
     heartbeatSec: -1,
     whisperCount: 0, spotlightKey: "", presentedSeq: 0,
-    sabotageInfo: false,   /* explicación del sabotaje de hoy abierta */
+    sabotageInfo: false,   /* ventana del sabotaje de hoy abierta */
+    lobbyTab: "jugadores", /* jugadores|opciones en la sala */
     narratorRoles: false,  /* solo narrador: roles ocultos por defecto */
-    sentKeys: {},          /* acciones de cierre ya enviadas (una basta) */
+    sentKeys: {},          /* cierre enviado: clave -> instante.
+                              Absorbe el doble toque, pero caduca:
+                              si la acción no se aplicó, se puede
+                              volver a tocar y nunca queda muerto. */
     clawSeen: {},           /* rasguños ya animados en el reparto */
     pointerDown: false      /* dedo en pantalla (rol mantenido) */
   };
@@ -55,6 +60,13 @@
   function clearHeld() {
     ui.held = null;
     ui.heldBy = null;
+  }
+
+  /* Cierre ya enviado hace nada: absorbe el doble toque, pero
+     caduca para poder reintentar si la acción no se aplicó. */
+  function sentRecently(key, ms) {
+    var at = ui.sentKeys[key];
+    return !!at && (at === true || Date.now() - at < (ms || 4000));
   }
 
   function connLabel() {
@@ -124,14 +136,16 @@
           /* Instrucción genérica e igual para todos: camuflaje. */
           return { icon: "moon",
             label: "Noche " + view.nightNumber + " · " +
-              (view.nightRound === 2 ? "Minijuego" : "Medianoche"),
-            instruction: view.nightRound === 2
-              ? (view.private && view.private.myNightConfirmed
-                  ? "Esperando al valle"
-                  : view.nightGameCapReached
-                    ? "Toca «Tarea terminada»"
-                    : "Completa tu tarea, en silencio")
-              : "No todos duermen…" };
+              (view.nightRound === 1 ? "Medianoche" : "Minijuego"),
+            instruction: view.nightRound === 3
+              ? "Esperando al valle"
+              : view.nightRound === 2
+                ? (view.private && view.private.myNightConfirmed
+                    ? "Esperando al valle"
+                    : view.nightGameCapReached
+                      ? "Toca «Tarea terminada»"
+                      : "Completa tu tarea, en silencio")
+                : "No todos duermen…" };
         }
         var roleName = step ? config.ROLES[step].name : "";
         var instruction = "El pueblo duerme…";
@@ -150,8 +164,10 @@
       }
       case "dawn":
         return { icon: "dawn", label: "Amanecer · Día " + view.nightNumber,
-          instruction: view.deathsLast.length
-            ? "Alguien no ha despertado…" : "Todos han despertado" };
+          instruction: view.dawnStage === "tasks"
+            ? "Tareas de anoche"
+            : view.deathsLast.length
+              ? "Alguien no ha despertado…" : "Todos han despertado" };
       case "cinematic": {
         var fallen = view.deathCurrent;
         return { icon: "campana", label: "Ha caído",
@@ -169,7 +185,7 @@
         return { icon: "interrogatorio",
           label: "Investigación · Día " + view.nightNumber,
           instruction: me && me.alive
-            ? "Investiga: elige una" : "El pueblo investiga" };
+            ? "Recoge tu pista" : "El pueblo investiga" };
       case "resultado":
         return { icon: "prueba", label: "Tu pista · Día " + view.nightNumber,
           instruction: me && me.alive
@@ -181,7 +197,7 @@
           label: "Pruebas · Día " + view.nightNumber,
           instruction: round && me && round.currentId === me.id
             ? (round.stage === "shown"
-                ? "Tu prueba se ve en todos los móviles"
+                ? "Tu prueba se ve en todos los dispositivos"
                 : "Tu turno: ¿muestras tu prueba?")
             : currentName
               ? "Turno de " + currentName
@@ -194,7 +210,7 @@
         return { icon: "interrogatorio",
           label: "Sospechar y acusar · Día " + view.nightNumber,
           instruction: me && !me.alive
-            ? "Predice y susurra en secreto"
+            ? "Consejo de fantasmas"
             : "¿De quién sospechas? Acusa cuando lo tengas claro" };
       case "interrogation": {
         var accusedName = playerName(view, view.interrogationId);
@@ -205,16 +221,20 @@
       case "lastwords": {
         var fallingName = playerName(view, view.lastWordsId);
         return { icon: "ultimas", label: "Últimas palabras",
-          instruction: me && view.lastWordsId === me.id
-            ? "Tus últimas palabras tienen poder"
-            : "Últimas palabras de " + fallingName };
+          instruction: view.lastWordsVoice
+            ? "Escuchad…"
+            : me && view.lastWordsId === me.id
+              ? "Tus últimas palabras tienen poder"
+              : "Últimas palabras de " + fallingName };
       }
       case "vote":
         return { icon: "vote", label: "Votar",
-          instruction: "¿A quién votas?" };
+          instruction: me && !me.alive
+            ? "Tu predicción está cerrada" : "¿A quién votas?" };
       case "runoff":
         return { icon: "vote", label: "Segunda votación",
-          instruction: "¿A quién votas?" };
+          instruction: me && !me.alive
+            ? "Tu predicción está cerrada" : "¿A quién votas?" };
       case "verdict":
         return { icon: "vote", label: "Veredicto",
           instruction: view.deathsLast.length
@@ -313,7 +333,8 @@
     if (view && (view.phase === "interrogation" ||
         view.phase === "resultado" || view.phase === "reveal" ||
         view.phase === "pruebas" ||
-        (view.phase === "dawn" && !view.deathsLast.length) ||
+        (view.phase === "dawn" && view.dawnStage !== "tasks" &&
+          !view.deathsLast.length) ||
         (view.phase === "night" && view.nightRound === 2 &&
           !view.nightGameCapReached)))
       return '<span class="timer-text timer-gate" id="timerText">Sin prisa</span>';
@@ -324,39 +345,41 @@
       : '<span class="timer-text" id="timerText">–:––</span>';
   }
 
-  /* Franja superior del tablero: reloj, tareas del pueblo y
-     sabotaje de hoy. Las pruebas solo se ven en su ronda. */
+  /* Franja superior del tablero: tareas de esta noche antes de
+     jugar, sabotaje de hoy y contadores de la fase. El tiempo no
+     vive aquí: es un número fijo en la banda superior. Las tareas
+     de anoche se dicen una sola vez, en su tarjeta del amanecer;
+     aquí no se repiten como chip. Tocar el sabotaje abre su
+     ventana sobrepuesta, sin empujar la rejilla. */
+  function sabotageChipHtml(view) {
+    if (!view.sabotageToday) return "";
+    var sab = config.SABOTAGES.filter(function (x) {
+      return x.id === view.sabotageToday;
+    })[0];
+    if (!sab) return "";
+    return '<button type="button" ' +
+      'class="board-chip board-sabotage board-sabotage-btn" ' +
+      'data-action="sabotage-info" aria-haspopup="dialog" ' +
+      'aria-label="' + esc(sab.name) + ': qué hace">' +
+      icon(sab.icon, "icon-tiny") + " " + esc(sab.name) + " ?</button>";
+  }
+
+  /* Pista pública de la campana del más allá, si sonó hoy. */
+  function ghostClueHtml(view) {
+    if (!view.ghostClue) return "";
+    return '<p class="ghost-clue" role="status">' + icon("campana") +
+      " <span><strong>Campana del más allá.</strong> " +
+      esc(view.ghostClue.text) + "</span></p>";
+  }
+
   function boardHeadHtml(view) {
     var chips = "";
-    if (view.valleVivo && view.tasks) {
-      /* De noche solo el objetivo de esta noche (sin conteo en
-         vivo, por camuflaje); de día, el resultado de anoche. */
-      if (view.phase === "night" || !view.tasks.lastNight) {
-        chips += '<span class="board-chip board-tasks">' +
-          icon("plaza", "icon-tiny") + " Esta noche: " +
-          view.tasks.goal + " tareas</span>";
-      } else {
-        var pct = view.tasks.goal
-          ? Math.min(100, Math.round(
-              100 * view.tasks.progress / view.tasks.goal)) : 0;
-        chips += '<span class="board-chip board-tasks">' +
-          icon("plaza", "icon-tiny") + " Tareas anoche " +
-          view.tasks.progress + "/" + view.tasks.goal +
-          '<span class="task-bar"><span style="width:' + pct +
-          '%"></span></span></span>';
-      }
+    if (view.valleVivo && view.tasks && !view.tasks.lastNight) {
+      chips += '<span class="board-chip board-tasks">' +
+        icon("plaza", "icon-tiny") + " Esta noche: " +
+        view.tasks.goal + " tareas</span>";
     }
-    if (view.sabotageToday) {
-      var sab = config.SABOTAGES.filter(function (x) {
-        return x.id === view.sabotageToday;
-      })[0];
-      if (sab) chips += '<button type="button" ' +
-        'class="board-chip board-sabotage board-sabotage-btn" ' +
-        'data-action="sabotage-info" aria-expanded="' +
-        (ui.sabotageInfo ? "true" : "false") + '" aria-label="' +
-        esc(sab.name) + ': qué hace">' +
-        icon(sab.icon, "icon-tiny") + " " + esc(sab.name) + " ?</button>";
-    }
+    chips += sabotageChipHtml(view);
     if (view.phase === "reveal") {
       var ready = view.players.filter(function (p) { return p.ready; }).length;
       chips += '<span class="board-chip">' + ready + " de " +
@@ -373,18 +396,7 @@
     if (A().paused)
       chips += '<span class="board-chip board-paused">' +
         icon("pause", "icon-tiny") + " Pausa</span>";
-    var info = "";
-    if (view.sabotageToday && ui.sabotageInfo) {
-      var sabInfo = config.SABOTAGES.filter(function (x) {
-        return x.id === view.sabotageToday;
-      })[0];
-      if (sabInfo) info = '<p class="sabotage-info" role="status">' +
-        icon(sabInfo.icon, "icon-tiny") + " <strong>" +
-        esc(sabInfo.name) + ":</strong> " + esc(sabInfo.desc) + "</p>";
-    }
-    return '<div class="board-head">' +
-      '<span class="timer-bar"><span id="timerBar"></span></span>' +
-      chips + "</div>" + info;
+    return '<div class="board-head">' + chips + "</div>";
   }
 
   /* «Listo» en el reparto: rasguños de lobo sobre la foto. La
@@ -540,7 +552,7 @@
         ? " board-vote" : "";
     return '<section class="board-zone' + dayClass +
       '" aria-label="Tablero del valle">' +
-      boardHeadHtml(view) +
+      boardHeadHtml(view) + ghostClueHtml(view) +
       '<div class="board-grid' + (n > 8 ? " board-many" : "") +
       '" data-scroll="board" style="--cols:' + cols + '">' +
       view.players.map(function (p, i) {
@@ -605,25 +617,132 @@
       (sub ? "<p>" + esc(sub) + "</p>" : "") + "</div>";
   }
 
-  /* Predicción secreta del fantasma: chips con los vivos. */
-  function predictionHtml(view) {
+  /* Consejo de fantasmas rediseñado: una pregunta, tarjetas de
+     personas como las del tablero, puntos discretos y la campana
+     como botón claro. Sin muro de texto y sin listo: los muertos
+     nunca bloquean una fase. */
+  function ghostScoreLineHtml(view) {
     var priv = view.private || {};
-    var mine = priv.myPrediction ? priv.myPrediction.targetId : null;
-    return '<div class="prediction-box">' +
-      "<p>" + icon("fantasma") + " <strong>Tu predicción secreta:</strong> " +
-      (mine ? "crees que <strong>" + esc(playerName(view, mine)) +
-          "</strong> es lobo. Puedes cambiarla."
-        : "¿quién crees que es lobo? Se verá al final si acertaste.") +
-      "</p>" +
-      '<div class="prediction-row" role="group" ' +
-      'aria-label="Tu predicción de quién es lobo">' +
-      view.players.filter(function (x) { return x.alive; })
-        .map(function (x) {
-          return '<button type="button" class="btn prediction-btn' +
-            (mine === x.id ? " prediction-active" : "") +
-            '" data-action="predict-target" data-id="' + esc(x.id) +
-            '">' + esc(x.name) + "</button>";
-        }).join("") + "</div></div>";
+    var score = priv.ghostScore || { points: 0, streak: 0 };
+    var last = priv.ghostLastResult;
+    var lastText = "";
+    if (last && last.day === view.nightNumber) {
+      lastText = last.missed ? "Sin predicción"
+        : last.correct ? "Acertaste +" + last.points : "Fallaste";
+    }
+    return '<div class="ghost-score-line">' +
+      '<span class="ghost-points">' + icon("fantasma") + " " +
+      score.points + (score.points === 1 ? " punto" : " puntos") +
+      "</span>" +
+      (score.streak > 1
+        ? '<span class="ghost-streak">racha de ' + score.streak +
+          "</span>" : "") +
+      (lastText
+        ? '<span class="ghost-last">' + esc(lastText) + "</span>" : "") +
+      "</div>";
+  }
+  function ghostBellHtml(view) {
+    var priv = view.private || {};
+    var council = priv.ghostCouncil;
+    if (!council) return "";
+    if (council.bellUsed) {
+      return '<div class="ghost-bell-used">' + icon("campana") +
+        " La campana ya sonó" + ghostClueHtml(view) + "</div>";
+    }
+    var dayPhase = ["dawn", "investigate", "resultado", "pruebas",
+      "debate", "acusacion", "interrogation"].indexOf(view.phase) >= 0;
+    if (!dayPhase)
+      return '<p class="ghost-bell-note">' + icon("campana") +
+        " Campana del más allá: de día</p>";
+    return '<button type="button" class="btn ghost-bell-btn' +
+      (council.myBellVote ? " ghost-bell-on" : "") +
+      '" data-action="ghost-bell" aria-pressed="' +
+      (council.myBellVote ? "true" : "false") + '">' +
+      icon("campana") + "<span>Campana del más allá</span>" +
+      '<span class="ghost-bell-count">' + council.bellVotes + "/" +
+      council.bellNeeded + "</span></button>" +
+      '<p class="ghost-bell-note">Una vez por partida: una pista ' +
+      "verdadera para el pueblo.</p>";
+  }
+  function ghostCardHtml(view, p, index, selected, action, kind) {
+    var meta = [];
+    if (p.homeName) meta.push(p.homeName);
+    if (p.suspicionCount) meta.push(p.suspicionCount + " sospecha" +
+      (p.suspicionCount === 1 ? "" : "s"));
+    return '<button type="button" class="ghost-card' +
+      (selected ? " ghost-card-selected" : "") +
+      '" data-action="' + action + '"' +
+      (kind ? ' data-kind="' + kind + '"' : "") +
+      ' data-id="' + esc(p.id) + '" aria-pressed="' +
+      (selected ? "true" : "false") + '">' +
+      '<span class="card-avatar ghost-avatar" style="background:' +
+      avatarColor(p.id, index) + '">' +
+      esc(p.name.slice(0, 1).toUpperCase()) + "</span>" +
+      '<span class="ghost-card-name">' + esc(p.name) + "</span>" +
+      (meta.length
+        ? '<span class="ghost-card-meta">' + esc(meta.join(" · ")) +
+          "</span>" : "") +
+      (selected
+        ? '<span class="ghost-card-check" aria-hidden="true">✓</span>'
+        : "") +
+      "</button>";
+  }
+  /* Pantalla principal del muerto: la pregunta y las tarjetas.
+     En modo susurro, las mismas tarjetas eligen destinatario. */
+  function ghostCouncilHtml(view, kind) {
+    var priv = view.private || {};
+    var predictionKind = kind ||
+      (view.phase === "night" ? "night" : "day");
+    var whispering = !!ui.whisperPhrase &&
+      (view.phase === "acusacion" || view.phase === "debate");
+    var mine = predictionKind === "night"
+      ? priv.myNightPrediction : priv.myDayPrediction;
+    var hasPick = !!mine;
+    var targetId = mine ? mine.targetId : null;
+    var locked = !whispering && predictionKind === "day" &&
+      ["vote", "runoff", "verdict", "over"].indexOf(view.phase) >= 0;
+    var question = whispering ? "¿A quién susurras?"
+      : predictionKind === "night" ? "¿Quién morirá esta noche?"
+      : "¿Quién será votado hoy?";
+    var alive = view.players.filter(function (x) { return x.alive; });
+    var cards;
+    if (locked) {
+      cards = '<p class="ghost-locked">Tu predicción: <strong>' +
+        esc(hasPick
+          ? (targetId ? playerName(view, targetId) : "Nadie")
+          : "sin predicción") + "</strong></p>";
+    } else {
+      cards = '<div class="ghost-grid" role="group" aria-label="' +
+        esc(question) + '">' +
+        alive.map(function (x, i) {
+          return ghostCardHtml(view, x, i,
+            !whispering && hasPick && targetId === x.id,
+            whispering ? "whisper-target" : "predict-target",
+            whispering ? null : predictionKind);
+        }).join("") +
+        (whispering ? "" :
+          '<button type="button" class="ghost-card ghost-card-none' +
+          (hasPick && !targetId ? " ghost-card-selected" : "") +
+          '" data-action="predict-target" data-kind="' +
+          predictionKind + '" data-id="__none__" aria-pressed="' +
+          (hasPick && !targetId ? "true" : "false") + '">' +
+          '<span class="ghost-none-icon">' + icon("silencio") +
+          "</span>" +
+          '<span class="ghost-card-name">Nadie</span>' +
+          (hasPick && !targetId
+            ? '<span class="ghost-card-check" aria-hidden="true">✓</span>'
+            : "") + "</button>") +
+        "</div>";
+    }
+    return '<div class="ghost-council">' +
+      ghostScoreLineHtml(view) +
+      '<h2 class="ghost-question">' + esc(question) + "</h2>" +
+      cards + ghostBellHtml(view) + "</div>";
+  }
+  function ghostMainHtml(view, kind) {
+    return '<section class="board-zone ghost-zone" ' +
+      'aria-label="Consejo de fantasmas">' +
+      ghostCouncilHtml(view, kind) + "</section>";
   }
 
   function nightDefaults(view) {
@@ -674,8 +793,7 @@
       }).join(" · ");
       return { icon: "moon", text: destination === "casa"
         ? "Los lobos no duermen en casa: elige un lugar del valle."
-        : "Compañeros: " + dests +
-          ". La presa, al entrar en tu lugar." };
+        : "Compañeros: " + dests + "." };
     }
     if (me.role === "vidente")
       return { icon: "moon", text: targetName
@@ -731,8 +849,7 @@
       : view.nightConfirmedCount + "/" + view.players.length;
     return '<div class="night-head"><span class="night-round">' +
       icon("moon", "icon-tiny") + " " + esc(label) + "</span>" +
-      '<span class="board-chip">' + count + "</span>" +
-      '<span class="timer-bar"><span id="timerBar"></span></span></div>';
+      '<span class="board-chip">' + count + "</span></div>";
   }
 
   /* Espera del minijuego: tranquila e igual para todos, solo
@@ -797,37 +914,84 @@
       ? Math.min(100, Math.round(
           100 * view.tasks.progress / view.tasks.goal)) : 0;
     var verdict = view.tasks.justBlocked
-      ? "El sabotaje fracasó."
+      ? "" /* ya lo dice el banner en grande de encima */
       : view.tasks.progress >= view.tasks.goal
         ? "Objetivo cumplido."
         : "No llegaron al objetivo.";
     return '<p class="tasks-progress" role="status">' +
       "<strong>Tareas de anoche: " + view.tasks.progress +
-      " de " + view.tasks.goal + ".</strong> " + verdict +
+      " de " + view.tasks.goal + ".</strong>" +
+      (verdict ? " " + verdict : "") +
       '<span class="task-bar" aria-hidden="true"><span style="width:' +
       pct + '%"></span></span></p>';
   }
 
-  /* Amanecer con el sabotaje frenado: en grande, la frase tal cual. */
-  function tasksBannerHtml(view) {
-    return view.tasks && view.tasks.justBlocked
-      ? '<p class="tasks-done-banner">El pueblo completó sus ' +
-        "tareas.<small>El sabotaje fracasó.</small></p>"
-      : "";
+  /* Muerto de noche: misma carcasa que los demás, sin mapa, sin
+     lugar y sin minijuego de dormir. Su juego es el consejo de
+     fantasmas: predecir quién morirá esta noche. */
+  function deadNightWaitHtml(view) {
+    var label = view.nightRound === 1 ? "Medianoche" : "Minijuego";
+    return '<section class="night-zone night-waiting ghost-night" ' +
+      'aria-label="Consejo de fantasmas">' +
+      nightHeadHtml(view, label) +
+      ghostCouncilHtml(view, "night") + "</section>";
   }
 
-  /* Muerto de noche: misma carcasa y misma luna que los demás,
-     sin mapa ni elección de lugar. La mesa no distingue esta
-     pantalla de una espera normal. */
-  function deadNightWaitHtml(view) {
-    return '<section class="night-zone night-waiting" aria-label="Medianoche">' +
-      nightHeadHtml(view, "Medianoche") +
-      tasksProgressHtml(view) +
-      '<div class="waiting-moon">' +
-      waitingMoonHtml("Eres un fantasma",
-        "No eliges lugar ni tienes que confirmar nada: la noche sigue sola.") +
-      predictionHtml(view) +
-      "</div></section>";
+  /* Elección privada de presa: solo la ve la manada. Para el resto
+     es la espera normal de la noche. */
+  function victimChoiceHtml(view) {
+    var priv = view.private || {};
+    var choice = priv.victimChoice;
+    if (!choice) return nightReadyWaitingHtml(view);
+    var packVotes = (priv.pack || []).map(function (w) {
+      return w.name + ": " +
+        (w.victimVote ? playerName(view, w.victimVote) : "sin elegir") +
+        (w.victimConfirmed ? " ✓" : "");
+    }).join(" · ");
+    return '<section class="night-zone victim-choice" ' +
+      'aria-label="La manada elige la presa">' +
+      nightHeadHtml(view, "Minijuego") + sabotageFinalHtml(view) +
+      '<p class="night-step">Habéis cazado bien a varias personas. ' +
+      "¿Quién cae de verdad?</p>" +
+      "<p>Solo morirá la elegida. Las demás presas sobreviven sin " +
+      "que el pueblo sepa quién fue atacado. Empate: al azar entre " +
+      "las más votadas.</p>" +
+      '<div class="victim-options" role="group" ' +
+      'aria-label="Presas cazadas">' +
+      shuffled(view, choice.options, "presas-elegidas").map(function (option) {
+        var votes = Object.keys(choice.votes).filter(function (wolfId) {
+          return choice.votes[wolfId] === option.targetId;
+        }).length;
+        var style = config.HUNT_STYLES.filter(function (x) {
+          return x.id === option.style;
+        })[0];
+        var place = components.placeMeta(option.place);
+        return '<button type="button" class="place-card victim-card' +
+          (choice.myVote === option.targetId ? " place-selected" : "") +
+          '" data-action="victim-vote" data-id="' +
+          esc(option.targetId) + '"' +
+          (choice.myConfirmed ? " disabled" : "") + ">" +
+          icon(style ? style.icon : "lobo", "icon-big") +
+          "<strong>" + esc(option.targetName) + "</strong>" +
+          "<small>" + esc(option.wolfName) + " · " +
+          esc(style ? style.name : option.style) + " · " +
+          esc(place ? place.name : option.place) + "</small>" +
+          (votes ? '<span class="victim-votes">' + votes +
+            (votes === 1 ? " voto" : " votos") + "</span>" : "") +
+          "</button>";
+      }).join("") + "</div>" +
+      '<p class="option-desc">Manada: ' + esc(packVotes) + ".</p>" +
+      '<button type="button" class="btn btn-danger btn-action" ' +
+      'data-action="victim-confirm"' +
+      (choice.myVote && !choice.myConfirmed ? "" : " disabled") + ">" +
+      icon("lobo") + " " +
+      (choice.myConfirmed
+        ? "Elección confirmada · " + choice.confirmedCount + "/" +
+          choice.total
+        : choice.myVote
+          ? "Confirmar: cae " + esc(playerName(view, choice.myVote))
+          : "Elige una presa") +
+      "</button></section>";
   }
 
   /* Medianoche, paso 1: el mapa. Dormir en casa o salir a un lugar. */
@@ -891,7 +1055,17 @@
       "</section>";
   }
 
-  /* Sabotaje de la manada, votado en Medianoche. */
+  /* Sabotaje de la manada, votado en Medianoche. Cada lobo ve en
+     vivo qué elige cada compañero, con su nombre, y cada tarjeta
+     dice quién la ha elegido. */
+  function sabotageChoiceLabel(chosen, sabotageId) {
+    if (!chosen) return "aún no ha elegido";
+    if (!sabotageId) return "Sin sabotaje";
+    var sab = config.SABOTAGES.filter(function (x) {
+      return x.id === sabotageId;
+    })[0];
+    return sab ? sab.name : "Sin sabotaje";
+  }
   function wolfSabotageHtml(view) {
     var priv = view.private || {};
     if (!priv.sabotageAvailable) {
@@ -903,27 +1077,58 @@
       desc: "No sabotear esta noche." }]
       .concat(config.SABOTAGES);
     var selected = ui.selectedSabotage !== undefined
-      ? ui.selectedSabotage : (priv.mySabotageVote || "");
-    var packVotes = (priv.pack || []).map(function (w) {
-      var chosen = config.SABOTAGES.filter(function (x) {
-        return x.id === w.sabotage;
-      })[0];
-      return w.name + ": " + (chosen ? chosen.name : "sin elegir");
-    }).join(" · ");
-    return '<p class="night-step">Sabotaje de esta noche (se anuncia al amanecer)</p>' +
-      '<p class="option-desc">Si casi todo el pueblo completa su ' +
-      "tarea esta noche, el sabotaje fracasará.</p>" +
+      ? ui.selectedSabotage
+      : priv.mySabotageChosen ? (priv.mySabotageVote || "") : null;
+    var pack = priv.pack || [];
+    var rows = [{ name: "Tú", chosen: priv.mySabotageChosen,
+        sabotage: priv.mySabotageVote || null, me: true }]
+      .concat(pack.filter(function (w) {
+        return w.id !== view.me.id;
+      }).map(function (w) {
+        return { name: w.name, chosen: w.sabotageChosen,
+          sabotage: w.sabotage };
+      }));
+    var liveList = '<div class="pack-sabotage" aria-live="polite" ' +
+      'aria-label="Lo que elige cada lobo">' +
+      rows.map(function (row) {
+        return '<p class="pack-sabotage-row' +
+          (row.me ? " pack-sabotage-me" : "") + '">' +
+          "<span>" + esc(row.name) + ":</span> <strong>" +
+          esc(sabotageChoiceLabel(row.chosen, row.sabotage)) +
+          "</strong></p>";
+      }).join("") + "</div>";
+    return '<p class="night-step">¿Qué sabotaje elegís?</p>' +
+      liveList +
       '<div class="sabotage-grid">' +
       shuffled(view, options, "sabotaje").map(function (sab) {
+        var voters = rows.filter(function (row) {
+          return row.chosen && (row.sabotage || "") === sab.id;
+        }).map(function (row) { return row.name; });
         return '<button type="button" class="place-card' +
           (selected === sab.id ? " place-selected" : "") +
           '" data-action="sabotage-select" data-id="' + sab.id + '">' +
           icon(sab.icon) + "<strong>" + esc(sab.name) + "</strong>" +
-          "<small>" + esc(sab.desc) + "</small></button>";
+          "<small>" + esc(sab.desc) + "</small>" +
+          (voters.length
+            ? '<small class="sabotage-voters">' +
+              esc(voters.join(", ")) + "</small>" : "") +
+          "</button>";
       }).join("") + "</div>" +
-      '<p class="option-desc">Lo que elige la manada: ' +
-      esc(packVotes) +
-      ". Si no hay mayoría, sale uno al azar entre los elegidos.</p>";
+      '<p class="option-desc">Sin mayoría, sale uno al azar entre ' +
+      "los elegidos. Si el pueblo completa sus tareas, fracasa.</p>";
+  }
+  /* Sabotaje ya cerrado, destacado para la manada durante el
+     minijuego. Al pueblo no le llega hasta el amanecer. */
+  function sabotageFinalHtml(view) {
+    var priv = view.private || {};
+    if (!view.me || !view.me.alive || view.me.role !== "lobo" ||
+        view.nightRound < 2) return "";
+    var sab = config.SABOTAGES.filter(function (x) {
+      return x.id === priv.sabotageFinal;
+    })[0];
+    return '<p class="sabotage-final" role="status">' +
+      icon("sabotaje") + " Sabotaje elegido: <strong>" +
+      esc(sab ? sab.name : "Sin sabotaje") + "</strong></p>";
   }
 
   /* Medianoche, paso 2: movimiento privado, misma carcasa. */
@@ -1056,7 +1261,8 @@
     var dest = priv.myDestination || "casa";
     if (view.me.alive && view.me.role === "lobo" &&
         ui.huntMode === "caza") return "caza";
-    if (!view.me.alive || dest === "casa") return "dormir";
+    if (!view.me.alive) return "espera";
+    if (dest === "casa") return "dormir";
     /* Una de las cuatro tareas del lugar, sin repetir la de anoche. */
     return priv.myTaskKind || dest;
   }
@@ -1080,16 +1286,8 @@
   function nightGameHtml(view) {
     var me = view.me;
     var priv = view.private || {};
-    /* Fantasma: minijuego tranquilo opcional, misma carcasa. La
-       noche no le espera; si lo termina, no tiene que dar listo. */
-    if (!me.alive) {
-      var ghostKey = view.matchId + "|" + view.nightNumber + "|fantasma";
-      return '<section class="night-zone" aria-label="Minijuego">' +
-        nightHeadHtml(view, "Minijuego") +
-        '<div class="minigame" data-minigame="dormir" ' +
-        'data-title="Dormir en casa" data-key="' + esc(ghostKey) +
-        '"></div></section>';
-    }
+    /* Fantasma: consejo de fantasmas, sin minijuego de dormir. */
+    if (!me.alive) return deadNightWaitHtml(view);
     if (priv.myNightConfirmed) return nightReadyWaitingHtml(view);
     /* El lobo primero decide: cazar a quien esté aquí o fingir tarea. */
     if (me.alive && me.role === "lobo" && !ui.huntMode) {
@@ -1160,9 +1358,11 @@
                     : " Elige una presa") + "</button></div>";
       }
       return '<section class="night-zone" aria-label="La caza">' +
-        nightHeadHtml(view, "Minijuego · La caza") + body +
+        nightHeadHtml(view, "Minijuego · La caza") +
+        sabotageFinalHtml(view) + body +
         '<p class="night-detail">' + icon("moon") + " Compañeros: " +
-        esc(pack) + ". Solo una caza cobra por noche.</p>" +
+        esc(pack) + ". Si cazáis bien a personas distintas, " +
+        "la manada elegirá quién cae.</p>" +
         (view.nightGameCapReached
           ? '<p class="night-detail">' + icon("espera") +
             " Se acabó el tiempo.</p>" +
@@ -1181,7 +1381,7 @@
           (ui.selectedOption || "sigilosa")
         : "");
     return '<section class="night-zone" aria-label="Minijuego">' +
-      nightHeadHtml(view, "Minijuego") +
+      nightHeadHtml(view, "Minijuego") + sabotageFinalHtml(view) +
       '<div class="minigame" data-minigame="' + kind +
       '" data-title="' + esc(title) + '" data-key="' + esc(key) +
       '"></div></section>';
@@ -1189,14 +1389,20 @@
 
   function nightScreenHtml(view) {
     if (!view.me) {
-      if (view.nightRound === 2) return nightReadyWaitingHtml(view);
+      if (view.nightRound === 2 || view.nightRound === 3)
+        return nightReadyWaitingHtml(view);
       return '<section class="night-zone night-waiting">' +
         nightHeadHtml(view, "Medianoche") +
         '<div class="waiting-moon">' +
         waitingMoonHtml("El valle se mueve en silencio",
           view.nightConfirmedCount + "/" + view.players.length +
           " han confirmado.") +
-        "<p>Tu móvil narra. Déjalo en el centro de la mesa.</p></div></section>";
+        "<p>Tu dispositivo narra la noche.</p></div></section>";
+    }
+    if (view.nightRound === 3) {
+      if (!view.me.alive) return deadNightWaitHtml(view);
+      if (view.me.role === "lobo") return victimChoiceHtml(view);
+      return nightReadyWaitingHtml(view);
     }
     return view.nightRound === 2 ? nightGameHtml(view)
       : nightRound1Html(view);
@@ -1208,35 +1414,20 @@
     var priv = view.private || {};
     var info = view.investigation || { confirmedCount: 0, total: 0, sealed: [] };
     var head = '<div class="board-head">' +
-      '<span class="timer-bar"><span id="timerBar"></span></span>' +
       '<span class="board-chip">' + info.confirmedCount + "/" + info.total +
-      " han investigado</span>" +
-      (view.sabotageToday
-        ? '<button type="button" class="board-chip board-sabotage ' +
-          'board-sabotage-btn" data-action="sabotage-info" ' +
-          'aria-expanded="' + (ui.sabotageInfo ? "true" : "false") +
-          '">' + icon((config.SABOTAGES.filter(function (x) {
-            return x.id === view.sabotageToday;
-          })[0] || {}).icon || "farol", "icon-tiny") + " " +
-          esc((config.SABOTAGES.filter(function (x) {
-            return x.id === view.sabotageToday;
-          })[0] || {}).name || "") + " ?</button>" : "") +
-      "</div>" +
-      (view.sabotageToday && ui.sabotageInfo
-        ? '<p class="sabotage-info" role="status"><strong>' +
-          esc((config.SABOTAGES.filter(function (x) {
-            return x.id === view.sabotageToday;
-          })[0] || {}).name || "") + ":</strong> " +
-          esc((config.SABOTAGES.filter(function (x) {
-            return x.id === view.sabotageToday;
-          })[0] || {}).desc || "") + "</p>" : "");
+      " han recogido su pista</span>" +
+      sabotageChipHtml(view) +
+      (A().paused
+        ? '<span class="board-chip board-paused">' +
+          icon("pause", "icon-tiny") + " Pausa</span>" : "") +
+      "</div>" + ghostClueHtml(view);
     if (view.gate) {
       return '<section class="board-zone" aria-label="Investigación">' + head +
         '<div class="waiting-moon">' +
         waitingMoonHtml("Tiempo acabado",
           view.me && !view.me.alive
-            ? "Eres un fantasma: no das el listo. Tu predicción está abajo."
-            : "Ya no puedes cambiar tu investigación. Toca «Listo» abajo.") +
+            ? "Eres un fantasma: no das el listo. Tu consejo está abajo."
+            : "Tu pista ya está decidida. Toca «Listo» abajo.") +
         "</div></section>";
     }
     if (!view.me || !view.me.alive || priv.investigationConfirmed) {
@@ -1244,12 +1435,19 @@
         '<div class="waiting-moon">' +
         waitingMoonHtml("El pueblo investiga",
           view.me && !view.me.alive
-            ? "Eres un fantasma: no investigas ni das el listo. Tu predicción está abajo."
-            : "Tu elección es secreta hasta la ronda de pruebas.") +
+            ? "Eres un fantasma: no investigas ni das el listo. " +
+              "Tu consejo está abajo."
+            : "Tu pista es privada hasta la ronda de pruebas.") +
         "</div></section>";
     }
     var choice = ui.investigationChoice ||
-      (priv.myInvestigation && priv.myInvestigation.choice) || null;
+      (priv.myInvestigation && priv.myInvestigation.choice) || "pista";
+    var dest = priv.myDestination || "casa";
+    var destMeta = components.placeMeta(dest);
+    var clueDesc = dest === "casa"
+      ? "Dormiste en casa: tu pista saldrá de lo que se oyó cerca."
+      : "Estuviste en " + (destMeta ? destMeta.name : dest) +
+        ": tu pista saldrá de lo que pasó cerca.";
     var sealedChips = "";
     if (choice === "autopsia" && info.sealed.length > 1) {
       var bodyTarget = ui.investigationTarget || info.sealed[0].id;
@@ -1270,21 +1468,32 @@
         }).join(", ") +
         ". Se sabrá con 2 autopsias o mañana al amanecer.</p>"
       : "";
+    var cards = [{
+      id: "pista", name: "Recoger mi pista", icon: "huella",
+      desc: clueDesc + " Señalará una zona o dos nombres, nunca " +
+        "a un lobo seguro."
+    }];
+    if (info.sealed.length) {
+      cards.push({
+        id: "autopsia", name: "Ayudar en la autopsia", icon: "prueba",
+        desc: "En vez de tu pista, sabrás si era lobo o pueblo. " +
+          "Con 2 autopsias, su identidad se abre."
+      });
+    }
     return '<section class="board-zone" aria-label="Investigación">' + head +
       sealedLine +
-      '<div class="investigation-grid">' +
-      shuffled(view, config.INVESTIGATIONS, "investigacion").map(function (inv) {
-        var disabled = inv.id === "autopsia" && !info.sealed.length;
+      '<div class="investigation-grid investigation-grid-' +
+      cards.length + '">' +
+      cards.map(function (card) {
         return '<button type="button" class="place-card investigation-card' +
-          (choice === inv.id ? " place-selected" : "") +
-          '" data-action="investigate-choice" data-id="' + inv.id + '"' +
-          (disabled ? " disabled" : "") + ">" +
-          icon(inv.icon, "icon-big") + "<strong>" + esc(inv.name) +
-          "</strong><small>" + esc(inv.desc) + "</small></button>";
+          (choice === card.id ? " place-selected" : "") +
+          '" data-action="investigate-choice" data-id="' + card.id + '">' +
+          icon(card.icon, "icon-big") + "<strong>" + esc(card.name) +
+          "</strong><small>" + esc(card.desc) + "</small></button>";
       }).join("") + "</div>" + sealedChips +
       '<button type="button" class="btn btn-primary btn-action" ' +
-      'data-action="investigate-confirm"' + (choice ? "" : " disabled") + ">" +
-      (choice ? "Investigar así" : "Elige una investigación") +
+      'data-action="investigate-confirm">' +
+      (choice === "autopsia" ? "Hacer la autopsia" : "Recoger mi pista") +
       "</button></section>";
   }
 
@@ -1309,7 +1518,7 @@
     } else if (view.me && !view.me.alive) {
       body = '<div class="waiting-moon"><p>' + icon("fantasma", "icon-big") +
         "</p><p>Eres un fantasma: sin prueba y sin dar el listo. " +
-        "Tu predicción está abajo.</p></div>";
+        "Tu consejo está abajo.</p></div>";
     } else {
       body = '<div class="waiting-moon"><p>' + icon("silencio", "icon-big") +
         "</p><p><strong>Sin prueba.</strong> En la ronda de pruebas " +
@@ -1317,13 +1526,14 @@
     }
     return '<section class="board-zone resultado-zone" aria-label="Tu pista">' +
       '<div class="board-head"><span class="board-chip">' +
-      icon("prueba", "icon-tiny") + " Tu pista</span></div>" + body +
+      icon("prueba", "icon-tiny") + " Tu pista</span></div>" +
+      ghostClueHtml(view) + body +
       "</section>";
   }
 
   /* Ronda de pruebas por turnos, antes del debate y sin
      temporizador: en tu turno muestras una prueba o te la guardas;
-     si la muestras se ve en grande en todos los móviles y tú tocas
+     si la muestras se ve en grande en todos los dispositivos y tú tocas
      Continuar. Todos pasan, tengan prueba o no. */
   function pruebasHtml(view) {
     var round = view.evidenceRound;
@@ -1377,9 +1587,12 @@
             'data-action="evidence-continue">' + icon("check") +
             " Continuar</button>"
           : '<p class="night-detail">' + icon("espera") + " " +
-            esc(currentName) + " tocará Continuar cuando la hayáis leído.</p>");
-    } else if (myTurn && ui.sentKeys["pruebas|" + view.matchId + "|" +
-        view.nightNumber + "|" + round.index]) {
+            esc(currentName) + " tocará Continuar cuando la hayáis leído.</p>" +
+            (A().role === "host"
+              ? '<button type="button" class="btn" data-action="force">' +
+                "Saltar este turno</button>" : ""));
+    } else if (myTurn && sentRecently("pruebas|" + view.matchId + "|" +
+        view.nightNumber + "|" + round.index + ":decide")) {
       body = '<div class="waiting-moon">' +
         waitingMoonHtml("Hecho", "Pasando al siguiente turno…") +
         "</div>";
@@ -1415,26 +1628,60 @@
         "<p>" + esc(currentName) +
         " decide si muestra su prueba o se la guarda. " +
         "Si se la guarda, verás «Sin prueba».</p>" +
-        (!me && A().role === "host"
+        (A().role === "host"
           ? '<button type="button" class="btn" data-action="force">' +
             "Saltar este turno</button>" : "") +
         "</div>";
     }
     return '<section class="board-zone pruebas-zone" ' +
-      'aria-label="Ronda de pruebas">' + head + order + decisionsHtml +
-      body + "</section>";
+      'aria-label="Ronda de pruebas">' + head + ghostClueHtml(view) +
+      order + decisionsHtml + body + "</section>";
   }
 
-  /* Amanecer con muerte: nombre enorme a pantalla completa y
-     avance automático, sin barra y sin botón Listo. Los detalles
-     del amanecer van en un panel legible bajo el nombre. Sin
-     muertes no hay overlay: tablero y botón Listo, sin reloj. */
+  /* Amanecer en dos momentos separados, en pantalla y en audio.
+     Primero: tareas y sabotaje, en grande y nada más. Después:
+     quién no ha despertado, en grande. Nada mezclado. */
   function dawnOverlayHtml(view) {
-    if (view.phase !== "dawn" || !view.deathsLast.length) return "";
+    if (view.phase !== "dawn") return "";
+    var info = view.dawnInfo;
+    if (view.dawnStage === "tasks" && info) {
+      var t = view.tasks || { progress: 0, goal: 0 };
+      var pct = t.goal
+        ? Math.min(100, Math.round(100 * t.progress / t.goal)) : 0;
+      var sabotageName = info.sabotage && config.SABOTAGES[info.sabotage]
+        ? config.SABOTAGES[info.sabotage].name : "";
+      return '<div class="death-overlay dawn-overlay dawn-tasks-overlay" ' +
+        'data-overlay-key="' + esc([view.matchId, "dawn-tasks",
+          view.nightNumber].join("|")) + '" role="alert" ' +
+        'aria-label="' + esc(info.tasksHeadline + " " +
+          info.tasksSubline) + '">' +
+        '<div class="death-bell">' + icon("campana", "icon-big") +
+        "</div>" +
+        '<p class="cinematic-cause">Amanecer</p>' +
+        '<h2 class="dawn-headline">' + esc(info.tasksHeadline) +
+        "</h2>" +
+        '<p class="dawn-subline">' + esc(info.tasksSubline) + "</p>" +
+        '<div class="dawn-task-count"><strong>Tareas ' + t.progress +
+        " de " + t.goal + "</strong>" +
+        '<span class="task-bar" aria-hidden="true">' +
+        '<span style="width:' + pct + '%"></span></span></div>' +
+        (sabotageName
+          ? '<p class="dawn-sabotage-chip">' + icon("sabotaje") +
+            " Sabotaje: <strong>" + esc(sabotageName) + "</strong>" +
+            (info.sabotageBlocked ? " · fracasó" : "") + "</p>"
+          : "") +
+        "</div>";
+    }
+    if (!view.deathsLast.length) return "";
     var first = view.deathsLast[0];
     var others = view.deathsLast.slice(1);
     var key = [view.matchId, "death", view.nightNumber,
       first.id, first.cause].join("|");
+    var note = info && info.wakeNote
+      ? '<p class="dawn-wake-note">' + esc(info.wakeNote) + "</p>"
+      : (view.announcement && !view.dawnStage
+        ? '<p class="dawn-wake-note">' + esc(view.announcement) + "</p>"
+        : "");
     return '<div class="death-overlay dawn-overlay" data-overlay-key="' +
       esc(key) + '" role="alert" aria-label="' +
       esc(first.name) + ' no ha despertado">' +
@@ -1445,12 +1692,7 @@
         ? '<p class="cinematic-note">Tampoco despierta: ' +
           esc(others.map(function (d) { return d.name; }).join(", ")) +
           "</p>" : "") +
-      tasksBannerHtml(view) +
-      tasksProgressHtml(view) +
-      seerVisionHtml(view) +
-      (view.announcement
-        ? '<p class="dawn-details">' + esc(view.announcement) + "</p>"
-        : "") +
+      note + seerVisionHtml(view) +
       "</div>";
   }
 
@@ -1473,8 +1715,21 @@
             " La caza fue brutal: no podrá decir nada.</p>"
           : '<p class="cinematic-note">Silencio en la mesa…</p>');
     } else if (view.phase === "lastwords") {
-      if (isMe && ui.sentKeys["lastwords|" + view.matchId + "|" +
-          view.nightNumber + "|" + dc.id]) {
+      if (view.lastWordsVoice) {
+        /* El narrador lee el texto en alto. En su dispositivo se
+           ve en grande (también si no hay voz del sistema); en
+           los demás, solo se escucha. Después: carta y acción. */
+        var voiceText = view.lastWordsVoice.text;
+        body = '<p class="cinematic-cause">Últimas palabras de ' +
+          esc(dc.name) + "</p>" +
+          (A().role === "host"
+            ? '<blockquote class="lastwords-quote">«' +
+              esc(voiceText) + "»</blockquote>"
+            : '<h2 class="cinematic-name cinematic-name-small">' +
+              esc(dc.name) + "</h2>" +
+              '<p class="cinematic-note">Escuchad al narrador…</p>');
+      } else if (isMe && sentRecently("lastwords|" + view.matchId +
+          "|" + view.nightNumber + "|" + dc.id, 6000)) {
         body = '<p class="cinematic-cause">Tus últimas palabras</p>' +
           '<h2 class="cinematic-name cinematic-name-small">' +
           esc(dc.name) + "</h2>" +
@@ -1482,6 +1737,7 @@
       } else if (isMe) {
         var power = ui.lastWordsPower;
         var targetId = ui.selectedTarget;
+        var written = ui.lastWordsText || "";
         body = '<p class="cinematic-cause">Tus últimas palabras</p>' +
           '<h2 class="cinematic-name cinematic-name-small">' +
           esc(dc.name) + "</h2>" +
@@ -1510,16 +1766,28 @@
             }).join("") + "</div>";
         }
         var canSpeak = power === "callar" || (power && targetId);
-        body += '<button type="button" class="btn btn-primary btn-action" ' +
-          'data-action="lastwords-confirm"' + (canSpeak ? "" : " disabled") +
-          ">" + (power === "callar" ? "Callar"
-            : power ? "Decirlo en voz alta" : "Elige tu poder") + "</button>";
+        body += '<label class="lastwords-write">' +
+          "<span>Escríbelas (opcional)</span>" +
+          '<textarea id="lastWordsTextInput" rows="2" maxlength="' +
+          config.LAST_WORDS_TEXT_MAX + '" ' +
+          'placeholder="Una o dos frases…">' + esc(written) +
+          "</textarea>" +
+          '<span class="lastwords-write-meta">' +
+          "<small>Las leerá en alto el dispositivo del narrador.</small>" +
+          '<small id="lastWordsCount">' + written.length + "/" +
+          config.LAST_WORDS_TEXT_MAX + "</small></span></label>" +
+          '<div class="btn-row lastwords-actions">' +
+          '<button type="button" class="btn" ' +
+          'data-action="lastwords-confirm" data-id="omit"' +
+          (canSpeak ? "" : " disabled") + ">Sin texto</button>" +
+          '<button type="button" class="btn btn-primary btn-action" ' +
+          'data-action="lastwords-confirm" data-id="with"' +
+          (canSpeak ? "" : " disabled") + ">" +
+          (power ? "Confirmar" : "Elige tu poder") + "</button></div>";
       } else {
         body = '<p class="cinematic-cause">Últimas palabras</p>' +
           '<h2 class="cinematic-name">' + esc(dc.name) + "</h2>" +
-          (view.lastWords && view.lastWords.playerId === dc.id
-            ? '<p class="cinematic-result">' +
-              esc(view.lastWords.text) + "</p>" : "");
+          '<p class="cinematic-note">Silencio en la mesa…</p>';
       }
     } else if (view.phase === "revealcard") {
       var cardInner = dc.sealed
@@ -1533,9 +1801,14 @@
       body = '<div class="death-card' +
         (dc.sealed ? " death-card-sealed" : " role-bg-" + dc.role) + '">' +
         cardInner + "</div>";
-      if (view.lastWords && view.lastWords.playerId === dc.id)
+      if (view.lastWords && view.lastWords.playerId === dc.id) {
+        if (view.lastWords.writtenText)
+          body += '<blockquote class="lastwords-quote ' +
+            'lastwords-quote-small">«' +
+            esc(view.lastWords.writtenText) + "»</blockquote>";
         body += '<p class="cinematic-result">' +
           esc(view.lastWords.text) + "</p>";
+      }
       if (isMe && dc.hunterPending) {
         var shotId = ui.selectedTarget;
         /* Su rol ya lo dice la carta de arriba (o queda sellado):
@@ -1648,44 +1921,67 @@
       "</div></div>";
   }
 
-  /* Panel del fantasma de día: predicción secreta y susurro
-     anónimo. Nunca un botón «Listo». */
+  /* Zona de acción del muerto: solo el susurro (elegir frase y
+     después tocar una tarjeta del consejo) o, en pruebas, la
+     campana. La predicción vive en la pantalla principal. */
   function whisperPanelHtml(view) {
     var priv = view.private || {};
-    var whisper = "";
-    if (view.phase === "acusacion" || view.phase === "debate") {
-      if (priv.silenced) {
-        whisper = "<p>" + icon("silencio") +
-          " <strong>La caza brutal te dejó sin voz.</strong> " +
-          "Hoy no puedes susurrar.</p>";
-      } else if (priv.whisperUsedToday) {
-        whisper = "<p>" + icon("fantasma") +
-          " <strong>Susurro enviado.</strong> Nadie sabe que fuiste tú.</p>";
-      } else {
-        whisper = "<p>" + icon("fantasma") +
-          " <strong>Susurro anónimo</strong> (uno al día). " +
-          (ui.whisperPhrase
-            ? "Ahora toca en el tablero a quién susurras «" +
-              esc(ui.whisperPhrase) + "»."
-            : "Elige qué susurrar a un vivo.") + "</p>" +
-          '<div class="whisper-row" role="group" aria-label="Susurros">' +
-          config.WHISPERS.map(function (phrase) {
-            return '<button type="button" class="btn whisper-btn' +
-              (ui.whisperPhrase === phrase ? " whisper-active" : "") +
-              '" data-action="whisper-phrase" data-id="' + esc(phrase) +
-              '">' + esc(phrase) + "</button>";
-          }).join("") + "</div>";
-      }
+    if (view.phase === "pruebas")
+      return '<div class="action-main ghost-action">' +
+        ghostBellHtml(view) + "</div>";
+    if (view.phase !== "acusacion" && view.phase !== "debate")
+      return '<div class="action-waiting ghost-action">' +
+        icon("fantasma", "icon-big") +
+        "<p>Tu predicción es secreta.</p></div>";
+    var whisper;
+    if (priv.silenced) {
+      whisper = "<p>" + icon("silencio") +
+        " <strong>Sin voz hoy:</strong> no puedes susurrar.</p>";
+    } else if (priv.whisperUsedToday) {
+      whisper = "<p>" + icon("fantasma") +
+        " <strong>Susurro enviado.</strong></p>";
+    } else if (!view.valleVivo) {
+      whisper = "<p>" + icon("fantasma") +
+        " Tu predicción es secreta.</p>";
+    } else {
+      whisper = "<p><strong>Susurro anónimo</strong>" +
+        (ui.whisperPhrase
+          ? ": toca arriba a quién se lo susurras."
+          : " · uno al día") + "</p>" +
+        '<div class="whisper-row" role="group" aria-label="Susurros">' +
+        config.WHISPERS.map(function (phrase) {
+          return '<button type="button" class="btn whisper-btn' +
+            (ui.whisperPhrase === phrase ? " whisper-active" : "") +
+            '" data-action="whisper-phrase" data-id="' + esc(phrase) +
+            '">' + esc(phrase) + "</button>";
+        }).join("") + "</div>";
     }
-    return '<div class="action-main action-whisper ghost-panel">' +
-      "<p><strong>Eres un fantasma.</strong> No tienes que dar el " +
-      "listo a nada.</p>" +
-      predictionHtml(view) + whisper + "</div>";
+    return '<div class="action-main ghost-action">' + whisper + "</div>";
+  }
+
+  /* ¿La rejilla de jugadores está en pantalla? Solo entonces
+     tiene sentido «Ver roles»: en la noche del mapa, investigando,
+     leyendo pistas, en pruebas o bajo una tarjeta en grande no
+     hay rejilla y el botón no aparece. */
+  function boardGridVisible(view) {
+    if (!view || view.phase === "over") return false;
+    if (isNightValle(view)) return false;
+    if (view.phase === "investigate" || view.phase === "resultado" ||
+        view.phase === "pruebas") return false;
+    if (view.phase === "dawn" &&
+        (view.dawnStage === "tasks" || view.deathsLast.length))
+      return false;
+    if (view.me && !view.me.alive) return false;
+    if (view.phase === "cinematic" || view.phase === "lastwords" ||
+        view.phase === "revealcard") return false;
+    return true;
   }
 
   /* Solo narrador: roles ocultos por defecto en la rejilla; este
-     botón los revela u oculta debajo de los nombres. */
-  function narratorRolesBtnHtml() {
+     botón los revela u oculta debajo de los nombres. Sin rejilla
+     en pantalla, no hay botón. */
+  function narratorRolesBtnHtml(view) {
+    if (!boardGridVisible(view)) return "";
     return '<button type="button" class="btn" ' +
       'data-action="narrator-roles" aria-expanded="' +
       (ui.narratorRoles ? "true" : "false") + '">' +
@@ -1702,15 +1998,14 @@
     /* Amanecer sin muertes: la puerta Listo es la pantalla, así que
        el sabotaje frenado (en grande) y el resultado viven aquí. */
     var dawnExtra = view.phase === "dawn"
-      ? tasksBannerHtml(view) + tasksProgressHtml(view) +
-        seerVisionHtml(view)
+      ? seerVisionHtml(view)
       : "";
     if (!me) {
       return '<div class="action-waiting gate-panel">' + dawnExtra +
         icon("espera", "icon-big") +
         "<p><strong>Esperando el «Listo» de los vivos.</strong> " +
         (missing > 0 ? "Faltan " + missing + "." : "Ya están todos.") +
-        "</p>" + narratorRolesBtnHtml() +
+        "</p>" + narratorRolesBtnHtml(view) +
         (missing > 0
           ? '<button type="button" class="btn" data-action="force">' +
             "Forzar avance</button>"
@@ -1761,11 +2056,13 @@
     if (!me) {
       var missingNarrator = view.phase === "reveal" ? waitingNames(view) : [];
       return '<div class="action-narrator">' + icon("mic", "icon-big") +
-        "<p><strong>Tu móvil narra.</strong> Déjalo en el centro de la mesa. " +
-        (ui.narratorRoles
-          ? "Roles a la vista, debajo de cada nombre."
-          : "Los roles están ocultos en la rejilla.") + "</p>" +
-        narratorRolesBtnHtml() +
+        "<p><strong>Tu dispositivo narra.</strong>" +
+        (boardGridVisible(view)
+          ? " " + (ui.narratorRoles
+              ? "Roles a la vista, debajo de cada nombre."
+              : "Los roles están ocultos en la rejilla.")
+          : "") + "</p>" +
+        narratorRolesBtnHtml(view) +
         (missingNarrator.length
           ? '<button type="button" class="btn" data-action="force">' +
             "Empezar sin esperar a " + esc(missingNarrator.join(", ")) +
@@ -1851,7 +2148,7 @@
       case "countdown":
         html = '<div class="action-waiting">' + icon("moon", "icon-big") +
           "<p>" + (view.valleVivo
-            ? "<strong>Que nadie hable.</strong> Ojos abiertos, móviles en la mano: la noche cae sobre el valle…"
+            ? "<strong>Que nadie hable.</strong> Ojos abiertos, dispositivos en la mano: la noche cae sobre el valle…"
             : "<strong>Cerrad los ojos.</strong> La noche cae sobre el valle…") +
           "</p></div>";
         break;
@@ -1956,11 +2253,9 @@
       case "dawn":
         /* Sin muertes manda la puerta «Listo» (gateHtml). Con
            muerte manda el overlay en grande y el avance automático. */
-        html = view.deathsLast.length
+        html = (view.deathsLast.length || view.dawnStage === "tasks")
           ? ""
           : '<div class="action-waiting">' + icon("dawn", "icon-big") +
-            tasksBannerHtml(view) +
-            tasksProgressHtml(view) +
             "<p>El pueblo despierta. Leedlo y tocad «Listo».</p></div>";
         break;
       case "verdict":
@@ -2226,7 +2521,7 @@
       '<div class="modal modal-small host-sheet" role="dialog" ' +
       'aria-label="Consola del anfitrión">' +
       "<h2>Consola del anfitrión</h2>" +
-      '<p class="settings-note">Solo en tu móvil. Pausar congela el ' +
+      '<p class="settings-note">Solo en tu dispositivo. Pausar congela el ' +
       "reloj y la narración; saltar corta el audio y avanza de fase.</p>" +
       '<div class="host-sheet-grid">' +
       (a.paused
@@ -2274,9 +2569,9 @@
     if (view.phase === "night" && !view.valleVivo && isSpectator(view)) {
       return '<div class="night-overlay night-spectator" aria-label="Fantasma">' +
         icon("fantasma", "icon-sleep") +
-        "<strong>Eres un fantasma</strong>" +
-          "<span>No ves los roles ni das el listo. Predice en secreto.</span>" +
-        predictionHtml(view) +
+        "<strong>Consejo de fantasmas</strong>" +
+          "<span>No ves los roles ni das el listo.</span>" +
+        ghostCouncilHtml(view, "night") +
         "</div>";
     }
     return "";
@@ -2313,13 +2608,22 @@
               esc(config.ROLES[p.role].name) : "Sellado") +
             (p.alive ? "" : " · cayó") + "</small></span></div>";
         }).join("") + "</div>" +
-        ((view.ghostPredictions || []).length
-          ? '<div class="end-predictions"><strong>Predicciones de los fantasmas</strong>' +
-            view.ghostPredictions.map(function (g) {
-              return "<p>" + esc(g.name) + ": " + g.correct + " de " +
-                g.total + (g.total === 1 ? " acierto" : " aciertos") +
+        ((view.ghostRanking || []).length
+          ? '<div class="end-predictions"><strong>' +
+            "El fantasma que más sabía: " +
+            esc(view.ghostRanking.filter(function (g) {
+              return g.points === view.ghostRanking[0].points;
+            }).map(function (g) { return g.name; }).join(" y ")) +
+            "</strong>" +
+            view.ghostRanking.map(function (g) {
+              return "<p>" + esc(g.name) + ": " + g.points +
+                (g.points === 1 ? " punto" : " puntos") + " · " +
+                g.correct + "/" + g.total + " aciertos" +
+                (g.bestStreak > 1
+                  ? " · mejor racha " + g.bestStreak : "") +
                 " (" + g.picks.map(function (x) {
-                  return "día " + x.day + ": " + esc(x.targetName) +
+                  return (x.kind === "night" ? "noche " : "día ") +
+                    x.day + ": " + esc(x.targetName) +
                     (x.correct ? " ✓" : " ✕");
                 }).join(", ") + ")</p>";
             }).join("") + "</div>"
@@ -2357,7 +2661,8 @@
       pausedBannerHtml() +
       '<div class="instruction-zone">' +
         "<h2>" + esc(meta.instruction) + "</h2>" +
-        (["debate", "acusacion", "interrogation", "vote", "runoff"]
+        (["debate", "acusacion", "interrogation", "vote", "runoff",
+          "night", "dawn", "pruebas", "investigate", "resultado"]
             .indexOf(view.phase) >= 0
           ? ""
           : "<p>" + esc(view.announcement || "") + "</p>") +
@@ -2368,6 +2673,11 @@
         : view.phase === "investigate" ? investigationHtml(view)
         : view.phase === "resultado" ? resultadoHtml(view)
         : view.phase === "pruebas" ? pruebasHtml(view)
+        : (view.me && !view.me.alive &&
+            ["dawn", "investigate", "resultado", "debate",
+             "acusacion", "interrogation", "vote", "runoff",
+             "verdict"].indexOf(view.phase) >= 0)
+          ? ghostMainHtml(view, "day")
         : boardHtml(view)) +
       '<section class="action-zone"><div class="action-body">' +
         (view.phase === "over" ? "" : actionHtml(view)) + "</div>" +
@@ -2393,7 +2703,7 @@
         '<p class="home-moon" aria-hidden="true">' + icon("moon", "icon-huge") + "</p>" +
         "<h1>Wolf Valley</h1>" +
         '<p class="home-subtitle">El juego del lobo</p>' +
-        '<p class="home-sub">En la mesa, cada uno con su móvil.</p>' +
+        '<p class="home-sub">En la mesa, cada uno con su dispositivo.</p>' +
         '<label class="field home-name"><span>Tu nombre</span>' +
           '<input id="nameInput" type="text" maxlength="16" autocomplete="off" ' +
           'placeholder="¿Cómo te llamas?" value="' + esc(a.name) + '"></label>' +
@@ -2518,7 +2828,7 @@
       }).join("");
       var narratorMode = voice.mode();
       var voiceNote = narratorMode === "recorded"
-        ? "Narración grabada, solo en este móvil."
+        ? "Narración grabada, solo en este dispositivo."
         : !voice.deviceSupported()
           ? "Sin voz en este navegador: anuncios en texto."
           : !voice.hasSpanish()
@@ -2553,7 +2863,7 @@
                   ">" + pair[1] + "</option>";
               }).join("")) +
           settingRow("voiceToggle", "Voz del narrador",
-            "Solo suena en este móvil.", a.settings.voice) +
+            "Solo suena en este dispositivo.", a.settings.voice) +
           selectRow("narratorModeSelect", "Narrador",
             '<option value="recorded"' +
               (narratorMode === "recorded" ? " selected" : "") +
@@ -2582,8 +2892,7 @@
         (count < config.MIN_PLAYERS
           ? '<p class="settings-note">Faltan ' +
             (config.MIN_PLAYERS - count) + " jugadores.</p>"
-          : '<p class="settings-note">Tu móvil narra: déjalo en el ' +
-            "centro de la mesa.</p>");
+          : "");
     } else {
       hostSettings =
         '<div class="settings"><h3>En la mesa</h3>' +
@@ -2598,6 +2907,17 @@
       footer = '<p class="action-wait">Esperando a que el anfitrión empiece…</p>';
     }
 
+    /* Sala con pestañas: Jugadores y Opciones respiran cada una
+       en su zona con scroll propio; Empezar vive en el pie,
+       siempre visible. En pantalla ancha se ven las dos a la vez. */
+    var tab = ui.lobbyTab === "opciones" ? "opciones" : "jugadores";
+    function tabBtn(id, label) {
+      return '<button type="button" class="lobby-tab' +
+        (tab === id ? " lobby-tab-active" : "") +
+        '" role="tab" aria-selected="' + (tab === id ? "true" : "false") +
+        '" data-action="lobby-tab" data-id="' + id + '">' +
+        label + "</button>";
+    }
     return '<div class="screen screen-lobby">' +
       '<div class="panel lobby-panel">' +
         '<div class="lobby-head">' +
@@ -2612,21 +2932,30 @@
           '<button type="button" class="btn btn-primary room-code-copy" ' +
             'data-action="copy-code">' + icon("copy") + " Copiar</button>" +
         "</div>" +
-        '<section class="lobby-players-zone" aria-label="Jugadores">' +
-          "<h3>Jugadores: " + count + " de " + config.MAX_PLAYERS + "</h3>" +
-          '<ul class="lobby-players" data-scroll="players">' +
-            playersHtml + "</ul>" +
-        "</section>" +
-        '<div class="scroll-area lobby-scroll" data-scroll="lobby">' +
-          "<h3>Reparto con " + Math.max(config.MIN_PLAYERS, count) +
-            " jugadores</h3>" +
-          compositionChips(lobby.composition) +
-          hostSettings +
-          '<div class="btn-row btn-row-center">' +
-            '<button type="button" class="btn btn-ghost" data-action="howto">Cómo jugar</button>' +
-            '<button type="button" class="btn btn-ghost" data-action="news">Novedades</button>' +
-          "</div>" +
-          '<p class="version">' + config.VERSION + "</p>" +
+        '<div class="lobby-tabs" role="tablist" aria-label="Sala">' +
+          tabBtn("jugadores",
+            "Jugadores · " + count + "/" + config.MAX_PLAYERS) +
+          tabBtn("opciones", "Opciones") +
+        "</div>" +
+        '<div class="lobby-body">' +
+          '<section class="lobby-tab-panel" role="tabpanel" ' +
+            'aria-label="Jugadores" data-scroll="lobby-players"' +
+            (tab === "jugadores" ? "" : " hidden") + ">" +
+            '<ul class="lobby-players">' + playersHtml + "</ul>" +
+            "<h3>Reparto con " + Math.max(config.MIN_PLAYERS, count) +
+              " jugadores</h3>" +
+            compositionChips(lobby.composition) +
+          "</section>" +
+          '<section class="lobby-tab-panel" role="tabpanel" ' +
+            'aria-label="Opciones" data-scroll="lobby-options"' +
+            (tab === "opciones" ? "" : " hidden") + ">" +
+            hostSettings +
+            '<div class="btn-row btn-row-center">' +
+              '<button type="button" class="btn btn-ghost" data-action="howto">Cómo jugar</button>' +
+              '<button type="button" class="btn btn-ghost" data-action="news">Novedades</button>' +
+            "</div>" +
+            '<p class="version">' + config.VERSION + "</p>" +
+          "</section>" +
         "</div>" +
         '<div class="lobby-footer">' + footer + "</div>" +
       "</div></div>";
@@ -2655,8 +2984,8 @@
     return '<div class="modal-backdrop" data-action="close-modal">' +
       '<div class="modal" role="dialog" aria-label="Cómo jugar">' +
         "<h2>Cómo jugar</h2>" +
-        '<p class="howto-intro">Cada uno con su móvil. El del narrador, ' +
-        "en el centro de la mesa. Se habla en persona.</p>" +
+        '<p class="howto-intro">Cada uno con su dispositivo. ' +
+        "Se habla en persona.</p>" +
         step("moon", "De noche: el mapa",
           "Elige dormir en casa o ir a un lugar. Dormir es seguro, pero no ayudas al pueblo contra el sabotaje de los lobos. Los lobos no duermen en casa y ven quiénes son sus compañeros. Nadie más sabe dónde está quién.") +
         step("plaza", "Minijuegos",
@@ -2664,13 +2993,15 @@
         step("check", "Tareas del pueblo",
           "Cada noche, si casi todo el pueblo completa su tarea en un lugar, el sabotaje de esa noche fracasa. Dormir, fingir o dejarla a medias suma 0. El objetivo se ve en el mapa y cada noche empieza de cero.") +
         step("lobo", "La caza",
-          "El lobo solo caza a quien esté en su lugar. Presa sola: caza fácil. Con testigos o estilo brutal: más difícil; sigilosa: más fácil. Si hay varios lobos y uno caza bien, muere una presa aunque otro falle. Si todos fallan, nadie sabe quién fue atacado y quedan pistas.") +
-        step("fantasma", "Si mueres",
-          "Nunca tienes que dar el listo a nada. De noche no eliges lugar: predices en secreto quién es lobo y juegas un minijuego tranquilo. De día sigues prediciendo y puedes susurrar una vez. Al final se ve si acertaste.") +
+          "El lobo solo caza a quien esté en su lugar. Presa sola: caza fácil. Con testigos o estilo brutal: más difícil; sigilosa: más fácil. Si dos lobos cazan bien a personas distintas, la manada elige quién cae; las demás presas sobreviven en silencio. Si todos fallan, nadie sabe quién fue atacado y quedan pistas.") +
+        step("fantasma", "Si mueres: consejo de fantasmas",
+          "Nunca tienes que dar el listo a nada ni eliges lugar. De noche predices en secreto quién morirá y de día quién será votado; acertar suma puntos con rachas y al final se ve el fantasma que más sabía. Puedes susurrar una vez al día. Una vez por partida, si la mayoría de muertos toca la campana del más allá, el pueblo verá una pista verdadera.") +
         step("dawn", "Amanecer",
-          "Si todos despiertan, los vivos tocan «Listo». Si alguien no despierta, se anuncia en grande. Identidad sellada: se sabrá con 2 autopsias o mañana al amanecer.") +
-        step("interrogatorio", "De día: investigar",
-          "Elige qué quieres obtener: «¿Dónde pasó?», «¿Quién andaba cerca?» o autopsia. Lee tu pista y toca Listo.") +
+          "Primero se dice si el pueblo completó sus tareas y qué pasó con el sabotaje. Después, quién no ha despertado, en grande. Identidad sellada: se sabrá con 2 autopsias o mañana al amanecer.") +
+        step("ultimas", "Últimas palabras",
+          "Quien cae elige un poder: maldecir, bendecir, acusar o callar. Además puede escribir unas palabras cortas y el dispositivo del narrador las leerá en alto antes de girar su carta.") +
+        step("interrogatorio", "De día: tu pista",
+          "Recibes una pista según dónde estuviste anoche y qué pasó cerca: señala una zona o dos nombres, nunca a un lobo seguro. La caza engañosa puede plantar una pista falsa con la misma pinta. Si hay identidad sellada, puedes ayudar en la autopsia en vez de recoger tu pista: sabrás si era lobo o pueblo.") +
         step("prueba", "Pruebas por turnos",
           "Cada uno muestra su prueba o se la guarda. Si no tienes prueba o te la guardas, los demás ven «Sin prueba».") +
         step("sospecha", "Sospechar y acusar",
@@ -2681,8 +3012,8 @@
           "<p><strong>El Protector</strong> protege personas, él incluido. " +
           "Máximo 3 protecciones en toda la partida. No protege lugares.</p></div>" +
         '<div class="howto-note">' + icon("farol") +
-          "<p><strong>Sabotajes:</strong> toca el sabotaje de hoy para ver qué hace. " +
-          "Apagar faroles debilita las investigaciones. Cerrar mercado quita la ronda de pruebas. " +
+          "<p><strong>Sabotajes:</strong> los lobos ven qué elige cada compañero y cuál sale al final. De día, toca el sabotaje de hoy para ver qué hace. " +
+          "Apagar faroles hace las pistas más borrosas; la autopsia sigue clara. Cerrar mercado quita la ronda de pruebas. " +
           "Campana falsa deja solo 10 segundos para sospechar y acusar.</p></div>" +
         '<div class="howto-note">' + icon("bruja") +
           "<p><strong>La Bruja</strong> decide antes de la caza si salvaría " +
@@ -2709,7 +3040,33 @@
     return '<div class="modal-backdrop" data-action="close-modal">' +
       '<div class="modal" role="dialog" aria-label="Novedades">' +
         "<h2>Novedades</h2>" +
-        version(config.VERSION + " — Sin esperas raras", [
+        version(config.VERSION + " — Todo en su sitio", [
+          "Mostrar o guardar una prueba ya no se queda atascado.",
+          "Al amanecer, primero las tareas y el sabotaje. Después, quién no ha despertado.",
+          "Minijuegos más limpios: menos texto y todo centrado.",
+          "Consejo de fantasmas nuevo: una pregunta y tarjetas claras.",
+          "Los lobos ven qué sabotaje elige cada compañero, y cuál sale al final.",
+          "Quien cae puede escribir sus últimas palabras. El narrador las lee en alto."
+        ]) +
+        version("v0.11.0 — Consejo de fantasmas", [
+          "Los muertos ya no juegan a dormir: predicen quién morirá de noche y quién será votado de día.",
+          "Acertar suma puntos con rachas. Al final se ve el fantasma que más sabía.",
+          "Una vez por partida, los muertos pueden tocar entre todos la campana del más allá: el pueblo verá una pista verdadera.",
+          "Ya no eliges tipo de investigación: recibes una pista según dónde estuviste anoche.",
+          "Las pistas señalan una zona o dos nombres, nunca a un lobo seguro. La caza engañosa puede plantar una falsa.",
+          "La autopsia sigue clara: si ayudas, sabrás si era lobo o pueblo.",
+          "Si dos lobos cazan bien a personas distintas, la manada elige quién cae. Las demás presas sobreviven en silencio."
+        ]) +
+        version("v0.10.1 — Sala clara", [
+          "La sala tiene pestañas: Jugadores y Opciones. Empezar siempre se ve.",
+          "Todo dice «dispositivo».",
+          "El sabotaje de hoy se abre en una ventana encima, sin mover la rejilla.",
+          "Los nombres se ven igual de grandes en todas las rejillas.",
+          "El tiempo es un número arriba, sin barra.",
+          "Las tareas de anoche salen una sola vez al amanecer.",
+          "Solo narrador: Ver roles solo sale con la rejilla en pantalla."
+        ]) +
+        version("v0.10.0 — Sin esperas raras", [
           "Los muertos nunca dan el listo: predicen en secreto quién es lobo y susurran.",
           "Sospechar y acusar van juntos. El botón Acusar está abajo, junto a No acuso a nadie.",
           "Al acabar el tiempo de acusar se sigue solo. Votar dura 20 segundos.",
@@ -2816,6 +3173,28 @@
       "</div></div>";
   }
 
+  /* Sabotaje de hoy: ventana sobrepuesta. Se cierra tocando
+     fuera o con el botón; la rejilla de debajo no se mueve. */
+  function sabotageModal(view) {
+    var sab = config.SABOTAGES.filter(function (x) {
+      return x.id === view.sabotageToday;
+    })[0];
+    if (!sab) return "";
+    return '<div class="modal-backdrop sabotage-backdrop" ' +
+      'data-action="close-sabotage">' +
+      '<div class="modal modal-small sabotage-modal" role="dialog" ' +
+      'aria-modal="true" aria-label="Sabotaje de hoy: ' +
+      esc(sab.name) + '">' +
+      '<p class="sabotage-modal-icon">' + icon(sab.icon, "icon-huge") +
+      "</p>" +
+      '<p class="sabotage-modal-kicker">Sabotaje de hoy</p>' +
+      "<h2>" + esc(sab.name) + "</h2>" +
+      '<p class="sabotage-modal-desc">' + esc(sab.desc) + "</p>" +
+      '<button type="button" class="btn btn-primary btn-action" ' +
+      'data-action="close-sabotage">Entendido</button>' +
+      "</div></div>";
+  }
+
   function endModal() {
     return '<div class="modal-backdrop" data-action="close-modal">' +
       '<div class="modal modal-small" role="alertdialog" aria-label="Terminar partida">' +
@@ -2881,6 +3260,11 @@
     if (oldNode.dataset && oldNode.dataset.minigame &&
         newNode.dataset && newNode.dataset.minigame &&
         oldNode.dataset.key === newNode.dataset.key)
+      return oldNode;
+    /* Escribiendo tus últimas palabras: ni el texto ni el foco
+       se pierden con una difusión. */
+    if (oldNode.id === "lastWordsTextInput" &&
+        newNode.id === "lastWordsTextInput")
       return oldNode;
     morphChildren(oldNode, newNode);
     return oldNode;
@@ -2995,11 +3379,13 @@
       ui.investigationChoice = null;
       ui.investigationTarget = null;
       ui.lastWordsPower = null;
+      ui.lastWordsText = "";
       ui.moonFill = 0;
       ui.witchSave = false;
       ui.confirm = null;
       clearHeld();
       ui.whisperPhrase = null;
+      ui.sabotageInfo = false;
       ui.nightStep = "mapa";
       ui.huntMode = null;
       ui.heartbeatSec = -1;
@@ -3082,6 +3468,8 @@
     if (ui.modal === "news") html += newsModal();
     if (ui.modal === "end") html += endModal();
     if (ui.modal === "host") html += hostSheetModal();
+    if (ui.sabotageInfo && a.view && a.view.sabotageToday)
+      html += sabotageModal(a.view);
     if (a.toast)
       html += '<div class="toast" role="status">' + esc(a.toast.text) + "</div>";
     /* Difusiones periódicas sin cambios no re-renderizan: nada de
@@ -3090,7 +3478,7 @@
     lastHtml = html;
     /* Parcheo en sitio de TODO el árbol, sin innerHTML sobre la
        raíz: ningún nodo se desmonta y se vuelve a montar. Esa era
-       la causa del parpadeo en el móvil de Robert: al asignar
+       la causa del parpadeo en el dispositivo de Robert: al asignar
        root.innerHTML el overlay de muerte se desprendía del DOM y
        al reinsertar el mismo nodo Safari reiniciaba sus
        animaciones de entrada (y se veía la rejilla de debajo un
@@ -3174,13 +3562,13 @@
     });
   }
 
-  /* Solo texto y transform: el temporizador nunca mueve el layout.
+  /* El tiempo es un número en su sitio fijo de la banda superior
+     (0:20), nunca una barra: cambiar de valor no mueve nada.
      Mientras suena el narrador el reloj espera: «Escucha…». */
   function updateTimer() {
     var a = A();
     var texts = document.querySelectorAll(".timer-text");
     if (!texts.length) return;
-    var bar = document.getElementById("timerBar");
     if (!a.view) return;
     if (a.view.gate) {
       texts.forEach(function (el) {
@@ -3188,21 +3576,15 @@
         el.textContent = "Faltan " +
           (a.view.gate.requiredCount - a.view.gate.readyCount);
       });
-      if (bar) bar.style.transform = "scaleX(0)";
       return;
     }
     if (a.view.phase === "night" && a.view.nightRound === 2 &&
         !a.view.nightGameCapReached) {
-      /* Minijuego sin cuenta atrás: la barra marca cuántos están
-         listos, no un reloj que haya que llenar. */
+      /* Minijuego sin cuenta atrás: sin prisa, y cuántos están
+         listos se dice en la franja de la noche. */
       texts.forEach(function (el) {
         if (el.id === "timerText") el.textContent = "Sin prisa";
       });
-      if (bar) {
-        var total = a.view.players.length || 1;
-        bar.style.transform = "scaleX(" +
-          Math.min(1, a.view.nightConfirmedCount / total).toFixed(3) + ")";
-      }
       return;
     }
     if (a.view.phase === "reveal" || a.view.phase === "interrogation" ||
@@ -3211,7 +3593,6 @@
       texts.forEach(function (el) {
         if (el.id === "timerText") el.textContent = "Sin prisa";
       });
-      if (bar) bar.style.transform = "scaleX(0)";
       return;
     }
     if (a.narrationHold && !a.paused) {
@@ -3223,12 +3604,10 @@
           : overlayPhase ? "···" : "Escucha…";
         el.classList.remove("timer-low");
       });
-      if (bar) bar.style.transform = "scaleX(1)";
       return;
     }
     if (a.view.phase === "over" || (!a.deadline && !a.paused)) {
       texts.forEach(function (el) { el.textContent = "–:––"; });
-      if (bar) bar.style.transform = "scaleX(0)";
       return;
     }
     var remaining = a.paused ? a.pausedRemainingMs
@@ -3241,18 +3620,13 @@
       el.textContent = label;
       el.classList.toggle("timer-low", secs <= 10 && secs > 0 && !a.paused);
     });
-    if (bar) {
-      var full = a.phaseTotalMs || 45000;
-      bar.style.transform =
-        "scaleX(" + Math.min(1, remaining / full).toFixed(3) + ")";
-    }
     /* Cuenta atrás final de la votación: latido suave en el anfitrión. */
     if (a.role === "host" && !a.paused &&
         (a.view.phase === "vote" || a.view.phase === "runoff") &&
         secs <= 5 && secs > 0 && ui.heartbeatSec !== secs) {
       ui.heartbeatSec = secs;
       try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
-      var center = document.querySelector(".board-head");
+      var center = document.getElementById("timerText");
       if (center) {
         center.classList.remove("timer-pulse");
         void center.offsetWidth;
@@ -3292,6 +3666,10 @@
           ui.modal = null; render();
         }
         break;
+      case "lobby-tab":
+        ui.lobbyTab = id === "opciones" ? "opciones" : "jugadores";
+        render();
+        break;
       case "copy-code": {
         var code = net.formatCode(a.code);
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3328,15 +3706,35 @@
         render();
         break;
       case "sabotage-info":
-        ui.sabotageInfo = !ui.sabotageInfo;
+        ui.sabotageInfo = true;
         render();
+        break;
+      case "close-sabotage":
+        if (event.target === el || el.tagName === "BUTTON") {
+          ui.sabotageInfo = false;
+          render();
+        }
         break;
       case "narrator-roles":
         ui.narratorRoles = !ui.narratorRoles;
         render();
         break;
       case "predict-target":
-        app().act({ kind: "predict", target: id });
+        app().act({
+          kind: "predict",
+          predictionKind: el.dataset.kind ||
+            (a.view && a.view.phase === "night" ? "night" : "day"),
+          target: id === "__none__" ? null : id
+        });
+        break;
+      case "ghost-bell":
+        app().act({ kind: "ghostBell" });
+        break;
+      case "victim-vote":
+        app().act({ kind: "victimVote", target: id });
+        break;
+      case "victim-confirm":
+        app().act({ kind: "victimConfirm" });
         break;
       case "ready": app().act({ kind: "ready" }); break;
       case "gate-ready": app().act({ kind: "gateReady" }); break;
@@ -3359,8 +3757,9 @@
         var evKey = "pruebas|" + (evView && evView.matchId) + "|" +
           (evView && evView.nightNumber) + "|" +
           (evRound ? evRound.index + ":" + evRound.stage : "");
-        if (ui.sentKeys[evKey]) break;
-        ui.sentKeys[evKey] = true;
+        if (sentRecently(evKey)) break;
+        ui.sentKeys[evKey] = Date.now();
+        setTimeout(render, 4100); /* si no se aplicó, reintentar */
         if (action === "evidence-show")
           app().act({ kind: "evidenceShow", evidenceId: id });
         else if (action === "evidence-keep")
@@ -3420,10 +3819,12 @@
         var lwKey = "lastwords|" + (lwView && lwView.matchId) + "|" +
           (lwView && lwView.nightNumber) + "|" +
           (lwView && lwView.lastWordsId);
-        if (ui.sentKeys[lwKey]) break;
-        ui.sentKeys[lwKey] = true;
+        if (sentRecently(lwKey, 6000)) break;
+        ui.sentKeys[lwKey] = Date.now();
+        setTimeout(render, 6100);
         app().act({ kind: "lastWords", power: ui.lastWordsPower || "callar",
-                    target: ui.selectedTarget });
+                    target: ui.selectedTarget,
+                    text: id === "omit" ? "" : ui.lastWordsText });
         render();
         break;
       }
@@ -3511,7 +3912,7 @@
         var iview = a.view;
         if (iview && iview.me && iview.me.alive) {
           app().act({ kind: "investigate",
-                      choice: ui.investigationChoice,
+                      choice: ui.investigationChoice || "pista",
                       target: ui.investigationTarget });
         } else {
           app().act({ kind: "investigate" });
@@ -3599,6 +4000,16 @@
     }
   }
 
+  function onInput(event) {
+    if (!event.target || event.target.id !== "lastWordsTextInput")
+      return;
+    ui.lastWordsText = event.target.value
+      .slice(0, config.LAST_WORDS_TEXT_MAX);
+    var count = document.getElementById("lastWordsCount");
+    if (count)
+      count.textContent = ui.lastWordsText.length + "/" +
+        config.LAST_WORDS_TEXT_MAX;
+  }
   function onChange(event) {
     var id = event.target.id;
     if (id === "hostPlaysToggle") app().setHostPlays(event.target.checked);
@@ -3620,6 +4031,11 @@
   }
 
   function onKeydown(event) {
+    if (event.key === "Escape" && ui.sabotageInfo) {
+      ui.sabotageInfo = false;
+      render();
+      return;
+    }
     if (event.key === "Enter" && event.target.id === "codeInput") {
       app().joinRoom(inputValue("nameInput"), inputValue("codeInput"));
       return;
@@ -3800,6 +4216,7 @@
       document.addEventListener("click", onClick);
       document.addEventListener("click", onMoonClick);
       document.addEventListener("change", onChange);
+      document.addEventListener("input", onInput);
       document.addEventListener("keydown", onKeydown);
       document.addEventListener("keyup", onKeyup);
       document.addEventListener("pointerdown", onPointerDown);

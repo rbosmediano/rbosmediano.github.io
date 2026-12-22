@@ -181,7 +181,7 @@
       holding: false, pointerId: null, result: null, misses: 0
     };
     if (kind === "caza" && huntParams(difficulty).phrase)
-      st.status = huntParams(difficulty).phrase + " " + st.status;
+      st.status = huntParams(difficulty).phrase;
     if (isHold(kind)) {
       st.value = 0; st.zone = holdZone(kind, 0);
     } else if (isSequence(kind)) {
@@ -232,13 +232,8 @@
     var st = active.state, kind = active.kind;
     var base = GOAL_LABEL[kind] + " " +
       Math.min(st.progress, GOALS[kind]) + "/" + GOALS[kind];
-    if (kind === "caza" && st.result)
-      base += st.result.success ? " · caza conseguida"
-        : " · la presa escapó";
-    else if (kind === "caza")
+    if (kind === "caza" && !st.result)
       base += " · fallos " + st.misses + "/4";
-    else if (st.goalDone)
-      base += " · objetivo hecho";
     return base;
   }
 
@@ -273,7 +268,7 @@
   /* Tope de seguridad: la tarea se da por terminada tal como está
      y aparece el mismo botón «Tarea terminada». */
   function finishAtCap() {
-    finishGame("Se acabó el tiempo. Tu tarea queda como está.");
+    finishGame(resultText());
   }
 
   /* ---------- Lógica por minijuego (dt en segundos) ---------- */
@@ -386,8 +381,7 @@
       st.sequence = makeSequence(kind, st.round);
     }
     st.phase = "show"; st.phaseT = 0; st.showIdx = -1; st.inputIdx = 0;
-    st.status = "Ronda " + (st.round + 1) + " de " + GOALS[kind] +
-      ": memoriza…";
+    st.status = "Memoriza el orden.";
   }
 
   function releaseHold() {
@@ -427,15 +421,14 @@
         st.round += 1;
         bumpProgress();
         if (st.finished) { paint(); return; }
-        st.status = "¡Ronda completa! Mira la siguiente…";
+        st.status = "Memoriza el orden.";
         st.phase = "between"; st.phaseT = 0;
       } else {
-        st.status = "Bien… sigue (" + st.inputIdx + "/" +
-          st.sequence.length + ").";
+        st.status = "Bien… sigue.";
       }
     } else {
       st.phase = "between"; st.phaseT = 0;
-      st.status = "Ese no era. Te lo muestro otra vez…";
+      st.status = "Ese no era. Otra vez…";
       /* Repetir la misma secuencia: entre medias, startSequenceRound
          genera otra; guardamos la actual para reenseñarla. */
       st.repeatSequence = st.sequence;
@@ -449,10 +442,10 @@
     if (index === st.lit) {
       st.lit = -1; st.spawnLeft = 0.4;
       bumpProgress();
-      if (!st.finished) st.status = "Bien. Espera al siguiente.";
+      if (!st.finished) st.status = "Bien.";
     } else {
       st.misses += 1;
-      st.status = "Ese no brilla. Toca el que brilla.";
+      st.status = "Toca el que brilla.";
     }
     paint();
   }
@@ -518,7 +511,7 @@
       bumpProgress();
     }
     if (!st.finished)
-      st.status = "Girando… " + progressText() + ".";
+      st.status = "Girando…";
   }
 
   /* ---------- DOM: misma carcasa para todos ---------- */
@@ -640,14 +633,12 @@
       if (foot.dataset.mode !== "ready") {
         foot.dataset.mode = "ready";
         foot.innerHTML =
-          '<p class="mg-result">' + esc(resultText()) + "</p>" +
           '<button type="button" class="btn btn-primary btn-big ' +
           'mg-ready" data-mg="ready">Tarea terminada</button>';
       }
     } else if (foot.dataset.mode !== "playing") {
       foot.dataset.mode = "playing";
-      foot.innerHTML = '<p class="mg-hint">Completa el objetivo y ' +
-        "aparecerá «Tarea terminada».</p>";
+      foot.innerHTML = ""; /* hueco reservado, sin texto */
     }
   }
 

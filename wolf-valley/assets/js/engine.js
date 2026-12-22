@@ -7,32 +7,38 @@
    solo en viewFor() de cada jugador. Cargable desde Node para tests.
 
    Modo principal «No todos duermen» (settings.valleVivo): noche
-   simultánea camuflada en dos pasos con la misma carcasa —mapa
-   (dormir en casa o ir a un lugar y hacer tu movimiento privado:
-   la Bruja decide ahí si salvaría y la manada vota el sabotaje) y
-   minijuego para todos (dormir, una de las cuatro tareas del lugar
-   o caza del lobo; al completar el objetivo aparece «Tarea
-   terminada» y, cuando todos lo tocan, amanece sin pantalla de
-   espera)—. Los muertos no eligen lugar: esperan con la misma
-   carcasa y duermen con la luna. Caza solo a quien esté en tu lugar y
-   con dificultad según la situación (presa sola fácil; testigos y
-   estilo brutal la endurecen), carrera de tareas cada noche (casi
-   todos los no-lobos vivos tienen que completar su tarea en un
-   lugar esa noche; si llegan al objetivo, el sabotaje intentado
-   esa misma noche fracasa, y cada noche empieza de cero),
-   testigos, identidad sellada, investigación
-   diurna con ronda de pruebas por turnos y muerte cinematográfica
-   con últimas palabras con poder. Dormir en casa es seguro para el
-   pueblo: ningún lobo caza en casas y ningún lobo duerme en casa.
-   Nadie sabe dónde está quién: solo el lobo, al entrar en su lugar,
-   sabe quién está allí. De día: pruebas por turnos y una sola fase
-   de sospechar y acusar (una marca por persona; con dos
+   simultánea camuflada con la misma carcasa —mapa (dormir en casa
+   o ir a un lugar y hacer tu movimiento privado: la Bruja decide
+   ahí si salvaría y la manada vota el sabotaje), minijuego para
+   los vivos (dormir, una de las cuatro tareas del lugar o caza del
+   lobo) y, solo si dos o más lobos cazan bien a personas
+   distintas, una votación privada de la manada para elegir qué
+   presa cae—. Los muertos no eligen lugar ni juegan a dormir:
+   forman el consejo de fantasmas, predicen en secreto quién
+   morirá de noche y quién será votado de día (puntos y rachas),
+   susurran una vez al día y, una vez por partida, pueden tocar
+   entre todos la campana del más allá para revelar una pista
+   verdadera. Caza solo a quien esté en tu lugar y con dificultad
+   según la situación (presa sola fácil; testigos y estilo brutal
+   la endurecen), carrera de tareas cada noche (casi todos los
+   no-lobos vivos tienen que completar su tarea en un lugar esa
+   noche; si llegan al objetivo, el sabotaje intentado esa misma
+   noche fracasa, y cada noche empieza de cero), identidad
+   sellada, pistas personales según dónde estuvo cada vivo y qué
+   pasó cerca (ambiguas: una zona o dos nombres, nunca «X es el
+   lobo»; la caza engañosa planta una falsa con la misma pinta),
+   autopsia clara si se ayuda en vez de recoger la pista, ronda
+   de pruebas por turnos y muerte cinematográfica con últimas
+   palabras con poder. Dormir en casa es seguro para el pueblo:
+   ningún lobo caza en casas y ningún lobo duerme en casa. Nadie
+   sabe dónde está quién: solo el lobo, al entrar en su lugar,
+   sabe quién está allí. De día: pruebas por turnos y una sola
+   fase de sospechar y acusar (una marca por persona; con dos
    acusaciones, defensa sin tiempo), y votación de 20 segundos.
    Acusar y votar avanzan solos al acabarse el tiempo; la puerta
    «Listo» (state.gate) queda para las fases de lectura y solo
-   incluye a los vivos: los muertos nunca dan el listo a nada.
-   Los fantasmas predicen en secreto cada día quién es lobo (se ve
-   al final si acertaron) y susurran una vez al día.
+   incluye a los vivos: los muertos nunca dan el listo a nada ni
+   bloquean ninguna fase.
    Modo clásico: noche secuencial por roles, como siempre. */
 (function (global) {
   "use strict";
@@ -212,6 +218,169 @@
     return state.blessed[playerId] === state.nightNumber;
   }
 
+  /* ---------- Consejo de fantasmas ----------
+     Los muertos no dan el listo ni bloquean fases. Predicen en
+     secreto quién morirá esa noche y quién será votado ese día
+     (también vale «Nadie»): acertar suma 2 puntos, y si la racha
+     sigue suma 3, luego 4… Fallar o no predecir rompe la racha.
+     Al final se ve el fantasma que más sabía. Una vez por partida,
+     si la mayoría de muertos toca la campana del más allá durante
+     el día, el pueblo ve una pista verdadera y ambigua. */
+  function ghostScoreFor(state, playerId) {
+    if (!state.ghostScores[playerId])
+      state.ghostScores[playerId] = {
+        points: 0, streak: 0, bestStreak: 0, correct: 0, total: 0
+      };
+    return state.ghostScores[playerId];
+  }
+  function predictionFor(state, playerId, kind, day) {
+    return (state.predictions[playerId] || []).filter(function (x) {
+      return x.kind === kind && x.day === day;
+    })[0] || null;
+  }
+  function resolveGhostPredictions(state, kind, actualId, eligibleIds) {
+    var seen = {};
+    (eligibleIds || []).forEach(function (playerId) {
+      if (seen[playerId]) return;
+      seen[playerId] = true;
+      var ghost = playerById(state, playerId);
+      if (!ghost || ghost.alive) return;
+      var score = ghostScoreFor(state, playerId);
+      var entry = predictionFor(state, playerId, kind, state.nightNumber);
+      if (entry && entry.resolved) return;
+      var actualIds = Array.isArray(actualId)
+        ? actualId.filter(Boolean)
+        : (actualId ? [actualId] : []);
+      var actualNames = actualIds.map(function (id) {
+        var actual = playerById(state, id);
+        return actual ? actual.name : "";
+      }).filter(Boolean);
+      var correct = !!entry && (entry.targetId
+        ? actualIds.indexOf(entry.targetId) >= 0
+        : actualIds.length === 0);
+      var award = 0;
+      if (entry) {
+        score.total += 1;
+        entry.resolved = true;
+        entry.correct = correct;
+        entry.actualId = actualIds[0] || null;
+        entry.actualIds = actualIds.slice();
+      }
+      if (correct) {
+        score.streak += 1;
+        score.bestStreak = Math.max(score.bestStreak, score.streak);
+        score.correct += 1;
+        award = 1 + score.streak; /* 2, 3, 4… según la racha */
+        score.points += award;
+        if (entry) {
+          entry.points = award;
+          entry.streakAfter = score.streak;
+        }
+      } else {
+        score.streak = 0;
+        if (entry) {
+          entry.points = 0;
+          entry.streakAfter = 0;
+        }
+      }
+      var target = entry && entry.targetId
+        ? playerById(state, entry.targetId) : null;
+      state.ghostLastResult[playerId] = {
+        kind: kind, day: state.nightNumber, correct: correct,
+        missed: !entry, points: award, streak: score.streak,
+        targetId: entry ? entry.targetId : null,
+        targetName: entry ? (target ? target.name : "Nadie") : null,
+        actualId: actualIds[0] || null,
+        actualName: actualNames.length ? actualNames.join(" y ") : "Nadie"
+      };
+    });
+  }
+  function ghostRanking(state) {
+    var ids = {};
+    Object.keys(state.ghostScores || {}).forEach(function (id) {
+      ids[id] = true;
+    });
+    Object.keys(state.predictions || {}).forEach(function (id) {
+      ids[id] = true;
+    });
+    return Object.keys(ids).map(function (playerId) {
+      var ghost = playerById(state, playerId);
+      var score = ghostScoreFor(state, playerId);
+      var picks = (state.predictions[playerId] || []).map(function (x) {
+        var target = x.targetId ? playerById(state, x.targetId) : null;
+        var actualNames = (x.actualIds || (x.actualId ? [x.actualId] : []))
+          .map(function (id) {
+            var actual = playerById(state, id);
+            return actual ? actual.name : "";
+          }).filter(Boolean);
+        return {
+          kind: x.kind, day: x.day,
+          targetId: x.targetId || null,
+          targetName: target ? target.name : "Nadie",
+          actualId: x.actualId || null,
+          actualName: x.resolved
+            ? (actualNames.length ? actualNames.join(" y ") : "Nadie") : null,
+          correct: !!x.correct, resolved: !!x.resolved,
+          points: x.points || 0
+        };
+      });
+      return {
+        playerId: playerId, name: ghost ? ghost.name : "",
+        points: score.points, streak: score.streak,
+        bestStreak: score.bestStreak, correct: score.correct,
+        total: score.total, picks: picks
+      };
+    }).filter(function (g) { return g.total > 0; })
+      .sort(function (a, b) {
+        return b.points - a.points || b.correct - a.correct ||
+          b.bestStreak - a.bestStreak ||
+          a.name.localeCompare(b.name);
+      });
+  }
+  function ghostBellNeeded(state) {
+    var dead = state.players.filter(function (p) { return !p.alive; }).length;
+    return dead ? Math.floor(dead / 2) + 1 : 0;
+  }
+  function ghostClueText(state, rng) {
+    rng = rng || Math.random;
+    var hunt = state.huntInfo;
+    if (hunt && hunt.attempts && hunt.attempts.length && hunt.wolfZone) {
+      var decoy = otherZone(rng, [hunt.wolfZone, hunt.place]);
+      var pair = shuffle([hunt.wolfZone, decoy], rng);
+      if (hunt.wolfZone === hunt.place)
+        return "Huellas alrededor de " + placeName(hunt.place) +
+          ": el rastro se pierde entre sus casas o camino de " +
+          placeName(decoy) + ".";
+      return "Huellas entre " + placeName(hunt.place) +
+        " y las casas de " + placeName(pair[0]) + " o de " +
+        placeName(pair[1]) + ".";
+    }
+    if (hunt && hunt.poisonVictimId)
+      return "La muerte olía a hierbas amargas: no fue una caza.";
+    var wolf = aliveWolves(state)[0] ||
+      state.players.filter(function (p) { return p.role === "lobo"; })[0];
+    if (!wolf) return "La campana suena, pero el valle guarda silencio.";
+    var zone = valle(state) ? wolf.home : wolf.zone;
+    var other = valle(state) ? otherZone(rng, [zone])
+      : (config.ZONES.filter(function (z) { return z.id !== zone; })[0] || {}).id;
+    var zones = shuffle([zone, other], rng);
+    return "Alguien que vive cerca de " + zoneName(zones[0]) +
+      " o de " + zoneName(zones[1]) + " esconde colmillos.";
+  }
+  function triggerGhostBell(state, events, rng) {
+    if (!state.ghostBell || state.ghostBell.used) return false;
+    state.ghostBell.used = true;
+    state.ghostBell.votes = {};
+    state.ghostClue = {
+      day: state.nightNumber, text: ghostClueText(state, rng)
+    };
+    announce(state, events,
+      "La campana del más allá suena una sola vez. " +
+      state.ghostClue.text,
+      "ghost-bell", { ghostBell: true });
+    return true;
+  }
+
   function createMatch(seats, settings, rng) {
     rng = rng || Math.random;
     var comp = compositionFor(seats.length);
@@ -272,9 +441,16 @@
       tasks: { progress: 0, goal: config.taskGoalFor(nonWolves),
                lastNight: 0, lastCompletedNight: 0,
                lastBlockedNight: 0, blockedCount: 0 },
-      /* today: sabotaje que se aplica hoy. blocked: sabotaje
-         intentado anoche que fracasó por las tareas. */
-      sabotage: { today: null, blocked: null },
+      /* attempted: sabotaje que la manada eligió anoche (se cierra
+         al empezar el minijuego y la manada lo ve destacado).
+         today: el que se aplica hoy. blocked: el intentado que
+         fracasó por las tareas. */
+      sabotage: { attempted: null, today: null, blocked: null },
+      /* Amanecer en dos momentos (solo mapa): primero tareas y
+         sabotaje, después quién no ha despertado. dawnInfo guarda
+         los dos textos ya resueltos para no mezclarlos. */
+      dawnStage: null,   /* tasks|wake|null */
+      dawnInfo: null,
       huntInfo: null,        /* caza de anoche, para investigar */
       evidence: {},          /* jugador -> cartas de prueba privadas */
       evidenceSeq: 0,
@@ -285,7 +461,7 @@
       cursed: {},            /* jugador -> día en que no puede acusar */
       blessed: {},           /* jugador -> día en que no puede ser acusado */
       finalAccusation: null, /* {targetId, byName, day} de últimas palabras */
-      investigation: null,   /* {choices, confirmed, day} */
+      investigation: null,   /* {choices: pista|autopsia, confirmed, day} */
       autopsyCounts: {},     /* muerto sellado -> autopsias */
       suspicions: {},        /* jugador -> única persona de la que sospecha */
       debateReady: {},
@@ -296,8 +472,15 @@
       interrogationId: null,
       whispersUsed: {},
       whisperInbox: {},
-      predictions: {},      /* fantasma -> [{day, targetId}] en secreto */
+      predictions: {},      /* fantasma -> [{kind, day, targetId}] en secreto */
+      ghostScores: {},      /* fantasma -> puntos, racha y aciertos */
+      ghostLastResult: {},  /* fantasma -> último acierto o fallo */
+      ghostBell: { used: false, votes: {}, day: 0 },
+      ghostClue: null,      /* pista pública de la campana, si sonó hoy */
       lastWordsId: null, lastWords: null,
+      /* Texto escrito que el narrador está leyendo en alto antes
+         de revelar la carta y la acción: {playerId,name,text,seq}. */
+      lastWordsVoice: null, lastWordsVoiceSeq: 0,
       announcement: "", announcementId: 0, log: [],
       settings: {
         debateSeconds: (settings && settings.debateSeconds) || config.TIMERS.debateDefault,
@@ -348,8 +531,17 @@
     state.evidence = {};
     state.investigation = null;
     state.huntInfo = null;
+    state.ghostClue = null;
+    if (state.ghostBell && !state.ghostBell.used) {
+      state.ghostBell.votes = {};
+      state.ghostBell.day = state.nightNumber;
+    }
+    state.sabotage.attempted = null;
     state.sabotage.today = null;
     state.sabotage.blocked = null;
+    state.dawnStage = null;
+    state.dawnInfo = null;
+    state.lastWordsVoice = null;
     /* Carrera nueva: el progreso de anoche no se guarda y el
        objetivo se recalcula con los no-lobos vivos de esta noche. */
     state.tasks.progress = 0;
@@ -369,7 +561,7 @@
          anuncia. */
       state.steps = [];
       state.stepIndex = 0;
-      state.night.round = 1; /* 1 mapa · 2 minijuego */
+      state.night.round = 1; /* 1 mapa · 2 minijuego · 3 elección de presa */
       state.night.destinations = {};
       state.night.choices = {};
       state.night.options = {};
@@ -379,11 +571,15 @@
       state.night.huntAttempts = []; /* intentos de caza de los lobos */
       state.night.confirmedGame = {};
       state.night.sabotageVotes = {};
+      state.night.victimOptions = []; /* presas cazadas bien, si hay elección */
+      state.night.victimVotes = {};   /* lobo vivo -> presa elegida */
+      state.night.victimConfirmed = {};
       state.night.taskKinds = {}; /* jugador -> minijuego asignado */
       state.night.witchSaveDecision = false;
       /* Los muertos no eligen dónde ir ni dan el listo a nada:
          quedan confirmados desde el principio y la noche nunca
-         les espera. Su pantalla es su predicción secreta. */
+         les espera. Su pantalla es el consejo de fantasmas:
+         predecir quién morirá esta noche, sin lugar ni minijuego. */
       state.players.forEach(function (p) {
         if (!p.alive) {
           state.night.destinations[p.id] = "casa";
@@ -507,10 +703,10 @@
       if (!p.alive) {
         night.destinations[p.id] = "casa";
         night.options[p.id] = "espera";
-        /* Sin listo: su minijuego tranquilo es opcional y la
-           noche no le espera. */
+        /* Sin listo, sin lugar y sin minijuego de dormir: predice
+           en secreto y la noche nunca le espera. */
         night.confirmedGame[p.id] = true;
-        night.minigames[p.id] = { kind: "dormir", place: "casa",
+        night.minigames[p.id] = { kind: "espera", place: "casa",
           success: false, score: 0, ghost: true };
       } else if (!night.destinations[p.id] ||
           (p.role === "lobo" && night.destinations[p.id] === "casa")) {
@@ -528,15 +724,30 @@
         : taskKindFor(dest, state.nightNumber, p.lastTaskKind, rng);
       if (dest !== "casa") p.lastTaskKind = night.taskKinds[p.id];
     });
+    /* El sabotaje de la manada se cierra aquí: mayoría de votos y,
+       en empate, uno al azar entre los elegidos. La manada lo ve
+       destacado durante el minijuego; si el pueblo completa sus
+       tareas esta noche, fracasará al amanecer. «Sin sabotaje» es
+       una elección explícita (null guardado), distinta de no haber
+       elegido nada. */
+    state.sabotage.attempted = sabotageAvailable(state)
+      ? randomMajorityChoice(
+          aliveWolves(state).map(function (w) {
+            return night.sabotageVotes[w.id];
+          }),
+          config.SABOTAGES.map(function (s) { return s.id; }), rng)
+      : null;
     announce(state, events,
       "Moveos en silencio. Nadie debe saber dónde vais. " +
       "Completad vuestra tarea y tocad «Tarea terminada».",
       "night-game");
   }
 
-  /* Cierre del minijuego: se resuelve la caza (máximo una muerte
-     de lobo por noche; los demás ataques dejan testigo) y amanece
-     enseguida. No hay pantalla de espera entre la tarea y el alba. */
+  /* Cierre del minijuego: si dos o más lobos cazaron bien a
+     personas distintas, la manada elige en privado qué presa cae
+     (máximo una muerte de lobo por noche; las demás presas
+     sobreviven sin que el pueblo sepa quién fue atacado). Con un
+     solo acierto, esa es la presa. Después amanece enseguida. */
   function closeNightGames(state, events, rng) {
     var night = state.night;
     /* Quien no tocó «Tarea terminada» (tope + gracia agotados, o el
@@ -577,45 +788,116 @@
         success: false, incomplete: true
       });
     });
+    /* Cada intento guarda su zona verdadera y, si fue engañoso,
+       una zona falsa distinta: la pista plantada tendrá la misma
+       pinta que una verdadera. */
+    night.huntAttempts.forEach(function (attempt) {
+      var wolf = playerById(state, attempt.wolfId);
+      attempt.wolfZone = wolf ? wolf.home : null;
+      attempt.fakeZone = attempt.style === "enganosa"
+        ? otherZone(rng, [attempt.wolfZone, attempt.place])
+        : null;
+    });
     var successes = night.huntAttempts.filter(function (a) {
       return a.success;
     });
-    var chosen = successes.length
-      ? successes[Math.floor(rng() * successes.length)] : null;
-    night.huntChosen = chosen;
-    night.wolfVictim = chosen ? chosen.targetId : null;
-    night.huntStyle = chosen ? chosen.style
-      : (night.huntAttempts[0] ? night.huntAttempts[0].style : null);
-    if (night.huntStyle === "enganosa") {
-      /* Prueba falsa hacia el destino mayoritario de la manada
-         (casa propia cuenta como la zona de ese lobo). */
-      var wolves = aliveWolves(state);
-      night.fakeZone = majorityChoice(
-        wolves.map(function (w) {
-          var d = night.destinations[w.id] || "casa";
-          return d === "casa" ? w.home : d;
-        }),
-        config.PUBLIC_PLACES.map(function (p) { return p.id; }));
+    /* Una opción por presa distinta. Si dos lobos cazaron a la
+       misma persona con estilos distintos, la tarjeta de esa presa
+       enseña uno de esos intentos a la manada. */
+    var byTarget = {};
+    successes.forEach(function (attempt) {
+      if (!byTarget[attempt.targetId]) byTarget[attempt.targetId] = [];
+      byTarget[attempt.targetId].push(attempt);
+    });
+    var options = Object.keys(byTarget).map(function (targetId) {
+      var attempts = byTarget[targetId];
+      return attempts[Math.floor(rng() * attempts.length)];
+    });
+    night.victimOptions = options;
+    if (options.length >= 2) {
+      /* Elección privada de la manada. No se anuncia nada: para el
+         resto es una espera más de la noche, con la misma carcasa.
+         Los muertos pueden seguir prediciendo quién caerá. */
+      night.round = 3;
+      night.victimVotes = {};
+      night.victimConfirmed = {};
+      night.huntChosen = null;
+      night.wolfVictim = null;
+      return;
     }
+    setChosenHunt(state, options[0] || null);
+    computeSeerResult(state);
+    resolveSimultaneousNight(state, events, rng);
+  }
+
+  function setChosenHunt(state, attempt) {
+    var night = state.night;
+    night.huntChosen = attempt || null;
+    night.wolfVictim = attempt ? attempt.targetId : null;
+    night.huntStyle = attempt ? attempt.style
+      : (night.huntAttempts[0] ? night.huntAttempts[0].style : null);
+    night.fakeZone = attempt ? attempt.fakeZone || null
+      : (night.huntAttempts[0]
+          ? night.huntAttempts[0].fakeZone || null : null);
+  }
+
+  function computeSeerResult(state) {
+    var night = state.night;
+    if (night.seerTarget) return;
     var seer = state.players.filter(function (p) {
       return p.alive && p.role === "vidente";
     })[0];
-    if (seer && night.choices[seer.id]) {
-      var target = playerById(state, night.choices[seer.id]);
-      night.seerTarget = target.id;
-      night.seerType = night.options[seer.id] === "rastro"
-        ? "rastro" : "identidad";
-      night.seerResult = night.seerType === "rastro"
-        ? (night.destinations[target.id] || "casa")
-        : target.role === "lobo";
-      seer.seerHistory.push({
-        night: state.nightNumber, targetId: target.id,
-        targetName: target.name, type: night.seerType,
-        isWolf: night.seerType === "identidad" ? night.seerResult : null,
-        place: night.seerType === "rastro" ? night.seerResult : null
+    if (!seer || !night.choices[seer.id]) return;
+    var target = playerById(state, night.choices[seer.id]);
+    if (!target) return;
+    night.seerTarget = target.id;
+    night.seerType = night.options[seer.id] === "rastro"
+      ? "rastro" : "identidad";
+    night.seerResult = night.seerType === "rastro"
+      ? (night.destinations[target.id] || "casa")
+      : target.role === "lobo";
+    seer.seerHistory.push({
+      night: state.nightNumber, targetId: target.id,
+      targetName: target.name, type: night.seerType,
+      isWolf: night.seerType === "identidad" ? night.seerResult : null,
+      place: night.seerType === "rastro" ? night.seerResult : null
+    });
+  }
+
+  /* Votación privada entre lobos vivos: gana la presa más votada;
+     empate o ningún voto, al azar entre las más votadas (o entre
+     todas si nadie votó). Solo cae la elegida, salvo que la
+     protección o la poción de vida la salven. */
+  function finishVictimChoice(state, events, rng) {
+    rng = rng || Math.random;
+    var night = state.night;
+    var options = night.victimOptions || [];
+    if (!options.length) {
+      setChosenHunt(state, null);
+    } else {
+      var tally = tallyVotes(night.victimVotes);
+      var top = tally.top.filter(function (targetId) {
+        return options.some(function (a) { return a.targetId === targetId; });
       });
+      var chosenTarget = top.length
+        ? top[Math.floor(rng() * top.length)]
+        : options[Math.floor(rng() * options.length)].targetId;
+      setChosenHunt(state, options.filter(function (a) {
+        return a.targetId === chosenTarget;
+      })[0]);
     }
+    computeSeerResult(state);
     resolveSimultaneousNight(state, events, rng);
+  }
+  function maybeFinishVictimChoice(state, events, rng) {
+    var night = state.night;
+    if (!night || night.round !== 3) return false;
+    var wolves = aliveWolves(state);
+    if (!wolves.length ||
+        !wolves.every(function (w) { return night.victimConfirmed[w.id]; }))
+      return false;
+    finishVictimChoice(state, events, rng);
+    return true;
   }
 
   function addEvidence(state, playerId, card) {
@@ -653,30 +935,10 @@
       protector.protectorLast = night.protectTarget;
       protector.protectorLastPlace = null;
     }
-    /* Caza de la manada: si al menos un lobo caza bien, muere una
-       presa (máximo una). Que otro falle no cancela la buena caza,
-       y si la presa elegida estaba protegida pero otra caza
-       acertó, cae la otra. */
-    var successes = (night.huntAttempts || []).filter(function (a) {
-      return a.success;
-    });
-    if (successes.length) {
-      var unprotected = successes.filter(function (a) {
-        return a.targetId !== night.protectTarget;
-      });
-      var pool = unprotected.length ? unprotected : successes;
-      night.huntChosen = pool[Math.floor(rng() * pool.length)];
-      night.wolfVictim = night.huntChosen.targetId;
-      night.huntStyle = night.huntChosen.style;
-      if (night.huntStyle === "enganosa") {
-        night.fakeZone = majorityChoice(
-          aliveWolves(state).map(function (w) {
-            var d = night.destinations[w.id] || "casa";
-            return d === "casa" ? w.home : d;
-          }),
-          config.PUBLIC_PLACES.map(function (x) { return x.id; }));
-      }
-    }
+    /* La presa ya está elegida: un solo acierto era esa presa y,
+       con varios aciertos distintos, la manada votó cuál cae. La
+       protección y la poción de vida pueden salvar a la elegida;
+       las demás presas sobreviven en silencio. */
     var witch = state.players.filter(function (p) {
       return p.alive && p.role === "bruja";
     })[0];
@@ -722,19 +984,16 @@
        siempre. Sin intento no hay nada que frenar. */
     state.sabotage.today = null;
     state.sabotage.blocked = null;
-    if (sabotageAvailable(state)) {
-      /* Cada lobo ve lo que eligen los demás; si no hay mayoría,
-         sale uno al azar entre los elegidos. */
-      var sabotage = randomMajorityChoice(
-        aliveWolves(state).map(function (w) { return night.sabotageVotes[w.id]; }),
-        config.SABOTAGES.map(function (s) { return s.id; }), rng);
-      if (sabotage && goalReached) {
-        state.sabotage.blocked = sabotage;
-        state.tasks.lastBlockedNight = state.nightNumber;
-        state.tasks.blockedCount += 1;
-      } else if (sabotage) {
-        state.sabotage.today = sabotage;
-      }
+    /* El intento ya se cerró al empezar el minijuego
+       (state.sabotage.attempted): aquí solo se decide si las
+       tareas de esta noche lo frenan. */
+    var sabotage = state.sabotage.attempted;
+    if (sabotage && goalReached) {
+      state.sabotage.blocked = sabotage;
+      state.tasks.lastBlockedNight = state.nightNumber;
+      state.tasks.blockedCount += 1;
+    } else if (sabotage) {
+      state.sabotage.today = sabotage;
     }
     resolveNight(state, events, rng);
   }
@@ -784,7 +1043,12 @@
     var deaths = [];
     if (!valle(state)) {
       deaths = resolveNightDeaths(night);
+      var classicGhosts = state.players.filter(function (p) {
+        return !p.alive;
+      }).map(function (p) { return p.id; });
       killPlayers(state, deaths);
+      resolveGhostPredictions(state, "night",
+        deaths.map(function (d) { return d.id; }), classicGhosts);
       state.phase = "dawn";
       state.afterHunter = "debate";
       var classicText = deaths.length
@@ -823,9 +1087,9 @@
 
     var wolfKill = deaths.some(function (d) { return d.cause === "lobos"; });
     /* Solo hay «casi ataque» si nadie cayó por los lobos: si un
-       lobo cazó bien y otro falló, muere la presa y no se anuncia
-       ningún fallo. La segunda caza acertada tampoco se anuncia
-       (solo cae una presa por noche), pero deja testigos. */
+       lobo cazó bien y otro falló, muere la presa elegida y no se
+       anuncia ningún fallo. Las demás presas cazadas tampoco se
+       anuncian: sobreviven sin que el pueblo sepa quiénes fueron. */
     var attempts = night.huntAttempts || [];
     var failedAttempts = attempts.filter(function (a) { return !a.success; });
     var almostAttack = !wolfKill &&
@@ -859,9 +1123,28 @@
       witnesses: witnesses,
       failed: failedAttempts.length > 0 && !wolfKill,
       almostAttack: almostAttack,
-      blocked: attackBlocked
+      blocked: attackBlocked,
+      /* Solo para generar pistas personales en el anfitrión: los
+         intentos, destinos y presas supervivientes nunca viajan
+         en la vista de ningún jugador. */
+      attempts: attempts.map(function (a) {
+        return {
+          wolfId: a.wolfId, targetId: a.targetId, place: a.place,
+          style: a.style, success: !!a.success,
+          incomplete: !!a.incomplete,
+          wolfZone: a.wolfZone || null, fakeZone: a.fakeZone || null
+        };
+      }),
+      destinations: Object.assign({}, night.destinations),
+      chosenTargetId: mainAttempt ? mainAttempt.targetId : null,
+      successfulPreyIds: attempts.filter(function (a) {
+        return a.success;
+      }).map(function (a) { return a.targetId; })
     } : null;
 
+    var ghostEligible = state.players.filter(function (p) {
+      return !p.alive;
+    }).map(function (p) { return p.id; });
     deaths.forEach(function (d) {
       var p = playerById(state, d.id);
       p.sealed = true;
@@ -870,61 +1153,13 @@
     });
     killPlayers(state, deaths);
     state.hunterQueue = [];
+    resolveGhostPredictions(state, "night",
+      deaths.map(function (d) { return d.id; }), ghostEligible);
 
-    /* Cartas privadas del amanecer: testigos y presa superviviente.
-       La fuerza de la pista depende del estilo:
-       brutal señala la zona, engañosa planta un rastro falso y
-       sigilosa solo deja una sombra entre dos zonas. */
-    if (state.huntInfo && attempts.length) {
-      witnesses.forEach(function (witnessId) {
-        var style = state.huntInfo.style;
-        if (style === "brutal") {
-          addEvidence(state, witnessId, {
-            type: "testigo", icon: "huella", title: "Barro en las botas",
-            text: "Barro fresco de " + placeName(state.huntInfo.place) +
-              " en unas botas que huían hacia las casas de " +
-              placeName(state.huntInfo.wolfZone) +
-              ". El lobo vive junto a " +
-              placeName(state.huntInfo.wolfZone) + ".",
-            effectText: "Si la muestras, todos verán esta pista.",
-            effect: { kind: "zonePlus", zone: state.huntInfo.wolfZone, points: 1 }
-          });
-        } else if (style === "enganosa" && state.huntInfo.fakeZone) {
-          var others = config.PUBLIC_PLACES.map(function (p) { return p.id; })
-            .filter(function (id) {
-              return id !== state.huntInfo.wolfZone &&
-                id !== state.huntInfo.fakeZone;
-            });
-          var decoy = others[Math.floor(rng() * others.length)];
-          var candidates = shuffle([state.huntInfo.wolfZone, decoy], rng);
-          addEvidence(state, witnessId, {
-            type: "testigo", icon: "huella", title: "Rastro falso",
-            text: "Viste plantar barro de " +
-              placeName(state.huntInfo.fakeZone) +
-              " para despistar. La huida real iba hacia " +
-              placeName(candidates[0]) + " o " + placeName(candidates[1]) +
-              ": el lobo vive junto a una de esas dos zonas.",
-            effectText: "Si la muestras, todos sabrán que " +
-              placeName(state.huntInfo.fakeZone) + " era el despiste.",
-            effect: { kind: "zoneMinus", zone: state.huntInfo.fakeZone, points: 1 }
-          });
-        } else {
-          var pool = config.PUBLIC_PLACES.map(function (p) { return p.id; })
-            .filter(function (id) { return id !== state.huntInfo.wolfZone; });
-          var shadow = pool[Math.floor(rng() * pool.length)];
-          var pair = shuffle([state.huntInfo.wolfZone, shadow], rng);
-          addEvidence(state, witnessId, {
-            type: "testigo", icon: "eyeOff", title: "Una sombra",
-            text: "Una sombra salió de " + placeName(state.huntInfo.place) +
-              " hacia las casas de " + placeName(pair[0]) + " o de " +
-              placeName(pair[1]) + ". El lobo vive junto a " +
-              placeName(pair[0]) + " o junto a " + placeName(pair[1]) + ".",
-            effectText: "Si la muestras, todos verán esta pista.",
-            effect: { kind: "zonesPlus", zones: pair, points: 1 }
-          });
-        }
-      });
-    }
+    /* Sin tarjetas de testigo al amanecer: cada vivo recibirá una
+       sola pista personal en la investigación, según dónde estuvo
+       y qué pasó cerca. Así una presa superviviente no queda
+       señalada ante el pueblo. */
     /* Resultado de la carrera de anoche, ya resuelto en
        resolveSimultaneousNight: objetivo alcanzado y, si la
        manada lo intentó, sabotaje fracasado. El progreso y el
@@ -951,63 +1186,90 @@
                silenced: !!p.silenced, hunterPending: false,
                shotDone: false };
     });
-    var extra = { deaths: deaths.length };
-    var text = "Amanece en el valle.";
-    if (unsealed.length) {
-      text += " La identidad sellada se abre: " + unsealed.map(function (p) {
-        return p.name + " era " + ROLES[p.role].name;
-      }).join("; ") + ".";
-    }
-    if (unsealed.length) extra.unsealed = true;
-    if (!deaths.length) {
-      text += almostAttack
-        ? " Todos han despertado."
-        : " Todos han despertado. Esta noche… el pueblo ha tenido suerte.";
-    } else {
-      text += " Alguien no ha despertado: " + state.deathsLast.map(function (d) {
-        return d.name;
-      }).join(" y ") +
-        ". Identidad sellada: se sabrá con 2 autopsias o mañana al amanecer.";
-      if (state.huntInfo && state.huntInfo.place !== "casa")
-        text += " El cuerpo estaba en " + placeName(state.huntInfo.place) + ".";
-    }
-    if (almostAttack) {
-      extra.almostAttack = true;
-      /* Sin nombre ni lugar: nadie sabe quién fue atacado. Solo
-         quedan pistas para investigar. */
-      text += attackBlocked && !failedAttempts.length
-        ? " Hubo un ataque, pero alguien lo impidió. El lobo… falló."
-        : " Alguien casi fue atacado esta noche. El lobo… falló." +
-          " Quedan pistas para investigar.";
-    }
-    if (state.sabotage.today) {
-      extra.sabotage = state.sabotage.today;
-      var sab = sabotageMeta(state.sabotage.today);
-      text += " Sabotaje: " + sab.name + ". " + sab.desc;
-    }
-    if (witnesses.length) {
-      extra.witness = true;
-      text += " Alguien vio algo en la oscuridad.";
-    }
-    if (sabotageBlockedNow) {
-      /* En grande en pantalla (ui.js) y con el clip de tareas
-         completadas: el sabotaje de anoche no se aplica. */
-      extra.sabotageBlocked = state.sabotage.blocked;
-      text += " El pueblo completó sus tareas. El sabotaje fracasó.";
+    /* Amanecer en dos momentos separados, en pantalla y en audio.
+       Primero: tareas y sabotaje. Después: quién no ha despertado.
+       Nada de mezclarlo en una tarjeta ni en un párrafo. El primer
+       momento se dice con la voz del dispositivo, tal cual, porque
+       el clip grabado de tareas dice «el valle respira» y eso no
+       explica nada; el segundo usa su clip de amanecer. */
+    var sabToday = state.sabotage.today
+      ? sabotageMeta(state.sabotage.today) : null;
+    var sabBlocked = sabotageBlockedNow
+      ? sabotageMeta(state.sabotage.blocked) : null;
+    var tasksHeadline, tasksSubline;
+    if (sabBlocked) {
+      tasksHeadline = "El pueblo completó sus tareas.";
+      tasksSubline = "El sabotaje fracasó: " + sabBlocked.name + ".";
+    } else if (sabToday) {
+      tasksHeadline = "No bastaron las tareas.";
+      tasksSubline = "Sabotaje: " + sabToday.name + ". " + sabToday.desc;
     } else if (tasksDoneNow) {
-      text += " El pueblo completó sus tareas.";
+      tasksHeadline = "El pueblo completó sus tareas.";
+      tasksSubline = "No hubo sabotaje.";
+    } else {
+      tasksHeadline = "No se completaron las tareas.";
+      tasksSubline = "No hubo sabotaje.";
     }
-    text += " Tareas de anoche: " +
-      state.tasks.progress + " de " + state.tasks.goal + "." +
-      (state.sabotage.today
-        ? " No bastaron para frenar el sabotaje." : "");
-    if (tasksDoneNow) extra.tasksDone = true;
-    announce(state, events, text, "dawn", extra);
-    /* Todos despiertan: sin temporizador, solo «Listo» de los
-       vivos cuando hayan leído (los muertos nunca dan el listo).
-       Si alguien no ha despertado, su nombre se anuncia en grande
-       y la secuencia sigue automáticamente, sin «Listo». */
-    if (!deaths.length) openGate(state, aliveIds(state), {});
+    var wakeExtra = { deaths: deaths.length };
+    var wakeText = "Amanece en el valle.";
+    var wakeNote = "";
+    if (unsealed.length) {
+      wakeExtra.unsealed = true;
+      wakeNote = "La identidad sellada se abre: " + unsealed.map(
+        function (p) { return p.name + " era " + ROLES[p.role].name; }
+      ).join("; ") + ".";
+      wakeText += " " + wakeNote;
+    }
+    if (!deaths.length) {
+      wakeText += " Todos han despertado.";
+      if (almostAttack) {
+        wakeExtra.almostAttack = true;
+        /* Sin nombre ni lugar: nadie sabe quién fue atacado. */
+        wakeNote = attackBlocked && !failedAttempts.length
+          ? "Hubo un ataque, pero alguien lo impidió. El lobo falló."
+          : "Alguien casi fue atacado. El lobo falló.";
+        wakeText += " " + wakeNote;
+      }
+    } else {
+      wakeText += " Alguien no ha despertado: " +
+        state.deathsLast.map(function (d) { return d.name; }).join(" y ") + ".";
+      wakeNote = "Identidad sellada: se sabrá con 2 autopsias o " +
+        "mañana al amanecer.";
+      wakeText += " " + wakeNote;
+    }
+    state.dawnStage = "tasks";
+    state.dawnInfo = {
+      tasksHeadline: tasksHeadline,
+      tasksSubline: tasksSubline,
+      tasksDone: tasksDoneNow,
+      sabotage: state.sabotage.today,
+      sabotageBlocked: sabotageBlockedNow ? state.sabotage.blocked : null,
+      wakeText: wakeText,
+      wakeExtra: wakeExtra,
+      wakeNote: wakeNote,
+      almostAttack: almostAttack
+    };
+    announce(state, events,
+      tasksHeadline + " " + tasksSubline,
+      "dawn-tasks", {
+        deviceSpeech: true,
+        tasksDone: tasksDoneNow,
+        sabotage: state.sabotage.today,
+        sabotageBlocked: sabotageBlockedNow ? state.sabotage.blocked : null
+      });
+  }
+
+  /* Segundo momento del amanecer: quién no ha despertado, en
+     grande y con su clip. Sin muertes se abre la puerta «Listo»
+     de los vivos; con muerte sigue solo tras el nombre. */
+  function advanceDawnToWake(state, events) {
+    if (state.phase !== "dawn" || state.dawnStage !== "tasks") return;
+    state.dawnStage = "wake";
+    var info = state.dawnInfo || {};
+    announce(state, events,
+      info.wakeText || "Amanece en el valle.",
+      "dawn", info.wakeExtra || { deaths: state.deathsLast.length });
+    if (!state.deathsLast.length) openGate(state, aliveIds(state), {});
   }
 
   /* ---------- Muerte cinematográfica ---------- */
@@ -1063,6 +1325,7 @@
     }
     state.phase = "lastwords";
     state.lastWordsId = p.id;
+    state.lastWordsVoice = null;
     announce(state, events,
       "Silencio. Escuchad las últimas palabras de " + p.name + ".",
       "lastwords");
@@ -1079,6 +1342,18 @@
     enterDeathCurrent(state, events);
   }
 
+  /* Tras leer en alto el texto escrito: se anuncia su acción y
+     se revela su carta, en ese orden. */
+  function finishLastWordsVoice(state, events) {
+    if (!state.lastWordsVoice) return false;
+    state.lastWordsVoice = null;
+    if (state.lastWords)
+      announce(state, events, state.lastWords.text,
+        "lastwords-result", { power: state.lastWords.power });
+    showRevealCard(state, events);
+    return true;
+  }
+
   function advanceDeath(state, events) {
     var current = state.deathCurrent;
     if (!current) { finishDeaths(state, events); return; }
@@ -1086,7 +1361,10 @@
       enterDeathCurrent(state, events);
       return;
     }
-    if (state.phase === "lastwords" || state.phase === "revealcard") {
+    if (state.phase === "lastwords") {
+      if (!finishLastWordsVoice(state, events))
+        showRevealCard(state, events);
+    } else if (state.phase === "revealcard") {
       showRevealCard(state, events);
     }
   }
@@ -1162,14 +1440,16 @@
                             day: state.nightNumber };
     var sealed = sealedPlayers(state);
     var text = (prefix || "") +
-      "Investigad: elegid una pista que buscar.";
+      "Cada uno recibirá una pista según dónde estuvo anoche.";
     if (sealed.length)
-      text += " Identidad sellada: " + sealed.map(function (p) {
-        return p.name + " (" + (state.autopsyCounts[p.id] || 0) + "/2 autopsias)";
+      text += " Si ayudas en la autopsia de " + sealed.map(function (p) {
+        return p.name + " (" + (state.autopsyCounts[p.id] || 0) + "/2)";
       }).join(", ") +
-        ". Se sabrá con 2 autopsias o mañana al amanecer.";
+        ", sabrás si era lobo o pueblo en vez de recoger tu pista." +
+        " Con 2 autopsias, su identidad se abre.";
     if (state.sabotage.today === "faroles")
-      text += " Los faroles están apagados: las investigaciones son más débiles.";
+      text += " Los faroles están apagados: las pistas son más borrosas," +
+        " pero la autopsia sigue clara.";
     if (state.sabotage.today === "mercado")
       text += " El mercado está cerrado: hoy no habrá ronda de pruebas.";
     announce(state, events, text, "investigate",
@@ -1182,155 +1462,186 @@
     return pool[Math.floor(rng() * pool.length)];
   }
 
-  function resolveInvestigation(state, events, rng) {
-    var inv = state.investigation || { choices: {} };
+  /* Pista personal ambigua: una zona, dos zonas o dos nombres.
+     Nunca dice «X es el lobo» y nunca nombra a una presa que
+     sobrevivió. La caza engañosa planta la misma clase de frase
+     hacia una zona falsa (o una pareja falsa), con la misma pinta. */
+  function cluePairZones(zone, rng) {
+    return shuffle([zone, otherZone(rng, [zone])], rng);
+  }
+  function clueSuspectPair(state, investigator, attempt, fake, rng) {
     var hunt = state.huntInfo || {};
+    var preyIds = {};
+    (hunt.successfulPreyIds || []).forEach(function (id) {
+      preyIds[id] = true;
+    });
+    if (hunt.chosenTargetId) preyIds[hunt.chosenTargetId] = true;
+    if (hunt.poisonVictimId) preyIds[hunt.poisonVictimId] = true;
+    var culprit = playerById(state, attempt.wolfId);
+    var candidates = alivePlayers(state).filter(function (p) {
+      return p.id !== investigator.id && !preyIds[p.id] &&
+        (fake ? p.role !== "lobo" : p.id !== attempt.wolfId);
+    });
+    if (!candidates.length) return null;
+    var preferred = candidates.filter(function (p) {
+      return (hunt.destinations && hunt.destinations[p.id] === attempt.place) ||
+        p.home === (fake ? attempt.fakeZone : attempt.wolfZone) ||
+        (culprit && p.home === culprit.home);
+    });
+    var pool = preferred.length ? preferred : candidates;
+    var decoy = pool[Math.floor(rng() * pool.length)];
+    if (fake) {
+      var rest = candidates.filter(function (p) { return p.id !== decoy.id; });
+      if (!rest.length) return null;
+      var second = rest[Math.floor(rng() * rest.length)];
+      return shuffle([decoy, second], rng);
+    }
+    if (!culprit || !culprit.alive) return null;
+    return shuffle([culprit, decoy], rng);
+  }
+  function personalClueFor(state, investigator, rng) {
+    rng = rng || Math.random;
+    var hunt = state.huntInfo || {};
+    var attempts = hunt.attempts || [];
+    var destinations = hunt.destinations ||
+      (state.night && state.night.destinations) || {};
+    var dest = destinations[investigator.id] || "casa";
     var faroles = state.sabotage.today === "faroles";
+    var effectText = "Si la muestras, todos verán esta pista.";
+    if (!attempts.length) {
+      if (hunt.poisonVictimId) {
+        var poisonDest = destinations[hunt.poisonVictimId] || "casa";
+        return {
+          type: "pista", icon: "bruja", title: "Hierbas amargas",
+          text: dest !== "casa" && dest === poisonDest
+            ? "Olía a hierbas amargas cerca de " + placeName(dest) +
+              ": esa muerte no fue una caza."
+            : "No hubo huellas de lobo cerca de " +
+              (dest === "casa" ? "tu casa" : placeName(dest)) +
+              ": la muerte huele a veneno.",
+          effectText: effectText, effect: { kind: "none" }
+        };
+      }
+      var wolf = aliveWolves(state)[0];
+      var fallback = wolf ? cluePairZones(wolf.home, rng)
+        : cluePairZones("plaza", rng);
+      return {
+        type: "pista", icon: "huella", title: "Huellas borrosas",
+        text: "Alguien que vive cerca de " + placeName(fallback[0]) +
+          " o de " + placeName(fallback[1]) + " no durmió en casa.",
+        effectText: effectText,
+        effect: { kind: "zonesPlus", zones: fallback, points: 1 }
+      };
+    }
+    var nearby = attempts.filter(function (a) { return a.place === dest; });
+    var chosen = attempts.filter(function (a) {
+      return a.targetId === hunt.chosenTargetId;
+    })[0];
+    var attempt = nearby.filter(function (a) {
+      return a.targetId === hunt.chosenTargetId;
+    })[0] || nearby[0] || chosen || attempts[0];
+    var near = dest !== "casa" && attempt.place === dest;
+    var fake = attempt.style === "enganosa";
+    var signalZone = fake ? attempt.fakeZone : attempt.wolfZone;
+    if (!signalZone) signalZone = attempt.place;
+    var roll = rng();
+    if (near && roll < 0.34) {
+      var pair = clueSuspectPair(state, investigator, attempt, fake, rng);
+      if (pair) {
+        return {
+          type: "pista", icon: "eyeOff", title: "Dos sombras",
+          text: "Entre " + pair[0].name + " y " + pair[1].name +
+            ", alguien salió huyendo de " + placeName(attempt.place) + ".",
+          effectText: effectText,
+          effect: {
+            kind: "pairPlus",
+            targetIds: pair.map(function (p) { return p.id; }),
+            points: 1
+          }
+        };
+      }
+    }
+    if (!near && dest !== "casa" && roll < 0.45 &&
+        dest !== attempt.place) {
+      var route = shuffle([dest, attempt.place], rng);
+      return {
+        type: "pista", icon: "huella", title: "Huellas entre lugares",
+        text: "Huellas entre " + placeName(route[0]) + " y " +
+          placeName(route[1]) + ": alguien pasó por ahí anoche.",
+        effectText: effectText,
+        effect: { kind: "zonesPlus", zones: route, points: 1 }
+      };
+    }
+    var clearZone = near && attempt.style === "brutal" && !faroles;
+    if (clearZone) {
+      return {
+        type: "pista", icon: "huella", title: "Barro en las botas",
+        text: signalZone === attempt.place
+          ? "Huellas alrededor de " + placeName(attempt.place) +
+            ": el rastro se pierde entre sus casas."
+          : "Huellas entre " + placeName(attempt.place) +
+            " y las casas de " + placeName(signalZone) + ".",
+        effectText: effectText,
+        effect: { kind: "zonePlus", zone: signalZone, points: 1 }
+      };
+    }
+    var pairZones = cluePairZones(signalZone, rng);
+    var nearText = null;
+    if (near) {
+      var decoyZone = otherZone(rng, [signalZone, attempt.place]);
+      pairZones = shuffle([signalZone, decoyZone], rng);
+      nearText = signalZone === attempt.place
+        ? "Una sombra se perdió entre las casas de " +
+          placeName(attempt.place) + " o camino de " +
+          placeName(decoyZone) + "."
+        : "Una sombra cruzó de " + placeName(attempt.place) +
+          " hacia " + placeName(pairZones[0]) + " o " +
+          placeName(pairZones[1]) + ".";
+    }
+    return {
+      type: "pista", icon: near ? "eyeOff" : "huella",
+      title: near ? "Una sombra" : "No durmió en casa",
+      text: near
+        ? nearText
+        : "Alguien que vive cerca de " + placeName(pairZones[0]) +
+          " o de " + placeName(pairZones[1]) + " no durmió en casa.",
+      effectText: effectText,
+      effect: { kind: "zonesPlus", zones: pairZones, points: 1 }
+    };
+  }
+
+  function resolveInvestigation(state, events, rng) {
+    rng = rng || Math.random;
+    var inv = state.investigation || { choices: {} };
     var unsealedNow = [];
     alivePlayers(state).forEach(function (p) {
       var choice = inv.choices[p.id];
-      if (!choice) return;
-      if (choice.choice === "autopsia") {
+      if (choice && choice.choice === "autopsia") {
         var body = playerById(state, choice.target) ||
           sealedPlayers(state)[0];
-        if (!body) return;
-        state.autopsyCounts[body.id] =
-          (state.autopsyCounts[body.id] || 0) + 1;
-        if (body.sealed && state.autopsyCounts[body.id] >= 2) {
-          body.sealed = false;
-          unsealedNow.push(body);
-        }
-        if (faroles) {
-          addEvidence(state, p.id, {
-            type: "autopsia", icon: "prueba",
-            title: "Autopsia sin luz",
-            text: "La linterna se apagó sobre " + body.name +
-              ": no viste si era lobo o pueblo. La autopsia cuenta: van " +
-              state.autopsyCounts[body.id] + " de 2.",
-            effectText: "No se puede mostrar.",
-            effect: { kind: "none" }, presentable: false
-          });
-        } else {
+        if (body) {
+          state.autopsyCounts[body.id] =
+            (state.autopsyCounts[body.id] || 0) + 1;
+          if (body.sealed && state.autopsyCounts[body.id] >= 2) {
+            body.sealed = false;
+            unsealedNow.push(body);
+          }
+          /* Clara siempre, también con los faroles apagados. */
           var team = body.role === "lobo" ? "lobos" : "pueblo";
           addEvidence(state, p.id, {
-            type: "autopsia", icon: "prueba",
-            title: "Autopsia",
+            type: "autopsia", icon: "prueba", title: "Autopsia",
             text: team === "lobos"
               ? body.name + " era lobo. Ya no puede cazar: buscad a su manada."
               : body.name + " era del pueblo. No era el lobo que buscáis.",
             effectText: "Si la muestras, todos verán esta pista.",
             effect: { kind: "teamReveal", targetId: body.id, team: team }
           });
-        }
-        return;
-      }
-      if (choice.choice === "testigos") {
-        var witnesses = hunt.witnesses || [];
-        if (!witnesses.length) {
-          addEvidence(state, p.id, {
-            type: "testigos", icon: "vidente",
-            title: "Sin testigos",
-            text: "Nadie vio al lobo anoche. Esta pista no señala a nadie.",
-            effectText: "Si la muestras, todos verán esta pista.",
-            effect: { kind: "selfMinus", points: 1 }
-          });
-        } else if (witnesses.indexOf(p.id) >= 0) {
-          addEvidence(state, p.id, {
-            type: "testigos", icon: "vidente",
-            title: "Tú estabas allí",
-            text: "Estuviste en " + placeName(hunt.place) +
-              " cuando atacó el lobo. Tu otra pista es la que cuenta.",
-            effectText: "No se puede mostrar.",
-            effect: { kind: "none" }, presentable: false
-          });
-        } else if (faroles) {
-          addEvidence(state, p.id, {
-            type: "testigos", icon: "vidente",
-            title: "Alguien estaba allí",
-            text: "Alguien estaba en " + placeName(hunt.place) +
-              " cuando atacó el lobo, pero no viste quién. " +
-              "Preguntad quién salió anoche.",
-            effectText: "Si la muestras, todos verán esta pista.",
-            effect: { kind: "selfMinus", points: 1 }
-          });
-        } else {
-          var witness = playerById(state,
-            witnesses[Math.floor(rng() * witnesses.length)]);
-          addEvidence(state, p.id, {
-            type: "testigos", icon: "vidente",
-            title: "Un testigo",
-            text: witness.name + " estaba en " + placeName(hunt.place) +
-              " cuando atacó el lobo. Pregúntale qué vio; " +
-              "estar allí no significa que sea el lobo.",
-            effectText: "Si la muestras, todos verán esta pista.",
-            effect: { kind: "playerPlus", targetId: witness.id, points: 1 }
-          });
-        }
-        return;
-      }
-      if (choice.choice === "lugar") {
-        if (!hunt.victimId && hunt.poisonVictimId) {
-          var poisoned = playerById(state, hunt.poisonVictimId);
-          addEvidence(state, p.id, {
-            type: "lugar", icon: "bruja",
-            title: "Hierbas amargas",
-            text: "Olía a hierbas amargas junto a " + poisoned.name +
-              ". No lo mató un lobo: fue veneno de la Bruja.",
-            effectText: "Si la muestras, todos verán esta pista.",
-            effect: { kind: "zoneMinus", zone: poisoned.home, points: 1 }
-          });
-        } else if (hunt.style === "sigilosa" && hunt.failed) {
-          /* La caza fallida deja pistas aunque fuera sigilosa:
-             garras en el suelo y barro de dos zonas posibles. */
-          var secondZone = otherZone(rng, [hunt.wolfZone]);
-          var pairZones = shuffle([hunt.wolfZone, secondZone], rng);
-          addEvidence(state, p.id, {
-            type: "lugar", icon: "huella",
-            title: "Garras en el suelo",
-            text: "Garras arañadas en " + placeName(hunt.place) +
-              " y barro de " + placeName(pairZones[0]) + " o de " +
-              placeName(pairZones[1]) + ". El lobo vive junto a " +
-              placeName(pairZones[0]) + " o junto a " +
-              placeName(pairZones[1]) + ".",
-            effectText: "Si la muestras, todos verán esta pista.",
-            effect: { kind: "zonesPlus", zones: pairZones, points: 1 }
-          });
-        } else if (hunt.style === "sigilosa" || !hunt.style) {
-          addEvidence(state, p.id, {
-            type: "lugar", icon: "eyeOff",
-            title: "Ni una huella",
-            text: "Ni una huella clara en " + placeName(hunt.place) +
-              ". La caza sigilosa no dejó ninguna zona que seguir.",
-            effectText: "Si la muestras, todos verán esta pista.",
-            effect: { kind: "selfMinus", points: 1 }
-          });
-        } else {
-          var zone = hunt.style === "brutal" ? hunt.wolfZone : hunt.fakeZone;
-          if (faroles) {
-            var second = otherZone(rng, [zone]);
-            var pair = shuffle([zone, second], rng);
-            addEvidence(state, p.id, {
-              type: "lugar", icon: "huella",
-              title: "Barro borroso",
-              text: "Barro borroso de " + placeName(pair[0]) + " o de " +
-                placeName(pair[1]) + " en " + placeName(hunt.place) +
-                ". Una zona es la pista; la otra puede ser despiste.",
-              effectText: "Si la muestras, todos verán esta pista.",
-              effect: { kind: "zonesPlus", zones: pair, points: 1 }
-            });
-          } else {
-            addEvidence(state, p.id, {
-              type: "lugar", icon: "huella",
-              title: "Barro fresco",
-              text: "Barro fresco de " + placeName(hunt.place) +
-                " y huellas hacia las casas de " + placeName(zone) +
-                ". El lobo vive junto a " + placeName(zone) + ".",
-              effectText: "Si la muestras, todos verán esta pista.",
-              effect: { kind: "zonePlus", zone: zone, points: 1 }
-            });
-          }
+          return;
         }
       }
+      /* Sin elección, con elección de pista o si se acabó el
+         tiempo: tu pista personal, según dónde estuviste. */
+      addEvidence(state, p.id, personalClueFor(state, p, rng));
     });
     state.investigation = null;
     if (unsealedNow.length) {
@@ -1340,8 +1651,9 @@
           return p.name + " era " + ROLES[p.role].name;
         }).join("; ") + ".", "unsealed");
     }
-    /* Resultado de la investigación: cada uno lee su pista y toca
-       «Listo». Sin reloj: se sigue cuando estén todos. */
+    /* Resultado: cada uno lee su pista y toca «Listo». Sin reloj:
+       se sigue cuando estén todos los vivos. Los muertos predicen
+       y pueden tocar la campana; nunca dan el listo. */
     state.phase = "resultado";
     openGate(state, aliveIds(state), {});
     announce(state, events,
@@ -1401,7 +1713,11 @@
     state.gate = null;
     switch (state.phase) {
       case "dawn":
-        if (valle(state)) {
+        if (valle(state) && state.dawnStage === "tasks") {
+          /* Forzar en el primer momento pasa al segundo, no se
+             salta los dos de golpe. */
+          advanceDawnToWake(state, events);
+        } else if (valle(state)) {
           /* El nombre ya se anunció en grande al amanecer: no se
              repite la tarjeta cinematográfica del primer muerto. */
           if (state.deathQueue.length) beginDeathAfterDawn(state, events);
@@ -1443,7 +1759,7 @@
   /* ---------- Ronda de pruebas por turnos ----------
      Tras investigar y antes de sospechar: cada vivo, por orden,
      elige «Mostrar mi prueba» o «Guardármela». Si la muestra, se
-     ve en grande en todos los móviles y quien la mostró toca
+     ve en grande en todos los dispositivos y quien la mostró toca
      «Continuar». Sin temporizador. Quien no tenga prueba también
      tiene su turno, para no delatar quién guarda algo. */
   function evidenceTurnText(state) {
@@ -1563,6 +1879,8 @@
   }
 
   function startVote(state, events, candidates) {
+    if (state.ghostBell && !state.ghostBell.used)
+      state.ghostBell.votes = {};
     state.votes = {};
     state.voteConfirmed = {};
     state.interrogationId = null;
@@ -1585,6 +1903,9 @@
   function resolveVote(state, events, rng) {
     var tally = tallyVotes(state.votes);
     if (!tally.top.length || (tally.tie && state.phase === "runoff")) {
+      resolveGhostPredictions(state, "day", [],
+        state.players.filter(function (p) { return !p.alive; })
+          .map(function (p) { return p.id; }));
       state.phase = "verdict";
       state.deathsLast = [];
       state.hunterQueue = [];
@@ -1602,7 +1923,11 @@
       return;
     }
     var victim = playerById(state, tally.top[0]);
+    var ghostEligible = state.players.filter(function (p) {
+      return !p.alive;
+    }).map(function (p) { return p.id; });
     killPlayers(state, [{ id: victim.id, cause: "votacion" }]);
+    resolveGhostPredictions(state, "day", victim.id, ghostEligible);
     if (valle(state)) {
       state.hunterQueue = [];
       state.afterDeaths = "night";
@@ -1669,7 +1994,8 @@
 
     /* Puerta «Listo» abierta: el tiempo se acabó y ya no se puede
        hacer nada más que tocar «Listo». */
-    if (state.gate && action.kind !== "gateReady")
+    if (state.gate && ["gateReady", "predict", "ghostBell"]
+        .indexOf(action.kind) < 0)
       return fail("El tiempo se acabó: ya no puedes hacer nada más. Toca «Listo».");
 
     switch (action.kind) {
@@ -1783,6 +2109,8 @@
         if (!valle(state) || state.phase !== "night")
           return fail("Ahora no es de noche.");
         var night = state.night;
+        if (night.round === 3)
+          return fail("La noche sigue en silencio.");
         if (night.round === 2) {
           if (night.gameCapReached)
             return fail("Se acabó el tiempo: toca «Tarea terminada».");
@@ -1846,8 +2174,10 @@
             return fail("Sabotaje no válido.");
           if (action.sabotage && !sabotageAvailable(state))
             return fail("Esta noche no podéis sabotear.");
-          if (action.sabotage) night.sabotageVotes[playerId] = action.sabotage;
-          else delete night.sabotageVotes[playerId];
+          /* null guardado = «Sin sabotaje» elegido a propósito;
+             sin clave = aún no ha elegido. La manada distingue
+             las dos cosas en su pantalla. */
+          night.sabotageVotes[playerId] = action.sabotage || null;
         }
         if (action.saveIfAttacked !== undefined) {
           if (!me.alive || me.role !== "bruja")
@@ -1909,7 +2239,7 @@
       case "minigame": {
         /* Resultado del minijuego nocturno. El servidor de la mesa
            es el anfitrión: valida lugar, presa y estilo; el acierto
-           lo declara el minijuego de cada móvil. */
+           lo declara el minijuego de cada dispositivo. */
         if (!valle(state) || state.phase !== "night" ||
             state.night.round !== 2)
           return fail("Ahora no hay minijuego.");
@@ -1952,7 +2282,8 @@
         return { ok: true, events: events };
       }
       case "nightConfirm": {
-        if (!valle(state) || state.phase !== "night")
+        if (!valle(state) || state.phase !== "night" ||
+            state.night.round === 3)
           return fail("Ahora no es de noche.");
         if (state.night.round === 1) {
           var problem = validateNightConfirm(state, me);
@@ -1973,6 +2304,33 @@
         maybeAdvanceNight(state, events, rng);
         return { ok: true, events: events };
       }
+      case "victimVote": {
+        if (!valle(state) || state.phase !== "night" ||
+            !state.night || state.night.round !== 3)
+          return fail("Ahora la manada no elige presa.");
+        if (!me.alive || me.role !== "lobo")
+          return fail("Solo los lobos vivos eligen la presa.");
+        if (state.night.victimConfirmed[playerId])
+          return fail("Ya confirmaste tu elección.");
+        var optionOk = (state.night.victimOptions || []).some(function (a) {
+          return a.targetId === action.target;
+        });
+        if (!optionOk) return fail("Esa presa no fue cazada esta noche.");
+        state.night.victimVotes[playerId] = action.target;
+        return { ok: true, events: events };
+      }
+      case "victimConfirm": {
+        if (!valle(state) || state.phase !== "night" ||
+            !state.night || state.night.round !== 3)
+          return fail("Ahora la manada no elige presa.");
+        if (!me.alive || me.role !== "lobo")
+          return fail("Solo los lobos vivos eligen la presa.");
+        if (!state.night.victimVotes[playerId])
+          return fail("Elige primero qué presa cae.");
+        state.night.victimConfirmed[playerId] = true;
+        maybeFinishVictimChoice(state, events, rng);
+        return { ok: true, events: events };
+      }
       case "witchDecision": {
         return fail("La Bruja decide en Medianoche, antes de la caza.");
       }
@@ -1984,12 +2342,13 @@
         if (!me.alive)
           return fail("Los muertos no investigan ni dan el listo.");
         if (me.alive) {
+          var chosenInvestigation = action.choice || "pista";
           var valid = config.INVESTIGATIONS.some(function (i) {
-            return i.id === action.choice;
+            return i.id === chosenInvestigation;
           });
-          if (!valid) return fail("Elige una investigación.");
+          if (!valid) return fail("Recoge tu pista o ayuda en la autopsia.");
           var bodyTarget = null;
-          if (action.choice === "autopsia") {
+          if (chosenInvestigation === "autopsia") {
             var sealed = sealedPlayers(state);
             bodyTarget = action.target &&
               sealed.some(function (p) { return p.id === action.target; })
@@ -1999,7 +2358,7 @@
               return fail("No hay identidad sellada que autopsiar.");
           }
           state.investigation.choices[playerId] =
-            { choice: action.choice, target: bodyTarget };
+            { choice: chosenInvestigation, target: bodyTarget };
         }
         state.investigation.confirmed[playerId] = true;
         if (alivePlayers(state).every(function (p) {
@@ -2140,22 +2499,66 @@
         return { ok: true, events: events };
       }
       case "predict": {
-        /* Predicción secreta del fantasma: quién cree que es lobo.
-           Una por día (puede cambiarla) y se revela al final. No
-           bloquea ninguna fase: los muertos no dan el listo. */
+        /* Consejo de fantasmas: de noche, quién morirá; de día,
+           quién será votado. También vale «Nadie» (target null).
+           Se puede cambiar hasta que se resuelve y nunca bloquea
+           ninguna fase. */
         if (me.alive) return fail("Solo los muertos predicen en secreto.");
-        if (["reveal", "countdown", "cinematic", "lastwords",
-             "revealcard", "over"].indexOf(state.phase) >= 0)
-          return fail("Ahora no se predice.");
-        if (!target || !target.alive)
-          return fail("Predice sobre una persona viva.");
+        var predictionKind = action.predictionKind ||
+          (state.phase === "night" ? "night" : "day");
+        var nightPhases = ["night"];
+        var dayPhases = ["dawn", "investigate", "resultado", "pruebas",
+          "debate", "acusacion", "interrogation"];
+        if (predictionKind === "night" &&
+            nightPhases.indexOf(state.phase) < 0)
+          return fail("La predicción de la noche ya se cerró.");
+        if (predictionKind === "day" &&
+            dayPhases.indexOf(state.phase) < 0)
+          return fail("La predicción del día ya se cerró.");
+        if (predictionKind !== "night" && predictionKind !== "day")
+          return fail("Predicción no válida.");
+        var predictedId = action.target || null;
+        if (predictedId) {
+          var predicted = playerById(state, predictedId);
+          if (!predicted || !predicted.alive)
+            return fail("Predice sobre una persona viva o sobre Nadie.");
+        }
         var picks = state.predictions[playerId] || [];
-        var today = picks.filter(function (x) {
-          return x.day === state.nightNumber;
+        var currentPick = picks.filter(function (x) {
+          return x.kind === predictionKind &&
+            x.day === state.nightNumber;
         })[0];
-        if (today) today.targetId = target.id;
-        else picks.push({ day: state.nightNumber, targetId: target.id });
+        if (currentPick && currentPick.resolved)
+          return fail("Esa predicción ya se resolvió.");
+        if (currentPick) currentPick.targetId = predictedId;
+        else picks.push({
+          kind: predictionKind, day: state.nightNumber,
+          targetId: predictedId, resolved: false
+        });
         state.predictions[playerId] = picks;
+        ghostScoreFor(state, playerId);
+        return { ok: true, events: events };
+      }
+      case "ghostBell": {
+        /* Poder colectivo, una vez por partida: cada muerto puede
+           tocar o retirar su toque durante el día; al llegar a la
+           mayoría, la campana revela una pista verdadera. */
+        if (me.alive) return fail("Solo los muertos tocan la campana.");
+        if (["dawn", "investigate", "resultado", "pruebas", "debate",
+             "acusacion", "interrogation"].indexOf(state.phase) < 0)
+          return fail("La campana solo suena durante el día.");
+        if (state.ghostBell.used)
+          return fail("La campana del más allá ya sonó en esta partida.");
+        if (state.ghostBell.day !== state.nightNumber) {
+          state.ghostBell.day = state.nightNumber;
+          state.ghostBell.votes = {};
+        }
+        if (state.ghostBell.votes[playerId])
+          delete state.ghostBell.votes[playerId];
+        else state.ghostBell.votes[playerId] = true;
+        var bellVotes = Object.keys(state.ghostBell.votes).length;
+        if (bellVotes >= ghostBellNeeded(state))
+          triggerGhostBell(state, events, rng);
         return { ok: true, events: events };
       }
       case "interrogationDone": {
@@ -2201,6 +2604,8 @@
           return { ok: true, events: events };
         if (state.phase !== "lastwords" || state.lastWordsId !== playerId)
           return fail("No son tus últimas palabras.");
+        if (state.lastWordsVoice)
+          return fail("Tus últimas palabras ya se están leyendo.");
         var power = action.power || "callar";
         var validPower = config.LAST_WORD_POWERS.some(function (p) {
           return p.id === power;
@@ -2240,12 +2645,32 @@
         } else {
           resultText = me.name + " calla. El silencio también habla.";
         }
+        /* Texto escrito opcional, además del poder: corto, en una
+           línea. Si lo hay, el dispositivo del narrador lo lee en
+           alto con la voz del sistema y solo después se revela su
+           carta y su acción. Sin texto, el flujo es el de siempre. */
+        var writtenText = String(action.text || "")
+          .replace(/\s+/g, " ").trim()
+          .slice(0, config.LAST_WORDS_TEXT_MAX);
         state.lastWords = {
           playerId: me.id, name: me.name, power: power,
           targetId: chosen ? chosen.id : null,
           targetName: chosen ? chosen.name : null,
-          text: resultText, day: state.nightNumber
+          text: resultText, writtenText: writtenText || null,
+          day: state.nightNumber
         };
+        if (writtenText) {
+          state.lastWordsVoiceSeq += 1;
+          state.lastWordsVoice = {
+            playerId: me.id, name: me.name, text: writtenText,
+            seq: state.lastWordsVoiceSeq
+          };
+          announce(state, events, writtenText, "lastwords-written", {
+            deviceSpeech: true, writtenText: writtenText,
+            byName: me.name
+          });
+          return { ok: true, events: events };
+        }
         announce(state, events, resultText, "lastwords-result",
           { power: power });
         showRevealCard(state, events);
@@ -2355,10 +2780,11 @@
       if (force) advanceGatedPhase(state, events, rng);
       return { ok: true, events: events };
     }
-    /* Amanecer con muerte: nombre en grande y avance automático,
-       sin puerta «Listo». Sin muertes la puerta ya está abierta. */
+    /* Amanecer: el momento de tareas avanza solo al de despertar,
+       y con muerte el nombre avanza solo, sin puerta «Listo».
+       Sin muertes la puerta ya está abierta en el segundo momento. */
     var dawnDeathAuto = state.phase === "dawn" &&
-      state.deathsLast.length > 0;
+      (state.dawnStage === "tasks" || state.deathsLast.length > 0);
     if (!force && isGatedPhase(state.phase) && !dawnDeathAuto) {
       openGate(state, gateRequiredFor(state), gatePreReadyFor(state));
       return { ok: true, events: events };
@@ -2390,6 +2816,8 @@
               maybeAdvanceNight(state, events, rng);
             }
           }
+          else if (state.night.round === 3)
+            finishVictimChoice(state, events, rng);
           else closeNightGames(state, events, rng);
         } else {
           var role = currentStepRole(state);
@@ -2399,10 +2827,12 @@
         break;
       }
       case "dawn":
-        /* Con muerte: nombre en grande y avance automático.
-           Sin muertes la puerta «Listo» ya está abierta y este
-           caso solo llega si el anfitrión fuerza. */
-        if (valle(state)) {
+        /* Dos momentos: tareas y después quién despierta. Con
+           muerte el nombre avanza solo; sin muertes manda la
+           puerta «Listo» del segundo momento. */
+        if (valle(state) && state.dawnStage === "tasks")
+          advanceDawnToWake(state, events);
+        else if (valle(state)) {
           if (state.deathQueue.length) beginDeathAfterDawn(state, events);
           else finishDeaths(state, events);
         } else continueAfterDeaths(state, events);
@@ -2424,6 +2854,9 @@
         advanceDeath(state, events);
         break;
       case "lastwords": {
+        /* Si el narrador estaba leyendo su texto, al acabar se
+           anuncia su acción y se gira su carta. */
+        if (finishLastWordsVoice(state, events)) break;
         var falling = playerById(state, state.lastWordsId);
         state.lastWords = {
           playerId: falling ? falling.id : null,
@@ -2477,6 +2910,8 @@
       case "reveal": return 0;
       case "countdown": return T.countdown;
       case "night":
+        if (valle(state) && state.night && state.night.round === 3)
+          return scaled(T.victimChoice, 10);
         if (valle(state) && state.night && state.night.round === 2)
           /* Sin duración fija: solo el tope de seguridad y, tras
              él, la gracia para tocar «Tarea terminada». El ritmo
@@ -2487,14 +2922,15 @@
           ? scaled(T.nightRound1, 15)
           : scaled(T.nightStep, 15);
       case "dawn":
-        /* Todos despiertan: sin temporizador, solo «Listo».
-           Alguien no despierta: barra y avance automático. */
+        /* Primer momento (tareas): unos segundos en grande.
+           Segundo: con muerte avanza solo; sin muertes, «Listo». */
+        if (state.dawnStage === "tasks") return scaled(T.dawnTasks, 4);
         return state.deathsLast.length ? scaled(T.dawnDeath, 4) : 0;
       case "cinematic": return scaled(T.cinematic, 3);
       case "revealcard":
         return state.deathCurrent && state.deathCurrent.hunterPending
           ? scaled(T.hunter, 12) : scaled(T.revealCard, 3);
-      case "investigate": return scaled(T.investigate, 12);
+      case "investigate": return scaled(T.investigate, 10);
       case "verdict": return scaled(T.verdict, 4);
       case "debate":
         return scaled(state.settings.debateSeconds, 20);
@@ -2508,7 +2944,13 @@
       case "pruebas": return 0; /* por turnos, sin temporizador */
       case "vote": return T.vote;   /* 20 s y avanza solo */
       case "runoff": return T.runoff;
-      case "lastwords": return scaled(T.lastWords, 10);
+      case "lastwords":
+        /* Leyendo su texto en alto: tiempo según lo largo que sea
+           (el reloj además espera a que la voz termine). */
+        if (state.lastWordsVoice)
+          return Math.max(4, Math.min(16,
+            Math.ceil(state.lastWordsVoice.text.length / 11) + 2));
+        return scaled(T.lastWords, 10);
       case "hunter": return scaled(T.hunter, 12);
       default: return 0;
     }
@@ -2589,12 +3031,35 @@
         protectorLeft: me.role === "protector"
           ? Math.max(0, config.PROTECTOR_MAX_USES - me.protectorUses)
           : null,
-        /* Mi predicción de fantasma de hoy (solo muertos). */
-        myPrediction: !me.alive
-          ? ((state.predictions[me.id] || []).filter(function (x) {
-              return x.day === state.nightNumber;
-            })[0] || null)
+        /* Consejo de fantasmas (solo muertos): mis predicciones de
+           esta noche y de hoy, mis puntos y racha, el último
+           resultado y cómo va la campana entre los muertos. Las
+           predicciones ajenas no viajan a nadie. */
+        myNightPrediction: !me.alive
+          ? predictionFor(state, me.id, "night", state.nightNumber)
           : null,
+        myDayPrediction: !me.alive
+          ? predictionFor(state, me.id, "day", state.nightNumber)
+          : null,
+        ghostScore: !me.alive ? ghostScoreFor(state, me.id) : null,
+        ghostLastResult: !me.alive
+          ? (state.ghostLastResult[me.id] || null) : null,
+        ghostCouncil: !me.alive ? {
+          bellUsed: !!state.ghostBell.used,
+          bellVotes: Object.keys(state.ghostBell.votes || {}).length,
+          bellNeeded: ghostBellNeeded(state),
+          myBellVote: !!state.ghostBell.votes[me.id],
+          deadCount: state.players.filter(function (p) {
+            return !p.alive;
+          }).length,
+          ranking: ghostRanking(state).map(function (g) {
+            return {
+              playerId: g.playerId, name: g.name, points: g.points,
+              streak: g.streak, bestStreak: g.bestStreak,
+              correct: g.correct, total: g.total
+            };
+          })
+        } : null,
         seerHistory: me.role === "vidente" ? me.seerHistory.slice() : [],
         seerResult: (me.role === "vidente" && night && night.seerTarget)
           ? { targetId: night.seerTarget, type: night.seerType,
@@ -2655,6 +3120,31 @@
               return { id: p.id, name: p.name, isWolf: p.role === "lobo" };
             })
           : null,
+        /* Elección de presa: solo lobos vivos, solo en la ronda 3.
+           Ni el pueblo ni los muertos ni el solo narrador reciben
+           las opciones ni los votos de la manada. */
+        victimChoice: (me.alive && me.role === "lobo" && night &&
+            state.phase === "night" && night.round === 3)
+          ? {
+              options: (night.victimOptions || []).map(function (a) {
+                var prey = playerById(state, a.targetId);
+                var hunter = playerById(state, a.wolfId);
+                return {
+                  targetId: a.targetId,
+                  targetName: prey ? prey.name : "",
+                  place: a.place, style: a.style,
+                  wolfId: a.wolfId, wolfName: hunter ? hunter.name : ""
+                };
+              }),
+              votes: Object.assign({}, night.victimVotes),
+              myVote: night.victimVotes[me.id] || null,
+              myConfirmed: !!night.victimConfirmed[me.id],
+              confirmedCount: aliveWolves(state).filter(function (w) {
+                return night.victimConfirmed[w.id];
+              }).length,
+              total: aliveWolves(state).length
+            }
+          : null,
         /* Qué minijuego de tarea toca esta noche en mi lugar. */
         myTaskKind: (night && state.phase === "night")
           ? (night.taskKinds && night.taskKinds[me.id]) ||
@@ -2664,6 +3154,14 @@
           : null,
         mySabotageVote: night && night.sabotageVotes
           ? (night.sabotageVotes[me.id] || null) : null,
+        mySabotageChosen: !!(night && night.sabotageVotes &&
+          Object.prototype.hasOwnProperty.call(
+            night.sabotageVotes, me.id)),
+        /* Sabotaje ya cerrado de la manada: solo lo ven los lobos
+           vivos, destacado durante el minijuego. */
+        sabotageFinal: (me.alive && me.role === "lobo" && night &&
+            state.phase === "night" && night.round >= 2)
+          ? state.sabotage.attempted : null,
         sabotageAvailable: sabotageAvailable(state),
         witchPrepared: me.role === "bruja" && night && night.choices &&
             night.options && night.options[me.id] === "veneno"
@@ -2693,11 +3191,18 @@
                 style: night.options ? (night.options[w.id] || null) : null,
                 sabotage: night.sabotageVotes
                   ? (night.sabotageVotes[w.id] || null) : null,
+                sabotageChosen: !!(night.sabotageVotes &&
+                  Object.prototype.hasOwnProperty.call(
+                    night.sabotageVotes, w.id)),
                 hunt: (night.huntAttempts || []).filter(function (a) {
                   return a.wolfId === w.id;
                 }).map(function (a) {
                   return { targetId: a.targetId, success: a.success };
                 })[0] || null,
+                victimVote: night.victimVotes
+                  ? (night.victimVotes[w.id] || null) : null,
+                victimConfirmed: night.victimConfirmed
+                  ? !!night.victimConfirmed[w.id] : false,
                 confirmed: !!((night.round === 2 ? night.confirmedGame
                   : night.confirmed) || {})[w.id]
               };
@@ -2789,28 +3294,33 @@
         blockedCount: state.tasks.blockedCount
       } : null,
       sabotageToday: valle(state) ? state.sabotage.today : null,
+      /* Amanecer en dos momentos: la etapa y los textos de cada
+         uno, ya separados. En el momento de tareas la vista no
+         dice quién ha muerto: eso llega en el segundo momento. */
+      dawnStage: state.phase === "dawn" ? state.dawnStage : null,
+      dawnInfo: state.phase === "dawn" && state.dawnInfo ? {
+        tasksHeadline: state.dawnInfo.tasksHeadline,
+        tasksSubline: state.dawnInfo.tasksSubline,
+        tasksDone: state.dawnInfo.tasksDone,
+        sabotage: state.dawnInfo.sabotage,
+        sabotageBlocked: state.dawnInfo.sabotageBlocked,
+        wakeNote: state.dawnStage === "wake"
+          ? state.dawnInfo.wakeNote : "",
+        almostAttack: state.dawnStage === "wake"
+          ? state.dawnInfo.almostAttack : false
+      } : null,
       /* El lugar de la caza no viaja: si el lobo falló, nadie debe
          saber quién fue atacado. */
       huntPlace: null,
-      /* Predicciones de los fantasmas: solo al final se sabe si
-         acertaron. */
-      ghostPredictions: state.phase === "over"
-        ? Object.keys(state.predictions).map(function (pid) {
-            var ghost = playerById(state, pid);
-            var picks = (state.predictions[pid] || []).map(function (x) {
-              var t = playerById(state, x.targetId);
-              return { day: x.day, targetId: x.targetId,
-                       targetName: t ? t.name : "",
-                       correct: !!(t && t.role === "lobo") };
-            });
-            return { playerId: pid, name: ghost ? ghost.name : "",
-                     picks: picks,
-                     correct: picks.filter(function (x) {
-                       return x.correct;
-                     }).length,
-                     total: picks.length };
-          }).filter(function (g) { return g.total > 0; })
-        : null,
+      /* Consejo de fantasmas al final: puntos, rachas y el
+         fantasma que más sabía. Durante la partida, las
+         predicciones no viajan a ningún vivo. */
+      ghostRanking: state.phase === "over" ? ghostRanking(state) : null,
+      ghostPredictions: state.phase === "over" ? ghostRanking(state) : null,
+      ghostClue: state.ghostClue &&
+          state.ghostClue.day === state.nightNumber
+        ? state.ghostClue : null,
+      ghostBellUsed: !!state.ghostBell.used,
       presented: valle(state) && state.phase === "pruebas"
         ? state.presented : null,
       investigation: state.phase === "investigate" && state.investigation
@@ -2856,6 +3366,11 @@
         ? state.interrogationId : null,
       lastWordsId: state.phase === "lastwords" ? state.lastWordsId : null,
       lastWords: state.lastWords,
+      /* Texto que el narrador lee en alto: público una vez
+         confirmado; la interfaz solo lo enseña en grande en el
+         dispositivo del narrador. */
+      lastWordsVoice: state.phase === "lastwords"
+        ? state.lastWordsVoice : null,
       finalAccusation: finalAccusation,
       composition: compositionList(state.players.length),
       settings: state.settings
@@ -2888,7 +3403,10 @@
     taskNameFor: taskNameFor,
     isGatedPhase: isGatedPhase,
     playerById: playerById,
-    currentStepRole: currentStepRole
+    currentStepRole: currentStepRole,
+    ghostRanking: ghostRanking,
+    ghostBellNeeded: ghostBellNeeded,
+    personalClueFor: personalClueFor
   };
 
   global.Lobo = global.Lobo || {};
