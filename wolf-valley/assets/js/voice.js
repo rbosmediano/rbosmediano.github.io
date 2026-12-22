@@ -541,7 +541,7 @@
     }
   }
 
-  /* Precarga de los 81 clips para que durante la partida
+  /* Precarga de los 84 clips para que durante la partida
      suenen al instante. Se pide desde el toque de «Activar y probar
      la voz» en el lobby del anfitrión; los invitados nunca precargan. */
   function preloadOne(clip) {
@@ -588,9 +588,8 @@
         event.deviceSpeech) };
     if (!enabled && !opts.force) return true;
     if (event && typeof event === "object" && event.deviceSpeech) {
-      /* Texto que solo puede decir la voz del dispositivo: el
-         resultado de tareas del amanecer y las últimas palabras
-         escritas. Suena en la misma cola, solo en el anfitrión,
+      /* Texto que solo puede decir la voz del dispositivo: las
+         últimas palabras escritas por quien cae. Suena en la misma cola, solo en el anfitrión,
          también con el narrador grabado. Si no hay voz del
          sistema, el texto se ve en grande en ese dispositivo. */
       if (!deviceSupported()) {

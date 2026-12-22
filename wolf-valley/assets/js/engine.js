@@ -1188,10 +1188,10 @@
     });
     /* Amanecer en dos momentos separados, en pantalla y en audio.
        Primero: tareas y sabotaje. Después: quién no ha despertado.
-       Nada de mezclarlo en una tarjeta ni en un párrafo. El primer
-       momento se dice con la voz del dispositivo, tal cual, porque
-       el clip grabado de tareas dice «el valle respira» y eso no
-       explica nada; el segundo usa su clip de amanecer. */
+       Nada de mezclarlo en una tarjeta ni en un párrafo. Los dos
+       momentos suenan con la voz misteriosa grabada: el primero
+       con sus clips de tareas/sabotaje (narration.js) y el
+       segundo con su clip de amanecer. */
     var sabToday = state.sabotage.today
       ? sabotageMeta(state.sabotage.today) : null;
     var sabBlocked = sabotageBlockedNow
@@ -1207,7 +1207,7 @@
       tasksHeadline = "El pueblo completó sus tareas.";
       tasksSubline = "No hubo sabotaje.";
     } else {
-      tasksHeadline = "No se completaron las tareas.";
+      tasksHeadline = "No bastaron las tareas.";
       tasksSubline = "No hubo sabotaje.";
     }
     var wakeExtra = { deaths: deaths.length };
@@ -1252,7 +1252,6 @@
     announce(state, events,
       tasksHeadline + " " + tasksSubline,
       "dawn-tasks", {
-        deviceSpeech: true,
         tasksDone: tasksDoneNow,
         sabotage: state.sabotage.today,
         sabotageBlocked: sabotageBlockedNow ? state.sabotage.blocked : null
@@ -1418,7 +1417,28 @@
     state.lastWordsId = null;
     var winner = checkWinner(state);
     if (winner) { gameOver(state, events, winner, prefix); return; }
-    if (state.afterDeaths === "investigate" && state.huntInfo) {
+    /* Cerrar mercado aplicado: ese día el pueblo no tiene pistas.
+       No hay investigación, ni resultado, ni Ver pistas: directo
+       a sospechar y acusar, dicho claro en pantalla y con el clip
+       del mercado antes del de debate. La campana del más allá
+       sigue pudiendo revelar su pista (es sobrenatural, no del
+       mercado) y la identidad sellada se abre al amanecer
+       siguiente, como ya estaba previsto. Si las tareas frenaron
+       el sabotaje, today es null y hay pistas como siempre. */
+    if (valle(state) && state.sabotage.today === "mercado" &&
+        (state.afterDeaths === "investigate" ||
+         state.afterDeaths === "debate")) {
+      state.investigation = null;
+      state.evidenceRound = null;
+      startDebate(state, events,
+        (prefix || "") +
+        "El mercado está cerrado: hoy el pueblo no tiene pistas. " +
+        "Sin Ver pistas, directo a sospechar y acusar. " +
+        (sealedPlayers(state).length
+          ? "La identidad sellada se sabrá mañana al amanecer. "
+          : ""),
+        { mercadoClosed: true });
+    } else if (state.afterDeaths === "investigate" && state.huntInfo) {
       startInvestigation(state, events, prefix);
     } else if (state.afterDeaths === "debate") {
       startDebate(state, events, prefix);
@@ -1450,8 +1470,6 @@
     if (state.sabotage.today === "faroles")
       text += " Los faroles están apagados: las pistas son más borrosas," +
         " pero la autopsia sigue clara.";
-    if (state.sabotage.today === "mercado")
-      text += " El mercado está cerrado: hoy no habrá ronda de pruebas.";
     announce(state, events, text, "investigate",
       { failedHunt: !!(state.huntInfo && state.huntInfo.failed) });
   }
@@ -1656,11 +1674,7 @@
        y pueden tocar la campana; nunca dan el listo. */
     state.phase = "resultado";
     openGate(state, aliveIds(state), {});
-    announce(state, events,
-      state.sabotage.today === "mercado"
-        ? "Leed vuestra pista. Hoy no se muestran pruebas."
-        : "Leed vuestra pista.",
-      "resultado");
+    announce(state, events, "Leed vuestra pista.", "resultado");
   }
 
   function allPlayerIds(state) {
@@ -1731,12 +1745,10 @@
         break;
       case "resultado":
         /* Las pruebas se muestran por turnos ANTES de sospechar y
-           del debate: informan la sospecha. El sabotaje del
-           mercado cerrado se salta la ronda, y se dice claro. */
-        if (state.sabotage.today === "mercado")
-          startDebate(state, events,
-            "El mercado está cerrado: hoy nadie muestra pruebas. ");
-        else startEvidenceRound(state, events);
+           del debate: informan la sospecha. Con Cerrar mercado
+           aplicado nunca se llega aquí: finishDeaths salta la
+           investigación entera y va directo a sospechar. */
+        startEvidenceRound(state, events);
         break;
       case "debate":
         closeDebate(state, events);
@@ -1800,12 +1812,12 @@
 
   /* ---------- Debate, interrogatorio y votación ---------- */
 
-  function startDebate(state, events, prefix) {
+  function startDebate(state, events, prefix, extra) {
     if (valle(state)) {
       /* Sospechar y acusar, en una sola fase: se habla en persona,
          se marca de quién se sospecha y se acusa con el botón.
          Al acabarse el tiempo se pasa solo a lo siguiente. */
-      startAccusation(state, events, prefix);
+      startAccusation(state, events, prefix, extra);
       return;
     }
     state.phase = "debate";
@@ -1833,7 +1845,7 @@
      sospechada, tu marca se mueve a la nueva. Si una persona junta
      2 o más acusaciones y va sola en cabeza, tendrá que hablar y
      defenderse antes de votar. Si no, se vota directamente. */
-  function startAccusation(state, events, prefix) {
+  function startAccusation(state, events, prefix, extra) {
     state.phase = "acusacion";
     state.gate = null;
     state.votes = {};
@@ -1859,7 +1871,7 @@
     if (blessed.length)
       text += " " + blessed.map(function (p) { return p.name; }).join(", ") +
         " no puede ser acusado hoy (bendición).";
-    announce(state, events, text, "debate");
+    announce(state, events, text, "debate", extra);
   }
 
   function resolveAccusation(state, events) {

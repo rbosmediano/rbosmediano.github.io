@@ -90,7 +90,10 @@
     { id: "resultado-pista", file: "resultado-pista.mp3", duration: 3.96, text: "Esto es lo que habéis encontrado. Leed vuestra pista." },
     { id: "revelar-pruebas", file: "revelar-pruebas.mp3", duration: 3.49, text: "Por turnos... mostrad vuestras pruebas." },
     { id: "debate-empieza", file: "debate-empieza.mp3", duration: 2.99, text: "Ahora... que hable el pueblo." },
-    { id: "elegid-donde", file: "elegid-donde.mp3", duration: 6.08, text: "Elegid dónde iréis... ¿O... os quedaréis en casa... a salvo?" }
+    { id: "elegid-donde", file: "elegid-donde.mp3", duration: 6.08, text: "Elegid dónde iréis... ¿O... os quedaréis en casa... a salvo?" },
+    { id: "pueblo-completo-tareas", file: "pueblo-completo-tareas.mp3", duration: 3.10, text: "El pueblo completó sus tareas." },
+    { id: "sabotaje-fracaso", file: "sabotaje-fracaso.mp3", duration: 2.74, text: "El sabotaje... fracasó." },
+    { id: "no-bastaron-tareas", file: "no-bastaron-tareas.mp3", duration: 3.33, text: "No bastaron las tareas." }
   ];
 
   var byId = {};
@@ -165,10 +168,21 @@
         if (event.almostAttack) ids.push("casi-ataque");
         break;
       case "dawn-tasks":
-        /* Primer momento: se dice tal cual con la voz del
-           dispositivo (deviceSpeech en voice.js). El clip grabado
-           de tareas dice «el valle respira» y no se usa. */
-        ids = [];
+        /* Primer momento, con la voz misteriosa como todo el
+           amanecer: tareas completadas (y el sabotaje fracasó, si
+           la manada lo intentó) o no bastaron (y el sabotaje
+           concreto que hoy se aplica, si lo hay). El detalle con
+           nombres y efectos se lee en pantalla. La puerta de
+           narración espera a que acaben los clips antes de pasar
+           al segundo momento. */
+        if (event.sabotageBlocked)
+          ids = ["pueblo-completo-tareas", "sabotaje-fracaso"];
+        else if (event.sabotage)
+          ids = ["no-bastaron-tareas", "sabotaje-" + event.sabotage];
+        else if (event.tasksDone)
+          ids = ["pueblo-completo-tareas"];
+        else
+          ids = ["no-bastaron-tareas"];
         break;
       case "lastwords-written":
         /* Texto escrito por quien cae: voz del dispositivo. */
@@ -195,7 +209,13 @@
         ids = event.brutal ? ["no-ha-despertado-brutal"] : [];
         break;
       case "reveal-card": ids = ["carta-se-gira"]; break;
-      case "debate": ids = ["debate-empieza"]; break;
+      case "debate":
+        /* Con Cerrar mercado se salta Ver pistas: suena el clip
+           del mercado cerrado y después el de sospechar. */
+        ids = event.mercadoClosed
+          ? ["sabotaje-mercado", "debate-empieza"]
+          : ["debate-empieza"];
+        break;
       case "debate-final": ids = ["debate-final"]; break;
       case "vote": ids = ["votacion-inicio"]; break;
       case "runoff": ids = ["votacion-empate"]; break;

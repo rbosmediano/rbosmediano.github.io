@@ -305,3 +305,27 @@
   .lobby-tab { min-height: 46px; }
   .lobby-player { min-height: 54px; }
 }
+
+/* ---------- v0.11.2: ventana baja ----------
+   Portada y sala enteras sin scroll de página también en
+   navegador de escritorio bajo: la tarjeta se compacta y el pie
+   de la sala (Empezar) sigue siempre visible. */
+@media (max-height: 700px) {
+  .home-card { padding: 12px 18px 8px; }
+  .home-moon .icon-huge { width: 36px; height: 36px; }
+  .home-card h1 { font-size: 2rem; margin-top: 2px; }
+  .home-subtitle { font-size: 1.05rem; margin-bottom: 2px; }
+  .home-sub { font-size: 0.92rem; margin-bottom: 8px; }
+  .home-name { margin-bottom: 8px; }
+  .home-card .field input { min-height: 48px; }
+  .home-main-btn { min-height: 54px; font-size: 1.15rem; }
+  .join-row { margin-top: 10px; padding-top: 10px; }
+  .home-join-btn { min-height: 48px; }
+  .home-howto-btn { min-height: 48px; margin-top: 10px; }
+  .home-secondary { margin-top: 6px; }
+  .home-card .version { margin-top: 4px; }
+  .lobby-panel { padding: 10px 14px 8px; }
+  .room-code { padding: 5px 10px; margin-top: 6px; }
+  .lobby-footer { padding-top: 7px; margin-top: 5px; }
+  .lobby-footer .btn-big { min-height: 54px; }
+}

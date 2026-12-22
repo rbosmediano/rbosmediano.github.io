@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.11.1";
+  var VERSION = "v0.11.3";
   var MIN_PLAYERS = 4;
   var PROTECTOR_MAX_USES = 3;
   var MAX_PLAYERS = 12;
@@ -242,7 +242,7 @@
     { id: "faroles", name: "Apagar faroles", icon: "farol",
       desc: "Hoy las pistas son más borrosas. La autopsia sigue clara." },
     { id: "mercado", name: "Cerrar mercado", icon: "mercado",
-      desc: "Hoy no hay ronda de pruebas: nadie muestra su pista." },
+      desc: "Hoy no hay pistas ni Ver pistas: directo a sospechar y acusar." },
     { id: "campana", name: "Campana falsa", icon: "campana",
       desc: "Hoy solo hay 10 segundos para sospechar y acusar." }
   ];

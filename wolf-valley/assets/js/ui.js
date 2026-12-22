@@ -37,6 +37,8 @@
     held: null,             /* "role"|"spectator" mientras se mantiene */
     heldBy: null,           /* "pointer:<id>"|"key" que mantiene held */
     whisperPhrase: null,    /* susurro elegido por un fantasma */
+    whisperTarget: null,    /* destinatario elegido, sin enviar aún */
+    endPredictionsOpen: false, /* detalle de predicciones desplegado */
     nightStep: "mapa",      /* mapa|accion dentro de Medianoche */
     huntMode: null,         /* caza|tarea elegido por el lobo */
     moonFill: 0, moonTimer: null, moonDoneAt: 0,
@@ -716,7 +718,8 @@
         esc(question) + '">' +
         alive.map(function (x, i) {
           return ghostCardHtml(view, x, i,
-            !whispering && hasPick && targetId === x.id,
+            whispering ? ui.whisperTarget === x.id
+              : hasPick && targetId === x.id,
             whispering ? "whisper-target" : "predict-target",
             whispering ? null : predictionKind);
         }).join("") +
@@ -1147,7 +1150,10 @@
        Protector y Bruja (veneno). */
     var showGrid =
       ["vidente", "protector", "bruja"].indexOf(view.me.role) >= 0;
-    return '<section class="night-zone" aria-label="Movimiento secreto">' +
+    return '<section class="night-zone night-action-zone' +
+      (view.me.role === "lobo" ? " night-action-sabotage"
+        : showGrid ? " night-action-people" : "") +
+      '" aria-label="Movimiento secreto">' +
       nightHeadHtml(view, "Medianoche · Tu movimiento") +
       '<p class="night-step">En ' +
         esc((components.placeMeta(destination) || {}).name || destination) +
@@ -1357,7 +1363,7 @@
           (targetId ? " Cazar a " + esc(playerName(view, targetId))
                     : " Elige una presa") + "</button></div>";
       }
-      return '<section class="night-zone" aria-label="La caza">' +
+      return '<section class="night-zone hunt-zone" aria-label="La caza">' +
         nightHeadHtml(view, "Minijuego · La caza") +
         sabotageFinalHtml(view) + body +
         '<p class="night-detail">' + icon("moon") + " Compañeros: " +
@@ -1480,7 +1486,8 @@
           "Con 2 autopsias, su identidad se abre."
       });
     }
-    return '<section class="board-zone" aria-label="Investigación">' + head +
+    return '<section class="board-zone investigation-zone" ' +
+      'aria-label="Investigación">' + head +
       sealedLine +
       '<div class="investigation-grid investigation-grid-' +
       cards.length + '">' +
@@ -1510,11 +1517,7 @@
       body = '<div class="result-card">' + icon(latest.icon || "prueba", "icon-big") +
         "<strong>" + esc(latest.title) + "</strong>" +
         "<p>" + esc(latest.text) + "</p>" +
-        "<small>" + esc(latest.effectText) + "</small></div>" +
-        (view.sabotageToday === "mercado"
-          ? '<p class="night-detail">Mercado cerrado: hoy no hay ' +
-            "ronda de pruebas.</p>"
-          : "");
+        "<small>" + esc(latest.effectText) + "</small></div>";
     } else if (view.me && !view.me.alive) {
       body = '<div class="waiting-moon"><p>' + icon("fantasma", "icon-big") +
         "</p><p>Eres un fantasma: sin prueba y sin dar el listo. " +
@@ -1704,6 +1707,10 @@
     var me = view.me;
     var isMe = me && dc.id === me.id;
     var body = "";
+    /* Pantallas de elegir dentro del overlay (últimas palabras y
+       disparo del Cazador): clase propia para que CSS las haga
+       caber enteras sin scroll, con la acción siempre visible. */
+    var overlayClass = "";
     if (view.phase === "cinematic") {
       body = '<p class="cinematic-cause">' +
         (dc.cause === "votacion" ? "El pueblo ha hablado"
@@ -1735,6 +1742,7 @@
           esc(dc.name) + "</h2>" +
           '<p class="cinematic-note">Dichas. Escuchad en silencio…</p>';
       } else if (isMe) {
+        overlayClass = " death-overlay-choice death-overlay-lastwords";
         var power = ui.lastWordsPower;
         var targetId = ui.selectedTarget;
         var written = ui.lastWordsText || "";
@@ -1810,6 +1818,7 @@
           esc(view.lastWords.text) + "</p>";
       }
       if (isMe && dc.hunterPending) {
+        overlayClass = " death-overlay-choice death-overlay-hunter";
         var shotId = ui.selectedTarget;
         /* Su rol ya lo dice la carta de arriba (o queda sellado):
            no se repite aquí. */
@@ -1829,7 +1838,7 @@
               esc(p.name.slice(0, 1).toUpperCase()) + "</span>" +
               '<span class="night-name">' + esc(p.name) + "</span></button>";
           }).join("") + "</div>" +
-          '<div class="btn-row">' +
+          '<div class="btn-row hunter-actions">' +
           '<button type="button" class="btn" data-action="hunter-pass">' +
           "No disparar</button>" +
           '<button type="button" class="btn btn-danger btn-action" ' +
@@ -1847,7 +1856,8 @@
        repetidas al elegir poder u objetivo. */
     var overlayKey = [view.matchId, "death", view.nightNumber,
       dc.id, dc.cause].join("|");
-    return '<div class="death-overlay" data-overlay-key="' +
+    return '<div class="death-overlay' + overlayClass +
+      '" data-overlay-key="' +
       esc(overlayKey) + '" role="alert" aria-label="' +
       esc(dc.name) + ' ha caído">' +
       '<div class="death-bell">' + icon("campana", "icon-big") + "</div>" +
@@ -1944,17 +1954,38 @@
       whisper = "<p>" + icon("fantasma") +
         " Tu predicción es secreta.</p>";
     } else {
+      /* Flujo en tres pasos, sin enviar al primer toque: frase,
+         persona en la rejilla de arriba (selección visible y
+         cambiable) y botón de enviar aquí abajo. */
+      var targetName = ui.whisperTarget
+        ? playerName(view, ui.whisperTarget) : "";
       whisper = "<p><strong>Susurro anónimo</strong>" +
-        (ui.whisperPhrase
-          ? ": toca arriba a quién se lo susurras."
-          : " · uno al día") + "</p>" +
+        (ui.whisperPhrase && targetName
+          ? ": «" + esc(ui.whisperPhrase) + "» para " +
+            esc(targetName) + "."
+          : ui.whisperPhrase
+            ? ": toca arriba a quién se lo susurras."
+            : " · uno al día. Elige una frase.") + "</p>" +
         '<div class="whisper-row" role="group" aria-label="Susurros">' +
         config.WHISPERS.map(function (phrase) {
           return '<button type="button" class="btn whisper-btn' +
             (ui.whisperPhrase === phrase ? " whisper-active" : "") +
             '" data-action="whisper-phrase" data-id="' + esc(phrase) +
-            '">' + esc(phrase) + "</button>";
-        }).join("") + "</div>";
+            '" aria-pressed="' +
+            (ui.whisperPhrase === phrase ? "true" : "false") + '">' +
+            esc(phrase) + "</button>";
+        }).join("") + "</div>" +
+        (ui.whisperPhrase
+          ? '<div class="btn-row whisper-actions">' +
+            '<button type="button" class="btn" ' +
+            'data-action="whisper-cancel">Cancelar</button>' +
+            '<button type="button" class="btn btn-primary btn-action" ' +
+            'data-action="whisper-send"' +
+            (ui.whisperTarget ? "" : " disabled") + ">" +
+            (targetName
+              ? "Susurrar a " + esc(targetName)
+              : "Elige a quién") + "</button></div>"
+          : "");
     }
     return '<div class="action-main ghost-action">' + whisper + "</div>";
   }
@@ -2596,7 +2627,17 @@
         (wolves ? "El valle es de los lobos." : "Los lobos han caído.") +
         "</p>";
     } else {
-      body = '<div class="end-roles" data-scroll="end-roles">' +
+      /* Lo importante es quién era quién: la rejilla de jugadores
+         entera, sin scroll. Las predicciones quedan en una línea
+         y su detalle, plegado tras un botón, se abre en una hoja
+         superpuesta que nunca roba sitio a los jugadores. */
+      var ranking = view.ghostRanking || [];
+      var bestNames = ranking.length
+        ? ranking.filter(function (g) {
+            return g.points === ranking[0].points;
+          }).map(function (g) { return g.name; }).join(" y ")
+        : "";
+      body = '<div class="end-roles">' +
         view.players.map(function (p, i) {
           return '<div class="end-role' + (p.alive ? "" : " end-role-dead") +
             '"><span class="card-avatar" style="background:' +
@@ -2608,25 +2649,39 @@
               esc(config.ROLES[p.role].name) : "Sellado") +
             (p.alive ? "" : " · cayó") + "</small></span></div>";
         }).join("") + "</div>" +
-        ((view.ghostRanking || []).length
-          ? '<div class="end-predictions"><strong>' +
-            "El fantasma que más sabía: " +
-            esc(view.ghostRanking.filter(function (g) {
-              return g.points === view.ghostRanking[0].points;
-            }).map(function (g) { return g.name; }).join(" y ")) +
-            "</strong>" +
-            view.ghostRanking.map(function (g) {
-              return "<p>" + esc(g.name) + ": " + g.points +
-                (g.points === 1 ? " punto" : " puntos") + " · " +
-                g.correct + "/" + g.total + " aciertos" +
-                (g.bestStreak > 1
-                  ? " · mejor racha " + g.bestStreak : "") +
-                " (" + g.picks.map(function (x) {
-                  return (x.kind === "night" ? "noche " : "día ") +
-                    x.day + ": " + esc(x.targetName) +
-                    (x.correct ? " ✓" : " ✕");
-                }).join(", ") + ")</p>";
-            }).join("") + "</div>"
+        (ranking.length
+          ? '<div class="end-predictions">' +
+            '<p class="end-predictions-summary">' +
+            "El fantasma que más sabía: <strong>" + esc(bestNames) +
+            "</strong> · " + ranking[0].points +
+            (ranking[0].points === 1 ? " punto" : " puntos") + "</p>" +
+            '<button type="button" class="btn btn-small ' +
+            'end-predictions-btn" data-action="end-predictions" ' +
+            'aria-expanded="' +
+            (ui.endPredictionsOpen ? "true" : "false") + '">' +
+            (ui.endPredictionsOpen
+              ? "Ocultar predicciones" : "Ver predicciones") +
+            "</button></div>" +
+            (ui.endPredictionsOpen
+              ? '<div class="end-predictions-detail" role="dialog" ' +
+                'aria-label="Predicciones de los fantasmas">' +
+                '<div class="end-predictions-head"><strong>' +
+                "Predicciones de los fantasmas</strong>" +
+                '<button type="button" class="btn btn-small" ' +
+                'data-action="end-predictions">Cerrar</button></div>' +
+                ranking.map(function (g) {
+                  return "<p>" + esc(g.name) + ": " + g.points +
+                    (g.points === 1 ? " punto" : " puntos") + " · " +
+                    g.correct + "/" + g.total + " aciertos" +
+                    (g.bestStreak > 1
+                      ? " · mejor racha " + g.bestStreak : "") +
+                    " (" + g.picks.map(function (x) {
+                      return (x.kind === "night" ? "noche " : "día ") +
+                        x.day + ": " + esc(x.targetName) +
+                        (x.correct ? " ✓" : " ✕");
+                    }).join(", ") + ")</p>";
+                }).join("") + "</div>"
+              : "")
           : "") +
         (A().role === "host"
           ? '<div class="end-actions">' +
@@ -3013,7 +3068,7 @@
           "Máximo 3 protecciones en toda la partida. No protege lugares.</p></div>" +
         '<div class="howto-note">' + icon("farol") +
           "<p><strong>Sabotajes:</strong> los lobos ven qué elige cada compañero y cuál sale al final. De día, toca el sabotaje de hoy para ver qué hace. " +
-          "Apagar faroles hace las pistas más borrosas; la autopsia sigue clara. Cerrar mercado quita la ronda de pruebas. " +
+          "Apagar faroles hace las pistas más borrosas; la autopsia sigue clara. Cerrar mercado deja al pueblo sin pistas ese día: no hay Ver pistas y se pasa directo a sospechar y acusar. " +
           "Campana falsa deja solo 10 segundos para sospechar y acusar.</p></div>" +
         '<div class="howto-note">' + icon("bruja") +
           "<p><strong>La Bruja</strong> decide antes de la caza si salvaría " +
@@ -3040,7 +3095,18 @@
     return '<div class="modal-backdrop" data-action="close-modal">' +
       '<div class="modal" role="dialog" aria-label="Novedades">' +
         "<h2>Novedades</h2>" +
-        version(config.VERSION + " — Todo en su sitio", [
+        version(config.VERSION + " — Últimas palabras enteras", [
+          "La pantalla de últimas palabras cabe entera sin scroll: poderes, personas, texto y botones se ven a la vez en ordenador y en móvil.",
+          "Lo mismo en las pantallas hermanas de elegir y confirmar, como el disparo del Cazador.",
+          "Si el sabotaje es Cerrar mercado, ese día no hay pistas ni Ver pistas: directo a sospechar y acusar. La campana del más allá sí puede sonar.",
+          "El susurro del fantasma ya deja elegir a quién: se marca en la rejilla, se puede cambiar y se envía con su botón.",
+          "Al final de la partida se ven todos los jugadores y sus roles sin scroll; las predicciones quedan en una línea, con el detalle plegado."
+        ]) +
+        version("v0.11.2 — En ordenador, todo a la vista", [
+          "En navegador de escritorio, aunque la ventana sea baja, el mapa se encoge y Dormir en casa y Listo se ven enteros.",
+          "Al amanecer, las tareas y el sabotaje ya los dice la voz misteriosa."
+        ]) +
+        version("v0.11.1 — Todo en su sitio", [
           "Mostrar o guardar una prueba ya no se queda atascado.",
           "Al amanecer, primero las tareas y el sabotaje. Después, quién no ha despertado.",
           "Minijuegos más limpios: menos texto y todo centrado.",
@@ -3362,6 +3428,9 @@
       ui.sentKeys = {};
       ui.narratorRoles = false;
       ui.sabotageInfo = false;
+      ui.whisperPhrase = null;
+      ui.whisperTarget = null;
+      ui.endPredictionsOpen = false;
     }
     var phaseKey = a.view
       ? [a.view.phase, a.view.stepRole || "", a.view.nightNumber,
@@ -3385,6 +3454,7 @@
       ui.confirm = null;
       clearHeld();
       ui.whisperPhrase = null;
+      ui.whisperTarget = null;
       ui.sabotageInfo = false;
       ui.nightStep = "mapa";
       ui.huntMode = null;
@@ -3730,6 +3800,10 @@
       case "ghost-bell":
         app().act({ kind: "ghostBell" });
         break;
+      case "end-predictions":
+        ui.endPredictionsOpen = !ui.endPredictionsOpen;
+        render();
+        break;
       case "victim-vote":
         app().act({ kind: "victimVote", target: id });
         break;
@@ -3800,7 +3874,30 @@
       }
       case "whisper-phrase":
         ui.whisperPhrase = ui.whisperPhrase === id ? null : id;
+        if (!ui.whisperPhrase) ui.whisperTarget = null;
         render();
+        break;
+      case "whisper-target":
+        /* Solo selecciona: se ve marcado, se puede cambiar
+           tocando a otra persona y no se envía hasta confirmar
+           abajo. Este caso faltaba: la tarjeta emitía la acción
+           y nadie la recogía, así que no se podía seleccionar. */
+        ui.whisperTarget = id;
+        render();
+        break;
+      case "whisper-cancel":
+        ui.whisperPhrase = null;
+        ui.whisperTarget = null;
+        render();
+        break;
+      case "whisper-send":
+        if (ui.whisperPhrase && ui.whisperTarget) {
+          app().act({ kind: "whisper", target: ui.whisperTarget,
+                      phrase: ui.whisperPhrase });
+          ui.whisperPhrase = null;
+          ui.whisperTarget = null;
+          render();
+        }
         break;
       case "lastwords-power":
         ui.lastWordsPower = id;
@@ -3932,8 +4029,8 @@
           app().act({ kind: "suspect", target: id });
         } else if ((view.phase === "acusacion" ||
             view.phase === "debate") && ui.whisperPhrase) {
-          app().act({ kind: "whisper", target: id, phrase: ui.whisperPhrase });
-          ui.whisperPhrase = null;
+          ui.whisperTarget = id;
+          render();
         } else {
           ui.selectedTarget = ui.selectedTarget === id ? null : id;
           render();

@@ -1952,3 +1952,726 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   .mg-bucket { height: min(30dvh, 225px); }
   .mg-status { font-size: 0.95rem; }
 }
+
+/* ---------- v0.11.2: ventana ancha y baja ----------
+   En escritorio con poca altura (1920×900, 1366×640) la zona
+   central se encoge según el alto disponible y la acción inferior
+   (Dormir en casa, Continuar, Listo, confirmar) se ve siempre
+   entera, sin scroll de página, igual que en móvil. La causa del
+   corte era el alto mínimo fijo del mapa (340px en pantalla
+   ancha) y otras rejillas con mínimos fijos: empujaban el botón
+   fuera de la pantalla. Ahora ningún mínimo fijo manda sobre el
+   alto real: mapa, rejillas y tarjetas ceden primero. */
+.valley-map { min-height: 0; }
+.map-place {
+  min-height: clamp(54px, 11dvh, 78px);
+  padding: clamp(4px, 1dvh, 8px) 6px;
+}
+.map-place .icon {
+  width: clamp(19px, 3.4dvh, 27px);
+  height: clamp(19px, 3.4dvh, 27px);
+}
+.map-place strong { font-size: clamp(0.88rem, 2.3dvh, 1rem); }
+.sleep-card { padding: clamp(8px, 1.6dvh, 12px) 14px; }
+/* Nada se pinta fuera de su zona sobre la acción inferior; las
+   zonas con scroll interno propio lo conservan. */
+.board-zone, .night-zone { overflow: hidden; }
+.victim-choice { overflow-y: auto; }
+/* Rejillas centrales sin mínimos fijos: filas que encogen. */
+.investigation-grid {
+  flex: 1; min-height: 0; margin: 0;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.victim-options { grid-auto-rows: minmax(0, 1fr); }
+.victim-card { min-height: 0; }
+.sabotage-grid, .place-grid {
+  flex: 1; min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.sabotage-grid .place-card, .place-grid .place-card {
+  min-height: 0; overflow: hidden;
+}
+.hunt-grid { flex: 1; min-height: 0; }
+.hunt-grid .night-seat { min-height: 0; }
+.mg-choice { min-height: clamp(58px, 13dvh, 92px); }
+.icon-waiting-moon {
+  width: min(clamp(90px, 28vw, 140px), 20dvh);
+  height: min(clamp(90px, 28vw, 140px), 20dvh);
+}
+/* Titulares de overlay con techo según el alto, no solo el ancho:
+   en ventana ancha y baja no empujan los botones fuera. */
+.dawn-headline { font-size: min(clamp(2rem, 9vw, 3.4rem), 8dvh); }
+.cinematic-name { font-size: min(clamp(2.6rem, 13vw, 4.6rem), 10dvh); }
+.end-winner { font-size: min(clamp(2.4rem, 11vw, 4rem), 9dvh); }
+.power-card { min-height: clamp(64px, 12dvh, 92px); }
+.death-targets .night-seat { min-height: clamp(56px, 11dvh, 74px); }
+.end-predictions { min-height: 0; overflow-y: auto; }
+.end-roles { flex: 0 1 auto; }
+
+/* Poca altura: el marco (banda, instrucción, pausa, acción) se
+   compacta y ese alto va a la zona central. Vale igual para un
+   navegador de escritorio bajo que para un móvil corto. */
+@media (max-height: 760px) {
+  .screen-game { gap: 6px; padding-top: 8px; }
+  .role-band { padding: 4px 8px; }
+  .instruction-zone h2 { font-size: 1.28rem; }
+  .instruction-zone p {
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+    max-height: none; font-size: 0.86rem;
+  }
+  .paused-banner { padding: 7px 12px; }
+  .paused-banner .btn { min-height: 44px; }
+  .board-zone, .night-zone { padding: 8px; gap: 6px; }
+  .tasks-progress { padding: 6px 12px; }
+  .night-detail { font-size: 0.86rem; }
+  .sleep-card .icon { width: 24px; height: 24px; }
+  .action-main, .action-waiting, .action-spectator,
+  .action-narrator, .action-debate { padding: 10px 12px; gap: 8px; }
+  .action-waiting .icon-big, .action-narrator .icon-big {
+    width: 28px; height: 28px;
+  }
+  .btn-listo { min-height: 54px; }
+  .reveal-secret-card { height: clamp(118px, 20dvh, 168px); }
+  .evidence-big, .result-card { padding: 14px 16px; gap: 7px; }
+  .death-overlay {
+    gap: 10px;
+    padding-top: 76px;
+  }
+  .death-card { padding: 18px 20px; }
+  .lastwords-write textarea { padding: 9px 12px; }
+}
+/* Muy poca altura: el mapa reparte sus lugares hasta los bordes y
+   cada tarjeta se queda en icono y nombre, para que ninguna tape
+   a otra ni empuje Dormir en casa fuera. */
+@media (max-height: 700px) {
+  .map-place small { display: none; }
+  .map-iglesia { top: 24%; }
+  .map-molino { top: 23%; }
+  .map-pozo { top: 78%; }
+  .map-mercado { top: 77%; }
+}
+@media (max-height: 760px) {
+  .moon-ring { width: 44px; height: 44px; }
+  .moon-hold { padding: 7px 12px; }
+  .pack-sabotage { padding: 7px 12px; }
+  .witch-save-toggle { min-height: 48px; }
+  .ghost-bell-btn { min-height: 48px; }
+  .mg-foot { min-height: 52px; }
+}
+@media (max-height: 700px) {
+  /* Con la pausa puesta el mapa puede quedar muy bajo: tarjeta
+     mínima para que Iglesia/Pozo y Molino/Mercado no se pisen. */
+  .map-place { min-height: 48px; }
+}
+
+/* ---------- v0.11.3: elegir sin scroll ----------
+   Últimas palabras (poderes + ¿Sobre quién? + texto + confirmar)
+   y su hermana el disparo del Cazador caben enteras en el overlay:
+   sin scroll de página ni de zona y con los botones siempre
+   visibles y pulsables, en escritorio ancho y bajo y en móvil.
+   La causa era la suma de altos mínimos fijos (campana, nombre
+   enorme, tarjetas de 92px, asientos de 74px, campo y botones)
+   sobre un overlay con scroll propio: en una ventana de ~870px
+   ya empujaba confirmar/omitir fuera. Ahora cada bloque se
+   encoge según el alto real (dvh): icono y título comparten fila
+   en las tarjetas, la foto cede antes que el nombre (el nombre
+   conserva su tamaño uniforme) y el campo baja a dos líneas
+   justas. Si aun así faltara alto, las rejillas ceden antes que
+   la fila de botones, que nunca se recorta. */
+.death-overlay-choice {
+  overflow: hidden;
+  justify-content: center;
+  gap: clamp(5px, 1.1dvh, 10px);
+  padding-top: clamp(70px, 10.5dvh, 84px);
+  padding-left: clamp(12px, 3vw, 18px);
+  padding-right: clamp(12px, 3vw, 18px);
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+}
+.death-overlay-choice > * { flex: none; max-width: 100%; }
+/* La campana ya suena en la banda y en el título: en la pantalla
+   de elegir ese alto va a las tarjetas y a los botones. */
+.death-overlay-choice .death-bell { display: none; }
+.death-overlay-choice .cinematic-cause { font-size: 0.8rem; }
+.death-overlay-choice .cinematic-name-small {
+  font-size: clamp(1.7rem, 5.4dvh, 2.7rem);
+  line-height: 1.05; text-wrap: balance;
+}
+.death-overlay-choice .night-step { font-size: 0.92rem; }
+
+/* Poderes: icono y nombre en una fila, descripción debajo. */
+.death-overlay-choice .power-grid {
+  width: min(680px, 100%);
+  flex: 0 1 auto; min-height: 0;
+  grid-auto-rows: minmax(0, clamp(58px, 10dvh, 82px));
+  gap: clamp(6px, 1.2dvh, 9px);
+}
+.death-overlay-choice .power-card {
+  min-height: 0; overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 7px; row-gap: 2px;
+  padding: clamp(6px, 1.2dvh, 10px) 10px;
+}
+.death-overlay-choice .power-card .icon {
+  width: clamp(18px, 3dvh, 24px);
+  height: clamp(18px, 3dvh, 24px);
+  align-self: center; justify-self: end;
+}
+.death-overlay-choice .power-card strong {
+  grid-column: 2;
+  font-size: clamp(0.95rem, 2.4dvh, 1.08rem);
+  align-self: center;
+}
+.death-overlay-choice .power-card small {
+  grid-column: 1 / -1;
+  font-size: clamp(0.74rem, 2dvh, 0.86rem);
+  line-height: 1.25;
+}
+
+/* Personas: seis por fila en ancho (11 = dos filas), cuatro en
+   móvil. La foto se encoge con el alto; el nombre, no. */
+.death-overlay-choice .death-targets {
+  width: min(680px, 100%);
+  flex: 0 1 auto; min-height: 0;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, clamp(52px, 9dvh, 70px));
+  gap: clamp(5px, 1dvh, 7px);
+}
+.death-overlay-choice .death-targets .night-seat {
+  min-height: 0; overflow: hidden;
+  padding: 4px 3px; gap: 2px;
+}
+.death-overlay-choice .death-targets .night-avatar {
+  width: clamp(26px, 5dvh, 38px);
+  height: clamp(26px, 5dvh, 38px);
+}
+@media (max-width: 700px) {
+  .death-overlay-choice .death-targets {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Campo de texto: dos líneas justas, meta en una línea. */
+.death-overlay-choice .lastwords-write {
+  width: min(680px, 100%);
+  flex: 0 1 auto; min-height: 0;
+  gap: 5px;
+}
+.death-overlay-choice .lastwords-write > span {
+  font-size: 0.95rem; line-height: 1.2;
+}
+.death-overlay-choice .lastwords-write textarea {
+  flex: 0 1 auto; min-height: 0;
+  height: clamp(46px, 8dvh, 64px);
+  padding: 9px 12px;
+  font-size: 1rem; line-height: 1.3;
+}
+.death-overlay-choice .lastwords-write-meta {
+  font-size: 0.82rem; line-height: 1.25;
+}
+.death-overlay-choice .lastwords-write-meta small:first-child {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.death-overlay-choice .lastwords-actions,
+.death-overlay-choice .hunter-actions {
+  width: min(680px, 100%);
+  margin: 0; gap: 10px; flex-wrap: nowrap;
+}
+.death-overlay-choice .lastwords-actions .btn,
+.death-overlay-choice .hunter-actions .btn {
+  min-height: clamp(48px, 7.5dvh, 56px);
+  padding: 8px 16px;
+}
+
+/* Cazador: la carta se tumba (icono a la izquierda, rol y nombre
+   a la derecha) y la cita y el resultado bajan de tamaño para
+   que rejilla y botones quepan debajo sin scroll. */
+.death-overlay-hunter .death-card {
+  width: min(560px, 100%);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 14px; row-gap: 1px;
+  align-items: center; text-align: left;
+  padding: clamp(10px, 2dvh, 16px) 18px;
+}
+.death-overlay-hunter .death-card .icon-huge {
+  grid-row: 1 / 3; justify-self: center;
+  width: clamp(38px, 7dvh, 54px);
+  height: clamp(38px, 7dvh, 54px);
+}
+.death-overlay-hunter .death-card strong {
+  font-size: clamp(1.35rem, 4dvh, 1.7rem); line-height: 1.1;
+}
+.death-overlay-hunter .death-card span { font-size: 0.95rem; }
+.death-overlay-hunter .lastwords-quote-small {
+  width: min(680px, 100%);
+  flex: 0 1 auto; min-height: 0; overflow: hidden;
+  font-size: clamp(1rem, 3.2dvh, 1.4rem); line-height: 1.25;
+}
+.death-overlay-hunter .cinematic-result {
+  width: min(680px, 100%); max-width: 680px;
+  flex: 0 1 auto; min-height: 0; overflow: hidden;
+  padding: 9px 14px;
+  font-size: clamp(0.95rem, 2.6dvh, 1.05rem); line-height: 1.35;
+}
+.death-overlay-hunter .cinematic-note {
+  width: min(680px, 100%);
+  font-size: clamp(0.9rem, 2.5dvh, 1rem); line-height: 1.3;
+}
+
+/* Hermanas con la misma estructura (elegir en rejilla + acción
+   abajo): sabotaje de la manada, presa de la manada, caza,
+   investigación y consejo de fantasmas. Ninguna esconde su
+   botón ni recorta sus tarjetas: la rejilla cede y el texto
+   fijo se compacta según el alto. */
+.victim-choice { overflow: hidden; }
+.victim-options {
+  flex: 1; min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.victim-card {
+  min-height: 0; overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center; align-items: center;
+  column-gap: 12px; row-gap: 2px;
+  padding: clamp(8px, 1.6dvh, 12px) 12px;
+  text-align: left;
+}
+.victim-card .icon-big {
+  grid-row: 1 / 4; justify-self: center;
+  width: clamp(26px, 5dvh, 42px);
+  height: clamp(26px, 5dvh, 42px);
+}
+.victim-card strong, .victim-card small { text-align: left; }
+.victim-card .victim-votes { justify-self: start; }
+.victim-choice > p {
+  font-size: clamp(0.88rem, 2.4dvh, 1rem); line-height: 1.35;
+}
+.victim-choice .btn-action {
+  flex: none; min-height: clamp(48px, 7.5dvh, 56px);
+}
+/* Lo que elige cada lobo, en una fila que se reparte, no en una
+   lista alta que robe sitio a las tarjetas de sabotaje. */
+.pack-sabotage {
+  flex-direction: row; flex-wrap: wrap;
+  justify-content: center; column-gap: 18px; row-gap: 2px;
+  width: min(680px, 100%);
+  padding: clamp(6px, 1.4dvh, 10px) 14px;
+}
+.sabotage-grid .place-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 7px; row-gap: 2px;
+  padding: clamp(6px, 1.2dvh, 10px) 8px;
+}
+.sabotage-grid .place-card .icon {
+  width: clamp(18px, 3dvh, 24px);
+  height: clamp(18px, 3dvh, 24px);
+  align-self: center; justify-self: end;
+}
+.sabotage-grid .place-card strong {
+  grid-column: 2; align-self: center;
+}
+.sabotage-grid .place-card small { grid-column: 1 / -1; }
+.investigation-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 9px; row-gap: 5px;
+  padding: clamp(10px, 2dvh, 16px) 12px;
+}
+.investigation-card .icon-big {
+  width: clamp(26px, 5dvh, 42px);
+  height: clamp(26px, 5dvh, 42px);
+  align-self: center; justify-self: end;
+}
+.investigation-card strong {
+  grid-column: 2; align-self: center;
+}
+.investigation-card small { grid-column: 1 / -1; }
+.investigation-zone .btn-action {
+  flex: none; min-height: clamp(48px, 7.5dvh, 56px);
+}
+.hunt-zone .btn-row { margin: 0; flex: none; }
+.hunt-zone .btn { min-height: clamp(48px, 7.5dvh, 56px); }
+.hunt-zone .night-avatar {
+  width: clamp(26px, 5dvh, 40px);
+  height: clamp(26px, 5dvh, 40px);
+}
+@media (min-width: 760px) {
+  /* En ancho, el consejo reparte en cuatro columnas: menos filas
+     y la campana siempre a la vista en ventana baja. */
+  .ghost-council { width: min(720px, 100%); }
+  .ghost-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Poca altura: el marco ya se compactó en v0.11.2; aquí se
+   compacta el contenido de elegir para que quepa entero. */
+@media (max-height: 760px) {
+  .death-overlay-choice {
+    gap: 6px;
+    padding-top: 68px;
+  }
+  .death-overlay-choice .cinematic-cause { font-size: 0.78rem; }
+  .death-overlay-choice .cinematic-name-small {
+    font-size: clamp(1.55rem, 5dvh, 2.2rem);
+  }
+  .death-overlay-choice .power-grid {
+    grid-auto-rows: minmax(0, clamp(54px, 10dvh, 72px));
+  }
+  .death-overlay-choice .power-card small { font-size: 0.76rem; }
+  .death-overlay-choice .death-targets {
+    grid-auto-rows: minmax(0, clamp(50px, 8.5dvh, 62px));
+  }
+  .death-overlay-choice .death-targets .night-avatar {
+    width: clamp(24px, 4.6dvh, 32px);
+    height: clamp(24px, 4.6dvh, 32px);
+  }
+  .death-overlay-choice .lastwords-write textarea {
+    height: clamp(44px, 7.5dvh, 56px);
+  }
+  .death-overlay-choice .lastwords-write-meta { font-size: 0.78rem; }
+  .death-overlay-hunter .death-card { padding: 9px 14px; }
+  .death-overlay-hunter .death-card .icon-huge {
+    width: 40px; height: 40px;
+  }
+  .death-overlay-hunter .lastwords-quote-small { font-size: 1.05rem; }
+  .death-overlay-hunter .cinematic-result { padding: 8px 12px; }
+  .night-action-zone .night-detail,
+  .hunt-zone .night-detail,
+  .hunt-zone .option-desc,
+  .night-action-zone .option-desc {
+    font-size: 0.86rem; line-height: 1.3;
+  }
+  .night-action-zone .option-chip,
+  .hunt-zone .option-chip { min-height: 42px; padding: 7px 6px; }
+  .night-action-zone .btn-row { margin: 0; }
+  .night-action-zone .night-nav .btn { min-height: 44px; }
+  .ghost-avatar { width: 26px; height: 26px; }
+  .ghost-none-icon { height: 26px; }
+  .ghost-card { padding: 5px 4px; }
+  .ghost-score-line .ghost-points,
+  .ghost-score-line .ghost-streak,
+  .ghost-score-line .ghost-last {
+    padding: 3px 9px; font-size: 0.85rem;
+  }
+  .ghost-bell-note { font-size: 0.82rem; }
+  .victim-card small { font-size: 0.8rem; line-height: 1.3; }
+}
+/* Muy poca altura (ventana de escritorio baja o móvil corto):
+   último escalón, sin bajar el nombre ni esconder botones. */
+@media (max-height: 620px) {
+  .death-overlay-choice {
+    gap: 5px;
+    padding-top: 64px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .death-overlay-choice .cinematic-cause { font-size: 0.72rem; }
+  .death-overlay-choice .cinematic-name-small { font-size: 1.45rem; }
+  .death-overlay-choice .night-step { font-size: 0.86rem; }
+  .death-overlay-choice .power-grid {
+    grid-auto-rows: minmax(0, 52px); gap: 6px;
+  }
+  .death-overlay-choice .power-card { padding: 5px 8px; }
+  .death-overlay-choice .power-card .icon {
+    width: 18px; height: 18px;
+  }
+  .death-overlay-choice .power-card strong { font-size: 0.92rem; }
+  .death-overlay-choice .power-card small {
+    font-size: 0.72rem; line-height: 1.2;
+  }
+  .death-overlay-choice .death-targets {
+    grid-auto-rows: minmax(0, 48px); gap: 5px;
+  }
+  .death-overlay-choice .death-targets .night-avatar {
+    width: 23px; height: 23px; font-size: 0.85rem;
+  }
+  .death-overlay-choice .lastwords-write { gap: 4px; }
+  .death-overlay-choice .lastwords-write > span { font-size: 0.9rem; }
+  .death-overlay-choice .lastwords-write textarea {
+    height: 42px; padding: 8px 11px;
+  }
+  .death-overlay-choice .lastwords-write-meta { font-size: 0.74rem; }
+  .death-overlay-choice .lastwords-actions .btn,
+  .death-overlay-choice .hunter-actions .btn { min-height: 46px; }
+  .death-overlay-hunter .death-card { padding: 7px 12px; }
+  .death-overlay-hunter .death-card .icon-huge {
+    width: 34px; height: 34px;
+  }
+  .death-overlay-hunter .death-card strong { font-size: 1.25rem; }
+  .death-overlay-hunter .death-card span { font-size: 0.88rem; }
+  .death-overlay-hunter .lastwords-quote-small { font-size: 0.98rem; }
+  .death-overlay-hunter .cinematic-result {
+    font-size: 0.92rem; padding: 7px 11px;
+  }
+  .death-overlay-hunter .cinematic-note { font-size: 0.88rem; }
+  .ghost-question { font-size: 1.25rem; }
+  .ghost-avatar { width: 22px; height: 22px; font-size: 0.85rem; }
+  .ghost-none-icon { height: 22px; }
+  .ghost-bell-btn { min-height: 46px; }
+}
+@media (max-width: 560px) {
+  .death-overlay-choice {
+    padding-left: 10px; padding-right: 10px;
+  }
+  /* En móvil la descripción ocupa dos líneas: la fila crece un
+     poco y el texto baja un punto para que no se recorte. */
+  .death-overlay-choice .power-grid {
+    gap: 7px;
+    grid-auto-rows: minmax(0, clamp(60px, 10dvh, 86px));
+  }
+  .death-overlay-choice .power-card { padding: 6px; }
+  .death-overlay-choice .power-card .icon {
+    width: 20px; height: 20px;
+  }
+  .death-overlay-choice .power-card strong { font-size: 0.98rem; }
+  .death-overlay-choice .power-card small {
+    font-size: 0.76rem; line-height: 1.22;
+  }
+  .death-overlay-choice .lastwords-actions,
+  .death-overlay-choice .hunter-actions { gap: 8px; }
+  .death-overlay-choice .lastwords-actions .btn,
+  .death-overlay-choice .hunter-actions .btn {
+    padding: 8px 10px; font-size: 0.98rem;
+  }
+}
+/* Muy estrecho: la descripción pasa a tres líneas; fila algo más
+   alta y texto un punto menor, sin tocar nombres ni botones. */
+@media (max-width: 380px) {
+  .death-overlay-choice .power-grid {
+    grid-auto-rows: minmax(0, 62px);
+  }
+  .death-overlay-choice .power-card { padding: 4px 5px; }
+  .death-overlay-choice .power-card .icon {
+    width: 17px; height: 17px;
+  }
+  .death-overlay-choice .power-card strong { font-size: 0.9rem; }
+  .death-overlay-choice .power-card small {
+    font-size: 0.7rem; line-height: 1.18;
+  }
+}
+/* Hermanas en poca altura: el texto fijo cede para que ninguna
+   tarjeta recorte su descripción ni su votante. */
+@media (max-height: 760px) {
+  .night-action-sabotage { gap: 6px; }
+  .night-action-sabotage .night-step { font-size: 0.9rem; }
+  .pack-sabotage { padding: 6px 10px; }
+  .pack-sabotage-row { font-size: 0.92rem; line-height: 1.25; }
+  .sabotage-grid .place-card { padding: 5px 6px; }
+  .sabotage-grid .place-card .icon { width: 18px; height: 18px; }
+  .sabotage-grid .place-card strong { font-size: 0.94rem; }
+  .sabotage-grid .place-card small {
+    font-size: 0.74rem; line-height: 1.2;
+  }
+  .night-action-sabotage .option-desc {
+    font-size: 0.8rem; line-height: 1.25;
+  }
+  .night-action-sabotage .night-detail { font-size: 0.84rem; }
+  .night-action-sabotage .night-nav .btn { min-height: 42px; }
+  .night-action-sabotage .moon-hold { padding: 6px 12px; }
+  .night-action-sabotage .moon-ring { width: 40px; height: 40px; }
+  .victim-choice { gap: 6px; }
+  .victim-choice > p { font-size: 0.9rem; line-height: 1.3; }
+  .victim-card { padding: 7px 10px; }
+  .victim-card .icon-big { width: 30px; height: 30px; }
+  .victim-card small { font-size: 0.78rem; }
+  .victim-votes { font-size: 0.78rem; padding: 1px 7px; }
+  .ghost-card { gap: 2px; }
+}
+@media (max-width: 560px) {
+  .ghost-avatar { width: 32px; height: 32px; }
+  .ghost-none-icon { height: 32px; }
+  .ghost-card { padding: 6px 3px; gap: 2px; }
+  .ghost-card-meta {
+    font-size: 0.72rem; line-height: 1.15;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+}
+@media (max-height: 620px) {
+  .ghost-card { padding: 4px 3px; gap: 1px; }
+  .victim-choice .sabotage-final { padding: 6px 12px; }
+}
+@media (max-width: 380px) {
+  .death-overlay-choice .death-targets .night-seat {
+    padding: 2px; gap: 1px;
+  }
+  .death-overlay-choice .death-targets .night-avatar {
+    width: 21px; height: 21px;
+  }
+  .sabotage-grid .place-card strong { font-size: 0.88rem; }
+  .sabotage-grid .place-card small { font-size: 0.7rem; }
+  .pack-sabotage-row { font-size: 0.86rem; }
+  .night-action-sabotage .option-desc,
+  .night-action-sabotage .night-detail { font-size: 0.78rem; }
+  .victim-card .icon-big { width: 24px; height: 24px; }
+  .victim-card small { font-size: 0.74rem; }
+  .victim-choice > p { font-size: 0.84rem; }
+  .hunt-zone .night-seat { padding: 3px 2px; gap: 1px; }
+  .hunt-zone .night-avatar { width: 22px; height: 22px; }
+  .hunt-zone .night-home { font-size: 0.66rem; }
+}
+
+/* Susurro del fantasma: frase, persona y envío, compacto. */
+.whisper-actions { margin: 8px 0 0; gap: 8px; flex-wrap: nowrap; }
+.whisper-actions .btn { min-height: 48px; }
+.ghost-action .whisper-btn { min-height: 44px; padding: 8px 10px; }
+.ghost-action p { margin: 0 0 8px; text-align: center; }
+
+/* ---------- v0.11.3: fin de partida, jugadores primero ----------
+   Quién era quién se ve entero sin scroll interno: rejilla de
+   jugadores que se encoge según el alto, predicciones en una
+   línea con el detalle plegado en una hoja superpuesta, y
+   Revancha / Volver al lobby siempre enteros. */
+.end-overlay {
+  overflow: hidden;
+  justify-content: center;
+  gap: clamp(6px, 1.4dvh, 12px);
+  padding-top: clamp(66px, 9dvh, 84px);
+  padding-left: clamp(12px, 3vw, 18px);
+  padding-right: clamp(12px, 3vw, 18px);
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+}
+.end-overlay > * { flex: none; max-width: 100%; }
+.end-bell .icon-big {
+  width: clamp(34px, 6dvh, 54px);
+  height: clamp(34px, 6dvh, 54px);
+}
+.end-overlay .cinematic-cause { font-size: 0.8rem; }
+.end-winner { font-size: clamp(2rem, 7dvh, 3.4rem); line-height: 1.05; }
+.end-roles {
+  width: min(760px, 100%);
+  flex: 0 1 auto; min-height: 0;
+  overflow: visible;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(5px, 1dvh, 8px);
+  padding: 0;
+}
+.end-role {
+  min-height: 0; overflow: hidden;
+  gap: 8px;
+  padding: clamp(5px, 1.1dvh, 8px) 10px;
+}
+.end-role .card-avatar {
+  width: clamp(26px, 4.6dvh, 38px);
+  height: clamp(26px, 4.6dvh, 38px);
+}
+.end-role-main small {
+  font-size: 0.82rem; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.end-predictions {
+  width: min(760px, 100%);
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px; flex-wrap: wrap;
+  padding: 7px 12px;
+  text-align: center;
+}
+.end-predictions-summary {
+  margin: 0; font-size: 0.95rem; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 100%;
+}
+.end-predictions-btn { flex: none; min-height: 40px; }
+.end-predictions-detail {
+  position: absolute; z-index: 3;
+  left: 50%; transform: translateX(-50%);
+  bottom: max(84px, calc(env(safe-area-inset-bottom, 0px) + 76px), calc(var(--bottom-padding, 0px) + 76px));
+  width: min(640px, calc(100% - 24px));
+  max-height: min(52dvh, 480px);
+  overflow-y: auto; overscroll-behavior: contain;
+  text-align: left;
+  padding: 14px 16px; border-radius: 16px;
+  border: 1.5px solid rgba(245, 237, 217, 0.4);
+  background: rgba(14, 19, 40, 0.97);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+}
+.end-predictions-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 6px;
+}
+.end-predictions-detail p {
+  margin: 5px 0 0; color: #cdc4ab;
+  font-size: 0.9rem; line-height: 1.4;
+}
+.end-actions { width: min(760px, 100%); }
+.end-actions .btn-big {
+  min-height: clamp(50px, 7.5dvh, 60px);
+}
+@media (max-width: 700px) {
+  .end-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .end-role { padding: 5px 8px; gap: 7px; }
+  .end-predictions-summary { white-space: normal; }
+}
+@media (max-height: 760px) {
+  .end-overlay { gap: 6px; padding-top: 64px; }
+  .end-bell .icon-big { width: 30px; height: 30px; }
+  .end-winner { font-size: clamp(1.8rem, 6dvh, 2.6rem); }
+  .end-role .card-avatar { width: 26px; height: 26px; }
+  .end-predictions { padding: 5px 10px; }
+  .end-predictions-summary { font-size: 0.9rem; }
+  .end-actions .btn-big { min-height: 50px; }
+}
+@media (max-height: 620px) {
+  .end-overlay {
+    gap: 5px; padding-top: 60px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .end-bell .icon-big { width: 26px; height: 26px; }
+  .end-overlay .cinematic-cause { font-size: 0.72rem; }
+  .end-winner { font-size: 1.7rem; }
+  .end-role { padding: 4px 7px; }
+  .end-role .card-avatar { width: 23px; height: 23px; font-size: 0.85rem; }
+  .end-role-main small { font-size: 0.76rem; }
+  .end-predictions-btn { min-height: 36px; }
+  .end-actions .btn-big { min-height: 46px; }
+}
+
+/* Consejo de fantasmas con susurro abierto: las frases en una
+   sola fila y el marco compacto, para que la rejilla de personas
+   no se recorte en móvil bajo. */
+.whisper-row {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.ghost-action .whisper-btn {
+  min-width: 0; min-height: 46px;
+  padding: 6px 2px; font-size: 0.86rem; line-height: 1.12;
+}
+@media (max-height: 760px) {
+  .ghost-council { gap: 7px; }
+  .ghost-question { font-size: 1.3rem; }
+  .ghost-bell-note { display: none; }
+  .ghost-avatar { width: 24px; height: 24px; font-size: 0.88rem; }
+  .ghost-none-icon { height: 24px; }
+  .ghost-card { padding: 4px 3px; gap: 1px; }
+  .ghost-card-meta { display: none; }
+  .ghost-bell-btn { min-height: 46px; }
+  .ghost-action p { font-size: 0.92rem; margin-bottom: 6px; }
+  .ghost-action .whisper-btn { min-height: 42px; }
+  .whisper-actions { margin-top: 6px; }
+  .whisper-actions .btn { min-height: 46px; }
+}
+@media (max-width: 380px) {
+  .end-role { padding: 3px 6px; gap: 6px; }
+  .end-role .card-avatar { width: 20px; height: 20px; font-size: 0.8rem; }
+  .end-role-main small { font-size: 0.72rem; }
+  .ghost-action .whisper-btn { font-size: 0.8rem; }
+}
+@media (max-width: 380px) and (max-height: 620px) {
+  /* Muy estrecho y bajo: fuera el texto fijo prescindible para
+     que las tarjetas de sabotaje y presa no recorten. */
+  .night-action-sabotage .option-desc { display: none; }
+  .night-action-sabotage .night-detail {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pack-sabotage-row { font-size: 0.82rem; }
+  .sabotage-grid .place-card small { font-size: 0.68rem; }
+  .victim-choice > p:not(.night-step) { display: none; }
+  .victim-card small { font-size: 0.72rem; }
+}
