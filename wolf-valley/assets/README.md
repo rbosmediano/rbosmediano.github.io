@@ -1,4 +1,4 @@
-# Wolf Valley — El juego del lobo · v0.11.2
+# Wolf Valley — El juego del lobo · v0.11.6
 
 Jugar: https://rbosmediano.github.io/wolf-valley/
 
@@ -23,7 +23,7 @@ y el reparto no tiene temporizador: cada uno mira su carta de abajo
 cuando están todos, suena la
 cuenta atrás grabada antes de que caiga la noche. El anfitrión elige
 ritmo Tranquilo / Normal / Rápido. Todos los anuncios públicos
-tienen clip grabado (84 en total, incluida la pregunta de dónde
+tienen clip grabado (87 en total, incluida la pregunta de dónde
 ir al caer la noche en modo mapa).
 
 ## «No todos duermen» (modo principal) y botón Listo
@@ -257,7 +257,7 @@ assets/
                             muerte cinematográfica y hoja del
                             anfitrión. Sin scroll fuera de ventanas.
   audio/
-    narration/              84 clips MP3 mono de la narración grabada:
+    narration/              87 clips MP3 mono de la narración grabada:
                             bienvenida, roles, cuenta atrás, noches
                             1–12 y genérica, mapa nocturno,
                             despertar/dormir de cada rol (solo modo
@@ -272,7 +272,7 @@ assets/
                             fallida, testigo, interrogatorio, debate,
                             votación, Cazador, finales y prueba de voz.
                             Sin nombres de jugadores.
-    narration-data/         Los mismos 84 clips, uno por archivo
+    narration-data/         Los mismos 87 clips, uno por archivo
                             .js codificado en base64: es lo que el
                             navegador del anfitrión descarga y
                             decodifica para reproducir (los

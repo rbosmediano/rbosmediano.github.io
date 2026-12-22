@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.11.3";
+  var VERSION = "v0.11.7";
   var MIN_PLAYERS = 4;
   var PROTECTOR_MAX_USES = 3;
   var MAX_PLAYERS = 12;
@@ -238,13 +238,20 @@
      enfriamiento: pueden intentarlo cada noche, y cada noche el
      pueblo puede frenarlo completando sus tareas. Se anuncian al
      amanecer, también cuando fracasan. */
+  /* desc: explicación completa (ventana del sabotaje de hoy y
+     elección de la manada). effect: frase corta que el amanecer
+     muestra en pantalla y dice la voz misteriosa tras nombrar el
+     sabotaje aplicado (clips sabotaje-<id>-efecto). */
   var SABOTAGES = [
     { id: "faroles", name: "Apagar faroles", icon: "farol",
-      desc: "Hoy las pistas son más borrosas. La autopsia sigue clara." },
+      desc: "Hoy las pistas son más borrosas. La autopsia sigue clara.",
+      effect: "Las pistas de hoy serán más débiles." },
     { id: "mercado", name: "Cerrar mercado", icon: "mercado",
-      desc: "Hoy no hay pistas ni Ver pistas: directo a sospechar y acusar." },
+      desc: "Hoy no hay pistas ni Ver pistas: directo a sospechar y acusar.",
+      effect: "Hoy no habrá pistas." },
     { id: "campana", name: "Campana falsa", icon: "campana",
-      desc: "Hoy solo hay 10 segundos para sospechar y acusar." }
+      desc: "Hoy solo hay 10 segundos para sospechar y acusar.",
+      effect: "Tendréis muy poco tiempo para acusar." }
   ];
 
   /* Investigación diurna: ya no se elige tipo de pista. Cada vivo
@@ -258,11 +265,25 @@
       desc: "En vez de tu pista, sabrás si era lobo o pueblo. Con 2 autopsias, su identidad se abre." }
   ];
 
-  /* Consejo de fantasmas: predicciones con puntos y rachas, y un
-     único poder colectivo por partida. */
+  /* Consejo de fantasmas: predicciones con puntos y rachas. Los
+     puntos de cada acierto cargan entre todos la campana del más
+     allá; llena, si la mayoría de fantasmas la toca de día, el
+     pueblo ve una pista verdadera y la carga se vacía, pudiendo
+     volver a cargarse en la misma partida. El umbral crece con
+     el tamaño de la partida (más fantasmas, más aciertos): con
+     aciertos normales suena una vez hacia mitad de partida, no
+     cada día, y en partidas largas puede llegar a sonar otra. */
+  function ghostBellGoalFor(playerCount) {
+    var n = Math.max(0, Math.floor(playerCount || 0));
+    if (n <= 6) return 4;
+    if (n <= 9) return 6;
+    return 8;
+  }
   var GHOST_BELL_TEXT =
-    "Campana del más allá: si la mayoría de fantasmas la toca, " +
-    "el pueblo verá una pista verdadera. Solo una vez por partida.";
+    "Campana del más allá: vuestros aciertos la cargan entre " +
+    "todos. Llena, si la mayoría la toca de día, el pueblo verá " +
+    "una pista verdadera. Al sonar se vacía y puede volver a " +
+    "cargarse.";
 
   /* Susurros de los fantasmas: frases cerradas, sin filtrar roles. */
   var WHISPERS = ["Cuidado", "No confíes", "Confía", "Mira a tu lado"];
@@ -311,6 +332,7 @@
     SABOTAGES: SABOTAGES,
     INVESTIGATIONS: INVESTIGATIONS,
     GHOST_BELL_TEXT: GHOST_BELL_TEXT,
+    ghostBellGoalFor: ghostBellGoalFor,
     WHISPERS: WHISPERS,
     LAST_WORDS_TEXT_MAX: LAST_WORDS_TEXT_MAX,
     LAST_WORD_POWERS: LAST_WORD_POWERS,

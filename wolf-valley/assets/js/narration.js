@@ -93,7 +93,10 @@
     { id: "elegid-donde", file: "elegid-donde.mp3", duration: 6.08, text: "Elegid dónde iréis... ¿O... os quedaréis en casa... a salvo?" },
     { id: "pueblo-completo-tareas", file: "pueblo-completo-tareas.mp3", duration: 3.10, text: "El pueblo completó sus tareas." },
     { id: "sabotaje-fracaso", file: "sabotaje-fracaso.mp3", duration: 2.74, text: "El sabotaje... fracasó." },
-    { id: "no-bastaron-tareas", file: "no-bastaron-tareas.mp3", duration: 3.33, text: "No bastaron las tareas." }
+    { id: "no-completo-tareas", file: "no-completo-tareas.mp3", duration: 3.33, text: "El pueblo no completó sus tareas." },
+    { id: "sabotaje-faroles-efecto", file: "sabotaje-faroles-efecto.mp3", duration: 3.83, text: "Las pistas de hoy serán más débiles." },
+    { id: "sabotaje-mercado-efecto", file: "sabotaje-mercado-efecto.mp3", duration: 2.37, text: "Hoy no habrá pistas." },
+    { id: "sabotaje-campana-efecto", file: "sabotaje-campana-efecto.mp3", duration: 3.10, text: "Tendréis muy poco tiempo para acusar." }
   ];
 
   var byId = {};
@@ -149,13 +152,16 @@
       case "night":
         /* El clip de la noche ya dice «el pueblo duerme… pero no
            todos» (no se añade «no todos duermen», que repetía la
-           idea). En modo mapa suena justo después, en la misma
-           cola, la pregunta de dónde ir; en clásico no, porque
-           allí cada rol despierta por turnos. La puerta de
-           narración de app.js espera a que acaben ambos clips
-           antes de arrancar el temporizador de elección. */
+           idea). Solo la primera noche en modo mapa suena justo
+           después, en la misma cola, la pregunta de dónde ir;
+           las noches posteriores terminan en «…pero no todos» y
+           en clásico nunca suena, porque allí cada rol despierta
+           por turnos. La puerta de narración de app.js espera a
+           que acabe el audio que toque antes de arrancar el
+           temporizador de elección. */
         ids = [nightClip(event.nightNumber)];
-        if (event.simultaneous) ids.push("elegid-donde");
+        if (event.simultaneous && Number(event.nightNumber) === 1)
+          ids.push("elegid-donde");
         break;
       case "night-game": ids = ["mapa-noche"]; break;
       case "wake": ids = [roleClip(event.role, true)]; break;
@@ -170,19 +176,22 @@
       case "dawn-tasks":
         /* Primer momento, con la voz misteriosa como todo el
            amanecer: tareas completadas (y el sabotaje fracasó, si
-           la manada lo intentó) o no bastaron (y el sabotaje
-           concreto que hoy se aplica, si lo hay). El detalle con
-           nombres y efectos se lee en pantalla. La puerta de
-           narración espera a que acaben los clips antes de pasar
-           al segundo momento. */
+           la manada lo intentó) o el pueblo no las completó y el
+           sabotaje se aplica: primero eso, después el clip del
+           sabotaje concreto y después el de su efecto, explicando
+           lo que hace hoy. La pantalla muestra la misma frase
+           corta. La puerta de narración espera a que acaben los
+           clips antes de pasar al segundo momento. */
         if (event.sabotageBlocked)
           ids = ["pueblo-completo-tareas", "sabotaje-fracaso"];
         else if (event.sabotage)
-          ids = ["no-bastaron-tareas", "sabotaje-" + event.sabotage];
+          ids = ["no-completo-tareas",
+                 "sabotaje-" + event.sabotage,
+                 "sabotaje-" + event.sabotage + "-efecto"];
         else if (event.tasksDone)
           ids = ["pueblo-completo-tareas"];
         else
-          ids = ["no-bastaron-tareas"];
+          ids = ["no-completo-tareas"];
         break;
       case "lastwords-written":
         /* Texto escrito por quien cae: voz del dispositivo. */

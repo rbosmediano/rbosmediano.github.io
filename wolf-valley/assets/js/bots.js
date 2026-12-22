@@ -103,7 +103,11 @@
                      target: voted.id } : null;
   }
   function ghostBellDecision(state, me, rng) {
-    if (me.alive || !state.ghostBell || state.ghostBell.used) return null;
+    /* Solo con la campana cargada por los aciertos de todos:
+       sin carga no hay toque que valga. Cargada, los bots
+       participan como un fantasma más para llegar a la mayoría. */
+    if (me.alive || !state.ghostBell ||
+        !engine.ghostBellReady(state)) return null;
     if (["investigate", "resultado", "pruebas", "debate", "acusacion"]
         .indexOf(state.phase) < 0) return null;
     if (state.ghostBell.day === state.nightNumber &&
@@ -117,14 +121,17 @@
     /* Voluntad estable por fantasma, día y fase: si no quiere
        tocarla ahora, no se retira el dado en cada difusión. */
     var seedText = me.id + "|" + state.nightNumber + "|" + state.phase +
-      "|" + deadCount + "|" + wolves + "|" + others;
+      "|" + deadCount + "|" + wolves + "|" + others + "|" +
+      (state.ghostBell.rings || 0);
     var seed = 0;
     for (var i = 0; i < seedText.length; i++)
       seed = (seed * 31 + seedText.charCodeAt(i)) >>> 0;
     var willing = ((seed * 1103515245 + 12345) % 2147483648) / 2147483648;
-    if ((urgent && willing < 0.7) ||
-        (state.nightNumber >= 3 && willing < 0.35) ||
-        (deadCount >= 3 && state.phase === "acusacion" && willing < 0.25))
+    /* Cargada cuesta aciertos: casi siempre merece sonar hoy,
+       y si hoy no sale la mayoría, mañana se vuelve a intentar
+       (la carga se guarda). */
+    if (urgent || willing < 0.85 ||
+        state.phase === "acusacion")
       return { kind: "ghostBell" };
     return null;
   }

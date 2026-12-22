@@ -353,17 +353,27 @@
      de anoche se dicen una sola vez, en su tarjeta del amanecer;
      aquí no se repiten como chip. Tocar el sabotaje abre su
      ventana sobrepuesta, sin empujar la rejilla. */
-  function sabotageChipHtml(view) {
+  /* Sabotaje de hoy: franja entera integrada en el tablero, como
+     una tarjeta más (icono, nombre y efecto de hoy), no una
+     pastilla descolgada. Tocarla abre su explicación encima. */
+  function sabotageBannerHtml(view) {
     if (!view.sabotageToday) return "";
     var sab = config.SABOTAGES.filter(function (x) {
       return x.id === view.sabotageToday;
     })[0];
     if (!sab) return "";
-    return '<button type="button" ' +
-      'class="board-chip board-sabotage board-sabotage-btn" ' +
+    return '<button type="button" class="sabotage-banner" ' +
       'data-action="sabotage-info" aria-haspopup="dialog" ' +
-      'aria-label="' + esc(sab.name) + ': qué hace">' +
-      icon(sab.icon, "icon-tiny") + " " + esc(sab.name) + " ?</button>";
+      'aria-label="Sabotaje de hoy: ' + esc(sab.name) +
+      '. Toca para ver qué hace">' +
+      '<span class="sabotage-banner-icon">' + icon(sab.icon) + "</span>" +
+      '<span class="sabotage-banner-main">' +
+      "<small>Sabotaje de hoy</small>" +
+      "<strong>" + esc(sab.name) + "</strong>" +
+      '<span class="sabotage-banner-effect">' + esc(sab.effect) +
+      "</span></span>" +
+      '<span class="sabotage-banner-more">' + icon("question") +
+      "<span>Qué hace</span></span></button>";
   }
 
   /* Pista pública de la campana del más allá, si sonó hoy. */
@@ -381,7 +391,6 @@
         icon("plaza", "icon-tiny") + " Esta noche: " +
         view.tasks.goal + " tareas</span>";
     }
-    chips += sabotageChipHtml(view);
     if (view.phase === "reveal") {
       var ready = view.players.filter(function (p) { return p.ready; }).length;
       chips += '<span class="board-chip">' + ready + " de " +
@@ -398,7 +407,9 @@
     if (A().paused)
       chips += '<span class="board-chip board-paused">' +
         icon("pause", "icon-tiny") + " Pausa</span>";
-    return '<div class="board-head">' + chips + "</div>";
+    var banner = sabotageBannerHtml(view);
+    if (chips) return banner + '<div class="board-head">' + chips + "</div>";
+    return banner || '<div class="board-head"></div>';
   }
 
   /* «Listo» en el reparto: rasguños de lobo sobre la foto. La
@@ -643,28 +654,62 @@
         ? '<span class="ghost-last">' + esc(lastText) + "</span>" : "") +
       "</div>";
   }
+  /* Campana del más allá con carga común: medidor siempre
+     visible en el consejo (cuánto lleva, cuánto falta y marcas
+     por punto), botón bloqueado sin carga y, llena, toque por
+     mayoría de día. Al sonar se vacía y puede recargarse. */
   function ghostBellHtml(view) {
     var priv = view.private || {};
     var council = priv.ghostCouncil;
     if (!council) return "";
-    if (council.bellUsed) {
-      return '<div class="ghost-bell-used">' + icon("campana") +
-        " La campana ya sonó" + ghostClueHtml(view) + "</div>";
-    }
+    var charge = council.bellCharge || 0;
+    var goal = council.bellGoal || 0;
+    var ready = !!council.bellReady;
+    var missing = Math.max(0, goal - charge);
     var dayPhase = ["dawn", "investigate", "resultado", "pruebas",
       "debate", "acusacion", "interrogation"].indexOf(view.phase) >= 0;
-    if (!dayPhase)
-      return '<p class="ghost-bell-note">' + icon("campana") +
-        " Campana del más allá: de día</p>";
-    return '<button type="button" class="btn ghost-bell-btn' +
+    var pips = "";
+    for (var i = 0; i < goal; i++)
+      pips += '<span class="ghost-bell-pip' +
+        (i < charge ? " ghost-bell-pip-on" : "") + '"></span>';
+    var phrase = ready
+      ? (dayPhase
+          ? "¡Cargada! Si la mayoría la toca, el pueblo verá una " +
+            "pista verdadera. Al sonar se vacía."
+          : "¡Cargada! De día, si la mayoría la toca, el pueblo " +
+            "verá una pista verdadera.")
+      : "Vuestros aciertos la cargan entre todos: " +
+        (missing === 1 ? "falta 1 punto" : "faltan " + missing +
+          " puntos") + " para poder tocarla.";
+    var meter = '<div class="ghost-bell-meter' +
+      (ready ? " ghost-bell-meter-ready" : "") +
+      '" role="img" aria-label="Campana del más allá: ' + charge +
+      " de " + goal + ' puntos. ' + esc(phrase) + '">' +
+      '<div class="ghost-bell-meter-head">' + icon("campana") +
+      "<span>Campana del más allá</span>" +
+      '<strong class="ghost-bell-charge">' + charge + "/" + goal +
+      "</strong></div>" +
+      '<div class="ghost-bell-pips" aria-hidden="true">' + pips +
+      "</div>" +
+      '<p class="ghost-bell-meter-text">' + esc(phrase) + "</p>" +
+      "</div>";
+    var clue = view.ghostClue ? ghostClueHtml(view) : "";
+    if (!dayPhase) return meter + clue;
+    return meter + clue +
+      '<button type="button" class="btn ghost-bell-btn' +
       (council.myBellVote ? " ghost-bell-on" : "") +
       '" data-action="ghost-bell" aria-pressed="' +
-      (council.myBellVote ? "true" : "false") + '">' +
-      icon("campana") + "<span>Campana del más allá</span>" +
-      '<span class="ghost-bell-count">' + council.bellVotes + "/" +
-      council.bellNeeded + "</span></button>" +
-      '<p class="ghost-bell-note">Una vez por partida: una pista ' +
-      "verdadera para el pueblo.</p>";
+      (council.myBellVote ? "true" : "false") + '"' +
+      (ready ? "" : " disabled") + ">" +
+      icon("campana") + "<span>" +
+      (ready ? "Tocar la campana" : "Campana sin carga") +
+      "</span>" +
+      (ready
+        ? '<span class="ghost-bell-count">' + council.bellVotes +
+          "/" + council.bellNeeded + "</span>"
+        : '<span class="ghost-bell-count">' + charge + "/" + goal +
+          "</span>") +
+      "</button>";
   }
   function ghostCardHtml(view, p, index, selected, action, kind) {
     var meta = [];
@@ -1419,10 +1464,10 @@
   function investigationHtml(view) {
     var priv = view.private || {};
     var info = view.investigation || { confirmedCount: 0, total: 0, sealed: [] };
-    var head = '<div class="board-head">' +
+    var head = sabotageBannerHtml(view) +
+      '<div class="board-head">' +
       '<span class="board-chip">' + info.confirmedCount + "/" + info.total +
       " han recogido su pista</span>" +
-      sabotageChipHtml(view) +
       (A().paused
         ? '<span class="board-chip board-paused">' +
           icon("pause", "icon-tiny") + " Pausa</span>" : "") +
@@ -1649,29 +1694,59 @@
     var info = view.dawnInfo;
     if (view.dawnStage === "tasks" && info) {
       var t = view.tasks || { progress: 0, goal: 0 };
-      var pct = t.goal
-        ? Math.min(100, Math.round(100 * t.progress / t.goal)) : 0;
-      var sabotageName = info.sabotage && config.SABOTAGES[info.sabotage]
-        ? config.SABOTAGES[info.sabotage].name : "";
+      /* Una luna por tarea que hacía falta: llena con su marca si
+         se hizo, vacía y tachada si faltó. De un vistazo, sin barra. */
+      var doneTasks = Math.min(t.progress, t.goal);
+      var missedTasks = Math.max(0, t.goal - t.progress);
+      var moons = "";
+      for (var mi = 0; mi < t.goal; mi++) {
+        moons += mi < doneTasks
+          ? '<span class="dawn-task dawn-task-done">' +
+            icon("check") + "</span>"
+          : '<span class="dawn-task dawn-task-missed">' +
+            icon("moon") + "</span>";
+      }
+      var tasksCaption = !t.goal ? ""
+        : missedTasks === 0
+          ? t.progress + " de " + t.goal + " tareas · todas hechas"
+          : doneTasks === 0
+            ? "Ninguna de las " + t.goal + " tareas se completó"
+            : doneTasks + " de " + t.goal + " tareas · " +
+              (missedTasks === 1 ? "faltó 1" : "faltaron " + missedTasks);
+      var sabotageMeta = info.sabotage ? config.SABOTAGES.filter(
+        function (x) { return x.id === info.sabotage; })[0] : null;
+      var sabotageName = sabotageMeta ? sabotageMeta.name : "";
       return '<div class="death-overlay dawn-overlay dawn-tasks-overlay" ' +
         'data-overlay-key="' + esc([view.matchId, "dawn-tasks",
           view.nightNumber].join("|")) + '" role="alert" ' +
-        'aria-label="' + esc(info.tasksHeadline + " " +
-          info.tasksSubline) + '">' +
+        'aria-label="' + esc(info.tasksHeadline +
+          (sabotageName ? " Sabotaje: " + sabotageName + "." : "") +
+          " " + info.tasksSubline) + '">' +
         '<div class="death-bell">' + icon("campana", "icon-big") +
         "</div>" +
         '<p class="cinematic-cause">Amanecer</p>' +
         '<h2 class="dawn-headline">' + esc(info.tasksHeadline) +
         "</h2>" +
         '<p class="dawn-subline">' + esc(info.tasksSubline) + "</p>" +
-        '<div class="dawn-task-count"><strong>Tareas ' + t.progress +
-        " de " + t.goal + "</strong>" +
-        '<span class="task-bar" aria-hidden="true">' +
-        '<span style="width:' + pct + '%"></span></span></div>' +
-        (sabotageName
-          ? '<p class="dawn-sabotage-chip">' + icon("sabotaje") +
-            " Sabotaje: <strong>" + esc(sabotageName) + "</strong>" +
-            (info.sabotageBlocked ? " · fracasó" : "") + "</p>"
+        (t.goal
+          ? '<div class="dawn-tasks" role="img" aria-label="' +
+            esc(tasksCaption) + '">' +
+            '<span class="dawn-tasks-moons" aria-hidden="true">' +
+            moons + "</span>" +
+            '<span class="dawn-tasks-caption">' + esc(tasksCaption) +
+            "</span></div>"
+          : "") +
+        (sabotageMeta
+          ? '<p class="dawn-sabotage">' +
+            '<span class="dawn-sabotage-icon">' +
+            icon(sabotageMeta.icon) + "</span>" +
+            '<span class="dawn-sabotage-main"><small>' +
+            (info.sabotageBlocked
+              ? "Sabotaje frenado" : "Sabotaje de hoy") +
+            "</small><strong>" + esc(sabotageName) + "</strong></span>" +
+            (info.sabotageBlocked
+              ? '<span class="dawn-sabotage-failed">Fracasó</span>'
+              : "") + "</p>"
           : "") +
         "</div>";
     }
@@ -3050,7 +3125,7 @@
         step("lobo", "La caza",
           "El lobo solo caza a quien esté en su lugar. Presa sola: caza fácil. Con testigos o estilo brutal: más difícil; sigilosa: más fácil. Si dos lobos cazan bien a personas distintas, la manada elige quién cae; las demás presas sobreviven en silencio. Si todos fallan, nadie sabe quién fue atacado y quedan pistas.") +
         step("fantasma", "Si mueres: consejo de fantasmas",
-          "Nunca tienes que dar el listo a nada ni eliges lugar. De noche predices en secreto quién morirá y de día quién será votado; acertar suma puntos con rachas y al final se ve el fantasma que más sabía. Puedes susurrar una vez al día. Una vez por partida, si la mayoría de muertos toca la campana del más allá, el pueblo verá una pista verdadera.") +
+          "Nunca tienes que dar el listo a nada ni eliges lugar. De noche predices en secreto quién morirá y de día quién será votado; acertar suma puntos con rachas, carga entre todos la campana del más allá y al final se ve el fantasma que más sabía. Puedes susurrar una vez al día. Con la campana llena, si la mayoría de muertos la toca de día, el pueblo verá una pista verdadera; al sonar se vacía y puede volver a cargarse.") +
         step("dawn", "Amanecer",
           "Primero se dice si el pueblo completó sus tareas y qué pasó con el sabotaje. Después, quién no ha despertado, en grande. Identidad sellada: se sabrá con 2 autopsias o mañana al amanecer.") +
         step("ultimas", "Últimas palabras",
@@ -3095,7 +3170,22 @@
     return '<div class="modal-backdrop" data-action="close-modal">' +
       '<div class="modal" role="dialog" aria-label="Novedades">' +
         "<h2>Novedades</h2>" +
-        version(config.VERSION + " — Últimas palabras enteras", [
+        version(config.VERSION + " — La campana se carga", [
+          "Los puntos de fantasma ya sirven: cada acierto carga entre todos la campana del más allá. Llena, si la mayoría la toca de día, el pueblo ve una pista verdadera; al sonar se vacía y puede volver a cargarse.",
+          "Al morir de noche ya no sale «Identidad sellada» bajo el nombre: se dice una sola vez, en su tarjeta al revelar."
+        ]) +
+        version("v0.11.6 — Sabotaje y tareas, claros", [
+          "El sabotaje de hoy ya no es una pastilla suelta: es una franja del tablero con su icono, su nombre y lo que hace hoy. Tócala para ver la explicación.",
+          "Al amanecer, las tareas se ven como lunas: las hechas, marcadas; las que faltaron, vacías. Sin barra rara."
+        ]) +
+        version("v0.11.5 — El sabotaje se explica", [
+          "Al amanecer, si el sabotaje se aplica, la voz dice también qué hace hoy: pistas más débiles, sin pistas o muy poco tiempo para acusar. En pantalla, la misma frase.",
+          "«El pueblo no completó sus tareas», dicho tal cual."
+        ]) +
+        version("v0.11.4 — Solo la primera noche", [
+          "«Elegid dónde iréis… ¿o os quedaréis en casa, a salvo?» solo suena la primera noche. Las demás terminan en «…pero no todos»."
+        ]) +
+        version("v0.11.3 — Últimas palabras enteras", [
           "La pantalla de últimas palabras cabe entera sin scroll: poderes, personas, texto y botones se ven a la vez en ordenador y en móvil.",
           "Lo mismo en las pantallas hermanas de elegir y confirmar, como el disparo del Cazador.",
           "Si el sabotaje es Cerrar mercado, ese día no hay pistas ni Ver pistas: directo a sospechar y acusar. La campana del más allá sí puede sonar.",

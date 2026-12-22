@@ -16,9 +16,9 @@
    presa cae—. Los muertos no eligen lugar ni juegan a dormir:
    forman el consejo de fantasmas, predicen en secreto quién
    morirá de noche y quién será votado de día (puntos y rachas),
-   susurran una vez al día y, una vez por partida, pueden tocar
-   entre todos la campana del más allá para revelar una pista
-   verdadera. Caza solo a quien esté en tu lugar y con dificultad
+   susurran una vez al día y sus aciertos cargan entre todos la
+   campana del más allá: llena, pueden tocarla para revelar una
+   pista verdadera, y al sonar se vacía y puede recargarse. Caza solo a quien esté en tu lugar y con dificultad
    según la situación (presa sola fácil; testigos y estilo brutal
    la endurecen), carrera de tareas cada noche (casi todos los
    no-lobos vivos tienen que completar su tarea en un lugar esa
@@ -223,9 +223,22 @@
      secreto quién morirá esa noche y quién será votado ese día
      (también vale «Nadie»): acertar suma 2 puntos, y si la racha
      sigue suma 3, luego 4… Fallar o no predecir rompe la racha.
-     Al final se ve el fantasma que más sabía. Una vez por partida,
-     si la mayoría de muertos toca la campana del más allá durante
-     el día, el pueblo ve una pista verdadera y ambigua. */
+     Al final se ve el fantasma que más sabía. Cada punto ganado
+     carga además un medidor común: al llenarse (umbral según el
+     tamaño de la partida, config.ghostBellGoalFor), si la mayoría
+     de muertos toca la campana del más allá durante el día, el
+     pueblo ve una pista verdadera y ambigua, el medidor se vacía
+     y puede volver a cargarse. Los puntos individuales no se
+     gastan: siguen contando para el título final. */
+  function ghostBellGoal(state) {
+    return config.ghostBellGoalFor(state.players.length);
+  }
+  function ghostBellCharge(state) {
+    return state.ghostBell ? (state.ghostBell.charge || 0) : 0;
+  }
+  function ghostBellReady(state) {
+    return ghostBellCharge(state) >= ghostBellGoal(state);
+  }
   function ghostScoreFor(state, playerId) {
     if (!state.ghostScores[playerId])
       state.ghostScores[playerId] = {
@@ -272,6 +285,12 @@
         score.correct += 1;
         award = 1 + score.streak; /* 2, 3, 4… según la racha */
         score.points += award;
+        /* El acierto carga la campana común, sin pasar del umbral:
+           lo que sobra no se guarda para la siguiente carga. */
+        if (!state.ghostBell)
+          state.ghostBell = { charge: 0, votes: {}, day: 0, rings: 0 };
+        state.ghostBell.charge = Math.min(ghostBellGoal(state),
+          ghostBellCharge(state) + award);
         if (entry) {
           entry.points = award;
           entry.streakAfter = score.streak;
@@ -368,14 +387,17 @@
       " o de " + zoneName(zones[1]) + " esconde colmillos.";
   }
   function triggerGhostBell(state, events, rng) {
-    if (!state.ghostBell || state.ghostBell.used) return false;
-    state.ghostBell.used = true;
+    if (!state.ghostBell || !ghostBellReady(state)) return false;
+    /* Al sonar se vacía entera: la siguiente pista hay que
+       volver a cargarla con aciertos. */
+    state.ghostBell.charge = 0;
+    state.ghostBell.rings = (state.ghostBell.rings || 0) + 1;
     state.ghostBell.votes = {};
     state.ghostClue = {
       day: state.nightNumber, text: ghostClueText(state, rng)
     };
     announce(state, events,
-      "La campana del más allá suena una sola vez. " +
+      "La campana del más allá suena. " +
       state.ghostClue.text,
       "ghost-bell", { ghostBell: true });
     return true;
@@ -475,7 +497,7 @@
       predictions: {},      /* fantasma -> [{kind, day, targetId}] en secreto */
       ghostScores: {},      /* fantasma -> puntos, racha y aciertos */
       ghostLastResult: {},  /* fantasma -> último acierto o fallo */
-      ghostBell: { used: false, votes: {}, day: 0 },
+      ghostBell: { charge: 0, votes: {}, day: 0, rings: 0 },
       ghostClue: null,      /* pista pública de la campana, si sonó hoy */
       lastWordsId: null, lastWords: null,
       /* Texto escrito que el narrador está leyendo en alto antes
@@ -532,7 +554,8 @@
     state.investigation = null;
     state.huntInfo = null;
     state.ghostClue = null;
-    if (state.ghostBell && !state.ghostBell.used) {
+    if (state.ghostBell) {
+      /* Los toques son de cada día; la carga sí se guarda. */
       state.ghostBell.votes = {};
       state.ghostBell.day = state.nightNumber;
     }
@@ -587,11 +610,15 @@
           state.night.confirmed[p.id] = true;
         }
       });
+      /* El texto sigue a los clips: «Elegid dónde iréis…» solo la
+         primera noche; las demás terminan en «…pero no todos». */
       announce(state, events,
         (prefix || "") + "La noche " + state.nightNumber +
-        " cae sobre Wolf Valley. No todos duermen… " +
-        "Elegid dónde iréis... " +
-        "¿O... os quedaréis en casa... a salvo?",
+        " cae sobre Wolf Valley. El pueblo duerme… pero no todos." +
+        (state.nightNumber === 1
+          ? " Elegid dónde iréis... " +
+            "¿O... os quedaréis en casa... a salvo?"
+          : ""),
         "night", { nightNumber: state.nightNumber, simultaneous: true });
       return;
     }
@@ -1196,20 +1223,29 @@
       ? sabotageMeta(state.sabotage.today) : null;
     var sabBlocked = sabotageBlockedNow
       ? sabotageMeta(state.sabotage.blocked) : null;
-    var tasksHeadline, tasksSubline;
+    /* En pantalla: titular en grande, la explicación corta del
+       efecto como subtítulo y el nombre del sabotaje en su chip
+       (ui.js). El anuncio lleva nombre y efecto juntos para la
+       voz del dispositivo si un clip fallara; la grabada dice lo
+       mismo en tres clips (narration.js). */
+    var tasksHeadline, tasksSubline, tasksAnnounce;
     if (sabBlocked) {
       tasksHeadline = "El pueblo completó sus tareas.";
       tasksSubline = "El sabotaje fracasó: " + sabBlocked.name + ".";
     } else if (sabToday) {
-      tasksHeadline = "No bastaron las tareas.";
-      tasksSubline = "Sabotaje: " + sabToday.name + ". " + sabToday.desc;
+      tasksHeadline = "El pueblo no completó sus tareas.";
+      tasksSubline = sabToday.effect;
+      tasksAnnounce = tasksHeadline + " Sabotaje: " + sabToday.name +
+        ". " + sabToday.effect;
     } else if (tasksDoneNow) {
       tasksHeadline = "El pueblo completó sus tareas.";
       tasksSubline = "No hubo sabotaje.";
     } else {
-      tasksHeadline = "No bastaron las tareas.";
+      tasksHeadline = "El pueblo no completó sus tareas.";
       tasksSubline = "No hubo sabotaje.";
     }
+    if (!tasksAnnounce)
+      tasksAnnounce = tasksHeadline + " " + tasksSubline;
     var wakeExtra = { deaths: deaths.length };
     var wakeText = "Amanece en el valle.";
     var wakeNote = "";
@@ -1233,9 +1269,11 @@
     } else {
       wakeText += " Alguien no ha despertado: " +
         state.deathsLast.map(function (d) { return d.name; }).join(" y ") + ".";
-      wakeNote = "Identidad sellada: se sabrá con 2 autopsias o " +
-        "mañana al amanecer.";
-      wakeText += " " + wakeNote;
+      /* Sin nota de identidad sellada bajo el nombre: esa
+         explicación va una sola vez, en la tarjeta sellada de
+         la revelación, después de las últimas palabras. Aquí
+         solo quién no ha despertado, en pantalla y en la voz. */
+      wakeNote = "";
     }
     state.dawnStage = "tasks";
     state.dawnInfo = {
@@ -1250,7 +1288,7 @@
       almostAttack: almostAttack
     };
     announce(state, events,
-      tasksHeadline + " " + tasksSubline,
+      tasksAnnounce,
       "dawn-tasks", {
         tasksDone: tasksDoneNow,
         sabotage: state.sabotage.today,
@@ -1891,8 +1929,7 @@
   }
 
   function startVote(state, events, candidates) {
-    if (state.ghostBell && !state.ghostBell.used)
-      state.ghostBell.votes = {};
+    if (state.ghostBell) state.ghostBell.votes = {};
     state.votes = {};
     state.voteConfirmed = {};
     state.interrogationId = null;
@@ -2552,15 +2589,19 @@
         return { ok: true, events: events };
       }
       case "ghostBell": {
-        /* Poder colectivo, una vez por partida: cada muerto puede
-           tocar o retirar su toque durante el día; al llegar a la
-           mayoría, la campana revela una pista verdadera. */
+        /* Poder colectivo con carga: solo se puede tocar cuando
+           los aciertos de los fantasmas la han llenado. Cada
+           muerto puede tocar o retirar su toque durante el día;
+           al llegar a la mayoría, la campana revela una pista
+           verdadera y se vacía. */
         if (me.alive) return fail("Solo los muertos tocan la campana.");
         if (["dawn", "investigate", "resultado", "pruebas", "debate",
              "acusacion", "interrogation"].indexOf(state.phase) < 0)
           return fail("La campana solo suena durante el día.");
-        if (state.ghostBell.used)
-          return fail("La campana del más allá ya sonó en esta partida.");
+        if (!ghostBellReady(state))
+          return fail("La campana aún no está cargada: lleva " +
+            ghostBellCharge(state) + " de " + ghostBellGoal(state) +
+            ". Vuestros aciertos la cargan.");
         if (state.ghostBell.day !== state.nightNumber) {
           state.ghostBell.day = state.nightNumber;
           state.ghostBell.votes = {};
@@ -3057,7 +3098,10 @@
         ghostLastResult: !me.alive
           ? (state.ghostLastResult[me.id] || null) : null,
         ghostCouncil: !me.alive ? {
-          bellUsed: !!state.ghostBell.used,
+          bellCharge: ghostBellCharge(state),
+          bellGoal: ghostBellGoal(state),
+          bellReady: ghostBellReady(state),
+          bellRings: state.ghostBell.rings || 0,
           bellVotes: Object.keys(state.ghostBell.votes || {}).length,
           bellNeeded: ghostBellNeeded(state),
           myBellVote: !!state.ghostBell.votes[me.id],
@@ -3332,7 +3376,7 @@
       ghostClue: state.ghostClue &&
           state.ghostClue.day === state.nightNumber
         ? state.ghostClue : null,
-      ghostBellUsed: !!state.ghostBell.used,
+      ghostBellRings: state.ghostBell.rings || 0,
       presented: valle(state) && state.phase === "pruebas"
         ? state.presented : null,
       investigation: state.phase === "investigate" && state.investigation
@@ -3418,6 +3462,9 @@
     currentStepRole: currentStepRole,
     ghostRanking: ghostRanking,
     ghostBellNeeded: ghostBellNeeded,
+    ghostBellGoal: ghostBellGoal,
+    ghostBellCharge: ghostBellCharge,
+    ghostBellReady: ghostBellReady,
     personalClueFor: personalClueFor
   };
 

@@ -1858,6 +1858,37 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   flex: none; text-align: center; color: var(--ink-soft);
   display: flex; flex-direction: column; gap: 6px; align-items: center;
 }
+/* Medidor común de la campana: una marca por punto que hace
+   falta, llena la que ya cargaron los aciertos. Compacto para
+   caber en el consejo sin empujar la rejilla ni el botón. */
+.ghost-bell-meter {
+  flex: none; display: flex; flex-direction: column; gap: 5px;
+  padding: 9px 12px; border-radius: 14px;
+  border: 1.5px solid var(--line); background: var(--panel-2);
+}
+.ghost-bell-meter-ready { border-color: var(--accent); }
+.ghost-bell-meter-head {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 800;
+}
+.ghost-bell-meter-head .icon { color: var(--accent); flex: none; }
+.ghost-bell-charge { margin-left: auto; font-weight: 900; }
+.ghost-bell-meter-ready .ghost-bell-charge { color: var(--accent); }
+.ghost-bell-pips {
+  display: flex; gap: 5px; flex-wrap: wrap;
+}
+.ghost-bell-pip {
+  flex: 1 1 0; min-width: 14px; height: 9px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: transparent;
+}
+.ghost-bell-pip-on {
+  border-color: var(--accent); background: var(--accent);
+}
+.ghost-bell-meter-text {
+  margin: 0; color: var(--ink-soft); font-size: 0.88rem;
+  line-height: 1.35;
+}
+.ghost-bell-btn:disabled { opacity: 0.55; }
 .ghost-action p { margin: 0 0 8px; text-align: center; }
 @media (max-height: 700px) {
   .ghost-avatar { width: 30px; height: 30px; }
@@ -2647,6 +2678,9 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   .ghost-council { gap: 7px; }
   .ghost-question { font-size: 1.3rem; }
   .ghost-bell-note { display: none; }
+  .ghost-bell-meter { padding: 6px 10px; gap: 3px; }
+  .ghost-bell-meter-text { font-size: 0.8rem; line-height: 1.25; }
+  .ghost-bell-pip { height: 7px; }
   .ghost-avatar { width: 24px; height: 24px; font-size: 0.88rem; }
   .ghost-none-icon { height: 24px; }
   .ghost-card { padding: 4px 3px; gap: 1px; }
@@ -2674,4 +2708,122 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   .sabotage-grid .place-card small { font-size: 0.68rem; }
   .victim-choice > p:not(.night-step) { display: none; }
   .victim-card small { font-size: 0.72rem; }
+}
+
+/* ---------- v0.11.6: sabotaje integrado y tareas con lunas ---------- */
+
+/* Franja del sabotaje de hoy: una tarjeta más del tablero, a todo
+   el ancho, con el mismo radio y borde que las de jugador. */
+.sabotage-banner {
+  flex: none; width: 100%; box-sizing: border-box;
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 12px; text-align: left; cursor: pointer;
+  border-radius: 14px; border: 1.5px solid var(--danger);
+  background: var(--panel-2);
+  background: color-mix(in srgb, var(--danger) 9%, var(--panel-2-solid));
+  color: var(--ink); font: inherit;
+}
+.sabotage-banner:active { transform: scale(0.99); }
+.sabotage-banner-icon {
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--danger-ink);
+  background: var(--danger);
+}
+.sabotage-banner-icon .icon { width: 24px; height: 24px; }
+.sabotage-banner-main {
+  flex: 1; min-width: 0; display: flex; flex-direction: column;
+  line-height: 1.15;
+}
+.sabotage-banner-main small {
+  color: var(--danger); font-weight: 800; font-size: 0.72rem;
+  letter-spacing: 0.09em; text-transform: uppercase;
+}
+.sabotage-banner-main strong {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: 1.22rem; line-height: 1.1;
+}
+.sabotage-banner-effect { color: var(--ink-soft); font-size: 0.92rem; }
+.sabotage-banner-more {
+  flex: none; display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 11px; border-radius: 999px;
+  border: 1.5px solid var(--danger); color: var(--danger);
+  font-weight: 800; font-size: 0.88rem; white-space: nowrap;
+}
+.sabotage-banner-more .icon { width: 18px; height: 18px; }
+@media (max-width: 560px) {
+  .sabotage-banner { gap: 10px; padding: 8px 10px; }
+  .sabotage-banner-icon { width: 40px; height: 40px; }
+  .sabotage-banner-main strong { font-size: 1.12rem; }
+  .sabotage-banner-effect { font-size: 0.86rem; }
+  .sabotage-banner-more { padding: 6px 8px; }
+  .sabotage-banner-more span { display: none; }
+}
+@media (max-height: 620px) {
+  .sabotage-banner { padding: 6px 10px; }
+  .sabotage-banner-icon { width: 36px; height: 36px; }
+  .sabotage-banner-main strong { font-size: 1.05rem; }
+  .sabotage-banner-effect { display: none; }
+}
+
+/* Amanecer: una luna por tarea que hacía falta. Hecha = círculo
+   lleno con su marca; faltante = luna vacía y apagada. */
+.dawn-tasks {
+  width: min(420px, 100%); box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 10px; padding: 16px 18px 14px; border-radius: 18px;
+  border: 1px solid rgba(245, 237, 217, 0.35);
+  background: rgba(10, 14, 32, 0.72); color: #f5edd9;
+}
+.dawn-tasks-moons {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+}
+.dawn-task {
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center; box-sizing: border-box;
+}
+.dawn-task .icon { width: 24px; height: 24px; }
+.dawn-task-done {
+  background: var(--accent); color: #2a1e05;
+  border: 1.5px solid var(--accent);
+}
+.dawn-task-done .icon { stroke-width: 2.6; }
+.dawn-task-missed {
+  border: 1.5px dashed rgba(245, 237, 217, 0.45);
+  color: rgba(245, 237, 217, 0.45);
+}
+.dawn-tasks-caption {
+  font-size: 1.02rem; font-weight: 700; text-align: center;
+  color: #e8dfc8;
+}
+
+/* Amanecer: el sabotaje, en la misma tarjeta que las tareas. */
+.dawn-sabotage {
+  margin: 0; width: min(420px, 100%); box-sizing: border-box;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: 18px; text-align: left;
+  border: 1.5px solid var(--danger); color: #f5edd9;
+  background: rgba(10, 14, 32, 0.72);
+}
+.dawn-sabotage-icon {
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--danger); color: var(--danger-ink);
+}
+.dawn-sabotage-icon .icon { width: 24px; height: 24px; }
+.dawn-sabotage-main {
+  flex: 1; min-width: 0; display: flex; flex-direction: column;
+  line-height: 1.15;
+}
+.dawn-sabotage-main small {
+  color: #f0a49c; font-weight: 800; font-size: 0.72rem;
+  letter-spacing: 0.09em; text-transform: uppercase;
+}
+.dawn-sabotage-main strong {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: 1.25rem; line-height: 1.1;
+}
+.dawn-sabotage-failed {
+  flex: none; padding: 5px 11px; border-radius: 999px;
+  border: 1.5px solid var(--accent); color: var(--accent);
+  font-weight: 800; font-size: 0.88rem; white-space: nowrap;
 }
