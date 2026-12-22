@@ -5481,6 +5481,279 @@
   #cardName{min-width:0}
   #cardAdminBadge{padding:3px 10px 3px 4px;font-size:11px}
   #cardAdminBadge .admin-badge-shield{width:19px;height:19px;font-size:11px}
+
+  /* ---------- v2.22.1: todos los botones de la tarjeta juntos ----------
+     Antes Saludar/Confeti/Silenciar iban arriba y Amigo/Postal/
+     Visitar abajo del todo, tras las estadísticas: tres filas de
+     botones y, con insignia ADMIN y textos largos, la ventana
+     recortaba la última fila. Ahora los seis viven en un solo
+     bloque (#cardActions) justo bajo el pollito, en dos filas de
+     tres (si algún botón se oculta —bot sin amigo ni postal, o
+     sin nido que visitar— los demás se reparten su hueco), y la
+     tarjeta se compacta según el alto de la pantalla para caber
+     entera sin scroll ni cortes en móvil y escritorio. */
+  #playerCard{padding:10px;
+    padding-bottom:max(10px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  #playerCard .modal-card{
+    width:min(520px,calc(100vw - 20px));max-width:520px;
+    max-height:calc(100dvh - 20px);
+    display:flex;flex-direction:column;overflow:hidden}
+  #playerCard .modal-head{padding:7px 13px;flex:none}
+  #playerCard .modal-head h2{font-size:20px}
+  #playerCard .modal-close{width:36px;height:36px}
+  /* Sin scroll en los tamaños normales; si una pantalla
+     diminuta no diera para todo, se puede desplazar en vez
+     de cortarse por abajo */
+  #playerCard .modal-body{padding:9px 12px 11px;overflow-y:auto;overflow-x:hidden;
+    scrollbar-width:none;min-height:0}
+  #playerCard .modal-body::-webkit-scrollbar{display:none}
+  #cardTop{padding:7px 12px;gap:10px;border-radius:18px}
+  #cardPreview{width:clamp(52px,10.5dvh,78px)}
+  #cardName{font-size:clamp(19px,3dvh,22px)}
+  #cardKind{font-size:12px;margin-top:1px}
+  #cardWearing,#cardPet{font-size:12px;margin-top:2px;line-height:1.28}
+  #cardMuteNote,#cardFriendNote{font-size:11.5px;margin-top:2px;line-height:1.28}
+  /* El bloque único de botones: dos filas de tres, todos juntos */
+  #cardActions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  #cardActions .big-btn{
+    flex:1 1 calc(33.333% - 5px);width:auto;min-width:0;
+    min-height:clamp(40px,6.2dvh,46px);padding:6px 4px;
+    font-size:clamp(12.5px,1.9dvh,14.5px);line-height:1.15;border-width:3px;
+    white-space:normal;overflow-wrap:break-word}
+  body.text-large #cardActions .big-btn{font-size:15px;min-height:48px}
+  #cardSocial{margin-top:1px}
+  #cardSocial .social-title{font-size:14px;margin-top:7px}
+  #cardSocial .social-stats{gap:5px;margin-top:5px}
+  #cardSocial .social-stat{padding:4px 9px;border-radius:12px;border-width:2.5px}
+  #cardSocial .social-stat small{font-size:10px;line-height:1.2}
+  #cardSocial .social-stat b{font-size:12.5px;line-height:1.2}
+  /* Pantallas bajas: todo un pelín más compacto, sin recortar */
+  @media (max-height:640px){
+    #cardPreview{width:clamp(46px,9dvh,60px)}
+    #cardTop{padding:6px 11px}
+    #cardName{font-size:18px}
+    #cardWearing,#cardPet{font-size:11.5px}
+    #cardActions .big-btn{min-height:38px;font-size:12.5px}
+    #cardSocial .social-title{font-size:13px;margin-top:6px}
+    #cardSocial .social-stat{padding:3px 8px}
+  }
+  /* Apaisado bajo: las estadísticas en cuatro columnas para
+     que la tarjeta siga cabiendo entera de un vistazo */
+  @media (max-height:520px){
+    #playerCard .modal-card{width:min(780px,calc(100vw - 20px));max-width:780px}
+    #playerCard .modal-head{padding:5px 12px}
+    #playerCard .modal-head h2{font-size:18px}
+    #playerCard .modal-close{width:32px;height:32px}
+    #playerCard .modal-body{padding:7px 11px 9px}
+    #cardPreview{width:44px}
+    #cardActions{margin-top:6px;gap:6px}
+    #cardActions .big-btn{min-height:36px}
+    #cardSocial .social-stats{grid-template-columns:repeat(4,1fr)}
+    #cardSocial .social-stat small{font-size:9.5px}
+    #cardSocial .social-stat b{font-size:11.5px;white-space:normal}
+    #cardTop{padding:5px 11px}
+    #cardSocial .social-title{margin-top:5px}
+    #cardSocial .social-stat{padding:2px 8px}
+    #playerCard .modal-body{padding-bottom:7px}
+  }
+  /* Móviles muy pequeños: pollito, textos y botones un pelín
+     menores para que quepa todo sin cortarse */
+  @media (max-width:340px){
+    #cardPreview{width:40px}
+    #cardTop{gap:8px;padding:6px 10px}
+    #cardName{font-size:17px}
+    #cardKind,#cardWearing,#cardPet{font-size:11px}
+    #cardMuteNote,#cardFriendNote{font-size:10.5px}
+    #cardActions .big-btn{min-height:36px;font-size:11.5px;padding:5px 3px}
+    #cardSocial .social-title{font-size:12.5px;margin-top:5px}
+    #cardSocial .social-stat{padding:3px 7px}
+    #cardSocial .social-stat small{font-size:9.5px}
+    #cardSocial .social-stat b{font-size:11px}
+  }
+
+  /* ---------- v2.22.1: pulido de fluidez y gráficos ----------
+     Misma versión, sin tocar guardados ni protocolo: giros que
+     se deslizan en vez de saltar, patitas animadas por CSS (sin
+     redibujar el pollito a cada paso), parpadeo y respiración
+     en reposo, ventanas que entran con un muelle suave, viñeta
+     de luz sobre la sala y el borrador visual del pollito nuevo
+     en Ajustes (no aplicado al juego). Todo respeta el ajuste
+     de animaciones y «prefers-reduced-motion». */
+  /* Luz de la sala: viñeta suave y brillo arriba, sobre el
+     escenario y los pollitos pero bajo carteles y botones */
+  #stage::after{content:"";position:absolute;inset:0;z-index:46;pointer-events:none;
+    border-radius:inherit;
+    background:
+      linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,0) 26%),
+      radial-gradient(118% 92% at 50% 42%,rgba(23,63,95,0) 62%,rgba(23,63,95,.16) 100%)}
+  /* Fundido breve al cambiar de sala */
+  #zoneFade{position:absolute;inset:0;z-index:47;pointer-events:none;opacity:0;
+    background:radial-gradient(90% 80% at 50% 45%,rgba(255,255,255,.85),rgba(190,225,250,.55) 70%,rgba(140,195,240,.35))}
+  /* El giro lo suaviza el bucle (escala X amortiguada): fuera
+     la transición CSS, que perseguía cada fotograma con retraso */
+  .actor .flip{transition:none;will-change:transform}
+  .actor .chick{transition:transform .3s cubic-bezier(.2,1.35,.4,1)}
+  .actor .wing{transition:transform .28s ease}
+  .actor .shadow{width:78%;height:16px;
+    background:radial-gradient(ellipse,rgba(23,63,95,.34),rgba(23,63,95,.12) 55%,transparent 72%)}
+  .actor.walking .shadow{animation:shadowPulse .36s ease-in-out infinite}
+  @keyframes shadowPulse{0%,100%{transform:translateX(-50%) scaleX(1);opacity:1}
+    25%,75%{transform:translateX(-50%) scaleX(.88);opacity:.82}}
+  /* Andar: balanceo con dos botecitos por ciclo, como un
+     pingüino de verdad, y patitas que suben alternas por CSS */
+  @keyframes waddle{
+    0%{transform:rotate(-5deg) translateY(0) scaleY(.995)}
+    25%{transform:rotate(0deg) translateY(-3.4%) scaleY(1.012)}
+    50%{transform:rotate(5deg) translateY(0) scaleY(.995)}
+    75%{transform:rotate(0deg) translateY(-3.4%) scaleY(1.012)}
+    100%{transform:rotate(-5deg) translateY(0) scaleY(.995)}}
+  .actor.walking .foot-l{animation:footStep .36s ease-in-out infinite}
+  .actor.walking .foot-r{animation:footStep .36s ease-in-out -.18s infinite}
+  @keyframes footStep{0%,100%{transform:translateY(0) rotate(0deg)}
+    50%{transform:translateY(-6.5px) rotate(-5deg)}}
+  /* En reposo respira y parpadea, cada pollito a su ritmo */
+  .actor:not(.walking):not(.skating):not(.sitting):not(.dancing):not(.waving):not(.laughing):not(.snow-hit) .chick{
+    animation:idleBreathe 2.9s ease-in-out infinite;animation-delay:var(--idle-delay,0s)}
+  @keyframes idleBreathe{0%,100%{transform:translateY(0) scaleY(1)}
+    50%{transform:translateY(-1.1%) scaleY(1.014)}}
+  .actor .eye-l,.actor .eye-r,.actor .pupil-l,.actor .pupil-r,
+  #preview .eye-l,#preview .eye-r,#preview .pupil-l,#preview .pupil-r,
+  #profilePreview .eye-l,#profilePreview .eye-r,#profilePreview .pupil-l,#profilePreview .pupil-r,
+  #cardPreview .eye-l,#cardPreview .eye-r,#cardPreview .pupil-l,#cardPreview .pupil-r{
+    transform-box:fill-box;transform-origin:50% 50%;
+    animation:chickBlink 4.9s ease-in-out infinite;animation-delay:var(--idle-delay,0s)}
+  @keyframes chickBlink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.07)}97%{transform:scaleY(1)}}
+  /* Bailar, saludar y reír con rebote elástico */
+  @keyframes dance{
+    0%{transform:rotate(-10deg) translateY(0) scale(1.02,.97)}
+    25%{transform:rotate(0deg) translateY(-10%) scale(.98,1.035)}
+    50%{transform:rotate(10deg) translateY(0) scale(1.02,.97)}
+    75%{transform:rotate(0deg) translateY(-10%) scale(.98,1.035)}
+    100%{transform:rotate(-10deg) translateY(0) scale(1.02,.97)}}
+  .actor.waving .chick{animation:waveBob .42s ease-in-out 4}
+  @keyframes waveBob{0%,100%{transform:rotate(2.5deg) translateY(0)}
+    50%{transform:rotate(-2.5deg) translateY(-3.5%)}}
+  @keyframes laugh{0%,100%{transform:rotate(-4deg) translateY(0) scaleY(.99)}
+    50%{transform:rotate(4deg) translateY(-3.8%) scaleY(1.015)}}
+  @keyframes skateGlide{0%,100%{transform:rotate(-3.5deg) translateY(0)}
+    50%{transform:rotate(3.5deg) translateY(-2.8%)}}
+  /* Bocadillos con muelle al aparecer */
+  .actor .bubble,.pet-actor .pet-bubble{
+    transition:opacity .16s ease,transform .26s cubic-bezier(.2,1.55,.4,1)}
+  /* Mascotas: trote con botecito, patitas por CSS, búho que
+     aletea de verdad y pingüino que se balancea al deslizarse */
+  .pet-actor .pet-body{transition:transform .3s cubic-bezier(.2,1.35,.4,1)}
+  @keyframes petTrot{0%,100%{transform:rotate(-3deg) translateY(0)}
+    25%{transform:rotate(0deg) translateY(-4.6%)}
+    50%{transform:rotate(3deg) translateY(0)}
+    75%{transform:rotate(0deg) translateY(-4.6%)}}
+  .pet-actor.walking .paw-l{animation:pawStep .3s ease-in-out infinite}
+  .pet-actor.walking .paw-r{animation:pawStep .3s ease-in-out -.15s infinite}
+  .pet-actor .paw-l,.pet-actor .paw-r{transform-box:fill-box;transform-origin:50% 50%}
+  @keyframes pawStep{0%,100%{transform:translateY(0)}50%{transform:translateY(-4.5px)}}
+  .pet-actor .owl-wing-l,.pet-actor .owl-wing-r{transform-box:fill-box}
+  .pet-actor .owl-wing-l{transform-origin:88% 72%}
+  .pet-actor .owl-wing-r{transform-origin:12% 72%}
+  .pet-actor.flying.walking .owl-wing-l{animation:owlFlapL .46s ease-in-out infinite}
+  .pet-actor.flying.walking .owl-wing-r{animation:owlFlapR .46s ease-in-out infinite}
+  @keyframes owlFlapL{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-24deg)}}
+  @keyframes owlFlapR{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(24deg)}}
+  .pet-actor .penguin-tilt{transform-box:fill-box;transform-origin:50% 64%}
+  .pet-actor.sliding.walking .penguin-tilt{animation:penguinSlide .55s ease-in-out infinite}
+  @keyframes penguinSlide{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(7deg)}}
+  /* Ventanas: entran con un muelle suave y el fondo se funde
+     (las apps del PioMóvil conservan su entrada de siempre) */
+  .modal-wrap.show:not(.in-phone),#help.show,#shop.show{animation:backdropIn .24s ease}
+  @keyframes backdropIn{from{background-color:rgba(15,55,95,0)}}
+  .modal-wrap.show:not(.in-phone) .modal-card,
+  #help.show #helpCard,#shop.show #shopCard{
+    animation:modalIn .34s cubic-bezier(.2,1.35,.35,1)}
+  @keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.955)}
+    to{opacity:1;transform:none}}
+  /* Botones que responden suaves al tacto */
+  .big-btn,.action-btn,.zone-btn,.icon-btn,.profile-btn,.shop-btn,.games-btn,
+  .quick-chip,.app-btn,.modal-close,.setting-toggle,.sign{
+    transition:transform .13s ease,box-shadow .13s ease,filter .13s ease}
+  @media (hover:hover){
+    .big-btn:hover,.action-btn:hover,.quick-chip:hover,.app-btn:hover{filter:brightness(1.045)}
+  }
+  /* Carrera: los corredores se deslizan entre actualización y
+     actualización en vez de saltar veinte veces por segundo */
+  .lane .runner{transition:left .075s linear;will-change:left}
+  /* Agua con onditas elípticas, como en la superficie */
+  @keyframes pondRipple{0%{transform:scale(.5,.34);opacity:.9}
+    100%{transform:scale(1.45,1.02);opacity:0}}
+  @keyframes basinRipple{0%{transform:scale(.55,.4);opacity:.85}
+    100%{transform:scale(1.12,.86);opacity:0}}
+  /* ---------- Borradores visuales del pollito (Ajustes) ----------
+     Solo una hoja de comparación: no se aplica al juego, ni al
+     multijugador, ni se guarda nada. */
+  .draft-box{margin-top:16px;padding:13px 14px;border:3px dashed #b388e6;
+    border-radius:20px;background:linear-gradient(#faf5ff,#f1e9fd)}
+  .draft-box h3{font-family:"Fredoka",sans-serif;color:#5b3d8a;margin:0 0 3px;font-size:19px}
+  .draft-note{font-size:13px;font-weight:800;color:#6d5a8a;line-height:1.45;margin:0 0 10px}
+  .draft-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .draft-fig{margin:0;padding:10px 8px 8px;border:3px solid #d9c8f5;border-radius:16px;
+    background:linear-gradient(#eaf5ff 58%,#ffffff 58.5%);text-align:center}
+  .draft-fig figcaption{font-family:"Fredoka",sans-serif;font-weight:700;font-size:13.5px;
+    color:#5b3d8a;margin-top:5px;line-height:1.25}
+  .draft-art{width:min(118px,32vw);margin:0 auto}
+  .draft-art svg{width:100%;height:auto;display:block;overflow:visible}
+  /* El de ahora, para comparar con los tres borradores */
+  .draft-current{display:flex;align-items:center;gap:12px;margin-top:11px;
+    padding:9px 12px;border:3px solid #bcd9f5;border-radius:16px;
+    background:linear-gradient(#eaf5ff 58%,#ffffff 58.5%)}
+  .draft-current .draft-art{width:min(84px,24vw);flex:none;margin:0}
+  .draft-current b{font-family:"Fredoka",sans-serif;color:#17507e;font-size:16px}
+  .draft-current p{margin:2px 0 0;font-size:12.5px;font-weight:800;
+    color:#4d6f8f;line-height:1.4}
+  /* Cada borrador: su cabecera con chip «no aplicado» y sus
+     tres vistas (frente, espaldas, caminando) en una fila */
+  .draft-section{margin-top:15px;padding-top:13px;
+    border-top:2px dashed #d9c8f5}
+  .draft-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .draft-chip{font-family:"Fredoka",sans-serif;font-weight:700;font-size:11.5px;
+    color:#fff;background:#9b72cf;border:2px solid #6d4fa1;border-radius:999px;
+    padding:2px 9px;letter-spacing:.02em}
+  .draft-chip-current{background:#2e9e5b;border-color:#1f7a44}
+  .draft-name{font-family:"Fredoka",sans-serif;font-weight:700;font-size:17px;
+    color:#5b3d8a}
+  .draft-desc{font-size:12.5px;font-weight:800;color:#6d5a8a;
+    line-height:1.45;margin:5px 0 9px}
+  .draft-grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .draft-grid3 .draft-fig{padding:8px 4px 7px;min-width:0}
+  .draft-grid3 .draft-art{width:100%;max-width:90px}
+  .draft-grid3 .draft-fig figcaption{font-size:12px}
+  .draft-walking{animation:waddle .42s ease-in-out infinite}
+  /* El aletitas camina balanceándose de lado a lado;
+     la campanita, a botecitos como una campana */
+  .draft-walking2{transform-origin:50% 94%;
+    animation:draftWaddle .46s ease-in-out infinite}
+  @keyframes draftWaddle{0%,100%{transform:rotate(-5deg) translateY(0)}
+    50%{transform:rotate(5deg) translateY(-1.5%)}}
+  .draft-walking3{transform-origin:50% 94%;
+    animation:draftHop .4s ease-in-out infinite}
+  @keyframes draftHop{0%,100%{transform:translateY(0) rotate(-2.5deg) scale(1.02,.97)}
+    50%{transform:translateY(-5%) rotate(2.5deg) scale(.98,1.03)}}
+  .draft-walking .draft-foot-l,.draft-walking2 .draft-foot-l,
+  .draft-walking3 .draft-foot-l{animation:footStep .42s ease-in-out infinite}
+  .draft-walking .draft-foot-r,.draft-walking2 .draft-foot-r,
+  .draft-walking3 .draft-foot-r{animation:footStep .42s ease-in-out -.21s infinite}
+  .draft-foot-l,.draft-foot-r{transform-box:fill-box;transform-origin:50% 50%}
+  .draft-eye{transform-box:fill-box;transform-origin:50% 50%;
+    animation:chickBlink 4.4s ease-in-out infinite}
+  @media (max-width:420px){.draft-grid{gap:8px}.draft-art{width:min(102px,34vw)}}
+  @media (prefers-reduced-motion:reduce){
+    .actor .chick,.actor .wing,.pet-actor .pet-body{transition:none}
+    .actor:not(.walking):not(.sitting) .chick,
+    .actor .eye-l,.actor .eye-r,.actor .pupil-l,.actor .pupil-r,
+    .actor.walking .shadow,.actor.walking .foot-l,.actor.walking .foot-r,
+    .pet-actor.walking .paw-l,.pet-actor.walking .paw-r,
+    .pet-actor.flying.walking .owl-wing-l,.pet-actor.flying.walking .owl-wing-r,
+    .pet-actor.sliding.walking .penguin-tilt,
+    .modal-wrap.show:not(.in-phone) .modal-card,
+    .draft-walking,.draft-walking2,.draft-walking3,.draft-eye{animation:none!important}
+  }
 </style>
 </head>
 <body>
@@ -5533,6 +5806,7 @@
     <div id="actors"></div>
     <div id="particles"></div>
     <canvas id="fxCanvas" aria-hidden="true"></canvas>
+    <div id="zoneFade" aria-hidden="true"></div>
     <div id="zoneSign">Plaza central</div>
     <button id="snowBtn" class="world-chip" type="button" aria-pressed="false" title="Guerra de bolas de nieve: actívala y toca cualquier sitio para lanzar ahí; tu pollito se queda quieto" style="display:none">☃️ Bolas</button>
     <button id="stallBtn" type="button" aria-label="Entrar en la Tienda" title="Entrar en la Tienda" style="display:none"></button>
@@ -5813,6 +6087,83 @@
         </div>
         <p class="backup-msg" id="backupMsg" role="status" aria-live="polite"></p>
       </section>
+      <section class="draft-box" aria-labelledby="draftTitle">
+        <h3 id="draftTitle">🎨 Borradores visuales del pollito</h3>
+        <p class="draft-note"><b>El aletitas ya es el pollito del juego</b>, en toda la isla. El brote y La campanita quedan aquí como borradores sin aplicar, por si algún día. Se pintan con tu color de plumas.</p>
+        <button class="big-btn blue" id="draftToggleBtn" type="button" aria-expanded="false" aria-controls="draftPanel">Ver el borrador</button>
+        <div id="draftPanel" hidden>
+          <div class="draft-current">
+            <div class="draft-art" id="draftCurrent" aria-hidden="true"></div>
+            <div>
+              <b>El de ahora: El aletitas</b>
+              <p>El pollito del juego, con tu color y tu ropa, para comparar con los borradores.</p>
+            </div>
+          </div>
+          <div class="draft-section">
+            <div class="draft-head">
+              <span class="draft-chip">Borrador 1 · no aplicado</span>
+              <span class="draft-name">El brote</span>
+            </div>
+            <p class="draft-desc">Más redondito y suave: cabeza y cuerpo en una sola gota, mechón como un brote, ojos más grandes con doble brillo, alitas con plumas en capas y barriga en forma de corazón.</p>
+            <div class="draft-grid draft-grid3">
+              <figure class="draft-fig">
+                <div class="draft-art" id="draftFront" aria-hidden="true"></div>
+                <figcaption>De frente</figcaption>
+              </figure>
+              <figure class="draft-fig">
+                <div class="draft-art" id="draftBack" aria-hidden="true"></div>
+                <figcaption>De espaldas</figcaption>
+              </figure>
+              <figure class="draft-fig">
+                <div class="draft-art draft-walking" id="draftWalk" aria-hidden="true"></div>
+                <figcaption>Caminando</figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="draft-section">
+            <div class="draft-head">
+              <span class="draft-chip draft-chip-current">Diseño actual ✓</span>
+              <span class="draft-name">El aletitas</span>
+            </div>
+            <p class="draft-desc">Redondo y de silueta clara: ojos grandes, barriga ovalada amplia y aletas largas bien separadas del cuerpo, como manitas, para que la ropa se lea de un vistazo. Pollito despeinado: dos plumas cruzadas en la coronilla y pico pequeñito. Camina balanceándose de lado a lado. Es el pollito que llevas ahora en toda la isla, con tu ropa ajustada al cuerpo nuevo.</p>
+            <div class="draft-grid draft-grid3">
+              <figure class="draft-fig">
+                <div class="draft-art" id="draft2Front" aria-hidden="true"></div>
+                <figcaption>De frente</figcaption>
+              </figure>
+              <figure class="draft-fig">
+                <div class="draft-art" id="draft2Back" aria-hidden="true"></div>
+                <figcaption>De espaldas</figcaption>
+              </figure>
+              <figure class="draft-fig">
+                <div class="draft-art draft-walking2" id="draft2Walk" aria-hidden="true"></div>
+                <figcaption>Caminando</figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="draft-section">
+            <div class="draft-head">
+              <span class="draft-chip">Borrador 3 · no aplicado</span>
+              <span class="draft-name">La campanita</span>
+            </div>
+            <p class="draft-desc">Silueta de campana, redonda por arriba y ancha por abajo: flequillo despeinado en zigzag, ojos grandes, pico ancho de sonrisa y aletitas cortas levantadas como manitas saludando. La barriga baja y amplia deja sitio de sobra para jerseys y bufandas. Camina a botecitos, como una campana.</p>
+            <div class="draft-grid draft-grid3">
+              <figure class="draft-fig">
+                <div class="draft-art" id="draft3Front" aria-hidden="true"></div>
+                <figcaption>De frente</figcaption>
+              </figure>
+              <figure class="draft-fig">
+                <div class="draft-art" id="draft3Back" aria-hidden="true"></div>
+                <figcaption>De espaldas</figcaption>
+              </figure>
+              <figure class="draft-fig">
+                <div class="draft-art draft-walking3" id="draft3Walk" aria-hidden="true"></div>
+                <figcaption>Caminando</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
       <div id="adminBox">
         <button id="adminToggleBtn" type="button" aria-expanded="false" aria-controls="adminPanel">🔧 Modo admin</button>
         <div id="adminPanel" hidden>
@@ -5851,17 +6202,17 @@
           <p id="cardFriendNote"></p>
         </div>
       </div>
-      <div id="cardQuick">
+      <!-- Todos los botones juntos en un solo bloque, en dos
+           filas de tres; las estadísticas van debajo -->
+      <div id="cardActions">
         <button class="big-btn blue" id="cardWaveBtn" type="button"><span class="ico" data-icon="hand" aria-hidden="true"></span> Saludar</button>
         <button class="big-btn" id="cardConfettiBtn" type="button">🎉 Confeti</button>
         <button class="big-btn mute" id="cardMuteBtn" type="button" aria-pressed="false">🔇 Silenciar</button>
-      </div>
-      <div id="cardSocial" aria-label="Datos sociales"></div>
-      <div id="cardBtns">
         <button class="big-btn" id="cardFriendBtn" type="button" aria-pressed="false">⭐ Añadir amigo</button>
         <button class="big-btn blue" id="cardPostBtn" type="button">💌 Enviar postal</button>
         <button class="big-btn blue" id="cardVisitBtn" type="button" style="display:none">🏠 Visitar su nido</button>
       </div>
+      <div id="cardSocial" aria-label="Datos sociales"></div>
     </div>
   </div>
 </div>
@@ -6692,8 +7043,8 @@ var store = {
    El número de versión se ve en la entrada y en el menú, y el
    registro de cambios cuenta qué trae cada versión: así siempre
    sabes si tu navegador cargó la última o una guardada en caché. */
-var VERSION = "2.22.0";
-var VERSION_NAME = "Insignia ADMIN y Volver en Ajustes";
+var VERSION = "2.22.1";
+var VERSION_NAME = "El aletitas: nuevo pollito y todo más suave";
 function versionAtLeast(v, major, minor) {
   var m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v || ""));
   if (!m) return false;
@@ -6711,7 +7062,13 @@ function versionAtLeastPatch(v, major, minor, patch) {
     (b === minor && c >= patch)));
 }
 var CHANGELOG = [
-  { version: "2.22.0", date: "22 de diciembre de 2026", name: VERSION_NAME, items: [
+  { version: "2.22.1", date: "22 de diciembre de 2026", name: VERSION_NAME, items: [
+    ["✨ Todo más suave", "La isla se mueve con mantequilla: tu pollito, los bots, los demás jugadores y las mascotas arrancan, giran y frenan sin tirones; caminar, bailar, saludar y sentarse tienen rebote elástico; en reposo los pollitos respiran y parpadean; el tiovivo arranca y frena poco a poco con los caballitos de perfil en los lados; nieva en todo el exterior con viento a rachas; cambiar de sala entra con un fundido y las ventanas se abren con un muelle suave. Y rinde mejor en el móvil: ya no se redibuja el pollito a cada paso."],
+    ["🐣 Nuevo pollito: El aletitas", "Tu pollito estrena diseño en toda la isla: redondo y de silueta clara, ojos grandes, barriga amplia, dos plumas cruzadas en la coronilla y aletas largas como manitas que se ven siempre, de frente y de espaldas. Tu ropa, tus colores y tu partida siguen igual: todo se ajusta al cuerpo nuevo. En Ajustes quedan El brote y La campanita como borradores sin aplicar."],
+    ["🐣 Tarjeta de jugador", "Todos los botones van juntos en un mismo bloque, bien ajustados: Saludar, Confeti y Silenciar arriba, y Amigo, Enviar postal y Visitar su nido justo debajo. La tarjeta cabe entera sin que se corte nada por abajo, en móvil y en escritorio."],
+    ["🏠 Nido de un amigo", "Al visitar el nido de otro pollito se ve su nido de verdad: su estilo (también los de lujo y especiales), sus muebles, sus colores y sus mascotas en casa. Si su nido es privado y sois amigos, entras con su llave y se sigue viendo entero; si no sois amigos, te avisa y no entras."]
+  ] },
+  { version: "2.22.0", date: "22 de diciembre de 2026", name: "Insignia ADMIN y Volver en Ajustes", items: [
     ["🛡️ Insignia ADMIN", "Con el modo admin activo, tu insignia se ve bonita y bien puesta en «Mi pollito» y también en tu tarjeta de jugador cuando otro pollito la mira. Al desactivar el modo admin, la insignia desaparece también para los demás."],
     ["⚙️ Ajustes con Volver", "La app Ajustes lleva su botón ← Volver como las demás apps del PioMóvil, sin perder su ✕."]
   ] },
@@ -7856,8 +8213,8 @@ function starPoints(cx, cy, rOut, rIn) {
    manga y se ve entera, igual que lo de las manos. */
 function garmentPath(back) {
   return back
-    ? "M29 68 Q60 76 91 68 C97 79 99 96 93 110 C86 120 74 125 60 125 C46 125 34 120 27 110 C21 96 23 79 29 68 Z"
-    : "M29 70 Q60 83 91 70 C97 81 99 97 93 110 C86 120 74 125 60 125 C46 125 34 120 27 110 C21 97 23 81 29 70 Z";
+    ? "M30 67 Q60 75 90 67 C95 78 97 95 91 110 C84 120 74 125 60 125 C46 125 36 120 29 110 C23 95 25 78 30 67 Z"
+    : "M30 69 Q60 82 90 69 C95 80 97 96 91 110 C84 120 74 125 60 125 C46 125 36 120 29 110 C23 96 25 80 30 69 Z";
 }
 function garmentHem(fill) {
   return '<path d="M28.5 108.5 Q60 119 91.5 108.5 C88 116.5 79 122 68 124.3 Q60 121.5 52 124.3 C41 122 32 116.5 28.5 108.5 Z" fill="' + fill + '"/>';
@@ -8104,14 +8461,15 @@ function bodySleevesSVG(id) {
       cols = [season.c1, shadeHex(season.c1, 0.75)];
   }
   if (!cols) return "";
-  /* Manga corta en el hombro: asoma por fuera del cuerpo y la
-     aleta (dibujada después) sale de ella sin quedar tapada */
-  return '<path d="M36 65 C27.5 65.5 20.5 72.5 19.5 81.5 C24 87 31.5 86.5 35 81 C37.5 75.5 37.8 69.5 36 65 Z" fill="' + cols[0] +
+  /* Manga corta sobre el hombro de la aleta larga: se dibuja
+     tras las aletas y la aleta sale de la manga, entera y
+     visible por debajo, de frente y de espaldas */
+  return '<path d="M35 56 C25.5 54.5 16.5 62 15 72.5 C20.5 79 29.5 78.5 33.5 72.5 C36.5 67 37 60.5 35 56 Z" fill="' + cols[0] +
     '" stroke="' + INK + '" stroke-width="3.1" stroke-linejoin="round"/>' +
-    '<path d="M84 65 C92.5 65.5 99.5 72.5 100.5 81.5 C96 87 88.5 86.5 85 81 C82.5 75.5 82.2 69.5 84 65 Z" fill="' + cols[0] +
+    '<path d="M85 56 C94.5 54.5 103.5 62 105 72.5 C99.5 79 90.5 78.5 86.5 72.5 C83.5 67 83 60.5 85 56 Z" fill="' + cols[0] +
     '" stroke="' + INK + '" stroke-width="3.1" stroke-linejoin="round"/>' +
-    '<path d="M20.5 79.5 Q27 85 34 81.5 L35 86 Q28 90 21.5 84.5 Z" fill="' + cols[1] + '"/>' +
-    '<path d="M99.5 79.5 Q93 85 86 81.5 L85 86 Q92 90 98.5 84.5 Z" fill="' + cols[1] + '"/>';
+    '<path d="M16 70.5 Q24 77.5 32.5 73.5 L33.5 78 Q25.5 82 17.5 76 Z" fill="' + cols[1] + '"/>' +
+    '<path d="M104 70.5 Q96 77.5 87.5 73.5 L86.5 78 Q94.5 82 102.5 76 Z" fill="' + cols[1] + '"/>';
 }
 
 /* ---------- Manos (ranura «hands», v2.14.0) ----------
@@ -8395,29 +8753,34 @@ function chickSVG(colorId, accsInput, back, frame) {
      van aquí: se dibujan luego enteras sobre la espalda, que
      detrás del cuerpo solo asomaban las puntitas. */
   if (!(back && isWingBack(accs.back))) s += backBehindSVG(accs.back, back);
-  /* Colita de espaldas */
+  /* Colita corta de tres puntas de espaldas */
   if (back) {
-    s += '<path d="M44 116 Q38 132 30 134 Q44 130 50 122 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
-      '<path d="M76 116 Q82 132 90 134 Q76 130 70 122 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
-      '<path d="M60 120 Q60 134 52 136 Q60 128 68 136 Q60 134 60 120 Z" fill="' + dark + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+    s += '<path d="M47 113 L40 130 L53 121 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M73 113 L80 130 L67 121 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M60 116 L53 132 L67 132 Z" fill="' + dark + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
   }
-  /* Patitas naranjas */
-  s += '<ellipse class="foot-l" cx="43" cy="' + footL + '" rx="16" ry="7" fill="#f28c28" stroke="' + INK + '" stroke-width="3"/>' +
-    '<ellipse class="foot-r" cx="77" cy="' + footR + '" rx="16" ry="7" fill="#f28c28" stroke="' + INK + '" stroke-width="3"/>' +
-    '<path d="M36 ' + (footL + 1) + ' h14 M70 ' + (footR + 1) + ' h14" stroke="#c96a12" stroke-width="2.4" stroke-linecap="round"/>';
-  /* Mechón despeinado de plumas, la seña de identidad */
-  s += '<ellipse cx="46" cy="17" rx="6.5" ry="15" transform="rotate(-26 46 17)" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3"/>' +
-    '<ellipse cx="60" cy="12" rx="7" ry="16" transform="rotate(-4 60 12)" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3"/>' +
-    '<ellipse cx="74" cy="17" rx="6.5" ry="15" transform="rotate(24 74 17)" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3"/>';
-  /* Cuerpo ovalado y regordete */
-  s += '<path d="M60 27 C86 27 102 51 102 80 C102 109 84 125 60 125 C36 125 18 109 18 80 C18 51 34 27 60 27 Z" ' +
+  /* Patitas naranjas anchas y separadas, con deditos */
+  s += '<ellipse class="foot-l" cx="40" cy="' + footL + '" rx="16" ry="6.5" fill="#f28c28" stroke="' + INK + '" stroke-width="3"/>' +
+    '<ellipse class="foot-r" cx="80" cy="' + footR + '" rx="16" ry="6.5" fill="#f28c28" stroke="' + INK + '" stroke-width="3"/>' +
+    '<path d="M33 ' + (footL - 2) + ' v4 M40 ' + (footL - 2.5) + ' v4.5 M73 ' + (footR - 2) + ' v4 M80 ' + (footR - 2.5) + ' v4.5" stroke="#c96a12" stroke-width="2.3" stroke-linecap="round"/>';
+  /* Dos plumas cruzadas en la coronilla: despeinado marca Pio */
+  s += '<path d="M55 27 C46 19 43 9 47 2 C55 7 58 17 57.5 27 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M65 27 C74 19 77 9 73 2 C65 7 62 17 62.5 27 Z" fill="' + dark + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+  /* Cuerpo redondo y legible: cabeza y torso en una pieza */
+  s += '<path d="M60 25 C86 25 99 48 98.5 78 C98 107 84 125 60 125 C36 125 22 107 21.5 78 C21 48 34 25 60 25 Z" ' +
     'fill="' + c.body + '" stroke="' + INK + '" stroke-width="3.8" stroke-linejoin="round"/>';
+  /* Brillo suave arriba a la izquierda: se lee redondito */
+  s += '<ellipse cx="40" cy="48" rx="14" ry="23" transform="rotate(-17 40 48)" fill="#ffffff" opacity=".18"/>';
   if (!back) {
-    s += '<ellipse cx="60" cy="94" rx="27" ry="29" fill="' + c.belly + '"/>';
+    /* Barriga ovalada amplia: ahí la ropa se lee clarísima */
+    s += '<ellipse cx="60" cy="97" rx="25" ry="25" fill="' + c.belly + '"/>' +
+      '<ellipse cx="60" cy="116" rx="18" ry="7.5" fill="' + dark + '" opacity=".10"/>';
   } else {
-    /* Plumas de la espalda */
-    s += '<path d="M40 66 Q60 76 80 66 M38 84 Q60 95 82 84 M42 101 Q60 110 78 101" fill="none" stroke="' + dark +
-      '" stroke-width="3.2" stroke-linecap="round" opacity=".65"/>';
+    /* Espalda limpia con filas de plumitas */
+    s += '<path d="M36 54 Q44 62 52 54 Q60 62 68 54 Q76 62 84 54 ' +
+      'M33 71 Q42 79 51 71 Q60 79 69 71 Q78 79 87 71 ' +
+      'M36 88 Q44 96 52 88 Q60 96 68 88 Q76 96 84 88" fill="none" stroke="' + dark +
+      '" stroke-width="3" stroke-linecap="round" opacity=".5"/>';
   }
   /* Ropa del cuerpo sobre el torso (bajo alitas, bufanda y
      cara) y, de espaldas, el objeto de espalda entero sobre
@@ -8430,15 +8793,16 @@ function chickSVG(colorId, accsInput, back, frame) {
      alitas, lo de las manos y la bufanda: de espaldas queda
      SOBRE la espalda y nada le cruza por encima como si
      estuviera en el pecho. */
-  /* LAS DOS alitas, sobre el cuerpo y bien visibles siempre:
-     de frente y de espaldas, quieto, caminando, saludando (una
-     saluda y la otra se ve), bailando, sentado y con accesorios.
-     Van tras la mochila de espaldas y antes de bufanda y cara. */
-  /* Mangas cortas detrás de las aletas: la aleta sale de la manga */
+  /* LAS DOS aletas largas de «El aletitas», fuera de la
+     silueta como manitas y bien visibles siempre: de frente
+     y de espaldas, quieto, caminando, saludando (una saluda
+     y la otra se ve), bailando, sentado, riendo y con
+     cualquier accesorio. Giran desde el hombro (ver .wing). */
+  s += '<path class="wing wing-l" d="M31 58 C16 64 7 84 10.5 106 C12 115.5 20.5 116 25.5 107 C33 93 35.5 72 34.5 61 C34.2 58.4 32.6 57.3 31 58 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>';
+  s += '<path class="wing wing-r" d="M89 58 C104 64 113 84 109.5 106 C108 115.5 99.5 116 94.5 107 C87 93 84.5 72 85.5 61 C85.8 58.4 87.4 57.3 89 58 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
+    '<path d="M17 82 Q22 90 27 88 M103 82 Q98 90 93 88" fill="none" stroke="' + dark + '" stroke-width="2.8" stroke-linecap="round" opacity=".75"/>';
+  /* Mangas cortas sobre el hombro de cada aleta */
   s += bodySleevesSVG(accs.body);
-  s += '<path class="wing wing-l" d="M31 68 C16 74 8 94 12 112 C13.5 119 20 121 25 116 C33 108 36 88 34 74 C33.4 69.5 33 67.4 31 68 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>';
-  s += '<path class="wing wing-r" d="M89 68 C104 74 112 94 108 112 C106.5 119 100 121 95 116 C87 108 84 88 86 74 C86.6 69.5 87 67.4 89 68 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
-    '<path d="M24 82 C20 92 19 102 21 110 M96 82 C100 92 101 102 99 110" fill="none" stroke="' + dark + '" stroke-width="2.8" stroke-linecap="round" opacity=".7"/>';
   /* Lo de las manos va DELANTE de la punta de la aleta
      derecha, como agarrado en la manita, y gira con ella
      (ver .hand-item); tras la aleta quedaba tapado */
@@ -8448,17 +8812,18 @@ function chickSVG(colorId, accsInput, back, frame) {
     s += backOverSVG(accs.back, false);
   }
   if (!back) {
-    /* Ojos grandes, mofletes y pico */
-    s += '<ellipse cx="34" cy="73" rx="7.5" ry="4.6" fill="#ff9db8" opacity=".6"/>' +
-      '<ellipse cx="86" cy="73" rx="7.5" ry="4.6" fill="#ff9db8" opacity=".6"/>' +
-      '<ellipse cx="46" cy="57" rx="10.5" ry="13.5" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
-      '<ellipse cx="74" cy="57" rx="10.5" ry="13.5" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
-      '<circle cx="47.5" cy="60" r="5.2" fill="' + INK + '"/><circle cx="75.5" cy="60" r="5.2" fill="' + INK + '"/>' +
-      '<circle cx="49.3" cy="57.8" r="1.9" fill="#fff"/><circle cx="77.3" cy="57.8" r="1.9" fill="#fff"/>' +
-      '<path d="M47 70 Q60 63 73 70 Q71 83 60 85 Q49 83 47 70 Z" fill="#f59e0b" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>' +
-      '<path d="M50 74.5 Q60 78 70 74.5" fill="none" stroke="#c96a12" stroke-width="2.4" stroke-linecap="round"/>';
+    /* Ojos grandes y juntitos, mofletes y pico pequeñito */
+    s += '<ellipse cx="32" cy="68" rx="8" ry="5" fill="#ff9db8" opacity=".6"/>' +
+      '<ellipse cx="88" cy="68" rx="8" ry="5" fill="#ff9db8" opacity=".6"/>' +
+      '<ellipse class="eye-l" cx="46" cy="51" rx="11" ry="14" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+      '<ellipse class="eye-r" cx="74" cy="51" rx="11" ry="14" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+      '<circle class="pupil-l" cx="47.5" cy="54.5" r="5.6" fill="' + INK + '"/><circle class="pupil-r" cx="75.5" cy="54.5" r="5.6" fill="' + INK + '"/>' +
+      '<circle cx="49.5" cy="51.8" r="2.1" fill="#fff"/><circle cx="77.5" cy="51.8" r="2.1" fill="#fff"/>' +
+      '<path d="M50 66 Q60 61.5 70 66 Q68 76 60 78 Q52 76 50 66 Z" fill="#f59e0b" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<path d="M53.5 70.5 Q60 73.5 66.5 70.5" fill="none" stroke="#c96a12" stroke-width="2.4" stroke-linecap="round"/>';
   }
-  /* Ranura ojos */
+  /* Ranura ojos, subida a los ojos grandes del aletitas */
+  s += '<g transform="translate(0 -6)">';
   if (accs.eyes === "glasses" && !back) {
     s += '<path d="M33 52 L21 46 M87 52 L99 46" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>' +
       '<rect x="31" y="46" width="27" height="23" rx="10" fill="#22303c" stroke="' + INK + '" stroke-width="3.2"/>' +
@@ -8499,8 +8864,10 @@ function chickSVG(colorId, accsInput, back, frame) {
   } else if (SEASONAL_ACC[accs.eyes]) {
     s += seasonalAccSVG(accs.eyes, back);
   }
-  /* Ranura cuello: bufanda, cadena, collar, auriculares o
-     pajarita de temporada */
+  s += "</g>";
+  /* Ranura cuello: bufanda, cadena, collar o pajarita de
+     temporada, subida bajo el pico pequeñito */
+  s += '<g transform="translate(0 -5)">';
   if (SEASONAL_ACC[accs.neck]) {
     s += seasonalAccSVG(accs.neck, back);
   } else if (accs.neck === "cadena-dorada" || accs.neck === "collar-perlas" ||
@@ -8555,12 +8922,15 @@ function chickSVG(colorId, accsInput, back, frame) {
       '<path d="M' + (tx + 4) + ' ' + (100 + tlen) + ' v6 M' + (tx + 8.5) + ' ' + (100 + tlen) + ' v6 M' + (tx + 13) + ' ' + (100 + tlen) +
       ' v6" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round"/>';
   }
+  s += "</g>";
   /* Espalda de espaldas: mochila, cohete, capa o el centro de
      las alas, enteros y sobre la ropa, la bufanda y las manos.
      De frente aquí no va nada: solo asoman los lados (capa
      trasera) y las correas del pecho ya se dibujaron antes. */
   if (back) s += backOverSVG(accs.back, true);
-  /* Ranura cabeza */
+  /* Ranura cabeza, subida a la coronilla redonda (los
+     auriculares quedan en la cabeza, copas junto a los ojos) */
+  s += '<g transform="translate(0 -6)">';
   if (accs.head === "cap") {
     s += '<path d="M29 40 A33 27 0 0 1 91 40 Z" fill="#2b84d8" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
       '<path d="M60 14 V39 M42 21 Q47 30 47 39 M78 21 Q73 30 73 39" fill="none" stroke="#1b6ac9" stroke-width="3"/>' +
@@ -8616,13 +8986,13 @@ function chickSVG(colorId, accsInput, back, frame) {
   } else if (SEASONAL_ACC[accs.head]) {
     s += seasonalAccSVG(accs.head, back);
   }
-  return s + "</svg>";
+  return s + "</g></svg>";
 }
 
 /* ---------- Iconos cartoon de la interfaz ---------- */
 var ICONS = {
   corn: '<path d="M14 34 Q6 26 8 14 Q16 20 18 30 Z" fill="#4caf2e" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M34 34 Q42 26 40 14 Q32 20 30 30 Z" fill="#6fce7e" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="24" cy="21" rx="9" ry="15" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.8"/><path d="M19 11 v20 M24 8 v26 M29 11 v20 M16 17 h16 M16 25 h16" stroke="#f5b921" stroke-width="2.4" stroke-linecap="round"/>',
-  chick: '<path d="M19 12 Q17 5 12 3 M24 11 Q24 4 20 2 M29 12 Q31 5 36 3" fill="none" stroke="#d98e04" stroke-width="3" stroke-linecap="round"/><ellipse cx="24" cy="27" rx="15" ry="16" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.8"/><ellipse cx="9.5" cy="30" rx="4.6" ry="9" transform="rotate(18 9.5 30)" fill="#f5b921" stroke="' + INK + '" stroke-width="2.4"/><ellipse cx="38.5" cy="30" rx="4.6" ry="9" transform="rotate(-18 38.5 30)" fill="#f5b921" stroke="' + INK + '" stroke-width="2.4"/><ellipse cx="24" cy="33" rx="8.5" ry="9" fill="#fff3b0"/><circle cx="18.5" cy="24" r="2.6" fill="' + INK + '"/><circle cx="29.5" cy="24" r="2.6" fill="' + INK + '"/><path d="M19 29 Q24 26.5 29 29 Q27.5 34 24 34.5 Q20.5 34 19 29 Z" fill="#f59e0b" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>',
+  chick: '<path d="M22 11 C18 7.5 17 3.5 18.8 1 C22 3.5 23 7.5 22.8 11 Z M26 11 C30 7.5 31 3.5 29.2 1 C26 3.5 25 7.5 25.2 11 Z" fill="#f5b921" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/><path d="M12.5 23 C6.5 25.5 3.5 33 5 41 C5.6 44.5 9 44.5 11 41 C14 35.5 15 28 14.6 24.2 C14.5 23.2 13.7 22.7 12.5 23 Z M35.5 23 C41.5 25.5 44.5 33 43 41 C42.4 44.5 39 44.5 37 41 C34 35.5 33 28 33.4 24.2 C33.5 23.2 34.3 22.7 35.5 23 Z" fill="#f5b921" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 10 C34.5 10 39.5 19 39.3 30 C39.1 41 33.5 47.5 24 47.5 C14.5 47.5 8.9 41 8.7 30 C8.5 19 13.5 10 24 10 Z" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><ellipse cx="24" cy="37.5" rx="9" ry="9" fill="#fff3b0"/><ellipse cx="18.5" cy="20.5" rx="4.2" ry="5.4" fill="#fff" stroke="' + INK + '" stroke-width="2.2"/><ellipse cx="29.5" cy="20.5" rx="4.2" ry="5.4" fill="#fff" stroke="' + INK + '" stroke-width="2.2"/><circle cx="19.1" cy="21.8" r="2.2" fill="' + INK + '"/><circle cx="30.1" cy="21.8" r="2.2" fill="' + INK + '"/><path d="M20 26.5 Q24 24.8 28 26.5 Q27.2 30.5 24 31.2 Q20.8 30.5 20 26.5 Z" fill="#f59e0b" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>',
   bag: '<path d="M16 17 V13 a8 8 0 0 1 16 0 v4" fill="none" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/><path d="M10 16 h28 l-2.6 25 a4 4 0 0 1 -4 3.6 H16.6 a4 4 0 0 1 -4 -3.6 Z" fill="#ff7aa2" stroke="' + INK + '" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 38 C14 30 17 21 24 26 C31 21 34 30 24 38 Z" fill="#fff"/>',
   pad: '<rect x="4" y="14" width="40" height="22" rx="11" fill="#5db2f0" stroke="' + INK + '" stroke-width="2.8"/><path d="M15 20 v10 M10 25 h10" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="33" cy="21.5" r="3" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/><circle cx="38.5" cy="27.5" r="3" fill="#ff5d8f" stroke="' + INK + '" stroke-width="2"/>',
   star: '<polygon points="' + starPoints(24, 24, 19, 8.5) + '" fill="#ffd93b" stroke="#b97a08" stroke-width="2.8" stroke-linejoin="round"/>',
@@ -8909,13 +9279,15 @@ function petAccFrontSVG(accId, kind) {
 }
 function penguinSVG(d, frame, accId) {
   var slide = frame === 0 || frame === 1, sitting = frame === 3;
-  var tilt = frame === 0 ? -13 : frame === 1 ? 9 : 0;
+  /* Al deslizarse en la sala (frame 0) el balanceo lo hace CSS
+     de forma continua; el frame 1 es la foto fija de la carrera */
+  var tilt = frame === 1 ? 9 : 0;
   var s = '<svg viewBox="0 0 100 92" aria-hidden="true">';
   if (slide) /* nieve que salpica al deslizarse de barriga */
     s += '<g fill="#ffffff" stroke="#bcd9f2" stroke-width="2.4">' +
       '<circle cx="14" cy="80" r="6"/><circle cx="24" cy="86" r="4.6"/>' +
       '<circle cx="86" cy="82" r="5.2"/><circle cx="77" cy="87" r="3.8"/></g>';
-  s += '<g transform="rotate(' + tilt + ' 50 58)">';
+  s += '<g class="penguin-tilt" transform="rotate(' + tilt + ' 50 58)">';
   s += petAccBehindSVG(accId, "penguin");
   /* Aletas: hacia atrás al deslizarse, abiertas al sentarse */
   var flip = slide ? "M22 52 Q6 62 8 76 Q20 72 27 62 Z" : "M23 50 Q8 58 12 74 Q24 68 28 58 Z";
@@ -8959,8 +9331,8 @@ function owlSVG(d, frame, accId) {
   var wr = flap
     ? (wingUp ? "M76 46 Q98 30 96 12 Q78 22 70 38 Z" : "M76 52 Q96 56 94 74 Q78 68 71 58 Z")
     : "M76 48 Q90 60 85 76 Q73 68 70 56 Z";
-  s += '<path d="' + wl + '" fill="' + d.dark + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
-    '<path d="' + wr + '" fill="' + d.dark + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+  s += '<path class="owl-wing-l" d="' + wl + '" fill="' + d.dark + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path class="owl-wing-r" d="' + wr + '" fill="' + d.dark + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
   /* Patitas con garras */
   var fy = sitting ? 85 : 83;
   s += '<path d="M38 ' + fy + ' h10 M42 ' + (fy - 3) + ' v6 M52 ' + fy + ' h10 M57 ' + (fy - 3) + ' v6" stroke="#f28c28" stroke-width="4" stroke-linecap="round"/>';
@@ -9010,8 +9382,8 @@ function petSVG(petId, frame, accId) {
       '<ellipse cx="44" cy="85" rx="7.5" ry="4.6" fill="' + d.belly + '" stroke="' + INK + '" stroke-width="2.6"/>' +
       '<ellipse cx="56" cy="85" rx="7.5" ry="4.6" fill="' + d.belly + '" stroke="' + INK + '" stroke-width="2.6"/>';
   } else {
-    s += '<ellipse cx="34" cy="' + pawL + '" rx="10" ry="5.6" fill="' + d.belly + '" stroke="' + INK + '" stroke-width="2.8"/>' +
-      '<ellipse cx="66" cy="' + pawR + '" rx="10" ry="5.6" fill="' + d.belly + '" stroke="' + INK + '" stroke-width="2.8"/>' +
+    s += '<ellipse class="paw-l" cx="34" cy="' + pawL + '" rx="10" ry="5.6" fill="' + d.belly + '" stroke="' + INK + '" stroke-width="2.8"/>' +
+      '<ellipse class="paw-r" cx="66" cy="' + pawR + '" rx="10" ry="5.6" fill="' + d.belly + '" stroke="' + INK + '" stroke-width="2.8"/>' +
       '<path d="M30 ' + (pawL + 1) + ' h8 M62 ' + (pawR + 1) + ' h8" stroke="' + d.dark + '" stroke-width="2.2" stroke-linecap="round"/>';
   }
   /* Cuerpo redondito */
@@ -12628,7 +13000,12 @@ var petsState = (function () {
   }
   return st;
 })();
-function savePets() { store.set("pets", petsState); }
+function savePets() {
+  store.set("pets", petsState);
+  /* Las mascotas en casa también forman parte de lo que ve
+     una visita a tu nido privado. */
+  if (typeof pushNestToVisitors === "function") pushNestToVisitors();
+}
 savePets(); /* partida saneada */
 /* La mascota que te sigue ahora mismo (solo una) o null */
 function activePet() {
@@ -12777,7 +13154,7 @@ function normalizeNestData(raw) {
   out.style = nestStyle(raw.style).id;
   if (Array.isArray(raw.placed)) {
     var seen = {};
-    raw.placed.slice(0, 24).forEach(function (pl) {
+    raw.placed.slice(0, 64).forEach(function (pl) {
       if (!pl || !nestItem(pl.id) || seen[pl.id]) return;
       seen[pl.id] = true;
       var pos = clampNestPos(nestItem(pl.id),
@@ -12815,7 +13192,13 @@ var nestState = (function () {
   return { owned: owned, wall: data.wall, floor: data.floor,
     style: style, stylesOwned: stylesOwned, placed: data.placed };
 })();
-function saveNest() { store.set("nest", nestState); }
+function saveNest() {
+  store.set("nest", nestState);
+  /* Si tu nido es privado y un amigo está de visita, su copia
+     no viaja en la presencia general: se la mandas dirigida
+     para que vea la redecoración al momento. */
+  if (typeof pushNestToVisitors === "function") pushNestToVisitors();
+}
 saveNest(); /* partida saneada */
 /* Lo que otros ven de tu nido en presencia */
 function nestPresenceData() {
@@ -12838,9 +13221,94 @@ function canVisitNest(a) {
      Solo un amigo puede pedirla y el dueño se la manda a él. */
   return isFriend(a.name);
 }
+/* Lo que se pinta del nido de otro pollito. OJO, aquí estaba el
+   fallo: la decoración concedida de un nido privado se guardaba
+   en el mismo campo que la pública (a.nest), y la presencia que
+   llega cada 2,2 s trae nest:null a propósito (para no filtrarla
+   a todo el mundo), así que borraba la copia concedida y el nido
+   se repintaba clásico y vacío a los pocos segundos de entrar.
+   Ahora la copia concedida vive aparte (grantedNest) y la
+   presencia general nunca la toca. */
+function hostNestData(a) {
+  if (!a) return null;
+  return a.nestPrivate ? (a.grantedNest || null) : (a.nest || null);
+}
+function hostHomePets(a) {
+  if (!a) return [];
+  return (a.nestPrivate ? a.grantedHomePets : a.homePets) || [];
+}
+function clearGrantedNest(a) {
+  if (!a) return;
+  a.grantedNest = null;
+  a.grantedHomePets = [];
+}
 var pendingNestVisit = null;
+/* Salir de un nido ajeno porque ya no puedes estar ahí (se hizo
+   privado sin ser amigos, os quitasteis de la lista, el dueño
+   se desconectó…): a la Plaza con aviso claro, nunca quedarte
+   mirando un nido clásico vacío. */
+function exitVisitedNest(title, sub) {
+  if (me.zone !== "nido" || !nestHostId) return;
+  setZone("plaza", true);
+  if (title) queueToast("home", title, sub, null);
+}
+/* Pedir la llave de un nido privado. refresh=true es para quien
+   ya está dentro: actualiza decoración y mascotas sin salir ni
+   reiniciar la posición, y revalida que seguís siendo amigos. */
+function requestNestData(a, refresh) {
+  if (!a || a.kind !== "remote") return;
+  if (pendingNestVisit && pendingNestVisit.id === a.id) return;
+  var pending = { id: a.id, name: a.name, at: Date.now(),
+    refresh: !!refresh };
+  pendingNestVisit = pending;
+  netSend({ t: "social", kind: "nestRequest", to: a.id });
+  if (refresh) {
+    /* Sin respuesta no pasa nada: sigues viendo la copia que
+       ya te concedieron y se reintenta en el siguiente ciclo. */
+    setTimeout(function () {
+      if (pendingNestVisit === pending) pendingNestVisit = null;
+    }, 8000);
+    return;
+  }
+  /* El relevo es QoS 0: un paquete se puede perder. Un reintento
+     a mitad de camino antes de darlo por imposible. */
+  setTimeout(function () {
+    if (pendingNestVisit === pending && actors[a.id])
+      netSend({ t: "social", kind: "nestRequest", to: a.id });
+  }, 4000);
+  setTimeout(function () {
+    if (pendingNestVisit === pending) {
+      pendingNestVisit = null;
+      queueToast("home", "🔒 No se pudo entrar en el nido de " + a.name,
+        "No ha respondido. Puede que ya no estéis en la lista de amigos de los dos o que se haya desconectado.",
+        null);
+    }
+  }, 10000);
+}
 function visitRemoteNest(a) {
-  if (!a || !canVisitNest(a)) return;
+  if (!a || a.kind !== "remote") return;
+  if (a.nestPrivate) {
+    if (!isFriend(a.name)) {
+      queueToast("home", "🔒 El nido de " + a.name + " es solo para amigos",
+        "No puedes entrar: primero tenéis que ser amigos en la lista de los dos.",
+        null);
+      return;
+    }
+    if (typeof netOnline !== "undefined" && !netOnline) {
+      queueToast("home", "🔒 Sin conexión con la isla",
+        "Para pedir la llave del nido privado de " + a.name +
+        " hace falta estar conectado.", null);
+      return;
+    }
+    /* Siempre llave fresca al entrar, aunque ya te la hubieran
+       dado otra vez: así el dueño confirma que seguís siendo
+       amigos y ves su decoración de ahora, no una copia vieja. */
+    requestNestData(a, false);
+    queueToast("home", "🔒 Nido privado de " + a.name,
+      "Como sois amigos, le estamos pidiendo la llave: entrarás en cuanto responda.",
+      null);
+    return;
+  }
   if (a.nest) {
     setZone("nido", true, a.id);
     queueToast("home", "🏠 Nido de " + a.name,
@@ -12848,19 +13316,38 @@ function visitRemoteNest(a) {
       null);
     return;
   }
-  pendingNestVisit = { id: a.id, name: a.name, at: Date.now() };
-  netSend({ t: "social", kind: "nestRequest", to: a.id });
-  setTimeout(function () {
-    if (pendingNestVisit && pendingNestVisit.id === a.id) {
-      pendingNestVisit = null;
-      queueToast("home", "🔒 No se pudo entrar en el nido de " + a.name,
-        "No ha respondido. Puede que ya no estéis en la lista de amigos de los dos o que se haya desconectado.",
-        null);
-    }
-  }, 9000);
-  queueToast("home", "🔒 Nido privado de " + a.name,
-    "Como sois amigos, le estamos pidiendo la llave: entrarás en cuanto responda.",
+  queueToast("home", "🏠 Todavía no se ve el nido de " + a.name,
+    "Su versión aún no manda la decoración de su nido, así que no hay nido que visitar.",
     null);
+}
+/* Dueño de un nido privado: manda la decoración dirigida solo
+   a los amigos que están de visita ahora mismo (se sabe por su
+   presencia: zona nido y anfitrión tú). Con un pequeño respiro
+   para juntar cambios seguidos (arrastrar muebles, cuidar a la
+   mascota) en un solo envío. */
+var nestPushTimer = null, nestPushAt = 0;
+function nestVisitors() {
+  return Object.keys(actors).map(function (id) { return actors[id]; })
+    .filter(function (a) {
+      return a.kind === "remote" && a.zone === "nido" &&
+        a.nestHost === myId && isFriend(a.name);
+    });
+}
+function pushNestToVisitors() {
+  if (typeof entered === "undefined" || !entered ||
+      typeof nestPrivate === "undefined" || !nestPrivate ||
+      typeof actors === "undefined" || !actors) return;
+  if (nestPushTimer || !nestVisitors().length) return;
+  var wait = Math.max(700, nestPushAt + 3000 - Date.now());
+  nestPushTimer = setTimeout(function () {
+    nestPushTimer = null;
+    if (!entered || !nestPrivate) return;
+    nestPushAt = Date.now();
+    nestVisitors().forEach(function (a) {
+      netSend({ t: "social", kind: "nestData", to: a.id,
+        nest: nestPresenceData(), homePets: ownHomePets() });
+    });
+  }, wait);
 }
 /* Libro de visitas de tu nido: firmas que te dejan quienes te
    visitan estando tú conectado. Se guardan en tu dispositivo. */
@@ -12884,8 +13371,8 @@ var textLargeOn = store.get("textLarge", false) === true;
 var vibrateOn = store.get("vibrate", false) === true;
 function currentNestData() {
   if (me.zone === "nido" && nestHostId) {
-    var host = actors[nestHostId];
-    return host && host.nest ? host.nest : normalizeNestData(null);
+    var data = hostNestData(actors[nestHostId]);
+    return data || normalizeNestData(null);
   }
   return nestState;
 }
@@ -13727,6 +14214,8 @@ function createActorEl(a) {
   a.chickEl = el.querySelector(".chick");
   a.drinkEl = el.querySelector(".drink-item");
   a.petEl = null; a.petState = null;
+  a._flip = a.facing || 1;
+  el.style.setProperty("--idle-delay", (-Math.random() * 4.9).toFixed(2) + "s");
   if (a.pet === undefined) a.pet = null;
   refreshActorLook(a);
   actorsEl.appendChild(el);
@@ -13812,29 +14301,37 @@ function updatePet(a, now, dt) {
   var dx = tx - ps.x, dy = ty - ps.y;
   var distUV = Math.hypot(dx / 90, dy / zoneSpan(a.zone));
   if (distUV > 0.6) { /* cambio de sala o salto: aparece a su lado */
-    ps.x = tx; ps.y = ty; distUV = 0;
+    ps.x = tx; ps.y = ty; distUV = 0; ps._vx = 0; ps._vy = 0;
   }
-  if (distUV > 0.085) {
-    ps.walking = true;
-    /* El pingüino se desliza rapidísimo en nieve y hielo; el
-       búho vuela y tampoco se queda atrás */
-    var speedMul = def.kind === "owl" ? 1.3
-      : def.kind === "penguin"
-        ? (a.zone === "pista" ? 1.6 : isOutdoorZone(a.zone) ? 1.35 : 1.05)
-        : 1;
-    var stepUV = Math.min(distUV, dt * (0.3 + distUV * 1.5) * speedMul);
-    ps.x += dx / distUV * stepUV;
-    ps.y += dy / distUV * stepUV;
-    if (dx > 0.6) ps.facing = 1;
-    else if (dx < -0.6) ps.facing = -1;
-  } else {
-    ps.walking = false;
-  }
+  /* Trota con inercia: su velocidad persigue a la deseada, así
+     arranca, gira y frena sin tirones tras su pollito. El
+     pingüino se desliza rapidísimo en nieve y hielo; el búho
+     vuela y tampoco se queda atrás. */
+  var speedMul = def.kind === "owl" ? 1.3
+    : def.kind === "penguin"
+      ? (a.zone === "pista" ? 1.6 : isOutdoorZone(a.zone) ? 1.35 : 1.05)
+      : 1;
+  if (ps._vx === undefined) { ps._vx = 0; ps._vy = 0; }
+  var wantV = distUV > 0.02
+    ? Math.min((0.3 + distUV * 1.5) * speedMul, distUV * 2.4 + 0.06) : 0;
+  var desPX = distUV > 0.001 ? dx / distUV * wantV : 0;
+  var desPY = distUV > 0.001 ? dy / distUV * wantV : 0;
+  var pk = 1 - Math.exp(-dt * 5.2);
+  ps._vx += (desPX - ps._vx) * pk;
+  ps._vy += (desPY - ps._vy) * pk;
+  ps.x += ps._vx * dt;
+  ps.y += ps._vy * dt;
+  var petSpeed = Math.hypot(ps._vx, ps._vy);
+  ps.walking = petSpeed > 0.035 || distUV > 0.12;
+  if (ps._vx > 0.03) ps.facing = 1;
+  else if (ps._vx < -0.03) ps.facing = -1;
   ps.sitting = !ps.walking && !a.walking && def.kind !== "owl";
   var happy = ps.happyUntil > now ||
     (a.el && a.el.classList.contains("dancing"));
-  var frame = ps.walking && animationsOn
-    ? Math.floor(now / (def.kind === "owl" ? 130 : 170)) % 2
+  /* Sin redibujar a cada paso: patitas, aleteo y balanceo los
+     anima CSS; el SVG solo cambia al sentarse o levantarse */
+  var frame = ps.walking && animationsOn &&
+      (def.kind === "owl" || def.kind === "penguin") ? 0
     : ps.sitting ? 3 : 2;
   var key = a.pet.id + "|" + (a.pet.acc || "") + "|" + frame;
   if (ps._key !== key) {
@@ -13853,7 +14350,11 @@ function updatePet(a, now, dt) {
   var p = roomProject(ps.x, ps.y, a.zone);
   a.petEl.style.width = (roomGeom.chickW * 0.62 * p.scale) + "px";
   a.petEl.style.zIndex = String(9 + Math.round(p.v * 100));
-  a.petEl.style.transform = "translate(" + p.x + "px," + p.y + "px) translate(-50%,-96%) scaleX(" + ps.facing + ")";
+  if (ps._flip === undefined) ps._flip = ps.facing;
+  ps._flip = animationsOn
+    ? ps._flip + (ps.facing - ps._flip) * (1 - Math.exp(-dt * 13))
+    : ps.facing;
+  a.petEl.style.transform = "translate(" + p.x + "px," + p.y + "px) translate(-50%,-96%) scaleX(" + ps._flip.toFixed(3) + ")";
   /* El nombre no se espeja con la mascota */
   a.petNameEl.style.transform = "translateX(-50%) scaleX(" + ps.facing + ")";
   a.petBubbleEl.style.transform = ps.bubbleUntil > now
@@ -13935,7 +14436,7 @@ function currentHomePets() {
   if (!host) return { hostId: nestHostId, own: false, list: [] };
   var activeId = host.pet ? host.pet.id : null;
   return { hostId: nestHostId, own: false,
-    list: (host.homePets || []).filter(function (p) { return p.id !== activeId; }) };
+    list: hostHomePets(host).filter(function (p) { return p.id !== activeId; }) };
 }
 var HOME_PET_SPOTS = [
   { x: 24, y: 85 }, { x: 77, y: 85 }, { x: 35, y: 72 }, { x: 66, y: 72 },
@@ -14015,21 +14516,23 @@ function updateHomePets(now, dt) {
     if (now >= st.nextThink) homePetThink(st, now);
     var dx = st.tx - st.x, dy = st.ty - st.y;
     var distUV = Math.hypot(dx / 90, dy / zoneSpan("nido"));
-    if (st.mode === "wander" && distUV > 0.02) {
-      st.walking = true;
-      var stepUV = Math.min(distUV, dt * 0.13);
-      st.x += dx / distUV * stepUV;
-      st.y += dy / distUV * stepUV;
-      if (dx > 0.6) st.facing = 1;
-      else if (dx < -0.6) st.facing = -1;
-    } else {
-      st.walking = false;
-      if (st.mode === "wander") st.mode = "sit";
-    }
+    if (st._vx === undefined) { st._vx = 0; st._vy = 0; }
+    var wantHV = st.mode === "wander" && distUV > 0.015
+      ? Math.min(0.13, distUV * 1.6 + 0.02) : 0;
+    var hk = 1 - Math.exp(-dt * 4.2);
+    st._vx += ((distUV > 0.001 ? dx / distUV * wantHV : 0) - st._vx) * hk;
+    st._vy += ((distUV > 0.001 ? dy / distUV * wantHV : 0) - st._vy) * hk;
+    st.x += st._vx * dt;
+    st.y += st._vy * dt;
+    st.walking = Math.hypot(st._vx, st._vy) > 0.02;
+    if (st._vx > 0.02) st.facing = 1;
+    else if (st._vx < -0.02) st.facing = -1;
+    if (st.mode === "wander" && distUV <= 0.02 && !st.walking)
+      st.mode = "sit";
     var happy = st.happyUntil > now;
     var homeDef = petDef(st.id);
-    var frame = st.walking && animationsOn
-      ? Math.floor(now / (homeDef.kind === "owl" ? 130 : 170)) % 2
+    var frame = st.walking && animationsOn &&
+        (homeDef.kind === "owl" || homeDef.kind === "penguin") ? 0
       : (st.mode === "sit" || st.mode === "sleep") && homeDef.kind !== "owl" ? 3 : 2;
     var frameKey = st.id + "|" + (st.acc || "") + "|" + frame;
     if (st._key !== frameKey) {
@@ -14045,7 +14548,11 @@ function updateHomePets(now, dt) {
     var p = roomProject(st.x, st.y, "nido");
     st.el.style.width = (roomGeom.chickW * 0.62 * p.scale) + "px";
     st.el.style.zIndex = String(9 + Math.round(p.v * 100));
-    st.el.style.transform = "translate(" + p.x + "px," + p.y + "px) translate(-50%,-96%) scaleX(" + st.facing + ")";
+    if (st._flip === undefined) st._flip = st.facing;
+    st._flip = animationsOn
+      ? st._flip + (st.facing - st._flip) * (1 - Math.exp(-dt * 13))
+      : st.facing;
+    st.el.style.transform = "translate(" + p.x + "px," + p.y + "px) translate(-50%,-96%) scaleX(" + st._flip.toFixed(3) + ")";
     st.nameEl.style.transform = "translateX(-50%) scaleX(" + st.facing + ")";
     st.bubbleEl.style.transform = st.bubbleUntil > now
       ? "translateX(-50%) scale(" + st.facing + ",1)" : "";
@@ -14114,7 +14621,7 @@ function formatSocialDate(iso) {
   if (!m) return "—";
   return Number(m[3]) + " de " + MONTH_NAMES[Number(m[2]) - 1] + " de " + m[1];
 }
-function ownSocialProfile() {
+function ownSocialProfile(forPresence) {
   var stamps = 0;
   try {
     stamps = STAMP_DEFS.filter(function (d) {
@@ -14127,7 +14634,11 @@ function ownSocialProfile() {
       ? friendsState.length : 0,
     stamps: stamps,
     pet: me.pet ? me.pet.name : "",
-    nest: nestState && nestState.style ? nestState.style : "clasico",
+    /* En la presencia general, un nido privado no cuenta ni su
+       estilo: eso solo lo ve quien entra con llave. En tu
+       propio «Mi pollito» sí se ve el tuyo. */
+    nest: (forPresence && typeof nestPrivate !== "undefined" && nestPrivate)
+      ? "" : (nestState && nestState.style ? nestState.style : "clasico"),
     wins: raceWins + danceWins + hideWins + petRaceWins,
     fish: fishCount,
     muffins: muffinBest
@@ -14145,7 +14656,7 @@ function sanitizeSocial(raw) {
     friends: cleanSocialCount(raw.friends),
     stamps: cleanSocialCount(raw.stamps),
     pet: cleanDisplayName(raw.pet, "", 12),
-    nest: nestStyle(raw.nest).id,
+    nest: raw.nest ? nestStyle(raw.nest).id : "",
     wins: cleanSocialCount(raw.wins),
     fish: cleanSocialCount(raw.fish),
     muffins: cleanSocialCount(raw.muffins)
@@ -14170,7 +14681,7 @@ function botSocialProfile(def, i) {
 }
 function socialHTML(profile) {
   if (!profile) return "";
-  var nestName = nestStyle(profile.nest).name;
+  var nestName = profile.nest ? nestStyle(profile.nest).name : "🔒 Privado";
   var cards = [
     ["🐣 En la isla desde", formatSocialDate(profile.created)],
     ["⭐ Amigos", String(profile.friends)],
@@ -14314,28 +14825,46 @@ function pushOutOfObstacles(a, zoneId) {
 }
 function stepToward(a, dt, speed) {
   var dx = a.tx - a.x, dy = a.ty - a.y;
-  /* Se camina en coordenadas normalizadas (u,v) para que la velocidad
-     se vea igual en todas direcciones, con aceleración y frenada
-     suaves: arranca poco a poco y llega sin brusquedad. */
-  var du = dx / 90, dv = dy / zoneSpan(a.zone);
+  /* Se camina en coordenadas normalizadas (u,v) para que la
+     velocidad se vea igual en todas direcciones. La velocidad
+     es un VECTOR que persigue a la deseada con aceleración
+     limitada: arranca suave, frena sin brusquedad al llegar y,
+     si cambias de destino a mitad de camino, el pollito curva
+     hacia el nuevo rumbo en vez de girar de golpe a toda
+     velocidad. */
+  var span = zoneSpan(a.zone);
+  var du = dx / 90, dv = dy / span;
   var distUV = Math.hypot(du, dv);
+  if (a._mvx === undefined) { a._mvx = 0; a._mvy = 0; }
+  /* Si algo externo lo paró en seco (sentarse, puerta, cambio
+     de sala pone vel a 0), la velocidad guardada no resucita */
+  if (!a.vel && (a._mvx || a._mvy)) { a._mvx = 0; a._mvy = 0; }
   if (distUV < 0.012) {
-    a.x = a.tx; a.y = a.ty; a.vel = 0; a.walking = false;
+    a.x = a.tx; a.y = a.ty; a.vel = 0; a._mvx = 0; a._mvy = 0;
+    a.walking = false;
     return;
   }
   a.walking = true;
-  a._du = du / distUV; a._dv = dv / distUV;
-  /* Mirando hacia donde camina: subir = de espaldas, bajar = de frente */
-  if (dv < -0.012) a.dir = "back";
-  else if (dv > 0.012) a.dir = "front";
-  if (dx > 0.8) a.facing = 1;
-  else if (dx < -0.8) a.facing = -1;
-  var maxV = speed * 0.014, accel = maxV * 2.4;
-  var desired = Math.min(maxV, Math.sqrt(2 * accel * distUV));
-  a.vel = (a.vel || 0) + clamp(desired - (a.vel || 0), -accel * dt, accel * dt);
-  var stepUV = Math.min(distUV, a.vel * dt);
-  a.x += dx / distUV * stepUV;
-  a.y += dy / distUV * stepUV;
+  var maxV = speed * 0.014, accel = maxV * 3.1;
+  /* Velocidad deseada: a tope lejos, frenando según la curva
+     de parada al acercarse al destino */
+  var desired = Math.min(maxV, Math.sqrt(2 * accel * 0.82 * distUV));
+  var desX = du / distUV * desired, desY = dv / distUV * desired;
+  var dvx = desX - a._mvx, dvy = desY - a._mvy;
+  var dvLen = Math.hypot(dvx, dvy), dvMax = accel * dt;
+  if (dvLen > dvMax) { dvx = dvx / dvLen * dvMax; dvy = dvy / dvLen * dvMax; }
+  a._mvx += dvx; a._mvy += dvy;
+  a.vel = Math.hypot(a._mvx, a._mvy);
+  if (a.vel > 0.001) { a._du = a._mvx / a.vel; a._dv = a._mvy / a.vel; }
+  /* Mirando hacia donde se mueve de verdad: subir = de
+     espaldas, bajar = de frente, con un poco de histéresis
+     para no parpadear entre frente y espalda en diagonal */
+  if (a._mvy < -0.028) a.dir = "back";
+  else if (a._mvy > 0.028) a.dir = "front";
+  if (a._mvx > 0.03) a.facing = 1;
+  else if (a._mvx < -0.03) a.facing = -1;
+  a.x += a._mvx * 90 * dt;
+  a.y += a._mvy * span * dt;
   /* Rodear obstáculos (fuente, barra, mesas, estanque) en vez de
      atravesarlos. Yendo a sentarte en un mueble, su obstáculo no
      te empuja: el asiento está justo dentro de él. */
@@ -14346,6 +14875,30 @@ function stepToward(a, dt, speed) {
       var sc = 1.02 / Math.sqrt(d);
       a.x = o.x + (a.x - o.x) * sc;
       a.y = o.y + (a.y - o.y) * sc;
+      /* Deslizarse por el borde en vez de quedarse empujando
+         de frente contra la fuente: fuera la velocidad que
+         entra en el obstáculo y un empujón tangencial para
+         rodearlo por el lado que lleva a tu destino (de
+         frente del todo, por delante, que se ve mejor). */
+      var ru = o.rx / 90, rv = o.ry / span;
+      var nx = ((a.x - o.x) / 90) / (ru * ru);
+      var ny = ((a.y - o.y) / span) / (rv * rv);
+      var nl = Math.hypot(nx, ny) || 1;
+      nx /= nl; ny /= nl;
+      var vn = a._mvx * nx + a._mvy * ny;
+      if (vn < 0) { a._mvx -= vn * nx; a._mvy -= vn * ny; }
+      var txv = -ny, tyv = nx;
+      var tDot = txv * (du / distUV) + tyv * (dv / distUV);
+      if (tDot < -0.05 || (Math.abs(tDot) <= 0.05 && tyv < 0)) {
+        txv = -txv; tyv = -tyv;
+      }
+      var vt = a._mvx * txv + a._mvy * tyv;
+      var wantVt = maxV * 0.42;
+      if (vt < wantVt) {
+        var push = (wantVt - vt) * Math.min(1, dt * 9);
+        a._mvx += txv * push; a._mvy += tyv * push;
+      }
+      a.vel = Math.hypot(a._mvx, a._mvy);
     }
   });
   clampToZone(a);
@@ -16263,6 +16816,7 @@ function arriveDoor() {
    La primera vuelta completa da el sello del tiovivo. */
 var carouselRide = { active: false, until: 0, rewarded: false, lastPosAt: 0 };
 var carouselAngle = Math.PI / 2; /* tu sitio en el corro */
+var carouselSpeed = 0.5; /* rad/s, con rampa al subir y bajar */
 var riderHorseEl = null;
 /* Un solo corro para todos: centro y radios dentro de la
    plataforma (viewBox 320×300 del mueble). Los caballitos y
@@ -16284,7 +16838,9 @@ function riderHorseSVG() {
 }
 function carouselBob(slot, now) {
   if (!animationsOn || reducedMotion()) return 0;
-  return Math.sin(now / 620 + slot * 1.256) * 3.6;
+  /* El bote va al compás del giro (dos por vuelta), no de un
+     reloj aparte: al acelerar el corro, el bote acelera con él */
+  return Math.sin(carouselAngle * 2 + slot * 1.256) * 3.6;
 }
 function spinCarouselHorses(now) {
   var horses = document.querySelectorAll(".furniture.carousel-furn .carousel-horse");
@@ -16294,7 +16850,9 @@ function spinCarouselHorses(now) {
     var tx = CAROUSEL.cx + Math.cos(a) * CAROUSEL.rx;
     var ty = CAROUSEL.cy + Math.sin(a) * CAROUSEL.ry + carouselBob(i + 1, now);
     var sc = 0.98 + Math.sin(a) * 0.08;
-    var flip = -Math.sin(a) >= 0 ? 1 : -1;
+    /* Volteo continuo: el caballito se pone de perfil en los
+       lados del corro en vez de espejarse de golpe */
+    var flip = clamp(-Math.sin(a) * 2.6, -1, 1);
     h.setAttribute("transform",
       "translate(" + (tx - cx).toFixed(1) + " " + (ty - cy).toFixed(1) + ") " +
       "translate(" + cx + " " + cy + ") scale(" + (flip * sc).toFixed(3) + " " +
@@ -16325,7 +16883,8 @@ function updateRiderHorse(now) {
   riderHorseEl.style.top = (slot.py - hgt * 128 / 190) + "px";
   var v = roomInverse(slot.px, slot.py).v;
   riderHorseEl.style.zIndex = String(9 + Math.round(clamp(v, 0, 1) * 100));
-  riderHorseEl.style.transform = "translate(-50%,0) scaleX(" + me.facing + ")";
+  riderHorseEl.style.transform = "translate(-50%,0) scaleX(" +
+    clamp(-Math.sin(slot.a) * 2.6, -1, 1).toFixed(3) + ")";
 }
 function startCarouselRide() {
   if (me.zone !== "tiovivo" || carouselRide.active) return;
@@ -16404,13 +16963,19 @@ function carouselRideStep(now, dt) {
    su tiovivo. Al montar, el corro acelera contigo dentro. */
 function updateCarousel(now, dt) {
   if (me.zone !== "tiovivo" || !roomGeom) return;
-  if (animationsOn && !reducedMotion())
-    carouselAngle += dt * (carouselRide.active ? 1.12 : 0.5);
+  if (animationsOn && !reducedMotion()) {
+    /* Arranca y frena poco a poco, como un tiovivo de verdad */
+    var targetSpeed = carouselRide.active ? 1.12 : 0.5;
+    carouselSpeed += (targetSpeed - carouselSpeed) *
+      (1 - Math.exp(-dt * 0.85));
+    carouselAngle += dt * carouselSpeed;
+  }
   spinCarouselHorses(now);
 }
 
 /* ---------- Zonas ---------- */
 function setZone(zoneId, announce, hostId) {
+  var prevZone = me.zone;
   /* En el nido puedes estar en el tuyo (hostId vacío) o de visita
      en el de otro jugador (hostId = su id) */
   nestHostId = zoneId === "nido" ? (hostId || null) : null;
@@ -16427,6 +16992,20 @@ function setZone(zoneId, announce, hostId) {
   $("#zoneSign").textContent = zoneId === "nido" && nestHostId
     ? "Nido de " + ((actors[nestHostId] || {}).name || "un pollito")
     : ZONES[zoneId].name;
+  /* Fundido de llegada y cartel que se posa con un muelle:
+     cambiar de sala ya no es un corte seco */
+  if (entered && animationsOn && !reducedMotion() && prevZone !== zoneId) {
+    var fadeEl = $("#zoneFade");
+    if (fadeEl && fadeEl.animate)
+      fadeEl.animate([{ opacity: 0.75 }, { opacity: 0 }],
+        { duration: 420, easing: "ease-out" });
+    var signEl = $("#zoneSign");
+    if (signEl && signEl.animate)
+      signEl.animate([
+        { transform: "translateX(-50%) translateY(-9px) scale(.92)", opacity: 0.4 },
+        { transform: "translateX(-50%) translateY(0) scale(1)", opacity: 1 }
+      ], { duration: 380, easing: "cubic-bezier(.2,1.4,.4,1)" });
+  }
   $("#decorateBtn").style.display =
     zoneId === "nido" && !nestHostId && !decorateMode ? "" : "none";
   document.querySelectorAll(".map-place").forEach(function (b) {
@@ -16688,7 +17267,7 @@ function netSendPresence() {
        Las versiones antiguas ignoran este campo. */
     ver: VERSION,
     /* Perfil social público (opcional, v2.19.0) */
-    profile: ownSocialProfile(),
+    profile: ownSocialProfile(true),
     /* Insignia ADMIN (opcional, v2.22.0): solo viaja si la
        llevas puesta, para que se vea en tu tarjeta. Nunca
        viaja el código ni ningún dato más; las versiones
@@ -16789,6 +17368,11 @@ function alreadySeenSeq(a, msg) {
 var recentBindings = {}; /* id -> {fp, until}: clave atada tras salir */
 var newRemoteBucket = makeTokenBucket(30, 0.5); /* altas nuevas: 30/min */
 function removeRemote(a) {
+  if (pendingNestVisit && pendingNestVisit.id === a.id)
+    pendingNestVisit = null;
+  if (me.zone === "nido" && nestHostId === a.id)
+    exitVisitedNest("🏠 " + a.name + " se ha ido de la isla",
+      "Su nido se cierra con él: vuelves a la Plaza central.");
   if (a._pubFp) {
     if (Object.keys(recentBindings).length > 200) recentBindings = {};
     recentBindings[a.id] = { fp: a._pubFp, until: Date.now() + 10 * 60 * 1000 };
@@ -16810,7 +17394,8 @@ function createRemote(msg, pub) {
     id: msg.id, kind: "remote", name: "Pollito", color: "amarillo",
     accs: emptyAccs(), acc: "none",
     zone: msg.zone, x: x, y: y, tx: x, ty: y,
-    pet: null, homePets: [], nest: null, nestPrivate: false, nestHost: null, version: "",
+    pet: null, homePets: [], nest: null, nestPrivate: false, nestHost: null,
+    grantedNest: null, grantedHomePets: [], version: "",
     social: null, adminBadge: false,
     facing: 1, walking: false, sitting: false, seatLift: 0, vel: 0, dir: "front",
     bubbleUntil: 0, actionUntil: 0, drinkUntil: 0, activity: "", lastSeen: Date.now(),
@@ -16830,9 +17415,23 @@ function applyRemotePosition(a, msg) {
        nueva sala, nunca invisible fuera de ella */
     a.zone = msg.zone;
     a.x = x; a.y = y; a.tx = x; a.ty = y;
-    a.walking = false; a.vel = 0;
+    a.walking = false; a.vel = 0; a._rvx = 0; a._rvy = 0;
     if (a.petState) { a.petState.x = x; a.petState.y = y; }
   } else {
+    /* Su velocidad estimada entre posiciones: el bucle la usa
+       para predecir dónde estará y que no vaya a tirones ni
+       con retraso de goma elástica. No viaja nada nuevo por la
+       red: se deduce de las posiciones de siempre. */
+    var nowR = performance.now();
+    var dtR = (nowR - (a._rAt || 0)) / 1000;
+    if (dtR > 0.04 && dtR < 0.7) {
+      var ivx = (x - a.tx) / dtR, ivy = (y - a.ty) / dtR;
+      if (Math.hypot(ivx, ivy * 1.6) < 90) {
+        a._rvx = (a._rvx || 0) * 0.45 + ivx * 0.55;
+        a._rvy = (a._rvy || 0) * 0.45 + ivy * 0.55;
+      }
+    }
+    a._rAt = nowR;
     a.tx = x; a.ty = y;
   }
   a.facing = msg.facing === -1 ? -1 : 1;
@@ -16880,8 +17479,12 @@ function applyPresence(a, msg) {
     a.pet = newPet;
     if (cardTargetId === a.id) renderPlayerCard();
   }
-  /* Mascotas en su casa (versiones antiguas no las mandan) */
-  a.homePets = normalizeHomePets(msg.homePets, newPet ? newPet.id : null);
+  /* Mascotas en su casa (versiones antiguas no las mandan).
+     Si su nido es privado, la presencia trae la lista vacía a
+     propósito: las de verdad solo llegan con la llave. */
+  var nowPrivate = msg.nestPrivate === true;
+  a.homePets = nowPrivate ? []
+    : normalizeHomePets(msg.homePets, newPet ? newPet.id : null);
   a.social = sanitizeSocial(msg.profile);
   /* Insignia ADMIN: solo cuenta el booleano true, como el
      resto de campos opcionales; cualquier otra cosa (o no
@@ -16890,12 +17493,39 @@ function applyPresence(a, msg) {
      en la tarjeta que estén mirando. */
   a.adminBadge = msg.adminBadge === true;
   if (cardTargetId === a.id) renderPlayerCard();
-  a.nestPrivate = msg.nestPrivate === true;
-  var newNest = msg.nest ? normalizeNestData(msg.nest) : null;
-  var nestChanged = JSON.stringify(a.nest) !== JSON.stringify(newNest);
-  a.nest = newNest;
+  var wasPrivate = a.nestPrivate === true;
+  var visiting = me.zone === "nido" && nestHostId === a.id;
+  var beforeNest = JSON.stringify(hostNestData(a)) + "|" +
+    JSON.stringify(hostHomePets(a));
+  a.nestPrivate = nowPrivate;
+  if (nowPrivate) {
+    /* La decoración pública deja de viajar: se limpia la copia
+       pública, pero la concedida con llave (grantedNest) NO se
+       toca. Antes vivían en el mismo campo y esta presencia,
+       que llega cada 2,2 s con nest:null, borraba la concedida
+       y el nido visitado se quedaba clásico y vacío. */
+    a.nest = null;
+    if (!wasPrivate) {
+      /* Acaba de hacerse privado: lo que se vio en público no
+         vale como llave. Si estás dentro y sois amigos, se
+         pide la llave; si no, fuera con aviso. */
+      clearGrantedNest(a);
+      if (visiting) {
+        if (isFriend(a.name)) requestNestData(a, true);
+        else exitVisitedNest("🔒 El nido de " + a.name + " ahora es privado",
+          "Solo pueden quedarse sus amigos: vuelves a la Plaza central.");
+      }
+    }
+  } else {
+    if (wasPrivate) clearGrantedNest(a); /* manda ya la pública */
+    a.nest = msg.nest ? normalizeNestData(msg.nest) : null;
+  }
+  var nestChanged = beforeNest !==
+    JSON.stringify(hostNestData(a)) + "|" +
+    JSON.stringify(hostHomePets(a));
   /* Si estás de visita en su nido y redecoran, se ve al momento */
-  if (nestChanged && me.zone === "nido" && nestHostId === a.id) layoutRoom("nido");
+  if (nestChanged && visiting && me.zone === "nido" &&
+      nestHostId === a.id) layoutRoom("nido");
   if (me.zone === "nido" && nestHostId === a.id)
     $("#zoneSign").textContent = "Nido de " + a.name;
   if (!a._greeted && actorVisible(a)) {
@@ -16904,6 +17534,43 @@ function applyPresence(a, msg) {
   }
   if (typeof refreshNestListIfOpen === "function") refreshNestListIfOpen();
   if (typeof onRemoteSeenForFriends === "function") onRemoteSeenForFriends(a);
+}
+/* Carga de un nido que llega por el relevo: forma acotada
+   antes de normalizarla (ids cortos, posiciones numéricas,
+   techo de muebles y mascotas). Lo que no encaja se descarta
+   entero, no se pinta a medias. */
+function validNestPayload(nest) {
+  if (!nest || typeof nest !== "object" || Array.isArray(nest)) return false;
+  var keys = ["wall", "floor", "style"];
+  for (var i = 0; i < keys.length; i++)
+    if (nest[keys[i]] !== undefined &&
+        (typeof nest[keys[i]] !== "string" || nest[keys[i]].length > 24))
+      return false;
+  if (nest.placed !== undefined) {
+    if (!Array.isArray(nest.placed) || nest.placed.length > 64) return false;
+    for (var j = 0; j < nest.placed.length; j++) {
+      var pl = nest.placed[j];
+      if (!pl || typeof pl !== "object" || Array.isArray(pl) ||
+          typeof pl.id !== "string" || !pl.id || pl.id.length > 40 ||
+          (pl.u !== undefined &&
+            (typeof pl.u !== "number" || !isFinite(pl.u))) ||
+          (pl.v !== undefined &&
+            (typeof pl.v !== "number" || !isFinite(pl.v)))) return false;
+    }
+  }
+  return true;
+}
+function validHomePetsPayload(list) {
+  if (list === undefined) return true;
+  if (!Array.isArray(list) || list.length > 16) return false;
+  return list.every(function (e) {
+    return e && typeof e === "object" && !Array.isArray(e) &&
+      typeof e.id === "string" && e.id.length <= 24 &&
+      (e.name === undefined ||
+        (typeof e.name === "string" && e.name.length <= 32)) &&
+      (e.acc === undefined ||
+        (typeof e.acc === "string" && e.acc.length <= 40));
+  });
 }
 function basicNetMessageOk(msg) {
   if (!msg || typeof msg !== "object" || Array.isArray(msg)) return false;
@@ -16919,6 +17586,13 @@ function basicNetMessageOk(msg) {
     if (!ZONES[msg.zone] ||
         typeof msg.x !== "number" || !isFinite(msg.x) ||
         typeof msg.y !== "number" || !isFinite(msg.y)) return false;
+    if (msg.t === "presence") {
+      if (msg.nest !== undefined && msg.nest !== null &&
+          !validNestPayload(msg.nest)) return false;
+      if (!validHomePetsPayload(msg.homePets)) return false;
+      if (msg.nestPrivate !== undefined &&
+          typeof msg.nestPrivate !== "boolean") return false;
+    }
   }
   if (msg.t === "chat" &&
       (typeof msg.text !== "string" || msg.text.length > 200)) return false;
@@ -16929,7 +17603,7 @@ function basicNetMessageOk(msg) {
     if (!validPlayerId(msg.to)) return false;
     if (["confetti", "snowball", "postcard", "friendReq", "friendRes",
          "friendRemove", "nestVote", "nestVotes", "guestbook",
-         "nestRequest", "nestData"]
+         "nestRequest", "nestData", "nestDenied"]
         .indexOf(msg.kind) < 0)
       return false;
     if (msg.kind === "postcard" &&
@@ -16939,8 +17613,8 @@ function basicNetMessageOk(msg) {
         (typeof msg.text !== "string" || !msg.text.trim() || msg.text.length > 100))
       return false;
     if (msg.kind === "nestData") {
-      if (!msg.nest || typeof msg.nest !== "object" ||
-          Array.isArray(msg.nest)) return false;
+      if (!validNestPayload(msg.nest) ||
+          !validHomePetsPayload(msg.homePets)) return false;
     } else if (msg.nest !== undefined && typeof msg.nest !== "boolean")
       return false;
     if (msg.kind === "nestVote") {
@@ -17132,7 +17806,7 @@ function processNetMessage(msg) {
       (msg.kind === "friendReq" || msg.kind === "friendRes" ||
        msg.kind === "friendRemove" || msg.kind === "nestVote" ||
        msg.kind === "nestVotes" || msg.kind === "nestRequest" ||
-       msg.kind === "nestData")
+       msg.kind === "nestData" || msg.kind === "nestDenied")
       ? "friend" : msg.t;
     if (!takeRateToken(a, rateType)) return;
     a.lastSeen = Date.now();
@@ -17169,27 +17843,73 @@ function processNetMessage(msg) {
          suyo, solo mantienen tu lista y el recuento al día. */
       if (msg.to === myId && (msg.kind === "friendRemove" ||
           msg.kind === "nestVote" || msg.kind === "nestVotes" ||
-          msg.kind === "nestRequest" || msg.kind === "nestData")) {
+          msg.kind === "nestRequest" || msg.kind === "nestData" ||
+          msg.kind === "nestDenied")) {
         if (msg.kind === "friendRemove") receiveFriendRemoval(a);
         else if (msg.kind === "nestVote") receiveNestVote(a, msg);
         else if (msg.kind === "nestVotes") receiveNestVotes(a, msg);
         else if (msg.kind === "nestRequest") {
-          /* Solo a amigos, y solo si tu nido es privado: la
-             decoración va dirigida a ese pollito, no a todos. */
-          if (nestPrivate && isFriend(a.name))
-            netSend({ t: "social", kind: "nestData", to: a.id,
-              nest: nestPresenceData(), homePets: ownHomePets() });
-        } else if (msg.kind === "nestData") {
-          if (pendingNestVisit && pendingNestVisit.id === a.id &&
-              Date.now() - pendingNestVisit.at < 30000) {
-            a.nest = normalizeNestData(msg.nest);
-            a.homePets = normalizeHomePets(msg.homePets,
-              a.pet ? a.pet.id : null);
-            var hostName2 = a.name;
+          /* La decoración va dirigida a ese pollito, no a todos.
+             Privado: solo a amigos; a quien no lo sea se le dice
+             claro que no, para que no se quede esperando ni entre
+             a un nido vacío. Público: se manda igual, por si su
+             presencia aún le decía que era privado. Un respiro
+             por pollito para que nadie pida la llave en bucle.
+             Las versiones antiguas ignoran «nestDenied» y se
+             quedan con su aviso de espera, como hasta ahora. */
+          var nowReq = Date.now();
+          if (nowReq - (a._nestReplyAt || 0) >= 1500) {
+            a._nestReplyAt = nowReq;
+            if (!nestPrivate || isFriend(a.name))
+              netSend({ t: "social", kind: "nestData", to: a.id,
+                nest: nestPresenceData(), homePets: ownHomePets() });
+            else
+              netSend({ t: "social", kind: "nestDenied", to: a.id });
+          }
+        } else if (msg.kind === "nestDenied") {
+          clearGrantedNest(a);
+          if (pendingNestVisit && pendingNestVisit.id === a.id) {
+            var wasRefresh = pendingNestVisit.refresh;
             pendingNestVisit = null;
-            setZone("nido", true, a.id);
-            queueToast("home", "🏠 Nido de " + hostName2,
-              "¡Llave recibida! Estás de visita en su nido privado.", null);
+            if (wasRefresh && me.zone === "nido" && nestHostId === a.id)
+              exitVisitedNest("🔒 El nido de " + a.name + " es solo para amigos",
+                "Ya no estás en su lista: vuelves a la Plaza central.");
+            else if (!wasRefresh)
+              queueToast("home", "🔒 El nido de " + a.name + " es solo para amigos",
+                "No te ha dado la llave: tenéis que estar en la lista de amigos de los dos.",
+                null);
+          }
+        } else if (msg.kind === "nestData") {
+          var pending = pendingNestVisit &&
+            pendingNestVisit.id === a.id &&
+            Date.now() - pendingNestVisit.at < 30000
+            ? pendingNestVisit : null;
+          var inside = me.zone === "nido" && nestHostId === a.id;
+          /* Solo se guarda la copia si la pediste o si ya estás
+             de visita en ese nido (actualización del dueño).
+             Una llave que nadie pidió no se almacena. */
+          if (pending || inside) {
+            var data = normalizeNestData(msg.nest);
+            var pets = normalizeHomePets(msg.homePets,
+              a.pet ? a.pet.id : null);
+            if (a.nestPrivate) {
+              a.grantedNest = data;
+              a.grantedHomePets = pets;
+            } else {
+              a.nest = data;
+              a.homePets = pets;
+            }
+            if (pending) pendingNestVisit = null;
+            if (inside) {
+              layoutRoom("nido"); /* redecoró: se ve al momento */
+            } else if (pending && !pending.refresh) {
+              setZone("nido", true, a.id);
+              queueToast("home", "🏠 Nido de " + a.name,
+                a.nestPrivate
+                  ? "¡Llave recibida! Estás de visita en su nido privado."
+                  : "Estás de visita: mira su decoración, califícalo con las estrellitas o fírmale el libro.",
+                null);
+            }
           }
         }
       } else if (msg.to === myId && !isMutedActor(a)) {
@@ -17340,6 +18060,17 @@ setInterval(function () {
   });
 }, 2200);
 
+/* De visita en un nido privado: cada 25 s se vuelve a pedir la
+   llave en silencio. Así se ven la redecoración y las mascotas
+   nuevas aunque el dueño no avise, y si dejasteis de ser amigos
+   te lo dice y sales, en vez de quedarte en una copia vieja. */
+setInterval(function () {
+  if (!entered || me.zone !== "nido" || !nestHostId) return;
+  var host = actors[nestHostId];
+  if (host && host.kind === "remote" && host.nestPrivate &&
+      isFriend(host.name)) requestNestData(host, true);
+}, 25000);
+
 /* Patinaje con inercia ❄️: en la pista no caminas, te deslizas.
    Tocas un punto y el pollito acelera hacia él, se pasa un poco,
    gira y frena poco a poco; contra la valla rebota suave. */
@@ -17439,7 +18170,7 @@ function frame() {
   } else if (!snowLocked && kbActive) {
     kbActive = false;
     if (me.zone === "pista") { me.tx = me.x; me.ty = me.y; }
-    var stopUV = (me.vel || 0) * (me.vel || 0) / (2 * 30 * 0.014 * 2.4);
+    var stopUV = (me.vel || 0) * (me.vel || 0) / (2 * 30 * 0.014 * 3.1 * 0.82);
     me.tx = me.x + (me._du || 0) * stopUV * 90;
     me.ty = me.y + (me._dv || 0) * stopUV * zoneSpan(me.zone);
     pushOutOfObstacles(me, me.zone); clampToZone(me);
@@ -17565,8 +18296,9 @@ function frame() {
   if (pendingCafeItem && now - cafeOrderAt > 12000)
     startCafeDrink(pendingCafeItem);
 
-  /* Bots */
-  Object.keys(actors).forEach(function (id) {
+  /* Bots y jugadores remotos (una sola lista por fotograma) */
+  var actorIds = Object.keys(actors);
+  actorIds.forEach(function (id) {
     var a = actors[id];
     if (a.kind === "bot") {
       if (now >= a.nextThink) botThink(a, now);
@@ -17577,35 +18309,63 @@ function frame() {
       a.ty = clamp(a.ty, ZONES[a.zone].minY, 94);
       a.x = clamp(a.x, 5, 95);
       a.y = clamp(a.y, ZONES[a.zone].minY, 94);
-      var dx = a.tx - a.x, dy = a.ty - a.y;
+      /* Persigue la posición PREDICHA (la última recibida más
+         su velocidad por el tiempo que lleva sin llegar otra),
+         con amortiguación independiente de los fps: se mueve
+         continuo entre mensajes, sin goma elástica. Si deja de
+         llegar información, la velocidad estimada se apaga. */
+      var ageR = (now - (a._rAt || now)) / 1000;
+      if (ageR > 0.4 || a.sitting) {
+        var decayR = Math.exp(-dt * 5);
+        a._rvx = (a._rvx || 0) * decayR;
+        a._rvy = (a._rvy || 0) * decayR;
+      }
+      var leadR = a.sitting ? 0 : Math.min(ageR, 0.17);
+      var predX = clamp(a.tx + (a._rvx || 0) * leadR, 5, 95);
+      var predY = clamp(a.ty + (a._rvy || 0) * leadR,
+        ZONES[a.zone].minY, 94);
+      var dx = predX - a.x, dy = predY - a.y;
       var dist = Math.hypot(dx, dy * 1.6);
-      a.walking = dist > 1.2 && !a.sitting;
-      var k = Math.min(1, dt * 5.5);
-      a.x += dx * k; a.y += dy * k;
+      var spdR = Math.hypot(a._rvx || 0, (a._rvy || 0) * 1.6);
+      a.walking = !a.sitting && (dist > 0.9 || spdR > 3.2);
+      a.vel = spdR / 90;
+      if (dist > 30) { a.x = predX; a.y = predY; }
+      else {
+        var k = 1 - Math.exp(-dt * 11);
+        a.x += dx * k; a.y += dy * k;
+      }
     }
   });
 
   /* Pintar actores de la zona actual, ordenados por profundidad */
   if (!roomGeom) return;
-  Object.keys(actors).forEach(function (id) {
+  actorIds.forEach(function (id) {
     var a = actors[id];
     var visible = actorVisible(a);
-    a.el.style.display = visible ? "" : "none";
-    if (!visible) { a._lx = a.x; a._ly = a.y; return; }
+    if (a._vis !== visible) {
+      a._vis = visible;
+      a.el.style.display = visible ? "" : "none";
+    }
+    if (!visible) { a._lx = a.x; a._ly = a.y; a._flip = a.facing; return; }
     /* Dirección según el desplazamiento: bajar = de frente, subir
-       = de espaldas, y el espejo da izquierda/derecha. */
+       = de espaldas, y el espejo da izquierda/derecha. Umbral
+       con histéresis para no parpadear en diagonal. */
     if (a.walking && a._lx !== undefined) {
       var mdx = a.x - a._lx, mdy = a.y - a._ly;
-      if (mdy > 0.008) a.dir = "front";
-      else if (mdy < -0.008) a.dir = "back";
-      if (mdx > 0.008) a.facing = 1;
-      else if (mdx < -0.008) a.facing = -1;
+      if (mdy > 0.011) a.dir = "front";
+      else if (mdy < -0.011) a.dir = "back";
+      if (mdx > 0.006) a.facing = 1;
+      else if (mdx < -0.006) a.facing = -1;
     }
-    var frame = (a.walking && animationsOn) ? Math.floor(now / 190) % 2 : 2;
-    updateActorLook(a, frame);
+    /* Las patitas las anima CSS: el SVG ya no se redibuja dos
+       veces por paso (eso era trabajo y tirones en el móvil) */
+    updateActorLook(a, 2);
     var p = roomProject(a.x, a.y, a.zone);
-    a.el.style.width = (roomGeom.chickW * p.scale) + "px";
-    a.el.style.zIndex = String(a.kind === "me" && carouselRide.active ? 72 : 10 + Math.round(p.v * 100) + (a.sitting && a.seatLift > 0.02 ? 3 : 0));
+    var wPx = Math.round(roomGeom.chickW * p.scale * 2) / 2;
+    if (a._wPx !== wPx) { a._wPx = wPx; a.el.style.width = wPx + "px"; }
+    var zPx = a.kind === "me" && carouselRide.active ? 72
+      : 10 + Math.round(p.v * 100) + (a.sitting && a.seatLift > 0.02 ? 3 : 0);
+    if (a._zPx !== zPx) { a._zPx = zPx; a.el.style.zIndex = String(zPx); }
     a.el.style.transform = "translate(" + p.x + "px," + p.y + "px) translate(-50%,-96%)";
     var lean = 0;
     if (a.zone === "pista" && a.walking) {
@@ -17614,7 +18374,13 @@ function frame() {
         : clamp((a.x - (a._lx === undefined ? a.x : a._lx)) * 13, -11, 11);
     }
     a._lx = a.x; a._ly = a.y;
-    a.flipEl.style.transform = "scaleX(" + a.facing + ") rotate(" +
+    /* Giro suave: la escala X se desliza de un lado al otro
+       pasando por el perfil, en vez de espejar de golpe */
+    if (a._flip === undefined) a._flip = a.facing;
+    a._flip = animationsOn
+      ? a._flip + (a.facing - a._flip) * (1 - Math.exp(-dt * 13))
+      : a.facing;
+    a.flipEl.style.transform = "scaleX(" + a._flip.toFixed(3) + ") rotate(" +
       (lean * a.facing).toFixed(1) + "deg)";
     if (a._act !== a.activity) {
       a._act = a.activity;
@@ -17630,13 +18396,20 @@ function frame() {
         : a.activity === "muffin" ? icoSpan("coffee")
         : a.activity === "petrace" ? icoSpan("paw") : "";
     }
-    a.activityEl.style.display = a.activity ? "block" : "none";
+    if (a._actShown !== !!a.activity) {
+      a._actShown = !!a.activity;
+      a.activityEl.style.display = a.activity ? "block" : "none";
+    }
     a.el.classList.toggle("walking", !!a.walking && animationsOn && a.zone !== "pista");
     a.el.classList.toggle("skating", !!a.walking && animationsOn && a.zone === "pista");
     a.el.classList.toggle("sitting", !!a.sitting);
     var liftPx = (a.sitting && a.seatLift)
       ? roomGeom.chickW * p.scale * 136 / 120 * a.seatLift : 0;
-    a.el.style.setProperty("--seat-lift", liftPx.toFixed(1) + "px");
+    var liftStr = liftPx.toFixed(1) + "px";
+    if (a._liftStr !== liftStr) {
+      a._liftStr = liftStr;
+      a.el.style.setProperty("--seat-lift", liftStr);
+    }
     a.el.classList.toggle("seated-furniture", liftPx > 2);
     if (a.drinkUntil && now > a.drinkUntil) {
       a.drinkUntil = 0;
@@ -17655,7 +18428,7 @@ function frame() {
     a.bubbleEl.classList.toggle("edge-r", a.x > 76);
   });
   /* Mascotas siguiendo a su pollito y mascotas en casa en el nido */
-  Object.keys(actors).forEach(function (id) { updatePet(actors[id], now, dt); });
+  actorIds.forEach(function (id) { updatePet(actors[id], now, dt); });
   updateHomePets(now, dt);
 }
 requestAnimationFrame(frame);
@@ -18139,6 +18912,178 @@ function awardMaiz(n, silent, sourceEl) {
     if (!silent) sfx("coin");
   }
 }
+/* ---------- Hoja del pollito en Ajustes 🎨 ----------
+   El aletitas ya es el pollito del juego (chickSVG); aquí se
+   enseña junto a El brote y La campanita, que siguen como
+   borradores sin aplicar. Se pinta con tu color de plumas. */
+function draftChickSVG(view) {
+  var c = colorOf(me.color), dark = shadeHex(c.wing, 0.8);
+  var back = view === "back", s = '<svg viewBox="0 0 120 136" aria-hidden="true">';
+  if (back) {
+    /* Colita de tres plumas asomando abajo */
+    s += '<path d="M46 114 Q40 130 30 133 Q45 130 52 120 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M74 114 Q80 130 90 133 Q75 130 68 120 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M60 118 Q58 132 50 135 Q60 129 70 135 Q62 132 60 118 Z" fill="' + dark + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+  }
+  /* Patitas con deditos */
+  s += '<ellipse class="draft-foot-l" cx="44" cy="128" rx="15" ry="6.5" fill="#f28c28" stroke="' + INK + '" stroke-width="3"/>' +
+    '<ellipse class="draft-foot-r" cx="76" cy="128" rx="15" ry="6.5" fill="#f28c28" stroke="' + INK + '" stroke-width="3"/>' +
+    '<path d="M38 126 v4 M45 125.5 v4.5 M71 125.5 v4.5 M78 126 v4" stroke="#c96a12" stroke-width="2.3" stroke-linecap="round"/>';
+  /* Mechón como un brote: tres plumas barridas hacia un lado */
+  s += '<path d="M52 26 C42 16 40 6 46 1 C54 7 56 17 55 26 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M62 24 C58 12 62 3 69 0 C74 9 71 19 66 25 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M70 27 C72 16 79 9 86 9 C86 18 80 25 74 28 Z" fill="' + dark + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+  /* Cuerpo-gota: cabeza y barriga en una sola forma redondita */
+  s += '<path d="M60 24 C88 24 103 52 101 82 C99 110 84 126 60 126 C36 126 21 110 19 82 C17 52 32 24 60 24 Z" ' +
+    'fill="' + c.body + '" stroke="' + INK + '" stroke-width="3.8" stroke-linejoin="round"/>' +
+    '<ellipse cx="41" cy="50" rx="16" ry="25" transform="rotate(-18 41 50)" fill="#ffffff" opacity=".18"/>';
+  if (!back) {
+    /* Barriga en forma de corazón */
+    s += '<path d="M60 119 C41 105 35 90 42.5 79.5 C48.5 71.5 57.5 74.5 60 82 C62.5 74.5 71.5 71.5 77.5 79.5 C85 90 79 105 60 119 Z" fill="' + c.belly + '"/>';
+  } else {
+    /* Filas de plumitas en la espalda */
+    s += '<path d="M34 56 Q42 64 50 56 Q58 64 66 56 Q74 64 82 56 ' +
+      'M31 72 Q40 80 49 72 Q58 80 67 72 Q76 80 85 72 ' +
+      'M34 88 Q42 96 50 88 Q58 96 66 88 Q74 96 82 88" fill="none" stroke="' + dark +
+      '" stroke-width="3" stroke-linecap="round" opacity=".5"/>';
+  }
+  if (!back) {
+    /* Alitas con plumas en capas */
+    s += '<path d="M29 65 C15 75 10 96 16.5 112 C19.5 119.5 27.5 118.5 31.5 110 C37.5 97 37.5 77 33.5 67.5 C32.5 64.8 30.5 63.8 29 65 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
+      '<path d="M91 65 C105 75 110 96 103.5 112 C100.5 119.5 92.5 118.5 88.5 110 C82.5 97 82.5 77 86.5 67.5 C87.5 64.8 89.5 63.8 91 65 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
+      '<path d="M20.5 84 Q26 90.5 31.5 86.5 M19.5 97 Q25 103.5 30.5 99.5 M99.5 84 Q94 90.5 88.5 86.5 M100.5 97 Q95 103.5 89.5 99.5" fill="none" stroke="' + dark + '" stroke-width="2.8" stroke-linecap="round" opacity=".75"/>';
+    /* Ojos más grandes, con doble brillo, mofletes y pico redondo */
+    s += '<ellipse cx="31.5" cy="72" rx="8.5" ry="5" fill="#ff9db8" opacity=".65"/>' +
+      '<ellipse cx="88.5" cy="72" rx="8.5" ry="5" fill="#ff9db8" opacity=".65"/>' +
+      '<ellipse class="draft-eye" cx="45" cy="55" rx="11.5" ry="14.5" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+      '<ellipse class="draft-eye" cx="75" cy="55" rx="11.5" ry="14.5" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+      '<circle class="draft-eye" cx="46.5" cy="58.5" r="5.9" fill="' + INK + '"/><circle class="draft-eye" cx="76.5" cy="58.5" r="5.9" fill="' + INK + '"/>' +
+      '<circle cx="48.6" cy="55.8" r="2.2" fill="#fff"/><circle cx="78.6" cy="55.8" r="2.2" fill="#fff"/>' +
+      '<circle cx="44.6" cy="61.4" r="1.1" fill="#fff"/><circle cx="74.6" cy="61.4" r="1.1" fill="#fff"/>' +
+      '<path d="M49 68.5 Q60 63.5 71 68.5 Q69.5 80 60 82.5 Q50.5 80 49 68.5 Z" fill="#f59e0b" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<path d="M52.5 73 Q60 76.5 67.5 73" fill="none" stroke="#c96a12" stroke-width="2.4" stroke-linecap="round"/>';
+  } else {
+    /* Alas plegadas sobre la espalda, enteras y en capas */
+    s += '<path d="M58 60 C42 64 33 84 39.5 105 C42.5 114.5 52 113.5 56 104.5 C61.5 92 62.5 72 60.5 62.5 C60.2 60.6 59.2 59.7 58 60 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
+      '<path d="M62 60 C78 64 87 84 80.5 105 C77.5 114.5 68 113.5 64 104.5 C58.5 92 57.5 72 59.5 62.5 C59.8 60.6 60.8 59.7 62 60 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
+      '<path d="M43 82 Q49 88.5 55 84.5 M44.5 95 Q50 101 55.5 97.5 M77 82 Q71 88.5 65 84.5 M75.5 95 Q70 101 64.5 97.5" fill="none" stroke="' + dark + '" stroke-width="2.8" stroke-linecap="round" opacity=".75"/>';
+  }
+  return s + "</svg>";
+}
+/* «El aletitas», el diseño actual del pollito (aplicado en
+   chickSVG para todo el juego): redondo y de silueta clara,
+   ojos grandes, barriga ovalada amplia y aletas largas bien
+   separadas del cuerpo. Esta copia sin ropa es solo para la
+   hoja de Ajustes, donde se marca como diseño actual. */
+function draftAletitasSVG(view) {
+  var c = colorOf(me.color), dark = shadeHex(c.wing, 0.8);
+  var back = view === "back", s = '<svg viewBox="0 0 120 136" aria-hidden="true">';
+  if (back) {
+    /* Colita corta de tres puntas asomando abajo */
+    s += '<path d="M47 113 L40 130 L53 121 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M73 113 L80 130 L67 121 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M60 116 L53 132 L67 132 Z" fill="' + dark + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+  }
+  /* Patitas anchas y separadas, con deditos */
+  s += '<ellipse class="draft-foot-l" cx="40" cy="128" rx="16" ry="6.5" fill="#f28c28" stroke="' + INK + '" stroke-width="3"/>' +
+    '<ellipse class="draft-foot-r" cx="80" cy="128" rx="16" ry="6.5" fill="#f28c28" stroke="' + INK + '" stroke-width="3"/>' +
+    '<path d="M33 126 v4 M40 125.5 v4.5 M73 125.5 v4.5 M80 126 v4" stroke="#c96a12" stroke-width="2.3" stroke-linecap="round"/>';
+  /* Aletas largas fuera de la silueta, como manitas: se dibujan
+     antes del cuerpo para que asomen enteras por los lados */
+  s += '<path d="M31 58 C16 64 7 84 10.5 106 C12 115.5 20.5 116 25.5 107 C33 93 35.5 72 34.5 61 C34.2 58.4 32.6 57.3 31 58 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
+    '<path d="M89 58 C104 64 113 84 109.5 106 C108 115.5 99.5 116 94.5 107 C87 93 84.5 72 85.5 61 C85.8 58.4 87.4 57.3 89 58 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
+    '<path d="M17 82 Q22 90 27 88 M103 82 Q98 90 93 88" fill="none" stroke="' + dark + '" stroke-width="2.8" stroke-linecap="round" opacity=".75"/>';
+  /* Dos plumas cruzadas en la coronilla: despeinado marca Pio */
+  s += '<path d="M55 27 C46 19 43 9 47 2 C55 7 58 17 57.5 27 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M65 27 C74 19 77 9 73 2 C65 7 62 17 62.5 27 Z" fill="' + dark + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+  /* Cuerpo redondo y legible: cabeza y torso en una pieza */
+  s += '<path d="M60 25 C86 25 99 48 98.5 78 C98 107 84 125 60 125 C36 125 22 107 21.5 78 C21 48 34 25 60 25 Z" ' +
+    'fill="' + c.body + '" stroke="' + INK + '" stroke-width="3.8" stroke-linejoin="round"/>' +
+    '<ellipse cx="40" cy="48" rx="14" ry="23" transform="rotate(-17 40 48)" fill="#ffffff" opacity=".18"/>';
+  if (!back) {
+    /* Barriga ovalada amplia: ahí la ropa se lee clarísima */
+    s += '<ellipse cx="60" cy="97" rx="25" ry="25" fill="' + c.belly + '"/>';
+    /* Ojos grandes y juntitos, mofletes y pico pequeñito */
+    s += '<ellipse cx="32" cy="68" rx="8" ry="5" fill="#ff9db8" opacity=".6"/>' +
+      '<ellipse cx="88" cy="68" rx="8" ry="5" fill="#ff9db8" opacity=".6"/>' +
+      '<ellipse class="draft-eye" cx="46" cy="51" rx="11" ry="14" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+      '<ellipse class="draft-eye" cx="74" cy="51" rx="11" ry="14" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+      '<circle class="draft-eye" cx="47.5" cy="54.5" r="5.6" fill="' + INK + '"/><circle class="draft-eye" cx="75.5" cy="54.5" r="5.6" fill="' + INK + '"/>' +
+      '<circle cx="49.5" cy="51.8" r="2.1" fill="#fff"/><circle cx="77.5" cy="51.8" r="2.1" fill="#fff"/>' +
+      '<path d="M50 66 Q60 61.5 70 66 Q68 76 60 78 Q52 76 50 66 Z" fill="#f59e0b" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<path d="M53.5 70.5 Q60 73.5 66.5 70.5" fill="none" stroke="#c96a12" stroke-width="2.4" stroke-linecap="round"/>';
+  } else {
+    /* Espalda limpia con filas de plumitas y las aletas fuera */
+    s += '<path d="M36 54 Q44 62 52 54 Q60 62 68 54 Q76 62 84 54 ' +
+      'M33 71 Q42 79 51 71 Q60 79 69 71 Q78 79 87 71 ' +
+      'M36 88 Q44 96 52 88 Q60 96 68 88 Q76 96 84 88" fill="none" stroke="' + dark +
+      '" stroke-width="3" stroke-linecap="round" opacity=".5"/>';
+  }
+  return s + "</svg>";
+}
+/* Borrador 3 · «La campanita»: silueta de campana, ancha por
+   abajo y redonda por arriba, flequillo despeinado en zigzag,
+   ojos grandes, pico ancho de sonrisa y aletitas cortas
+   levantadas como manitas saludando. La barriga baja y amplia
+   deja sitio de sobra para jerseys y bufandas. Solo borrador. */
+function draftCampanitaSVG(view) {
+  var c = colorOf(me.color), dark = shadeHex(c.wing, 0.8);
+  var back = view === "back", s = '<svg viewBox="0 0 120 136" aria-hidden="true">';
+  if (back) {
+    /* Colita en abanico corto tras la campana */
+    s += '<path d="M49 114 Q43 128 34 133 Q48 130 54 121 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M71 114 Q77 128 86 133 Q72 130 66 121 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+  }
+  /* Patitas asomando bajo la campana, bien separadas */
+  s += '<ellipse class="draft-foot-l" cx="38" cy="129" rx="15" ry="6.5" fill="#f28c28" stroke="' + INK + '" stroke-width="3"/>' +
+    '<ellipse class="draft-foot-r" cx="82" cy="129" rx="15" ry="6.5" fill="#f28c28" stroke="' + INK + '" stroke-width="3"/>' +
+    '<path d="M31 127 v4 M38 126.5 v4.5 M75 126.5 v4.5 M82 127 v4" stroke="#c96a12" stroke-width="2.3" stroke-linecap="round"/>';
+  /* Aletitas cortas levantadas, como manitas: fuera del cuerpo */
+  s += '<path d="M32 80 C18 78 8.5 66 10.5 52 C11.8 43.5 20 42.5 25 50 C31.5 59.5 35 71 34.5 78 C34.3 80.6 33.4 80.6 32 80 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
+    '<path d="M88 80 C102 78 111.5 66 109.5 52 C108.2 43.5 100 42.5 95 50 C88.5 59.5 85 71 85.5 78 C85.7 80.6 86.6 80.6 88 80 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
+    '<path d="M16 60 Q21 66 26 65 M104 60 Q99 66 94 65" fill="none" stroke="' + dark + '" stroke-width="2.8" stroke-linecap="round" opacity=".75"/>';
+  /* Cuerpo-campana: redondo arriba, ancho y casi recto abajo */
+  s += '<path d="M60 23 C80 23 90 40 92 63 C94 85 99 104 101.5 116 Q103 125 93 125 L27 125 Q17 125 18.5 116 C21 104 26 85 28 63 C30 40 40 23 60 23 Z" ' +
+    'fill="' + c.body + '" stroke="' + INK + '" stroke-width="3.8" stroke-linejoin="round"/>' +
+    '<ellipse cx="42" cy="47" rx="12" ry="21" transform="rotate(-15 42 47)" fill="#ffffff" opacity=".18"/>';
+  /* Flequillo despeinado en zigzag sobre la frente */
+  s += '<path d="M33 43 Q38 28 47 40 Q53 25 60.5 38 Q67.5 25 73.5 40 Q81 28 87 43 Q74 34.5 60 35.5 Q46 34.5 33 43 Z" fill="' + c.wing + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+  if (!back) {
+    /* Barriga baja y amplia, con el borde de la campana */
+    s += '<path d="M33 124 C33 103 45 91 60 91 C75 91 87 103 87 124 Z" fill="' + c.belly + '"/>';
+    /* Ojos grandes bajo el flequillo y pico ancho de sonrisa */
+    s += '<ellipse cx="31" cy="71" rx="8" ry="5" fill="#ff9db8" opacity=".6"/>' +
+      '<ellipse cx="89" cy="71" rx="8" ry="5" fill="#ff9db8" opacity=".6"/>' +
+      '<ellipse class="draft-eye" cx="45" cy="56" rx="10.5" ry="13.5" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+      '<ellipse class="draft-eye" cx="75" cy="56" rx="10.5" ry="13.5" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' +
+      '<circle class="draft-eye" cx="46.5" cy="59.5" r="5.4" fill="' + INK + '"/><circle class="draft-eye" cx="76.5" cy="59.5" r="5.4" fill="' + INK + '"/>' +
+      '<circle cx="48.4" cy="56.8" r="2" fill="#fff"/><circle cx="78.4" cy="56.8" r="2" fill="#fff"/>' +
+      '<path d="M46 71 Q60 65.5 74 71 Q72.5 82 60 84.5 Q47.5 82 46 71 Z" fill="#f59e0b" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<path d="M50.5 76 Q60 80 69.5 76" fill="none" stroke="#c96a12" stroke-width="2.4" stroke-linecap="round"/>';
+  } else {
+    /* De espaldas: filas de plumitas siguiendo la campana */
+    s += '<path d="M38 58 Q46 66 54 58 Q62 66 70 58 Q78 66 84 59 ' +
+      'M34 76 Q43 84 52 76 Q61 84 70 76 Q79 84 86 77 ' +
+      'M31 94 Q41 102 51 94 Q61 102 71 94 Q81 102 89 95" fill="none" stroke="' + dark +
+      '" stroke-width="3" stroke-linecap="round" opacity=".5"/>';
+  }
+  return s + "</svg>";
+}
+function renderDraft() {
+  var cur = $("#draftCurrent");
+  if (!cur) return;
+  cur.innerHTML = chickSVG(me.color, me.accs, false, 2);
+  $("#draftFront").innerHTML = draftChickSVG("front");
+  $("#draftBack").innerHTML = draftChickSVG("back");
+  $("#draftWalk").innerHTML = draftChickSVG("walk");
+  $("#draft2Front").innerHTML = draftAletitasSVG("front");
+  $("#draft2Back").innerHTML = draftAletitasSVG("back");
+  $("#draft2Walk").innerHTML = draftAletitasSVG("walk");
+  $("#draft3Front").innerHTML = draftCampanitaSVG("front");
+  $("#draft3Back").innerHTML = draftCampanitaSVG("back");
+  $("#draft3Walk").innerHTML = draftCampanitaSVG("walk");
+}
+
 /* ---------- Ajustes, copia de seguridad y libro de visitas ---------- */
 function renderSettings() {
   var privacyBtn = $("#nestPrivacyBtn");
@@ -18181,6 +19126,10 @@ $("#nestPrivacyBtn").addEventListener("click", function () {
   store.set("nestPrivate", nestPrivate);
   renderSettings();
   netSendPresence();
+  /* Quien ya esté de visita y sea tu amigo recibe la copia
+     dirigida; quien no lo sea, su cliente le saca al ver la
+     presencia privada. */
+  if (nestPrivate) pushNestToVisitors();
   backupMessage(nestPrivate
     ? "🔒 Tu nido ahora es privado: solo tus amigos pueden entrar."
     : "🌍 Tu nido ahora es público: puede entrar cualquier pollito conectado.");
@@ -18217,6 +19166,7 @@ function openSettings() {
   pendingImport = null;
   $("#importConfirmRow").hidden = true;
   renderSettings();
+  renderDraft(); /* los borradores, con tu color de ahora */
   /* El modo admin vive al final de Ajustes y siempre entra
      plegado: solo se despliega si tocas su botón discreto. */
   $("#adminPanel").hidden = true;
@@ -18236,6 +19186,14 @@ function closeSettings(keepPhone) {
   if (keepPhone !== true) $("#menuBtn").focus();
 }
 $("#settingsBtn").addEventListener("click", openSettings);
+$("#draftToggleBtn").addEventListener("click", function () {
+  var panel = $("#draftPanel");
+  var open = panel.hidden;
+  panel.hidden = !open;
+  this.setAttribute("aria-expanded", String(open));
+  this.textContent = open ? "Ocultar el borrador" : "Ver el borrador";
+  if (open) { renderDraft(); sfx("pop"); }
+});
 $("#closeSettings").addEventListener("click", closeSettings);
 $("#settingsApp").addEventListener("click", function (e) {
   if (e.target === this) closeSettings();
@@ -20043,7 +21001,7 @@ function setupCatch() {
   cleanupCatch();
   catchGame.state = "idle"; catchGame.score = 0; catchGame.caught = 0;
   catchGame.rewarded = false;
-  catchGame.chickX = 0.5; catchGame.targetX = 0.5; catchGame.facing = 1;
+  catchGame.chickX = 0.5; catchGame.targetX = 0.5; catchGame.facing = 1; catchGame.vel = 0;
   $("#catchChickArt").innerHTML = chickSVG(me.color, me.accs, false, 2);
   $("#catchTimerFill").style.width = "100%";
   $("#catchStatus").textContent = "Van a llover maíces 🌽 Mueve a tu pollito de lado a lado para agarrarlos: arrastra con el dedo o el ratón, mantén ← → o usa las flechas del teclado. Cada maíz son 2 ₥ y el dorado vale doble.";
@@ -20056,7 +21014,7 @@ function startCatch() {
   cleanupCatch();
   catchGame.state = "running"; catchGame.score = 0; catchGame.caught = 0;
   catchGame.rewarded = false;
-  catchGame.chickX = 0.5; catchGame.targetX = 0.5; catchGame.facing = 1;
+  catchGame.chickX = 0.5; catchGame.targetX = 0.5; catchGame.facing = 1; catchGame.vel = 0;
   catchGame.endsAt = performance.now() + CATCH_SECONDS * 1000;
   catchGame.lastFrame = performance.now();
   catchGame.nextSpawnAt = catchGame.lastFrame + 320;
@@ -20080,18 +21038,21 @@ function catchTick() {
 function updateCatchChick(dt) {
   var before = catchGame.chickX;
   var dir = (catchGame.keys.right ? 1 : 0) - (catchGame.keys.left ? 1 : 0);
+  /* Velocidad con inercia: arranca y frena deslizando, y al
+     seguir el dedo llega sin pasarse ni temblar */
+  if (catchGame.vel === undefined) catchGame.vel = 0;
+  var wantVel;
   if (dir) {
     catchGame.targetX = catchGame.chickX;
-    catchGame.chickX += dir * 0.86 * dt;
-    catchGame.facing = dir;
+    wantVel = dir * 0.92;
   } else {
-    var delta = catchGame.targetX - catchGame.chickX;
-    if (Math.abs(delta) > 0.001) {
-      var step = clamp(delta, -1.55 * dt, 1.55 * dt);
-      catchGame.chickX += step;
-      if (step) catchGame.facing = step > 0 ? 1 : -1;
-    }
+    wantVel = clamp((catchGame.targetX - catchGame.chickX) * 7.5, -1.6, 1.6);
+    if (Math.abs(catchGame.targetX - catchGame.chickX) < 0.002) wantVel = 0;
   }
+  catchGame.vel += (wantVel - catchGame.vel) * (1 - Math.exp(-dt * 11));
+  catchGame.chickX += catchGame.vel * dt;
+  if (catchGame.vel > 0.05) catchGame.facing = 1;
+  else if (catchGame.vel < -0.05) catchGame.facing = -1;
   var size = catchSceneSize(), half = 46 / size.w;
   catchGame.chickX = clamp(catchGame.chickX, half, 1 - half);
   catchGame.moving = Math.abs(catchGame.chickX - before) > 0.0004;
@@ -21153,7 +22114,7 @@ function sledFrame() {
   $("#sledProgressFill").style.width = (progress * 100) + "%";
   var dir = (sled.keys.right ? 1 : 0) - (sled.keys.left ? 1 : 0);
   if (dir) { sled.x = clamp(sled.x + dir * dt * 1.5, 0.07, 0.93); sled.targetX = sled.x; }
-  else sled.x += (sled.targetX - sled.x) * Math.min(1, dt * 10);
+  else sled.x += (sled.targetX - sled.x) * (1 - Math.exp(-dt * 11));
   sled.x = clamp(sled.x, 0.07, 0.93);
   var chick = $("#sledChick");
   chick.style.left = (sled.x * 100) + "%";
@@ -24408,10 +25369,13 @@ function resizeSnow() {
   var count = Math.round(clamp(r.width / 9, 36, 110) *
     (typeof snowIntensity === "function" ? snowIntensity() : 1));
   while (snowFlakes.length < count) {
+    var fr = rand(1.2, 4.1);
     snowFlakes.push({
       x: Math.random() * snowW, y: Math.random() * snowH,
-      r: rand(1.3, 3.9), speed: rand(16, 46), sway: rand(0.4, 1.3),
-      phase: rand(0, Math.PI * 2), alpha: rand(0.5, 0.95)
+      /* Profundidad coherente: el copo grande cae más rápido,
+         se ve más y se balancea más que el lejano */
+      r: fr, speed: 13 + fr * 9.5, sway: rand(0.4, 1.2),
+      phase: rand(0, Math.PI * 2), alpha: 0.42 + fr * 0.14
     });
   }
   snowFlakes.length = count;
@@ -24423,7 +25387,7 @@ function snowFrame() {
   snowLast = now;
   if (!snowCtx || !snowW) return;
   var active = entered && animationsOn && !document.hidden &&
-    (me.zone === "plaza" || me.zone === "tiendas" || me.zone === "parque" || me.zone === "pista");
+    isOutdoorZone(me.zone);
   if (!active) {
     if (snowCanvas.dataset.dirty) {
       snowCtx.clearRect(0, 0, snowW, snowH);
@@ -24435,14 +25399,23 @@ function snowFrame() {
   snowCtx.clearRect(0, 0, snowW, snowH);
   var t = now / 1000;
   var winterBoost = typeof snowIntensity === "function" ? snowIntensity() : 1;
+  /* Viento suave a rachas: toda la nevada respira a la vez */
+  var wind = Math.sin(t * 0.16) * 11 + Math.sin(t * 0.047 + 1.7) * 8;
   snowFlakes.forEach(function (f) {
     f.y += f.speed * winterBoost * dt;
-    f.x += Math.sin(t * f.sway + f.phase) * 14 * dt;
+    f.x += (Math.sin(t * f.sway + f.phase) * 13 + wind * (0.35 + f.r * 0.22)) * dt;
     if (f.y > snowH + 5) { f.y = -5; f.x = Math.random() * snowW; }
     if (f.x > snowW + 5) f.x = -5;
     if (f.x < -5) f.x = snowW + 5;
+    var rr = f.r * (winterBoost > 1 ? 1.3 : 1);
+    if (f.r > 3) { /* halo suave en los copos cercanos */
+      snowCtx.beginPath();
+      snowCtx.arc(f.x, f.y, rr * 2.1, 0, Math.PI * 2);
+      snowCtx.fillStyle = "rgba(255,255,255," + (f.alpha * 0.16) + ")";
+      snowCtx.fill();
+    }
     snowCtx.beginPath();
-    snowCtx.arc(f.x, f.y, f.r * (winterBoost > 1 ? 1.3 : 1), 0, Math.PI * 2);
+    snowCtx.arc(f.x, f.y, rr, 0, Math.PI * 2);
     snowCtx.fillStyle = "rgba(255,255,255," + f.alpha + ")";
     snowCtx.fill();
     if (f.r > 2.2) {
@@ -24981,6 +25954,14 @@ function queueFriendRemoval(name) {
   return "queued";
 }
 function removeFriendMutual(name) {
+  var online = onlineActorByName(name);
+  if (online) {
+    clearGrantedNest(online);
+    if (me.zone === "nido" && nestHostId === online.id &&
+        online.nestPrivate)
+      exitVisitedNest("🔒 Has salido del nido de " + online.name,
+        "Su nido es solo para amigos y ya no estáis en la lista de los dos.");
+  }
   friendsState = friendsState.filter(function (f) {
     return friendKey(f.name) !== friendKey(name);
   });
@@ -24997,6 +25978,10 @@ function removeFriendMutual(name) {
 function receiveFriendRemoval(a) {
   if (!a || a.kind !== "remote") return;
   var wasFriend = isFriend(a.name);
+  clearGrantedNest(a);
+  if (me.zone === "nido" && nestHostId === a.id && a.nestPrivate)
+    exitVisitedNest("🔒 Has salido del nido de " + a.name,
+      "Su nido es solo para amigos y ya no estáis en la lista de los dos.");
   friendsState = friendsState.filter(function (f) {
     return friendKey(f.name) !== friendKey(a.name);
   });
@@ -25486,13 +26471,19 @@ function renderNestList() {
     nm.textContent = "🏠 " + a.name + (a.me ? " (tú)" : isFriend(a.name) ? " ⭐" : "");
     var meta = document.createElement("div");
     meta.className = "nest-meta";
-    var style = nestStyle(a.nest && a.nest.style);
-    var placed = a.nest && Array.isArray(a.nest.placed) ? a.nest.placed.length : 0;
-    meta.textContent = style.emoji + " " + style.name + " · " +
-      placed + (placed === 1 ? " mueble" : " muebles") + " · " +
-      (a.nestPrivate ? "🔒 solo amigos · " : "") +
-      (a.me ? "tu nido" : a.zone === "nido" ? "en un nido" :
-        a.zone === "faroInt" ? "en el Faro" : ZONES[a.zone].name);
+    var where = a.me ? "tu nido" : a.zone === "nido" ? "en un nido" :
+      a.zone === "faroInt" ? "en el Faro" : ZONES[a.zone].name;
+    if (a.nestPrivate && !a.me) {
+      /* Su estilo y sus muebles no viajan en la presencia: no se
+         inventa un «Nido clásico · 0 muebles», que era justo el
+         fallo que se veía. Se ven al entrar con la llave. */
+      meta.textContent = "🔒 Nido privado · solo amigos · " + where;
+    } else {
+      var style = nestStyle(a.nest && a.nest.style);
+      var placed = a.nest && Array.isArray(a.nest.placed) ? a.nest.placed.length : 0;
+      meta.textContent = style.emoji + " " + style.name + " · " +
+        placed + (placed === 1 ? " mueble" : " muebles") + " · " + where;
+    }
     info.appendChild(nm); info.appendChild(meta);
     if (!a.me) info.appendChild(nestStarButtons(a.name, nestRatingFor(a.name)));
     else {
@@ -26992,11 +27983,14 @@ function fxFrame() {
   if (!fxCtx || !fxCanvas.width) return;
   var active = entered && animationsOn && !document.hidden &&
     fireworksActive() && isOutdoorZone(me.zone);
-  var r = stageEl.getBoundingClientRect();
   if (!active) {
-    if (fxParts.length) { fxParts = []; fxCtx.clearRect(0, 0, r.width, r.height); }
+    if (fxParts.length) {
+      fxParts = [];
+      fxCtx.clearRect(0, 0, fxCanvas.clientWidth, fxCanvas.clientHeight);
+    }
     return;
   }
+  var r = { width: fxCanvas.clientWidth, height: fxCanvas.clientHeight };
   if (now >= fxNextLaunch) {
     fxNextLaunch = now + rand(550, 1100);
     fxParts.push({ rocket: true, x: rand(r.width * 0.12, r.width * 0.88),
