@@ -72,6 +72,17 @@
     return best;
   }
 
+  /* Predicción secreta del fantasma bot: una por día. */
+  function ghostPrediction(state, me, rng) {
+    var alive = engine.alivePlayers(state);
+    if (!alive.length) return null;
+    var picks = state.predictions[me.id] || [];
+    if (picks.some(function (x) { return x.day === state.nightNumber; }))
+      return null;
+    var target = mostSuspected(state, me, alive, rng);
+    return target ? { kind: "predict", target: target.id } : null;
+  }
+
   function publicPlace(rng) {
     return pick(rng, config.PUBLIC_PLACES).id;
   }
@@ -178,12 +189,15 @@
                    option: vision, target: seen ? seen.id : null };
         }
         if (me.role === "protector") {
-          if (rng() < 0.35 && destination !== me.protectorLastPlace) {
+          /* Solo personas, él incluido, máximo 3 en la partida.
+             A veces se guarda la protección para otra noche. */
+          if (me.protectorUses >= config.PROTECTOR_MAX_USES ||
+              rng() < 0.2) {
             return { kind: "nightMove", destination: destination,
-                     option: "lugar", target: null };
+                     option: "persona", target: null };
           }
           var guardOptions = alive.filter(function (p) {
-            return p.id !== botId && p.id !== me.protectorLastPerson;
+            return p.id !== me.protectorLastPerson;
           });
           var guard = pick(rng, guardOptions);
           return { kind: "nightMove", destination: destination,
@@ -212,6 +226,8 @@
       var role = engine.currentStepRole(state);
       if (!me.alive || me.role !== role) return null;
       if (role === "protector") {
+        if (me.protectorUses >= config.PROTECTOR_MAX_USES)
+          return { kind: "protect", target: null };
         var options = alive.filter(function (p) { return p.id !== me.protectorLast; });
         var t = rng() < 0.3 && me.id !== me.protectorLast
           ? me : pick(rng, options);
@@ -255,8 +271,8 @@
 
     /* --- Investigación diurna --- */
     if (state.phase === "investigate") {
+      if (!me.alive) return ghostPrediction(state, me, rng);
       if (state.investigation.confirmed[botId]) return null;
-      if (!me.alive) return { kind: "investigate" };
       var sealed = state.players.filter(function (p) {
         return !p.alive && p.sealed;
       });
@@ -310,35 +326,41 @@
       return { kind: "evidenceKeep" };
     }
 
-    /* --- Debate: sospechar de una persona y dar el listo --- */
+    /* --- Debate clásico: dar el listo --- */
     if (state.phase === "debate") {
+      if (!me.alive) return ghostPrediction(state, me, rng);
+      return state.debateReady[botId] ? null : { kind: "debateReady" };
+    }
+
+    /* --- Sospechar y acusar, en una sola fase --- */
+    if (state.phase === "acusacion") {
       if (!me.alive) {
-        if (!state.settings.valleVivo || me.silenced ||
-            state.whispersUsed[botId] === state.nightNumber) return null;
-        if (!alive.length) return null;
+        /* El fantasma predice y susurra; nunca da el listo. */
+        var prediction = ghostPrediction(state, me, rng);
+        if (prediction) return prediction;
+        if (me.silenced ||
+            state.whispersUsed[botId] === state.nightNumber ||
+            !alive.length) return null;
         var ghostTarget = mostSuspected(state, me, alive, rng);
         return { kind: "whisper", target: ghostTarget.id,
                  phrase: pick(rng, config.WHISPERS) };
       }
-      if (state.settings.valleVivo && !state.suspicions[botId] &&
-          others.length) {
-        var suspect = mostSuspected(state, me, others, rng);
-        if (suspect) return { kind: "suspect", target: suspect.id };
-      }
-      return state.debateReady[botId] ? null : { kind: "debateReady" };
-    }
-
-    /* --- Acusar: una sola persona, respetando maldición/bendición --- */
-    if (state.phase === "acusacion") {
-      if (!me.alive || state.accusationConfirmed[botId]) return null;
+      if (state.accusationConfirmed[botId]) return null;
       if (state.cursed[botId] === state.nightNumber)
         return { kind: "accuse", target: null };
       var accuseOptions = others.filter(function (p) {
         return state.blessed[p.id] !== state.nightNumber;
       });
-      if (!accuseOptions.length || rng() < 0.15)
+      if (!accuseOptions.length)
         return { kind: "accuse", target: null };
-      var accusedBot = mostSuspected(state, me, accuseOptions, rng);
+      if (!state.suspicions[botId]) {
+        var suspect = mostSuspected(state, me, accuseOptions, rng);
+        if (suspect) return { kind: "suspect", target: suspect.id };
+      }
+      if (rng() < 0.15) return { kind: "accuse", target: null };
+      var accusedBot = accuseOptions.filter(function (p) {
+        return p.id === state.suspicions[botId];
+      })[0] || mostSuspected(state, me, accuseOptions, rng);
       return { kind: "accuse",
                target: accusedBot ? accusedBot.id : null };
     }
@@ -394,6 +416,12 @@
       var classicShot = pick(rng, classicTargets);
       return classicShot ? { kind: "hunter", target: classicShot.id } : null;
     }
+
+    /* --- Fantasma en el resto del día: su predicción --- */
+    if (!me.alive && ["dawn", "resultado", "pruebas",
+        "interrogation", "vote", "runoff", "verdict"]
+        .indexOf(state.phase) >= 0)
+      return ghostPrediction(state, me, rng);
 
     /* --- Votación --- */
     if (state.phase === "vote" || state.phase === "runoff") {

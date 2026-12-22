@@ -341,11 +341,13 @@
   function scheduleDebateWarning(remainingMs) {
     if (timers.debateWarning) clearTimeout(timers.debateWarning);
     timers.debateWarning = null;
-    if (!A.game || A.game.phase !== "debate" || debateWarned) return;
+    if (!A.game || (A.game.phase !== "debate" &&
+        A.game.phase !== "acusacion") || debateWarned) return;
     if (remainingMs <= 35000) return;
     timers.debateWarning = setTimeout(function () {
       timers.debateWarning = null;
-      if (!A.game || A.game.phase !== "debate" || A.paused ||
+      if (!A.game || (A.game.phase !== "debate" &&
+          A.game.phase !== "acusacion") || A.paused ||
           !A.settings.voice) return;
       if (voice.playClip("debate-final", { onlyIfIdle: true })) {
         debateWarned = true;
@@ -488,7 +490,18 @@
     if (!res.ok) return res;
     if (busyBefore && currentPhaseKey() !== beforeKey) {
       A.game = JSON.parse(snapshot);
-      deferredActions.push({ playerId: playerId, action: action });
+      /* Una pulsación basta: la misma acción que cierra la fase no
+         se encola dos veces aunque llegue repetida. */
+      var closingKinds = ["lastWords", "hunter", "hunterPass",
+        "evidenceShow", "evidenceKeep", "evidenceContinue",
+        "interrogationDone"];
+      var alreadyQueued = closingKinds.indexOf(action.kind) >= 0 &&
+        deferredActions.some(function (item) {
+          return item.playerId === playerId &&
+            item.action.kind === action.kind;
+        });
+      if (!alreadyQueued)
+        deferredActions.push({ playerId: playerId, action: action });
       broadcastGame();
       return { ok: true, deferred: true, events: [] };
     }
@@ -545,7 +558,8 @@
       var quick = ["ready", "wolfConfirm", "voteConfirm", "debateReady",
         "interrogationDone", "seerDone", "nightConfirm", "investigate",
         "evidenceShow", "evidenceKeep", "evidenceContinue",
-        "hunterPass", "gateReady", "accuse", "suspect"]
+        "hunterPass", "gateReady", "accuse", "suspect", "predict",
+        "whisper"]
         .indexOf(decision.kind) >= 0;
       var delay = decision.kind === "minigame"
         ? minigameBotDelay(p)
@@ -940,7 +954,7 @@
     vote: "Voto marcado. Confírmalo cuando lo tengas claro.",
     voteConfirm: "Voto confirmado.",
     suspect: "Tu marca se ha movido.",
-    debateReady: "Listo. Cuando estén todos, a acusar.",
+    debateReady: "Listo. Cuando estén todos, a votar.",
     accuse: "Acusación hecha.",
     gateReady: "Listo. Esperando al resto…",
     whisper: "Susurro enviado. Nadie sabrá que fuiste tú.",
@@ -953,7 +967,8 @@
     witchDecision: "Decisión confirmada.",
     investigate: "Investigación hecha. Tu prueba es privada.",
     evidenceShow: "Prueba mostrada a todo el pueblo.",
-    evidenceKeep: "Te guardas tu prueba.",
+    evidenceKeep: "Para el pueblo: sin prueba.",
+    predict: "Predicción guardada en secreto.",
     evidenceContinue: "Siguiente turno de pruebas.",
     hunterPass: "Guardas tu bala."
   };

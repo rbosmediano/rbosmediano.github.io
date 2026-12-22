@@ -355,8 +355,8 @@
   display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 14px;
   padding: 84px 18px max(28px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
-  background: radial-gradient(ellipse at 50% 38%,
-    rgba(24, 18, 38, 0.94), rgba(5, 6, 16, 0.985) 72%);
+  /* Opaco del todo: la rejilla de debajo no se ve entre estados. */
+  background: radial-gradient(ellipse at 50% 38%, #181226, #050610 72%);
   color: #f5edd9; text-align: center;
   overflow-y: auto; overscroll-behavior: contain;
   animation: death-in 0.6s ease;
@@ -519,8 +519,7 @@
   display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 13px;
   padding: 84px 20px max(28px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
-  background: radial-gradient(ellipse at 50% 40%,
-    rgba(16, 20, 44, 0.96), rgba(4, 6, 18, 0.99) 75%);
+  background: radial-gradient(ellipse at 50% 40%, #10142c, #040612 75%);
   color: #f5edd9; text-align: center;
 }
 .night-overlay strong { font-family: var(--font-display); font-size: 1.7rem; }
@@ -1556,3 +1555,44 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
 .card-has-accuse .card-mark-line { display: none; }
 .card-has-accuse .card-name { font-size: 0.95rem; }
 .card-has-accuse .card-main-button { gap: 2px; }
+
+/* ---------- v0.10.0: sin esperas raras ---------- */
+.board-sabotage-btn {
+  font: inherit; cursor: pointer; background: var(--panel);
+}
+.sabotage-info {
+  margin: 0; padding: 7px 10px; border-radius: 10px;
+  border: 1.5px solid var(--danger); color: var(--ink);
+  background: var(--panel); font-size: 0.9rem; line-height: 1.35;
+}
+.waiting-static {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px; text-align: center;
+}
+.waiting-static p { margin: 0; color: var(--ink-soft); max-width: 420px; }
+.prediction-box { display: flex; flex-direction: column; gap: 8px; }
+.prediction-box p { margin: 0; line-height: 1.4; }
+.prediction-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.prediction-btn { flex: 1 1 auto; min-width: 84px; padding: 8px 10px; }
+.prediction-active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent); font-weight: 800;
+}
+.night-overlay .prediction-box { width: min(520px, 100%); }
+.night-overlay .prediction-box p { color: #f5edd9; }
+.evidence-decisions {
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+}
+.evidence-decision {
+  padding: 4px 9px; border-radius: 999px; font-size: 0.82rem;
+  border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink-soft);
+}
+.accuse-row { margin: 0; }
+.end-predictions {
+  width: min(560px, 100%); text-align: left;
+  padding: 10px 13px; border-radius: 13px;
+  border: 1.5px solid rgba(245, 237, 217, 0.35);
+  background: rgba(32, 40, 68, 0.92);
+}
+.end-predictions p { margin: 4px 0 0; color: #cdc4ab; font-size: 0.92rem; }

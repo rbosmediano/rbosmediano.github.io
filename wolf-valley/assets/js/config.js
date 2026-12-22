@@ -4,8 +4,9 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.9.0";
+  var VERSION = "v0.10.0";
   var MIN_PLAYERS = 4;
+  var PROTECTOR_MAX_USES = 3;
   var MAX_PLAYERS = 12;
 
   var ROLES = {
@@ -38,8 +39,8 @@
     },
     protector: {
       id: "protector", name: "Protector", team: "pueblo",
-      goal: "Objetivo: guardar cada noche a quien los lobos quieren cazar.",
-      desc: "Cada noche guardas a una persona o el lugar al que vas. No repitas dos noches seguidas.",
+      goal: "Objetivo: guardar a quien los lobos quieren cazar. Solo tienes 3 protecciones.",
+      desc: "Proteges a una persona, tú incluido. Máximo 3 protecciones en toda la partida y nunca a la misma dos noches seguidas.",
       wake: "Protector… despierta. Elige a quién vas a proteger esta noche.",
       sleep: "Protector, vuelve a dormir."
     },
@@ -85,10 +86,10 @@
     investigate: 35, /* investigación diurna antes del debate */
     verdict: 6,      /* leer el veredicto */
     debateDefault: 90,
-        acusacion: 30,   /* señalar a una persona para que hable */
+    acusacion: 30,   /* no manda: la fase unificada usa debateSeconds */
     interrogation: 0, /* el acusado habla sin tiempo; su botón Listo cierra */
-    vote: 45,
-    runoff: 30,
+    vote: 20,        /* votar: 20 segundos y avanza solo */
+    runoff: 20,
     hunter: 30,
     lastWords: 25
   };
@@ -237,21 +238,21 @@
      amanecer, también cuando fracasan. */
   var SABOTAGES = [
     { id: "faroles", name: "Apagar faroles", icon: "farol",
-      desc: "Hoy las investigaciones son más débiles." },
+      desc: "Hoy las investigaciones dan pistas más débiles." },
     { id: "mercado", name: "Cerrar mercado", icon: "mercado",
       desc: "Hoy no hay ronda de pruebas: nadie muestra su pista." },
     { id: "campana", name: "Campana falsa", icon: "campana",
-      desc: "Hoy el debate dura 30 segundos menos." }
+      desc: "Hoy solo hay 10 segundos para sospechar y acusar." }
   ];
 
   /* Investigación diurna tras una muerte nocturna. */
   var INVESTIGATIONS = [
-    { id: "lugar", name: "Examinar el lugar", icon: "interrogatorio",
-      desc: "Busca barro y huellas: pueden señalar la zona del lobo." },
-    { id: "testigos", name: "Preguntar a testigos", icon: "vidente",
-      desc: "Si alguien estaba allí, sabrás a quién preguntar." },
+    { id: "lugar", name: "¿Dónde pasó?", icon: "interrogatorio",
+      desc: "Obtendrás la zona de donde huyó el lobo, o dos zonas posibles." },
+    { id: "testigos", name: "¿Quién andaba cerca?", icon: "vidente",
+      desc: "Obtendrás el nombre de alguien que estaba allí, si lo hubo." },
     { id: "autopsia", name: "Autopsia", icon: "prueba",
-      desc: "Sabrás su bando. Con 2, su identidad se abre." }
+      desc: "Obtendrás su bando: lobo o pueblo. Con 2 autopsias, su identidad se abre." }
   ];
 
   /* Susurros de los fantasmas: frases cerradas, sin filtrar roles. */
@@ -279,6 +280,7 @@
 
   var config = {
     VERSION: VERSION,
+    PROTECTOR_MAX_USES: PROTECTOR_MAX_USES,
     MIN_PLAYERS: MIN_PLAYERS,
     MAX_PLAYERS: MAX_PLAYERS,
     ROLES: ROLES,
