@@ -59,18 +59,18 @@
     border-bottom:4px solid var(--blue-d);box-shadow:0 3px 10px rgba(15,77,138,.35);
     padding:6px clamp(6px,1.6vw,12px);display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:30;
   }
-  .zone-btn,.icon-btn,.profile-btn,.shop-btn,.games-btn{
+  .zone-btn{
     border:3px solid var(--blue-d);background:linear-gradient(#ffffff,#dcefff);border-radius:999px;
     padding:6px 13px;min-height:38px;font-family:"Fredoka",sans-serif;font-weight:700;font-size:15.5px;
     color:var(--blue-d);box-shadow:0 3px 0 var(--blue-d),inset 0 2px 0 #fff;white-space:nowrap;
   }
-  .zone-btn:active,.icon-btn:active,.profile-btn:active,.shop-btn:active,.games-btn:active{
+  .zone-btn:active{
     transform:translateY(2px);box-shadow:0 1px 0 var(--blue-d),inset 0 2px 0 #fff;
   }
   .zone-btn.active{background:linear-gradient(#ffd93b,#ffb52e);color:#6b4a08;border-color:#a86e04;box-shadow:0 3px 0 #a86e04,inset 0 2px 0 rgba(255,255,255,.7)}
-  .profile-btn{background:linear-gradient(#ffa94d,#f28c28);border-color:#b95d08;color:#fff;box-shadow:0 3px 0 #b95d08,inset 0 2px 0 rgba(255,255,255,.55);text-shadow:0 1px 2px rgba(0,0,0,.25)}
-  .shop-btn{background:linear-gradient(#ff7aa2,#e6396b);border-color:var(--pink-d);color:#fff;box-shadow:0 3px 0 var(--pink-d),inset 0 2px 0 rgba(255,255,255,.55);text-shadow:0 1px 2px rgba(0,0,0,.25)}
-  .games-btn{background:linear-gradient(#7ed957,#4caf2e);border-color:var(--green-d);color:#fff;box-shadow:0 3px 0 var(--green-d),inset 0 2px 0 rgba(255,255,255,.55);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  
+  
+  
   .spacer{flex:1}
   .pill{
     display:inline-flex;align-items:center;gap:4px;background:#fff;border:3px solid var(--blue-d);border-radius:999px;
@@ -451,7 +451,7 @@
     .modal-back .back-label{display:none}
   }
   .modal-body,#shopBody{padding:15px}
-  #shopPreviewRow,#profileTop{
+  #profileTop{
     display:flex;gap:14px;align-items:center;background:linear-gradient(#eaf5ff,#ffffff);
     border:3.5px solid #9fd0f5;border-radius:22px;padding:12px 15px;
   }
@@ -521,11 +521,11 @@
     border:3px solid #a86e04;background:linear-gradient(#ffd93b,#ffb52e);color:#6b4a08;border-radius:14px;padding:8px 16px;min-height:46px;
     font-family:"Fredoka",sans-serif;font-weight:700;font-size:15.5px;box-shadow:0 3px 0 #a86e04;
   }
-  #profileBalance{font-weight:900;color:#6b4a08;font-size:17px;margin:9px 0 2px}
-  #profileStats{font-size:13px;font-weight:800;color:var(--muted);margin:0;line-height:1.5}
-  #profileSummary{display:flex;gap:6px;flex-wrap:wrap;margin-top:13px}
-  .summary-chip{background:#fff;border:2.5px solid #bcd9f2;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:900;color:var(--blue-d)}
-  .summary-chip b{color:#b95d08}
+  
+  
+  
+  
+  
   .slot-title{font-family:"Fredoka",sans-serif;font-weight:700;color:var(--blue-d);font-size:20px;margin:19px 0 2px}
   .slot-note{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 9px}
   .item-tag{font-size:11px;font-weight:900;border-radius:999px;padding:2px 10px;margin-top:5px;background:#eaf5ff;color:var(--blue-d);border:2px solid #bcd9f2}
@@ -541,7 +541,7 @@
   #cardName{font-family:"Fredoka",sans-serif;font-weight:800;font-size:27px;color:var(--blue-d);line-height:1.1;overflow-wrap:break-word}
   #cardKind{font-size:13.5px;font-weight:900;color:var(--muted);margin:3px 0 0}
   #cardWearing{font-size:14px;font-weight:800;color:var(--text);margin:7px 0 0;line-height:1.45}
-  #cardBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+  
   #cardMuteNote{font-size:13.5px;font-weight:800;color:var(--muted);margin:7px 0 0;line-height:1.45}
   #cardMuteNote:empty{display:none}
   #playerCard .modal-close{margin-left:auto}
@@ -738,13 +738,8 @@
   }
 
   /* ---------- Sellos y misión del día ---------- */
-  .stamps-btn{
-    border:3px solid #6d4fa1;background:linear-gradient(#b388e6,#9b72cf);color:#fff;
-    border-radius:999px;padding:6px 13px;min-height:38px;font-family:"Fredoka",sans-serif;
-    font-weight:700;font-size:15.5px;white-space:nowrap;
-    box-shadow:0 3px 0 #6d4fa1,inset 0 2px 0 rgba(255,255,255,.55);text-shadow:0 1px 2px rgba(0,0,0,.25);
-  }
-  .stamps-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #6d4fa1,inset 0 2px 0 rgba(255,255,255,.55)}
+  
+  
   /* Indicador discreto: recompensa de la misión lista para reclamar */
   #menuBadge{
     display:none;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 4px;
@@ -863,8 +858,8 @@
   body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none!important;transition:none!important}
   @media (max-width:560px){
     .zone-btn{padding:5px 8px;font-size:12.5px;min-height:36px}
-    .profile-btn,.shop-btn,.games-btn{font-size:12.5px;padding:5px 8px;min-height:36px}
-    .icon-btn{padding:5px 9px;font-size:12.5px;min-height:36px}
+    
+    
     #topbar{gap:5px;padding:5px 6px}
     #status{font-size:11.5px}
     .pill{font-size:13px;padding:3px 9px}
@@ -920,7 +915,7 @@
      la sala conserva el máximo espacio posible */
   @media (max-height:600px){
     #topbar{padding:4px 8px;gap:5px}
-    .zone-btn,.icon-btn,.profile-btn,.shop-btn,.games-btn{min-height:34px;padding:4px 10px;font-size:13.5px}
+    .zone-btn{min-height:34px;padding:4px 10px;font-size:13.5px}
     .pill{min-height:30px;font-size:12.5px;padding:2px 9px}
     #status{order:0;width:auto}
     .action-btn{min-height:44px;font-size:11.5px}
@@ -1033,17 +1028,17 @@
   #topMenu .app-btn:hover .app-icon{transform:translateY(-2px) scale(1.05)}
   #topMenu .app-btn:active .app-icon{transform:scale(.9)}
   .app-map{background:linear-gradient(150deg,#7ed957,#2c9e4f)}
-  .app-profile{background:linear-gradient(150deg,#ffb347,#f28c28)}
-  .app-shop{background:linear-gradient(150deg,#ff8fab,#e6396b)}
-  .app-pets{background:linear-gradient(150deg,#4fc3cf,#1f9aaa)}
+  
+  
+  
   .app-games{background:linear-gradient(150deg,#a8e063,#4caf2e)}
   .app-stamps{background:linear-gradient(150deg,#c39bf0,#8a5cc9)}
   .app-friends{background:linear-gradient(150deg,#ff7aa2,#d6336c)}
-  .app-petcare{background:linear-gradient(150deg,#ffc46b,#f28c28)}
+  
   .app-news{background:linear-gradient(150deg,#5db2f0,#1b6ac9)}
   .app-help{background:linear-gradient(150deg,#ffffff,#cfe8fb);color:var(--blue-d);font-family:"Fredoka",sans-serif;font-weight:800;font-size:36px;text-shadow:none}
   .app-settings{background:linear-gradient(150deg,#c9d6e2,#7d99ad)}
-  .app-exit{background:linear-gradient(150deg,#8fa9bd,#5b7d94)}
+  
   .app-label{font-weight:800;font-size:13px;line-height:1.15;margin-top:6px;text-align:center;white-space:nowrap}
   #topMenu .app-btn small{
     font-family:"Nunito",sans-serif;font-size:10.5px;font-weight:800;line-height:1.2;
@@ -1132,13 +1127,8 @@
      Cuarta sala propia estilo nido de Club Penguin, modo decorar
      con catálogo de muebles, y perritos/gatos que te siguen. */
   #world.room-nido{background:linear-gradient(#ffe9c9,#f7e3c2 55%,#c98d54)}
-  .pets-btn{
-    border:3px solid #14707a;background:linear-gradient(#4fc3cf,#1f9aaa);color:#fff;
-    border-radius:999px;padding:6px 13px;min-height:38px;font-family:"Fredoka",sans-serif;
-    font-weight:700;font-size:15.5px;white-space:nowrap;
-    box-shadow:0 3px 0 #14707a,inset 0 2px 0 rgba(255,255,255,.55);text-shadow:0 1px 2px rgba(0,0,0,.25);
-  }
-  .pets-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #14707a}
+  
+  
   /* Botón y barra del modo decorar, dentro del nido */
   #decorateBtn{
     position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:60;
@@ -1339,9 +1329,9 @@
     #profileNameRow{flex-direction:column;flex-wrap:nowrap;gap:7px}
     #profileName{width:100%;min-width:0;min-height:48px}
     #saveNameBtn{width:100%;min-height:48px}
-    #profileBalance{font-size:15.5px}
-    #profileStats{font-size:12.5px}
-    .summary-chip{font-size:12px;padding:5px 10px}
+    
+    
+    
   }
   /* Pantallas muy estrechas: una sola columna cómoda */
   @media (max-width:350px){
@@ -1618,7 +1608,6 @@
   .world-chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--blue-d)}
   #snowBtn{top:8px;left:8px}
   #snowBtn.on{background:linear-gradient(#5db2f0,#2b84d8);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
-    max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}
   body.snow-mode #world{cursor:crosshair}
   #nestPostBtn{
     position:absolute;bottom:calc(var(--dock-clear) + 10px);left:50%;transform:translateX(-50%);z-index:60;
@@ -1687,15 +1676,11 @@
     #versionBtn{top:8px;right:10px;min-height:28px}
   }
   /* Menú: amigos, mascota y novedades */
-  .friends-btn,.petcare-btn,.news-btn{
-    border:3px solid var(--blue-d);border-radius:999px;padding:6px 13px;min-height:38px;
-    font-family:"Fredoka",sans-serif;font-weight:700;font-size:15.5px;color:#fff;white-space:nowrap;
-    text-shadow:0 1px 2px rgba(0,0,0,.25);
-  }
-  .friends-btn{background:linear-gradient(#ff8fab,#e6396b);border-color:var(--pink-d);box-shadow:0 3px 0 var(--pink-d),inset 0 2px 0 rgba(255,255,255,.55)}
-  .petcare-btn{background:linear-gradient(#ffb347,#f28c28);border-color:#b95d08;box-shadow:0 3px 0 #b95d08,inset 0 2px 0 rgba(255,255,255,.55)}
-  .news-btn{background:linear-gradient(#5db2f0,#2b84d8);box-shadow:0 3px 0 var(--blue-d),inset 0 2px 0 rgba(255,255,255,.55)}
-  #topMenu .friends-btn small,#topMenu .petcare-btn small,#topMenu .news-btn small{color:rgba(255,255,255,.92)}
+  
+  
+  
+  
+  
   /* Secciones de catálogo (temporada) en tienda y nido */
   .shop-section{grid-column:1/-1;font-family:"Fredoka",sans-serif;font-weight:800;color:var(--blue-d);
     font-size:18px;margin:4px 2px 0;line-height:1.25}
@@ -1765,10 +1750,8 @@
   @keyframes petPaw{0%,100%{transform:none}30%{transform:rotate(-13deg) translateY(-6%)}60%{transform:rotate(-13deg) translateY(-6%)}}
   @keyframes petRoll{0%{transform:translateX(0) rotate(0)}100%{transform:translateX(0) rotate(360deg) scale(.92)}}
   /* Novedades */
-  .news-version{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .news-version .v-badge{background:linear-gradient(#ffd93b,#ffb52e);border:3px solid #a86e04;color:#6b4a08;
-    border-radius:999px;padding:4px 15px;font-family:"Fredoka",sans-serif;font-weight:800;font-size:17px;
-    box-shadow:0 3px 0 #a86e04}
+  
+  
   .news-date{font-size:12.5px;font-weight:900;color:var(--muted)}
   .news-list{margin:12px 0 0;padding:0;list-style:none}
   .news-list li{font-size:15px;font-weight:700;color:var(--text);line-height:1.5;
@@ -1822,7 +1805,6 @@
   #enterBtn{padding-top:17px}
   .sign{font-family:"Luckiest Guy","Fredoka",sans-serif;font-weight:800;font-synthesis:none;letter-spacing:.02em;padding-top:11px}
 
-
   /* ---------- Encuadre tipo Club Penguin en navegador ----------
      La sala vive en un escenario enmarcado con proporción
      controlada (nunca se estira a todo el alto del móvil),
@@ -1871,7 +1853,7 @@
   }
   #dock .action-btn{min-height:52px;border-radius:16px}
   #dock .action-btn .emo .ico{width:24px;height:24px}
-  #dockZones{display:none}
+  
   #quickBar{bottom:calc(var(--dock-clear) + 16px)}
   #stampToast{bottom:calc(var(--dock-clear) + 16px)}
   /* Móvil vertical: escenario con proporción sana y panel de
@@ -1901,14 +1883,9 @@
     .dock-right{grid-area:right;justify-self:stretch}
     #dock .action-btn{min-height:74px;font-size:11.5px;border-radius:16px;padding:4px 2px}
     #dock .action-btn .emo .ico{width:27px;height:27px}
-    #dockZones{
-      grid-area:zones;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;
-    }
-    #dockZones .zone-btn{
-      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-      min-height:56px;padding:5px 2px;font-size:11px;border-radius:15px;white-space:normal;line-height:1.1;
-    }
-    #dockZones .zone-btn .ico{width:22px;height:22px}
+    
+    
+    
     #zoneSign{font-size:13.5px;top:8px}
     #snowBtn{top:8px;left:8px;min-height:38px;font-size:12.5px;padding:4px 10px}
     .sign{font-size:12px;padding:6px 9px;min-height:38px;bottom:9px}
@@ -1920,7 +1897,7 @@
     #dock #quickBtn{padding:7px 9px;font-size:14px}
     #dock #sendBtn{padding:7px 13px}
     #dock .action-btn{min-height:68px;font-size:10.5px}
-    #dockZones .zone-btn{font-size:10px;min-height:52px}
+    
   }
   /* Apaisado con poca altura: barra de una fila bajo el escenario */
   @media (orientation:landscape) and (max-height:560px){
@@ -1934,7 +1911,7 @@
     #dock .action-btn .emo .ico{width:19px;height:19px}
     #chatbar{display:flex;width:clamp(300px,42vw,470px)}
     #chatInput,#quickBtn,#sendBtn{min-height:42px}
-    #dockZones{display:none}
+    
     .sign{bottom:9px;min-height:38px;font-size:12.5px}
     #zoneSign{top:8px;font-size:13.5px}
     #snowBtn{top:8px;left:8px;min-height:38px}
@@ -2044,7 +2021,7 @@
     width:min(190px,50%);filter:drop-shadow(0 12px 10px rgba(23,63,95,.25));
   }
   #profileInfo{display:flex;flex-direction:column;justify-content:center;min-width:0}
-  #profileHint{font-size:13.5px;font-weight:800;color:var(--muted);line-height:1.5;margin:12px 2px 0}
+  
   .slot-btn{
     position:absolute;z-index:3;width:86px;padding:7px 4px 6px;border-radius:17px;
     border:3px solid #9fd0f5;background:linear-gradient(#ffffff,#eaf5ff);color:var(--blue-d);
@@ -2126,7 +2103,7 @@
     .slot-pos-neck,.slot-pos-back,.slot-pos-mascota{right:9px}
     .slot-pos-plumas,.slot-pos-mascota{bottom:9px}
     #profileInfo{justify-content:flex-start}
-    #profileHint{margin-top:9px}
+    
   }
   @media (orientation:landscape) and (max-height:560px){
     #profileTop{grid-template-columns:minmax(290px,1.1fr) minmax(210px,.9fr);padding:10px 12px}
@@ -2165,13 +2142,11 @@
       width:100%;max-width:none;margin:0;border-radius:18px 18px 0 0;
       padding:12px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     }
-    #dockZones{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
-    #dockZones .zone-btn{font-size:10.5px;min-height:54px;padding:5px 1px}
-    #dockZones .zone-btn .ico{width:20px;height:20px}
+    
+    
+    
   }
-  @media (max-width:400px) and (orientation:portrait){
-    #dockZones .zone-btn{font-size:9.5px;min-height:50px}
-  }
+  
   @media (orientation:landscape) and (max-height:560px){
     #topbar{margin:0}
     #dock{margin:0;border-radius:17px 17px 0 0;
@@ -2229,13 +2204,8 @@
     transform:rotate(12deg);box-shadow:0 5px 0 rgba(168,110,4,.55);
   }
   .mag-cover .panel-hint{max-width:62ch;margin:8px auto 0;text-align:center}
-  .mag-open{
-    margin-top:15px;border:4px solid var(--green-d);background:linear-gradient(#8ae065,#4caf2e);color:#fff;
-    border-radius:999px;padding:13px 34px;min-height:58px;
-    font-family:"Luckiest Guy","Fredoka",sans-serif;font-weight:800;font-synthesis:none;font-size:22px;letter-spacing:.02em;
-    box-shadow:0 6px 0 var(--green-d),inset 0 3px 0 rgba(255,255,255,.6);text-shadow:0 2px 3px rgba(0,0,0,.3);
-  }
-  .mag-open:active{transform:translateY(3px);box-shadow:0 3px 0 var(--green-d)}
+  
+  
   .mag-cover-foot{margin:11px 0 0;font-size:12.5px;font-weight:900;color:var(--muted)}
   .mag-cover .pet-current{margin-top:12px}
   .mag-paint{
@@ -2422,7 +2392,7 @@
   .mag-cover{padding:20px 22px 16px}
   .mag-title{font-size:clamp(38px,7.5vw,56px)}
   .mag-art{min-height:0;margin-top:8px}
-  .mag-art .mag-art-item svg{height:158px;width:auto;max-width:100%}
+  
   .mag-cover #shopPreview{width:158px}
   .mag-sticker{width:100px;height:100px;font-size:15px;padding:10px}
   .mag-cover .panel-hint,#shopHint{text-align:center;max-width:62ch;margin:10px auto 0}
@@ -2431,7 +2401,7 @@
   .mag-page .shop-item.featured .season-tag{justify-self:start}
   @media (max-width:640px){
     .mag-cover{padding:16px 14px 14px}
-    .mag-art .mag-art-item svg{height:132px}
+    
     .mag-cover #shopPreview{width:132px}
     .mag-sticker{width:84px;height:84px;font-size:13px}
   }
@@ -2584,7 +2554,7 @@
   .mag-title{font-size:clamp(34px,7.2dvh,56px);margin:6px 0 0}
   .mag-sub{font-size:clamp(15px,2.6dvh,20px);margin:1px 0 4px}
   .mag-art{margin:2px auto 2px}
-  .mag-art .mag-art-item svg{height:clamp(92px,19dvh,158px)}
+  
   .mag-cover #shopPreview{width:clamp(96px,19dvh,158px)}
   .mag-art .mag-pet{width:clamp(82px,16dvh,132px)}
   .mag-art .mag-furn{width:clamp(132px,25dvh,220px)}
@@ -2667,7 +2637,7 @@
     .mag-kicker{font-size:12px;padding:2px 12px}
     .mag-title{font-size:clamp(28px,8dvh,40px)}
     .mag-sub{font-size:14px}
-    .mag-art .mag-art-item svg{height:clamp(58px,17dvh,92px)}
+    
     .mag-cover #shopPreview{width:clamp(58px,17dvh,92px)}
     .mag-art .mag-pet{width:clamp(52px,15dvh,82px)}
     .mag-art .mag-furn{width:clamp(92px,24dvh,140px)}
@@ -2705,12 +2675,7 @@
   }
 
   /* Mapa de Pio Island: en vez del menú de viajar */
-  .map-btn{
-    border:3px solid var(--blue-d);border-radius:999px;padding:6px 13px;min-height:38px;
-    font-family:"Fredoka",sans-serif;font-weight:700;font-size:15.5px;color:#fff;white-space:nowrap;
-    background:linear-gradient(#5db2f0,#2b84d8);box-shadow:0 3px 0 var(--blue-d),inset 0 2px 0 rgba(255,255,255,.55);
-    text-shadow:0 1px 2px rgba(0,0,0,.25);
-  }
+  
   #islandMap .modal-card{max-width:880px;height:min(calc(var(--vvh,100dvh)*0.94),780px);max-height:min(calc(var(--vvh,100dvh)*0.94),780px)}
   #islandMap .map-body{overflow:hidden;display:flex;flex-direction:column;padding:12px 14px 12px}
   .island-map{
@@ -2751,10 +2716,7 @@
   .place-tiendas{left:70%;top:34%}
   .place-cafe{left:86%;top:60%}
   .place-nido{left:70%;top:82%}
-  .map-hint{
-    flex:none;margin:10px 0 0;text-align:center;font-family:"Fredoka",sans-serif;
-    font-weight:800;color:var(--blue-d);font-size:15.5px;
-  }
+  
   .mag-art .mag-chick{width:clamp(96px,19dvh,158px)}
   @media (max-width:640px){
     #islandMap .modal-card{height:100%;max-height:none}
@@ -2773,7 +2735,7 @@
     .map-pin{width:46px;height:46px}
     .map-pin .ico{width:32px;height:32px}
     .map-label{font-size:12px}
-    .map-hint{margin-top:6px;font-size:13.5px}
+    
   }
 
   /* Ajustes tras probar en móvil: nada se corta en las revistas */
@@ -2927,7 +2889,7 @@
   /* En móvil ya no hay lista de botones bajo la burbuja de chat:
      se viaja con el Mapa del PioMóvil y los letreros de la sala.
      El panel de controles reparte su alto entre chat y acciones. */
-  #dockZones{display:none!important}
+  
   @media (max-width:700px) and (orientation:portrait){
     #dock{
       grid-template-areas:"chat chat" "left right";
@@ -3072,7 +3034,7 @@
   .in-phone .map-pin .ico{width:37px;height:37px}
   .in-phone .map-label{font-size:12.5px;padding:2px 9px;border-width:2.5px}
   .in-phone .map-compass{width:44px;height:44px;top:8px;right:8px}
-  .in-phone .map-hint{font-size:13.5px;margin-top:8px}
+  
   /* Dentro del teléfono el mapa es vertical, también en
      escritorio: el arte apaisado se estrecharía */
   .in-phone .map-art{display:none}
@@ -3088,19 +3050,16 @@
 
   /* ---------- v2.8.0: estilos de lujo del nido ---------- */
   .paint-group.styles{grid-column:1/-1}
-  .nest-style-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+  
   .nest-style-card{
     background:#fff;border:3px solid #d9c8f5;border-radius:16px;padding:7px;min-width:0;
     display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:center;
   }
   .nest-style-card.sel{border-color:#9b72cf;box-shadow:0 0 0 3px #e2d4fb}
   .nest-style-card.denied{animation:shopShake .4s ease}
-  .nest-style-preview{
-    height:40px;border-radius:11px;border:2.5px solid rgba(23,63,95,.18);
-    display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1;
-  }
-  .nest-style-name{font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px;line-height:1.12;color:var(--ink)}
-  .nest-style-blurb{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.3;flex:1}
+  
+  
+  
   .nest-style-card .buy-btn{min-height:42px;font-size:13.5px;padding:7px 4px;margin-top:2px}
   /* Portadas de revista sin solapes ni cortes: ningún hijo
      encoge (el arte no se monta sobre el título), el arte va
@@ -3142,13 +3101,13 @@
   }
   @media (max-width:430px){
     .mag-paint .paint-group.styles{display:block}
-    .nest-style-preview{height:34px;font-size:20px}
-    .nest-style-name{font-size:13px}
-    .nest-style-blurb{display:none}
+    
+    
+    
   }
   @media (max-height:560px){
-    .nest-style-preview{height:28px;font-size:18px}
-    .nest-style-blurb{display:none}
+    
+    
     .nest-style-card .buy-btn{min-height:38px}
   }
 
@@ -3340,7 +3299,7 @@
   .mag-title{font-size:clamp(30px,6.2dvh,52px);margin-top:4px}
   .mag-sub{font-size:clamp(14px,2.4dvh,19px);margin:0 0 2px}
   .mag-art{margin:1px auto}
-  .mag-art .mag-art-item svg{height:clamp(68px,15.5dvh,148px)}
+  
   .mag-cover #shopPreview{width:clamp(80px,15.5dvh,148px)}
   .mag-art .mag-pet{width:clamp(66px,13dvh,124px)}
   .mag-art .mag-furn{width:clamp(108px,20dvh,196px)}
@@ -3442,7 +3401,7 @@
     #catchScene{height:clamp(196px,56dvh,280px)}
     .mag-title{font-size:clamp(25px,7.5dvh,36px)}
     .mag-cover #shopPreview{width:clamp(56px,17dvh,84px)}
-    .mag-art .mag-art-item svg{height:clamp(50px,17dvh,84px)}
+    
     .mag-cover .panel-hint{font-size:11.5px;line-height:1.3}
     #shopPreviewInfo .who{font-size:15px}
     #shopWearing{display:none}
@@ -3878,17 +3837,14 @@
   .hide-spot.found{background:linear-gradient(#fff3b0,#ffd93b);border-color:#a86e04}
   .hide-spot.mine{outline:4px solid #ff5d8f;outline-offset:-4px}
   .hide-spot .hide-chick{width:52%;max-width:64px}
-  #hideScore{display:flex;justify-content:space-between;gap:8px;flex:none}
-  .hide-score-chip{flex:1;text-align:center;font-family:"Fredoka",sans-serif;font-weight:800;
-    color:var(--blue-d);background:#eaf5ff;border:3px solid var(--blue-d);border-radius:999px;
-    padding:3px 8px;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  
+  
   @media (max-height:560px){
     #hideBoard{gap:5px;padding:8px}
     .hide-spot{min-height:52px;font-size:30px;border-radius:12px}
     .hide-spot small{display:none}
     .sled-move-btn{width:46px;height:46px;font-size:22px;bottom:34px}
   }
-
 
   /* ---------- v2.11.0 ajustes tras capturas ---------- */
   @media (min-width:680px) and (max-height:850px){
@@ -3914,7 +3870,7 @@
     .game-card p{font-size:11px;line-height:1.28}
   }
   @media (max-height:560px){
-    #islandMap .map-hint{display:none}
+    
     #islandMap .map-body{padding:6px 10px}
     .place-faro{left:7%;top:34%}
     .place-montana{left:25%;top:14%}
@@ -3925,7 +3881,6 @@
     .in-phone .place-faro{left:7%;top:34%}
     .in-phone .place-montana{left:25%;top:14%}
   }
-
 
   .game-card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   @media (max-width:480px){
@@ -3940,39 +3895,33 @@
     #games .modal-body{padding:8px 10px}
   }
 
-
   @media (min-width:680px) and (max-height:850px){
     #minigame #raceTrack{min-height:clamp(150px,42dvh,340px);
       display:flex;flex-direction:column;justify-content:center}
     #minigame #lanes{width:100%}
   }
 
-
   .mag-cover #shopPreviewInfo{flex:none}
   .mag-cover.active{overflow:hidden}
 
-
-  .hub-go .hub-go-ico{display:none}
-  .hub-go{white-space:nowrap}
-
+  
+  
 
   @media (max-height:560px){
     #minigame #raceTrack{min-height:118px}
     #raceTrack .lane{height:44px}
   }
 
-
   @media (max-height:560px){
     #minigame .mg-status{font-size:13.5px;line-height:1.25}
     #minigame .lobby{padding:7px 9px}
     #minigame .lobby-title{font-size:14px;margin-bottom:4px}
-    #minigame .lobby-slot{min-height:30px;padding:3px 8px;font-size:13px}
+    
     #minigame .lobby-note{font-size:12px;line-height:1.3;margin-top:4px}
-    #minigame .mg-main-btn{min-height:42px;font-size:16px}
+    
     #minigame .mg-alt-btn{min-height:38px;font-size:14px}
     #minigame .mg-record{font-size:12.5px}
   }
-
 
   @media (max-height:560px){
     #minigame .mg-lobby{padding:7px 9px}
@@ -3983,13 +3932,11 @@
     #minigame .mg-lobby .lobby-note{font-size:11.5px;line-height:1.3;margin-top:3px}
   }
 
-
   @media (max-height:560px){
     #minigame .mg-lobby{min-width:0;overflow:hidden}
     #minigame .lobby-chip{min-width:0;overflow:hidden;text-overflow:ellipsis}
     #minigame .mg-lobby .lobby-note{overflow-wrap:break-word}
   }
-
 
   @media (min-width:680px) and (max-height:560px){
     #minigame #memoryView,#minigame #raceView,#minigame #danceView,
@@ -4120,7 +4067,7 @@
   .nest-meta{font-size:12px;font-weight:900;color:var(--muted);line-height:1.35;margin-top:1px}
   .nest-stars{display:flex;align-items:center;gap:0;margin-top:2px}
   .nest-stars .nest-rate-star{width:29px;height:29px;font-size:22px}
-  .nest-stars-label{font-size:11.5px;font-weight:900;color:#8a5a08;margin-right:3px}
+  
   .nest-row .friend-btns .wardrobe-btn{min-height:42px}
   @media (max-width:480px){
     .nest-row{gap:8px;padding:7px 8px}
@@ -4510,9 +4457,9 @@
      postal» y «Visitar su nido» cierra a todo lo ancho. Si
      algún botón se oculta (bot, otra zona…), el que quede
      solo en su fila se estira y no deja agujeros. */
-  #cardBtns{display:flex;flex-wrap:wrap;gap:10px}
-  #cardBtns .big-btn{flex:1 1 calc(50% - 5px);min-width:0}
-  #cardBtns #cardVisitBtn{flex-basis:100%}
+  
+  
+  
   /* Teclado: sin transición que pelee con el desplazamiento
      que hace iOS al abrirlo (eso cerraba el teclado) */
   body.keyboard-open #dock{transition:none}
@@ -5017,16 +4964,16 @@
   @keyframes petEat{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(4%) scale(1.04,.94)}65%{transform:translateY(-3%) scale(.98,1.03)}}
   .weekly-card{margin-top:14px;border-color:#9b72cf;background:linear-gradient(#f7f1ff,#fff)}
   .weekly-card .progress-fill{background:linear-gradient(#b388e6,#7d54b8)}
-  .fish-album-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}
+  
   .fish-card{background:#fff;border:3px solid #bcd9f2;border-radius:17px;padding:10px 6px;text-align:center}
   .fish-card.locked{filter:grayscale(.85);opacity:.62}
-  .fish-card .fish-emo{font-size:34px;line-height:1.1}
+  
   .fish-card b{display:block;color:#173f5f;font-size:13px;line-height:1.2;margin-top:3px}
   .fish-card small{display:block;color:var(--muted);font-weight:900;font-size:11.5px;line-height:1.35;margin-top:3px}
-  .events-card{background:linear-gradient(#173f5f,#2b5f8f);color:#fff;border:3.5px solid #0f2c46;border-radius:20px;padding:13px 15px;margin:14px 0}
-  .events-card h3{margin:0 0 7px;font-family:"Fredoka",sans-serif;font-size:20px}
-  .events-card ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-weight:800;font-size:14.5px;line-height:1.4}
-  .events-card .event-next{margin:9px 0 0;color:#ffe9a8;font-weight:900}
+  
+  
+  
+  
   .muffin-order{background:linear-gradient(#fff8e6,#ffe9bd);border:3.5px solid #e8b45a;border-radius:20px;padding:13px;text-align:center;margin-top:4px}
   .muffin-order .muffin-customer{font-size:42px;line-height:1}
   .muffin-order b{display:block;font-size:19px;color:#6b4a08;margin-top:4px}
@@ -5036,13 +4983,13 @@
   .muffin-btn .muffin-emo{display:block;font-size:36px;line-height:1.1}
   .muffin-btn:disabled{opacity:.55;cursor:default}
   .muffin-btn.wrong{animation:sledCrash .4s ease;border-color:#e63946}
-  .petrace-track{display:grid;gap:9px;margin-top:6px}
-  .petrace-lane{position:relative;height:62px;border:3px solid #bcd9f2;border-radius:17px;background:linear-gradient(90deg,#eaf7ff,#fff 78%,#ffe9bd);overflow:hidden}
-  .petrace-lane.me{border-color:#f2b705;background:linear-gradient(90deg,#fff8e6,#fff 78%,#ffe9bd)}
-  .petrace-runner{position:absolute;left:2%;bottom:3px;width:52px;transition:left .12s linear;text-align:center}
-  .petrace-runner svg{width:100%;height:auto;display:block;overflow:visible}
-  .petrace-name{position:absolute;left:10px;top:5px;font-size:12px;font-weight:900;color:#40566a;background:rgba(255,255,255,.82);border-radius:999px;padding:1px 8px;z-index:2}
-  .petrace-finish{position:absolute;right:7px;top:0;bottom:0;width:16px;background:repeating-conic-gradient(#173f5f 0 25%,#fff 0 50%) 0 0/16px 16px;opacity:.75}
+  
+  
+  
+  
+  
+  
+  
   .settings-box{margin-top:22px;padding-top:14px;border-top:2px dashed #c8d8e4}
   .settings-box h3{font-family:"Fredoka",sans-serif;color:var(--blue-d);margin:0 0 4px;font-size:21px}
   .settings-note{font-size:13.5px;font-weight:800;color:var(--muted);line-height:1.5;margin:0 0 10px}
@@ -5058,8 +5005,7 @@
   body.text-large .modal-body,body.text-large .panel-hint,body.text-large .help-card span,
   body.text-large .news-item-text,body.text-large .mission-text,body.text-large .album-note,
   body.text-large .friend-status,body.text-large .settings-note{font-size:17px;line-height:1.55}
-  body.text-large .big-btn,body.text-large .wardrobe-btn,body.text-large .setting-toggle,
-  body.text-large .diff-btn,body.text-large .muffin-btn{font-size:18px;min-height:54px}
+  body.text-large .big-btn,body.text-large .wardrobe-btn,body.text-large .setting-toggle,body.text-large .muffin-btn{font-size:18px;min-height:54px}
   body.text-large .mg-status,body.text-large .mg-record,body.text-large .progress-label,
   body.text-large .pet-mood,body.text-large .pet-hearts{font-size:17px}
   body.text-large .game-card p,body.text-large .shop-item .iblurb{font-size:15px;line-height:1.5}
@@ -5067,18 +5013,17 @@
   @media (max-width:560px){
     .pet-stage-wrap{width:158px}
     .pet-needs{grid-template-columns:1fr 1fr;gap:7px}
-    .fish-album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    
     .backup-row{grid-template-columns:1fr}
-    .petrace-lane{height:56px}.petrace-runner{width:46px}
+    
   }
   @media (prefers-reduced-motion:reduce){
     .pet-fx span,.pet-stage.care-shower svg,.pet-stage.care-eat svg,.muffin-btn.wrong{animation:none!important}
-    .pet-need-fill,.petrace-runner{transition:none}
+    .pet-need-fill{transition:none}
   }
   body.no-anim .pet-fx span,body.no-anim .pet-stage.care-shower svg,
   body.no-anim .pet-stage.care-eat svg,body.no-anim .muffin-btn.wrong{animation:none!important}
-  body.no-anim .pet-need-fill,body.no-anim .petrace-runner{transition:none}
-
+  body.no-anim .pet-need-fill{transition:none}
 
   /* ---------- v2.18.0: caminar, catálogos, tiovivo, descenso ---------- */
   #signLeft,#signRight{display:none!important}
@@ -5095,11 +5040,11 @@
   .shop-item.is-season{border-color:#d98e04;background:linear-gradient(#fff8e6,#fff3d6);box-shadow:0 4px 0 rgba(217,142,4,.45)}
   .shop-item.is-permanent{border-color:#7db9e8;background:linear-gradient(#f2f9ff,#ffffff)}
   .shop-item.is-season .thumb{border-color:#f2c14e;background:linear-gradient(#ffe9bd 60%,#fff8e6 60.5%)}
-  .perm-tag,.stock-tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:900;margin-top:5px}
+  .perm-tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:900;margin-top:5px}
   .perm-tag{background:#e3f1fd;color:#17507e;border:2px solid #7db9e8}
-  .stock-tag{background:#e9f9e4;color:#2c5a1e;border:2px solid #7ed957}
-  .shop-item.out-of-stock .thumb,.shop-item.out-of-stock .iname,.shop-item.out-of-stock .iblurb{opacity:.55}
-  .shop-item.out-of-stock .stock-tag{background:#ffe9e0;color:#8a3a12;border-color:#f28c28}
+  
+  
+  
   .buy-btn:disabled{cursor:default;opacity:.85}
   .shop-section.section-season{background:linear-gradient(90deg,#fff3d6,#ffe9bd);border:2.5px solid #f2c14e;border-radius:14px;padding:7px 12px;color:#8a5a08}
   .shop-section.section-regular,.shop-section.section-body{background:linear-gradient(90deg,#e3f1fd,#eef7ff);border:2.5px solid #7db9e8;border-radius:14px;padding:7px 12px}
@@ -5111,7 +5056,7 @@
   @media (max-width:640px){
     .buy-btn{min-height:54px;font-size:15.5px;padding:11px 8px}
     .mag-arrow{min-height:54px;padding:10px 6px;font-size:14.5px;white-space:nowrap;line-height:1.1}
-    .season-tag,.perm-tag,.stock-tag{font-size:11px;padding:2px 8px;max-width:100%;overflow-wrap:break-word}
+    .season-tag,.perm-tag{font-size:11px;padding:2px 8px;max-width:100%;overflow-wrap:break-word}
     .edge-label{font-size:13.5px;padding:5px 11px}
   }
   /* Tiovivo: caballitos que botan; más alegres al montar */
@@ -5147,34 +5092,27 @@
   }
 
   /* ---------- v2.18.0: carrera y cuidados con las manos ---------- */
-  .petrace-track{gap:10px;padding:10px;border:3.5px solid #7db9e8;border-radius:20px;
-    background:linear-gradient(#bdeffd 0 18%,#e8f7e9 18%)}
-  .petrace-lane{height:88px;border:3px solid #9fd0f5;border-radius:16px;overflow:hidden;
-    background:repeating-linear-gradient(90deg,#fdf3e3 0 34px,#fbe8cd 34px 68px)}
-  .petrace-lane.me-lane{border-color:#f2b705;box-shadow:0 0 0 3px rgba(255,217,59,.55)}
-  .petrace-lane.winner{border-color:#2fae4e;background:repeating-linear-gradient(90deg,#e9f9e4 0 34px,#d6f3c8 34px 68px)}
-  .petrace-start{position:absolute;left:26px;top:0;bottom:0;width:10px;opacity:.8;
-    background:repeating-conic-gradient(#173f5f 0 25%,#fff 0 50%) 0 0/10px 10px}
-  .petrace-finish{right:8px;width:18px;opacity:.95}
-  .petrace-marks i{position:absolute;top:0;bottom:0;width:3px;background:rgba(23,63,95,.16)}
-  .petrace-laneno{position:absolute;left:6px;top:5px;z-index:3;width:20px;height:20px;border-radius:50%;
-    background:#fff;border:2.5px solid #7db9e8;color:#17507e;font-size:12px;font-weight:900;
-    display:flex;align-items:center;justify-content:center}
-  .petrace-runner{bottom:2px;width:56px;transition:left .1s linear;z-index:2}
-  .petrace-pet{display:block}
-  .petrace-name{position:static;display:inline-block;max-width:96px;overflow:hidden;text-overflow:ellipsis;
-    white-space:nowrap;font-size:11.5px;padding:1px 8px}
-  .petrace-pos{position:absolute;right:-8px;top:14px;z-index:3;background:#ffd93b;border:2.5px solid #a86e04;
-    color:#6b4a08;border-radius:999px;font-size:11.5px;font-weight:900;padding:0 6px}
-  .petrace-pos:empty{display:none}
-  .petrace-dust{position:absolute;left:-16px;bottom:2px;font-style:normal;font-size:17px;opacity:0}
-  .petrace-track.running .petrace-pet{animation:petRun .26s ease-in-out infinite alternate}
-  .petrace-track.running .petrace-dust{opacity:.9;animation:dustPuff .4s ease-out infinite}
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   @keyframes petRun{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-7px) rotate(3deg)}}
   @keyframes dustPuff{from{transform:translateX(6px) scale(.7);opacity:.95}to{transform:translateX(-8px) scale(1.25);opacity:0}}
-  body.no-anim .petrace-track.running .petrace-pet,body.no-anim .petrace-dust{animation:none}
-  @media (prefers-reduced-motion:reduce){.petrace-track.running .petrace-pet,.petrace-dust{animation:none}}
-  @media (max-width:560px){.petrace-lane{height:84px}.petrace-runner{width:50px}.petrace-name{font-size:11px}}
+  
+  
+  
   /* Manos: herramientas, esponja/comida/mano/pelota y espuma */
   .care-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 8px}
   .care-tool{border:3px solid #f2c9d8;background:#fff;color:#173f5f;border-radius:16px;min-height:56px;
@@ -5278,7 +5216,7 @@
   .social-stat small{display:block;color:var(--muted);font-weight:900;font-size:11.5px;line-height:1.3;margin-top:2px}
   .social-title{font-family:"Fredoka",sans-serif;color:#b95d08;font-size:17px;margin:12px 0 0}
   #cardSocial{margin-top:10px}
-  #cardBtns{grid-template-columns:1fr 1fr}
+  
   .nest-tier-tag{display:inline-block;border-radius:999px;padding:2px 11px;font-size:11.5px;font-weight:900;margin-top:5px;letter-spacing:.04em}
   .nest-tier-tag.luxury{background:linear-gradient(#ffd93b,#ffb52e);color:#6b4a08;border:2px solid #a86e04}
   .nest-tier-tag.special{background:#e9f9e4;color:#2c5a1e;border:2px solid #7ed957}
@@ -5337,21 +5275,21 @@
   #cardKind{font-size:12.5px;margin-top:2px}
   #cardWearing,#cardPet{font-size:13px;margin-top:4px;line-height:1.35}
   #cardPet:empty{display:none}
-  #cardQuick{display:flex;gap:8px;margin-top:10px}
-  #cardQuick .big-btn{flex:1 1 0;min-width:0;min-height:46px;padding:8px 6px;font-size:16px;border-width:3px}
-  #cardQuick #cardMuteBtn{flex:0 1 auto}
+  
+  
+  
   #cardSocial{margin-top:4px}
   #cardSocial .social-title{font-size:15.5px;margin-top:10px}
   #cardSocial .social-stats{gap:7px;margin-top:7px}
   #cardSocial .social-stat{padding:6px 10px;border-radius:14px;border-width:2.5px}
   #cardSocial .social-stat b{font-size:14px}
   #cardSocial .social-stat small{font-size:11px}
-  #cardBtns{margin-top:11px;gap:8px}
-  #cardBtns .big-btn{min-height:48px;font-size:16.5px;padding:9px 8px}
+  
+  
   @media (max-width:420px){
     #cardPreview{width:82px}
     #cardName{font-size:21px}
-    #cardQuick .big-btn{font-size:14.5px;min-height:44px}
+    
     #cardSocial .social-stat b{font-size:13px}
   }
   /* Pin ADMIN en tu perfil, solo en tu dispositivo */
@@ -5388,28 +5326,25 @@
   /* Nidos DE LUJO vivos */
   #luxuryBtnA,#luxuryBtnB{position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer}
   #luxuryBtnA:focus-visible,#luxuryBtnB:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
-  .lux-fish{animation:luxSwim 5.5s ease-in-out infinite alternate}
-  .lux-fish.f2{animation-duration:7s;animation-delay:-2s}
-  .lux-fish.f3{animation-duration:6.2s;animation-delay:-4s}
+  
+  
+  
   @keyframes luxSwim{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
-  .lux-bubble{animation:luxBubble 3.4s ease-in infinite}
-  .lux-bubble.b2{animation-delay:-1.2s}.lux-bubble.b3{animation-delay:-2.3s}
+  
+  
   @keyframes luxBubble{0%{transform:translateY(0);opacity:0}25%{opacity:.9}100%{transform:translateY(-46px);opacity:0}}
-  .lux-jet{animation:luxJet 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom center}
-  .lux-jet.j2{animation-delay:-.5s}.lux-jet.j3{animation-delay:-1s}
+  
+  
   @keyframes luxJet{from{transform:scaleY(.82);opacity:.75}to{transform:scaleY(1.08);opacity:1}}
-  .lux-orbit{animation:luxOrbit 9s linear infinite;transform-box:fill-box;transform-origin:center}
+  
   @keyframes luxOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-  .lux-glow{animation:luxGlow 3.2s ease-in-out infinite alternate}
+  
   @keyframes luxGlow{from{opacity:.45}to{opacity:.95}}
-  .lux-note{animation:luxNote 2.8s ease-in-out infinite}
-  .lux-note.n2{animation-delay:-.9s}.lux-note.n3{animation-delay:-1.8s}
+  
+  
   @keyframes luxNote{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-9px);opacity:1}}
-  body.no-anim .lux-fish,body.no-anim .lux-bubble,body.no-anim .lux-jet,
-  body.no-anim .lux-orbit,body.no-anim .lux-glow,body.no-anim .lux-note{animation:none}
-  @media (prefers-reduced-motion:reduce){
-    .lux-fish,.lux-bubble,.lux-jet,.lux-orbit,.lux-glow,.lux-note{animation:none}
-  }
+  
+  
 
   /* ---------- v2.21.0 ---------- */
   /* App Eventos del PioMóvil (sustituye a Mi mascota) */
@@ -5449,26 +5384,24 @@
   #cardWearing,#cardPet{font-size:12.5px;margin-top:3px;line-height:1.3}
   #cardMuteNote,#cardFriendNote{font-size:12px;margin-top:3px;line-height:1.3}
   #cardMuteNote:empty,#cardFriendNote:empty{display:none}
-  #cardQuick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:9px}
-  #cardQuick .big-btn{width:auto;min-width:0;min-height:44px;padding:7px 4px;font-size:15px;
-    border-width:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #cardQuick #cardMuteBtn{flex:none}
+  
+  
+  
   #cardSocial{margin-top:2px}
   #cardSocial .social-title{font-size:14.5px;margin-top:8px}
   #cardSocial .social-stats{grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
   #cardSocial .social-stat{padding:5px 10px;border-radius:13px}
   #cardSocial .social-stat small{font-size:10.5px;line-height:1.25}
   #cardSocial .social-stat b{font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #cardBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
-  #cardBtns .big-btn{width:auto;min-width:0;min-height:44px;padding:7px 6px;font-size:15px;
-    border-width:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #cardBtns #cardVisitBtn{grid-column:1/-1}
-  #cardBtns:has(> .big-btn[style*="display: none"] + .big-btn[style*="display: none"]){display:none}
+  
+  
+  
+  
   @media (max-width:420px){
     #cardPreview{width:68px}
     #cardName{font-size:20px}
-    #cardQuick .big-btn{font-size:13.5px;min-height:42px}
-    #cardBtns .big-btn{font-size:13.5px;min-height:42px}
+    
+    
     #cardSocial .social-stat b{font-size:12px}
   }
   @media (max-height:620px){
@@ -5476,7 +5409,7 @@
     #cardTop{padding:6px 11px}
     #cardWearing,#cardPet{font-size:11.5px}
     #cardSocial .social-stat{padding:4px 9px}
-    #cardQuick .big-btn,#cardBtns .big-btn{min-height:40px}
+    
   }
 
   /* Tiovivo: el giro lo pone JS en una sola elipse cerrada */
@@ -5764,8 +5697,7 @@
   @keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.955)}
     to{opacity:1;transform:none}}
   /* Botones que responden suaves al tacto */
-  .big-btn,.action-btn,.zone-btn,.icon-btn,.profile-btn,.shop-btn,.games-btn,
-  .quick-chip,.app-btn,.modal-close,.setting-toggle,.sign{
+  .big-btn,.action-btn,.zone-btn,.quick-chip,.app-btn,.modal-close,.setting-toggle,.sign{
     transition:transform .13s ease,box-shadow .13s ease,filter .13s ease}
   @media (hover:hover){
     .big-btn:hover,.action-btn:hover,.quick-chip:hover,.app-btn:hover{filter:brightness(1.045)}
@@ -5812,7 +5744,7 @@
   #preview svg,#profilePreview svg,#cardPreview svg,#shopPreview svg,
   .mag-art svg,.lobby-chip .chip-chick svg{
     filter:drop-shadow(0 6px 8px rgba(23,63,95,.28))}
-  .shop-item .thumb svg,.nest-item-card .thumb svg{
+  .shop-item .thumb svg{
     filter:drop-shadow(0 3px 3px rgba(23,63,95,.22))}
 
   /* Sentarse de verdad (v2.23.0, pulido): el cuerpo baja y
@@ -5893,8 +5825,7 @@
   #minigame .big-btn.blue{box-shadow:0 6px 0 var(--blue-d),
     inset 0 2px 0 rgba(255,255,255,.55),0 10px 18px rgba(21,90,171,.3)}
   #minigame .big-btn:active{transform:translateY(3px)}
-  .mg-scene-frame,#fishScene,#catchScene,#sledScene,#raceTrack,#danceScene,
-  #hideBoard,#memoryGrid,.canvas-game-scene,.petrace-track{
+  #fishScene,#catchScene,#sledScene,#raceTrack,#danceScene,#hideBoard,#memoryGrid,.canvas-game-scene{
     box-shadow:inset 0 3px 0 rgba(255,255,255,.55),
       inset 0 -14px 26px rgba(23,63,95,.14),0 10px 24px rgba(15,60,105,.28)}
   /* Confeti de celebración al cobrar maíces en un minijuego */
@@ -6050,16 +5981,9 @@
   .muffin-patience{box-shadow:inset 0 2px 4px rgba(138,90,43,.3)}
 
   /* Carrera de mascotas: camino con público */
-  .petrace-track{background:
-    radial-gradient(circle at 10% 12px,#ff8fab 0 4px,transparent 5px),
-    radial-gradient(circle at 28% 9px,#ffd93b 0 4px,transparent 5px),
-    radial-gradient(circle at 47% 13px,#5db2f0 0 4px,transparent 5px),
-    radial-gradient(circle at 66% 9px,#7ed957 0 4px,transparent 5px),
-    radial-gradient(circle at 85% 13px,#b388e6 0 4px,transparent 5px),
-    linear-gradient(#bdeffd 0 26px,#e8f7e9 27px,#fdf3e3)}
-  .petrace-lane{box-shadow:inset 0 3px 0 rgba(255,255,255,.7),
-    inset 0 -8px 14px rgba(138,90,43,.16)}
-  .petrace-runner svg{filter:drop-shadow(0 4px 4px rgba(23,63,95,.3))}
+  
+  
+  
 
   /* Coches y galaxia: HUD con cristal y pedales con relieve */
   .game-hud span{box-shadow:0 4px 10px rgba(23,63,95,.25),inset 0 1px 0 #fff;
@@ -6332,18 +6256,6 @@
   @keyframes secretGlow{0%,100%{opacity:.55}50%{opacity:1}}
   body.no-anim .secret-book{animation:none;opacity:.9}
   @media (prefers-reduced-motion:reduce){.secret-book{animation:none;opacity:.9}}
-  /* Marcador de pista de misión: lupa que late donde hay algo */
-  #clueMarker{position:absolute;z-index:58;width:56px;height:56px;margin:-46px 0 0 -28px;
-    border-radius:50%;border:3.5px solid #a86e04;cursor:pointer;padding:0;
-    background:radial-gradient(circle at 35% 30%,#fff6df,#ffd93b 75%);
-    box-shadow:0 4px 0 rgba(23,63,95,.4),0 0 0 6px rgba(255,217,59,.35);
-    font-size:27px;line-height:1;display:flex;align-items:center;justify-content:center;
-    animation:cluePulse 1.5s ease-in-out infinite}
-  @keyframes cluePulse{0%,100%{transform:translateY(0) scale(1)}
-    50%{transform:translateY(-7px) scale(1.07)}}
-  body.no-anim #clueMarker{animation:none}
-  @media (prefers-reduced-motion:reduce){#clueMarker{animation:none}}
-  #clueMarker:focus-visible{outline:3px solid #fff;outline-offset:2px}
   /* Insignia de rango de agente, junto al nombre */
   .agent-badge{display:inline-flex;align-items:center;gap:6px;flex:none;align-self:center;
     padding:5px 12px 5px 6px;border-radius:999px;white-space:nowrap;line-height:1;
@@ -6370,6 +6282,7 @@
   .agency-hero .agency-face svg{width:100%;height:100%}
   .agency-hero b{font-family:"Fredoka",sans-serif;font-size:18px;color:#ffe98a;display:block;line-height:1.2}
   .agency-hero span{font-weight:700;font-size:14.5px;line-height:1.4;display:block;margin-top:3px}
+  .agency-hero span b{display:inline;font-size:inherit;color:#ffe98a}
   .agency-rank{display:flex;align-items:center;gap:10px;margin-top:12px;
     background:rgba(13,21,38,.55);border:2.5px solid rgba(127,212,242,.5);
     border-radius:16px;padding:10px 13px;text-align:left}
@@ -6495,6 +6408,189 @@
     border-radius:16px;padding:13px 15px;margin-top:12px}
   .agency-story b{color:#ffe98a}
   #agency .big-btn{margin-top:14px}
+  /* ---------- v3.0.0: casos point & click (escape room) ----------
+     Escena tocable dentro de la ventana de la Agencia, con
+     objetivo, narración, mochila de pistas y panel de acertijo.
+     Salir descarta el progreso del caso (vive solo en memoria). */
+  #agency.case-mode .modal-card{max-width:800px}
+  .case-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .case-head-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;
+    gap:9px;flex-wrap:wrap}
+  .case-head-main b{font-family:"Fredoka",sans-serif;font-size:19px;color:#ffe98a;
+    line-height:1.2}
+  .case-stars{font-size:15px;letter-spacing:1px;white-space:nowrap}
+  .case-replay{font-size:12px;font-weight:900;color:#bdeffd;
+    border:2px solid rgba(127,212,242,.6);border-radius:999px;padding:2px 9px}
+  .case-exit{flex:none;border:3px solid #a86e04;border-radius:999px;min-height:44px;
+    padding:7px 16px;font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:15.5px;cursor:pointer;color:#6b4a08;
+    background:linear-gradient(#ffd93b,#ffb52e);box-shadow:0 3px 0 #a86e04}
+  .case-exit:active{transform:translateY(2px);box-shadow:0 1px 0 #a86e04}
+  .case-exit-confirm{flex:1 1 100%;display:flex;align-items:center;gap:9px;
+    flex-wrap:wrap;background:rgba(230,57,70,.18);
+    border:3px solid rgba(230,57,70,.65);border-radius:16px;padding:10px 13px}
+  .case-exit-confirm span{flex:1 1 auto;font-weight:900;font-size:15px;color:#fff}
+  .case-exit-confirm button{border:3px solid #a86e04;border-radius:999px;
+    min-height:44px;padding:7px 15px;font-family:"Fredoka",sans-serif;
+    font-weight:800;font-size:15px;cursor:pointer;color:#6b4a08;
+    background:linear-gradient(#ffd93b,#ffb52e);box-shadow:0 3px 0 #a86e04}
+  .case-objective{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin-top:11px;background:rgba(13,21,38,.55);
+    border:2.5px solid rgba(127,212,242,.5);border-radius:16px;padding:9px 13px}
+  .case-obj-text{flex:1 1 auto;min-width:0;font-weight:900;font-size:15.5px;
+    color:#eaf2ff;line-height:1.35}
+  .case-dots{display:flex;gap:5px;flex:none}
+  .case-dots i{width:13px;height:13px;border-radius:50%;
+    border:2.5px solid #7fd4f2;background:transparent}
+  .case-dots i.on{background:#ffd93b;border-color:#a86e04}
+  .case-hint{flex:none;border:2.5px solid rgba(255,217,59,.75);
+    border-radius:999px;min-height:40px;padding:5px 14px;cursor:pointer;
+    background:rgba(255,217,59,.16);color:#ffe98a;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px}
+  .case-scene{position:relative;margin-top:12px;border-radius:20px;
+    aspect-ratio:4/3;overflow:hidden;border:4px solid rgba(255,217,59,.65);
+    box-shadow:inset 0 -26px 0 rgba(13,21,38,.22),0 8px 20px rgba(5,10,24,.45)}
+  .case-scene.theme-farm{background:linear-gradient(#2b3a67 0 54%,#4a7a3a 54% 100%)}
+  .case-scene.theme-lighthouse{background:linear-gradient(#35507e 0 56%,#5b6b7d 56% 100%)}
+  .case-scene.theme-beach{background:linear-gradient(#8fd8f2 0 42%,#3aa7c9 42% 58%,#ffe3a3 58% 100%)}
+  .case-scene.theme-fair{background:linear-gradient(#7d54b8 0 52%,#3f6b35 52% 100%)}
+  .case-scene.theme-disco{background:
+    repeating-conic-gradient(rgba(255,255,255,.07) 0 25%,transparent 0 50%) 0 78%/64px 64px,
+    linear-gradient(#2a1a4a 0 62%,#1d1236 62% 100%)}
+  .case-scene.theme-mountain{background:linear-gradient(#22355c 0 50%,#eaf5ff 50% 100%)}
+  .case-scene.theme-library{background:linear-gradient(#8a5a2b 0 58%,#6e4a22 58% 100%)}
+  .case-scene.theme-plaza{background:linear-gradient(#8fd8f2 0 54%,#c9d9f2 54% 100%)}
+  .case-scene.theme-vault{background:linear-gradient(#22355c 0 58%,#141f38 58% 100%)}
+  .case-deco{position:absolute;transform:translate(-50%,-50%);line-height:1;
+    pointer-events:none;filter:drop-shadow(0 3px 3px rgba(13,21,38,.35))}
+  .case-hotspot{position:absolute;transform:translate(-50%,-50%);z-index:2;
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    background:none;border:0;padding:4px;cursor:pointer;min-width:56px;
+    min-height:56px;border-radius:18px}
+  .case-hotspot-emo{font-size:calc(var(--hs,56)*1px);line-height:1.08;
+    filter:drop-shadow(0 4px 4px rgba(13,21,38,.45));
+    transition:transform .15s ease}
+  .case-hotspot:hover .case-hotspot-emo,
+  .case-hotspot:focus-visible .case-hotspot-emo{transform:scale(1.1)}
+  .case-hotspot-label{font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:12.5px;line-height:1.15;color:#173f5f;background:rgba(255,255,255,.92);
+    border:2px solid rgba(23,63,95,.55);border-radius:999px;padding:2px 9px;
+    white-space:nowrap;box-shadow:0 2px 0 rgba(23,63,95,.35)}
+  .case-hotspot.ready .case-hotspot-emo{animation:caseReady 1.5s ease-in-out infinite}
+  @keyframes caseReady{0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-6px)}}
+  body.no-anim .case-hotspot.ready .case-hotspot-emo{animation:none}
+  @media (prefers-reduced-motion:reduce){
+    .case-hotspot.ready .case-hotspot-emo{animation:none}
+    .case-hotspot-emo{transition:none}}
+  .case-hotspot.ready .case-hotspot-label{background:linear-gradient(#ffe98a,#ffd93b);
+    border-color:#a86e04;color:#6b4a08}
+  .case-hotspot.done .case-hotspot-emo{filter:grayscale(.35) drop-shadow(0 3px 3px rgba(13,21,38,.4));opacity:.85}
+  .case-hotspot-check{position:absolute;top:0;right:2px;width:24px;height:24px;
+    border-radius:50%;background:#57b86e;color:#fff;border:2.5px solid #fff;
+    font-weight:900;font-size:14px;line-height:1;display:flex;
+    align-items:center;justify-content:center;
+    box-shadow:0 2px 5px rgba(13,21,38,.4)}
+  .case-hotspot-check.lock{background:rgba(13,21,38,.78);font-size:12px}
+  .case-hotspot:focus-visible{outline:3px solid #ffd93b;outline-offset:1px}
+  .case-narration{margin-top:12px;text-align:left;font-weight:700;
+    font-size:15.5px;line-height:1.55;color:#eaf2ff;min-height:52px;
+    background:rgba(255,255,255,.08);border:2.5px solid rgba(189,239,255,.35);
+    border-radius:16px;padding:12px 15px}
+  .case-narration b{color:#ffe98a}
+  .case-puzzle{margin-top:12px;background:rgba(13,21,38,.55);
+    border:3px solid rgba(255,217,59,.6);border-radius:18px;padding:13px 15px}
+  .case-puzzle-head{display:flex;align-items:center;gap:10px}
+  .case-puzzle-head b{flex:1 1 auto;font-family:"Fredoka",sans-serif;
+    font-size:18px;color:#ffe98a;line-height:1.2}
+  .case-puzzle-close{flex:none;border:2.5px solid rgba(189,239,255,.55);
+    border-radius:999px;min-height:40px;padding:5px 13px;cursor:pointer;
+    background:rgba(255,255,255,.1);color:#eaf2ff;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14px}
+  .case-puzzle .agency-q{margin-top:9px}
+  .case-puzzle .big-btn{margin-top:13px}
+  .case-code-pad{grid-template-columns:repeat(3,1fr);max-width:300px;
+    margin-left:auto;margin-right:auto}
+  .case-order{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+    margin-top:13px}
+  .case-order-item{position:relative;display:flex;flex-direction:column;
+    align-items:center;gap:2px;min-width:86px;min-height:86px;padding:9px 8px;
+    border-radius:18px;cursor:pointer;color:#eaf2ff;
+    border:3.5px solid rgba(189,239,255,.6);background:rgba(255,255,255,.12);
+    box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  .case-order-item small{font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:13px;line-height:1.2;text-align:center}
+  .case-order-item:active{transform:translateY(3px)}
+  .case-order-item.picked{border-color:#7ed957;background:rgba(126,217,87,.25)}
+  .case-order-item i{position:absolute;top:-9px;right:-9px;width:27px;height:27px;
+    border-radius:50%;background:#57b86e;color:#fff;border:2.5px solid #fff;
+    font-style:normal;font-weight:900;font-size:15px;display:flex;
+    align-items:center;justify-content:center}
+  .case-dials{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;
+    margin-top:13px}
+  .case-dial{text-align:center}
+  .case-dial>span{font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:14px;color:#bdeffd;display:block;margin-bottom:6px}
+  .case-dial-row{display:flex;align-items:center;gap:9px}
+  .case-dial-row button{width:52px;height:52px;border-radius:16px;cursor:pointer;
+    border:3.5px solid rgba(189,239,255,.6);background:rgba(255,255,255,.12);
+    color:#fff;font-size:27px;font-weight:900;line-height:1;
+    box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  .case-dial-row button:active{transform:translateY(3px)}
+  .case-dial-row b{min-width:58px;font-family:"Fredoka",sans-serif;
+    font-size:34px;color:#ffe98a;background:rgba(13,21,38,.6);
+    border:3px solid rgba(255,217,59,.6);border-radius:16px;padding:5px 8px}
+  .case-switches{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+    margin-top:13px}
+  .case-switch{display:flex;flex-direction:column;align-items:center;gap:3px;
+    min-width:92px;min-height:92px;padding:10px 8px;border-radius:18px;
+    cursor:pointer;color:#eaf2ff;border:3.5px solid rgba(189,239,255,.6);
+    background:rgba(255,255,255,.1);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  .case-switch span{font-size:38px;line-height:1.1}
+  .case-switch small{font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:13px;line-height:1.25;text-align:center}
+  .case-switch.on{border-color:#ffd93b;background:rgba(255,217,59,.22)}
+  .case-switch:active{transform:translateY(3px)}
+  .case-victory{margin-top:12px;display:flex;flex-direction:column;
+    align-items:center;gap:7px;text-align:center;
+    background:linear-gradient(rgba(255,217,59,.2),rgba(255,181,46,.1));
+    border:3px solid #ffd93b;border-radius:18px;padding:15px}
+  .case-victory-thumb{width:128px;height:100px;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;border-radius:16px;
+    background:radial-gradient(circle at 35% 26%,#fff3b0,#8a6a1c 78%);
+    border:3px solid #ffd93b}
+  .case-victory-thumb svg{width:94%;height:94%}
+  .case-victory b{font-family:"Fredoka",sans-serif;font-size:21px;color:#ffe98a}
+  .case-victory span{font-weight:700;font-size:15px;line-height:1.5;color:#eaf2ff}
+  .case-victory .case-victory-reward{font-weight:900;color:#ffe98a}
+  .case-victory .case-victory-hints{font-size:13.5px;color:#c9d9f2}
+  .case-victory-btns{width:100%;display:flex;flex-direction:column;gap:2px}
+  .case-inv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin-top:12px;background:rgba(13,21,38,.45);
+    border:2.5px dashed rgba(127,212,242,.5);border-radius:16px;padding:10px 12px}
+  .case-inv-title{font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:15px;color:#bdeffd;flex:none}
+  .case-inv-empty{font-weight:700;font-size:13.5px;color:#c9d9f2;line-height:1.4}
+  .case-item{border:3px solid rgba(189,239,255,.55);border-radius:999px;
+    min-height:44px;padding:6px 14px;cursor:pointer;
+    background:rgba(255,255,255,.12);color:#eaf2ff;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px}
+  .case-item small{font-size:11.5px;color:#bdeffd}
+  .case-item.clue{border-style:dashed}
+  .case-item.selected{border-color:#ffd93b;background:rgba(255,217,59,.28);
+    color:#fff3b0;box-shadow:0 0 0 3px rgba(255,217,59,.35)}
+  .case-using{margin:9px 2px 0;font-weight:800;font-size:14px;color:#ffe98a;
+    text-align:left;line-height:1.4}
+  @media (max-width:560px){
+    .case-scene{aspect-ratio:1/1}
+    .case-hotspot{min-width:50px;min-height:50px;padding:2px}
+    .case-hotspot-emo{font-size:calc(var(--hs,56)*.72px)}
+    .case-hotspot-label{font-size:11px;padding:1px 7px}
+    .case-deco{transform:translate(-50%,-50%) scale(.78)}
+    .case-head-main b{font-size:17px}
+    .case-order-item{min-width:76px;min-height:78px}
+    .case-switch{min-width:76px;min-height:84px}
+  }
   /* Jardín como sala (v2.26.0): puerta trasera, bancales
      tocables a un clic y decoración como dentro del nido:
      barra de decorar, catálogo-revista e inventario propios,
@@ -7240,9 +7336,8 @@
     <button id="agenciaDoorBtn" type="button" aria-label="Salir de la base" title="Salir" style="display:none"></button>
     <button id="missionTableBtn" type="button" aria-label="Mesa de misiones de la Agencia Pío" title="Mesa de misiones" style="display:none"></button>
     <button id="screensBtn" type="button" aria-label="Pantallas de la Agencia Pío" title="Pantallas" style="display:none"></button>
-    <button id="vitrinaBtnA" type="button" aria-label="Vitrina de premios de la Agencia Pío: casos 1 a 3" title="Vitrina de premios" style="display:none"></button>
-    <button id="vitrinaBtnB" type="button" aria-label="Vitrina de premios de la Agencia Pío: casos 4 a 6" title="Vitrina de premios" style="display:none"></button>
-    <button id="clueMarker" type="button" aria-label="Examinar la pista" title="¡Una pista!" style="display:none">🔍</button>
+    <button id="vitrinaBtnA" type="button" aria-label="Vitrina de premios de la Agencia Pío: casos 1 a 5" title="Vitrina de premios" style="display:none"></button>
+    <button id="vitrinaBtnB" type="button" aria-label="Vitrina de premios de la Agencia Pío: casos 6 a 9" title="Vitrina de premios" style="display:none"></button>
     <button class="code-glyph" id="codeGlyph0" type="button" aria-label="Plaquita escondida con un dibujo" title="¡Una plaquita!" style="display:none"><span aria-hidden="true">🌽</span><span class="code-glyph-num" aria-hidden="true">1</span></button>
     <button class="code-glyph" id="codeGlyph1" type="button" aria-label="Plaquita escondida con un dibujo" title="¡Una plaquita!" style="display:none"><span aria-hidden="true">❄️</span><span class="code-glyph-num" aria-hidden="true">2</span></button>
     <button class="code-glyph" id="codeGlyph2" type="button" aria-label="Plaquita escondida con un dibujo" title="¡Una plaquita!" style="display:none"><span aria-hidden="true">⭐</span><span class="code-glyph-num" aria-hidden="true">3</span></button>
@@ -7493,7 +7588,7 @@
       <div class="modal-body">
         <ul class="career-help-list">
           <li><span aria-hidden="true">🎮</span><p><b>Juega y gana maíces.</b> Cada premio de maíces de los minijuegos te da experiencia ⭐: cuantos más maíces ganes, más experiencia (hasta 60 ⭐ por premio).</p></li>
-          <li><span aria-hidden="true">🕵️</span><p><b>Resuelve casos de la Agencia Pío.</b> Cada caso resuelto también suma experiencia.</p></li>
+          <li><span aria-hidden="true">🕵️</span><p><b>Resuelve casos point &amp; click de la Agencia Pío.</b> Cada caso resuelto también suma experiencia.</p></li>
           <li><span aria-hidden="true">📈</span><p><b>La barra de Mi carrera</b> te dice cuánta experiencia te falta para el siguiente nivel. Cada nivel cuesta un poco más que el anterior, hasta el 50.</p></li>
           <li><span aria-hidden="true">🎁</span><p><b>Cada 2 niveles, una recompensa</b> exclusiva aquí en Mi carrera: pulsa «Recoger» cuando esté lista.</p></li>
           <li><span aria-hidden="true">🦄</span><p><b>Al nivel 50</b> te espera el unicornio, la mascota exclusiva que vuela a tu lado.</p></li>
@@ -8460,26 +8555,35 @@ var store = {
    El número de versión se ve en la entrada y en el menú, y el
    registro de cambios cuenta qué trae cada versión: así siempre
    sabes si tu navegador cargó la última o una guardada en caché. */
-var VERSION = "2.29.0";
-var VERSION_NAME = "Niveles, Bestiario y ¡a volar!";
-function versionAtLeast(v, major, minor) {
+var VERSION = "3.0.0";
+var VERSION_NAME = "Casos point & click: ¡escape room en la Agencia!";
+function parseVersion(v) {
   var m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v || ""));
-  if (!m) return false;
-  return Number(m[1]) > major ||
-    (Number(m[1]) === major && Number(m[2]) >= minor);
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3] || 0)] : null;
+}
+function versionAtLeast(v, major, minor) {
+  var p = parseVersion(v);
+  if (!p) return false;
+  return p[0] > major || (p[0] === major && p[1] >= minor);
 }
 /* Igual, pero contando el tercer número: el aviso de «te he
    quitado de mi lista» nació en la 2.12.1 y la 2.12.0 lo
    ignora, así que no basta con mirar 2.12. */
 function versionAtLeastPatch(v, major, minor, patch) {
-  var m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v || ""));
-  if (!m) return false;
-  var a = Number(m[1]), b = Number(m[2]), c = Number(m[3] || 0);
-  return a > major || (a === major && (b > minor ||
-    (b === minor && c >= patch)));
+  var p = parseVersion(v);
+  if (!p) return false;
+  return p[0] > major || (p[0] === major && (p[1] > minor ||
+    (p[1] === minor && p[2] >= patch)));
 }
 var CHANGELOG = [
-  { version: "2.29.0", date: "23 de diciembre de 2026", name: VERSION_NAME, items: [
+  { version: "3.0.0", date: "23 de diciembre de 2026", name: VERSION_NAME, items: [
+    ["🕵️ Casos point & click", "Los casos de la Agencia Pío son ahora un juego totalmente distinto: escenas tocables tipo escape room. Examina objetos, guarda pistas y herramientas en tu mochila, úsalas donde encajen y resuelve acertijos cada vez más difíciles: códigos, secuencias, órdenes, ruedas y paneles de luces."],
+    ["🚪 Salir sin guardar", "Cada caso tiene su botón Salir: si te vas, el progreso del caso no se guarda y al volver empiezas de cero. La recompensa solo se gana al completar el caso entero."],
+    ["📚 Tres casos nuevos", "El libro que susurra, El reloj sin campana y La gran caja fuerte, la prueba final de la Agencia. Ya son 9 casos, cada uno con su premio de agente y su insignia en tu álbum de sellos."],
+    ["🏆 Vitrinas completas", "Las vitrinas de la base y la de la mesa de misiones enseñan ahora los 9 premios: los conseguidos a todo color y los que te faltan tras el cristal."],
+    ["🧹 Orden por dentro", "Limpieza y refactor interno: fuera código que ya no se usaba y cada cosa en su sitio, sin tocar tus objetos, tu partida guardada ni el multijugador."]
+  ] },
+  { version: "2.29.0", date: "23 de diciembre de 2026", name: "Niveles, Bestiario y ¡a volar!", items: [
     ["⭐ Mi carrera y niveles", "Gana experiencia jugando y sube hasta el nivel 50: la barra de Mi carrera te enseña tu progreso hasta el próximo nivel y cuánta XP te falta, y al ganar experiencia verás flotando cuánta has ganado. Cada 2 niveles hay una recompensa exclusiva con su etiqueta ⭐ Niveles, también en tu vestuario y en los catálogos. ¡Al 50, el unicornio!"],
     ["🐠 Bestiario de 50 peces", "En el estanque pican 50 especies: comunes, raras, épicas y legendarias. Tu álbum vive en la app Bestiario, con la silueta de los que te faltan. La bota vieja sigue de invitada especial."],
     ["🎪 ¡Vuela, mascota!", "Nuevo juego en el Parque: apunta el cañón siguiendo los puntos de la trayectoria, ojo al viento, y lanza a tu mascota por los anillos de maíz. Hay anillo dorado que vale 25, diana en el centro del pajar, estela de estrellitas y récord de puntos."],
@@ -8488,6 +8592,9 @@ var CHANGELOG = [
     ["🕵️ Agencia Pío", "Tres casos nuevos con premios de agente y vitrinas donde ver el premio de cada caso: los conseguidos y los que te faltan."],
     ["📱 PioMóvil en dos páginas", "Desliza y aparece la segunda página de apps, bien alineada. Nuevas apps Misiones, Bestiario y Postales; Sellos se queda solo con los sellos, Amigos solo con tus amigos y Salir vive dentro de Ajustes."],
     ["📸 Fotos y recuerdos", "Haz fotos en cualquier lugar, con los pollitos que haya, para tu pared de recuerdos. Solo un recuerdo del álbum puede estar colgado a la vez, y al decorar los objetos de suelo ya no se pegan a la pared."]
+  ] },
+  { version: "2.28.0", date: "23 de diciembre de 2026", name: "Mejoras visuales", items: [
+    ["✨ Mejoras visuales", "Mejoras visuales en escenarios, mapa y nidos."]
   ] },
   { version: "2.27.0", date: "23 de diciembre de 2026", name: "El código de la Agencia Pío", items: [
     ["🕵️ El código de los 4 dibujos", "Para entrar por primera vez en la Agencia Pío hay que buscar 4 dibujos escondidos por la isla y ponerlos en la estantería del Refugio. Muse, en la Plaza, te da pistas."],
@@ -9289,7 +9396,16 @@ var AGENT_NEW_ITEM_DEFS = [
     c1: "#ffd93b", c2: "#22303c", motif: "star" },
   { id: "zapatillas-agente", slot: "feet", shape: "shoes", icon: "shoe", emoji: "👟",
     name: "Zapatillas de agente", blurb: "Premio de un caso de la Agencia Pío",
-    c1: "#22303c", c2: "#ffd93b", motif: "star" }
+    c1: "#22303c", c2: "#ffd93b", motif: "star" },
+  { id: "gafas-lupa-agente", slot: "eyes", shape: "heartshades", icon: "glasses", emoji: "🔍",
+    name: "Gafas lupa de agente", blurb: "Premio de un caso de la Agencia Pío",
+    c1: "#22303c", c2: "#ffd93b", motif: "star" },
+  { id: "capa-agente", slot: "back", shape: "seasonback", icon: "wings", emoji: "🌙",
+    name: "Capa de agente", blurb: "Premio de un caso de la Agencia Pío",
+    c1: "#1d2b4a", c2: "#ffd93b", motif: "star" },
+  { id: "corona-agente", slot: "head", shape: "flowercrown", icon: "bow", emoji: "👑",
+    name: "Corona de agente legendario", blurb: "Premio de la prueba final de la Agencia Pío",
+    c1: "#ffd93b", c2: "#7fd4f2", motif: "star" }
 ];
 CAREER_ITEM_DEFS.concat(AGENT_NEW_ITEM_DEFS).forEach(function (acc) {
   SEASONAL_ACC[acc.id] = acc;
@@ -9338,8 +9454,6 @@ var ACC_NAMES = {
   "gorra-agente": "gorra de agente", "chaqueta-agente": "chaqueta de agente",
   "mochila-agente": "mochila de agente"
 };
-var SHOP_ACC_IDS = SHOP_ITEMS.filter(function (i) { return i.kind === "acc"; })
-  .map(function (i) { return i.value; });
 
 /* ---------- Stock semanal por partes 🔄 ----------
    El catálogo solo enseña lo que hay en stock esa semana:
@@ -9407,12 +9521,6 @@ function itemInStock(item) {
   if (item.seasonal !== undefined)
     return item.seasonal === new Date().getMonth();
   return slotStockIds(itemSlot(item)).indexOf(item.value) >= 0;
-}
-/* Compatibilidad con el código anterior de la rotación */
-function bodyStockIds(d) { return slotStockIds("body", d); }
-function bodyInStock(id) { return slotStockIds("body").indexOf(id) >= 0; }
-function isRotatingBody(item) {
-  return !!item && item.kind === "acc" && item.seasonal === undefined;
 }
 
 /* ---------- Ranuras de accesorios (uno por tipo) ---------- */
@@ -9541,11 +9649,6 @@ function accsNames(accs) {
   return SLOT_DEFS.map(function (slot) { return accs[slot.id]; })
     .filter(Boolean)
     .map(function (id) { return ACC_NAMES[id] || id; });
-}
-function withSlot(accs, slotId, value) {
-  var out = normalizeAccs(accs);
-  out[slotId] = value;
-  return out;
 }
 function shopItemFor(kind, value) {
   for (var i = 0; i < SHOP_ITEMS_ALL.length; i++)
@@ -13639,36 +13742,42 @@ var FURNITURE_REFUGIO = [
   { u: 0.5, v: 0.99, w: 0.3, svg: furnRug, flat: true }
 ];
 /* Vitrinas de premios de la Agencia: dos muebles de cristal
-   a los lados de la mesa, tres premios en cada una (casos
-   1-3 y 4-6). El premio conseguido se ve a todo color sobre
-   pedestal dorado con su ✓; el que falta, en gris tras el
-   cristal con su candado, para que se vea qué te espera.
-   Son dinámicas: se redibujan al aceptar o resolver un caso. */
-function furnVitrinaCase(firstIdx) {
-  var ids = ["gorra-agente", "chaqueta-agente", "mochila-agente",
-    "bufanda-agente", "linterna-agente", "zapatillas-agente"];
+   a los lados de la mesa con los 9 premios de los casos
+   (1-5 y 6-9, más el trofeo final). El premio conseguido se
+   ve a todo color sobre pedestal dorado con su ✓; el que
+   falta, en gris tras el cristal con su candado, y el próximo
+   caso brilla con su ★. Son dinámicas: se redibujan al
+   resolver un caso. */
+function furnVitrinaCase(firstIdx, count, trophy) {
   var st = (typeof agentState !== "undefined" && agentState) ? agentState : null;
   var doneIds = st && Array.isArray(st.done) ? st.done : [];
   var missions = (typeof AGENT_MISSIONS !== "undefined" && AGENT_MISSIONS) || [];
-  var s = '<svg viewBox="0 0 170 300" aria-hidden="true">' +
+  var nextIdx = -1;
+  missions.forEach(function (mis, i) {
+    if (nextIdx < 0 && doneIds.indexOf(mis.id) < 0 &&
+        missions.slice(0, i).every(function (prev) {
+          return doneIds.indexOf(prev.id) >= 0;
+        })) nextIdx = i;
+  });
+  var s = '<svg viewBox="0 0 170 330" aria-hidden="true">' +
     '<defs><linearGradient id="vitGold' + firstIdx + '" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#ffb52e"/></linearGradient>' +
     '<linearGradient id="vitGlass' + firstIdx + '" x1="0" y1="0" x2="1" y2="1">' +
     '<stop offset="0" stop-color="rgba(189,239,255,.34)"/>' +
     '<stop offset=".55" stop-color="rgba(127,212,242,.10)"/>' +
     '<stop offset="1" stop-color="rgba(127,212,242,.22)"/></linearGradient></defs>' +
-    '<ellipse cx="88" cy="290" rx="72" ry="9" fill="rgba(5,10,24,.45)"/>' +
+    '<ellipse cx="88" cy="320" rx="72" ry="9" fill="rgba(5,10,24,.45)"/>' +
     /* Costado en sombra: la vitrina tiene fondo, no es un cartel */
-    '<polygon points="148,26 160,16 160,268 148,280" fill="#101a30" stroke="' + INK +
+    '<polygon points="148,26 160,16 160,298 148,310" fill="#101a30" stroke="' + INK +
     '" stroke-width="4" stroke-linejoin="round"/>' +
     '<polygon points="22,26 34,16 160,16 148,26" fill="#35507e" stroke="' + INK +
     '" stroke-width="4" stroke-linejoin="round"/>' +
-    '<rect x="20" y="24" width="130" height="258" rx="14" fill="#1d2b4a" stroke="' +
+    '<rect x="20" y="24" width="130" height="288" rx="14" fill="#1d2b4a" stroke="' +
     INK + '" stroke-width="5"/>' +
-    '<rect x="29" y="56" width="112" height="198" rx="9" fill="#141f38" stroke="#35507e" stroke-width="3"/>';
+    '<rect x="29" y="56" width="112" height="228" rx="9" fill="#141f38" stroke="#35507e" stroke-width="3"/>';
   /* Fondo con tiras de luz de la base */
   [52, 85, 118].forEach(function (x) {
-    s += '<path d="M' + x + ' 58 V252" stroke="rgba(127,212,242,.14)" stroke-width="7"/>';
+    s += '<path d="M' + x + ' 58 V282" stroke="rgba(127,212,242,.14)" stroke-width="7"/>';
   });
   /* Letrero dorado */
   s += '<rect x="34" y="31" width="102" height="21" rx="10.5" fill="url(#vitGold' +
@@ -13677,62 +13786,74 @@ function furnVitrinaCase(firstIdx) {
     '<polygon points="' + starPoints(123, 41.5, 6.5, 3) + '" fill="#fff3b0" stroke="#a86e04" stroke-width="1.8" stroke-linejoin="round"/>' +
     '<text x="85" y="47" text-anchor="middle" font-family="Fredoka,sans-serif" ' +
     'font-weight="800" font-size="14.5" letter-spacing="1.5" fill="#6b4a08">PREMIOS</text>';
-  for (var i = 0; i < 3; i++) {
-    var idx = firstIdx + i, mis = missions[idx];
-    var done = !!mis && doneIds.indexOf(mis.id) >= 0;
-    var active = !!st && !!mis && st.active === mis.id;
-    var cy = 90 + i * 66, shelfY = cy + 27;
+  var shelves = count + (trophy ? 1 : 0);
+  for (var i = 0; i < shelves; i++) {
+    var cy = 79 + i * 46, shelfY = cy + 21;
+    var isTrophy = trophy && i === shelves - 1;
+    var idx = firstIdx + i, mis = isTrophy ? null : missions[idx];
+    var done = isTrophy
+      ? missions.length > 0 && doneIds.length >= missions.length
+      : !!mis && doneIds.indexOf(mis.id) >= 0;
+    var isNext = !isTrophy && idx === nextIdx;
     /* Pedestal y balda */
-    s += '<ellipse cx="85" cy="' + (shelfY - 3) + '" rx="34" ry="7" fill="' +
-      (done ? "#ffd93b" : active ? "#7fd4f2" : "#35507e") + '" stroke="' + INK +
-      '" stroke-width="2.6"/>' +
-      '<rect x="31" y="' + shelfY + '" width="108" height="7" rx="3.5" fill="#274b63" stroke="' +
-      INK + '" stroke-width="2.6"/>';
+    s += '<ellipse cx="85" cy="' + (shelfY - 2) + '" rx="30" ry="6" fill="' +
+      (done ? "#ffd93b" : isNext ? "#7fd4f2" : "#35507e") + '" stroke="' + INK +
+      '" stroke-width="2.4"/>' +
+      '<rect x="31" y="' + shelfY + '" width="108" height="6" rx="3" fill="#274b63" stroke="' +
+      INK + '" stroke-width="2.4"/>';
     /* Halo claro tras el premio, para que se lea tras el cristal */
-    s += '<circle cx="85" cy="' + cy + '" r="31" fill="' +
-      (done ? "rgba(255,217,59,.30)" : active ? "rgba(127,212,242,.28)"
+    s += '<circle cx="85" cy="' + cy + '" r="24" fill="' +
+      (done ? "rgba(255,217,59,.30)" : isNext ? "rgba(127,212,242,.28)"
         : "rgba(189,239,255,.17)") + '"/>';
-    /* El premio en sí, dibujado como en el catálogo */
-    var thumb = "";
-    if (typeof accThumbSVG === "function" &&
-        typeof me !== "undefined" && me && me.color)
-      thumb = accThumbSVG(ids[idx]);
-    if (thumb) {
-      thumb = thumb.replace("<svg ", '<svg x="33" y="' + (cy - 35) +
-        '" width="104" height="62" ');
-      s += done || active ? thumb
-        : '<g opacity=".68" style="filter:grayscale(.85)">' + thumb + "</g>";
+    if (isTrophy) {
+      s += '<text x="85" y="' + (cy + 13) + '" text-anchor="middle" font-size="34"' +
+        (done ? "" : ' opacity=".68" style="filter:grayscale(.85)"') + ">🏆</text>" +
+        '<text x="85" y="' + (cy + 20) + '" text-anchor="middle" font-family="Fredoka,sans-serif" ' +
+        'font-weight="800" font-size="10.5" letter-spacing="1" fill="#ffe98a">9 CASOS</text>';
     } else {
-      s += '<text x="85" y="' + (cy + 12) + '" text-anchor="middle" font-size="34">🎁</text>';
+      /* El premio en sí, dibujado como en el catálogo */
+      var thumb = "";
+      if (mis && typeof accThumbSVG === "function" &&
+          typeof me !== "undefined" && me && me.color)
+        thumb = accThumbSVG(mis.reward);
+      if (thumb) {
+        thumb = thumb.replace("<svg ", '<svg x="37" y="' + (cy - 27) +
+          '" width="96" height="46" ');
+        s += done || isNext ? thumb
+          : '<g opacity=".68" style="filter:grayscale(.85)">' + thumb + "</g>";
+      } else {
+        s += '<text x="85" y="' + (cy + 11) + '" text-anchor="middle" font-size="30">🎁</text>';
+      }
     }
-    if (active)
-      s += '<ellipse cx="85" cy="' + cy + '" rx="46" ry="31" fill="none" ' +
+    if (isNext)
+      s += '<ellipse cx="85" cy="' + cy + '" rx="42" ry="25" fill="none" ' +
         'stroke="#ffd93b" stroke-width="3" stroke-dasharray="7 6" opacity=".9"/>';
     /* Número del caso y estado */
-    s += '<circle cx="42" cy="' + (cy - 22) + '" r="10" fill="#0d1526" stroke="#7fd4f2" stroke-width="2.4"/>' +
-      '<text x="42" y="' + (cy - 17.5) + '" text-anchor="middle" font-family="Fredoka,sans-serif" ' +
-      'font-weight="800" font-size="12" fill="#bdeffd">' + (idx + 1) + "</text>" +
-      '<circle cx="128" cy="' + (cy - 22) + '" r="11" fill="' +
-      (done ? "#57b86e" : active ? "#ffd93b" : "#0d1526") + '" stroke="' +
-      (done ? "#2c5a1e" : active ? "#a86e04" : "#7fd4f2") + '" stroke-width="2.4"/>' +
-      '<text x="128" y="' + (cy - 16.5) + '" text-anchor="middle" font-size="' +
-      (done || active ? "14" : "11") + '" font-weight="900" fill="' +
-      (done ? "#ffffff" : active ? "#6b4a08" : "#bdeffd") + '">' +
-      (done ? "✓" : active ? "★" : "🔒") + "</text>";
+    s += '<circle cx="42" cy="' + (cy - 16) + '" r="9" fill="#0d1526" stroke="#7fd4f2" stroke-width="2.2"/>' +
+      '<text x="42" y="' + (cy - 12) + '" text-anchor="middle" font-family="Fredoka,sans-serif" ' +
+      'font-weight="800" font-size="11" fill="#bdeffd">' +
+      (isTrophy ? "★" : idx + 1) + "</text>" +
+      '<circle cx="128" cy="' + (cy - 16) + '" r="10" fill="' +
+      (done ? "#57b86e" : isNext ? "#ffd93b" : "#0d1526") + '" stroke="' +
+      (done ? "#2c5a1e" : isNext ? "#a86e04" : "#7fd4f2") + '" stroke-width="2.2"/>' +
+      '<text x="128" y="' + (cy - 11) + '" text-anchor="middle" font-size="' +
+      (done || isNext ? "13" : "10") + '" font-weight="900" fill="' +
+      (done ? "#ffffff" : isNext ? "#6b4a08" : "#bdeffd") + '">' +
+      (done ? "✓" : isNext ? "★" : "🔒") + "</text>";
   }
   /* Cristal con su brillo diagonal y zócalo */
-  s += '<rect x="29" y="56" width="112" height="198" rx="9" fill="url(#vitGlass' +
+  s += '<rect x="29" y="56" width="112" height="228" rx="9" fill="url(#vitGlass' +
     firstIdx + ')" stroke="#7fd4f2" stroke-width="3"/>' +
-    '<polygon points="48,56 74,56 44,254 31,254 31,196" fill="rgba(255,255,255,.13)"/>' +
-    '<polygon points="92,56 104,56 70,254 60,254" fill="rgba(255,255,255,.08)"/>' +
-    '<rect x="26" y="260" width="118" height="16" rx="7" fill="#274b63" stroke="' +
+    '<polygon points="48,56 74,56 44,284 31,284 31,220" fill="rgba(255,255,255,.13)"/>' +
+    '<polygon points="92,56 104,56 70,284 60,284" fill="rgba(255,255,255,.08)"/>' +
+    '<rect x="26" y="290" width="118" height="16" rx="7" fill="#274b63" stroke="' +
     INK + '" stroke-width="3.4"/>' +
-    '<circle cx="46" cy="268" r="3.4" fill="#ffd93b"/><circle cx="85" cy="268" r="3.4" fill="#7fd4f2"/>' +
-    '<circle cx="124" cy="268" r="3.4" fill="#ffd93b"/></svg>';
+    '<circle cx="46" cy="298" r="3.4" fill="#ffd93b"/><circle cx="85" cy="298" r="3.4" fill="#7fd4f2"/>' +
+    '<circle cx="124" cy="298" r="3.4" fill="#ffd93b"/></svg>';
   return s;
 }
-function furnVitrinaA() { return furnVitrinaCase(0); }
-function furnVitrinaB() { return furnVitrinaCase(3); }
+function furnVitrinaA() { return furnVitrinaCase(0, 5, false); }
+function furnVitrinaB() { return furnVitrinaCase(5, 4, true); }
 var FURNITURE_AGENCIA = [
   { u: 0.135, v: 0.84, svg: furnVitrinaA, cls: "vitrina-case", dynamic: true },
   { u: 0.865, v: 0.84, svg: furnVitrinaB, cls: "vitrina-case", dynamic: true },
@@ -16530,7 +16651,7 @@ var FURN_FIT = {
     { dx: -0.8, dy: -0.03, lift: 0.4 }, { dx: 0.8, dy: -0.03, lift: 0.4 },
     { dx: 0, dy: 0.042, lift: 0.36 }] } },
   furnPuff: { h: 0.74, seat: { spots: [{ dx: 0, dy: -0.008, lift: 0.4 }] } },
-  furnVitrinaA: { h: 3.15 }, furnVitrinaB: { h: 3.15 },
+  furnVitrinaA: { h: 3.3 }, furnVitrinaB: { h: 3.3 },
   furnBed: { h: 1.22, seat: { spots: [{ dx: -0.45, dy: -0.01, lift: 0.44 }, { dx: 0.45, dy: -0.01, lift: 0.44 }] } }
 };
 function furnSpecName(f, item) {
@@ -16886,8 +17007,8 @@ function positionRoomButtons(zoneId) {
     /* Y sobre cada vitrina de premios, tal como se dibuja */
     [[$("#vitrinaBtnA"), "furnVitrinaA", 0.135],
      [$("#vitrinaBtnB"), "furnVitrinaB", 0.865]].forEach(function (cfg) {
-      var vw2 = furnitureWidthFor(cfg[1], 0.84, 170, 300);
-      var vh2 = vw2 * 300 / 170, vp = roomPoint(cfg[2], 0.84);
+      var vw2 = furnitureWidthFor(cfg[1], 0.84, 170, 330);
+      var vh2 = vw2 * 330 / 170, vp = roomPoint(cfg[2], 0.84);
       vp.x = clampFloorX(vp.x, 0.84, vw2);
       cfg[0].style.clipPath = "none";
       cfg[0].style.left = (vp.x - vw2 / 2) + "px";
@@ -17602,7 +17723,6 @@ function sideWallsSVG(zoneId) {
         '" stroke="rgba(23,63,95,.14)" stroke-width="3"/>';
     });
     /* Friso alto siguiendo la perspectiva del techo */
-    var fr1 = [edgeX + (back[0] - edgeX) * 0.62, DH * 0.1];
     var fr2 = [back[0], DH * 0.1];
     out += '<polygon points="' + pts([[edgeX, DH * 0.1], fr2,
         [back[0], DH * 0.145], [edgeX, DH * 0.145]]) +
@@ -20273,8 +20393,26 @@ var STAMP_DEFS = [
     name: "¡A dar vueltas!", hint: "Sube al tiovivo entre el Parque y la Plaza y completa una vuelta." },
   { id: "agente", icon: "star", color: "#274b63", bg: "#e3edf7",
     name: "Agente Pío", hint: "Busca los 4 dibujos del código, abre la entrada secreta del Refugio y supera la prueba de Muse." },
+  { id: "caso-maiz", icon: "corn", color: "#b95d08", bg: "#ffedd9",
+    name: "Detective del maizal", hint: "Resuelve el caso 1 de la Agencia Pío: El maíz desaparecido." },
+  { id: "caso-faro", icon: "lighthouse", color: "#274b63", bg: "#e3edf7",
+    name: "Señal del faro", hint: "Resuelve el caso 2 de la Agencia Pío: Luces en el Faro." },
+  { id: "caso-tesoro", icon: "star", color: "#14707a", bg: "#ddf3f5",
+    name: "Tesoro compartido", hint: "Resuelve el caso 3 de la Agencia Pío: El tesoro del Muelle." },
+  { id: "caso-algodon", icon: "cloud", color: "#c2187a", bg: "#ffe3f1",
+    name: "Nubes a salvo", hint: "Resuelve el caso 4 de la Agencia Pío: El algodón perdido." },
+  { id: "caso-bola", icon: "note", color: "#7d54b8", bg: "#f1eafd",
+    name: "Bola de espejos", hint: "Resuelve el caso 5 de la Agencia Pío: La bola de espejos." },
+  { id: "caso-huellas", icon: "snow", color: "#2b84d8", bg: "#e3f1fd",
+    name: "Huellas gigantes", hint: "Resuelve el caso 6 de la Agencia Pío: Huellas en la Montaña." },
+  { id: "caso-biblioteca", icon: "book", color: "#8a5a2b", bg: "#f7ead2",
+    name: "El libro que susurra", hint: "Resuelve el caso 7 de la Agencia Pío: El libro que susurra." },
+  { id: "caso-reloj", icon: "medal", color: "#a86e04", bg: "#fff3d6",
+    name: "Campana de la Plaza", hint: "Resuelve el caso 8 de la Agencia Pío: El reloj sin campana." },
+  { id: "caso-caja", icon: "crown", color: "#6d4fa1", bg: "#efe7fb",
+    name: "La gran caja fuerte", hint: "Resuelve el caso 9 de la Agencia Pío: La gran caja fuerte, la prueba final." },
   { id: "agente-legendario", icon: "medal", color: "#a86e04", bg: "#fff3d6",
-    name: "Agente legendario", hint: "Resuelve los tres casos de la Agencia Pío." }
+    name: "Agente legendario", hint: "Resuelve los nueve casos de la Agencia Pío." }
 ];
 var MISSION_DEFS = [
   { event: "fish", icon: "fish", goal: 3, reward: 25,
@@ -21193,7 +21331,6 @@ function showBubble(a, text, ms) {
 function actorVisible(a) {
   if (a.kind === "me") return true;
   if (a.visitor && !boatActive()) return false;
-  if (a.witness && !witnessVisible(a)) return false;
   if (a.zone !== me.zone) return false;
   if (me.zone !== "nido" && me.zone !== "jardin") return true;
   return (a.nestHost || a.id) === (nestHostId || myId);
@@ -21799,15 +21936,16 @@ function museAdvice(a) {
   spawnParticles(a, "✨", 5);
   sfx("sparkle");
 }
-/* ---------- Agencia Pío: agentes, rangos y misiones ----------
+/* ---------- Agencia Pío: agentes, rangos y casos ----------
    La base secreta tras la estantería del Refugio. Muse hace
    una prueba cortita de observación; al pasarla eres agente
-   con placa y gafas. La mesa de misiones da casos con
-   historia: hablar con un testigo, encontrar una pista en la
-   isla, resolver un puzle sencillo y volver a informar.
-   Cada misión da un cosmético solo de agentes y sube tu
-   rango, que se ve en tu tarjeta de jugador. Todo se guarda
-   en este dispositivo con la clave nueva «agent». */
+   con placa y gafas. La mesa de misiones da casos point &
+   click tipo escape room (v3.0.0): cada caso es una escena
+   tocable con mochila de pistas y acertijos, y su progreso
+   no se guarda si sales. Cada caso da un cosmético solo de
+   agentes, una insignia y maíces, y sube tu rango, que se
+   ve en tu tarjeta de jugador. Lo guardado (clave «agent»)
+   es solo qué casos ya resolviste, tu rango y el código. */
 var AGENT_RANKS = ["", "Agente en prácticas", "Agente Pío",
   "Agente especial", "Agente legendario"];
 var AGENT_TEST = [
@@ -21821,95 +21959,655 @@ var AGENT_TEST = [
     opts: ["Dorado", "Verde", "Negro"], ok: 0,
     hint: "El que brilla un pelín en la estantería. Ese mismo que tocaste para llegar aquí." }
 ];
+/* ---------- Casos de la Agencia Pío (v3.0.0) ----------
+   Cada caso es una escena point & click tipo escape room:
+   tocas objetos, guardas pistas y herramientas en tu mochila,
+   las usas donde encajan y resuelves acertijos cada vez más
+   difíciles. El progreso de un caso vive SOLO en memoria
+   (caseRun): si sales, se pierde y hay que empezarlo de cero;
+   la recompensa se gana únicamente al completarlo. Lo que sí
+   se guarda, como siempre, es qué casos ya resolviste. */
 var AGENT_MISSIONS = [
-  { id: "maiz", emo: "🌽", title: "El maíz desaparecido",
+  { id: "maiz", emo: "🌽", title: "El maíz desaparecido", stars: 1,
     brief: "Falta una mazorca en la Granja y hay huellitas en la nieve.",
-    witness: { name: "Granjera Pita", zone: "granja", x: 30, y: 84,
-      color: "naranja", accs: { head: "straw", body: "camiseta-rayas", feet: "botas-nieve" },
-      say: "¡Agente! Anoche oí un correteo junto al maizal y esta mañana faltaba una mazorca. Vi huellitas pequeñitas y… ¡una pluma azul entre las cañas! Busca la pista junto al maizal, a la derecha." },
-    clue: { zone: "granja", x: 66, y: 88, name: "una pluma azul",
-      found: "Entre las cañas hay <b>una pluma azul</b> y huellitas que van y vuelven. Nadie ha forzado nada…" },
-    puzzle: { type: "choice",
-      q: "Con la pluma azul y las huellitas… ¿qué pasó de verdad?",
-      opts: ["El espantapájaros cobró vida y se comió el maíz",
-             "Un pollito azul pasó corriendo y se llevó una mazorca para merendar",
-             "El barco visitante se llevó el maíz volando"],
-      ok: 1,
-      hint: "El espantapájaros no tiene plumas azules… y el barco no vuela. ¿Quién deja plumas y huellitas?" },
+    reward: "gorra-agente", maiz: 40, stamp: "caso-maiz",
+    intro: "La Granja, al anochecer. Falta una mazorca del maizal y la Granjera Pita te espera junto a la valla. Toca lo que quieras examinar, agente.",
     solve: "¡Caso resuelto! Era Nube, que tenía hambre: ha devuelto dos mazorcas y pide perdón con una sonrisa.",
-    reward: "gorra-agente", maiz: 40 },
-  { id: "faro", emo: "🗼", title: "Luces en el Faro",
+    scene: { theme: "farm", deco: [["🌙", 88, 13, 42], ["⭐", 68, 10, 22],
+      ["🌾", 38, 88, 44], ["🌾", 92, 86, 40], ["🪵", 8, 86, 40]] },
+    items: {
+      pluma: { emo: "🪶", name: "Pluma azul",
+        desc: "Una pluma azul encontrada entre las cañas del maizal. ¿De quién será?" }
+    },
+    hotspots: [
+      { id: "pita", emo: "🐣", label: "Granjera Pita", x: 15, y: 58, size: 58,
+        flag: "talked",
+        text: "«¡Agente! Anoche oí un correteo junto al maizal y esta mañana faltaba una mazorca. Busca entre las cañas, a la derecha… y fíjate bien en el suelo.»",
+        doneText: "«¿Has mirado entre las cañas del maizal? Ahí seguro que hay algo.»" },
+      { id: "maizal", emo: "🌽", label: "Maizal", x: 52, y: 52, size: 66,
+        needFlag: "talked", lockedText: "El maizal está tranquilo. Primero habla con la Granjera Pita, que es quien te ha llamado.",
+        gives: "pluma", flag: "pluma",
+        text: "Entre las cañas brilla algo azul… ¡una pluma! Y en la nieve hay huellitas pequeñitas que van y vuelven. Nadie ha forzado nada.",
+        doneText: "Entre las cañas ya no queda nada más que mazorcas dormidas." },
+      { id: "espanta", emo: "🎃", label: "Espantapájaros", x: 82, y: 44, size: 58,
+        text: "El espantapájaros sonríe con su cabeza de calabaza. No tiene plumas azules… ni patitas para dejar huellas." },
+      { id: "huellas", emo: "🐾", label: "Huellitas", x: 70, y: 80, size: 48,
+        needFlag: "pluma", lockedText: "Hay huellitas en la nieve, pero sin una pista más no sabes de quién son. Examina el maizal primero.",
+        puzzle: "deduccion",
+        doneText: "Las huellitas ya te han contado su historia." }
+    ],
+    objectives: [
+      { flag: "talked", text: "Habla con la Granjera Pita",
+        hint: "Toca a la Granjera Pita, a la izquierda de la escena." },
+      { flag: "pluma", text: "Busca una pista en el maizal",
+        hint: "Toca el maizal del centro y mira entre las cañas." },
+      { flag: "deducido", text: "Sigue las huellitas y deduce qué pasó",
+        hint: "Toca las huellitas de la nieve. La pluma azul es la clave." }
+    ],
+    puzzles: {
+      deduccion: { type: "choice", flag: "deducido",
+        title: "🐾 ¿Qué pasó de verdad?",
+        q: "Pluma azul, huellitas pequeñitas y ninguna valla forzada… ¿quién se llevó la mazorca?",
+        opts: ["El espantapájaros cobró vida y se comió el maíz",
+               "Un pollito azul pasó corriendo y se llevó una mazorca para merendar",
+               "El barco visitante se llevó el maíz volando"],
+        ok: 1,
+        hint: "El espantapájaros no tiene plumas azules… y el barco no vuela. ¿Quién deja plumas y huellitas?",
+        success: "¡Eso es! Las huellitas llevan hasta Nube, un pollito azul con mucha hambre." }
+    } },
+  { id: "faro", emo: "🗼", title: "Luces en el Faro", stars: 2,
     brief: "La lente del Faro parpadea sola por las noches.",
-    witness: { name: "Vigía Lumen", zone: "faro", x: 30, y: 86,
-      color: "celeste", accs: { head: "gorro-pompon", neck: "bufanda-rayas", feet: "botas-nieve" },
-      say: "Agente, la lente parpadea de madrugada: luna, estrella, luna… siempre igual. Dentro del Faro, junto al telescopio, seguro que queda alguna pista. ¡Y recuerda el orden: 🌙 ⭐ 🌙!" },
-    clue: { zone: "faroInt", x: 62, y: 86, name: "un papelito con lunas y estrellas",
-      found: "Junto al telescopio hay <b>un papelito</b> con dibujos: 🌙 ⭐ 🌙. Es el orden del parpadeo. Toca los símbolos en ese orden para responder a la señal." },
-    puzzle: { type: "sequence", seq: ["🌙", "⭐", "🌙"],
-      q: "Responde a la señal tocando los símbolos en orden: 🌙 ⭐ 🌙",
-      hint: "El orden del papelito: luna, estrella, luna." },
+    reward: "chaqueta-agente", maiz: 60, stamp: "caso-faro",
+    intro: "Interior del Faro, de madrugada. La lente parpadea sola: luna, estrella, luna… El Vigía Lumen te espera junto a la escalera.",
     solve: "¡La lente responde! Era un búho mensajero practicando señales. Ahora parpadea «hola» cada noche.",
-    reward: "chaqueta-agente", maiz: 60 },
-  { id: "tesoro", emo: "⚓", title: "El tesoro del Muelle",
+    scene: { theme: "lighthouse", deco: [["🪟", 86, 22, 52], ["⭐", 78, 12, 20],
+      ["🕯️", 8, 84, 36], ["📚", 94, 84, 38]] },
+    items: {
+      papel: { emo: "📜", name: "Papelito de señales", clue: true,
+        desc: "En el papelito hay dibujado el orden del parpadeo: 🌙 ⭐ 🌙" },
+      llave: { emo: "🔑", name: "Llave pequeña",
+        desc: "Una llave pequeña y fría. Seguro que abre algún cajón de por aquí." },
+      pila: { emo: "🔋", name: "Pila de la lente",
+        desc: "La pila de repuesto de la lente del Faro. ¡Está cargada!" }
+    },
+    hotspots: [
+      { id: "lumen", emo: "🐣", label: "Vigía Lumen", x: 14, y: 60, size: 58,
+        flag: "talked",
+        text: "«Agente, la lente parpadea de madrugada: luna, estrella, luna… siempre igual. Junto al telescopio seguro que queda alguna pista. Y la lente necesita su pila de repuesto, que está guardada bajo llave.»",
+        doneText: "«Recuerda: papelito junto al telescopio y pila para la lente.»" },
+      { id: "telescopio", emo: "🔭", label: "Telescopio", x: 42, y: 46, size: 62,
+        gives: "papel", flag: "papel",
+        text: "Junto al telescopio hay un papelito con dibujos: 🌙 ⭐ 🌙. Es el orden del parpadeo. Lo guardas en tu mochila de pistas.",
+        doneText: "Por el telescopio se ve la luna, enorme y tranquila." },
+      { id: "alfombra", emo: "🧶", label: "Alfombra", x: 30, y: 84, size: 52,
+        gives: "llave", flag: "llave",
+        text: "Levantas la esquina de la alfombra… ¡y ahí estaba la llave pequeña! Clásico escondite de vigía.",
+        doneText: "Bajo la alfombra solo queda un pelín de polvo de estrellas." },
+      { id: "cajon", emo: "🗄️", label: "Cajón cerrado", x: 64, y: 62, size: 58,
+        useItem: "llave", useFlag: "cajon", consume: true, useGives: "pila",
+        lockedText: "El cajón está cerrado con llave. Dentro debe de estar la pila de la lente. ¿Dónde guardaría Lumen la llave?",
+        text: "El cajón está cerrado con llave.",
+        useText: "¡Clic! La llave gira y dentro, sobre un pañito, está la pila de repuesto de la lente. A tu mochila.",
+        doneText: "El cajón ya está vacío: la pila es tuya." },
+      { id: "lente", emo: "💡", label: "La lente", x: 84, y: 48, size: 64,
+        useItem: "pila", useFlag: "lenteOn", consume: true, puzzle: "senal",
+        lockedText: "La lente está apagada: le falta su pila. Sin pila no puedes responder a la señal.",
+        text: "La lente parpadea débilmente… necesita su pila de repuesto.",
+        useText: "Encajas la pila y la lente se enciende con un zumbido feliz. Ahora responde a la señal tocando los símbolos en orden.",
+        doneText: "La lente brilla tranquila, esperando señales." }
+    ],
+    objectives: [
+      { flag: "talked", text: "Habla con el Vigía Lumen",
+        hint: "Toca al Vigía Lumen, a la izquierda." },
+      { flag: "papel", text: "Busca la pista junto al telescopio",
+        hint: "Toca el telescopio: ahí hay un papelito con el orden de la señal." },
+      { flag: "llave", text: "Encuentra la llave del cajón",
+        hint: "Mira bajo la alfombra. Los vigías siempre esconden ahí las llaves." },
+      { flag: "cajon", text: "Abre el cajón y coge la pila",
+        hint: "Selecciona la llave en tu mochila y toca el cajón cerrado." },
+      { flag: "senal", text: "Pon la pila en la lente y responde a la señal",
+        hint: "Selecciona la pila, toca la lente y luego repite el orden del papelito: 🌙 ⭐ 🌙" }
+    ],
+    puzzles: {
+      senal: { type: "sequence", flag: "senal",
+        title: "💡 Responde a la señal",
+        q: "Toca los símbolos en el orden del papelito.",
+        syms: ["🌙", "⭐", "☀️"], seq: ["🌙", "⭐", "🌙"],
+        hint: "El orden del papelito: luna, estrella, luna. Míralo en tu mochila de pistas.",
+        success: "Luna… estrella… luna. ¡La lente responde con un destello enorme!" }
+    } },
+  { id: "tesoro", emo: "⚓", title: "El tesoro del Muelle", stars: 2,
     brief: "Un mapa mojado apareció clavado en un poste del Muelle.",
-    witness: { name: "Marinera Bruma", zone: "muelle", x: 32, y: 86,
-      color: "turquesa", accs: { head: "cap", body: "chaqueta-vaquera", feet: "botas-pirata" },
-      say: "¡Agente! El mapa dice: «donde la orilla te moja las patitas, brilla lo que buscas». La pista está en la Playa, metiéndote en el agua baja de la derecha. ¡A mojarse!" },
-    clue: { zone: "playa", x: 87, y: 88, name: "una botella con un mensaje",
-      found: "En el agua baja brilla <b>una botella</b> con un mensaje dentro: «El tesoro no se guarda: se comparte. ¿Qué hace un buen agente con un tesoro?»" },
-    puzzle: { type: "choice",
-      q: "El mensaje pregunta: ¿qué hace un buen agente con un tesoro?",
-      opts: ["Esconderlo para siempre bajo la nieve",
-             "Compartirlo con todo el barrio",
-             "Cambiarlo por una bota vieja"],
-      ok: 1,
-      hint: "La Agencia Pío cuida de la isla y de sus pollitos. Compartir suena bien, ¿verdad?" },
+    reward: "mochila-agente", maiz: 80, stamp: "caso-tesoro",
+    intro: "La orilla de la Playa, con la marea baja. La Marinera Bruma trae un mapa mojado y una sonrisa de quien sabe algo.",
     solve: "¡Tesoro encontrado! Una caja de maíces y confeti para todo el barrio. La Marinera Bruma aplaude desde el Muelle.",
-    reward: "mochila-agente", maiz: 80 },
-  { id: "algodon", emo: "🍭", title: "El algodón perdido",
+    scene: { theme: "beach", deco: [["☀️", 88, 13, 44], ["⛵", 72, 30, 46],
+      ["🐚", 8, 88, 34], ["🦀", 92, 88, 36], ["🌊", 50, 92, 40]] },
+    items: {
+      mapa: { emo: "🗺️", name: "Mapa mojado", clue: true,
+        desc: "El mapa dice: «Donde la orilla te moja las patitas, brilla lo que buscas». Hay una X dibujada en la arena mojada." },
+      pala: { emo: "⛏️", name: "Pala de playa",
+        desc: "Una pala de playa firme y brillante. Perfecta para cavar en la arena mojada." },
+      botella: { emo: "🍾", name: "Botella con mensaje", clue: true,
+        desc: "El mensaje dice: «El tesoro no se guarda: se comparte. ¿Qué hace un buen agente con un tesoro?»" }
+    },
+    hotspots: [
+      { id: "bruma", emo: "🐣", label: "Marinera Bruma", x: 15, y: 58, size: 58,
+        flag: "talked", gives: "mapa",
+        text: "«¡Agente! Este mapa apareció clavado en un poste del Muelle. Dice que donde la orilla te moja las patitas, brilla lo que buscas. Te lo dejo en la mochila: la X está en la arena mojada.»",
+        doneText: "«La X del mapa está en la arena mojada, agente. ¡A cavar!»" },
+      { id: "cubo", emo: "🪣", label: "Cubo de playa", x: 38, y: 80, size: 52,
+        gives: "pala", flag: "pala",
+        text: "En el cubo de playa hay una pala olvidada. Con permiso de la Agencia… ¡a tu mochila!",
+        doneText: "El cubo ya solo tiene arena y una concha bonita." },
+      { id: "gaviota", emo: "🕊️", label: "Gaviota", x: 84, y: 34, size: 50,
+        text: "La gaviota te mira de reojo. Ella ya sabe dónde está el tesoro, pero no piensa decirlo. Las gaviotas son así." },
+      { id: "arena", emo: "🏖️", label: "La X en la arena", x: 64, y: 76, size: 60,
+        useItem: "pala", useFlag: "cavado", useGives: "botella",
+        lockedText: "Aquí la orilla te moja las patitas y hay una X marcada en la arena mojada. Con las aletas no vas a cavar mucho: necesitas una herramienta.",
+        text: "Una X marcada en la arena mojada, justo donde dice el mapa.",
+        useText: "¡A cavar! Pala, arena, pala, arena… y algo de cristal brilla entre la arena: ¡una botella con un mensaje dentro!",
+        doneText: "El hoyo ya está hecho. La botella es lo importante ahora." },
+      { id: "botella", emo: "🍾", label: "La botella", x: 64, y: 52, size: 52,
+        showWhen: "cavado", puzzle: "mensaje",
+        doneText: "La botella ya ha contado su secreto." }
+    ],
+    objectives: [
+      { flag: "talked", text: "Habla con la Marinera Bruma y coge el mapa",
+        hint: "Toca a la Marinera Bruma, a la izquierda." },
+      { flag: "pala", text: "Busca algo para cavar",
+        hint: "En el cubo de playa suele haber una pala olvidada." },
+      { flag: "cavado", text: "Cava en la X de la arena mojada",
+        hint: "Selecciona la pala en tu mochila y toca la X de la arena." },
+      { flag: "deducido", text: "Lee el mensaje de la botella y responde",
+        hint: "Toca la botella que has desenterrado. Piensa como un buen agente." }
+    ],
+    puzzles: {
+      mensaje: { type: "choice", flag: "deducido",
+        title: "🍾 El mensaje de la botella",
+        q: "«El tesoro no se guarda: se comparte.» ¿Qué hace un buen agente con un tesoro?",
+        opts: ["Esconderlo para siempre bajo la nieve",
+               "Compartirlo con todo el barrio",
+               "Cambiarlo por una bota vieja"],
+        ok: 1,
+        hint: "La Agencia Pío cuida de la isla y de sus pollitos. Compartir suena bien, ¿verdad?",
+        success: "En cuanto lo dices en voz alta, la arena junto a la X se hunde un pelín… ¡y aparece una caja!" }
+    } },
+  { id: "algodon", emo: "🍭", title: "El algodón perdido", stars: 3,
     brief: "El puesto de algodón del Tiovivo amanece sin nubes rosas.",
-    witness: { name: "Feria Lina", zone: "tiovivo", x: 30, y: 86,
-      color: "rosa", accs: { head: "bow", body: "vestido-fiesta", feet: "zapatos-fiesta" },
-      say: "¡Agente! Cada mañana faltan nubes de algodón y quedan hilitos rosas en el suelo, camino del Parque. Busca la pista junto al estanque, a la izquierda del Parque." },
-    clue: { zone: "parque", x: 22, y: 90, name: "hilitos rosas y una pajita",
-      found: "Junto al estanque hay <b>hilitos rosas</b> pegados a una pajita de algodón… y huellitas de patitas muy pequeñas que van hacia el agua." },
-    puzzle: { type: "choice",
-      q: "Hilitos rosas, una pajita y patitas pequeñas junto al estanque… ¿quién se lleva el algodón?",
-      opts: ["El tiovivo se lo come girando",
-             "Un patito del estanque merienda algodón cada noche",
-             "El viento lo sube a la Montaña"],
-      ok: 1,
-      hint: "Las patitas pequeñas y el estanque dan la clave. ¿Quién vive ahí y merienda dulce?" },
+    reward: "bufanda-agente", maiz: 90, stamp: "caso-algodon",
+    intro: "El Tiovivo al amanecer. El puesto de algodón de Feria Lina ha amanecido sin nubes rosas… otra vez. Y la máquina está atascada.",
     solve: "¡Caso resuelto! Era un patito goloso. Ahora Feria Lina le deja una nubecita cada noche y el puesto amanece completo.",
-    reward: "bufanda-agente", maiz: 90 },
-  { id: "bola", emo: "🪩", title: "La bola de espejos",
+    scene: { theme: "fair", deco: [["🎡", 88, 20, 56], ["🎈", 8, 16, 40],
+      ["⭐", 30, 10, 20], ["🌿", 94, 90, 38]] },
+    items: {
+      hilito: { emo: "🧵", name: "Hilitos rosas", clue: true,
+        desc: "Hilitos rosas de algodón pegados al suelo, camino del estanque. Y huellitas de patitas muy pequeñas." },
+      pajita: { emo: "🥤", name: "Pajita de algodón",
+        desc: "Una pajita de algodón de azúcar, mordisqueada por una punta. Alguien merienda con ella cada noche." }
+    },
+    hotspots: [
+      { id: "lina", emo: "🐣", label: "Feria Lina", x: 14, y: 58, size: 58,
+        flag: "talked",
+        text: "«¡Agente! Cada mañana faltan nubes de algodón y quedan hilitos rosas en el suelo. Y encima la máquina se ha atascado con algo. Examina el puesto, por favor.»",
+        doneText: "«Hilitos en el puesto, máquina atascada… tú puedes, agente.»" },
+      { id: "puesto", emo: "🍭", label: "Puesto de algodón", x: 40, y: 48, size: 62,
+        needFlag: "talked", lockedText: "El puesto huele a azúcar rosa. Primero habla con Feria Lina.",
+        gives: "hilito", flag: "hilito",
+        text: "En el suelo del puesto hay hilitos rosas pegados… y huellitas de patitas muy pequeñas que van hacia el estanque. Guardas la pista en tu mochila.",
+        doneText: "El puesto ya no guarda más pistas, solo azúcar." },
+      { id: "caballo", emo: "🎠", label: "Caballo del tiovivo", x: 66, y: 44, size: 62,
+        gives: "pajita", flag: "pajita",
+        text: "Tras la oreja del caballo del tiovivo hay escondida una pajita de algodón mordisqueada. ¡A tu mochila!",
+        doneText: "El caballo guiña un ojo. Él no ha sido: es de madera." },
+      { id: "maquina", emo: "🍬", label: "Máquina de algodón", x: 52, y: 76, size: 58,
+        useItem: "pajita", useFlag: "maquinaAbierta", puzzle: "nubes",
+        lockedText: "La máquina está atascada y las nubes han salido desordenadas. Algo fino y largo podría desatascarla… como una pajita.",
+        text: "La máquina zumba enfadada: está atascada y las nubes salen en desorden.",
+        useText: "Metes la pajita con cuidado, giras un pelín… ¡clac! La máquina se desatasca. Ahora ordena las nubes de menor a mayor para que vuelva a funcionar.",
+        doneText: "La máquina ronronea contenta, haciendo nubes perfectas." },
+      { id: "estanque", emo: "🦆", label: "Estanque", x: 86, y: 78, size: 56,
+        needFlag: "maquina", lockedText: "En el estanque hay patitas pequeñas y un olor dulce… pero primero arregla la máquina de Lina, agente.",
+        puzzle: "deduccion",
+        doneText: "El patito duerme la siesta con la barriga llena." }
+    ],
+    objectives: [
+      { flag: "talked", text: "Habla con Feria Lina",
+        hint: "Toca a Feria Lina, a la izquierda." },
+      { flag: "hilito", text: "Examina el puesto de algodón",
+        hint: "Toca el puesto y mira los hilitos del suelo." },
+      { flag: "pajita", text: "Busca algo fino para desatascar la máquina",
+        hint: "Mira tras la oreja del caballo del tiovivo." },
+      { flag: "maquina", text: "Desatasca la máquina y ordena las nubes",
+        hint: "Selecciona la pajita, toca la máquina y ordena las nubes de menor a mayor." },
+      { flag: "deducido", text: "Ve al estanque y deduce quién merienda algodón",
+        hint: "Hilitos rosas, una pajita y patitas pequeñas junto al agua…" }
+    ],
+    puzzles: {
+      nubes: { type: "order", flag: "maquina",
+        title: "🍬 Ordena las nubes",
+        q: "Toca las nubes de algodón de menor a mayor.",
+        items: [
+          { id: "grande", emo: "☁️", label: "Nube grande", size: 54 },
+          { id: "pequena", emo: "☁️", label: "Nube pequeña", size: 30 },
+          { id: "mediana", emo: "☁️", label: "Nube mediana", size: 42 }
+        ],
+        order: ["pequena", "mediana", "grande"],
+        hint: "Primero la más pequeñita, luego la mediana y al final la grande.",
+        success: "Pequeña, mediana, grande… ¡la máquina vuelve a hacer nubes perfectas!" },
+      deduccion: { type: "choice", flag: "deducido",
+        title: "🦆 ¿Quién merienda algodón?",
+        q: "Hilitos rosas, una pajita mordisqueada y patitas pequeñas junto al estanque… ¿quién se lleva el algodón?",
+        opts: ["El tiovivo se lo come girando",
+               "Un patito del estanque merienda algodón cada noche",
+               "El viento lo sube a la Montaña"],
+        ok: 1,
+        hint: "Las patitas pequeñas y el estanque dan la clave. ¿Quién vive ahí y merienda dulce?",
+        success: "¡Exacto! Un patito goloso asoma la cabeza entre los juncos, con azúcar rosa en el pico." }
+    } },
+  { id: "bola", emo: "🪩", title: "La bola de espejos", stars: 3,
     brief: "La bola de la Discoteca guiña un código de luces.",
-    witness: { name: "DJ Brillo", zone: "disco", x: 32, y: 86,
-      color: "lila", accs: { eyes: "starshades", body: "traje-noche", feet: "zapatillas-doradas" },
-      say: "Agente, la bola de espejos parpadea sola: sol, copo, sol… siempre igual. En la Cafetería, junto a la barra, alguien dejó una pista. ¡Y recuerda el orden: ☀️ ❄️ ☀️!" },
-    clue: { zone: "cafe", x: 66, y: 88, name: "una servilleta con soles y copos",
-      found: "Junto a la barra hay <b>una servilleta</b> con dibujos: ☀️ ❄️ ☀️. Es el orden del parpadeo de la bola. Toca los símbolos en ese orden para responder." },
-    puzzle: { type: "sequence", seq: ["☀️", "❄️", "☀️"],
-      q: "Responde a la bola tocando los símbolos en orden: ☀️ ❄️ ☀️",
-      hint: "El orden de la servilleta: sol, copo, sol." },
+    reward: "linterna-agente", maiz: 100, stamp: "caso-bola",
+    intro: "La Discoteca, antes de abrir. Está casi a oscuras y la bola de espejos parpadea sola: sol, copo, sol, luna… DJ Brillo está junto a la barra.",
     solve: "¡La bola responde con una lluvia de brillos! Era el modo fiesta secreto. DJ Brillo lo deja puesto para el fin de semana.",
-    reward: "linterna-agente", maiz: 100 },
-  { id: "huellas", emo: "🐾", title: "Huellas en la Montaña",
+    scene: { theme: "disco", deco: [["✨", 12, 14, 26], ["✨", 88, 12, 26],
+      ["🎵", 30, 12, 30], ["🎶", 70, 16, 30]] },
+    items: {
+      servilleta: { emo: "🧻", name: "Servilleta con dibujos", clue: true,
+        desc: "En la servilleta hay dibujado el orden del parpadeo de la bola: ☀️ ❄️ ☀️ 🌙" },
+      pilas: { emo: "🔋", name: "Pilas",
+        desc: "Dos pilas con energía de sobra. Ideales para una linterna apagada." },
+      linterna: { emo: "🔦", name: "Linterna encendida",
+        desc: "Tu linterna de agente, encendida y lista para alumbrar la bola de espejos." }
+    },
+    hotspots: [
+      { id: "dj", emo: "🐣", label: "DJ Brillo", x: 14, y: 60, size: 58,
+        flag: "talked",
+        text: "«Agente, la bola parpadea sola: sol, copo, sol, luna… siempre igual. Alguien dejó una servilleta con dibujos en la barra. Y ojo: sin luz no se ve el código, así que busca una linterna.»",
+        doneText: "«Servilleta en la barra, linterna en el suelo… ¡y a responder a la bola!»" },
+      { id: "barra", emo: "🍹", label: "La barra", x: 40, y: 70, size: 56,
+        gives: "servilleta", flag: "servilleta",
+        text: "Junto a la barra hay una servilleta con dibujos: ☀️ ❄️ ☀️ 🌙. Es el orden del parpadeo de la bola. A tu mochila de pistas.",
+        doneText: "En la barra ya solo quedan vasos brillantes." },
+      { id: "altavoz", emo: "🔊", label: "Altavoz", x: 86, y: 66, size: 58,
+        gives: "pilas", flag: "pilas",
+        text: "Detrás del altavoz hay dos pilas olvidadas. ¡A tu mochila! Alguien las va a necesitar.",
+        doneText: "El altavoz zumba bajito, esperando la fiesta." },
+      { id: "linternaSuelo", emo: "🔦", label: "Linterna apagada", x: 62, y: 84, size: 50,
+        useItem: "pilas", useFlag: "linternaOn", consume: true,
+        useGives: "linterna", hideWhen: "linternaOn",
+        lockedText: "Una linterna apagada en el suelo. Sin pilas no alumbra nada de nada.",
+        text: "Una linterna apagada. Le faltan las pilas.",
+        useText: "Encajas las pilas, aprietas el botón… ¡y la linterna se enciende! Ahora es tuya, agente.",
+        doneText: "La linterna ya está en tu mochila." },
+      { id: "bola", emo: "🪩", label: "Bola de espejos", x: 64, y: 34, size: 68,
+        useItem: "linterna", useFlag: "bolaLuz", puzzle: "senal",
+        lockedText: "La bola parpadea en la oscuridad, pero sin luz no distingues bien sus símbolos. Necesitas alumbrarla.",
+        text: "La bola guiña en la penumbra: sol, copo, sol, luna…",
+        useText: "Alumbras la bola con tu linterna y los espejos devuelven el código clarísimo. Responde tocando los símbolos en orden.",
+        doneText: "La bola brilla tranquila, en modo fiesta." }
+    ],
+    objectives: [
+      { flag: "talked", text: "Habla con DJ Brillo",
+        hint: "Toca a DJ Brillo, a la izquierda." },
+      { flag: "servilleta", text: "Busca la servilleta con el código",
+        hint: "Está en la barra, con dibujos de sol, copo y luna." },
+      { flag: "pilas", text: "Encuentra unas pilas",
+        hint: "Mira detrás del altavoz de la derecha." },
+      { flag: "linternaOn", text: "Enciende la linterna del suelo",
+        hint: "Selecciona las pilas en tu mochila y toca la linterna apagada." },
+      { flag: "senal", text: "Alumbra la bola y responde a su código",
+        hint: "Selecciona la linterna, toca la bola y repite el orden de la servilleta: ☀️ ❄️ ☀️ 🌙" }
+    ],
+    puzzles: {
+      senal: { type: "sequence", flag: "senal",
+        title: "🪩 Responde a la bola",
+        q: "Toca los símbolos en el orden de la servilleta.",
+        syms: ["☀️", "❄️", "🌙", "⭐"], seq: ["☀️", "❄️", "☀️", "🌙"],
+        hint: "El orden de la servilleta: sol, copo, sol, luna.",
+        success: "Sol, copo, sol, luna… ¡la bola responde con una lluvia de brillos!" }
+    } },
+  { id: "huellas", emo: "🐾", title: "Huellas en la Montaña", stars: 4,
     brief: "Unas huellas enormes cruzan la nieve de la Montaña.",
-    witness: { name: "Guía Rocío", zone: "montana", x: 34, y: 86,
-      color: "menta", accs: { head: "gorro-pompon", neck: "scarf", feet: "botas-nieve" },
-      say: "¡Agente! Hay huellas enormes en la nieve y bajan hacia el Bosque por el caminito. Busca la pista junto a la hoguera del Bosque, en el centro." },
-    clue: { zone: "bosque", x: 50, y: 92, name: "una bota gigante de nieve",
-      found: "Junto a la hoguera hay <b>una bota gigante</b> hecha de nieve, con la suela marcada. Las huellas enormes tienen exactamente esa forma…" },
-    puzzle: { type: "choice",
-      q: "Huellas enormes con forma de bota de nieve… ¿de quién son?",
-      opts: ["De un monstruo de la Montaña",
-             "De alguien que caminó con botas de nieve gigantes de mentira",
-             "Del barco visitante paseando"],
-      ok: 1,
-      hint: "La bota de nieve junto a la hoguera es la clave: alguien se la calzó para gastar una broma." },
+    reward: "zapatillas-agente", maiz: 110, stamp: "caso-huellas",
+    intro: "La Montaña nevada, con el Bosque al fondo. Unas huellas enormes cruzan la nieve y la Guía Rocío las mira con las aletas en la cintura.",
     solve: "¡Caso resuelto! Era Pico con unas botas de nieve gigantes. Ahora las usa para hacer huellas de broma… con permiso de la Agencia.",
-    reward: "zapatillas-agente", maiz: 110 }
+    scene: { theme: "mountain", deco: [["🌙", 88, 12, 40], ["🌲", 8, 40, 54],
+      ["🌲", 94, 44, 48], ["⭐", 60, 10, 20]] },
+    items: {
+      huella: { emo: "🐾", name: "Huella enorme", clue: true,
+        desc: "La huella es enorme y tiene forma de suela de bota, con rayitas. Ningún pollito tiene las patitas así." },
+      bota: { emo: "🥾", name: "Bota de nieve", clue: true,
+        desc: "Una bota gigante hecha de nieve, con la suela marcada igual que las huellas enormes." },
+      nota: { emo: "📝", name: "Nota del árbol", clue: true,
+        desc: "La nota dice: «La clave de mi mochila es: las patitas de un pollito, su pico y los dibujos de la entrada de la Agencia»." },
+      botas: { emo: "🥾", name: "Botas gigantes de mentira", clue: true,
+        desc: "Unas botas de nieve gigantes de mentira, huecas por dentro. ¡Alguien se las calzó para gastar una broma!" }
+    },
+    hotspots: [
+      { id: "rocio", emo: "🐣", label: "Guía Rocío", x: 14, y: 60, size: 58,
+        flag: "talked",
+        text: "«¡Agente! Hay huellas enormes en la nieve y bajan hacia el Bosque por el caminito. Examina las huellas y sigue el rastro hasta la hoguera.»",
+        doneText: "«Huellas, hoguera, y lo que encuentres por el camino, agente.»" },
+      { id: "huellas", emo: "🐾", label: "Huellas enormes", x: 40, y: 78, size: 56,
+        gives: "huella", flag: "huella",
+        text: "Las huellas son ENORMES y tienen forma de suela de bota, con rayitas. Apuntas la pista en tu mochila: ningún monstruo tiene suela con rayitas.",
+        doneText: "Las huellas siguen ahí, enormes y con rayitas." },
+      { id: "hoguera", emo: "🔥", label: "Hoguera del Bosque", x: 64, y: 62, size: 58,
+        needFlag: "huella", lockedText: "La hoguera calienta de maravilla, pero primero examina las huellas enormes.",
+        gives: "bota", flag: "bota",
+        text: "Junto a la hoguera, derritiéndose despacito, hay una bota gigante hecha de nieve. Su suela tiene exactamente la forma de las huellas…",
+        doneText: "La hoguera crepita. La bota de nieve ya es casi un charquito." },
+      { id: "arbol", emo: "🌲", label: "Pino con nota", x: 86, y: 52, size: 60,
+        gives: "nota", flag: "nota",
+        text: "Clavada en el pino hay una nota: «La clave de mi mochila es: las patitas de un pollito, su pico y los dibujos de la entrada de la Agencia». A tu mochila de pistas.",
+        doneText: "El pino ya no guarda notas, solo nieve en las ramas." },
+      { id: "mochila", emo: "🎒", label: "Mochila con clave", x: 50, y: 46, size: 54,
+        needFlag: "nota", lockedText: "Una mochila con candado de 3 números. Sin la clave no se abre ni a picotazos. Busca alguna nota por aquí.",
+        puzzle: "clave",
+        doneText: "La mochila ya está abierta y vacía." },
+      { id: "cueva", emo: "🕳️", label: "Entrada del Bosque", x: 24, y: 38, size: 54,
+        needFlag: "mochila", lockedText: "El rastro entra en el Bosque, pero aún te faltan pruebas. Sigue investigando, agente.",
+        puzzle: "deduccion",
+        doneText: "El Bosque ya no esconde ningún monstruo. Solo a Pico riéndose." }
+    ],
+    objectives: [
+      { flag: "talked", text: "Habla con la Guía Rocío",
+        hint: "Toca a la Guía Rocío, a la izquierda." },
+      { flag: "huella", text: "Examina las huellas enormes",
+        hint: "Toca las huellas de la nieve y fíjate en su forma." },
+      { flag: "bota", text: "Sigue el rastro hasta la hoguera",
+        hint: "Junto a la hoguera hay algo derritiéndose que encaja con las huellas." },
+      { flag: "nota", text: "Busca una nota en el pino",
+        hint: "El pino de la derecha tiene algo clavado en el tronco." },
+      { flag: "mochila", text: "Abre la mochila con la clave de la nota",
+        hint: "Patitas de un pollito: 2. Su pico: 1. Dibujos de la entrada de la Agencia: 4." },
+      { flag: "deducido", text: "Ve a la entrada del Bosque y deduce la verdad",
+        hint: "Botas gigantes de mentira, huellas con suela… ¿monstruo o broma?" }
+    ],
+    puzzles: {
+      clave: { type: "code", flag: "mochila", code: "214", gives: "botas",
+        title: "🎒 Candado de la mochila",
+        q: "Pon los 3 números de la clave de la nota.",
+        hint: "Patitas de un pollito (2), su pico (1) y los dibujos de la entrada de la Agencia (4).",
+        success: "2… 1… 4… ¡clic! Dentro de la mochila hay unas botas de nieve gigantes de mentira, huecas por dentro." },
+      deduccion: { type: "choice", flag: "deducido",
+        title: "🐾 ¿De quién son las huellas?",
+        q: "Huellas enormes con suela de bota y unas botas gigantes de mentira en la mochila… ¿qué ha pasado?",
+        opts: ["Un monstruo de la Montaña ha bajado al Bosque",
+               "Alguien caminó con botas de nieve gigantes de mentira para gastar una broma",
+               "El barco visitante salió a pasear por la nieve"],
+        ok: 1,
+        hint: "La bota de nieve y las botas de mentira son la clave: alguien se las calzó para asustar.",
+        success: "¡Exacto! Entre los pinos se oye una risita: es Pico, con las botas gigantes puestas." }
+    } },
+  { id: "biblioteca", emo: "📚", title: "El libro que susurra", stars: 4,
+    brief: "Un libro de la Biblioteca susurra de noche y le faltan páginas.",
+    reward: "gafas-lupa-agente", maiz: 130, stamp: "caso-biblioteca",
+    intro: "La Biblioteca, con olor a papel y a silencio. La Bibliotecaria Tinta te espera junto al atril: anoche, un libro susurró su nombre.",
+    solve: "Dentro del cofre estaba el final del cuento… y unas gafas lupa de agente. El libro ya duerme tranquilo, con todas sus páginas.",
+    scene: { theme: "library", deco: [["🕯️", 8, 80, 38], ["🪟", 90, 20, 48],
+      ["🌙", 90, 12, 30], ["📖", 14, 18, 40]] },
+    items: {
+      marcapaginas: { emo: "🔖", name: "Marcapáginas arcoíris", clue: true,
+        desc: "El marcapáginas tiene los colores del arcoíris en orden: 🔴 🟡 🟢 🔵 🟣 y una flecha que apunta al atril." },
+      pagina: { emo: "📄", name: "Página suelta", clue: true,
+        desc: "La página suelta dice con letras borrosas: «Al revés del arcoíris se abre el cofre». Necesitas leerla bien con una lupa." },
+      lupa: { emo: "🔍", name: "Lupa de biblioteca",
+        desc: "Una lupa grande y brillante. Con ella se lee hasta la letra más borrosa." }
+    },
+    hotspots: [
+      { id: "tinta", emo: "🐣", label: "Bibliotecaria", x: 16, y: 60, size: 58,
+        flag: "talked",
+        text: "«Agente, el libro de cuentos del atril susurra de noche y le faltan páginas. La estantería de colores está desordenada: si la ordenas como el arcoíris, quizá el libro se calme.»",
+        doneText: "«Estantería como el arcoíris, página en el atril y lupa en el cajón, agente.»" },
+      { id: "estanteria", emo: "📚", label: "Estantería de colores", x: 42, y: 44, size: 64,
+        needFlag: "talked", lockedText: "Los libros de colores están en desorden. Primero habla con la Bibliotecaria Tinta.",
+        puzzle: "libros",
+        doneText: "Los libros duermen en orden de arcoíris, tan tranquilos." },
+      { id: "atril", emo: "📖", label: "Atril", x: 66, y: 66, size: 56,
+        needFlag: "libros", lockedText: "El libro del atril está cerrado y gruñón. Ordena primero la estantería de colores.",
+        gives: "pagina", flag: "pagina",
+        text: "Al acercarte, el libro se abre solo por una página suelta con letras borrosas. La guardas con cuidado en tu mochila de pistas.",
+        doneText: "El libro del atril respira despacito, como dormido." },
+      { id: "cajon", emo: "🗄️", label: "Cajón escritorio", x: 82, y: 80, size: 58,
+        gives: "lupa", flag: "lupa",
+        text: "En el cajón del escritorio hay una lupa grande y brillante. ¡A tu mochila, agente!",
+        doneText: "El cajón ya solo guarda clips y un lápiz mordido." },
+      { id: "libro", emo: "📕", label: "El libro que susurra", x: 66, y: 36, size: 56,
+        needFlag: "pagina", lockedText: "El libro susurra bajito. Necesitas su página suelta y algo para leerla bien.",
+        useItem: "lupa", useFlag: "leido",
+        text: "El libro susurra… pero las letras de su página están demasiado borrosas para leerlas a simple vista.",
+        useText: "Con la lupa, la página se lee clarísima: «Al revés del arcoíris se abre el cofre». ¡Esa es la clave del cofre de la esquina!",
+        doneText: "El libro ya no susurra: espera su final, tranquilo." },
+      { id: "cofre", emo: "🧰", label: "Cofre de colores", x: 30, y: 82, size: 56,
+        needFlag: "leido", lockedText: "Un cofre con 5 botones de colores. Sin leer la página suelta no sabrás el orden.",
+        puzzle: "cofre",
+        doneText: "El cofre ya está abierto y vacío. El cuento tiene su final." }
+    ],
+    objectives: [
+      { flag: "talked", text: "Habla con la Bibliotecaria Tinta",
+        hint: "Toca a la Bibliotecaria Tinta, a la izquierda." },
+      { flag: "libros", text: "Ordena la estantería como el arcoíris",
+        hint: "Toca la estantería y ordena los libros: rojo, amarillo, verde, azul, morado." },
+      { flag: "pagina", text: "Coge la página suelta del atril",
+        hint: "Con la estantería ordenada, el libro del atril se abrirá solo." },
+      { flag: "lupa", text: "Busca una lupa para leer la página",
+        hint: "Mira en el cajón del escritorio, a la derecha." },
+      { flag: "leido", text: "Lee la página con la lupa sobre el libro",
+        hint: "Selecciona la lupa en tu mochila y toca el libro que susurra." },
+      { flag: "cofre", text: "Abre el cofre de colores",
+        hint: "La página lo dice: al revés del arcoíris. Morado, azul, verde, amarillo, rojo." }
+    ],
+    puzzles: {
+      libros: { type: "order", flag: "libros", gives: "marcapaginas",
+        title: "📚 Ordena la estantería",
+        q: "Toca los libros en orden de arcoíris: rojo, amarillo, verde, azul, morado.",
+        items: [
+          { id: "azul", emo: "🔵", label: "Libro azul", size: 40 },
+          { id: "rojo", emo: "🔴", label: "Libro rojo", size: 40 },
+          { id: "morado", emo: "🟣", label: "Libro morado", size: 40 },
+          { id: "amarillo", emo: "🟡", label: "Libro amarillo", size: 40 },
+          { id: "verde", emo: "🟢", label: "Libro verde", size: 40 }
+        ],
+        order: ["rojo", "amarillo", "verde", "azul", "morado"],
+        hint: "El arcoíris empieza en el rojo y termina en el morado.",
+        success: "Rojo, amarillo, verde, azul, morado… ¡y entre los libros aparece un marcapáginas arcoíris!" },
+      cofre: { type: "sequence", flag: "cofre",
+        title: "🧰 El cofre de colores",
+        q: "Toca los colores al revés del arcoíris, como dice la página.",
+        syms: ["🔴", "🟡", "🟢", "🔵", "🟣"],
+        seq: ["🟣", "🔵", "🟢", "🟡", "🔴"],
+        hint: "Al revés del arcoíris: morado, azul, verde, amarillo, rojo.",
+        success: "Morado, azul, verde, amarillo, rojo… ¡clac! El cofre se abre con un suspiro de papel." }
+    } },
+  { id: "reloj", emo: "🕰️", title: "El reloj sin campana", stars: 5,
+    brief: "El reloj de la Plaza se ha parado y la campana no suena.",
+    reward: "capa-agente", maiz: 160, stamp: "caso-reloj",
+    intro: "La Plaza central, en silencio. El reloj de la torre está parado, la campana no suena y el Relojero Tic se rasca la coronilla.",
+    solve: "¡DONG, DONG, DONG! La campana vuelve a sonar en la Plaza y el Relojero Tic te regala su capa de agente por el trabajo bien hecho.",
+    scene: { theme: "plaza", deco: [["☀️", 90, 12, 42], ["🌳", 8, 42, 54],
+      ["🏠", 92, 52, 48], ["☁️", 24, 12, 40]] },
+    items: {
+      engrP: { emo: "⚙️", name: "Engranaje pequeño",
+        desc: "Un engranaje pequeño y brillante, con los dientes perfectos." },
+      engrM: { emo: "⚙️", name: "Engranaje mediano",
+        desc: "Un engranaje mediano, mojado de la fuente. Todavía gotea." },
+      engrG: { emo: "⚙️", name: "Engranaje grande",
+        desc: "Un engranaje grande y pesado. Este es el corazón del reloj." },
+      iman: { emo: "🧲", name: "Imán",
+        desc: "Un imán rojo y blanco. Atrae todo lo que sea de metal… incluso bajo el agua." },
+      postal: { emo: "📮", name: "Postal antigua", clue: true,
+        desc: "La postal muestra la Plaza con el reloj marcando las 5:00 y la campana sonando. «A las cinco en punto, como siempre»." }
+    },
+    hotspots: [
+      { id: "tic", emo: "🐣", label: "Relojero Tic", x: 13, y: 62, size: 58,
+        flag: "talked",
+        text: "«Agente, al reloj le faltan sus tres engranajes: el pequeño, el mediano y el grande. Se me cayeron por la Plaza al limpiarlos. Y sin engranajes, la campana no suena ni a la hora en punto.»",
+        doneText: "«Tres engranajes, agente: pequeño, mediano y grande. Y la hora de la campana está en alguna postal…»" },
+      { id: "maceta", emo: "🪴", label: "Maceta", x: 32, y: 82, size: 56,
+        gives: "engrP", flag: "engrP",
+        text: "Entre las flores de la maceta brilla algo redondo… ¡el engranaje pequeño! A tu mochila.",
+        doneText: "La maceta ya solo tiene flores y una mariquita." },
+      { id: "banco", emo: "🪑", label: "Banco", x: 50, y: 84, size: 58,
+        gives: "iman", flag: "iman",
+        text: "Bajo el banco hay un imán olvidado. Esto puede pescar cosas de metal… ¡a tu mochila!",
+        doneText: "Bajo el banco solo queda sombra fresquita." },
+      { id: "fuente", emo: "⛲", label: "Fuente", x: 70, y: 72, size: 74,
+        useItem: "iman", useFlag: "engrM", useGives: "engrM",
+        lockedText: "En el fondo de la fuente brilla algo redondo y de metal, pero el agua está fría y honda para tus aletas.",
+        text: "En el fondo de la fuente brilla algo de metal…",
+        useText: "Bajas el imán con cuidado… ¡clanc! Pesca el engranaje mediano del fondo de la fuente. A tu mochila, goteando.",
+        doneText: "La fuente ya solo tiene agua y monedas de los deseos." },
+      { id: "escalera", emo: "🪜", label: "Escalera", x: 84, y: 58, size: 52,
+        flag: "escalera",
+        text: "Apoyas la escalera contra la torre del reloj. Ahora ya puedes llegar al nido de arriba.",
+        doneText: "La escalera ya está apoyada contra la torre." },
+      { id: "nido", emo: "🪺", label: "Nido de la torre", x: 84, y: 30, size: 50,
+        needFlag: "escalera", lockedText: "El nido está muy alto. Necesitas apoyar la escalera contra la torre primero.",
+        gives: "engrG", flag: "engrG",
+        text: "En el nido de la torre, entre ramitas, está el engranaje grande: un pajarito lo había adoptado como espejo. Te lo deja con una reverencia.",
+        doneText: "El pajarito del nido te saluda con el ala." },
+      { id: "buzon", emo: "📮", label: "Buzón", x: 24, y: 44, size: 50,
+        gives: "postal", flag: "postal",
+        text: "En el buzón hay una postal antigua: la Plaza, el reloj marcando las 5:00 y la campana sonando. «A las cinco en punto, como siempre». A tu mochila de pistas.",
+        doneText: "El buzón ya está vacío, esperando cartas nuevas." },
+      { id: "reloj", emo: "🕰️", label: "El reloj", x: 52, y: 38, size: 72,
+        needItems: ["engrP", "engrM", "engrG"],
+        lockedText: "Al reloj le faltan sus tres engranajes: pequeño, mediano y grande. Sin los tres no se puede montar.",
+        puzzle: "engranajes",
+        doneText: "El reloj hace tic, tac, tic, tac… como debe ser." },
+      { id: "campana", emo: "🔔", label: "La campana", x: 64, y: 15, size: 50,
+        needFlag: "engranajes", lockedText: "La campana está muda: primero monta los engranajes del reloj.",
+        puzzle: "hora",
+        doneText: "La campana suena a las cinco en punto, como siempre." }
+    ],
+    objectives: [
+      { flag: "talked", text: "Habla con el Relojero Tic",
+        hint: "Toca al Relojero Tic, a la izquierda." },
+      { flag: "engrP", text: "Encuentra el engranaje pequeño",
+        hint: "Mira entre las flores de la maceta." },
+      { flag: "engrM", text: "Pesca el engranaje mediano de la fuente",
+        hint: "Bajo el banco hay un imán. Selecciónalo y toca la fuente." },
+      { flag: "engrG", text: "Coge el engranaje grande del nido",
+        hint: "Apoya primero la escalera contra la torre y luego toca el nido." },
+      { flag: "postal", text: "Busca la hora de la campana en el buzón",
+        hint: "En el buzón hay una postal antigua de la Plaza." },
+      { flag: "engranajes", text: "Monta los engranajes en el reloj, de menor a mayor",
+        hint: "Con los tres engranajes en la mochila, toca el reloj y colócalos de menor a mayor." },
+      { flag: "hora", text: "Pon el reloj a la hora de la campana",
+        hint: "La postal lo dice: a las cinco en punto. Hora 5, minutos 00." }
+    ],
+    puzzles: {
+      engranajes: { type: "order", flag: "engranajes",
+        title: "⚙️ Monta los engranajes",
+        q: "Coloca los engranajes de menor a mayor.",
+        items: [
+          { id: "mediano", emo: "⚙️", label: "Engranaje mediano", size: 44 },
+          { id: "grande", emo: "⚙️", label: "Engranaje grande", size: 58 },
+          { id: "pequeno", emo: "⚙️", label: "Engranaje pequeño", size: 32 }
+        ],
+        order: ["pequeno", "mediano", "grande"],
+        hint: "Primero el pequeño, luego el mediano y al final el grande.",
+        success: "Pequeño, mediano, grande… ¡tic, tac! El reloj vuelve a andar." },
+      hora: { type: "dials", flag: "hora",
+        title: "🔔 La hora de la campana",
+        q: "Pon el reloj a la hora que dice la postal y pulsa «Probar».",
+        dials: [
+          { label: "Hora", min: 1, max: 12, step: 1, start: 3, target: 5 },
+          { label: "Minutos", min: 0, max: 45, step: 15, start: 30, target: 0, pad: true }
+        ],
+        hint: "La postal muestra el reloj a las 5:00, con la campana sonando.",
+        success: "Las cinco en punto… ¡DONG, DONG, DONG! La campana suena en toda la Plaza." }
+    } },
+  { id: "caja", emo: "🔐", title: "La gran caja fuerte", stars: 5,
+    brief: "La prueba final: la caja fuerte de la Agencia guarda un tesoro.",
+    reward: "corona-agente", maiz: 220, stamp: "caso-caja",
+    intro: "La base de la Agencia, a media luz. Muse te espera junto a la gran caja fuerte: dentro hay un tesoro para quien supere la prueba final. Láseres, claves y símbolos… todo lo que has aprendido.",
+    solve: "La caja fuerte se abre y dentro, sobre un cojín de terciopelo, brilla la Corona de agente legendario. Muse te la pone con una reverencia: «La isla está en buenas aletas».",
+    scene: { theme: "vault", deco: [["⭐", 50, 10, 34], ["✨", 12, 14, 24],
+      ["✨", 88, 14, 24]] },
+    items: {
+      nota: { emo: "📝", name: "Nota de las pantallas", clue: true,
+        desc: "La nota dice: «La clave del escritorio es: los casos de la Agencia, los dibujos de la entrada y las patitas de un pollito»." },
+      tarjeta: { emo: "💳", name: "Tarjeta de agente",
+        desc: "Una tarjeta dorada de agente. Seguro que apaga algún láser de por aquí." },
+      patron: { emo: "📋", name: "Patrón de luces", clue: true,
+        desc: "Las luces de las vitrinas brillan así: encendida, apagada, encendida, encendida." },
+      llaveOro: { emo: "🗝️", name: "Llave dorada",
+        desc: "La llave dorada de la gran caja fuerte. Pesa como un tesoro." }
+    },
+    hotspots: [
+      { id: "muse", emo: "🐣", label: "Muse", x: 14, y: 60, size: 58,
+        flag: "talked",
+        text: "«Agente, esta es la prueba final. La gran caja fuerte guarda un tesoro, pero está protegida por láseres, un panel de luces y un código de símbolos. Las pantallas te darán la primera pista. Si te atascas, sal y vuelve: el caso empezará de cero, como siempre.»",
+        doneText: "«Pantallas, escritorio, láseres, vitrinas, panel y caja fuerte. Tú puedes, agente.»" },
+      { id: "pantallas", emo: "🖥️", label: "Pantallas", x: 38, y: 36, size: 66,
+        gives: "nota", flag: "nota",
+        text: "En las pantallas parpadea una nota: «La clave del escritorio es: los casos de la Agencia, los dibujos de la entrada y las patitas de un pollito». A tu mochila de pistas.",
+        doneText: "Las pantallas muestran la isla tranquila, de momento." },
+      { id: "escritorio", emo: "🗄️", label: "Escritorio con clave", x: 38, y: 76, size: 64,
+        needFlag: "nota", lockedText: "El escritorio tiene un candado de 3 números. Busca la pista en las pantallas primero.",
+        puzzle: "clave",
+        doneText: "El escritorio ya está abierto y vacío." },
+      { id: "laser", emo: "🚨", label: "Panel láser", x: 62, y: 56, size: 54,
+        useItem: "tarjeta", useFlag: "laserOff", consume: true,
+        lockedText: "Unos láseres rojos protegen el panel de luces. Necesitas una tarjeta de agente para apagarlos.",
+        text: "Láseres rojos cruzan la sala. Hay un lector de tarjetas junto al panel.",
+        useText: "Pasas la tarjeta dorada por el lector… ¡bip! Los láseres se apagan uno a uno. Camino libre, agente.",
+        doneText: "Los láseres duermen. El panel de luces está a tu alcance." },
+      { id: "vitrinas", emo: "🏆", label: "Vitrinas de premios", x: 86, y: 62, size: 58,
+        gives: "patron", flag: "patron",
+        text: "Las luces de las vitrinas brillan con un patrón: encendida, apagada, encendida, encendida. Lo apuntas en tu mochila de pistas.",
+        doneText: "Tus premios brillan tras el cristal. ¡Qué bonitos!" },
+      { id: "panel", emo: "🎛️", label: "Panel de luces", x: 62, y: 82, size: 62,
+        needFlag: "laserOff", lockedText: "El panel de luces está tras los láseres. Apágalos primero con una tarjeta.",
+        puzzle: "luces",
+        doneText: "El panel brilla con el patrón correcto." },
+      { id: "caja", emo: "🔐", label: "Gran caja fuerte", x: 84, y: 34, size: 68,
+        useItem: "llaveOro", useFlag: "cajaAbierta", consume: true, puzzle: "simbolos",
+        lockedText: "La gran caja fuerte tiene una cerradura dorada y un teclado de símbolos. Necesitas su llave dorada.",
+        text: "La gran caja fuerte. Cerradura dorada y teclado de símbolos de tus casos anteriores.",
+        useText: "La llave dorada gira con un clanc solemne… pero queda el último código: los símbolos de tus casos, en orden.",
+        doneText: "La caja fuerte está abierta. El tesoro es tuyo, agente." }
+    ],
+    objectives: [
+      { flag: "talked", text: "Habla con Muse",
+        hint: "Toca a Muse, a la izquierda de la base." },
+      { flag: "nota", text: "Lee la nota de las pantallas",
+        hint: "Toca las pantallas del fondo: ahí está la pista de la clave." },
+      { flag: "cajon", text: "Abre el escritorio con la clave",
+        hint: "Casos de la Agencia: 9. Dibujos de la entrada: 4. Patitas de un pollito: 2." },
+      { flag: "laserOff", text: "Apaga los láseres con la tarjeta",
+        hint: "Selecciona la tarjeta dorada y toca el panel láser." },
+      { flag: "patron", text: "Mira el patrón de luces de las vitrinas",
+        hint: "Toca las vitrinas de premios y fíjate en qué luces brillan." },
+      { flag: "panel", text: "Repite el patrón en el panel de luces",
+        hint: "Encendida, apagada, encendida, encendida. Luego pulsa «Probar»." },
+      { flag: "final", text: "Abre la caja fuerte y pon el código de símbolos",
+        hint: "Llave dorada en la caja y luego los símbolos de tus casos: 🌽 🌙 ⚓ ☀️ ❄️" }
+    ],
+    puzzles: {
+      clave: { type: "code", flag: "cajon", code: "942", gives: "tarjeta",
+        title: "🗄️ Candado del escritorio",
+        q: "Pon los 3 números de la nota de las pantallas.",
+        hint: "Casos de la Agencia (9), dibujos de la entrada (4) y patitas de un pollito (2).",
+        success: "9… 4… 2… ¡clic! Dentro del escritorio hay una tarjeta dorada de agente." },
+      luces: { type: "switches", flag: "panel", gives: "llaveOro",
+        title: "🎛️ Panel de luces",
+        q: "Deja las luces como las de las vitrinas y pulsa «Probar».",
+        labels: ["Luz 1", "Luz 2", "Luz 3", "Luz 4"],
+        target: [1, 0, 1, 1],
+        hint: "El patrón de las vitrinas: encendida, apagada, encendida, encendida.",
+        success: "Encendida, apagada, encendida, encendida… ¡un compartimento secreto se abre y dentro está la llave dorada!" },
+      simbolos: { type: "sequence", flag: "final",
+        title: "🔐 El código de los casos",
+        q: "Toca los símbolos de tus primeros casos, en orden.",
+        syms: ["🌽", "🌙", "⚓", "☀️", "❄️", "⭐"],
+        seq: ["🌽", "🌙", "⚓", "☀️", "❄️"],
+        hint: "Maíz de la Granja, luna del Faro, ancla del Muelle, sol de la Discoteca y copo de la Montaña.",
+        success: "Maíz, luna, ancla, sol, copo… ¡CLANC! La gran caja fuerte se abre." }
+    } }
 ];
 /* El código de la primera entrada (v2.27.0): 4 dibujos en
    plaquitas escondidas por la isla, en orden. Muse da las
@@ -21934,21 +22632,19 @@ var CODE_PAD = [
 ];
 function loadAgentState() {
   var raw = store.get("agent", null);
+  /* active/stage quedan en el guardado por compatibilidad,
+     pero ya no se usan: el progreso de un caso no se guarda */
   var st = { agent: false, points: 0, done: [], active: "", stage: "",
     codeDone: false, codeFound: [], codeStarted: false };
   if (raw && typeof raw === "object") {
     st.agent = raw.agent === true;
-    st.points = clamp(Math.floor(Number(raw.points) || 0), 0, 7);
+    st.points = clamp(Math.floor(Number(raw.points) || 0), 0, 10);
     if (Array.isArray(raw.done))
-      st.done = raw.done.filter(function (id) {
-        return AGENT_MISSIONS.some(function (m) { return m.id === id; });
+      st.done = raw.done.filter(function (id, i) {
+        return raw.done.indexOf(id) === i &&
+          AGENT_MISSIONS.some(function (m) { return m.id === id; });
       });
-    var act = AGENT_MISSIONS.filter(function (m) { return m.id === raw.active; })[0];
-    if (act && st.done.indexOf(act.id) < 0 &&
-        ["witness", "clue", "report"].indexOf(raw.stage) >= 0) {
-      st.active = act.id; st.stage = raw.stage;
-    }
-    if (!st.agent) { st.points = 0; st.active = ""; st.stage = ""; }
+    if (!st.agent) st.points = 0;
     if (Array.isArray(raw.codeFound))
       st.codeFound = CODE_GLYPHS.filter(function (g) {
         return raw.codeFound.indexOf(g.id) >= 0;
@@ -21968,23 +22664,6 @@ function agentRank() {
   return agentState.agent ? clamp(agentState.points, 1, 4) : 0;
 }
 function agentRankName(rank) { return AGENT_RANKS[clamp(rank || 0, 0, 4)] || ""; }
-function activeMission() {
-  return AGENT_MISSIONS.filter(function (m) {
-    return m.id === agentState.active;
-  })[0] || null;
-}
-function missionObjective(m) {
-  if (!m) return "";
-  if (agentState.stage === "witness")
-    return "Habla con " + m.witness.name + " en " +
-      (ZONE_LABEL[m.witness.zone] || m.witness.zone) + " 🗣️";
-  if (agentState.stage === "clue")
-    return "Busca la pista en " + (ZONE_LABEL[m.clue.zone] || m.clue.zone) +
-      ": toca la lupa 🔍";
-  if (agentState.stage === "report")
-    return "Vuelve a la mesa de misiones e informa 🕵️";
-  return "";
-}
 /* Cosmetico de agente ganado: queda tuyo para siempre y te
    lo pones al momento, como al comprar en la tienda */
 function grantAgentItem(id) {
@@ -22002,6 +22681,12 @@ function refreshAgentPin() {
   pin.hidden = !rank;
   if (rank) $("#agentPinRank").textContent = agentRankName(rank);
 }
+/* Insignias de casos resueltos antes de que existieran
+   (v3.0.0): se conceden sin aviso ni premio, una sola vez */
+agentState.done.forEach(function (id) {
+  var mis = AGENT_MISSIONS.filter(function (m) { return m.id === id; })[0];
+  if (mis && mis.stamp) grantStamp(mis.stamp, true);
+});
 function becomeAgent() {
   agentState.agent = true;
   agentState.codeDone = true;
@@ -22018,40 +22703,6 @@ function becomeAgent() {
   queueToast("star", "🕵️ ¡Ya eres agente de la Agencia Pío!",
     "Placa y gafas puestas. Tu rango: " + agentRankName(agentRank()) +
     ". La mesa de misiones te espera.", "sparkle");
-}
-/* El testigo del caso espera en su sitio mientras la misión
-   está en curso; solo lo ves tú, como el Capitán del barco */
-function syncWitness() {
-  var a = actors.witness;
-  if (!a) return;
-  var m = activeMission();
-  if (!m) { a.zone = "agencia"; a.x = 50; a.y = 70; a.tx = 50; a.ty = 70; return; }
-  a.name = m.witness.name;
-  a.color = m.witness.color;
-  a.accs = normalizeAccs(m.witness.accs);
-  a.acc = primaryAcc(a.accs);
-  a.zone = m.witness.zone;
-  a.x = m.witness.x; a.y = m.witness.y;
-  a.tx = a.x; a.ty = a.y; a.dir = "front"; a.sitting = false; a.seatLift = 0;
-  refreshActorLook(a);
-}
-function witnessVisible(a) {
-  var m = activeMission();
-  return !!m && (agentState.stage === "witness" || agentState.stage === "clue") &&
-    a.zone === me.zone;
-}
-function updateClueMarker() {
-  var marker = $("#clueMarker");
-  if (!marker) return;
-  var m = activeMission();
-  var show = !!m && agentState.stage === "clue" &&
-    me.zone === m.clue.zone && roomGeom && entered;
-  marker.style.display = show ? "flex" : "none";
-  if (!show) return;
-  var z = ZONES[m.clue.zone];
-  var p = roomPoint((m.clue.x - 5) / 90, (m.clue.y - z.minY) / (94 - z.minY));
-  marker.style.left = p.x + "px";
-  marker.style.top = p.y + "px";
 }
 /* Las plaquitas solo brillan si la búsqueda ha empezado (al
    tocar la estantería o al pedir pista a Muse), si aún no has
@@ -22109,7 +22760,7 @@ function museCodeHint() {
     "los 4, ponlos en la estantería del Refugio, entrando por la Montaña 🏔️";
 }
 /* ---------- Ventana de la Agencia ---------- */
-var agencyMode = "missions", agencyTestStep = 0, agencySeqStep = 0;
+var agencyMode = "missions", agencyTestStep = 0;
 var codeEntry = [], codeSolved = false, codeChecking = false;
 function agencyHeroHTML(title, text) {
   return '<div class="agency-hero"><div class="agency-face" aria-hidden="true">' +
@@ -22130,13 +22781,17 @@ function agencyRankHTML() {
 }
 function renderAgency() {
   var body = $("#agencyBody");
+  $("#agency").classList.toggle("case-mode", agencyMode === "case");
   $("#agencyTitle").textContent = agencyMode === "rewards"
-    ? "🏆 Vitrina de premios" : "🕵️ Agencia Pío";
+    ? "🏆 Vitrina de premios"
+    : agencyMode === "case" && caseRun && missionById(caseRun.id)
+      ? "🕵️ Caso " + (missionIndex(caseRun.id) + 1) + ": " +
+        missionById(caseRun.id).title
+      : "🕵️ Agencia Pío";
   if (agencyMode === "rewards") { renderAgencyRewards(body); return; }
   if (agencyMode === "code") { renderAgencyCode(body); return; }
   if (agencyMode === "test") { renderAgencyTest(body); return; }
-  if (agencyMode === "witness") { renderAgencyWitness(body); return; }
-  if (agencyMode === "puzzle") { renderAgencyPuzzle(body); return; }
+  if (agencyMode === "case") { renderAgencyCase(body); return; }
   /* Mesa de misiones */
   var html = "";
   if (!agentState.agent) {
@@ -22154,37 +22809,40 @@ function renderAgency() {
     });
     return;
   }
-  var m = activeMission();
+  var next = nextMission();
   html += agencyHeroHTML("Mesa de misiones 📁",
-    m ? "Caso en curso: <b>" + m.title + "</b>. " + missionObjective(m)
-      : "Elige un caso, agente. Testigos, pistas y puzles: así se protege la isla.") +
+    next
+      ? "Tu próximo caso: <b>" + next.title + "</b>. Cada caso es una " +
+        "escena point &amp; click: examina, recoge pistas, usa tu mochila " +
+        "y resuelve el acertijo. Si sales, el progreso no se guarda."
+      : "Los 9 casos están resueltos. Puedes repetir el que quieras " +
+        "por diversión, agente legendario.") +
     agencyRankHTML() +
     '<button class="agency-rewards-btn" id="agencyRewardsBtn" type="button">' +
     "🏆 Vitrina de premios · " + agentState.done.length + " de " +
     AGENT_MISSIONS.length + " conseguidos</button>";
   AGENT_MISSIONS.forEach(function (mis, idx) {
-    var done = agentState.done.indexOf(mis.id) >= 0;
-    var isActive = m && m.id === mis.id;
-    var locked = !done && !isActive &&
-      AGENT_MISSIONS.slice(0, idx).some(function (prev) {
-        return agentState.done.indexOf(prev.id) < 0;
-      });
+    var st = missionState(idx);
     var rewardName = (ACC_INFO[mis.reward] || {}).name || mis.reward;
-    html += '<div class="agency-mission' + (done ? " done" : isActive ? " active" : "") + '">' +
-      '<span class="agency-emo" aria-hidden="true">' + mis.emo + '</span>' +
-      '<div class="agency-main"><b>' + mis.title + (done ? " ✓" : "") + '</b>' +
-      '<span>' + (isActive ? missionObjective(mis) : mis.brief) + '</span>' +
-      '<span class="agency-reward">🎁 ' + rewardName + " · +" + mis.maiz + " maíces</span></div>";
-    if (done) html += '<button type="button" disabled>Resuelta ✓</button>';
-    else if (isActive && agentState.stage === "report")
-      html += '<button type="button" data-report="' + mis.id + '">Informar ⭐</button>';
-    else if (isActive)
-      html += '<button type="button" disabled>En curso…</button>';
-    else if (locked || m)
-      html += '<button type="button" disabled>' +
-        (locked ? "🔒 Antes el caso anterior" : "Termina tu caso") + '</button>';
+    var stamp = stampDef(mis.stamp);
+    html += '<div class="agency-mission' +
+      (st.done ? " done" : st.next ? " active" : "") + '">' +
+      '<span class="agency-emo" aria-hidden="true">' + mis.emo + "</span>" +
+      '<div class="agency-main"><b>Caso ' + (idx + 1) + ": " + mis.title +
+      (st.done ? " ✓" : "") + "</b>" +
+      "<span>" + mis.brief + "</span>" +
+      '<span class="agency-reward">' + caseStars(mis) + " · 🎁 " +
+      rewardName + " · +" + mis.maiz + " maíces" +
+      (stamp ? " · 🏅 " + stamp.name : "") + "</span></div>";
+    if (st.done)
+      html += '<button type="button" data-case="' + mis.id +
+        '">Repetir caso ↺</button>';
+    else if (st.locked)
+      html += '<button type="button" disabled>🔒 Antes el caso ' +
+        idx + "</button>";
     else
-      html += '<button type="button" data-accept="' + mis.id + '">Aceptar caso</button>';
+      html += '<button type="button" data-case="' + mis.id +
+        '">Entrar en el caso ▶</button>';
     html += "</div>";
   });
   if (agentState.done.length === AGENT_MISSIONS.length)
@@ -22194,11 +22852,10 @@ function renderAgency() {
   $("#agencyRewardsBtn").addEventListener("click", function () {
     agencyMode = "rewards"; renderAgency(); resetModalScroll("#agency");
   });
-  body.querySelectorAll("[data-accept]").forEach(function (btn) {
-    btn.addEventListener("click", function () { acceptMission(btn.dataset.accept); });
-  });
-  body.querySelectorAll("[data-report]").forEach(function (btn) {
-    btn.addEventListener("click", function () { reportMission(); });
+  body.querySelectorAll("[data-case]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      startCase(btn.dataset.case);
+    });
   });
 }
 /* La vitrina por dentro: el premio de cada caso, conseguido
@@ -22211,54 +22868,49 @@ function refreshVitrinas() {
 }
 function renderAgencyRewards(body) {
   var total = AGENT_MISSIONS.length, got = agentState.done.length;
-  var m = activeMission();
+  var next = nextMission();
   var intro = !agentState.agent
-    ? "Estos son los premios de los casos de la Agencia Pío. Hazte agente y resuelve cada caso para ganar el suyo: solo los tienen los agentes ⭐"
+    ? "Estos son los premios de los 9 casos de la Agencia Pío. Hazte agente y resuelve cada caso para ganar el suyo: solo los tienen los agentes ⭐"
     : got === total
       ? "¡Vitrina completa, " + agentRankName(agentRank()) +
         "! Los " + total + " premios son tuyos 🏆"
       : "Tienes <b>" + got + " de " + total + "</b> premios. " +
-        (m ? "Termina «" + m.title + "» y el siguiente es tuyo."
-           : "Elige tu próximo caso en la mesa de misiones.");
+        (next ? "Tu próximo caso es «" + next.title + "»."
+              : "Elige tu próximo caso en la mesa de misiones.");
   var html = agencyHeroHTML("🏆 Premios de los casos", intro) +
     '<div class="reward-grid">';
   AGENT_MISSIONS.forEach(function (mis, idx) {
-    var done = agentState.done.indexOf(mis.id) >= 0;
-    var isActive = !!m && m.id === mis.id;
-    var locked = !done && !isActive &&
-      AGENT_MISSIONS.slice(0, idx).some(function (prev) {
-        return agentState.done.indexOf(prev.id) < 0;
-      });
+    var st = missionState(idx);
     var info = ACC_INFO[mis.reward] || {};
-    var worn = done && info.slot && me.accs[info.slot] === mis.reward;
-    var badge = done ? "✓ Conseguido"
-      : isActive ? "★ Caso en curso"
-      : locked ? "🔒 Por conseguir"
-      : agentState.agent ? "⭐ Tu próximo caso" : "🔒 Por conseguir";
+    var stamp = stampDef(mis.stamp);
+    var worn = st.done && info.slot && me.accs[info.slot] === mis.reward;
+    var badge = st.done ? "✓ Conseguido"
+      : st.next && agentState.agent ? "⭐ Tu próximo caso"
+      : "🔒 Por conseguir";
     html += '<div class="reward-card' +
-      (done ? " done" : isActive ? " active" : "") + '">' +
+      (st.done ? " done" : st.next && agentState.agent ? " active" : "") + '">' +
       '<span class="reward-badge">' + badge + "</span>" +
-      '<div class="reward-thumb' + (done ? "" : " locked") + '" aria-hidden="true">' +
-      accThumbSVG(mis.reward) +
-      (done ? "" : '<span class="reward-lock">🔒</span>') + "</div>" +
+      '<div class="reward-thumb' + (st.done ? "" : " locked") +
+      '" aria-hidden="true">' + accThumbSVG(mis.reward) +
+      (st.done ? "" : '<span class="reward-lock">🔒</span>') + "</div>" +
       "<b>" + (info.name || mis.reward) + "</b>" +
       '<span class="reward-mission">' + mis.emo + " Caso " + (idx + 1) +
-      ": " + mis.title + "</span>" +
-      '<span class="reward-maiz">+ ' + mis.maiz + " maíces al resolverlo</span>";
-    if (done)
+      ": " + mis.title + " · " + caseStars(mis) + "</span>" +
+      '<span class="reward-maiz">+ ' + mis.maiz + " maíces al resolverlo" +
+      (stamp ? "<br>🏅 Insignia «" + stamp.name + "»" : "") + "</span>";
+    if (st.done)
       html += worn
         ? '<button type="button" disabled>Puesto ✓</button>'
-        : '<button type="button" data-equip="' + mis.reward + '">Ponérmelo</button>';
+        : '<button type="button" data-equip="' + mis.reward +
+          '">Ponérmelo</button>';
     else if (!agentState.agent)
       html += '<button type="button" data-gotest="1">⭐ Hazte agente</button>';
-    else if (isActive)
-      html += '<button type="button" data-gocases="1">Seguir el caso</button>';
-    else if (locked)
-      html += '<button type="button" disabled>Antes el caso ' + idx + "</button>";
-    else if (m)
-      html += '<button type="button" disabled>Termina tu caso</button>';
+    else if (st.locked)
+      html += '<button type="button" disabled>Antes el caso ' + idx +
+        "</button>";
     else
-      html += '<button type="button" data-gocases="1">Ver el caso</button>';
+      html += '<button type="button" data-case="' + mis.id +
+        '">Entrar en el caso ▶</button>';
     html += "</div>";
   });
   html += "</div>" +
@@ -22274,9 +22926,9 @@ function renderAgencyRewards(body) {
       renderAgencyRewards(body);
     });
   });
-  body.querySelectorAll("[data-gocases]").forEach(function (btn) {
+  body.querySelectorAll("[data-case]").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      agencyMode = "missions"; renderAgency(); resetModalScroll("#agency");
+      startCase(btn.dataset.case);
     });
   });
   body.querySelectorAll("[data-gotest]").forEach(function (btn) {
@@ -22423,98 +23075,606 @@ function renderAgencyTest(body) {
     });
   });
 }
-function renderAgencyWitness(body) {
-  var m = activeMission();
-  if (!m) { agencyMode = "missions"; renderAgency(); return; }
-  body.innerHTML =
-    '<div class="agency-hero"><div class="agency-face" aria-hidden="true">' +
-    chickSVG(m.witness.color, normalizeAccs(m.witness.accs), false, 2) +
-    '</div><div><b>' + m.witness.name + '</b><span>Testigo del caso «' +
-    m.title + '»</span></div></div>' +
-    '<div class="agency-story">“' + m.witness.say + '”</div>' +
-    '<button class="big-btn" id="agencyWitnessOk" type="button">🔍 Buscar la pista</button>';
-  $("#agencyWitnessOk").addEventListener("click", function () {
-    if (agentState.stage === "witness") {
-      agentState.stage = "clue";
-      saveAgentState();
-      updateClueMarker();
-      queueToast("star", "🔍 Pista en " + (ZONE_LABEL[m.clue.zone] || m.clue.zone),
-        "Busca la lupa dorada y tócala para examinarla.", "sparkle");
-    }
-    closeAgency();
-  });
+/* ---------- Motor de casos point & click (v3.0.0) ----------
+   Una escena tocable por caso, mochila de pistas y
+   herramientas, y acertijos de varios tipos (elegir, repetir
+   una secuencia, código de números, ordenar, ruedas y luces).
+   El estado de la partida (caseRun) vive solo en memoria:
+   salir del caso, cerrar la ventana o recargar lo descarta
+   entero, sin guardar progreso. La recompensa se entrega una
+   sola vez, al completar el caso por primera vez. */
+var caseRun = null;
+function missionById(id) {
+  return AGENT_MISSIONS.filter(function (m) { return m.id === id; })[0] || null;
 }
-function renderAgencyPuzzle(body) {
-  var m = activeMission();
-  if (!m) { agencyMode = "missions"; renderAgency(); return; }
-  var pz = m.puzzle;
-  var html = '<div class="agency-story">🔍 ' + m.clue.found + "</div>" +
-    '<p class="agency-q">' + pz.q + "</p>";
-  if (pz.type === "sequence") {
-    agencySeqStep = 0;
-    html += '<div class="agency-seq">' +
-      ["🌙", "⭐", "☀️", "❄️"].map(function (sym) {
-        return '<button type="button" data-sym="' + sym +
-          '" aria-label="Símbolo ' + sym + '">' + sym + "</button>";
-      }).join("") + '</div><div class="agency-progress" id="agencyProgress">' +
-      pz.seq.map(function () { return "<i></i>"; }).join("") + "</div>";
-  } else {
-    html += '<div class="agency-opts">' + pz.opts.map(function (opt, i) {
-      return '<button type="button" data-opt="' + i + '">' + opt + "</button>";
-    }).join("") + "</div>";
-  }
-  html += '<p class="agency-msg" id="agencyMsg" role="status" aria-live="polite"></p>';
+function missionIndex(id) {
+  for (var i = 0; i < AGENT_MISSIONS.length; i++)
+    if (AGENT_MISSIONS[i].id === id) return i;
+  return -1;
+}
+/* Estado de un caso en la mesa: resuelto, bloqueado (falta el
+   anterior) o el siguiente que te toca. Un solo sitio para la
+   mesa, la vitrina y las vitrinas de la sala. */
+function missionState(idx) {
+  var mis = AGENT_MISSIONS[idx];
+  var done = agentState.done.indexOf(mis.id) >= 0;
+  var locked = !done && AGENT_MISSIONS.slice(0, idx).some(function (prev) {
+    return agentState.done.indexOf(prev.id) < 0;
+  });
+  return { done: done, locked: locked, next: !done && !locked };
+}
+function nextMission() {
+  for (var i = 0; i < AGENT_MISSIONS.length; i++)
+    if (missionState(i).next) return AGENT_MISSIONS[i];
+  return null;
+}
+function caseStars(mis) {
+  var s = "";
+  for (var i = 1; i <= 5; i++) s += i <= (mis.stars || 1) ? "⭐" : "☆";
+  return s;
+}
+function startCase(id) {
+  var mis = missionById(id);
+  if (!mis || !agentState.agent) return;
+  var st = missionState(missionIndex(id));
+  if (st.locked) return;
+  caseRun = {
+    id: mis.id, replay: st.done, flags: {}, inv: [], selected: "",
+    narration: mis.intro, hints: 0, solved: false,
+    puzzle: "", pz: null, confirmExit: false
+  };
+  agencyMode = "case";
+  sfx("sparkle");
+  renderAgency();
+  resetModalScroll("#agency");
+}
+function exitCase() {
+  var wasSolved = caseRun && caseRun.solved;
+  caseRun = null;
+  agencyMode = "missions";
+  renderAgency();
+  resetModalScroll("#agency");
+  if (!wasSolved)
+    queueToast("star", "🚪 Caso abandonado",
+      "Sin guardar el progreso: cuando vuelvas, el caso empezará de cero.", null);
+}
+function caseObjective(mis, run) {
+  for (var i = 0; i < mis.objectives.length; i++)
+    if (!run.flags[mis.objectives[i].flag]) return mis.objectives[i];
+  return null;
+}
+function caseProgress(mis, run) {
+  return mis.objectives.filter(function (o) {
+    return run.flags[o.flag];
+  }).length;
+}
+function caseGive(mis, run, itemId) {
+  if (!itemId || run.inv.indexOf(itemId) >= 0) return false;
+  run.inv.push(itemId);
+  return true;
+}
+function caseSetFlag(mis, run, flag) {
+  if (flag) run.flags[flag] = true;
+}
+function hotspotDone(mis, run, h) {
+  if (h.puzzle && mis.puzzles[h.puzzle] &&
+      run.flags[mis.puzzles[h.puzzle].flag]) return true;
+  if (h.useFlag && run.flags[h.useFlag] && !h.puzzle) return true;
+  if (h.gives && run.inv.indexOf(h.gives) >= 0) return true;
+  if (h.flag && run.flags[h.flag] && !h.gives) return true;
+  return false;
+}
+function hotspotReady(mis, run, h, objective) {
+  if (!objective || hotspotDone(mis, run, h)) return false;
+  if (h.flag === objective.flag || h.useFlag === objective.flag) return true;
+  if (h.puzzle && mis.puzzles[h.puzzle] &&
+      mis.puzzles[h.puzzle].flag === objective.flag) return true;
+  if (h.gives && objective.flag === h.flag) return true;
+  return false;
+}
+function renderAgencyCase(body) {
+  var run = caseRun;
+  var mis = run ? missionById(run.id) : null;
+  if (!mis) { agencyMode = "missions"; renderAgency(); return; }
+  var objective = caseObjective(mis, run);
+  var doneCount = caseProgress(mis, run);
+  var html = '<div class="case-head">' +
+    '<div class="case-head-main"><b>Dificultad</b>' +
+    '<span class="case-stars" aria-label="Dificultad ' +
+    mis.stars + ' de 5">' + caseStars(mis) + "</span>" +
+    (run.replay ? '<span class="case-replay">Repetición · sin recompensa</span>' : "") +
+    "</div>" +
+    (run.confirmExit
+      ? '<div class="case-exit-confirm" role="group" aria-label="Confirmar salir del caso">' +
+        "<span>¿Salir? Se pierde el progreso del caso.</span>" +
+        '<button type="button" id="caseExitYes">Sí, salir</button>' +
+        '<button type="button" id="caseExitNo">Seguir jugando</button></div>'
+      : '<button type="button" class="case-exit" id="caseExitBtn">🚪 Salir</button>') +
+    "</div>";
+  html += '<div class="case-objective"><span class="case-obj-text">🎯 ' +
+    (run.solved ? "¡Caso resuelto, agente!"
+      : objective ? objective.text : mis.title) + "</span>" +
+    '<span class="case-dots" aria-label="Progreso: ' + doneCount + " de " +
+    mis.objectives.length + ' pasos">' +
+    mis.objectives.map(function (o) {
+      return '<i class="' + (run.flags[o.flag] ? "on" : "") + '"></i>';
+    }).join("") + "</span>" +
+    (run.solved ? "" :
+      '<button type="button" class="case-hint" id="caseHintBtn">💡 Pista</button>') +
+    "</div>";
+  /* La escena: fondo por tema, decoración y objetos tocables */
+  html += '<div class="case-scene theme-' + mis.scene.theme +
+    '" role="group" aria-label="Escena del caso: ' + mis.title + '">';
+  (mis.scene.deco || []).forEach(function (d) {
+    html += '<span class="case-deco" aria-hidden="true" style="left:' + d[1] +
+      "%;top:" + d[2] + "%;font-size:" + d[3] + 'px">' + d[0] + "</span>";
+  });
+  mis.hotspots.forEach(function (h) {
+    if (h.showWhen && !run.flags[h.showWhen]) return;
+    if (h.hideWhen && run.flags[h.hideWhen]) return;
+    var done = hotspotDone(mis, run, h);
+    var ready = hotspotReady(mis, run, h, objective);
+    var locked = (h.needFlag && !run.flags[h.needFlag]) ||
+      (h.needItems && h.needItems.some(function (it) {
+        return run.inv.indexOf(it) < 0;
+      }));
+    html += '<button type="button" class="case-hotspot' +
+      (done ? " done" : "") + (ready ? " ready" : "") +
+      (locked && !done ? " locked" : "") + '" data-hotspot="' + h.id +
+      '" style="left:' + h.x + "%;top:" + h.y + "%;--hs:" + (h.size || 56) +
+      '" aria-label="' + h.label + (done ? " (ya examinado)" : "") + '">' +
+      '<span class="case-hotspot-emo" aria-hidden="true">' + h.emo + "</span>" +
+      '<span class="case-hotspot-label">' + h.label + "</span>" +
+      (done ? '<span class="case-hotspot-check" aria-hidden="true">✓</span>'
+        : locked ? '<span class="case-hotspot-check lock" aria-hidden="true">🔒</span>' : "") +
+      "</button>";
+  });
+  html += "</div>";
+  html += '<div class="case-narration" role="status" aria-live="polite">' +
+    run.narration + "</div>";
+  if (run.solved) html += caseVictoryHTML(mis, run);
+  else if (run.puzzle && mis.puzzles[run.puzzle])
+    html += casePuzzleHTML(mis, run, mis.puzzles[run.puzzle]);
+  /* Mochila: pistas y herramientas recogidas en la escena */
+  html += '<div class="case-inv"><span class="case-inv-title">🎒 Tu mochila</span>';
+  if (!run.inv.length)
+    html += '<span class="case-inv-empty">Vacía de momento: toca los objetos de la escena para recoger pistas y herramientas.</span>';
+  run.inv.forEach(function (itemId) {
+    var item = mis.items[itemId];
+    if (!item) return;
+    html += '<button type="button" class="case-item' +
+      (item.clue ? " clue" : "") +
+      (run.selected === itemId ? " selected" : "") +
+      '" data-item="' + itemId + '" aria-pressed="' +
+      (run.selected === itemId) + '"><span aria-hidden="true">' + item.emo +
+      "</span> " + item.name +
+      (item.clue ? ' <small>📓 pista</small>' : "") + "</button>";
+  });
+  html += "</div>";
+  if (run.selected && mis.items[run.selected])
+    html += '<p class="case-using">Usando: <b>' + mis.items[run.selected].emo +
+      " " + mis.items[run.selected].name +
+      "</b> · toca dónde quieres usarlo (o tócalo otra vez para guardarlo).</p>";
   body.innerHTML = html;
-  function solved() {
-    agentState.stage = "report";
-    saveAgentState();
-    updateClueMarker();
-    sfx("buy");
-    spawnParticles(me, "⭐", 7);
-    body.innerHTML = '<div class="agency-story">🎉 <b>' + m.solve + "</b></div>" +
-      '<button class="big-btn" id="agencyPuzzleOk" type="button">🕵️ Volver a informar a la base</button>';
-    $("#agencyPuzzleOk").addEventListener("click", closeAgency);
-    queueToast("star", "📁 Caso casi cerrado",
-      "Vuelve a la mesa de misiones de la Agencia Pío e informa.", "sparkle");
-  }
-  if (pz.type === "sequence") {
-    body.querySelectorAll("[data-sym]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        if (btn.dataset.sym === pz.seq[agencySeqStep]) {
-          agencySeqStep++;
-          sfx("sparkle");
-          var dots = $("#agencyProgress").querySelectorAll("i");
-          dots.forEach(function (d, i) {
-            d.classList.toggle("on", i < agencySeqStep);
-          });
-          if (agencySeqStep >= pz.seq.length) setTimeout(solved, 500);
-        } else {
-          agencySeqStep = 0;
-          $("#agencyProgress").querySelectorAll("i").forEach(function (d) {
-            d.classList.remove("on");
-          });
-          $("#agencyMsg").textContent = "💡 " + pz.hint;
-          sfx("popSoft");
-        }
-      });
+  var exitBtn = $("#caseExitBtn");
+  if (exitBtn) exitBtn.addEventListener("click", function () {
+    if (run.solved) { exitCase(); return; }
+    run.confirmExit = true;
+    renderAgencyCase(body);
+    var yes = $("#caseExitYes");
+    if (yes) yes.focus();
+  });
+  var exitYes = $("#caseExitYes"), exitNo = $("#caseExitNo");
+  if (exitYes) exitYes.addEventListener("click", exitCase);
+  if (exitNo) exitNo.addEventListener("click", function () {
+    run.confirmExit = false;
+    renderAgencyCase(body);
+  });
+  var hintBtn = $("#caseHintBtn");
+  if (hintBtn) hintBtn.addEventListener("click", function () {
+    var obj = caseObjective(mis, run);
+    if (!obj) return;
+    run.hints++;
+    run.narration = "💡 " + obj.hint;
+    sfx("popSoft");
+    renderAgencyCase(body);
+  });
+  body.querySelectorAll("[data-hotspot]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      tapHotspot(mis, run, btn.dataset.hotspot, body);
     });
+  });
+  body.querySelectorAll("[data-item]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      tapCaseItem(mis, run, btn.dataset.item, body);
+    });
+  });
+  if (run.solved) {
+    var backBtn = $("#caseBackBtn"), vitBtn = $("#caseVitrinaBtn");
+    if (backBtn) backBtn.addEventListener("click", exitCase);
+    if (vitBtn) vitBtn.addEventListener("click", function () {
+      caseRun = null;
+      agencyMode = "rewards";
+      renderAgency();
+      resetModalScroll("#agency");
+    });
+  } else if (run.puzzle && mis.puzzles[run.puzzle]) {
+    bindCasePuzzle(mis, run, body);
+  }
+}
+function caseVictoryHTML(mis, run) {
+  var rewardName = (ACC_INFO[mis.reward] || {}).name || mis.reward;
+  var stampDef2 = typeof stampDef === "function" ? stampDef(mis.stamp) : null;
+  return '<div class="case-victory">' +
+    '<div class="case-victory-thumb" aria-hidden="true">' +
+    accThumbSVG(mis.reward) + "</div>" +
+    "<b>🎉 ¡Caso resuelto!</b>" +
+    "<span>" + mis.solve + "</span>" +
+    (run.replay
+      ? '<span class="case-victory-reward">Repetición completada: la recompensa ya era tuya ⭐</span>'
+      : '<span class="case-victory-reward">🎁 ' + rewardName + " · +" +
+        mis.maiz + " maíces" +
+        (stampDef2 ? " · 🏅 Insignia «" + stampDef2.name + "»" : "") +
+        "</span>") +
+    (run.hints ? '<span class="case-victory-hints">Pistas usadas: ' +
+      run.hints + "</span>" : "") +
+    '<div class="case-victory-btns">' +
+    '<button type="button" class="big-btn" id="caseBackBtn">📁 Volver a la mesa de misiones</button>' +
+    '<button type="button" class="agency-rewards-btn" id="caseVitrinaBtn">🏆 Ver la vitrina de premios</button>' +
+    "</div></div>";
+}
+function tapCaseItem(mis, run, itemId, body) {
+  var item = mis.items[itemId];
+  if (!item || run.solved) return;
+  if (item.clue) {
+    run.narration = "📓 <b>" + item.name + ":</b> " + item.desc;
+    sfx("popSoft");
+  } else if (run.selected === itemId) {
+    run.selected = "";
+    run.narration = "Guardas " + item.name + " en la mochila.";
   } else {
-    body.querySelectorAll("[data-opt]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        if (Number(btn.dataset.opt) !== pz.ok) {
-          btn.classList.add("wrong");
-          $("#agencyMsg").textContent = "💡 " + pz.hint;
-          sfx("popSoft");
+    run.selected = itemId;
+    run.narration = item.emo + " <b>" + item.name + ".</b> " + item.desc +
+      " Toca en la escena dónde quieres usarlo.";
+    sfx("popSoft");
+  }
+  renderAgencyCase(body);
+}
+function tapHotspot(mis, run, hotspotId, body) {
+  if (run.solved) return;
+  var h = mis.hotspots.filter(function (x) { return x.id === hotspotId; })[0];
+  if (!h) return;
+  run.confirmExit = false;
+  var pz = h.puzzle ? mis.puzzles[h.puzzle] : null;
+  var puzzleDone = pz && run.flags[pz.flag];
+  /* Ya resuelto o ya recogido: solo reexaminar */
+  if (puzzleDone || (h.useFlag && run.flags[h.useFlag] && !pz) ||
+      (h.gives && run.inv.indexOf(h.gives) >= 0 && !h.useItem)) {
+    run.narration = h.doneText || h.text || "";
+    sfx("popSoft");
+    renderAgencyCase(body);
+    return;
+  }
+  /* Puertas cerradas: falta un paso anterior o un objeto */
+  if (h.needFlag && !run.flags[h.needFlag]) {
+    run.narration = h.lockedText || "Todavía no puedes hacer eso, agente.";
+    sfx("popSoft");
+    renderAgencyCase(body);
+    return;
+  }
+  if (h.needItems && h.needItems.some(function (it) {
+        return run.inv.indexOf(it) < 0;
+      })) {
+    run.narration = h.lockedText || "Te falta algo para esto, agente.";
+    sfx("popSoft");
+    renderAgencyCase(body);
+    return;
+  }
+  /* Usar una herramienta de la mochila en este objeto */
+  if (h.useItem && !(h.useFlag && run.flags[h.useFlag])) {
+    var tool = mis.items[h.useItem];
+    if (run.selected === h.useItem) {
+      run.selected = "";
+      if (h.consume) {
+        var at = run.inv.indexOf(h.useItem);
+        if (at >= 0) run.inv.splice(at, 1);
+      }
+      caseSetFlag(mis, run, h.useFlag);
+      if (h.useGives) caseGive(mis, run, h.useGives);
+      run.narration = h.useText || h.text || "";
+      sfx("sparkle");
+      spawnParticles(me, "✨", 6);
+      if (pz && !puzzleDone) openCasePuzzle(mis, run, h.puzzle);
+      checkCaseComplete(mis, run);
+      renderAgencyCase(body);
+      return;
+    }
+    if (run.selected) {
+      run.narration = "«" + mis.items[run.selected].name +
+        "» no parece servir aquí. Prueba con otra cosa de tu mochila, o tócalo otra vez para guardarlo.";
+    } else if (run.inv.indexOf(h.useItem) >= 0) {
+      run.narration = "Tienes " + tool.emo + " <b>" + tool.name +
+        "</b> en tu mochila: selecciónalo abajo y luego toca aquí para usarlo.";
+    } else {
+      run.narration = h.lockedText || h.text || "";
+    }
+    sfx("popSoft");
+    renderAgencyCase(body);
+    return;
+  }
+  /* Acertijo asociado: se abre su panel */
+  if (pz && !puzzleDone) {
+    run.narration = h.text || run.narration;
+    openCasePuzzle(mis, run, h.puzzle);
+    sfx("popSoft");
+    renderAgencyCase(body);
+    return;
+  }
+  /* Examinar, hablar o recoger */
+  run.narration = h.text || "";
+  caseSetFlag(mis, run, h.flag);
+  if (h.gives && caseGive(mis, run, h.gives)) {
+    var got = mis.items[h.gives];
+    run.narration += " 🎒 <b>Guardado en tu mochila:</b> " +
+      got.emo + " " + got.name + ".";
+    sfx("sparkle");
+    spawnParticles(me, got.emo, 5);
+  } else {
+    sfx("popSoft");
+  }
+  checkCaseComplete(mis, run);
+  renderAgencyCase(body);
+}
+function openCasePuzzle(mis, run, puzzleId) {
+  var pz = mis.puzzles[puzzleId];
+  run.puzzle = puzzleId;
+  run.pz = {
+    seqStep: 0, entry: "", orderStep: 0, msg: "",
+    dials: (pz.dials || []).map(function (d) { return d.start; }),
+    switches: (pz.target || []).map(function () { return 0; }),
+    picked: {}
+  };
+}
+function casePuzzleHTML(mis, run, pz) {
+  var st = run.pz || {};
+  var html = '<div class="case-puzzle"><div class="case-puzzle-head"><b>' +
+    pz.title + '</b><button type="button" class="case-puzzle-close" ' +
+    'id="casePuzzleClose">✕ Cerrar</button></div>' +
+    '<p class="agency-q">' + pz.q + "</p>";
+  if (pz.type === "choice") {
+    html += '<div class="agency-opts">' + pz.opts.map(function (opt, i) {
+      return '<button type="button" data-pz-opt="' + i + '">' + opt +
+        "</button>";
+    }).join("") + "</div>";
+  } else if (pz.type === "sequence") {
+    html += '<div class="agency-seq">' + pz.syms.map(function (sym) {
+      return '<button type="button" data-pz-sym="' + sym +
+        '" aria-label="Símbolo ' + sym + '">' + sym + "</button>";
+    }).join("") + '</div><div class="agency-progress">' +
+      pz.seq.map(function (_, i) {
+        return '<i class="' + (i < (st.seqStep || 0) ? "on" : "") + '"></i>';
+      }).join("") + "</div>";
+  } else if (pz.type === "code") {
+    html += '<div class="code-slots">' +
+      pz.code.split("").map(function (_, i) {
+        return '<div class="code-slot' +
+          ((st.entry || "")[i] ? " filled" : "") + '">' +
+          ((st.entry || "")[i] || "·") + "</div>";
+      }).join("") + '</div><div class="code-pad case-code-pad">' +
+      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0"].map(
+        function (d) {
+          return '<button type="button" data-pz-digit="' + d +
+            '" aria-label="' + (d === "⌫" ? "Borrar" : "Número " + d) +
+            '">' + d + "</button>";
+        }).join("") + "</div>";
+  } else if (pz.type === "order") {
+    html += '<div class="case-order">' + pz.items.map(function (item) {
+      var pickedAt = pz.order.indexOf(item.id);
+      var isPicked = st.picked && st.picked[item.id];
+      return '<button type="button" class="case-order-item' +
+        (isPicked ? " picked" : "") + '" data-pz-order="' + item.id +
+        '" aria-label="' + item.label + '">' +
+        '<span style="font-size:' + (item.size || 40) + 'px" aria-hidden="true">' +
+        item.emo + "</span><small>" + item.label + "</small>" +
+        (isPicked ? '<i aria-hidden="true">' + (pickedAt + 1) + "</i>" : "") +
+        "</button>";
+    }).join("") + "</div>";
+  } else if (pz.type === "dials") {
+    html += '<div class="case-dials">' + pz.dials.map(function (d, i) {
+      var v = (st.dials || [])[i];
+      var label = d.pad && v < 10 ? "0" + v : String(v);
+      return '<div class="case-dial"><span>' + d.label + "</span>" +
+        '<div class="case-dial-row">' +
+        '<button type="button" data-pz-dial="' + i +
+        '" data-dir="-1" aria-label="Bajar ' + d.label + '">−</button>' +
+        "<b>" + label + "</b>" +
+        '<button type="button" data-pz-dial="' + i +
+        '" data-dir="1" aria-label="Subir ' + d.label + '">+</button>' +
+        "</div></div>";
+    }).join("") + '</div><button type="button" class="big-btn" ' +
+      'id="casePuzzleTry">Probar</button>';
+  } else if (pz.type === "switches") {
+    html += '<div class="case-switches">' + pz.labels.map(function (label, i) {
+      var on = (st.switches || [])[i];
+      return '<button type="button" class="case-switch' + (on ? " on" : "") +
+        '" data-pz-switch="' + i + '" aria-pressed="' + !!on + '">' +
+        '<span aria-hidden="true">' + (on ? "💡" : "⚪") + "</span>" +
+        "<small>" + label + "<br>" + (on ? "Encendida" : "Apagada") +
+        "</small></button>";
+    }).join("") + '</div><button type="button" class="big-btn" ' +
+      'id="casePuzzleTry">Probar</button>';
+  }
+  html += '<p class="agency-msg" role="status" aria-live="polite">' +
+    (st.msg || "") + "</p></div>";
+  return html;
+}
+function bindCasePuzzle(mis, run, body) {
+  var pz = mis.puzzles[run.puzzle];
+  var st = run.pz;
+  var closeBtn = $("#casePuzzleClose");
+  if (closeBtn) closeBtn.addEventListener("click", function () {
+    run.puzzle = "";
+    run.pz = null;
+    renderAgencyCase(body);
+  });
+  function wrong(msg) {
+    st.msg = "💡 " + (msg || pz.hint);
+    sfx("popSoft");
+    renderAgencyCase(body);
+  }
+  body.querySelectorAll("[data-pz-opt]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (Number(btn.dataset.pzOpt) !== pz.ok) {
+        btn.classList.add("wrong");
+        wrong();
+        return;
+      }
+      btn.classList.add("right");
+      solveCasePuzzle(mis, run, pz, body);
+    });
+  });
+  body.querySelectorAll("[data-pz-sym]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (btn.dataset.pzSym === pz.seq[st.seqStep]) {
+        st.seqStep++;
+        st.msg = "";
+        sfx("sparkle");
+        if (st.seqStep >= pz.seq.length) {
+          solveCasePuzzle(mis, run, pz, body);
           return;
         }
-        btn.classList.add("right");
-        setTimeout(solved, 650);
-      });
+      } else {
+        st.seqStep = 0;
+        wrong();
+        return;
+      }
+      renderAgencyCase(body);
     });
+  });
+  body.querySelectorAll("[data-pz-digit]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var d = btn.dataset.pzDigit;
+      if (d === "⌫") st.entry = st.entry.slice(0, -1);
+      else if (st.entry.length < pz.code.length) st.entry += d;
+      st.msg = "";
+      sfx("popSoft");
+      if (st.entry.length >= pz.code.length) {
+        if (st.entry === pz.code) {
+          solveCasePuzzle(mis, run, pz, body);
+          return;
+        }
+        st.entry = "";
+        wrong();
+        return;
+      }
+      renderAgencyCase(body);
+    });
+  });
+  body.querySelectorAll("[data-pz-order]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var id = btn.dataset.pzOrder;
+      if (st.picked[id]) return;
+      if (id === pz.order[st.orderStep]) {
+        st.picked[id] = true;
+        st.orderStep++;
+        st.msg = "";
+        sfx("sparkle");
+        if (st.orderStep >= pz.order.length) {
+          solveCasePuzzle(mis, run, pz, body);
+          return;
+        }
+      } else {
+        st.picked = {};
+        st.orderStep = 0;
+        wrong();
+        return;
+      }
+      renderAgencyCase(body);
+    });
+  });
+  body.querySelectorAll("[data-pz-dial]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var i = Number(btn.dataset.pzDial);
+      var d = pz.dials[i];
+      var v = st.dials[i] + Number(btn.dataset.dir) * d.step;
+      if (v > d.max) v = d.min;
+      if (v < d.min) v = d.max;
+      st.dials[i] = v;
+      st.msg = "";
+      sfx("popSoft");
+      renderAgencyCase(body);
+    });
+  });
+  body.querySelectorAll("[data-pz-switch]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var i = Number(btn.dataset.pzSwitch);
+      st.switches[i] = st.switches[i] ? 0 : 1;
+      st.msg = "";
+      sfx("popSoft");
+      renderAgencyCase(body);
+    });
+  });
+  var tryBtn = $("#casePuzzleTry");
+  if (tryBtn) tryBtn.addEventListener("click", function () {
+    var ok = pz.type === "dials"
+      ? pz.dials.every(function (d, i) { return st.dials[i] === d.target; })
+      : pz.target.every(function (t, i) { return st.switches[i] === t; });
+    if (ok) solveCasePuzzle(mis, run, pz, body);
+    else wrong();
+  });
+}
+function solveCasePuzzle(mis, run, pz, body) {
+  caseSetFlag(mis, run, pz.flag);
+  run.puzzle = "";
+  run.pz = null;
+  run.narration = "🎉 " + pz.success;
+  if (pz.gives && caseGive(mis, run, pz.gives)) {
+    var got = mis.items[pz.gives];
+    run.narration += " 🎒 <b>Guardado en tu mochila:</b> " +
+      got.emo + " " + got.name + ".";
   }
+  sfx("sparkle");
+  spawnParticles(me, "⭐", 7);
+  checkCaseComplete(mis, run);
+  renderAgencyCase(body);
+}
+function checkCaseComplete(mis, run) {
+  if (run.solved || caseObjective(mis, run)) return;
+  run.solved = true;
+  run.puzzle = "";
+  run.pz = null;
+  run.selected = "";
+  completeCase(mis, run.replay);
+}
+/* Recompensa del caso: solo la primera vez que se completa.
+   Repetirlo es por diversión y no vuelve a pagar. */
+function completeCase(mis, replay) {
+  sfx("buy");
+  spawnParticles(me, "🎉", 10);
+  if (replay || agentState.done.indexOf(mis.id) >= 0) return;
+  agentState.done.push(mis.id);
+  agentState.points = clamp(agentState.points + 1, 1, 10);
+  saveAgentState();
+  maizTotal += mis.maiz;
+  saveMaiz();
+  updateCounters();
+  gainXp(Math.min(80, Math.max(6, Math.round(mis.maiz / 2))));
+  grantAgentItem(mis.reward);
+  me.agentRank = agentRank();
+  refreshAgentPin();
+  netSendPresence();
+  if (mis.stamp) grantStamp(mis.stamp);
+  if (agentState.done.length === AGENT_MISSIONS.length)
+    grantStamp("agente-legendario");
+  refreshVitrinas();
+  var rewardName = (ACC_INFO[mis.reward] || {}).name || mis.reward;
+  queueToast("medal", "🎖️ ¡Caso resuelto! " + agentRankName(agentRank()),
+    rewardName + " puesta y +" + mis.maiz + " maíces. Solo para agentes ⭐",
+    "sparkle");
 }
 function openAgency(mode) {
   agencyMode = mode || "missions";
+  if (agencyMode !== "case") caseRun = null;
   if (agencyMode === "code") {
     codeEntry = []; codeSolved = false; codeChecking = false;
     if (!agentState.codeStarted) {
@@ -22529,74 +23689,13 @@ function openAgency(mode) {
   $("#closeAgency").focus();
 }
 function closeAgency() {
+  /* Cerrar la ventana también descarta el progreso del caso */
+  caseRun = null;
+  if (agencyMode === "case") agencyMode = "missions";
   $("#agency").classList.remove("show");
+  $("#agency").classList.remove("case-mode");
   try { $("#world").focus({ preventScroll: true }); } catch (e) {}
 }
-function acceptMission(id) {
-  var m = AGENT_MISSIONS.filter(function (x) { return x.id === id; })[0];
-  if (!m || agentState.active) return;
-  agentState.active = m.id;
-  agentState.stage = "witness";
-  saveAgentState();
-  syncWitness();
-  updateClueMarker();
-  refreshVitrinas();
-  sfx("sparkle");
-  renderAgency();
-  queueToast("star", "📁 Caso aceptado: " + m.title, missionObjective(m), "sparkle");
-}
-function reportMission() {
-  var m = activeMission();
-  if (!m || agentState.stage !== "report") return;
-  agentState.done.push(m.id);
-  agentState.active = "";
-  agentState.stage = "";
-  agentState.points = clamp(agentState.points + 1, 1, 7);
-  saveAgentState();
-  syncWitness();
-  updateClueMarker();
-  maizTotal += m.maiz;
-  saveMaiz();
-  updateCounters();
-  gainXp(Math.min(60, Math.max(4, Math.round(m.maiz / 2))));
-  grantAgentItem(m.reward);
-  me.agentRank = agentRank();
-  refreshAgentPin();
-  netSendPresence();
-  sfx("buy");
-  spawnParticles(me, "🎉", 9);
-  var rewardName = (ACC_INFO[m.reward] || {}).name || m.reward;
-  queueToast("medal", "🎖️ ¡Caso resuelto! Nuevo rango: " + agentRankName(agentRank()),
-    rewardName + " puesta y +" + m.maiz + " maíces. Solo para agentes ⭐", "sparkle");
-  if (agentState.done.length === AGENT_MISSIONS.length)
-    grantStamp("agente-legendario");
-  refreshVitrinas();
-  renderAgency();
-}
-function witnessTalk(a) {
-  var m = activeMission();
-  if (!m) return;
-  a.facing = me.x >= a.x ? 1 : -1;
-  a.dir = "front";
-  doAction(a, "wave", false);
-  if (agentState.stage === "clue") {
-    showBubble(a, "🔍 La pista está por aquí cerca, agente", 4200);
-    return;
-  }
-  openAgency("witness");
-}
-function clueTap() {
-  var m = activeMission();
-  if (!m || agentState.stage !== "clue" || me.zone !== m.clue.zone) return;
-  sfx("sparkle");
-  if (roomGeom) {
-    var cz = ZONES[m.clue.zone];
-    var cp = roomPoint((m.clue.x - 5) / 90, (m.clue.y - cz.minY) / (94 - cz.minY));
-    spawnParticlesAt(cp.x, cp.y - roomGeom.chickW * 0.6, "✨", 7);
-  }
-  openAgency("puzzle");
-}
-
 function spawnBots() {
   BOT_DEFS.forEach(function (d, i) {
     var a = {
@@ -22652,36 +23751,8 @@ function spawnBots() {
   };
   actors[visitor.id] = visitor;
   createActorEl(visitor);
-  /* El testigo del caso de la Agencia Pío: solo aparece
-     mientras hay una misión en curso (ver syncWitness) */
-  var witness = {
-    id: "witness", kind: "bot", witness: true, name: "Testigo",
-    color: "crema", accs: normalizeAccs({}), acc: "none",
-    zone: "agencia", pet: null, nest: null, nestHost: null,
-    social: botSocialProfile({ name: "Testigo" }, 97),
-    x: 50, y: 70, tx: 50, ty: 70, facing: 1, dir: "front",
-    walking: false, sitting: false, vel: 0, reactUntil: 0,
-    bubbleUntil: 0, actionUntil: 0,
-    nextThink: performance.now() + rand(3000, 7000)
-  };
-  actors[witness.id] = witness;
-  createActorEl(witness);
-  syncWitness();
 }
 function botThink(a, now) {
-  if (a.witness) {
-    a.nextThink = now + rand(6000, 11000);
-    a.dir = "front";
-    if (witnessVisible(a) && now > (a.bubbleUntil || 0) + 8000 &&
-        Math.random() < 0.65) {
-      a.facing = me.x >= a.x ? 1 : -1;
-      doAction(a, "wave", false);
-      showBubble(a, agentState.stage === "witness"
-        ? "🕵️ ¡Agente! Tócame, tengo algo que contarte"
-        : "🔍 La pista está por aquí cerca", 4200);
-    }
-    return;
-  }
   if (a.visitor) {
     a.nextThink = now + rand(7000, 13000);
     a.zone = "muelle"; a.x = 69; a.y = 71; a.tx = 69; a.ty = 71; a.dir = "front";
@@ -28946,7 +30017,6 @@ function muffinMainButton() {
 var petRace = { state: "idle", raf: null, timers: [], rewarded: false,
   shotsLeft: 3, score: 0, ringsGot: 0, angle: 45, power: 65,
   phase: 0, lastFrame: 0, pet: null, rings: [], stars: [], wind: 0, trailAt: 0 };
-function petRaceRecordLine() { return petRaceRecordText(); }
 function petFlyScene() { return $("#petRaceTrack"); }
 function petFlyCannonSVG() {
   return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
@@ -37196,6 +38266,17 @@ document.addEventListener("pointerup", function () {
     sfx("pop");
   }
 });
+/* Botones del escenario (carteles, puertas, vitrinas…):
+   tocarlos manda sobre caminar, acariciar o abrir tarjetas */
+var STAGE_BTN_SEL = "#stallBtn,#petStallBtn,#pondSignBtn,#petRaceSignBtn," +
+  "#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn," +
+  "#boatBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn," +
+  "#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn," +
+  "#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn," +
+  "#mascotasDoorBtn,#discoDoorBtn,#cafeDoorBtn,#carouselBtn,#carouselSignBtn," +
+  "#refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn," +
+  "#screensBtn,#vitrinaBtnA,#vitrinaBtnB,.code-glyph,#gardenDoorBtn," +
+  "#plotBtn0,#plotBtn1,#plotBtn2";
 worldEl.addEventListener("pointerdown", function (e) {
   if (!entered) return;
   var rect = stageEl.getBoundingClientRect();
@@ -37226,9 +38307,7 @@ worldEl.addEventListener("pointerdown", function (e) {
   if (e.target.closest(".sign,#edgeLeftLabel,#edgeRightLabel,#edgeTopLabel,#edgeBottomLabel")) return;
   /* Cartel de minijuego o fachada de edificio: manda el botón,
      aunque un pollito o una mascota esté justo delante */
-  if (e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#petRaceSignBtn,#raceSignBtn," +
-      "#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#boatBtn," +
-      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn,#cafeDoorBtn,#carouselBtn,#carouselSignBtn,#refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn,#screensBtn,#vitrinaBtnA,#vitrinaBtnB,#clueMarker,.code-glyph,#gardenDoorBtn,#plotBtn0,#plotBtn1,#plotBtn2")) return;
+  if (e.target.closest(STAGE_BTN_SEL)) return;
   if (e.target.closest("#decorateBtn,#decorateBar,#snowBtn,#nestPostBtn,#nestRateBox,#gardenBtn,#gardenBackBtn,#gardenDecorateBtn,#gardenDecorateBar,#memoriesBtn,#photoExitBtn,#nestDoorBtn,#cottonBtn,#luxuryBtnA,#luxuryBtnB")) return;
   if (tapX < 0 || tapY < 0 || tapX > rect.width || tapY > rect.height) return;
   /* Modo decorar en tu jardín: igual que en el nido, con sus
@@ -37285,7 +38364,7 @@ worldEl.addEventListener("pointerdown", function (e) {
     return;
   }
   if (petOwner) {
-    var pbtn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#petRaceSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#boatBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn,#cafeDoorBtn,#carouselBtn,#carouselSignBtn,#refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn,#screensBtn,#vitrinaBtnA,#vitrinaBtnB,#clueMarker,.code-glyph,#gardenDoorBtn,#plotBtn0,#plotBtn1,#plotBtn2");
+    var pbtn = e.target.closest(STAGE_BTN_SEL);
     if (pbtn) {
       var psuppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       pbtn.addEventListener("click", psuppress, { capture: true, once: true });
@@ -37298,7 +38377,7 @@ worldEl.addEventListener("pointerdown", function (e) {
      tarjeta de jugador, sin caminar hasta ahí */
   var hit = actorAtPoint(tapX, tapY);
   if (hit) {
-    var btn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#petRaceSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#boatBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn,#cafeDoorBtn,#carouselBtn,#carouselSignBtn,#refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn,#screensBtn,#vitrinaBtnA,#vitrinaBtnB,#clueMarker,.code-glyph,#gardenDoorBtn,#plotBtn0,#plotBtn1,#plotBtn2");
+    var btn = e.target.closest(STAGE_BTN_SEL);
     if (btn) { /* que el clic no abra también la tienda o el juego */
       var suppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       btn.addEventListener("click", suppress, { capture: true, once: true });
@@ -37307,14 +38386,11 @@ worldEl.addEventListener("pointerdown", function (e) {
     if (hit.kind === "me") openProfile();
     else if (hit.muse) museAdvice(hit);
     else if (hit.visitor) openBoat();
-    else if (hit.witness) witnessTalk(hit);
     else if (snowballMode) throwAtActor(hit);
     else openPlayerCard(hit);
     return;
   }
-  if (e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#petRaceSignBtn,#raceSignBtn," +
-      "#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#boatBtn," +
-      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn,#cafeDoorBtn,#carouselBtn,#carouselSignBtn,#refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn,#screensBtn,#vitrinaBtnA,#vitrinaBtnB,#clueMarker,.code-glyph,#gardenDoorBtn,#plotBtn0,#plotBtn1,#plotBtn2")) return;
+  if (e.target.closest(STAGE_BTN_SEL)) return;
   /* Tocar la campana, el muñeco, un pino o una farola: reaccionan */
   if (!decorateMode && reactiveAt(tapX, tapY)) return;
   /* Tocar una silla, un sofá o un banco: a sentarse encima */
@@ -37467,10 +38543,14 @@ function enterAgencia() {
     if (!agentState.agent)
       queueToast("star", "🕵️ ¡La Agencia Pío!",
         "La base secreta tras la estantería. Toca la mesa de misiones y habla con Muse.", "sparkle");
-    else
+    else {
+      var next = nextMission();
       queueToast("star", "🕵️ Agencia Pío",
-        activeMission() ? missionObjective(activeMission())
-          : "La mesa de misiones te espera, " + agentRankName(agentRank()) + ".", null);
+        next ? "Tu próximo caso: " + next.title +
+          ". Toca la mesa de misiones para entrar."
+          : "Los 9 casos están resueltos, " + agentRankName(agentRank()) + ".",
+        null);
+    }
   });
 }
 $("#secretBtn").addEventListener("click", function () {
@@ -37491,15 +38571,16 @@ $("#missionTableBtn").addEventListener("click", function () { openAgency("missio
 $("#vitrinaBtnA").addEventListener("click", function () { openAgency("rewards"); });
 $("#vitrinaBtnB").addEventListener("click", function () { openAgency("rewards"); });
 $("#screensBtn").addEventListener("click", function () {
-  var m = activeMission();
+  var next = agentState.agent ? nextMission() : null;
   queueToast("star", "🖥️ Pantallas de la Agencia",
-    m ? "Caso en curso: " + m.title + ". " + missionObjective(m)
+    next ? "Próximo caso: " + next.title + ". " +
+        agentState.done.length + " de " + AGENT_MISSIONS.length +
+        " casos resueltos."
       : agentState.agent
-        ? "Todo tranquilo en Pio Island… de momento. Mira la mesa de misiones."
+        ? "Todo tranquilo en Pio Island… de momento. Los 9 casos están resueltos."
         : "El mapa de la isla, cámaras y datos. Muse te espera en la mesa de misiones.",
     "sparkle");
 });
-$("#clueMarker").addEventListener("click", clueTap);
 $("#closeAgency").addEventListener("click", closeAgency);
 $("#agency").addEventListener("click", function (e) { if (e.target === this) closeAgency(); });
 $("#faroDoorBtn").addEventListener("click", function () {
