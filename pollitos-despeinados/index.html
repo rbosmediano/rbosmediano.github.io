@@ -6225,10 +6225,27 @@
     outline:3px solid var(--yellow);outline-offset:-3px}
   #world.room-refugio #stage{background:linear-gradient(#8a5a2b,#6e4a22 56%,#54370f)}
   #world.room-agencia #stage{background:linear-gradient(#1d2b4a,#141f38 56%,#0d1526)}
-  .place-refugio{--place:#8a5a2b;--place-soft:#f7ead2;left:16%;top:34%}
-  .in-phone .place-refugio{left:29%;top:17%}
-  @media (orientation:landscape) and (max-height:560px){
-    .in-phone .place-refugio{left:16%;top:34%}}
+  /* El Refugio no sale en el mapa: solo se entra por la Montaña.
+     Plaquitas de los 4 dibujos del código de la Agencia: brillan
+     un pelín donde están escondidas, hasta que las encuentras. */
+  .code-glyph{position:absolute;z-index:58;width:56px;height:56px;
+    transform:translate(-50%,-94%);border-radius:16px;cursor:pointer;padding:0;
+    border:3.5px solid #a86e04;color:#6b4a08;
+    background:linear-gradient(#ffe9a8,#ffd93b);
+    box-shadow:0 4px 0 rgba(23,63,95,.4),0 0 0 6px rgba(255,217,59,.32);
+    font-size:29px;line-height:1;display:flex;align-items:center;justify-content:center;
+    animation:codeGlyphPulse 1.7s ease-in-out infinite}
+  .code-glyph .code-glyph-num{position:absolute;top:-9px;right:-9px;width:23px;height:23px;
+    border-radius:50%;background:#e63946;color:#fff;border:2.5px solid #fff;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:13px;
+    display:flex;align-items:center;justify-content:center}
+  /* Brilla sin moverse: una plaquita que se mueve es difícil de tocar */
+  @keyframes codeGlyphPulse{0%,100%{box-shadow:0 4px 0 rgba(23,63,95,.4),0 0 0 4px rgba(255,217,59,.25)}
+    50%{box-shadow:0 4px 0 rgba(23,63,95,.4),0 0 0 9px rgba(255,217,59,.45)}}
+  body.no-anim .code-glyph{animation:none}
+  @media (prefers-reduced-motion:reduce){.code-glyph{animation:none}}
+  .code-glyph:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  body.photo-mode .code-glyph{display:none!important}
   /* El libro dorado brilla un pelín: la pista de la entrada */
   .secret-book{animation:secretGlow 2.6s ease-in-out infinite}
   @keyframes secretGlow{0%,100%{opacity:.55}50%{opacity:1}}
@@ -6317,6 +6334,36 @@
   .agency-progress i.on{background:#ffd93b;border-color:#a86e04}
   .agency-msg{min-height:24px;margin-top:12px;font-weight:800;font-size:15px;
     color:#ffe98a;text-align:center;line-height:1.4}
+  /* Panel del código de dibujos: libretita, casillas y teclado */
+  .code-note{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .code-note .code-note-slot{width:62px;padding:7px 0 5px;border-radius:16px;text-align:center;
+    border:3px dashed rgba(127,212,242,.65);background:rgba(255,255,255,.07)}
+  .code-note .code-note-slot.found{border-style:solid;border-color:#ffd93b;
+    background:rgba(255,217,59,.16)}
+  .code-note .code-note-sym{display:block;font-size:29px;line-height:1.15}
+  .code-note .code-note-num{display:block;font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:12px;color:#bdeffd}
+  .code-slots{display:flex;gap:10px;justify-content:center;margin-top:16px}
+  .code-slots .code-slot{width:60px;height:60px;border-radius:16px;
+    border:3.5px solid rgba(189,239,255,.55);background:rgba(13,21,38,.55);
+    display:flex;align-items:center;justify-content:center;font-size:32px;color:#7fd4f2}
+  .code-slots .code-slot.filled{border-color:#ffd93b;background:rgba(255,217,59,.18)}
+  .code-slots.wrong{animation:codeShake .45s ease-in-out}
+  @keyframes codeShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}
+    75%{transform:translateX(7px)}}
+  body.no-anim .code-slots.wrong{animation:none}
+  @media (prefers-reduced-motion:reduce){.code-slots.wrong{animation:none}}
+  .code-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  .code-pad button{min-height:62px;border-radius:18px;font-size:33px;cursor:pointer;
+    border:3.5px solid rgba(189,239,255,.6);background:rgba(255,255,255,.12);
+    box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  .code-pad button:active{transform:translateY(3px)}
+  .code-pad button:focus-visible{outline:3px solid #ffd93b;outline-offset:2px}
+  .code-actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .code-actions button{border:3px solid rgba(189,239,255,.55);border-radius:999px;
+    min-height:46px;padding:7px 18px;font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:15px;cursor:pointer;background:rgba(255,255,255,.1);color:#eaf2ff}
+  .code-actions button:disabled{opacity:.45;cursor:default}
   .agency-story{text-align:left;font-weight:700;font-size:15.5px;line-height:1.55;
     background:rgba(255,255,255,.08);border:2.5px solid rgba(189,239,255,.35);
     border-radius:16px;padding:13px 15px;margin-top:12px}
@@ -6576,6 +6623,10 @@
     <button id="missionTableBtn" type="button" aria-label="Mesa de misiones de la Agencia Pío" title="Mesa de misiones" style="display:none"></button>
     <button id="screensBtn" type="button" aria-label="Pantallas de la Agencia Pío" title="Pantallas" style="display:none"></button>
     <button id="clueMarker" type="button" aria-label="Examinar la pista" title="¡Una pista!" style="display:none">🔍</button>
+    <button class="code-glyph" id="codeGlyph0" type="button" aria-label="Plaquita escondida con un dibujo" title="¡Una plaquita!" style="display:none"><span aria-hidden="true">🌽</span><span class="code-glyph-num" aria-hidden="true">1</span></button>
+    <button class="code-glyph" id="codeGlyph1" type="button" aria-label="Plaquita escondida con un dibujo" title="¡Una plaquita!" style="display:none"><span aria-hidden="true">❄️</span><span class="code-glyph-num" aria-hidden="true">2</span></button>
+    <button class="code-glyph" id="codeGlyph2" type="button" aria-label="Plaquita escondida con un dibujo" title="¡Una plaquita!" style="display:none"><span aria-hidden="true">⭐</span><span class="code-glyph-num" aria-hidden="true">3</span></button>
+    <button class="code-glyph" id="codeGlyph3" type="button" aria-label="Plaquita escondida con un dibujo" title="¡Una plaquita!" style="display:none"><span aria-hidden="true">⚓</span><span class="code-glyph-num" aria-hidden="true">4</span></button>
     <button id="luxuryBtnA" type="button" style="display:none"></button>
     <button id="luxuryBtnB" type="button" style="display:none"></button>
     <div id="edgeLeftLabel" class="edge-label left" aria-hidden="true" style="display:none"></div>
@@ -7619,10 +7670,6 @@
           <span class="map-pin"><span class="ico" data-icon="lighthouse" aria-hidden="true"></span></span>
           <span class="map-label">Faro</span><span class="map-here">Estás aquí</span>
         </button>
-        <button class="map-place place-refugio" data-zone="refugio" type="button" aria-label="Ir al Refugio">
-          <span class="map-pin"><span aria-hidden="true">🏔️</span></span>
-          <span class="map-label">Refugio</span><span class="map-here">Estás aquí</span>
-        </button>
         <button class="map-place place-montana" data-zone="montana" type="button">
           <span class="map-pin"><span class="ico" data-icon="mountain" aria-hidden="true"></span></span>
           <span class="map-label">Montaña</span><span class="map-here">Estás aquí</span>
@@ -7652,7 +7699,7 @@
           <span class="map-label">Muelle</span><span class="map-here">Estás aquí</span>
         </button>
       </div>
-      <p class="map-hint">Toca un sitio para ir hasta allí 🐣 En los lugares abiertos puedes caminar hasta el borde izquierdo o derecho para pasar al vecino 🚶; en las salas con puerta se sale solo por su puerta SALIR 🚪 La Tienda, Mascotas y la Cafetería se entran desde la Plaza de tiendas 🛍️🐾☕; la Biblioteca y la Discoteca, desde la Plaza central 📚🪩; el Refugio, desde la Montaña 🏔️. A la derecha de las tiendas está la Playa 🏖️, con el mar a su derecha, y bajando por su caminito de abajo llegas al Muelle ⚓: allí atraca el barco visitante a las 10:00, 13:00, 17:00 y 20:00 ⛵</p>
+      <p class="map-hint">Toca un sitio para ir hasta allí 🐣 En los lugares abiertos puedes caminar hasta el borde izquierdo o derecho para pasar al vecino 🚶; en las salas con puerta se sale solo por su puerta SALIR 🚪 La Tienda, Mascotas y la Cafetería se entran desde la Plaza de tiendas 🛍️🐾☕; la Biblioteca y la Discoteca, desde la Plaza central 📚🪩. A la derecha de las tiendas está la Playa 🏖️, con el mar a su derecha, y bajando por su caminito de abajo llegas al Muelle ⚓: allí atraca el barco visitante a las 10:00, 13:00, 17:00 y 20:00 ⛵</p>
     </div>
   </div>
 </div>
@@ -7830,8 +7877,8 @@ var store = {
    El número de versión se ve en la entrada y en el menú, y el
    registro de cambios cuenta qué trae cada versión: así siempre
    sabes si tu navegador cargó la última o una guardada en caché. */
-var VERSION = "2.26.0";
-var VERSION_NAME = "El Refugio, la Agencia Pío y tu jardín";
+var VERSION = "2.27.0";
+var VERSION_NAME = "El código de la Agencia Pío";
 function versionAtLeast(v, major, minor) {
   var m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v || ""));
   if (!m) return false;
@@ -7849,7 +7896,11 @@ function versionAtLeastPatch(v, major, minor, patch) {
     (b === minor && c >= patch)));
 }
 var CHANGELOG = [
-  { version: "2.26.0", date: "23 de diciembre de 2026", name: VERSION_NAME, items: [
+  { version: "2.27.0", date: "23 de diciembre de 2026", name: VERSION_NAME, items: [
+    ["🕵️ El código de los 4 dibujos", "Para entrar por primera vez en la Agencia Pío hay que buscar 4 dibujos escondidos por la isla y ponerlos en la estantería del Refugio. Muse, en la Plaza, te da pistas."],
+    ["🏔️ Refugio escondido", "Ya no sale en el mapa: se entra por la Montaña."]
+  ] },
+  { version: "2.26.0", date: "23 de diciembre de 2026", name: "El Refugio, la Agencia Pío y tu jardín", items: [
     ["🏔️ El Refugio", "Cabaña acogedora en la Montaña. También está en el mapa."],
     ["🕵️ Un secreto en el Refugio", "Busca la entrada escondida… si te atreves."],
     ["⭐ Hazte agente", "Supera la prueba de Muse y gana tu placa y tus gafas."],
@@ -12743,13 +12794,17 @@ function furnMissionTable() {
     '<circle cx="92" cy="146" r="4.6" fill="#e63946"/><circle cx="160" cy="146" r="4.6" fill="#ffd93b"/><circle cx="228" cy="146" r="4.6" fill="#7ed957"/>' +
     '<path d="M60 168 v16 M260 168 v16" stroke="' + INK + '" stroke-width="9" stroke-linecap="round"/></svg>';
 }
+/* Repartidos por la sala, sin solaparse: lámpara en la esquina
+   de la puerta, sofá a la izquierda, puff frente a la chimenea,
+   mesa a la derecha, planta en su esquina y alfombra delante,
+   libre en el centro. */
 var FURNITURE_REFUGIO = [
-  { u: 0.4, v: 0.84, w: 0.27, svg: furnSofa },
-  { u: 0.4, v: 0.97, w: 0.3, svg: furnRug },
-  { u: 0.68, v: 0.9, w: 0.17, svg: furnTable },
-  { u: 0.15, v: 0.8, w: 0.075, svg: furnLampTable },
-  { u: 0.93, v: 0.94, w: 0.08, svg: furnPlant },
-  { u: 0.6, v: 0.95, w: 0.14, svg: furnPuff }
+  { u: 0.06, v: 0.7, w: 0.075, svg: furnLampTable },
+  { u: 0.25, v: 0.86, w: 0.27, svg: furnSofa },
+  { u: 0.5, v: 0.78, w: 0.14, svg: furnPuff },
+  { u: 0.73, v: 0.88, w: 0.17, svg: furnTable },
+  { u: 0.93, v: 0.96, w: 0.08, svg: furnPlant },
+  { u: 0.5, v: 0.99, w: 0.3, svg: furnRug }
 ];
 var FURNITURE_AGENCIA = [
   { u: 0.5, v: 0.82, w: 0.36, svg: furnMissionTable, cls: "game-sign" },
@@ -14578,22 +14633,31 @@ function furnCounter() {
   return s + "</svg>";
 }
 function furnTable() {
-  var s = '<svg viewBox="0 0 180 140" aria-hidden="true">' + groundShadow(90, 133, 76);
-  /* Sillas del fondo */
-  s += '<rect x="18" y="34" width="34" height="38" rx="12" fill="#ff7aa2" stroke="' + INK + '" stroke-width="3.4"/>' +
-    '<rect x="128" y="34" width="34" height="38" rx="12" fill="#5db2f0" stroke="' + INK + '" stroke-width="3.4"/>' +
-    '<rect x="84" y="72" width="12" height="52" rx="5" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3.2"/>' +
-    '<ellipse cx="90" cy="128" rx="34" ry="8" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3.2"/>' +
-    '<ellipse cx="90" cy="66" rx="72" ry="24" fill="#ffffff" stroke="' + INK + '" stroke-width="4"/>' +
-    '<ellipse cx="90" cy="62" rx="62" ry="19" fill="#fff3d6"/>' +
+  var s = '<svg viewBox="0 0 180 140" aria-hidden="true">' + groundShadow(90, 133, 82);
+  /* Sillas del fondo, separadas del tablero: se ven enteras y
+     el pollito sentado queda sobre su silla, no sobre la mesa */
+  [[3, "#ff7aa2"], [141, "#5db2f0"]].forEach(function (ch) {
+    s += '<path d="M' + (ch[0] + 7) + ' 82 v34 M' + (ch[0] + 29) + ' 82 v34" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/>' +
+      '<rect x="' + ch[0] + '" y="30" width="36" height="42" rx="13" fill="' + ch[1] +
+      '" stroke="' + INK + '" stroke-width="3.4"/>' +
+      '<rect x="' + (ch[0] + 7) + '" y="38" width="22" height="26" rx="9" fill="#ffffff" opacity=".35"/>' +
+      '<rect x="' + (ch[0] - 3) + '" y="70" width="42" height="13" rx="6.5" fill="' + ch[1] +
+      '" stroke="' + INK + '" stroke-width="3.2"/>';
+  });
+  /* Tablero más recogido, con su pie y su base */
+  s += '<rect x="84" y="74" width="12" height="40" rx="5" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3.2"/>' +
+    '<ellipse cx="90" cy="119" rx="27" ry="7.5" fill="#8a5a2b" stroke="' + INK + '" stroke-width="3.2"/>' +
+    '<ellipse cx="90" cy="63" rx="52" ry="21" fill="#ffffff" stroke="' + INK + '" stroke-width="4"/>' +
+    '<ellipse cx="90" cy="59" rx="43" ry="16" fill="#fff3d6"/>' +
     /* Café y pastel sobre la mesa */
-    '<path d="M52 62 v-13 h21 v13 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="3"/><path d="M73 53 h5 a5 5 0 0 1 0 10 h-5" fill="none" stroke="' + INK + '" stroke-width="2.8"/>' +
-    '<ellipse cx="62" cy="51" rx="10" ry="3" fill="#8a5a2b"/>' +
-    '<path class="steam" d="M57 43 q3 -5 0 -9 M67 43 q3 -5 0 -9" fill="none" stroke="#9fd0f5" stroke-width="3" stroke-linecap="round"/>' +
-    '<path d="M104 62 a15 13 0 0 1 30 0 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="3.2"/><circle cx="119" cy="47" r="5" fill="#e63946" stroke="' + INK + '" stroke-width="2.4"/>' +
-    '<ellipse cx="119" cy="64" rx="21" ry="5" fill="#bcd9f2" stroke="' + INK + '" stroke-width="2.8"/>' +
-    /* Silla del frente */
-    '<rect x="72" y="98" width="38" height="30" rx="12" fill="#7ed957" stroke="' + INK + '" stroke-width="3.4"/>';
+    '<path d="M56 60 v-12 h19 v12 Z" fill="#ffffff" stroke="' + INK + '" stroke-width="3"/><path d="M75 52 h5 a5 5 0 0 1 0 10 h-5" fill="none" stroke="' + INK + '" stroke-width="2.8"/>' +
+    '<ellipse cx="65" cy="50" rx="9" ry="2.8" fill="#8a5a2b"/>' +
+    '<path class="steam" d="M61 42 q3 -5 0 -9 M70 42 q3 -5 0 -9" fill="none" stroke="#9fd0f5" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M102 60 a14 12 0 0 1 28 0 Z" fill="#ff8fab" stroke="' + INK + '" stroke-width="3.2"/><circle cx="116" cy="46" r="5" fill="#e63946" stroke="' + INK + '" stroke-width="2.4"/>' +
+    '<ellipse cx="116" cy="62" rx="19" ry="4.6" fill="#bcd9f2" stroke="' + INK + '" stroke-width="2.8"/>' +
+    /* Silla del frente, bien separada del tablero */
+    '<rect x="66" y="103" width="48" height="34" rx="13" fill="#7ed957" stroke="' + INK + '" stroke-width="3.4"/>' +
+    '<rect x="75" y="110" width="30" height="20" rx="9" fill="#ffffff" opacity=".35"/>';
   return s + "</svg>";
 }
 function furnSofa() {
@@ -15070,8 +15134,9 @@ function furnBigXmasTree() {
 }
 function furnXmasTable() {
   var s = '<svg viewBox="0 0 320 190" aria-hidden="true">' + groundShadow(160, 182, 146);
-  /* Sillas del fondo: tres */
-  [52, 136, 220].forEach(function (x, i) {
+  /* Sillas del fondo: tres, las de los lados separadas del
+     mantel para que se vea al pollito sentado en su silla */
+  [4, 136, 268].forEach(function (x, i) {
     var cols = ["#c2182f", "#1f7a4d", "#c2182f"];
     s += '<rect x="' + x + '" y="30" width="48" height="58" rx="14" fill="' + cols[i] +
       '" stroke="' + INK + '" stroke-width="3.6"/>' +
@@ -15080,11 +15145,11 @@ function furnXmasTable() {
       '" fill="#ffd93b" stroke="#b97a08" stroke-width="2.2" stroke-linejoin="round"/>';
   });
   /* Patas y mantel */
-  s += '<path d="M52 118 L44 178 M268 118 L276 178" stroke="#6e4a22" stroke-width="11" stroke-linecap="round"/>' +
-    '<path d="M24 96 Q160 78 296 96 L288 138 Q160 156 32 138 Z" fill="#c2182f" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
-    '<path d="M32 132 Q160 148 288 132 L286 140 Q160 156 34 140 Z" fill="#ffd93b"/>' +
-    '<ellipse cx="160" cy="94" rx="138" ry="24" fill="#fff8e6" stroke="' + INK + '" stroke-width="4"/>' +
-    '<ellipse cx="160" cy="92" rx="124" ry="19" fill="#ffffff"/>';
+  s += '<path d="M70 116 L62 176 M250 116 L258 176" stroke="#6e4a22" stroke-width="11" stroke-linecap="round"/>' +
+    '<path d="M52 96 Q160 78 268 96 L260 134 Q160 150 60 134 Z" fill="#c2182f" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M60 128 Q160 144 260 128 L258 136 Q160 152 62 136 Z" fill="#ffd93b"/>' +
+    '<ellipse cx="160" cy="94" rx="108" ry="23" fill="#fff8e6" stroke="' + INK + '" stroke-width="4"/>' +
+    '<ellipse cx="160" cy="92" rx="96" ry="18" fill="#ffffff"/>';
   /* Seis servicios: tres al fondo y tres delante */
   [[66, 84], [160, 80], [254, 84], [66, 106], [160, 110], [254, 106]].forEach(function (pt) {
     s += '<ellipse cx="' + pt[0] + '" cy="' + pt[1] + '" rx="21" ry="8" fill="#bcd9f2" stroke="' + INK + '" stroke-width="2.8"/>' +
@@ -15102,12 +15167,12 @@ function furnXmasTable() {
     '<rect x="207" y="66" width="9" height="24" rx="3" fill="#ffffff" stroke="' + INK + '" stroke-width="2.6"/>' +
     '<path class="flame" d="M108.5 52 Q114 60 108.5 66 Q103 60 108.5 52 Z" fill="#ffb52e"/>' +
     '<path class="flame" style="animation-delay:.25s" d="M211.5 52 Q217 60 211.5 66 Q206 60 211.5 52 Z" fill="#ffb52e"/>';
-  /* Sillas de delante: tres respaldos */
-  [52, 136, 220].forEach(function (x, i) {
+  /* Sillas de delante: tres respaldos, separados del mantel */
+  [4, 136, 268].forEach(function (x, i) {
     var cols = ["#1f7a4d", "#c2182f", "#1f7a4d"];
-    s += '<rect x="' + x + '" y="140" width="48" height="42" rx="14" fill="' + cols[i] +
+    s += '<rect x="' + x + '" y="146" width="48" height="42" rx="14" fill="' + cols[i] +
       '" stroke="' + INK + '" stroke-width="3.6"/>' +
-      '<rect x="' + (x + 8) + '" y="149" width="32" height="24" rx="9" fill="#ffffff" opacity=".28"/>';
+      '<rect x="' + (x + 8) + '" y="155" width="32" height="24" rx="9" fill="#ffffff" opacity=".28"/>';
   });
   return s + "</svg>";
 }
@@ -15253,7 +15318,7 @@ var CUSTOM_FURN_SVG = {
 
 var FURNITURE = [
   { u: 0.19, v: 0.36, w: 0.14, svg: furnBush },
-  { u: 0.5, v: 0.44, w: 0.3, svg: furnBigXmasTree },
+  { u: 0.5, v: 0.53, w: 0.3, svg: furnBigXmasTree }, /* un poco más abajo: no tapa el reloj de la torre */
   { u: 0.81, v: 0.34, w: 0.115, svg: furnSnowman },
   { u: 0.28, v: 0.68, w: 0.19, svg: furnBench },
   { u: 0.69, v: 0.7, w: 0.19, svg: furnBench },
@@ -15496,16 +15561,16 @@ var FURN_FIT = {
   furnBigXmasTree: { h: 3.3 }, furnCarousel: { h: 3.45 },
   furnBelen: { h: 1.75 }, furnStocking: { w: 1.15 },
   furnXmasTable: { h: 1.7, seat: { spots: [
-    { dx: -1.55, dy: -0.035, lift: 0.42 }, { dx: 0, dy: -0.04, lift: 0.42 },
-    { dx: 1.55, dy: -0.035, lift: 0.42 }, { dx: -1.55, dy: 0.035, lift: 0.4 },
-    { dx: 0, dy: 0.04, lift: 0.4 }, { dx: 1.55, dy: 0.035, lift: 0.4 }] } },
+    { dx: -1.18, dy: -0.035, lift: 0.42 }, { dx: 0, dy: -0.04, lift: 0.42 },
+    { dx: 1.18, dy: -0.035, lift: 0.42 }, { dx: -1.18, dy: 0.045, lift: 0.4 },
+    { dx: 0, dy: 0.05, lift: 0.4 }, { dx: 1.18, dy: 0.045, lift: 0.4 }] } },
   furnBench: { h: 0.95, seat: { spots: [{ dx: -0.42, dy: -0.012, lift: 0.34 }, { dx: 0.42, dy: -0.012, lift: 0.34 }] } },
   furnLogSeat: { h: 0.62, seat: { spots: [{ dx: -0.42, dy: -0.012, lift: 0.3 }, { dx: 0.42, dy: -0.012, lift: 0.3 }] } },
   furnDeckchair: { h: 0.95, seat: { spots: [{ dx: -0.08, dy: -0.01, lift: 0.32 }] } },
   furnSofa: { h: 1.34, seat: { spots: [{ dx: -0.5, dy: -0.012, lift: 0.42 }, { dx: 0.5, dy: -0.012, lift: 0.42 }] } },
   furnTable: { h: 1.62, seat: { spots: [
     { dx: -0.8, dy: -0.03, lift: 0.4 }, { dx: 0.8, dy: -0.03, lift: 0.4 },
-    { dx: 0, dy: 0.028, lift: 0.36 }] } },
+    { dx: 0, dy: 0.042, lift: 0.36 }] } },
   furnPuff: { h: 0.74, seat: { spots: [{ dx: 0, dy: -0.008, lift: 0.4 }] } },
   furnBed: { h: 1.22, seat: { spots: [{ dx: -0.45, dy: -0.01, lift: 0.44 }, { dx: 0.45, dy: -0.01, lift: 0.44 }] } }
 };
@@ -17057,6 +17122,7 @@ function layoutRoom(zoneId) {
   buildFurniture(zoneId);
   positionRoomButtons(zoneId);
   if (typeof updateClueMarker === "function") updateClueMarker();
+  if (typeof updateCodeGlyphs === "function") updateCodeGlyphs();
   if (typeof resizeSnow === "function") resizeSnow();
   if (typeof resizeFx === "function") resizeFx();
   /* Letreros de viaje en las esquinas del escenario */
@@ -17086,7 +17152,7 @@ var ZONES = {
     left: "montana", right: "bosque" },
   plaza: { name: "Plaza central", minY: 58,
     /* fuente, arbusto, muñeco de nieve y bancos */
-    obstacles: [{ x: 50, y: 73.1, rx: 13, ry: 5 }, { x: 19, y: 71, rx: 6, ry: 2.6 },
+    obstacles: [{ x: 50, y: 77.1, rx: 13, ry: 5 }, { x: 19, y: 71, rx: 6, ry: 2.6 },
       { x: 81.1, y: 70.2, rx: 6, ry: 3 }, { x: 30.2, y: 82.5, rx: 8, ry: 2.8 },
       { x: 67.1, y: 83.2, rx: 8, ry: 2.8 }, { x: 59.5, y: 66, rx: 3.4, ry: 1.8 }],
     left: "tiovivo", right: "tiendas" },
@@ -17200,9 +17266,9 @@ var ZONES = {
   refugio: { name: "El Refugio", minY: 60,
     /* sofá, mesa, lámpara, planta, puff, chimenea y estantería;
        la puerta de la izquierda queda libre */
-    obstacles: [{ x: 41, y: 88.6, rx: 11, ry: 3 }, { x: 66.2, y: 90.6, rx: 7, ry: 2.6 },
-      { x: 18.5, y: 87.2, rx: 3.4, ry: 2 }, { x: 88.7, y: 91.9, rx: 4, ry: 2.2 },
-      { x: 59, y: 88.3, rx: 6.5, ry: 2.4 }, { x: 52.7, y: 64, rx: 9, ry: 2.6 },
+    obstacles: [{ x: 27.5, y: 89.2, rx: 11, ry: 3 }, { x: 70.7, y: 89.9, rx: 7, ry: 2.6 },
+      { x: 10.4, y: 83.8, rx: 3, ry: 2 }, { x: 88.7, y: 92.6, rx: 4, ry: 2.2 },
+      { x: 50, y: 86.5, rx: 6, ry: 2.4 }, { x: 52.7, y: 64, rx: 9, ry: 2.6 },
       { x: 84, y: 64, rx: 10, ry: 2.6 }],
     /* Interior con puerta: solo se sale por su SALIR
        (y la estantería guarda un secreto) */
@@ -18925,7 +18991,7 @@ var STAMP_DEFS = [
   { id: "tiovivo", icon: "star", color: "#c2182f", bg: "#ffe3e6",
     name: "¡A dar vueltas!", hint: "Sube al tiovivo entre el Parque y la Plaza y completa una vuelta." },
   { id: "agente", icon: "star", color: "#274b63", bg: "#e3edf7",
-    name: "Agente Pío", hint: "Encuentra la entrada secreta del Refugio y supera la prueba de Muse." },
+    name: "Agente Pío", hint: "Busca los 4 dibujos del código, abre la entrada secreta del Refugio y supera la prueba de Muse." },
   { id: "agente-legendario", icon: "medal", color: "#a86e04", bg: "#fff3d6",
     name: "Agente legendario", hint: "Resuelve los tres casos de la Agencia Pío." }
 ];
@@ -20254,6 +20320,7 @@ var MUSE_TIPS = [
   "🔔 Toca la campana, el muñeco de nieve o un pino: la isla reacciona.",
   "🏖️ A la derecha de las tiendas está la Playa, con el mar a la derecha; por el caminito de abajo llegas al Muelle.",
   "⛵ El barco visitante atraca en el Muelle a las 10, 13, 17 y 20 con ofertas.",
+  "🕵️ En la mesa de misiones de la Agencia Pío siempre hay un caso esperando.",
   "✨ Tócame otra vez y te doy otro consejo. ¡Tengo muchos guardados!"
 ];
 var museDeck = [], museLastTip = "";
@@ -20277,7 +20344,16 @@ function museAdvice(a) {
   a.tx = a.x; a.ty = a.y; /* se para a darte el consejo */
   a.nextThink = performance.now() + 14000;
   doAction(a, "wave", false);
-  showBubble(a, nextMuseTip(), 9500);
+  if (!agentState.codeDone) {
+    /* Pistas del código de la Agencia: al pedir la primera, las
+       plaquitas empiezan a brillar donde están escondidas */
+    if (!agentState.codeStarted) {
+      agentState.codeStarted = true;
+      saveAgentState();
+      updateCodeGlyphs();
+    }
+    showBubble(a, museCodeHint(), 13000);
+  } else showBubble(a, nextMuseTip(), 9500);
   spawnParticles(a, "✨", 5);
   sfx("sparkle");
 }
@@ -20349,9 +20425,31 @@ var AGENT_MISSIONS = [
     solve: "¡Tesoro encontrado! Una caja de maíces y confeti para todo el barrio. La Marinera Bruma aplaude desde el Muelle.",
     reward: "mochila-agente", maiz: 80 }
 ];
+/* El código de la primera entrada (v2.27.0): 4 dibujos en
+   plaquitas escondidas por la isla, en orden. Muse da las
+   pistas en la Plaza; el código se pone tocando la estantería
+   del Refugio (se entra por la Montaña). Una vez abierto, la
+   estantería ya no lo pide nunca más. */
+var CODE_GLYPHS = [
+  { id: "maiz", sym: "🌽", name: "maíz", zone: "granja", u: 0.58, v: 0.92,
+    where: "la Granja, junto al maizal" },
+  { id: "nieve", sym: "❄️", name: "copo de nieve", zone: "bosque", u: 0.34, v: 0.92,
+    where: "el Bosque nevado, junto a la fogata" },
+  { id: "estrella", sym: "⭐", name: "estrella", zone: "faro", u: 0.63, v: 0.92,
+    where: "el Faro, a la derecha del banco" },
+  { id: "ancla", sym: "⚓", name: "ancla", zone: "muelle", u: 0.38, v: 0.92,
+    where: "el Muelle, sobre la tarima de madera" }
+];
+var CODE_PAD = [
+  { sym: "🌽", name: "maíz" }, { sym: "❄️", name: "copo de nieve" },
+  { sym: "⭐", name: "estrella" }, { sym: "⚓", name: "ancla" },
+  { sym: "🌙", name: "luna" }, { sym: "🐚", name: "concha" },
+  { sym: "🍄", name: "seta" }, { sym: "🔔", name: "campana" }
+];
 function loadAgentState() {
   var raw = store.get("agent", null);
-  var st = { agent: false, points: 0, done: [], active: "", stage: "" };
+  var st = { agent: false, points: 0, done: [], active: "", stage: "",
+    codeDone: false, codeFound: [], codeStarted: false };
   if (raw && typeof raw === "object") {
     st.agent = raw.agent === true;
     st.points = clamp(Math.floor(Number(raw.points) || 0), 0, 4);
@@ -20365,6 +20463,15 @@ function loadAgentState() {
       st.active = act.id; st.stage = raw.stage;
     }
     if (!st.agent) { st.points = 0; st.active = ""; st.stage = ""; }
+    if (Array.isArray(raw.codeFound))
+      st.codeFound = CODE_GLYPHS.filter(function (g) {
+        return raw.codeFound.indexOf(g.id) >= 0;
+      }).map(function (g) { return g.id; });
+    /* Quien ya era agente entró en la base antes del código:
+       no se le vuelve a pedir */
+    st.codeDone = raw.codeDone === true || st.agent;
+    st.codeStarted = raw.codeStarted === true ||
+      st.codeFound.length > 0 || st.codeDone;
   }
   return st;
 }
@@ -20411,6 +20518,7 @@ function refreshAgentPin() {
 }
 function becomeAgent() {
   agentState.agent = true;
+  agentState.codeDone = true;
   agentState.points = Math.max(agentState.points, 1);
   saveAgentState();
   grantAgentItem("gafas-agente");
@@ -20459,8 +20567,64 @@ function updateClueMarker() {
   marker.style.left = p.x + "px";
   marker.style.top = p.y + "px";
 }
+/* Las plaquitas solo brillan si la búsqueda ha empezado (al
+   tocar la estantería o al pedir pista a Muse), si aún no has
+   abierto la Agencia y si esa aún no la has encontrado */
+function updateCodeGlyphs() {
+  if (typeof agentState === "undefined" || !agentState) return;
+  CODE_GLYPHS.forEach(function (g, i) {
+    var btn = $("#codeGlyph" + i);
+    if (!btn) return;
+    var show = agentState.codeStarted && !agentState.codeDone &&
+      agentState.codeFound.indexOf(g.id) < 0 &&
+      me.zone === g.zone && roomGeom && entered;
+    btn.style.display = show ? "flex" : "none";
+    if (!show) return;
+    var pt = roomPoint(g.u, g.v);
+    btn.style.left = pt.x + "px";
+    btn.style.top = pt.y + "px";
+  });
+}
+function codeGlyphTap(i) {
+  var g = CODE_GLYPHS[i];
+  if (!g || agentState.codeDone || me.zone !== g.zone ||
+      agentState.codeFound.indexOf(g.id) >= 0) return;
+  agentState.codeStarted = true;
+  agentState.codeFound.push(g.id);
+  saveAgentState();
+  updateCodeGlyphs();
+  sfx("sparkle");
+  spawnParticles(me, g.sym, 7);
+  showBubble(me, g.sym + " ¡Dibujo " + (i + 1) + " de 4!", 3200);
+  var left = CODE_GLYPHS.length - agentState.codeFound.length;
+  queueToast("star", "🎨 ¡Dibujo " + (i + 1) + " de 4! " + g.sym,
+    left > 0
+      ? "Apúntalo en tu libretita: va en el sitio " + (i + 1) +
+        " del código. Muse, en la Plaza, te da la pista del siguiente."
+      : "¡Ya tienes los 4! Ve al Refugio entrando por la Montaña, " +
+        "toca la estantería y pon los dibujos en orden: 1, 2, 3 y 4.",
+    "sparkle");
+}
+/* La pista de Muse: el primer dibujo que te falta y dónde se
+   pone el código cuando los tengas todos */
+function museCodeHint() {
+  var next = null, nextIdx = -1;
+  CODE_GLYPHS.forEach(function (g, i) {
+    if (!next && agentState.codeFound.indexOf(g.id) < 0) {
+      next = g; nextIdx = i;
+    }
+  });
+  if (!next)
+    return "🕵️ ¡Ya tienes los 4 dibujos! Ve a la Montaña, entra en " +
+      "el Refugio, toca la estantería del libro dorado y ponlos " +
+      "en orden: 1, 2, 3 y 4. ¡La Agencia te espera!";
+  return "🕵️ Psst… el dibujo " + (nextIdx + 1) + " está escondido en " +
+    next.where + ". Toca la plaquita que brilla ✨ Y cuando tengas " +
+    "los 4, ponlos en la estantería del Refugio, entrando por la Montaña 🏔️";
+}
 /* ---------- Ventana de la Agencia ---------- */
 var agencyMode = "missions", agencyTestStep = 0, agencySeqStep = 0;
+var codeEntry = [], codeSolved = false, codeChecking = false;
 function agencyHeroHTML(title, text) {
   return '<div class="agency-hero"><div class="agency-face" aria-hidden="true">' +
     chickSVG("perla", normalizeAccs({ head: "crown", eyes: "gafas-agente",
@@ -20480,6 +20644,7 @@ function agencyRankHTML() {
 }
 function renderAgency() {
   var body = $("#agencyBody");
+  if (agencyMode === "code") { renderAgencyCode(body); return; }
   if (agencyMode === "test") { renderAgencyTest(body); return; }
   if (agencyMode === "witness") { renderAgencyWitness(body); return; }
   if (agencyMode === "puzzle") { renderAgencyPuzzle(body); return; }
@@ -20534,6 +20699,107 @@ function renderAgency() {
   });
   body.querySelectorAll("[data-report]").forEach(function (btn) {
     btn.addEventListener("click", function () { reportMission(); });
+  });
+}
+/* La estantería cerrada: tu libretita con los dibujos que ya
+   has encontrado y el teclado para poner el código en orden.
+   Solo se pide la primera vez; al acertar, queda abierto. */
+function renderAgencyCode(body) {
+  var found = agentState.codeFound.length;
+  var html = agencyHeroHTML("🔒 La estantería está cerrada",
+    "Para entrar por primera vez en la Agencia Pío hay que poner " +
+    "un código de <strong>4 dibujos</strong> escondidos por la isla. " +
+    "<strong>Muse</strong>, en la Plaza central, te da pistas de dónde " +
+    "están. Cuando los encuentres, vuelve aquí y ponlos en orden.") +
+    '<div class="code-note" aria-label="Tu libretita: ' + found +
+    ' de 4 dibujos encontrados">' +
+    CODE_GLYPHS.map(function (g, i) {
+      var has = agentState.codeFound.indexOf(g.id) >= 0;
+      return '<div class="code-note-slot' + (has ? " found" : "") + '">' +
+        '<span class="code-note-sym" aria-hidden="true">' +
+        (has ? g.sym : "❓") + '</span><span class="code-note-num">' +
+        (i + 1) + (has ? " · " + g.name : " · por buscar") +
+        "</span></div>";
+    }).join("") + "</div>" +
+    '<div class="code-slots" id="codeSlots" aria-label="Código que estás poniendo">' +
+    [0, 1, 2, 3].map(function (i) {
+      return '<div class="code-slot" data-slot="' + i + '">·</div>';
+    }).join("") + "</div>" +
+    '<div class="code-pad" role="group" aria-label="Teclado de dibujos">' +
+    CODE_PAD.map(function (d) {
+      return '<button type="button" data-sym="' + d.sym +
+        '" aria-label="Dibujo: ' + d.name + '">' + d.sym + "</button>";
+    }).join("") + "</div>" +
+    '<div class="code-actions">' +
+    '<button type="button" id="codeDeleteBtn" disabled>⌫ Borrar el último</button>' +
+    "</div>" +
+    '<p class="agency-msg" id="agencyMsg" role="status" aria-live="polite">' +
+    (found >= 4
+      ? "🎨 Ya tienes los 4 dibujos: ponlos en orden, del 1 al 4."
+      : "🎨 Tienes " + found + " de 4 dibujos. Pregunta a Muse en la Plaza.") +
+    "</p>" +
+    '<button class="big-btn" id="codeEnterBtn" type="button" hidden>' +
+    "🕵️ Entrar en la Agencia Pío</button>";
+  body.innerHTML = html;
+  function paintEntry() {
+    body.querySelectorAll(".code-slot").forEach(function (slot, i) {
+      slot.textContent = codeEntry[i] || "·";
+      slot.classList.toggle("filled", !!codeEntry[i]);
+    });
+    $("#codeDeleteBtn").disabled = !codeEntry.length || codeSolved;
+  }
+  paintEntry();
+  body.querySelectorAll(".code-pad button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (codeSolved || codeChecking || codeEntry.length >= 4) return;
+      codeEntry.push(btn.dataset.sym);
+      sfx("popSoft");
+      paintEntry();
+      if (codeEntry.length < 4) return;
+      codeChecking = true;
+      var ok = CODE_GLYPHS.every(function (g, i) {
+        return codeEntry[i] === g.sym;
+      });
+      if (ok) {
+        codeSolved = true;
+        codeChecking = false;
+        agentState.codeDone = true;
+        agentState.codeStarted = true;
+        saveAgentState();
+        updateCodeGlyphs();
+        sfx("buy");
+        spawnParticles(me, "⭐", 9);
+        $("#agencyMsg").textContent =
+          "🎉 ¡Código correcto! La estantería se mueve… " +
+          "Ya no te lo pedirá nunca más.";
+        var enterBtn = $("#codeEnterBtn");
+        enterBtn.hidden = false;
+        paintEntry();
+        enterBtn.focus();
+      } else {
+        sfx("popSoft");
+        $("#codeSlots").classList.add("wrong");
+        $("#agencyMsg").textContent =
+          "🔒 Ese no es el código. Mira tu libretita… " +
+          "y si te falta algún dibujo, Muse en la Plaza te da pistas.";
+        setTimeout(function () {
+          codeEntry = [];
+          codeChecking = false;
+          var slots = $("#codeSlots");
+          if (slots) slots.classList.remove("wrong");
+          if (agencyMode === "code") paintEntry();
+        }, 950);
+      }
+    });
+  });
+  $("#codeDeleteBtn").addEventListener("click", function () {
+    if (codeSolved || codeChecking) return;
+    codeEntry.pop();
+    paintEntry();
+  });
+  $("#codeEnterBtn").addEventListener("click", function () {
+    closeAgency();
+    enterAgencia();
   });
 }
 function renderAgencyTest(body) {
@@ -20661,6 +20927,14 @@ function renderAgencyPuzzle(body) {
 }
 function openAgency(mode) {
   agencyMode = mode || "missions";
+  if (agencyMode === "code") {
+    codeEntry = []; codeSolved = false; codeChecking = false;
+    if (!agentState.codeStarted) {
+      agentState.codeStarted = true;
+      saveAgentState();
+      updateCodeGlyphs();
+    }
+  }
   renderAgency();
   $("#agency").classList.add("show");
   resetModalScroll("#agency");
@@ -23281,7 +23555,7 @@ function setZone(zoneId, announce, hostId) {
       ((zoneId === "tienda" || zoneId === "mascotasInt") && b.dataset.zone === "tiendas") ||
       ((zoneId === "biblioteca" || zoneId === "disco") && b.dataset.zone === "plaza") ||
       (zoneId === "cafe" && b.dataset.zone === "tiendas") ||
-      (zoneId === "agencia" && b.dataset.zone === "refugio") ||
+      ((zoneId === "refugio" || zoneId === "agencia") && b.dataset.zone === "montana") ||
       (zoneId === "jardin" && b.dataset.zone === "nido")) &&
       !((zoneId === "nido" || zoneId === "jardin") && nestHostId);
     b.classList.toggle("active", here);
@@ -23342,6 +23616,7 @@ function setZone(zoneId, announce, hostId) {
   $("#missionTableBtn").style.display = zoneId === "agencia" ? "" : "none";
   $("#screensBtn").style.display = zoneId === "agencia" ? "" : "none";
   if (typeof updateClueMarker === "function") updateClueMarker();
+  if (typeof updateCodeGlyphs === "function") updateCodeGlyphs();
   $("#nestDoorBtn").style.display = zoneId === "nido" ? "" : "none";
   if (zoneId !== "nido") {
     $("#luxuryBtnA").style.display = "none";
@@ -34545,7 +34820,7 @@ worldEl.addEventListener("pointerdown", function (e) {
      aunque un pollito o una mascota esté justo delante */
   if (e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#petRaceSignBtn,#raceSignBtn," +
       "#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#boatBtn," +
-      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn,#cafeDoorBtn,#carouselBtn,#carouselSignBtn,#refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn,#screensBtn,#clueMarker,#gardenDoorBtn,#plotBtn0,#plotBtn1,#plotBtn2")) return;
+      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn,#cafeDoorBtn,#carouselBtn,#carouselSignBtn,#refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn,#screensBtn,#clueMarker,.code-glyph,#gardenDoorBtn,#plotBtn0,#plotBtn1,#plotBtn2")) return;
   if (e.target.closest("#decorateBtn,#decorateBar,#snowBtn,#nestPostBtn,#nestRateBox,#gardenBtn,#gardenBackBtn,#gardenDecorateBtn,#gardenDecorateBar,#memoriesBtn,#photoExitBtn,#nestDoorBtn,#cottonBtn,#luxuryBtnA,#luxuryBtnB")) return;
   if (tapX < 0 || tapY < 0 || tapX > rect.width || tapY > rect.height) return;
   /* Modo decorar en tu jardín: igual que en el nido, con sus
@@ -34602,7 +34877,7 @@ worldEl.addEventListener("pointerdown", function (e) {
     return;
   }
   if (petOwner) {
-    var pbtn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#petRaceSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#boatBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn,#cafeDoorBtn,#carouselBtn,#carouselSignBtn,#refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn,#screensBtn,#clueMarker,#gardenDoorBtn,#plotBtn0,#plotBtn1,#plotBtn2");
+    var pbtn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#petRaceSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#boatBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn,#cafeDoorBtn,#carouselBtn,#carouselSignBtn,#refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn,#screensBtn,#clueMarker,.code-glyph,#gardenDoorBtn,#plotBtn0,#plotBtn1,#plotBtn2");
     if (pbtn) {
       var psuppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       pbtn.addEventListener("click", psuppress, { capture: true, once: true });
@@ -34615,7 +34890,7 @@ worldEl.addEventListener("pointerdown", function (e) {
      tarjeta de jugador, sin caminar hasta ahí */
   var hit = actorAtPoint(tapX, tapY);
   if (hit) {
-    var btn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#petRaceSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#boatBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn,#cafeDoorBtn,#carouselBtn,#carouselSignBtn,#refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn,#screensBtn,#clueMarker,#gardenDoorBtn,#plotBtn0,#plotBtn1,#plotBtn2");
+    var btn = e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#petRaceSignBtn,#raceSignBtn,#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#boatBtn,#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn,#cafeDoorBtn,#carouselBtn,#carouselSignBtn,#refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn,#screensBtn,#clueMarker,.code-glyph,#gardenDoorBtn,#plotBtn0,#plotBtn1,#plotBtn2");
     if (btn) { /* que el clic no abra también la tienda o el juego */
       var suppress = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       btn.addEventListener("click", suppress, { capture: true, once: true });
@@ -34631,7 +34906,7 @@ worldEl.addEventListener("pointerdown", function (e) {
   }
   if (e.target.closest("#stallBtn,#petStallBtn,#pondSignBtn,#petRaceSignBtn,#raceSignBtn," +
       "#catchSignBtn,#memorySignBtn,#cafeBtn,#discoBtn,#danceSignBtn,#boatBtn," +
-      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn,#cafeDoorBtn,#carouselBtn,#carouselSignBtn,#refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn,#screensBtn,#clueMarker,#gardenDoorBtn,#plotBtn0,#plotBtn1,#plotBtn2")) return;
+      "#sledSignBtn,#hideSignBtn,#faroDoorBtn,#bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn,#shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,#tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn,#cafeDoorBtn,#carouselBtn,#carouselSignBtn,#refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn,#screensBtn,#clueMarker,.code-glyph,#gardenDoorBtn,#plotBtn0,#plotBtn1,#plotBtn2")) return;
   /* Tocar la campana, el muñeco, un pino o una farola: reaccionan */
   if (!decorateMode && reactiveAt(tapX, tapY)) return;
   /* Tocar una silla, un sofá o un banco: a sentarse encima */
@@ -34719,7 +34994,9 @@ worldEl.addEventListener("pointerdown", function (e) {
 function openMap() {
   document.querySelectorAll(".map-place").forEach(function (b) {
     var here = (b.dataset.zone === me.zone ||
-      (me.zone === "faroInt" && b.dataset.zone === "faro")) &&
+      (me.zone === "faroInt" && b.dataset.zone === "faro") ||
+      ((me.zone === "refugio" || me.zone === "agencia") &&
+        b.dataset.zone === "montana")) &&
       !(me.zone === "nido" && nestHostId);
     b.classList.toggle("active", here);
   });
@@ -34755,7 +35032,11 @@ document.querySelectorAll(".map-place").forEach(function (b) {
 });
 $("#refugioBtn").addEventListener("click", function () {
   walkThroughDoor("refugio", 22, 66, 14, 68, 24, 76, function () {
-    if (!agentState.agent)
+    if (!agentState.codeDone)
+      queueToast("home", "🏔️ El Refugio",
+        "Chimenea, sofá y libros… La estantería pide un código de " +
+        "4 dibujos. Muse, en la Plaza, te da pistas ⭐", null);
+    else if (!agentState.agent)
       queueToast("home", "🏔️ El Refugio",
         "Chimenea, sofá y libros… Dicen que uno de los libros esconde un secreto ⭐", null);
   });
@@ -34763,7 +35044,7 @@ $("#refugioBtn").addEventListener("click", function () {
 $("#refugioDoorBtn").addEventListener("click", function () {
   walkThroughDoor("montana", 14, 66, 22, 70, 22, 80);
 });
-$("#secretBtn").addEventListener("click", function () {
+function enterAgencia() {
   /* El libro dorado abre la estantería: entrada secreta */
   walkThroughDoor("agencia", 78, 66, 14, 68, 24, 76, function () {
     sfx("sparkle");
@@ -34774,6 +35055,17 @@ $("#secretBtn").addEventListener("click", function () {
       queueToast("star", "🕵️ Agencia Pío",
         activeMission() ? missionObjective(activeMission())
           : "La mesa de misiones te espera, " + agentRankName(agentRank()) + ".", null);
+  });
+}
+$("#secretBtn").addEventListener("click", function () {
+  /* La primera vez, la estantería pide el código de dibujos;
+     después ya no lo pide nunca más */
+  if (agentState.codeDone) enterAgencia();
+  else openAgency("code");
+});
+CODE_GLYPHS.forEach(function (g, i) {
+  $("#codeGlyph" + i).addEventListener("click", function () {
+    codeGlyphTap(i);
   });
 });
 $("#agenciaDoorBtn").addEventListener("click", function () {
