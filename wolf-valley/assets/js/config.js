@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.11.7";
+  var VERSION = "v0.13.2";
   var MIN_PLAYERS = 4;
   var PROTECTOR_MAX_USES = 3;
   var MAX_PLAYERS = 12;
@@ -51,6 +51,35 @@
       wake: "", sleep: ""
     }
   };
+
+  /* Descripción del rol según el modo elegido en la sala y la
+     opción «Pistas e investigación». En clásico no hay mapa,
+     lugares, tareas ni sabotajes: cada rol despierta por turnos
+     y la Vidente solo aprende identidad. En el mapa, sin pistas,
+     la Vidente también solo aprende identidad y el Aldeano no
+     lee ninguna pista de día. */
+  function roleDescFor(roleId, cluesEnabled, valleVivo) {
+    var role = ROLES[roleId];
+    if (!role) return "";
+    if (valleVivo === false) {
+      if (roleId === "lobo")
+        return "De noche despertáis en silencio y elegís una presa. De día, fingid ser del pueblo.";
+      if (roleId === "vidente")
+        return "Cada noche eliges a una persona: sabrás si es lobo o pueblo.";
+      if (roleId === "bruja")
+        return "Cuando despiertas, decides si salvas a la presa de los lobos y si usas tu veneno. Cada poción, una sola vez.";
+      if (roleId === "cazador")
+        return "De noche duermes. Si mueres, puedes disparar a un jugador vivo.";
+      if (roleId === "aldeano")
+        return "De noche duermes. De día debates, sospechas y votas.";
+      return role.desc;
+    }
+    if (cluesEnabled === false && roleId === "vidente")
+      return "Cada noche eliges a una persona: sabrás si es lobo o pueblo.";
+    if (cluesEnabled === false && roleId === "aldeano")
+      return "De noche duermes en casa o haces una tarea en un lugar. De día sospechas y votas.";
+    return role.desc;
+  }
 
   /* Reparto exacto según número de jugadores con rol (4 a 12). */
   var COMPOSITIONS = {
@@ -162,12 +191,20 @@
      brutal (el orden de esta lista). */
   var HUNT_STYLES = [
     { id: "sigilosa", name: "Sigilosa", icon: "eyeOff",
-      desc: "Pista borrosa: dos zonas o dos nombres posibles." },
+      desc: "Pista borrosa: dos zonas o dos nombres posibles.",
+      descNoClues: "La caza más fácil." },
     { id: "enganosa", name: "Engañosa", icon: "huella",
-      desc: "Planta una pista falsa con la misma pinta que una verdadera." },
+      desc: "Planta una pista falsa con la misma pinta que una verdadera.",
+      descNoClues: "Dificultad normal." },
     { id: "brutal", name: "Brutal", icon: "lobo",
-      desc: "Sin últimas palabras; deja una pista más clara." }
+      desc: "Sin últimas palabras; deja una pista más clara.",
+      descNoClues: "Sin últimas palabras, pero la caza es más difícil." }
   ];
+  function huntStyleDescFor(style, cluesEnabled) {
+    if (!style) return "";
+    return cluesEnabled === false && style.descNoClues
+      ? style.descNoClues : style.desc;
+  }
 
   /* Dificultad de la caza según la situación (v0.8.3): la presa
      sola con el lobo es fácil y casi segura; cada testigo en el
@@ -224,8 +261,9 @@
   /* Carrera de cada noche (v0.8.5): casi todos los no-lobos vivos
      tienen que completar su tarea en un lugar esa misma noche
      para que el sabotaje intentado esa noche fracase. Dormir en
-     casa, fingir (lobos) o dejarla a medias suma 0; el fantasma
-     del pueblo que ya existía suma 1 si completa la suya. El
+     casa, fingir (lobos) o dejarla a medias suma 0; cada
+     fantasma que ya existía suma 1 si completa su tarea difícil
+     esa noche. El
      progreso no se acumula: cada noche empieza en 0 y el objetivo
      se recalcula con los no-lobos vivos al caer la noche. Solo
      puede fallar (o quedarse en casa) uno. */
@@ -241,18 +279,37 @@
   /* desc: explicación completa (ventana del sabotaje de hoy y
      elección de la manada). effect: frase corta que el amanecer
      muestra en pantalla y dice la voz misteriosa tras nombrar el
-     sabotaje aplicado (clips sabotaje-<id>-efecto). */
+     sabotaje aplicado (clips sabotaje-<id>-efecto).
+     Sin pistas, los mismos nombres hacen cosas simples y duras:
+     faroles ciega las sospechas, mercado quita la defensa y
+     campana sigue dejando 10 segundos. */
   var SABOTAGES = [
     { id: "faroles", name: "Apagar faroles", icon: "farol",
       desc: "Hoy las pistas son más borrosas. La autopsia sigue clara.",
-      effect: "Las pistas de hoy serán más débiles." },
+      effect: "Las pistas de hoy serán más débiles.",
+      descNoClues: "Hoy nadie ve las sospechas de los demás. Cada uno marca en la oscuridad y el resultado se conoce al acusar.",
+      effectNoClues: "Hoy nadie verá las sospechas de los demás." },
     { id: "mercado", name: "Cerrar mercado", icon: "mercado",
       desc: "Hoy no hay pistas ni Ver pistas: directo a sospechar y acusar.",
-      effect: "Hoy no habrá pistas." },
+      effect: "Hoy no habrá pistas.",
+      descNoClues: "Hoy no hay defensa. El acusado no puede hablar y se pasa directo a votar.",
+      effectNoClues: "Hoy el acusado no podrá defenderse." },
     { id: "campana", name: "Campana falsa", icon: "campana",
       desc: "Hoy solo hay 10 segundos para sospechar y acusar.",
-      effect: "Tendréis muy poco tiempo para acusar." }
+      effect: "Tendréis muy poco tiempo para acusar.",
+      descNoClues: "Hoy solo hay 10 segundos para sospechar y acusar.",
+      effectNoClues: "Tendréis muy poco tiempo para acusar." }
   ];
+  function sabotageFor(id, cluesEnabled) {
+    var sab = SABOTAGES.filter(function (s) { return s.id === id; })[0];
+    if (!sab) return null;
+    if (cluesEnabled !== false) return sab;
+    return {
+      id: sab.id, name: sab.name, icon: sab.icon,
+      desc: sab.descNoClues || sab.desc,
+      effect: sab.effectNoClues || sab.effect
+    };
+  }
 
   /* Investigación diurna: ya no se elige tipo de pista. Cada vivo
      recibe una pista según dónde estuvo y qué pasó cerca; solo
@@ -265,25 +322,71 @@
       desc: "En vez de tu pista, sabrás si era lobo o pueblo. Con 2 autopsias, su identidad se abre." }
   ];
 
-  /* Consejo de fantasmas: predicciones con puntos y rachas. Los
-     puntos de cada acierto cargan entre todos la campana del más
-     allá; llena, si la mayoría de fantasmas la toca de día, el
-     pueblo ve una pista verdadera y la carga se vacía, pudiendo
-     volver a cargarse en la misma partida. El umbral crece con
-     el tamaño de la partida (más fantasmas, más aciertos): con
-     aciertos normales suena una vez hacia mitad de partida, no
-     cada día, y en partidas largas puede llegar a sonar otra. */
-  function ghostBellGoalFor(playerCount) {
-    var n = Math.max(0, Math.floor(playerCount || 0));
-    if (n <= 6) return 4;
-    if (n <= 9) return 6;
-    return 8;
+  /* Fantasmas (v0.13.0): de noche hacen una tarea como las de
+     los vivos, pero con un objetivo claramente mayor (los
+     objetivos duros viven en minigames.js, GHOST_GOALS); si la
+     completan, suma 1 al progreso del pueblo de esa noche. No
+     saben quién es quién, no reciben pistas y nunca dan el listo
+     ni bloquean una fase: si no la terminan, simplemente no
+     suma. De día susurran a una sola persona viva por ronda. */
+
+  /* Explicación al empezar: frases cortas que la voz misteriosa
+     dice antes del reparto (clips intro-* en narration.js, con el
+     mismo texto, frase a frase) y que se leen en pantalla. Se
+     adapta al modo elegido en la sala: en el mapa habla de
+     lugares, tareas y sabotaje; en clásico, nada de eso, solo
+     lobos escondidos, poderes en silencio y susurros. La frase
+     del amanecer solo promete pistas en el modo mapa con la
+     opción activada: en clásico no hay fase de pistas, así que
+     siempre usa la frase sin pistas aunque el ajuste conservado
+     para el mapa siga activado. */
+  function introLines(cluesEnabled, valleVivo) {
+    var dawn = valleVivo === false || cluesEnabled === false
+      ? "Al amanecer, debatid con lo que habéis visto... y acusad."
+      : "Al amanecer habrá pistas. Mostradlas por turnos, " +
+        "debatid... y acusad.";
+    if (valleVivo === false) {
+      return [
+        "Bienvenidos a Wolf Valley. Jugáis al modo clásico: entre " +
+          "vosotros se esconden los lobos, y nadie debe saber tu rol.",
+        "Cada noche, en silencio, los lobos elegirán a su presa y " +
+          "los roles especiales usarán su poder.",
+        dawn,
+        "El acusado se defenderá y el pueblo votará. Quien caiga " +
+          "tendrá últimas palabras.",
+        "Los fantasmas seguirán susurrando a los vivos. Si caen " +
+          "todos los lobos, gana el pueblo. Si los lobos igualan " +
+          "al pueblo... ganan ellos."
+      ];
+    }
+    return [
+      "Bienvenidos a Wolf Valley. Entre vosotros se esconden los " +
+        "lobos. Nadie debe saber tu rol.",
+      "Cada noche elegiréis dónde ir... o dormir en casa, a " +
+        "salvo. Los lobos solo pueden cazar donde estén.",
+      "Completad las tareas del valle. Si el pueblo cumple, el " +
+        "sabotaje de los lobos fracasará.",
+      dawn,
+      "El acusado se defenderá y el pueblo votará. Quien caiga " +
+        "tendrá últimas palabras.",
+      "Los fantasmas seguirán ayudando con tareas difíciles y " +
+        "susurros. Si caen todos los lobos, gana el pueblo. Si " +
+        "los lobos igualan al pueblo... ganan ellos."
+    ];
   }
-  var GHOST_BELL_TEXT =
-    "Campana del más allá: vuestros aciertos la cargan entre " +
-    "todos. Llena, si la mayoría la toca de día, el pueblo verá " +
-    "una pista verdadera. Al sonar se vacía y puede volver a " +
-    "cargarse.";
+
+  /* Clips de la explicación, en el mismo orden que introLines:
+     una frase por clip. narration.js traduce el anuncio del
+     motor a esta misma secuencia y app.js la precarga. */
+  function introClipIds(cluesEnabled, valleVivo) {
+    var dawn = valleVivo === false || cluesEnabled === false
+      ? "intro-sin-pistas" : "intro-pistas";
+    if (valleVivo === false)
+      return ["intro-clasico-1", "intro-clasico-2", dawn,
+              "intro-4", "intro-clasico-3"];
+    return ["intro-1", "intro-2", "intro-3", dawn,
+            "intro-4", "intro-5"];
+  }
 
   /* Susurros de los fantasmas: frases cerradas, sin filtrar roles. */
   var WHISPERS = ["Cuidado", "No confíes", "Confía", "Mira a tu lado"];
@@ -318,6 +421,7 @@
     MIN_PLAYERS: MIN_PLAYERS,
     MAX_PLAYERS: MAX_PLAYERS,
     ROLES: ROLES,
+    roleDescFor: roleDescFor,
     COMPOSITIONS: COMPOSITIONS,
     NIGHT_ORDER: NIGHT_ORDER,
     TIMERS: TIMERS,
@@ -326,13 +430,15 @@
     PLACES: PLACES,
     PUBLIC_PLACES: PUBLIC_PLACES,
     HUNT_STYLES: HUNT_STYLES,
+    huntStyleDescFor: huntStyleDescFor,
     HUNT_LEVELS: HUNT_LEVELS,
     huntDifficulty: huntDifficulty,
     taskGoalFor: taskGoalFor,
     SABOTAGES: SABOTAGES,
+    sabotageFor: sabotageFor,
     INVESTIGATIONS: INVESTIGATIONS,
-    GHOST_BELL_TEXT: GHOST_BELL_TEXT,
-    ghostBellGoalFor: ghostBellGoalFor,
+    introLines: introLines,
+    introClipIds: introClipIds,
     WHISPERS: WHISPERS,
     LAST_WORDS_TEXT_MAX: LAST_WORDS_TEXT_MAX,
     LAST_WORD_POWERS: LAST_WORD_POWERS,

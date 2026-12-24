@@ -223,6 +223,9 @@
 .switch-input:focus-visible {
   outline: 3px solid var(--accent); outline-offset: 2px;
 }
+.switch-row-disabled { cursor: not-allowed; }
+.switch-row-disabled .switch-copy { opacity: 0.72; }
+.switch-input:disabled { cursor: not-allowed; opacity: 0.55; }
 .switch-ui { display: none; }
 .setting-select-row, .setting-info-row { cursor: default; }
 .setting-select {

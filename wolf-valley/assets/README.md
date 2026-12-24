@@ -1,4 +1,4 @@
-# Wolf Valley — El juego del lobo · v0.11.6
+# Wolf Valley — El juego del lobo · v0.13.2
 
 Jugar: https://rbosmediano.github.io/wolf-valley/
 
@@ -23,8 +23,8 @@ y el reparto no tiene temporizador: cada uno mira su carta de abajo
 cuando están todos, suena la
 cuenta atrás grabada antes de que caiga la noche. El anfitrión elige
 ritmo Tranquilo / Normal / Rápido. Todos los anuncios públicos
-tienen clip grabado (87 en total, incluida la pregunta de dónde
-ir al caer la noche en modo mapa).
+tienen clip grabado (99 en total, incluida la pregunta de dónde
+ir al caer la noche en modo mapa y la explicación al empezar).
 
 ## «No todos duermen» (modo principal) y botón Listo
 
@@ -69,6 +69,43 @@ muerte termina la partida no hay últimas palabras).
 El acusado habla **sin temporizador**: solo él tiene botón «Listo»
 para terminar; los demás ven que está hablando.
 
+**«Pistas e investigación» (v0.12.0):** opción de sala activada por
+defecto y solo aplicable al modo mapa. En clásico queda bloqueada
+con el aviso de que no se aplica, sin perder su valor al volver al
+mapa. Activada, todo como hasta ahora: pistas personales,
+investigación, autopsia y pruebas por turnos; Apagar faroles
+debilita las pistas y Cerrar mercado salta Ver pistas. Desactivada
+no hay pistas, ni investigación, ni autopsia, ni ronda de pruebas
+en toda la partida: del amanecer se pasa a sospechar y acusar, la
+identidad sellada se abre sola al amanecer siguiente y la Vidente
+solo aprende identidad, nunca rastro. Los sabotajes se llaman
+igual pero hacen cosas simples y distintas: Apagar faroles oculta
+las sospechas de los demás mientras se acusa (cada uno marca en la
+oscuridad y el resultado se conoce al cerrarse la acusación),
+Cerrar mercado quita la defensa (el acusado no habla y se pasa
+directo a votar) y Campana falsa deja 10 segundos para acusar.
+El efecto de cada sabotaje se dice también con la voz misteriosa
+al amanecer, con y sin pistas.
+
+**«Explicación al empezar» (v0.13.0, por modo desde v0.13.1,
+coherencia clásica en v0.13.2):**
+opción de sala activada por defecto. Antes del reparto, el
+dispositivo del narrador reproduce el resumen grabado con la voz
+misteriosa y el texto se lee en pantalla en todos los
+dispositivos, frase a frase igual que el audio. Se adapta al
+modo elegido en la sala: en el mapa, seis frases (lugares,
+tareas y sabotaje); en clásico, cinco (sin mapa, lugares,
+tareas ni sabotajes: lobos escondidos, poderes en silencio y
+susurros de fantasma). Solo en el mapa cambia la frase del
+amanecer según haya pistas o no; en clásico siempre dice
+«Al amanecer, debatid con lo que habéis visto... y acusad» y
+suena `intro-sin-pistas`, aunque la opción conservada para el
+mapa esté activada. «Cómo jugar» también distingue los dos
+modos sin mezclar reglas y en clásico no menciona pistas. El
+anfitrión puede saltarla
+con su botón; desactivada, la partida empieza en el reparto
+como siempre.
+
 - **Medianoche, el mapa (~45 s):** mapa ilustrado sin rejilla de
   personas. Cada uno elige **dormir en casa** (seguro: ningún lobo
   caza en casas; no suma tarea) o ir a un lugar —Plaza, Pozo,
@@ -82,16 +119,17 @@ para terminar; los demás ven que está hablando.
   el sabotaje elegido queda destacado en su pantalla durante el
   minijuego; al pueblo no le llega hasta el amanecer). Aldeano y
   Cazador ya no vigilan a nadie. **Los
-  muertos no eligen dónde ir:** ven la misma carcasa nocturna, sin
-  mapa, lugar ni minijuego de dormir. Forman el consejo de
-  fantasmas: predicen en secreto quién morirá esa noche y quién
-  será votado de día (puntos y rachas; al final, el fantasma que
-  más sabía), susurran una vez al día y, una vez por partida, si
-  la mayoría toca la campana del más allá durante el día, el
-  pueblo ve una pista verdadera. Nunca dan el listo ni bloquean
-  fases. Su pantalla es una pregunta («¿Quién morirá esta
-  noche?» / «¿Quién será votado hoy?») con tarjetas de personas,
-  puntos discretos y la campana como botón claro. Confirmación
+  fantasmas eligen lugar en el mismo mapa** (no duermen en casa)
+  y hacen una tarea como las de los vivos, pero mucho más
+  difícil (objetivo claramente mayor, misma carcasa y título):
+  si la completan, suma 1 al progreso del pueblo de esa noche;
+  si no, simplemente no suma. No saben quién es quién: ninguna
+  vista de muerto muestra roles ajenos, pistas ni identidad
+  sellada. Nunca dan el listo ni bloquean fases: la noche
+  avanza cuando confirman los vivos. De día susurran a una sola
+  persona viva por ronda, con las frases de siempre. Sin
+  predicciones, sin puntos y sin campana: la pantalla final es
+  jugadores y roles. Confirmación
   manteniendo el dedo sobre la luna.
 - **Minijuego (sin duración fija):** misma carcasa para todos y un
   objetivo claro completable en unos **15-25 s** (dormir incluido).
@@ -101,11 +139,16 @@ para terminar; los demás ven que está hablando.
   báscula, manzanas podridas, cajas; Iglesia: velas, campana,
   vidrieras, incensario; Molino: rueda, sacos, piedras, muela) y
   la rotación evita repetir el de anoche a la misma persona.
+  La tarea del fantasma es la misma familia con objetivo
+  claramente mayor (`GHOST_GOALS` en minigames.js, en torno a
+  vez y media o más; los bots fantasma completan el 45 % frente
+  al 82 % de los vivos).
   Completar es completar, sin rondas extra: al llegar al objetivo
   aparece enseguida el botón grande **«Tarea terminada»**; al
   tocarlo, espera tranquila e igual para todos con «X de Y listos»
-  (sin nombres) y, cuando todos estén listos, el juego sigue al
-  instante, sin esperar a ningún reloj. Sin puntos: solo la barra
+  (sin nombres, Y = vivos) y, cuando todos los vivos estén
+  listos, el juego sigue al instante, sin esperar a ningún
+  reloj ni al fantasma. Sin puntos: solo la barra
   del objetivo. Tope de seguridad: a los 45 s la tarea de quien no haya
   completado se da por terminada tal como está y le aparece el
   mismo botón; si tras 8 s de gracia no lo toca, se avanza igual
@@ -116,9 +159,10 @@ para terminar; los demás ven que está hablando.
 - **Carrera de tareas (v0.8.5):** cada noche, casi todos los
   no-lobos vivos tienen que completar su tarea en un lugar **esa
   misma noche** para que el sabotaje intentado esa noche fracase.
-  Cada tarea completada suma **1**; dormir en casa, dejarla a
-  medias o el lobo fingiendo suma **0**; los muertos tampoco
-  suman. El progreso
+  Cada tarea completada suma **1**, también la difícil de cada
+  fantasma si la termina antes de que cierre la noche; dormir
+  en casa, dejarla a medias o el lobo vivo fingiendo suma **0**.
+  El progreso
   **no se acumula**: cada noche empieza en 0 y el objetivo se
   recalcula con los no-lobos vivos al caer la noche
   (`config.taskGoalFor`: no-lobos vivos menos 1, mínimo 2; 2 con 3
@@ -257,7 +301,7 @@ assets/
                             muerte cinematográfica y hoja del
                             anfitrión. Sin scroll fuera de ventanas.
   audio/
-    narration/              87 clips MP3 mono de la narración grabada:
+    narration/              99 clips MP3 mono de la narración grabada:
                             bienvenida, roles, cuenta atrás, noches
                             1–12 y genérica, mapa nocturno,
                             despertar/dormir de cada rol (solo modo
@@ -270,9 +314,12 @@ assets/
                             no todos duermen, elegís dónde iréis,
                             casi-ataque, caza
                             fallida, testigo, interrogatorio, debate,
-                            votación, Cazador, finales y prueba de voz.
+                            votación, Cazador, finales, prueba de voz
+                            y la explicación al empezar (intro-*,
+                            con variante de modo mapa/clásico y
+                            con/sin pistas).
                             Sin nombres de jugadores.
-    narration-data/         Los mismos 87 clips, uno por archivo
+    narration-data/         Los mismos 99 clips, uno por archivo
                             .js codificado en base64: es lo que el
                             navegador del anfitrión descarga y
                             decodifica para reproducir (los

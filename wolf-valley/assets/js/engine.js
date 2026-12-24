@@ -13,12 +13,14 @@
    los vivos (dormir, una de las cuatro tareas del lugar o caza del
    lobo) y, solo si dos o más lobos cazan bien a personas
    distintas, una votación privada de la manada para elegir qué
-   presa cae—. Los muertos no eligen lugar ni juegan a dormir:
-   forman el consejo de fantasmas, predicen en secreto quién
-   morirá de noche y quién será votado de día (puntos y rachas),
-   susurran una vez al día y sus aciertos cargan entre todos la
-   campana del más allá: llena, pueden tocarla para revelar una
-   pista verdadera, y al sonar se vacía y puede recargarse. Caza solo a quien esté en tu lugar y con dificultad
+   presa cae—. Los fantasmas eligen un lugar en el mismo mapa y
+   hacen una tarea como las de los vivos, pero mucho más difícil:
+   si la completan, suma 1 al progreso del pueblo de esa noche.
+   No saben quién es quién, no reciben pistas ni identidad sellada
+   y nunca dan el listo ni bloquean una fase: la noche avanza
+   cuando los vivos confirman, y si el fantasma no termina su
+   tarea, simplemente no suma. De día susurran a una sola persona
+   viva por ronda. Caza solo a quien esté en tu lugar y con dificultad
    según la situación (presa sola fácil; testigos y estilo brutal
    la endurecen), carrera de tareas cada noche (casi todos los
    no-lobos vivos tienen que completar su tarea en un lugar esa
@@ -39,7 +41,23 @@
    «Listo» (state.gate) queda para las fases de lectura y solo
    incluye a los vivos: los muertos nunca dan el listo a nada ni
    bloquean ninguna fase.
-   Modo clásico: noche secuencial por roles, como siempre. */
+   Opción de sala «Pistas e investigación»
+   (settings.cluesEnabled, activada por defecto): desactivada no
+   hay pistas personales, ni investigación, ni autopsia, ni ronda
+   de pruebas; del amanecer se pasa a sospechar y acusar y la
+   identidad sellada se abre sola al amanecer siguiente. La
+   Vidente solo aprende identidad y los sabotajes cambian de
+   efecto (config.sabotageFor): faroles ciega las sospechas y
+   mercado quita la defensa.
+   Opción de sala «Explicación al empezar»
+   (settings.introEnabled, activada por defecto): antes del
+   reparto, fase «intro» con el resumen grabado
+   en frases cortas, adaptado al modo elegido en la sala (en
+   clásico, sin mapa, lugares, tareas ni sabotajes) y a si hay
+   pistas o no; el anfitrión puede saltarla y, al terminar,
+   se reparte como siempre. Desactivada, se empieza en el reparto.
+   Modo clásico: noche secuencial por roles, como siempre; los
+   fantasmas solo susurran de día (no hay tareas ni progreso). */
 (function (global) {
   "use strict";
   var config = (typeof module !== "undefined" && module.exports)
@@ -185,6 +203,16 @@
     return checkWinnerCounts(wolves, others);
   }
   function valle(state) { return state.settings.valleVivo; }
+  /* «Pistas e investigación»: activada por defecto; solo se apaga
+     si la sala lo eligió así al crear la partida. */
+  function cluesOn(state) {
+    return !state.settings || state.settings.cluesEnabled !== false;
+  }
+  /* «Explicación al empezar»: activada por defecto; suena antes
+     del reparto en cualquier modo si la sala la deja activada. */
+  function introOn(state) {
+    return !state.settings || state.settings.introEnabled !== false;
+  }
   function placeMeta(id) {
     return config.PLACES.filter(function (p) { return p.id === id; })[0] || null;
   }
@@ -198,6 +226,25 @@
   }
   function sabotageMeta(id) {
     return config.SABOTAGES.filter(function (s) { return s.id === id; })[0] || null;
+  }
+  /* El sabotaje tal como actúa en esta partida: mismos nombres,
+     efecto según haya pistas o no. */
+  function sabotageMetaFor(state, id) {
+    return config.sabotageFor(id, cluesOn(state));
+  }
+  /* Faroles sin pistas: nadie ve las sospechas de los demás
+     mientras se marca y se acusa. Al cerrarse la acusación
+     (defensa o votación) el resultado ya se conoce. */
+  function suspicionsHidden(state) {
+    return valle(state) && !cluesOn(state) &&
+      state.sabotage.today === "faroles" &&
+      state.phase === "acusacion";
+  }
+  /* Mercado sin pistas: hoy no hay defensa. Aunque una persona
+     junte las acusaciones, no habla y se pasa directo a votar. */
+  function noDefenseToday(state) {
+    return valle(state) && !cluesOn(state) &&
+      state.sabotage.today === "mercado";
   }
 
   /* Sospechar es solo señalar a quién crees lobo: cada vivo tiene
@@ -218,189 +265,16 @@
     return state.blessed[playerId] === state.nightNumber;
   }
 
-  /* ---------- Consejo de fantasmas ----------
-     Los muertos no dan el listo ni bloquean fases. Predicen en
-     secreto quién morirá esa noche y quién será votado ese día
-     (también vale «Nadie»): acertar suma 2 puntos, y si la racha
-     sigue suma 3, luego 4… Fallar o no predecir rompe la racha.
-     Al final se ve el fantasma que más sabía. Cada punto ganado
-     carga además un medidor común: al llenarse (umbral según el
-     tamaño de la partida, config.ghostBellGoalFor), si la mayoría
-     de muertos toca la campana del más allá durante el día, el
-     pueblo ve una pista verdadera y ambigua, el medidor se vacía
-     y puede volver a cargarse. Los puntos individuales no se
-     gastan: siguen contando para el título final. */
-  function ghostBellGoal(state) {
-    return config.ghostBellGoalFor(state.players.length);
-  }
-  function ghostBellCharge(state) {
-    return state.ghostBell ? (state.ghostBell.charge || 0) : 0;
-  }
-  function ghostBellReady(state) {
-    return ghostBellCharge(state) >= ghostBellGoal(state);
-  }
-  function ghostScoreFor(state, playerId) {
-    if (!state.ghostScores[playerId])
-      state.ghostScores[playerId] = {
-        points: 0, streak: 0, bestStreak: 0, correct: 0, total: 0
-      };
-    return state.ghostScores[playerId];
-  }
-  function predictionFor(state, playerId, kind, day) {
-    return (state.predictions[playerId] || []).filter(function (x) {
-      return x.kind === kind && x.day === day;
-    })[0] || null;
-  }
-  function resolveGhostPredictions(state, kind, actualId, eligibleIds) {
-    var seen = {};
-    (eligibleIds || []).forEach(function (playerId) {
-      if (seen[playerId]) return;
-      seen[playerId] = true;
-      var ghost = playerById(state, playerId);
-      if (!ghost || ghost.alive) return;
-      var score = ghostScoreFor(state, playerId);
-      var entry = predictionFor(state, playerId, kind, state.nightNumber);
-      if (entry && entry.resolved) return;
-      var actualIds = Array.isArray(actualId)
-        ? actualId.filter(Boolean)
-        : (actualId ? [actualId] : []);
-      var actualNames = actualIds.map(function (id) {
-        var actual = playerById(state, id);
-        return actual ? actual.name : "";
-      }).filter(Boolean);
-      var correct = !!entry && (entry.targetId
-        ? actualIds.indexOf(entry.targetId) >= 0
-        : actualIds.length === 0);
-      var award = 0;
-      if (entry) {
-        score.total += 1;
-        entry.resolved = true;
-        entry.correct = correct;
-        entry.actualId = actualIds[0] || null;
-        entry.actualIds = actualIds.slice();
-      }
-      if (correct) {
-        score.streak += 1;
-        score.bestStreak = Math.max(score.bestStreak, score.streak);
-        score.correct += 1;
-        award = 1 + score.streak; /* 2, 3, 4… según la racha */
-        score.points += award;
-        /* El acierto carga la campana común, sin pasar del umbral:
-           lo que sobra no se guarda para la siguiente carga. */
-        if (!state.ghostBell)
-          state.ghostBell = { charge: 0, votes: {}, day: 0, rings: 0 };
-        state.ghostBell.charge = Math.min(ghostBellGoal(state),
-          ghostBellCharge(state) + award);
-        if (entry) {
-          entry.points = award;
-          entry.streakAfter = score.streak;
-        }
-      } else {
-        score.streak = 0;
-        if (entry) {
-          entry.points = 0;
-          entry.streakAfter = 0;
-        }
-      }
-      var target = entry && entry.targetId
-        ? playerById(state, entry.targetId) : null;
-      state.ghostLastResult[playerId] = {
-        kind: kind, day: state.nightNumber, correct: correct,
-        missed: !entry, points: award, streak: score.streak,
-        targetId: entry ? entry.targetId : null,
-        targetName: entry ? (target ? target.name : "Nadie") : null,
-        actualId: actualIds[0] || null,
-        actualName: actualNames.length ? actualNames.join(" y ") : "Nadie"
-      };
-    });
-  }
-  function ghostRanking(state) {
-    var ids = {};
-    Object.keys(state.ghostScores || {}).forEach(function (id) {
-      ids[id] = true;
-    });
-    Object.keys(state.predictions || {}).forEach(function (id) {
-      ids[id] = true;
-    });
-    return Object.keys(ids).map(function (playerId) {
-      var ghost = playerById(state, playerId);
-      var score = ghostScoreFor(state, playerId);
-      var picks = (state.predictions[playerId] || []).map(function (x) {
-        var target = x.targetId ? playerById(state, x.targetId) : null;
-        var actualNames = (x.actualIds || (x.actualId ? [x.actualId] : []))
-          .map(function (id) {
-            var actual = playerById(state, id);
-            return actual ? actual.name : "";
-          }).filter(Boolean);
-        return {
-          kind: x.kind, day: x.day,
-          targetId: x.targetId || null,
-          targetName: target ? target.name : "Nadie",
-          actualId: x.actualId || null,
-          actualName: x.resolved
-            ? (actualNames.length ? actualNames.join(" y ") : "Nadie") : null,
-          correct: !!x.correct, resolved: !!x.resolved,
-          points: x.points || 0
-        };
-      });
-      return {
-        playerId: playerId, name: ghost ? ghost.name : "",
-        points: score.points, streak: score.streak,
-        bestStreak: score.bestStreak, correct: score.correct,
-        total: score.total, picks: picks
-      };
-    }).filter(function (g) { return g.total > 0; })
-      .sort(function (a, b) {
-        return b.points - a.points || b.correct - a.correct ||
-          b.bestStreak - a.bestStreak ||
-          a.name.localeCompare(b.name);
-      });
-  }
-  function ghostBellNeeded(state) {
-    var dead = state.players.filter(function (p) { return !p.alive; }).length;
-    return dead ? Math.floor(dead / 2) + 1 : 0;
-  }
-  function ghostClueText(state, rng) {
-    rng = rng || Math.random;
-    var hunt = state.huntInfo;
-    if (hunt && hunt.attempts && hunt.attempts.length && hunt.wolfZone) {
-      var decoy = otherZone(rng, [hunt.wolfZone, hunt.place]);
-      var pair = shuffle([hunt.wolfZone, decoy], rng);
-      if (hunt.wolfZone === hunt.place)
-        return "Huellas alrededor de " + placeName(hunt.place) +
-          ": el rastro se pierde entre sus casas o camino de " +
-          placeName(decoy) + ".";
-      return "Huellas entre " + placeName(hunt.place) +
-        " y las casas de " + placeName(pair[0]) + " o de " +
-        placeName(pair[1]) + ".";
-    }
-    if (hunt && hunt.poisonVictimId)
-      return "La muerte olía a hierbas amargas: no fue una caza.";
-    var wolf = aliveWolves(state)[0] ||
-      state.players.filter(function (p) { return p.role === "lobo"; })[0];
-    if (!wolf) return "La campana suena, pero el valle guarda silencio.";
-    var zone = valle(state) ? wolf.home : wolf.zone;
-    var other = valle(state) ? otherZone(rng, [zone])
-      : (config.ZONES.filter(function (z) { return z.id !== zone; })[0] || {}).id;
-    var zones = shuffle([zone, other], rng);
-    return "Alguien que vive cerca de " + zoneName(zones[0]) +
-      " o de " + zoneName(zones[1]) + " esconde colmillos.";
-  }
-  function triggerGhostBell(state, events, rng) {
-    if (!state.ghostBell || !ghostBellReady(state)) return false;
-    /* Al sonar se vacía entera: la siguiente pista hay que
-       volver a cargarla con aciertos. */
-    state.ghostBell.charge = 0;
-    state.ghostBell.rings = (state.ghostBell.rings || 0) + 1;
-    state.ghostBell.votes = {};
-    state.ghostClue = {
-      day: state.nightNumber, text: ghostClueText(state, rng)
-    };
+  /* Reparto: sin nombrar roles ni casas aquí; cada carta está
+     boca abajo y solo se abre mientras su dueño la mantiene. */
+  function startReveal(state, events) {
+    state.phase = "reveal";
     announce(state, events,
-      "La campana del más allá suena. " +
-      state.ghostClue.text,
-      "ghost-bell", { ghostBell: true });
-    return true;
+      "La partida comienza en Wolf Valley. Sois " +
+      state.players.length +
+      " jugadores. Mantened el dedo sobre vuestra carta para verla; " +
+      "al soltar se tapa. Después, tocad «Entendido». Sin prisa.",
+      "start");
   }
 
   function createMatch(seats, settings, rng) {
@@ -425,7 +299,7 @@
     var nonWolves = seats.length - (comp.lobo || 0);
     var state = {
       phase: "reveal",
-      /* reveal|countdown|night|dawn|cinematic|lastwords|revealcard|
+      /* intro|reveal|countdown|night|dawn|cinematic|lastwords|revealcard|
          investigate|resultado|pruebas|debate|acusacion|
          interrogation|vote|runoff|verdict|hunter|over */
       nightNumber: 1,
@@ -492,13 +366,8 @@
       gate: null,            /* puerta Listo: {phase, ready, required} */
       gateSeq: 0,
       interrogationId: null,
-      whispersUsed: {},
-      whisperInbox: {},
-      predictions: {},      /* fantasma -> [{kind, day, targetId}] en secreto */
-      ghostScores: {},      /* fantasma -> puntos, racha y aciertos */
-      ghostLastResult: {},  /* fantasma -> último acierto o fallo */
-      ghostBell: { charge: 0, votes: {}, day: 0, rings: 0 },
-      ghostClue: null,      /* pista pública de la campana, si sonó hoy */
+      whispersUsed: {},     /* fantasma -> ronda en que ya susurró */
+      whisperInbox: {},     /* vivo -> susurros recibidos hoy */
       lastWordsId: null, lastWords: null,
       /* Texto escrito que el narrador está leyendo en alto antes
          de revelar la carta y la acción: {playerId,name,text,seq}. */
@@ -507,18 +376,24 @@
       settings: {
         debateSeconds: (settings && settings.debateSeconds) || config.TIMERS.debateDefault,
         valleVivo: !settings || settings.valleVivo !== false,
+        cluesEnabled: !settings || settings.cluesEnabled !== false,
+        introEnabled: !settings || settings.introEnabled !== false,
         pace: paceId
       }
     };
     var events = [];
-    /* Sin nombrar roles ni casas aquí: en el reparto cada carta
-       está boca abajo y solo se abre mientras su dueño la
-       mantiene. El reparto de roles ya se vio en el lobby. */
-    announce(state, events,
-      "La partida comienza en Wolf Valley. Sois " + seats.length +
-      " jugadores. Mantened el dedo sobre vuestra carta para verla; " +
-      "al soltar se tapa. Después, tocad «Entendido». Sin prisa.",
-      "start");
+    if (introOn(state)) {
+      /* Explicación antes del reparto: nadie mira su carta
+         mientras escucha y el resumen no revela nada. Al acabar
+         (o al saltarla el anfitrión) se pasa al reparto. */
+      state.phase = "intro";
+      announce(state, events,
+        config.introLines(cluesOn(state), valle(state)).join(" "),
+        "intro", { cluesEnabled: cluesOn(state),
+                   valleVivo: valle(state) });
+    } else {
+      startReveal(state, events);
+    }
     return { state: state, events: events };
   }
 
@@ -553,12 +428,6 @@
     state.evidence = {};
     state.investigation = null;
     state.huntInfo = null;
-    state.ghostClue = null;
-    if (state.ghostBell) {
-      /* Los toques son de cada día; la carga sí se guarda. */
-      state.ghostBell.votes = {};
-      state.ghostBell.day = state.nightNumber;
-    }
     state.sabotage.attempted = null;
     state.sabotage.today = null;
     state.sabotage.blocked = null;
@@ -599,16 +468,13 @@
       state.night.victimConfirmed = {};
       state.night.taskKinds = {}; /* jugador -> minijuego asignado */
       state.night.witchSaveDecision = false;
-      /* Los muertos no eligen dónde ir ni dan el listo a nada:
-         quedan confirmados desde el principio y la noche nunca
-         les espera. Su pantalla es el consejo de fantasmas:
-         predecir quién morirá esta noche, sin lugar ni minijuego. */
+      /* Los fantasmas eligen lugar en el mismo mapa que los vivos
+         para hacer su tarea difícil, pero no dan el listo a nada:
+         la noche avanza cuando confirman los vivos, les esperen o
+         no. Si no eligen, al cerrar el mapa se les asigna un
+         lugar; su destino no les hace presa ni testigo de nada. */
       state.players.forEach(function (p) {
-        if (!p.alive) {
-          state.night.destinations[p.id] = "casa";
-          state.night.options[p.id] = "espera";
-          state.night.confirmed[p.id] = true;
-        }
+        if (!p.alive) state.night.options[p.id] = "espera";
       });
       /* El texto sigue a los clips: «Elegid dónde iréis…» solo la
          primera noche; las demás terminan en «…pero no todos». */
@@ -714,13 +580,16 @@
   }
 
   /* Paso 2, el minijuego: destinos cerrados. Quien no eligió duerme
-     en casa, salvo los lobos: un lobo que no eligió sale a un lugar
-     del valle, porque los lobos no duermen en casa. Todos juegan a
-     la vez: dormir, la tarea de su lugar o, si es lobo y hay presa
-     en su lugar, la caza. Cada objetivo se completa en unos
-     15-25 s; al completarlo aparece «Tarea terminada» y, cuando
-     todos lo han tocado, la noche sigue al instante. El reloj solo
-     es un tope de seguridad para que nadie bloquee la noche. */
+     en casa, salvo los lobos y los fantasmas: un lobo que no
+     eligió sale a un lugar del valle, porque los lobos no duermen
+     en casa, y a un fantasma sin lugar se le asigna uno para su
+     tarea difícil. Todos juegan a la vez: dormir, la tarea de su
+     lugar (la del fantasma, con objetivo mucho mayor) o, si es
+     lobo y hay presa en su lugar, la caza. Cada objetivo de vivo
+     se completa en unos 15-25 s; al completarlo aparece «Tarea
+     terminada» y, cuando todos los vivos lo han tocado, la noche
+     sigue al instante, haya terminado el fantasma o no. El reloj
+     solo es un tope de seguridad para que nadie bloquee la noche. */
   function startGameRound(state, events, rng) {
     rng = rng || Math.random;
     var night = state.night;
@@ -728,13 +597,15 @@
     night.gameCapReached = false;
     state.players.forEach(function (p) {
       if (!p.alive) {
-        night.destinations[p.id] = "casa";
         night.options[p.id] = "espera";
-        /* Sin listo, sin lugar y sin minijuego de dormir: predice
-           en secreto y la noche nunca le espera. */
-        night.confirmedGame[p.id] = true;
-        night.minigames[p.id] = { kind: "espera", place: "casa",
-          success: false, score: 0, ghost: true };
+        /* Tarea difícil en un lugar público: el que eligió en el
+           mapa o, si no eligió (o marcó casa), uno al azar. No
+           queda confirmado: juega como los demás, pero la noche
+           nunca le espera. */
+        if (!night.destinations[p.id] ||
+            night.destinations[p.id] === "casa")
+          night.destinations[p.id] = config.PUBLIC_PLACES[
+            Math.floor(rng() * config.PUBLIC_PLACES.length)].id;
       } else if (!night.destinations[p.id] ||
           (p.role === "lobo" && night.destinations[p.id] === "casa")) {
         night.destinations[p.id] = p.role === "lobo"
@@ -777,10 +648,11 @@
      solo acierto, esa es la presa. Después amanece enseguida. */
   function closeNightGames(state, events, rng) {
     var night = state.night;
-    /* Quien no tocó «Tarea terminada» (tope + gracia agotados, o el
-       anfitrión forzó el avance) queda como no completado: nadie
-       bloquea la noche. Un lobo con presa marcada cuenta como caza
-       fallida, igual que abajo. */
+    /* Quien no tocó «Tarea terminada» (tope + gracia agotados, los
+       vivos terminaron antes que el fantasma, o el anfitrión forzó
+       el avance) queda como no completado: nadie bloquea la noche
+       y la tarea difícil sin terminar simplemente no suma. Un lobo
+       con presa marcada cuenta como caza fallida, igual que abajo. */
     state.players.forEach(function (p) {
       if (night.confirmedGame[p.id]) return;
       var dest = night.destinations[p.id] || "casa";
@@ -843,8 +715,7 @@
     night.victimOptions = options;
     if (options.length >= 2) {
       /* Elección privada de la manada. No se anuncia nada: para el
-         resto es una espera más de la noche, con la misma carcasa.
-         Los muertos pueden seguir prediciendo quién caerá. */
+         resto es una espera más de la noche, con la misma carcasa. */
       night.round = 3;
       night.victimVotes = {};
       night.victimConfirmed = {};
@@ -878,7 +749,9 @@
     var target = playerById(state, night.choices[seer.id]);
     if (!target) return;
     night.seerTarget = target.id;
-    night.seerType = night.options[seer.id] === "rastro"
+    /* Sin pistas, la Vidente solo aprende identidad, nunca rastro. */
+    night.seerType = cluesOn(state) &&
+        night.options[seer.id] === "rastro"
       ? "rastro" : "identidad";
     night.seerResult = night.seerType === "rastro"
       ? (night.destinations[target.id] || "casa")
@@ -986,19 +859,20 @@
     }
     /* Carrera de esta noche. Primero se cuentan solo las tareas
        de esta noche: cada tarea completada en un lugar por un
-       no-lobo vivo suma 1. Dormir en casa, dejarla a medias o
-       fallarla suma 0; el lobo que finge tarea suma 0. Los muertos
-       no salen ni suman. Quien muere esta noche cuenta como vivo,
+       no-lobo vivo suma 1, y cada fantasma que completó su tarea
+       difícil antes de que cerrara la noche suma 1. Dormir en
+       casa, dejarla a medias o fallarla suma 0; el lobo vivo que
+       finge tarea suma 0. Quien muere esta noche cuenta como vivo,
        porque hizo su tarea antes de caer. Nada se acumula de noches
        anteriores: progress se sustituye, no se suma. */
     var tonightDone = 0;
     state.players.forEach(function (p) {
-      if (p.role === "lobo") return;
+      if (p.alive && p.role === "lobo") return;
       var dest = night.destinations[p.id];
-      if (dest === "casa") return;
+      if (!dest || dest === "casa") return;
       var game = night.minigames[p.id];
       if (!game || game.kind !== "tarea" || !game.success) return;
-      if (p.alive) tonightDone += 1;
+      tonightDone += 1;
     });
     state.tasks.progress = tonightDone;
     state.tasks.lastNight = state.nightNumber;
@@ -1027,11 +901,16 @@
 
   function maybeAdvanceNight(state, events, rng) {
     var night = state.night;
-    /* En cuanto todos confirman, se sigue al instante: del mapa al
-       minijuego y del minijuego directo al amanecer. */
+    /* En cuanto confirman todos los vivos, se sigue al instante:
+       del mapa al minijuego y del minijuego directo al amanecer.
+       Los fantasmas juegan su tarea difícil a la vez, pero nunca
+       bloquean: si no han confirmado, su elección vale igual en
+       el mapa y su tarea sin terminar simplemente no suma. */
     var confirmed = night.round === 1 ? night.confirmed
       : night.confirmedGame;
-    if (!state.players.every(function (p) { return confirmed[p.id]; }))
+    var alive = state.players.filter(function (p) { return p.alive; });
+    if (!alive.length ||
+        !alive.every(function (p) { return confirmed[p.id]; }))
       return false;
     if (night.round === 1) startGameRound(state, events, rng);
     else closeNightGames(state, events, rng);
@@ -1070,12 +949,7 @@
     var deaths = [];
     if (!valle(state)) {
       deaths = resolveNightDeaths(night);
-      var classicGhosts = state.players.filter(function (p) {
-        return !p.alive;
-      }).map(function (p) { return p.id; });
       killPlayers(state, deaths);
-      resolveGhostPredictions(state, "night",
-        deaths.map(function (d) { return d.id; }), classicGhosts);
       state.phase = "dawn";
       state.afterHunter = "debate";
       var classicText = deaths.length
@@ -1169,9 +1043,6 @@
       }).map(function (a) { return a.targetId; })
     } : null;
 
-    var ghostEligible = state.players.filter(function (p) {
-      return !p.alive;
-    }).map(function (p) { return p.id; });
     deaths.forEach(function (d) {
       var p = playerById(state, d.id);
       p.sealed = true;
@@ -1180,8 +1051,6 @@
     });
     killPlayers(state, deaths);
     state.hunterQueue = [];
-    resolveGhostPredictions(state, "night",
-      deaths.map(function (d) { return d.id; }), ghostEligible);
 
     /* Sin tarjetas de testigo al amanecer: cada vivo recibirá una
        sola pista personal en la investigación, según dónde estuvo
@@ -1203,9 +1072,12 @@
 
     state.phase = "dawn";
     /* Se investiga si hubo muerte o si una caza falló y dejó
-       pistas en el lugar. */
-    state.afterDeaths = (deaths.length ||
-      (state.huntInfo && state.huntInfo.failed))
+       pistas en el lugar. Sin pistas no hay investigación ni
+       autopsia: directo a sospechar y acusar, y la identidad
+       sellada se abre sola al amanecer siguiente. */
+    state.afterDeaths = cluesOn(state) &&
+        (deaths.length ||
+         (state.huntInfo && state.huntInfo.failed))
       ? "investigate" : "debate";
     state.deathQueue = deaths.map(function (d) {
       var p = playerById(state, d.id);
@@ -1220,9 +1092,9 @@
        con sus clips de tareas/sabotaje (narration.js) y el
        segundo con su clip de amanecer. */
     var sabToday = state.sabotage.today
-      ? sabotageMeta(state.sabotage.today) : null;
+      ? sabotageMetaFor(state, state.sabotage.today) : null;
     var sabBlocked = sabotageBlockedNow
-      ? sabotageMeta(state.sabotage.blocked) : null;
+      ? sabotageMetaFor(state, state.sabotage.blocked) : null;
     /* En pantalla: titular en grande, la explicación corta del
        efecto como subtítulo y el nombre del sabotaje en su chip
        (ui.js). El anuncio lleva nombre y efecto juntos para la
@@ -1292,7 +1164,8 @@
       "dawn-tasks", {
         tasksDone: tasksDoneNow,
         sabotage: state.sabotage.today,
-        sabotageBlocked: sabotageBlockedNow ? state.sabotage.blocked : null
+        sabotageBlocked: sabotageBlockedNow ? state.sabotage.blocked : null,
+        cluesEnabled: cluesOn(state)
       });
   }
 
@@ -1434,7 +1307,9 @@
     } else if (p.sealed) {
       announce(state, events,
         "Identidad sellada: la de " + p.name +
-        " se sabrá con 2 autopsias o mañana al amanecer.",
+        (cluesOn(state)
+          ? " se sabrá con 2 autopsias o mañana al amanecer."
+          : " se sabrá mañana al amanecer."),
         "sealed");
     } else {
       announce(state, events,
@@ -1458,12 +1333,20 @@
     /* Cerrar mercado aplicado: ese día el pueblo no tiene pistas.
        No hay investigación, ni resultado, ni Ver pistas: directo
        a sospechar y acusar, dicho claro en pantalla y con el clip
-       del mercado antes del de debate. La campana del más allá
-       sigue pudiendo revelar su pista (es sobrenatural, no del
-       mercado) y la identidad sellada se abre al amanecer
-       siguiente, como ya estaba previsto. Si las tareas frenaron
-       el sabotaje, today es null y hay pistas como siempre. */
-    if (valle(state) && state.sabotage.today === "mercado" &&
+       del mercado antes del de debate. La identidad sellada se
+       abre al amanecer siguiente, como ya estaba previsto. Si las
+       tareas frenaron el sabotaje, today es null y hay pistas
+       como siempre. */
+    if (valle(state) && !cluesOn(state) &&
+        (state.afterDeaths === "investigate" ||
+         state.afterDeaths === "debate")) {
+      /* Sin pistas: nada de investigación, autopsia ni ronda de
+         pruebas. Directo a sospechar y acusar; la identidad
+         sellada se abre sola al amanecer siguiente. */
+      state.investigation = null;
+      state.evidenceRound = null;
+      startDebate(state, events, prefix);
+    } else if (valle(state) && state.sabotage.today === "mercado" &&
         (state.afterDeaths === "investigate" ||
          state.afterDeaths === "debate")) {
       state.investigation = null;
@@ -1493,6 +1376,12 @@
   }
 
   function startInvestigation(state, events, prefix) {
+    if (!cluesOn(state)) {
+      /* Sin pistas no hay investigación ni autopsia. */
+      state.investigation = null;
+      startDebate(state, events, prefix);
+      return;
+    }
     state.phase = "investigate";
     state.investigation = { choices: {}, confirmed: {},
                             day: state.nightNumber };
@@ -1556,6 +1445,7 @@
     return shuffle([culprit, decoy], rng);
   }
   function personalClueFor(state, investigator, rng) {
+    if (!cluesOn(state)) return null; /* sin pistas, no hay pista */
     rng = rng || Math.random;
     var hunt = state.huntInfo || {};
     var attempts = hunt.attempts || [];
@@ -1707,9 +1597,9 @@
           return p.name + " era " + ROLES[p.role].name;
         }).join("; ") + ".", "unsealed");
     }
-    /* Resultado: cada uno lee su pista y toca «Listo». Sin reloj:
-       se sigue cuando estén todos los vivos. Los muertos predicen
-       y pueden tocar la campana; nunca dan el listo. */
+    /* Resultado: cada vivo lee su pista y toca «Listo». Sin reloj:
+       se sigue cuando estén todos los vivos. Los fantasmas no
+       reciben pista y nunca dan el listo. */
     state.phase = "resultado";
     openGate(state, aliveIds(state), {});
     announce(state, events, "Leed vuestra pista.", "resultado");
@@ -1896,7 +1786,14 @@
       "Hablad en persona. Marcad de quién sospecháis y acusad: " +
       "con dos acusaciones, esa persona se defenderá." +
       (state.sabotage.today === "campana"
-        ? " La campana falsa os deja solo 10 segundos." : "");
+        ? " La campana falsa os deja solo 10 segundos."
+        : !cluesOn(state) && state.sabotage.today === "faroles"
+          ? " Los faroles están apagados: nadie ve las sospechas " +
+            "de los demás."
+          : !cluesOn(state) && state.sabotage.today === "mercado"
+            ? " El mercado está cerrado: hoy no habrá defensa; " +
+              "directo a votar."
+            : "");
     var cursed = alivePlayers(state).filter(function (p) {
       return cursedToday(state, p.id);
     });
@@ -1917,6 +1814,14 @@
     if (tally.top.length === 1 && tally.best >= 2) {
       var accused = playerById(state, tally.top[0]);
       if (accused && accused.alive) {
+        if (noDefenseToday(state)) {
+          /* Cerrar mercado sin pistas: no hay defensa. El acusado
+             no puede hablar y se pasa directo a votar. */
+          startVote(state, events, null,
+            accused.name + " está acusado, pero el mercado está " +
+            "cerrado: hoy no hay defensa. Directo a votar. ");
+          return;
+        }
         state.phase = "interrogation";
         state.interrogationId = accused.id;
         announce(state, events,
@@ -1928,8 +1833,7 @@
     startVote(state, events, null);
   }
 
-  function startVote(state, events, candidates) {
-    if (state.ghostBell) state.ghostBell.votes = {};
+  function startVote(state, events, candidates, prefix) {
     state.votes = {};
     state.voteConfirmed = {};
     state.interrogationId = null;
@@ -1944,7 +1848,7 @@
       state.phase = "vote";
       state.runoffCandidates = null;
       announce(state, events,
-        "¿A quién votáis?",
+        (prefix || "") + "¿A quién votáis?",
         "vote");
     }
   }
@@ -1952,9 +1856,6 @@
   function resolveVote(state, events, rng) {
     var tally = tallyVotes(state.votes);
     if (!tally.top.length || (tally.tie && state.phase === "runoff")) {
-      resolveGhostPredictions(state, "day", [],
-        state.players.filter(function (p) { return !p.alive; })
-          .map(function (p) { return p.id; }));
       state.phase = "verdict";
       state.deathsLast = [];
       state.hunterQueue = [];
@@ -1972,11 +1873,7 @@
       return;
     }
     var victim = playerById(state, tally.top[0]);
-    var ghostEligible = state.players.filter(function (p) {
-      return !p.alive;
-    }).map(function (p) { return p.id; });
     killPlayers(state, [{ id: victim.id, cause: "votacion" }]);
-    resolveGhostPredictions(state, "day", victim.id, ghostEligible);
     if (valle(state)) {
       state.hunterQueue = [];
       state.afterDeaths = "night";
@@ -2042,8 +1939,10 @@
     var target = action.target ? playerById(state, action.target) : null;
 
     /* Puerta «Listo» abierta: el tiempo se acabó y ya no se puede
-       hacer nada más que tocar «Listo». */
-    if (state.gate && ["gateReady", "predict", "ghostBell"]
+       hacer nada más que tocar «Listo». El susurro del fantasma no
+       tapa el listo de nadie y sigue valiendo mientras el pueblo
+       debate o acusa. */
+    if (state.gate && ["gateReady", "whisper"]
         .indexOf(action.kind) < 0)
       return fail("El tiempo se acabó: ya no puedes hacer nada más. Toca «Listo».");
 
@@ -2193,24 +2092,33 @@
            directo. La presa del lobo aún no se elige: dependerá de
            quién vaya a su lugar. La manada vota aquí el sabotaje y
            la Bruja decide aquí si salvaría si atacan a alguien.
-           Los muertos no eligen lugar, opción ni persona: solo
-           confirman la espera camuflada. */
+           El fantasma elige un lugar público para su tarea difícil
+           en el mismo mapa: sin persona, sin sabotaje y sin dormir
+           en casa. Confirmar no bloquea a nadie: la ronda cierra
+           cuando confirman los vivos. */
         if (!me.alive) {
           if (action.destination !== undefined &&
-              action.destination !== "casa")
-            return fail("Los muertos no eligen dónde ir.");
+              action.destination !== null) {
+            var ghostPlace = config.PUBLIC_PLACES.filter(function (pl) {
+              return pl.id === action.destination;
+            })[0];
+            if (!ghostPlace)
+              return fail("Elige un lugar del valle para ayudar.");
+            night.destinations[playerId] = ghostPlace.id;
+          }
           if (action.option !== undefined && action.option !== null &&
               action.option !== "espera")
-            return fail("Los muertos no eligen dónde ir.");
+            return fail("Los fantasmas solo hacen su tarea.");
           if (action.target !== undefined && action.target !== null)
-            return fail("Los muertos no eligen dónde ir.");
+            return fail("Los fantasmas no señalan a nadie de noche.");
           if (action.sabotage !== undefined ||
               action.saveIfAttacked !== undefined)
-            return fail("Los muertos solo esperan.");
-          night.destinations[playerId] = "casa";
+            return fail("Los fantasmas solo hacen su tarea.");
           night.options[playerId] = "espera";
           night.acted[playerId] = true;
           if (action.kind === "nightMove") {
+            var ghostError = validateNightConfirm(state, me);
+            if (ghostError) return fail(ghostError);
             night.confirmed[playerId] = true;
             maybeAdvanceNight(state, events, rng);
           }
@@ -2246,7 +2154,10 @@
           var allowed = NIGHT_OPTIONS[me.role] || [];
           if (allowed.indexOf(action.option) < 0)
             return fail("Esa opción no es para ti.");
-          night.options[playerId] = action.option;
+          /* Sin pistas, la Vidente solo aprende identidad. */
+          night.options[playerId] = !cluesOn(state) &&
+              me.role === "vidente" && action.option === "rastro"
+            ? "identidad" : action.option;
         }
         if (action.target !== undefined) {
           var targetId = action.target || null;
@@ -2386,6 +2297,8 @@
 
       /* --- Investigación y pruebas --- */
       case "investigate": {
+        if (!cluesOn(state))
+          return fail("Sin pistas no hay investigación ni autopsia.");
         if (!valle(state) || state.phase !== "investigate")
           return fail("Ahora no se investiga.");
         if (!me.alive)
@@ -2530,8 +2443,9 @@
         return { ok: true, events: events };
       }
       case "whisper": {
-        if (!valle(state) ||
-            (state.phase !== "debate" && state.phase !== "acusacion"))
+        /* Un susurro por ronda, a cualquier persona viva, mientras
+           el pueblo debate o acusa (también en el modo clásico). */
+        if (state.phase !== "debate" && state.phase !== "acusacion")
           return fail("Los fantasmas susurran mientras el pueblo acusa.");
         if (me.alive) return fail("Solo los muertos susurran.");
         if (me.silenced)
@@ -2545,73 +2459,6 @@
         var inbox = state.whisperInbox[target.id] || [];
         inbox.push({ phrase: action.phrase, day: state.nightNumber });
         state.whisperInbox[target.id] = inbox;
-        return { ok: true, events: events };
-      }
-      case "predict": {
-        /* Consejo de fantasmas: de noche, quién morirá; de día,
-           quién será votado. También vale «Nadie» (target null).
-           Se puede cambiar hasta que se resuelve y nunca bloquea
-           ninguna fase. */
-        if (me.alive) return fail("Solo los muertos predicen en secreto.");
-        var predictionKind = action.predictionKind ||
-          (state.phase === "night" ? "night" : "day");
-        var nightPhases = ["night"];
-        var dayPhases = ["dawn", "investigate", "resultado", "pruebas",
-          "debate", "acusacion", "interrogation"];
-        if (predictionKind === "night" &&
-            nightPhases.indexOf(state.phase) < 0)
-          return fail("La predicción de la noche ya se cerró.");
-        if (predictionKind === "day" &&
-            dayPhases.indexOf(state.phase) < 0)
-          return fail("La predicción del día ya se cerró.");
-        if (predictionKind !== "night" && predictionKind !== "day")
-          return fail("Predicción no válida.");
-        var predictedId = action.target || null;
-        if (predictedId) {
-          var predicted = playerById(state, predictedId);
-          if (!predicted || !predicted.alive)
-            return fail("Predice sobre una persona viva o sobre Nadie.");
-        }
-        var picks = state.predictions[playerId] || [];
-        var currentPick = picks.filter(function (x) {
-          return x.kind === predictionKind &&
-            x.day === state.nightNumber;
-        })[0];
-        if (currentPick && currentPick.resolved)
-          return fail("Esa predicción ya se resolvió.");
-        if (currentPick) currentPick.targetId = predictedId;
-        else picks.push({
-          kind: predictionKind, day: state.nightNumber,
-          targetId: predictedId, resolved: false
-        });
-        state.predictions[playerId] = picks;
-        ghostScoreFor(state, playerId);
-        return { ok: true, events: events };
-      }
-      case "ghostBell": {
-        /* Poder colectivo con carga: solo se puede tocar cuando
-           los aciertos de los fantasmas la han llenado. Cada
-           muerto puede tocar o retirar su toque durante el día;
-           al llegar a la mayoría, la campana revela una pista
-           verdadera y se vacía. */
-        if (me.alive) return fail("Solo los muertos tocan la campana.");
-        if (["dawn", "investigate", "resultado", "pruebas", "debate",
-             "acusacion", "interrogation"].indexOf(state.phase) < 0)
-          return fail("La campana solo suena durante el día.");
-        if (!ghostBellReady(state))
-          return fail("La campana aún no está cargada: lleva " +
-            ghostBellCharge(state) + " de " + ghostBellGoal(state) +
-            ". Vuestros aciertos la cargan.");
-        if (state.ghostBell.day !== state.nightNumber) {
-          state.ghostBell.day = state.nightNumber;
-          state.ghostBell.votes = {};
-        }
-        if (state.ghostBell.votes[playerId])
-          delete state.ghostBell.votes[playerId];
-        else state.ghostBell.votes[playerId] = true;
-        var bellVotes = Object.keys(state.ghostBell.votes).length;
-        if (bellVotes >= ghostBellNeeded(state))
-          triggerGhostBell(state, events, rng);
         return { ok: true, events: events };
       }
       case "interrogationDone": {
@@ -2786,8 +2633,13 @@
   function validateNightConfirm(state, me) {
     var night = state.night;
     if (!me.alive) {
-      night.destinations[me.id] = "casa";
+      /* Fantasma: tarea difícil en un lugar público. Sin lugar
+         elegido (o casa), ayuda en el lugar de su casa. */
+      if (!night.destinations[me.id] ||
+          night.destinations[me.id] === "casa")
+        night.destinations[me.id] = me.home;
       night.options[me.id] = "espera";
+      delete night.choices[me.id];
       return null;
     }
     if (!night.destinations[me.id]) night.destinations[me.id] = "casa";
@@ -2847,6 +2699,11 @@
       return { ok: true, events: events };
     }
     switch (state.phase) {
+      case "intro":
+        /* La explicación terminó (o el anfitrión la saltó): a
+           repartir como siempre. */
+        startReveal(state, events);
+        break;
       case "reveal":
         startCountdown(state, events);
         break;
@@ -2960,6 +2817,12 @@
       return Math.max(min || 5, Math.round(seconds * factor));
     }
     switch (state.phase) {
+      case "intro":
+        /* Tiempo de leer el resumen en pantalla si la voz está
+           apagada; con voz, el anfitrión espera a la narración y
+           solo deja un respiro (app.js). El anfitrión puede
+           saltarla en cualquier momento. */
+        return 30;
       case "reveal": return 0;
       case "countdown": return T.countdown;
       case "night":
@@ -3021,15 +2884,22 @@
       state.phase === "verdict" || state.phase === "cinematic" ||
       state.phase === "lastwords" || state.phase === "revealcard";
     var voteTally = tallyVotes(state.votes);
-    var totals = suspicionCounts(state);
+    /* Faroles sin pistas: mientras se sospecha y se acusa, los
+       recuentos no viajan en ninguna vista (tampoco al narrador).
+       Tu propia marca sí, en tu vista privada. */
+    var hideSuspicions = suspicionsHidden(state);
+    var totals = hideSuspicions ? {} : suspicionCounts(state);
 
     function roleVisibleFor(p) {
       if (narrator || state.phase === "over") return true;
       if (p.id === viewerId) return true;
-      if (me && me.role === "lobo" && p.role === "lobo") return true;
+      /* La manada solo se reconoce entre lobos vivos: un fantasma
+         no sabe quién es quién, aunque en vida fuera lobo. */
+      if (me && me.alive && me.role === "lobo" && p.role === "lobo")
+        return true;
+      /* Identidad ya desellada: es pública para todos. La sellada
+         no la ve nadie, tampoco los fantasmas. */
       if (!p.alive && !p.sealed) return true;
-      /* El muerto NO ve los roles de los vivos: su predicción
-         secreta de cada día tiene que ser una predicción. */
       return false;
     }
 
@@ -3066,7 +2936,7 @@
       var night = state.night;
       priv = {
         role: me.role,
-        wolfMates: me.role === "lobo"
+        wolfMates: me.alive && me.role === "lobo"
           ? state.players.filter(function (p) {
               return p.role === "lobo" && p.id !== me.id;
             }).map(function (p) {
@@ -3084,40 +2954,14 @@
         protectorLeft: me.role === "protector"
           ? Math.max(0, config.PROTECTOR_MAX_USES - me.protectorUses)
           : null,
-        /* Consejo de fantasmas (solo muertos): mis predicciones de
-           esta noche y de hoy, mis puntos y racha, el último
-           resultado y cómo va la campana entre los muertos. Las
-           predicciones ajenas no viajan a nadie. */
-        myNightPrediction: !me.alive
-          ? predictionFor(state, me.id, "night", state.nightNumber)
-          : null,
-        myDayPrediction: !me.alive
-          ? predictionFor(state, me.id, "day", state.nightNumber)
-          : null,
-        ghostScore: !me.alive ? ghostScoreFor(state, me.id) : null,
-        ghostLastResult: !me.alive
-          ? (state.ghostLastResult[me.id] || null) : null,
-        ghostCouncil: !me.alive ? {
-          bellCharge: ghostBellCharge(state),
-          bellGoal: ghostBellGoal(state),
-          bellReady: ghostBellReady(state),
-          bellRings: state.ghostBell.rings || 0,
-          bellVotes: Object.keys(state.ghostBell.votes || {}).length,
-          bellNeeded: ghostBellNeeded(state),
-          myBellVote: !!state.ghostBell.votes[me.id],
-          deadCount: state.players.filter(function (p) {
-            return !p.alive;
-          }).length,
-          ranking: ghostRanking(state).map(function (g) {
-            return {
-              playerId: g.playerId, name: g.name, points: g.points,
-              streak: g.streak, bestStreak: g.bestStreak,
-              correct: g.correct, total: g.total
-            };
-          })
-        } : null,
-        seerHistory: me.role === "vidente" ? me.seerHistory.slice() : [],
-        seerResult: (me.role === "vidente" && night && night.seerTarget)
+        /* Fantasma: su tarea difícil de noche y su susurro de día.
+           Nada de roles ajenos, pistas ni identidad sellada en su
+           vista: no sabe quién es quién. */
+        ghost: !me.alive,
+        seerHistory: me.alive && me.role === "vidente"
+          ? me.seerHistory.slice() : [],
+        seerResult: (me.alive && me.role === "vidente" && night &&
+            night.seerTarget)
           ? { targetId: night.seerTarget, type: night.seerType,
               isWolf: night.seerType === "identidad" ? night.seerResult : null,
               place: night.seerType === "rastro" ? night.seerResult : null }
@@ -3222,15 +3066,18 @@
         witchPrepared: me.role === "bruja" && night && night.choices &&
             night.options && night.options[me.id] === "veneno"
           ? (night.choices[me.id] || null) : null,
-        /* Pruebas privadas en mi mano y mi investigación. */
-        evidence: (state.evidence[me.id] || []).map(function (card) {
+        /* Pruebas privadas en mi mano y mi investigación. Un
+           fantasma nunca recibe pista, aunque quedara una en su
+           mano de cuando vivía. */
+        evidence: (me.alive ? (state.evidence[me.id] || []) : [])
+          .map(function (card) {
           return { id: card.id, type: card.type, icon: card.icon,
             title: card.title, text: card.text,
             effectText: card.effectText, presented: card.presented,
             presentable: card.presentable !== false && !card.presented };
         }),
         presentedToday: state.presentedByDay[me.id] === state.nightNumber,
-        myInvestigation: state.investigation
+        myInvestigation: me.alive && state.investigation
           ? (state.investigation.choices[me.id] || null) : null,
         investigationConfirmed: state.investigation
           ? !!state.investigation.confirmed[me.id] : false,
@@ -3327,15 +3174,24 @@
       hunterId: state.phase === "hunter" ? state.hunterQueue[0] : null,
       winner: state.winner,
       valleVivo: valle(state),
+      cluesEnabled: cluesOn(state),
+      introEnabled: introOn(state),
+      suspicionsHidden: hideSuspicions,
       nightRound: valle(state) && state.phase === "night" && state.night
         ? state.night.round : null,
       nightGameCapReached: !!(valle(state) && state.phase === "night" &&
         state.night && state.night.round === 2 &&
         state.night.gameCapReached),
+      /* Confirmados de la noche entre los vivos: son quienes
+         cierran la ronda. El fantasma no cuenta ni bloquea. */
       nightConfirmedCount: valle(state) && state.phase === "night" && state.night
-        ? Object.keys(state.night.round === 2
-            ? state.night.confirmedGame
-            : state.night.confirmed).length : 0,
+        ? alivePlayers(state).filter(function (p) {
+            return (state.night.round === 2
+              ? state.night.confirmedGame
+              : state.night.confirmed)[p.id];
+          }).length : 0,
+      nightConfirmedTotal: valle(state) && state.phase === "night"
+        ? alivePlayers(state).length : 0,
       /* Carrera de tareas, solo datos públicos agregados: de
          noche, el objetivo de esta noche (el conteo en vivo no
          viaja: rompería el camuflaje); al amanecer y de día, el
@@ -3368,15 +3224,6 @@
       /* El lugar de la caza no viaja: si el lobo falló, nadie debe
          saber quién fue atacado. */
       huntPlace: null,
-      /* Consejo de fantasmas al final: puntos, rachas y el
-         fantasma que más sabía. Durante la partida, las
-         predicciones no viajan a ningún vivo. */
-      ghostRanking: state.phase === "over" ? ghostRanking(state) : null,
-      ghostPredictions: state.phase === "over" ? ghostRanking(state) : null,
-      ghostClue: state.ghostClue &&
-          state.ghostClue.day === state.nightNumber
-        ? state.ghostClue : null,
-      ghostBellRings: state.ghostBell.rings || 0,
       presented: valle(state) && state.phase === "pruebas"
         ? state.presented : null,
       investigation: state.phase === "investigate" && state.investigation
@@ -3460,11 +3307,10 @@
     isGatedPhase: isGatedPhase,
     playerById: playerById,
     currentStepRole: currentStepRole,
-    ghostRanking: ghostRanking,
-    ghostBellNeeded: ghostBellNeeded,
-    ghostBellGoal: ghostBellGoal,
-    ghostBellCharge: ghostBellCharge,
-    ghostBellReady: ghostBellReady,
+    cluesOn: cluesOn,
+    introOn: introOn,
+    suspicionsHidden: suspicionsHidden,
+    noDefenseToday: noDefenseToday,
     personalClueFor: personalClueFor
   };
 

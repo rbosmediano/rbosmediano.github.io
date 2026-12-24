@@ -1552,20 +1552,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   gap: 6px; text-align: center;
 }
 .waiting-static p { margin: 0; color: var(--ink-soft); max-width: 420px; }
-.prediction-box { display: flex; flex-direction: column; gap: 8px; }
-.prediction-box p { margin: 0; line-height: 1.4; }
-.prediction-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.prediction-btn {
-  flex: 1 1 auto; min-width: 84px; padding: 8px 10px;
-  font-family: var(--font-body); font-weight: 800;
-  font-size: var(--player-name-size);
-}
-.prediction-active {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1.5px var(--accent); font-weight: 800;
-}
-.night-overlay .prediction-box { width: min(520px, 100%); }
-.night-overlay .prediction-box p { color: #f5edd9; }
 .evidence-decisions {
   display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
 }
@@ -1575,13 +1561,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   color: var(--ink-soft);
 }
 .accuse-row { margin: 0; }
-.end-predictions {
-  width: min(560px, 100%); text-align: left;
-  padding: 10px 13px; border-radius: 13px;
-  border: 1.5px solid rgba(245, 237, 217, 0.35);
-  background: rgba(32, 40, 68, 0.92);
-}
-.end-predictions p { margin: 4px 0 0; color: #cdc4ab; font-size: 0.92rem; }
 
 /* ---------- v0.10.1: sala clara ---------- */
 
@@ -1651,52 +1630,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
 .band-timer { flex: 1 1 auto; min-width: 64px; }
 @media (max-width: 560px) {
   .band-timer .timer-text { font-size: 1.08rem; }
-}
-
-/* ---------- v0.11.0: consejo de fantasmas ---------- */
-
-/* Muerto de noche: consejo con scroll interno propio; la carcasa
-   sigue siendo la de la noche y nada empuja la pantalla. */
-.ghost-night { overflow: hidden; }
-.ghost-council {
-  flex: 1; min-height: 0; overflow-y: auto;
-  overscroll-behavior: contain;
-  display: flex; flex-direction: column; gap: 10px;
-  padding: 4px 2px;
-}
-.ghost-council > p { margin: 0; line-height: 1.45; }
-.ghost-score { line-height: 1.45; }
-.ghost-ranking {
-  margin: 0; color: var(--ink-soft); font-size: 0.9rem;
-  line-height: 1.4;
-}
-.night-overlay .ghost-score,
-.night-overlay .ghost-ranking,
-.night-overlay .ghost-bell p { color: #f5edd9; }
-.prediction-none { border-style: dashed; }
-.ghost-bell {
-  display: flex; flex-direction: column; gap: 8px;
-  padding: 10px 12px; border-radius: 14px;
-  border: 1.5px solid var(--accent); background: var(--panel-2);
-}
-.ghost-bell p { margin: 0; line-height: 1.45; }
-.ghost-bell-btn { width: 100%; min-height: 52px; }
-.ghost-bell-note { color: var(--ink-soft); font-size: 0.92rem; }
-.ghost-bell-used { opacity: 0.85; }
-.ghost-clue {
-  flex: none; margin: 0; display: flex; gap: 8px; align-items: flex-start;
-  padding: 9px 12px; border-radius: 13px;
-  border: 1.5px solid var(--accent); background: var(--panel-2);
-  line-height: 1.4; text-align: left;
-}
-.ghost-clue .icon { flex: none; color: var(--accent); margin-top: 1px; }
-.ghost-panel .ghost-clue { margin-top: 2px; }
-.night-overlay .ghost-bell {
-  background: rgba(32, 40, 68, 0.92); color: #f5edd9;
-  width: min(520px, 100%);
-}
-.night-overlay .ghost-clue {
-  background: rgba(32, 40, 68, 0.92); color: #f5edd9;
 }
 
 /* Elección privada de presa de la manada. */
@@ -1778,124 +1711,8 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   font-size: 1.05rem; line-height: 1.4; color: #e8dfc8;
 }
 
-/* ---------- v0.11.1: consejo de fantasmas ---------- */
-.ghost-zone, .ghost-night {
-  display: flex; flex-direction: column; min-height: 0;
-}
-.ghost-council {
-  flex: 1; min-height: 0; width: min(560px, 100%); margin: 0 auto;
-  display: flex; flex-direction: column; gap: 10px;
-  padding: 6px 2px 2px; overflow: hidden;
-}
-.ghost-score-line {
-  flex: none; display: flex; align-items: center;
-  justify-content: center; gap: 8px; flex-wrap: wrap;
-}
-.ghost-points, .ghost-streak, .ghost-last {
-  padding: 5px 12px; border-radius: 999px;
-  border: 1px solid var(--line); background: var(--panel-2);
-  color: var(--ink); font-weight: 800; font-size: 0.92rem;
-  display: inline-flex; align-items: center; gap: 6px;
-}
-.ghost-streak, .ghost-last { color: var(--ink-soft); font-weight: 700; }
-.ghost-question {
-  flex: none; margin: 0; text-align: center;
-  font-family: var(--font-display); font-weight: 800;
-  font-size: clamp(1.5rem, 6.4vw, 2rem); line-height: 1.12;
-}
-.ghost-grid {
-  flex: 1; min-height: 0; display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr); gap: 8px;
-}
-.ghost-card {
-  position: relative; min-height: 0; padding: 8px 4px;
-  border-radius: 16px; border: 1.5px solid var(--line);
-  background: var(--panel); color: var(--ink);
-  display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 3px; text-align: center;
-  overflow: hidden;
-}
-.ghost-card-selected {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
-  background: var(--panel-2);
-}
-.ghost-avatar { width: 38px; height: 38px; font-size: 1rem; }
-.ghost-card-name {
-  font-family: var(--font-body); font-weight: 800;
-  font-size: var(--player-name-size); line-height: 1.12;
-  max-width: 100%; overflow-wrap: anywhere;
-}
-.ghost-card-meta {
-  color: var(--ink-soft); font-size: 0.76rem; line-height: 1.2;
-  max-width: 100%; overflow-wrap: anywhere;
-}
-.ghost-card-check {
-  position: absolute; top: 5px; right: 7px;
-  color: var(--accent); font-weight: 900; font-size: 1rem;
-}
-.ghost-none-icon { color: var(--ink-soft); display: grid; place-items: center; height: 38px; }
-.ghost-locked {
-  flex: 1; margin: 0; display: grid; place-items: center;
-  text-align: center; font-size: 1.15rem;
-}
-.ghost-bell-btn {
-  flex: none; width: 100%; min-height: 54px;
-  display: flex; align-items: center; justify-content: center;
-  gap: 9px; font-size: 1.02rem;
-}
-.ghost-bell-on { border-color: var(--accent); color: var(--accent); }
-.ghost-bell-count {
-  padding: 2px 10px; border-radius: 999px;
-  border: 1.5px solid currentColor; font-weight: 900;
-}
-.ghost-bell-note {
-  flex: none; margin: 0; text-align: center;
-  color: var(--ink-soft); font-size: 0.88rem;
-}
-.ghost-bell-used {
-  flex: none; text-align: center; color: var(--ink-soft);
-  display: flex; flex-direction: column; gap: 6px; align-items: center;
-}
-/* Medidor común de la campana: una marca por punto que hace
-   falta, llena la que ya cargaron los aciertos. Compacto para
-   caber en el consejo sin empujar la rejilla ni el botón. */
-.ghost-bell-meter {
-  flex: none; display: flex; flex-direction: column; gap: 5px;
-  padding: 9px 12px; border-radius: 14px;
-  border: 1.5px solid var(--line); background: var(--panel-2);
-}
-.ghost-bell-meter-ready { border-color: var(--accent); }
-.ghost-bell-meter-head {
-  display: flex; align-items: center; gap: 8px;
-  font-weight: 800;
-}
-.ghost-bell-meter-head .icon { color: var(--accent); flex: none; }
-.ghost-bell-charge { margin-left: auto; font-weight: 900; }
-.ghost-bell-meter-ready .ghost-bell-charge { color: var(--accent); }
-.ghost-bell-pips {
-  display: flex; gap: 5px; flex-wrap: wrap;
-}
-.ghost-bell-pip {
-  flex: 1 1 0; min-width: 14px; height: 9px; border-radius: 999px;
-  border: 1.5px solid var(--line); background: transparent;
-}
-.ghost-bell-pip-on {
-  border-color: var(--accent); background: var(--accent);
-}
-.ghost-bell-meter-text {
-  margin: 0; color: var(--ink-soft); font-size: 0.88rem;
-  line-height: 1.35;
-}
-.ghost-bell-btn:disabled { opacity: 0.55; }
+/* Fantasma de día: su susurro vive en la zona de acción. */
 .ghost-action p { margin: 0 0 8px; text-align: center; }
-@media (max-height: 700px) {
-  .ghost-avatar { width: 30px; height: 30px; }
-  .ghost-none-icon { height: 30px; }
-  .ghost-card-meta { display: none; }
-  .ghost-question { font-size: 1.35rem; }
-}
 
 /* ---------- v0.11.1: sabotaje de la manada en vivo ---------- */
 .pack-sabotage {
@@ -2036,7 +1853,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
 .end-winner { font-size: min(clamp(2.4rem, 11vw, 4rem), 9dvh); }
 .power-card { min-height: clamp(64px, 12dvh, 92px); }
 .death-targets .night-seat { min-height: clamp(56px, 11dvh, 74px); }
-.end-predictions { min-height: 0; overflow-y: auto; }
 .end-roles { flex: 0 1 auto; }
 
 /* Poca altura: el marco (banda, instrucción, pausa, acción) se
@@ -2087,7 +1903,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   .moon-hold { padding: 7px 12px; }
   .pack-sabotage { padding: 7px 12px; }
   .witch-save-toggle { min-height: 48px; }
-  .ghost-bell-btn { min-height: 48px; }
   .mg-foot { min-height: 52px; }
 }
 @media (max-height: 700px) {
@@ -2255,7 +2070,7 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
 
 /* Hermanas con la misma estructura (elegir en rejilla + acción
    abajo): sabotaje de la manada, presa de la manada, caza,
-   investigación y consejo de fantasmas. Ninguna esconde su
+   investigación. Ninguna esconde su
    botón ni recorta sus tarjetas: la rejilla cede y el texto
    fijo se compacta según el alto. */
 .victim-choice { overflow: hidden; }
@@ -2334,13 +2149,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   width: clamp(26px, 5dvh, 40px);
   height: clamp(26px, 5dvh, 40px);
 }
-@media (min-width: 760px) {
-  /* En ancho, el consejo reparte en cuatro columnas: menos filas
-     y la campana siempre a la vista en ventana baja. */
-  .ghost-council { width: min(720px, 100%); }
-  .ghost-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
 /* Poca altura: el marco ya se compactó en v0.11.2; aquí se
    compacta el contenido de elegir para que quepa entero. */
 @media (max-height: 760px) {
@@ -2383,15 +2191,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   .hunt-zone .option-chip { min-height: 42px; padding: 7px 6px; }
   .night-action-zone .btn-row { margin: 0; }
   .night-action-zone .night-nav .btn { min-height: 44px; }
-  .ghost-avatar { width: 26px; height: 26px; }
-  .ghost-none-icon { height: 26px; }
-  .ghost-card { padding: 5px 4px; }
-  .ghost-score-line .ghost-points,
-  .ghost-score-line .ghost-streak,
-  .ghost-score-line .ghost-last {
-    padding: 3px 9px; font-size: 0.85rem;
-  }
-  .ghost-bell-note { font-size: 0.82rem; }
   .victim-card small { font-size: 0.8rem; line-height: 1.3; }
 }
 /* Muy poca altura (ventana de escritorio baja o móvil corto):
@@ -2441,10 +2240,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
     font-size: 0.92rem; padding: 7px 11px;
   }
   .death-overlay-hunter .cinematic-note { font-size: 0.88rem; }
-  .ghost-question { font-size: 1.25rem; }
-  .ghost-avatar { width: 22px; height: 22px; font-size: 0.85rem; }
-  .ghost-none-icon { height: 22px; }
-  .ghost-bell-btn { min-height: 46px; }
 }
 @media (max-width: 560px) {
   .death-overlay-choice {
@@ -2512,19 +2307,8 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   .victim-card .icon-big { width: 30px; height: 30px; }
   .victim-card small { font-size: 0.78rem; }
   .victim-votes { font-size: 0.78rem; padding: 1px 7px; }
-  .ghost-card { gap: 2px; }
-}
-@media (max-width: 560px) {
-  .ghost-avatar { width: 32px; height: 32px; }
-  .ghost-none-icon { height: 32px; }
-  .ghost-card { padding: 6px 3px; gap: 2px; }
-  .ghost-card-meta {
-    font-size: 0.72rem; line-height: 1.15;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
 }
 @media (max-height: 620px) {
-  .ghost-card { padding: 4px 3px; gap: 1px; }
   .victim-choice .sabotage-final { padding: 6px 12px; }
 }
 @media (max-width: 380px) {
@@ -2596,40 +2380,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   font-size: 0.82rem; line-height: 1.2;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.end-predictions {
-  width: min(760px, 100%);
-  display: flex; align-items: center; justify-content: center;
-  gap: 10px; flex-wrap: wrap;
-  padding: 7px 12px;
-  text-align: center;
-}
-.end-predictions-summary {
-  margin: 0; font-size: 0.95rem; line-height: 1.3;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  max-width: 100%;
-}
-.end-predictions-btn { flex: none; min-height: 40px; }
-.end-predictions-detail {
-  position: absolute; z-index: 3;
-  left: 50%; transform: translateX(-50%);
-  bottom: max(84px, calc(env(safe-area-inset-bottom, 0px) + 76px), calc(var(--bottom-padding, 0px) + 76px));
-  width: min(640px, calc(100% - 24px));
-  max-height: min(52dvh, 480px);
-  overflow-y: auto; overscroll-behavior: contain;
-  text-align: left;
-  padding: 14px 16px; border-radius: 16px;
-  border: 1.5px solid rgba(245, 237, 217, 0.4);
-  background: rgba(14, 19, 40, 0.97);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
-}
-.end-predictions-head {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; margin-bottom: 6px;
-}
-.end-predictions-detail p {
-  margin: 5px 0 0; color: #cdc4ab;
-  font-size: 0.9rem; line-height: 1.4;
-}
 .end-actions { width: min(760px, 100%); }
 .end-actions .btn-big {
   min-height: clamp(50px, 7.5dvh, 60px);
@@ -2637,15 +2387,12 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
 @media (max-width: 700px) {
   .end-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .end-role { padding: 5px 8px; gap: 7px; }
-  .end-predictions-summary { white-space: normal; }
 }
 @media (max-height: 760px) {
   .end-overlay { gap: 6px; padding-top: 64px; }
   .end-bell .icon-big { width: 30px; height: 30px; }
   .end-winner { font-size: clamp(1.8rem, 6dvh, 2.6rem); }
   .end-role .card-avatar { width: 26px; height: 26px; }
-  .end-predictions { padding: 5px 10px; }
-  .end-predictions-summary { font-size: 0.9rem; }
   .end-actions .btn-big { min-height: 50px; }
 }
 @media (max-height: 620px) {
@@ -2659,13 +2406,12 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   .end-role { padding: 4px 7px; }
   .end-role .card-avatar { width: 23px; height: 23px; font-size: 0.85rem; }
   .end-role-main small { font-size: 0.76rem; }
-  .end-predictions-btn { min-height: 36px; }
   .end-actions .btn-big { min-height: 46px; }
 }
 
-/* Consejo de fantasmas con susurro abierto: las frases en una
-   sola fila y el marco compacto, para que la rejilla de personas
-   no se recorte en móvil bajo. */
+/* Susurro del fantasma abierto: las frases en una sola fila y el
+   marco compacto, para que la rejilla de personas no se recorte
+   en móvil bajo. */
 .whisper-row {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
@@ -2675,17 +2421,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   padding: 6px 2px; font-size: 0.86rem; line-height: 1.12;
 }
 @media (max-height: 760px) {
-  .ghost-council { gap: 7px; }
-  .ghost-question { font-size: 1.3rem; }
-  .ghost-bell-note { display: none; }
-  .ghost-bell-meter { padding: 6px 10px; gap: 3px; }
-  .ghost-bell-meter-text { font-size: 0.8rem; line-height: 1.25; }
-  .ghost-bell-pip { height: 7px; }
-  .ghost-avatar { width: 24px; height: 24px; font-size: 0.88rem; }
-  .ghost-none-icon { height: 24px; }
-  .ghost-card { padding: 4px 3px; gap: 1px; }
-  .ghost-card-meta { display: none; }
-  .ghost-bell-btn { min-height: 46px; }
   .ghost-action p { font-size: 0.92rem; margin-bottom: 6px; }
   .ghost-action .whisper-btn { min-height: 42px; }
   .whisper-actions { margin-top: 6px; }
@@ -2826,4 +2561,37 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   flex: none; padding: 5px 11px; border-radius: 999px;
   border: 1.5px solid var(--accent); color: var(--accent);
   font-weight: 800; font-size: 0.88rem; white-space: nowrap;
+}
+
+/* ---------- v0.13.0: explicación al empezar ---------- */
+/* El resumen en frases cortas, numeradas, en la zona central:
+   cabe entero sin scroll en móvil y en ventana baja. */
+.intro-zone { overflow: hidden; }
+.intro-lines {
+  flex: 1; min-height: 0; margin: 0; padding: 2px;
+  list-style: none;
+  display: flex; flex-direction: column; justify-content: stretch;
+  gap: clamp(5px, 1.1dvh, 12px);
+  width: min(640px, 100%); align-self: center;
+}
+.intro-line {
+  flex: 1 1 0; min-height: 0; overflow: hidden;
+  display: flex; align-items: center; gap: 12px;
+  padding: clamp(7px, 1.4dvh, 13px) 13px;
+  border-radius: 16px; border: 1.5px solid var(--line);
+  background: var(--panel);
+  font-size: clamp(0.85rem, 1.95dvh, 1.08rem); line-height: 1.28;
+  text-align: left;
+}
+.intro-num {
+  flex: none; width: 27px; height: 27px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1.5px solid var(--accent); color: var(--accent);
+  font-weight: 900; font-size: 0.95rem;
+}
+.intro-action p { margin: 0 0 8px; text-align: center; }
+@media (max-height: 900px) {
+  .intro-line { padding: 6px 11px; font-size: 0.9rem; line-height: 1.25; }
+  .intro-num { width: 23px; height: 23px; font-size: 0.82rem; }
+  .intro-action p { display: none; }
 }

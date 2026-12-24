@@ -541,7 +541,7 @@
     }
   }
 
-  /* Precarga de los 87 clips para que durante la partida
+  /* Precarga de los 96 clips para que durante la partida
      suenen al instante. Se pide desde el toque de «Activar y probar
      la voz» en el lobby del anfitrión; los invitados nunca precargan. */
   function preloadOne(clip) {

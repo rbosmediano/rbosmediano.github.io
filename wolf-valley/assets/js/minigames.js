@@ -53,6 +53,20 @@
     molino: 12, molino2: 18, molino3: 14, molino4: 9,
     caza: 8
   };
+  /* La misma tarea, pero del fantasma: objetivo claramente mayor
+     (en torno a vez y media o más). Misma carcasa y mismo título
+     que los vivos —camuflaje—, solo cambia cuánto hay que hacer.
+     Sin dormir ni caza: el fantasma siempre ayuda en un lugar. */
+  var GHOST_GOALS = {
+    plaza: 30, plaza2: 6, plaza3: 26, plaza4: 15,
+    pozo: 13, pozo2: 16, pozo3: 26, pozo4: 6,
+    mercado: 5, mercado2: 13, mercado3: 22, mercado4: 26,
+    iglesia: 6, iglesia2: 16, iglesia3: 26, iglesia4: 12,
+    molino: 20, molino2: 30, molino3: 22, molino4: 15
+  };
+  function goalFor(kind, hard) {
+    return hard && GHOST_GOALS[kind] ? GHOST_GOALS[kind] : GOALS[kind];
+  }
   var GOAL_LABEL = {
     dormir: "Respiraciones",
     plaza: "Faroles", plaza2: "Rondas", plaza3: "Montones",
@@ -220,7 +234,7 @@
     var st = active.state, kind = active.kind;
     if (st.finished) return;
     st.progress += 1;
-    if (!st.goalDone && st.progress >= GOALS[kind]) {
+    if (!st.goalDone && st.progress >= goalFor(kind, active.hard)) {
       st.goalDone = true;
       if (kind === "caza" && !st.result)
         st.result = { success: true, score: 1 };
@@ -231,7 +245,8 @@
   function progressText() {
     var st = active.state, kind = active.kind;
     var base = GOAL_LABEL[kind] + " " +
-      Math.min(st.progress, GOALS[kind]) + "/" + GOALS[kind];
+      Math.min(st.progress, goalFor(kind, active.hard)) + "/" +
+      goalFor(kind, active.hard);
     if (kind === "caza" && !st.result)
       base += " · fallos " + st.misses + "/4";
     return base;
@@ -247,7 +262,7 @@
       return { success: false,
                score: clamp(st.hits / GOALS.caza * 0.7, 0, 0.7) };
     }
-    var ratio = clamp(st.progress / GOALS[kind], 0, 1);
+    var ratio = clamp(st.progress / goalFor(kind, active.hard), 0, 1);
     return {
       success: st.goalDone,
       score: st.goalDone ? 1 : clamp(ratio, 0, 0.99)
@@ -651,7 +666,7 @@
     if (els.progress) els.progress.textContent = progressText();
     if (els.bar)
       els.bar.style.width =
-        Math.round(clamp(st.progress / GOALS[kind], 0, 1) * 100) + "%";
+        Math.round(clamp(st.progress / goalFor(kind, active.hard), 0, 1) * 100) + "%";
     if (els.status) els.status.textContent = st.status;
     var paused = active.cb.isPaused && active.cb.isPaused();
     if (els.paused) els.paused.hidden = !paused;
@@ -898,8 +913,9 @@
 
   global.Lobo = global.Lobo || {};
   global.Lobo.minigames = {
-    /* spec: {key, kind, title, difficulty?} (difficulty solo en la
-       caza); cb: {onReady, isPaused, isCapReached}.
+    /* spec: {key, kind, title, difficulty?, hard?} (difficulty solo
+       en la caza; hard = tarea difícil del fantasma, mismo juego
+       con objetivo mayor); cb: {onReady, isPaused, isCapReached}.
        Si la clave y el nodo son los mismos, el juego sigue donde
        iba sin reconstruir el DOM (un dedo apoyado no se pierde). */
     attach: function (container, spec, cb) {
@@ -907,6 +923,7 @@
       if (!active || active.key !== spec.key) {
         active = {
           key: spec.key, kind: spec.kind, title: spec.title,
+          hard: !!spec.hard,
           difficulty: spec.difficulty || null,
           cb: cb || {}, state: newState(spec.kind, spec.difficulty),
           container: null, els: {}
@@ -935,7 +952,9 @@
       if (!active) return null;
       var st = active.state;
       return { kind: active.kind, progress: st.progress,
-               goal: GOALS[active.kind], goalDone: st.goalDone,
+               hard: !!active.hard,
+               goal: goalFor(active.kind, active.hard),
+               goalDone: st.goalDone,
                finished: st.finished,
                holding: st.holding, status: st.status,
                difficulty: active.kind === "caza"
@@ -956,6 +975,8 @@
                pauseLeft: st.pauseLeft || 0,
                result: finalResult() };
     },
-    debugFinishAtCap: function () { if (active) finishAtCap(); }
+    debugFinishAtCap: function () { if (active) finishAtCap(); },
+    /* Objetivos vivos/fantasma, para tests de equilibrio. */
+    goals: GOALS, ghostGoals: GHOST_GOALS, goalFor: goalFor
   };
 })(typeof window !== "undefined" ? window : globalThis);

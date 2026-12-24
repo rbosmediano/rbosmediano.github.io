@@ -32,11 +32,18 @@
      sospecha lejos de la manada. */
   function suspectScore(state, me, p, rng) {
     var score = rng() * 2;
-    var totals = engine.suspicionCounts(state);
+    /* Faroles sin pistas: las sospechas de los demás no se ven,
+       tampoco para los bots. */
+    var totals = engine.suspicionsHidden(state)
+      ? {} : engine.suspicionCounts(state);
     score += (totals[p.id] || 0) * 1.1;
     if (state.finalAccusation &&
         state.finalAccusation.targetId === p.id &&
         state.finalAccusation.day === state.nightNumber) score += 3;
+    /* Un fantasma no sabe quién es quién: ni sus pruebas de cuando
+       vivía, ni su historia de Vidente, ni la manada cuentan. Solo
+       lo público, como cualquier muerto de la mesa. */
+    if (!me.alive) return score;
     (state.evidence[me.id] || []).forEach(function (card) {
       var effect = card.effect || {};
       if (effect.kind === "zonePlus" && p.home === effect.zone) score += 3.2;
@@ -74,70 +81,19 @@
     return best;
   }
 
-  /* Consejo de fantasmas bot: de noche predice quién morirá
-     (suele caer alguien en quien el pueblo confía; a veces, nadie)
-     y de día quién será votado (el más sospechado; a veces, nadie).
-     Nunca da el listo. */
-  function ghostPrediction(state, me, rng, kind) {
+  /* Fantasma bot de día: un susurro por ronda, a una persona viva,
+     mientras el pueblo debate o acusa. Elige con lo público (ver
+     suspectScore) y nunca da el listo ni bloquea una fase. */
+  function ghostWhisper(state, me, rng) {
+    if (me.alive || me.silenced) return null;
+    if (state.phase !== "debate" && state.phase !== "acusacion")
+      return null;
+    if (state.whispersUsed[me.id] === state.nightNumber) return null;
     var alive = engine.alivePlayers(state);
     if (!alive.length) return null;
-    var picks = state.predictions[me.id] || [];
-    if (picks.some(function (x) {
-      return x.kind === kind && x.day === state.nightNumber;
-    })) return null;
-    if (kind === "night") {
-      if (rng() < 0.18)
-        return { kind: "predict", predictionKind: "night", target: null };
-      var preyOptions = alive.filter(function (p) {
-        return me.role !== "lobo" || p.role !== "lobo";
-      });
-      var prey = leastSuspected(state, me,
-        preyOptions.length ? preyOptions : alive, rng);
-      return prey ? { kind: "predict", predictionKind: "night",
-                      target: prey.id } : null;
-    }
-    if (rng() < 0.12)
-      return { kind: "predict", predictionKind: "day", target: null };
-    var voted = mostSuspected(state, me, alive, rng);
-    return voted ? { kind: "predict", predictionKind: "day",
-                     target: voted.id } : null;
-  }
-  function ghostBellDecision(state, me, rng) {
-    /* Solo con la campana cargada por los aciertos de todos:
-       sin carga no hay toque que valga. Cargada, los bots
-       participan como un fantasma más para llegar a la mayoría. */
-    if (me.alive || !state.ghostBell ||
-        !engine.ghostBellReady(state)) return null;
-    if (["investigate", "resultado", "pruebas", "debate", "acusacion"]
-        .indexOf(state.phase) < 0) return null;
-    if (state.ghostBell.day === state.nightNumber &&
-        state.ghostBell.votes[me.id]) return null;
-    var deadCount = state.players.filter(function (p) {
-      return !p.alive;
-    }).length;
-    var wolves = engine.aliveWolves(state).length;
-    var others = engine.alivePlayers(state).length - wolves;
-    var urgent = wolves >= others - 1;
-    /* Voluntad estable por fantasma, día y fase: si no quiere
-       tocarla ahora, no se retira el dado en cada difusión. */
-    var seedText = me.id + "|" + state.nightNumber + "|" + state.phase +
-      "|" + deadCount + "|" + wolves + "|" + others + "|" +
-      (state.ghostBell.rings || 0);
-    var seed = 0;
-    for (var i = 0; i < seedText.length; i++)
-      seed = (seed * 31 + seedText.charCodeAt(i)) >>> 0;
-    var willing = ((seed * 1103515245 + 12345) % 2147483648) / 2147483648;
-    /* Cargada cuesta aciertos: casi siempre merece sonar hoy,
-       y si hoy no sale la mayoría, mañana se vuelve a intentar
-       (la carga se guarda). */
-    if (urgent || willing < 0.85 ||
-        state.phase === "acusacion")
-      return { kind: "ghostBell" };
-    return null;
-  }
-  function ghostDayDecision(state, me, rng) {
-    return ghostPrediction(state, me, rng, "day") ||
-      ghostBellDecision(state, me, rng);
+    var target = mostSuspected(state, me, alive, rng);
+    return target ? { kind: "whisper", target: target.id,
+                      phrase: pick(rng, config.WHISPERS) } : null;
   }
 
   function publicPlace(rng) {
@@ -148,7 +104,8 @@
      siempre salen a un lugar a cazar o fingir tarea; la manada
      tiende a converger para tener presa, como hablando en la mesa. */
   function chooseDestination(state, me, rng) {
-    if (!me.alive) return "casa"; /* los muertos no eligen lugar */
+    /* El fantasma elige un lugar público para su tarea difícil. */
+    if (!me.alive) return publicPlace(rng);
     if (me.role === "lobo") {
       if (rng() < 0.65) {
         var places = config.PUBLIC_PLACES;
@@ -163,7 +120,9 @@
      caza no tiene una fija: depende de la situación (testigos en
      el lugar y estilo), con la probabilidad equivalente del
      modelo compartido (config.huntDifficulty). */
-  var MINIGAME_SKILL = { dormir: 0.95, tarea: 0.82 };
+  /* La tarea difícil del fantasma se completa mucho menos: su
+     objetivo es claramente mayor que el de los vivos. */
+  var MINIGAME_SKILL = { dormir: 0.95, tarea: 0.82, fantasma: 0.45 };
 
   function botDecision(state, botId, rng) {
     rng = rng || Math.random;
@@ -172,21 +131,14 @@
     var alive = engine.alivePlayers(state);
     var others = alive.filter(function (p) { return p.id !== botId; });
 
+    if (state.phase === "intro") return null; /* a escuchar */
     if (state.phase === "reveal")
       return state.ready[botId] ? null : { kind: "ready" };
 
-    /* Muertos de día: predicción y campana, también con la puerta
-       «Listo» abierta para los vivos. Nunca dan el listo. */
-    if (!me.alive && ["dawn", "investigate", "resultado", "pruebas",
-        "debate", "acusacion", "interrogation"].indexOf(state.phase) >= 0) {
-      var ghostDay = ghostDayDecision(state, me, rng);
-      if (ghostDay) return ghostDay;
-      if (state.phase !== "acusacion" && state.phase !== "debate")
-        return null;
-    }
-
-    /* Puerta «Listo»: los bots dan el listo solos. */
+    /* Puerta «Listo»: los bots vivos dan el listo solos; el
+       fantasma no tapa el listo de nadie y puede susurrar. */
     if (state.gate) {
+      if (!me.alive) return ghostWhisper(state, me, rng);
       return state.gate.required.indexOf(botId) >= 0 &&
         !state.gate.ready[botId] ? { kind: "gateReady" } : null;
     }
@@ -194,7 +146,6 @@
     /* --- Noche del mapa --- */
     if (state.phase === "night" && state.settings.valleVivo) {
       var night = state.night;
-      if (!me.alive) return ghostPrediction(state, me, rng, "night");
       if (night.round === 3) {
         if (me.role !== "lobo") return null;
         if (night.victimConfirmed[botId]) return null;
@@ -233,6 +184,14 @@
           return { kind: "minigame", hunt: false,
                    success: fakeOk, score: fakeOk ? 1 : 0 };
         }
+        if (!me.alive) {
+          /* Tarea difícil del fantasma: si la completa suma 1 al
+             pueblo, sea quien sea. Menor probabilidad que los
+             vivos por el objetivo mayor. */
+          var ghostOk = rng() < MINIGAME_SKILL.fantasma;
+          return { kind: "minigame", hunt: false, success: ghostOk,
+                   score: ghostOk ? 1 : 0 };
+        }
         var kindBot = dest === "casa" ? "dormir" : "tarea";
         var okBot = rng() < MINIGAME_SKILL[kindBot];
         return { kind: "minigame", hunt: false, success: okBot,
@@ -241,9 +200,9 @@
       if (night.round === 1) {
         var destination = chooseDestination(state, me, rng);
         if (!me.alive) {
-          /* Espera camuflada: sin lugar, sin tarea y sin objetivo.
-             El susurro, si toca, se elige de día en el debate. */
-          return { kind: "nightMove", destination: "casa",
+          /* Mismo mapa que los vivos: un lugar público para su
+             tarea difícil. Confirmar no bloquea a nadie. */
+          return { kind: "nightMove", destination: destination,
                    option: "espera", target: null };
         }
         if (me.role === "lobo") {
@@ -264,7 +223,8 @@
           });
           var unknown = others.filter(function (p) { return !checked[p.id]; });
           var seen = pick(rng, unknown.length ? unknown : others);
-          var vision = rng() < 0.9 ? "identidad" : "rastro";
+          var vision = engine.cluesOn(state) && rng() >= 0.9
+            ? "rastro" : "identidad";
           return { kind: "nightMove", destination: destination,
                    option: vision, target: seen ? seen.id : null };
         }
@@ -303,7 +263,7 @@
 
     /* --- Noche clásica --- */
     if (state.phase === "night") {
-      if (!me.alive) return ghostPrediction(state, me, rng, "night");
+      if (!me.alive) return null; /* clásico: el fantasma espera */
       var role = engine.currentStepRole(state);
       if (!me.alive || me.role !== role) return null;
       if (role === "protector") {
@@ -350,9 +310,10 @@
       return null;
     }
 
-    /* --- Investigación diurna: pista personal o autopsia --- */
-    if (state.phase === "investigate") {
-      if (!me.alive) return ghostDayDecision(state, me, rng);
+    /* --- Investigación diurna: pista personal o autopsia ---
+       Solo con pistas; sin pistas no hay esta fase. */
+    if (state.phase === "investigate" && engine.cluesOn(state)) {
+      if (!me.alive) return null; /* sin pista para el fantasma */
       if (state.investigation.confirmed[botId]) return null;
       var sealed = state.players.filter(function (p) {
         return !p.alive && p.sealed;
@@ -407,24 +368,13 @@
 
     /* --- Debate clásico: dar el listo --- */
     if (state.phase === "debate") {
-      if (!me.alive) return ghostDayDecision(state, me, rng);
+      if (!me.alive) return ghostWhisper(state, me, rng);
       return state.debateReady[botId] ? null : { kind: "debateReady" };
     }
 
     /* --- Sospechar y acusar, en una sola fase --- */
     if (state.phase === "acusacion") {
-      if (!me.alive) {
-        /* El fantasma predice, puede tocar la campana y susurra;
-           nunca da el listo. */
-        var prediction = ghostDayDecision(state, me, rng);
-        if (prediction) return prediction;
-        if (me.silenced ||
-            state.whispersUsed[botId] === state.nightNumber ||
-            !alive.length) return null;
-        var ghostTarget = mostSuspected(state, me, alive, rng);
-        return { kind: "whisper", target: ghostTarget.id,
-                 phrase: pick(rng, config.WHISPERS) };
-      }
+      if (!me.alive) return ghostWhisper(state, me, rng);
       if (state.accusationConfirmed[botId]) return null;
       if (state.cursed[botId] === state.nightNumber)
         return { kind: "accuse", target: null };
@@ -496,11 +446,6 @@
       var classicShot = pick(rng, classicTargets);
       return classicShot ? { kind: "hunter", target: classicShot.id } : null;
     }
-
-    /* --- Fantasma en el resto del día: predicción y campana --- */
-    if (!me.alive && ["dawn", "resultado", "pruebas", "interrogation"]
-        .indexOf(state.phase) >= 0)
-      return ghostDayDecision(state, me, rng);
 
     /* --- Votación --- */
     if (state.phase === "vote" || state.phase === "runoff") {

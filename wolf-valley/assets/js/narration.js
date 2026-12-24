@@ -6,6 +6,9 @@
    pantalla. Cargable desde Node para tests. */
 (function (global) {
   "use strict";
+  var config = (typeof module !== "undefined" && module.exports)
+    ? require("./config.js")
+    : global.Lobo.config;
 
   var BASE_PATH = "assets/audio/narration/";
 
@@ -96,7 +99,19 @@
     { id: "no-completo-tareas", file: "no-completo-tareas.mp3", duration: 3.33, text: "El pueblo no completó sus tareas." },
     { id: "sabotaje-faroles-efecto", file: "sabotaje-faroles-efecto.mp3", duration: 3.83, text: "Las pistas de hoy serán más débiles." },
     { id: "sabotaje-mercado-efecto", file: "sabotaje-mercado-efecto.mp3", duration: 2.37, text: "Hoy no habrá pistas." },
-    { id: "sabotaje-campana-efecto", file: "sabotaje-campana-efecto.mp3", duration: 3.10, text: "Tendréis muy poco tiempo para acusar." }
+    { id: "sabotaje-campana-efecto", file: "sabotaje-campana-efecto.mp3", duration: 3.10, text: "Tendréis muy poco tiempo para acusar." },
+    { id: "sabotaje-faroles-sin-pistas", file: "sabotaje-faroles-sin-pistas.mp3", duration: 3.87, text: "Hoy nadie verá las sospechas de los demás." },
+    { id: "sabotaje-mercado-sin-pistas", file: "sabotaje-mercado-sin-pistas.mp3", duration: 3.33, text: "Hoy el acusado no podrá defenderse." },
+    { id: "intro-1", file: "intro-1.mp3", duration: 7.64, text: "Bienvenidos a Wolf Valley. Entre vosotros se esconden los lobos. Nadie debe saber tu rol." },
+    { id: "intro-2", file: "intro-2.mp3", duration: 8.10, text: "Cada noche elegiréis dónde ir... o dormir en casa, a salvo. Los lobos solo pueden cazar donde estén." },
+    { id: "intro-3", file: "intro-3.mp3", duration: 6.78, text: "Completad las tareas del valle. Si el pueblo cumple, el sabotaje de los lobos fracasará." },
+    { id: "intro-pistas", file: "intro-pistas.mp3", duration: 6.14, text: "Al amanecer habrá pistas. Mostradlas por turnos, debatid... y acusad." },
+    { id: "intro-sin-pistas", file: "intro-sin-pistas.mp3", duration: 4.83, text: "Al amanecer, debatid con lo que habéis visto... y acusad." },
+    { id: "intro-4", file: "intro-4.mp3", duration: 6.87, text: "El acusado se defenderá y el pueblo votará. Quien caiga tendrá últimas palabras." },
+    { id: "intro-5", file: "intro-5.mp3", duration: 12.69, text: "Los fantasmas seguirán ayudando con tareas difíciles y susurros. Si caen todos los lobos, gana el pueblo. Si los lobos igualan al pueblo... ganan ellos." },
+    { id: "intro-clasico-1", file: "intro-clasico-1.mp3", duration: 9.05, text: "Bienvenidos a Wolf Valley. Jugáis al modo clásico: entre vosotros se esconden los lobos, y nadie debe saber tu rol." },
+    { id: "intro-clasico-2", file: "intro-clasico-2.mp3", duration: 8.24, text: "Cada noche, en silencio, los lobos elegirán a su presa y los roles especiales usarán su poder." },
+    { id: "intro-clasico-3", file: "intro-clasico-3.mp3", duration: 10.60, text: "Los fantasmas seguirán susurrando a los vivos. Si caen todos los lobos, gana el pueblo. Si los lobos igualan al pueblo... ganan ellos." }
   ];
 
   var byId = {};
@@ -148,6 +163,16 @@
     else if (event.clip) ids = [event.clip];
     else switch (event.cue) {
       case "start": ids = ["inicio-bienvenida", "inicio-roles"]; break;
+      case "intro":
+        /* Explicación al empezar, antes del reparto: frases
+           cortas con la voz misteriosa, adaptadas al modo elegido
+           en la sala (mapa o clásico) y, en ambos, la del
+           amanecer según haya pistas o no. La secuencia y los
+           textos en pantalla salen de config (introClipIds /
+           introLines), frase a frase. El anfitrión puede saltarla. */
+        ids = config.introClipIds(event.cluesEnabled,
+                                  event.valleVivo);
+        break;
       case "countdown": ids = ["cuenta-atras"]; break;
       case "night":
         /* El clip de la noche ya dice «el pueblo duerme… pero no
@@ -184,6 +209,14 @@
            clips antes de pasar al segundo momento. */
         if (event.sabotageBlocked)
           ids = ["pueblo-completo-tareas", "sabotaje-fracaso"];
+        else if (event.sabotage && event.cluesEnabled === false &&
+            event.sabotage !== "campana")
+          /* Sin pistas, faroles y mercado explican su efecto con
+             su clip propio (sospechas ocultas / sin defensa), igual
+             que con pistas: nombre y efecto, todo grabado. */
+          ids = ["no-completo-tareas",
+                 "sabotaje-" + event.sabotage,
+                 "sabotaje-" + event.sabotage + "-sin-pistas"];
         else if (event.sabotage)
           ids = ["no-completo-tareas",
                  "sabotaje-" + event.sabotage,

@@ -15,6 +15,8 @@
   var LS_NAME = "wolf-valley-name";
   var LS_SESSION = "wolf-valley-session";
   var LS_VALLE = "wolf-valley-valle-vivo";
+  var LS_CLUES = "wolf-valley-pistas";
+  var LS_INTRO = "wolf-valley-explicacion";
   var LS_PACE = "wolf-valley-pace";
   var LS_DEBATE = "wolf-valley-debate-seconds";
 
@@ -60,6 +62,8 @@
                 ambient: ambient.isEnabled(),
                 debateSeconds: Number(read(LS_DEBATE)) || config.TIMERS.debateDefault,
                 valleVivo: read(LS_VALLE) !== "0",
+                cluesEnabled: read(LS_CLUES) !== "0",
+                introEnabled: read(LS_INTRO) !== "0",
                 pace: config.PACES[read(LS_PACE)] ? read(LS_PACE) : "normal" },
     displayAnnouncement: "",
     overStage: null /* anuncio|roles en la pantalla final */
@@ -115,7 +119,7 @@
   /* Ambiente según la fase, solo en el dispositivo del anfitrión: viento
      nocturno de noche, casi nada de día. */
   function ambientModeForPhase(phase, winner) {
-    if (phase === "night" || phase === "reveal" ||
+    if (phase === "night" || phase === "reveal" || phase === "intro" ||
         phase === "cinematic" || phase === "lastwords") return "night";
     if (phase === "over") return winner === "lobos" ? "night" : "day";
     return "day";
@@ -182,6 +186,8 @@
         hostPlays: A.settings.hostPlays,
         debateSeconds: A.settings.debateSeconds,
         valleVivo: A.settings.valleVivo,
+        cluesEnabled: A.settings.cluesEnabled,
+        introEnabled: A.settings.introEnabled,
         pace: A.settings.pace
       },
       started: !!A.game
@@ -434,8 +440,6 @@
     if (events && events.length) {
       A.displayAnnouncement = events.map(function (e) { return e.text; }).join(" ");
       if (bellNow && A.settings.voice && A.settings.ambient) ambient.bell();
-      if (events.some(function (e) { return e.ghostBell; }) &&
-          A.settings.voice && A.settings.ambient) ambient.bell();
       events.forEach(function (e, i) {
         voice.announce(e, {
           delayMs: bellNow && i === 0 ? 900 : 0,
@@ -460,6 +464,12 @@
          en grande en el dispositivo del narrador. */
       if (A.game.phase === "lastwords" && A.game.lastWordsVoice &&
           A.settings.voice && voice.deviceSupported())
+        seconds = 2;
+      /* Explicación al empezar: con voz, el reloj espera a que la
+         narración termine y solo deja un respiro antes del
+         reparto; sin voz, la duración del motor es el tiempo de
+         leer el resumen en pantalla. */
+      if (A.game.phase === "intro" && A.settings.voice)
         seconds = 2;
       A.phaseTotalMs = seconds * 1000;
       A.pendingPhaseMs = seconds * 1000;
@@ -607,8 +617,8 @@
       var quick = ["ready", "wolfConfirm", "voteConfirm", "debateReady",
         "interrogationDone", "seerDone", "nightConfirm", "investigate",
         "evidenceShow", "evidenceKeep", "evidenceContinue",
-        "hunterPass", "gateReady", "accuse", "suspect", "predict",
-        "whisper", "ghostBell", "victimVote", "victimConfirm"]
+        "hunterPass", "gateReady", "accuse", "suspect",
+        "whisper", "victimVote", "victimConfirm"]
         .indexOf(decision.kind) >= 0;
       var delay = decision.kind === "minigame"
         ? minigameBotDelay(p)
@@ -645,11 +655,17 @@
                connected: s.connected !== false };
     }), { debateSeconds: A.settings.debateSeconds,
           valleVivo: A.settings.valleVivo,
+          cluesEnabled: A.settings.cluesEnabled,
+          introEnabled: A.settings.introEnabled,
           pace: A.settings.pace }, Math.random);
     if (!created) { toast("No se pudo repartir los roles."); return false; }
     /* Revancha: la narración de la partida anterior no se encadena con
        la bienvenida de la nueva. */
     voice.stop();
+    if (A.settings.voice && A.settings.introEnabled &&
+        voice.preloadClips)
+      voice.preloadClips(config.introClipIds(
+        A.settings.cluesEnabled, A.settings.valleVivo));
     clearHeldSync();
     A.overStage = null;
     if (timers.overReveal) { clearTimeout(timers.overReveal); timers.overReveal = null; }
@@ -1017,8 +1033,6 @@
     investigate: "Investigación hecha. Tu resultado es privado.",
     evidenceShow: "Prueba mostrada a todo el pueblo.",
     evidenceKeep: "Para el pueblo: sin prueba.",
-    predict: "Predicción guardada en secreto.",
-    ghostBell: "Toque registrado en el consejo de fantasmas.",
     victimVote: "Presa marcada para la manada.",
     victimConfirm: "Elección confirmada.",
     evidenceContinue: "Siguiente turno de pruebas.",
@@ -1122,6 +1136,18 @@
       store(LS_VALLE, value ? "1" : "0");
       broadcastLobby();
     },
+    setCluesEnabled: function (value) {
+      if (A.role !== "host" || A.game || !A.settings.valleVivo) return;
+      A.settings.cluesEnabled = !!value;
+      store(LS_CLUES, value ? "1" : "0");
+      broadcastLobby();
+    },
+    setIntroEnabled: function (value) {
+      if (A.role !== "host" || A.game) return;
+      A.settings.introEnabled = !!value;
+      store(LS_INTRO, value ? "1" : "0");
+      broadcastLobby();
+    },
     setPace: function (value) {
       if (A.role !== "host" || A.game) return;
       A.settings.pace = config.PACES[value] ? value : "normal";
@@ -1168,6 +1194,21 @@
         if (s.kind === "guest" && A.transport)
           A.transport.sendTo(s.id, { t: "lobby", lobby: A.lobby });
       });
+    },
+    /* Saltar la explicación: solo el anfitrión, corta la voz
+       misteriosa y pasa directo al reparto. */
+    skipIntro: function () {
+      if (A.role !== "host" || !A.game ||
+          A.game.phase !== "intro") return;
+      A.paused = false;
+      A.pausedRemainingMs = 0;
+      clearHeldSync();
+      voice.stop();
+      deferredActions = [];
+      if (timers.deferred) { clearTimeout(timers.deferred); timers.deferred = null; }
+      var res = engine.timeoutPhase(A.game, Math.random, { force: true });
+      afterTransition(res.events);
+      scheduleBots();
     },
     forceAdvance: function () {
       if (A.role !== "host" || !A.game) return;
