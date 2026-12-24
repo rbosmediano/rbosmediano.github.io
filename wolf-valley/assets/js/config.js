@@ -4,10 +4,12 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.13.2";
+  var VERSION = "v0.14.0";
   var MIN_PLAYERS = 4;
   var PROTECTOR_MAX_USES = 3;
-  var MAX_PLAYERS = 12;
+  /* Jugadores con rol. El narrador que solo narra va aparte:
+     caben 13 con rol además de él. */
+  var MAX_PLAYERS = 13;
 
   var ROLES = {
     lobo: {
@@ -81,7 +83,7 @@
     return role.desc;
   }
 
-  /* Reparto exacto según número de jugadores con rol (4 a 12). */
+  /* Reparto exacto según número de jugadores con rol (4 a 13). */
   var COMPOSITIONS = {
     4:  { lobo: 1, vidente: 1, aldeano: 2 },
     5:  { lobo: 1, vidente: 1, bruja: 1, aldeano: 2 },
@@ -91,7 +93,8 @@
     9:  { lobo: 2, vidente: 1, bruja: 1, cazador: 1, protector: 1, aldeano: 3 },
     10: { lobo: 3, vidente: 1, bruja: 1, cazador: 1, protector: 1, aldeano: 3 },
     11: { lobo: 3, vidente: 1, bruja: 1, cazador: 1, protector: 1, aldeano: 4 },
-    12: { lobo: 3, vidente: 1, bruja: 1, cazador: 1, protector: 1, aldeano: 5 }
+    12: { lobo: 3, vidente: 1, bruja: 1, cazador: 1, protector: 1, aldeano: 5 },
+    13: { lobo: 3, vidente: 1, bruja: 1, cazador: 1, protector: 1, aldeano: 6 }
   };
 
   /* Orden de actuación nocturna. */
@@ -407,13 +410,16 @@
       desc: "Sin poder. El silencio también habla." }
   ];
 
+  /* Trece colores y trece nombres: con el narrador solo narrando,
+     los 13 asientos pueden ser bots y ninguno repite. */
   var AVATAR_COLORS = [
     "#c8553d", "#588157", "#3d5a80", "#bc6c25", "#7f5539", "#606c38",
-    "#9d4edd", "#0077b6", "#ef476f", "#06d6a0", "#e07a5f", "#577590"
+    "#9d4edd", "#0077b6", "#ef476f", "#06d6a0", "#e07a5f", "#577590",
+    "#f77f00"
   ];
 
   var BOT_NAMES = ["Luna", "Bruno", "Carmen", "Diego", "Elena", "Fabio",
-    "Gala", "Hugo", "Irene", "Jorge", "Kira", "Mateo"];
+    "Gala", "Hugo", "Irene", "Jorge", "Kira", "Mateo", "Nora"];
 
   var config = {
     VERSION: VERSION,

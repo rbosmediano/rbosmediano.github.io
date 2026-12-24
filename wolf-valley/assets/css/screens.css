@@ -332,3 +332,92 @@
   .lobby-footer { padding-top: 7px; margin-top: 5px; }
   .lobby-footer .btn-big { min-height: 54px; }
 }
+
+/* ---------- v0.14.0: sala llena con 13 ---------- */
+/* Con 13 jugadores con rol (más el narrador si solo narra) la
+   lista pasa a dos columnas compactas: se ven todos y el reparto
+   sin scroll en móvil y en escritorio bajo, con Empezar en su pie.
+   Con 12 o menos, la lista de siempre. */
+.lobby-players-full {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.lobby-players-full .lobby-player {
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 7px;
+  min-height: 48px;
+  padding: 5px 7px;
+  border-radius: 12px;
+}
+.lobby-players-full .lobby-player .avatar {
+  width: 34px; height: 34px; font-size: 0.95rem;
+}
+.lobby-players-full .lobby-kick {
+  min-height: 36px; padding: 3px 8px; font-size: 0.82rem;
+}
+.lobby-players-full .badge { font-size: 0.72rem; padding: 2px 6px; }
+@media (max-height: 700px) {
+  .lobby-players-full .lobby-player { min-height: 44px; }
+}
+
+/* Sala llena, segunda vuelta: filas más bajas y reparto compacto
+   para que jugadores y reparto quepan sin scroll en móvil y en
+   escritorio bajo. En móvil «Quitar» pasa a ✕ (con su aria-label)
+   y el nombre se lee entero. */
+.lobby-kick-x { display: none; }
+.lobby-players-full { gap: 5px; }
+.lobby-players-full .lobby-player {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  min-height: 46px;
+  padding: 4px 7px;
+}
+.lobby-players-full .lobby-player .avatar {
+  width: 32px; height: 32px; font-size: 0.9rem;
+}
+.lobby-tab-panel:has(.lobby-players-full) h3 {
+  margin: 10px 0 6px; font-size: 1rem;
+}
+.lobby-tab-panel:has(.lobby-players-full) .chips {
+  gap: 5px; margin: 0;
+}
+.lobby-tab-panel:has(.lobby-players-full) .chip {
+  padding: 4px 9px; font-size: 0.84rem; gap: 5px;
+}
+.lobby-tab-panel:has(.lobby-players-full) .chip .icon {
+  width: 15px; height: 15px;
+}
+@media (max-width: 700px) {
+  .lobby-players-full .lobby-kick {
+    min-height: 34px; min-width: 34px; padding: 3px 0;
+  }
+  .lobby-players-full .lobby-kick-text { display: none; }
+  .lobby-players-full .lobby-kick-x { display: inline; }
+}
+@media (max-height: 760px) {
+  .lobby-players-full { gap: 4px; }
+  .lobby-players-full .lobby-player {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    min-height: 40px;
+    padding: 3px 6px;
+  }
+  .lobby-players-full .lobby-player .avatar {
+    width: 28px; height: 28px; font-size: 0.82rem;
+  }
+  .lobby-players-full .badge { font-size: 0.68rem; padding: 1px 5px; }
+  .lobby-tab-panel:has(.lobby-players-full) h3 { margin: 8px 0 5px; }
+}
+@media (max-height: 760px) {
+  .lobby-players-full .lobby-player-main { gap: 1px; }
+  .lobby-players-full .lobby-name { line-height: 1.1; }
+  .lobby-players-full .badge { line-height: 1.1; padding: 0 5px; }
+  .lobby-tab-panel:has(.lobby-players-full) h3 {
+    margin: 6px 0 4px; font-size: 0.95rem;
+  }
+  .lobby-tab-panel:has(.lobby-players-full) .chip {
+    padding: 3px 8px; font-size: 0.8rem;
+  }
+}
+@media (max-height: 760px) {
+  .lobby-players-full .lobby-player { padding: 2px 6px; min-height: 38px; }
+}

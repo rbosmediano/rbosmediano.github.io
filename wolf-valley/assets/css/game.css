@@ -1163,7 +1163,7 @@ body[data-theme="day"] .map-place {
 }
 
 /* En el reparto el anuncio repite lo que ya dicen la instrucción y
-   la carta: fuera, y ese alto va a la rejilla para que los 12
+   la carta: fuera, y ese alto va a la rejilla para que los 13
    encajen enteros también en pantallas cortas. */
 body[data-phase="reveal"] .instruction-zone p { display: none; }
 .board-head, .night-head { min-height: 26px; }
@@ -1199,7 +1199,7 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
 .action-main .btn-row, .action-debate .btn-row { margin: 0; }
 
 /* Carta del reparto: el texto del rol más largo (lobo con manada)
-   cabe entero sin robarle el sitio a los 12. */
+   cabe entero sin robarle el sitio a los 13. */
 .reveal-secret-card small {
   font-size: clamp(0.78rem, 1.85dvh, 0.86rem);
 }
@@ -2595,3 +2595,113 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   .intro-num { width: 23px; height: 23px; font-size: 0.82rem; }
   .intro-action p { display: none; }
 }
+
+/* ---------- v0.14.0: trece jugadores con rol ---------- */
+/* Con 13 el tablero gana una columna y conserva las filas de 12
+   (4 en móvil y tableta, 5 en escritorio ancho): las 13 tarjetas
+   caben enteras, sin scroll ni cortes, también en ventana baja.
+   El nombre no encoge: sigue a --player-name-size en todas. */
+@media (min-width: 900px) {
+  .board-grid.board-many.board-full {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .board-grid.board-full { gap: 5px; }
+  .board-grid.board-full .player-card { padding: 5px 3px; }
+}
+/* Noche con 13: la rejilla de personas ya va a 4 columnas en
+   móvil (4 filas) y 6 en escritorio (3 filas); solo se estrecha
+   el hueco para que la foto y el nombre respiren igual. */
+.night-grid.night-full { gap: 5px; }
+@media (max-width: 560px) {
+  .night-grid.night-full .night-seat { padding: 4px 2px; }
+}
+/* Amanecer con objetivo 9 (13 jugadores): las nueve lunas en una
+   sola fila, sin empujar el sabotaje fuera en ventana baja. */
+.dawn-tasks-many .dawn-tasks-moons { flex-wrap: nowrap; gap: 6px; }
+.dawn-tasks-many .dawn-task {
+  width: clamp(27px, 7.8vw, 38px);
+  height: clamp(27px, 7.8vw, 38px);
+}
+.dawn-tasks-many .dawn-task .icon { width: 19px; height: 19px; }
+/* Final con 13: mismas columnas; la tarjeta cede un poco de alto
+   para que las 13 y los botones quepan sin scroll en móvil bajo
+   y en escritorio bajo. El nombre sigue uniforme. */
+.end-roles-full .end-role { padding-top: 4px; padding-bottom: 4px; }
+@media (max-height: 760px) {
+  .end-roles-full .end-role .card-avatar {
+    width: 24px; height: 24px; font-size: 0.82rem;
+  }
+}
+
+/* Con 13 y ventana baja, la acusación es la fase más alta:
+   franja de sabotaje, sospechas y marca en cada tarjeta. En
+   densidad mínima la tarjeta suelta la casa (ya se vio en el
+   reparto) y la foto cede; el nombre y las sospechas, no. */
+.board-acusacion .board-full[data-fit="tight"] .card-meta,
+.board-acusacion .board-full[data-fit="mini"] .card-meta,
+.board-debate .board-full[data-fit="tight"] .card-meta,
+.board-debate .board-full[data-fit="mini"] .card-meta { display: none; }
+.board-full[data-fit="mini"] .player-card { gap: 0; padding: 2px; }
+.board-full[data-fit="mini"] .card-avatar {
+  width: 16px; height: 16px; font-size: 0.68rem;
+}
+.board-full[data-fit="mini"] .card-suspect-line {
+  font-size: 0.6rem; line-height: 1.1; white-space: nowrap;
+}
+.board-full[data-fit="mini"] .card-mark-line {
+  font-size: 0.58rem; line-height: 1.1; white-space: nowrap;
+}
+.board-full[data-fit="tight"] .card-suspect-line { white-space: nowrap; }
+.board-full[data-fit="tight"] .card-mark-line { white-space: nowrap; }
+/* Tableta baja: cinco columnas, tres filas, como en escritorio. */
+@media (min-width: 700px) and (max-width: 899px) {
+  .board-grid.board-full {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* Caza con muchas presas y 13 en la mesa: cinco por fila, dos
+   filas, foto pequeña y nombre entero; «está aquí» sobra. */
+.hunt-grid.hunt-full {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.hunt-grid.hunt-full .night-seat { padding: 3px 2px; gap: 1px; }
+.hunt-grid.hunt-full .night-avatar {
+  width: clamp(20px, 4.6dvh, 34px);
+  height: clamp(20px, 4.6dvh, 34px);
+  font-size: 0.85rem;
+}
+.hunt-grid.hunt-full .night-home { display: none; }
+@media (max-height: 700px) {
+  .hunt-zone:has(.hunt-full) .night-step {
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .hunt-zone:has(.hunt-full) .option-desc {
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .hunt-zone:has(.hunt-full) .night-detail {
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+}
+.board-full[data-fit="mini"] .card-main-button { gap: 1px; }
+.board-full[data-fit="mini"] .card-avatar {
+  width: 14px; height: 14px; font-size: 0.62rem;
+}
+@media (max-height: 760px) {
+  .board-zone:has(.board-full) .sabotage-banner {
+    padding: 6px 10px; gap: 9px;
+  }
+  .board-zone:has(.board-full) .sabotage-banner-icon {
+    width: 36px; height: 36px;
+  }
+  .board-zone:has(.board-full) .sabotage-banner-main strong {
+    font-size: 1.08rem;
+  }
+}
+.hunt-grid.hunt-full { gap: 4px; }
+.hunt-grid.hunt-full .night-seat { padding: 3px 1px; }

@@ -593,13 +593,16 @@
   }
 
   /* Tablero: rejilla 3×4 con 12 jugadores; con menos, tarjetas más
-     grandes. Fase arriba, acción abajo, sin solapes. */
+     grandes. Con 13 se añade una columna (4 en móvil, 5 en
+     escritorio ancho por CSS) y quedan las mismas filas que con
+     12: nadie se corta ni hace scroll. Fase arriba, acción abajo,
+     sin solapes. */
   function boardHtml(view) {
     var selectable = selectableIds(view);
     var counts = voteCounts(view);
     var wolfCounts = wolfVoteCounts(view);
     var n = view.players.length;
-    var cols = n <= 4 ? 2 : 3;
+    var cols = n <= 4 ? 2 : n >= 13 ? 4 : 3;
     var dayClass = view.phase === "debate" ? " board-debate"
       : view.phase === "acusacion" ? " board-acusacion"
       : view.phase === "interrogation" ? " board-defensa"
@@ -609,6 +612,7 @@
       '" aria-label="Tablero del valle">' +
       boardHeadHtml(view) +
       '<div class="board-grid' + (n > 8 ? " board-many" : "") +
+      (n >= 13 ? " board-full" : "") +
       '" data-scroll="board" style="--cols:' + cols + '">' +
       view.players.map(function (p, i) {
         var selected =
@@ -1121,7 +1125,8 @@
         esc((components.placeMeta(destination) || {}).name || destination) +
         " · tu movimiento en secreto</p>" +
       (showGrid
-        ? '<div class="night-grid">' +
+        ? '<div class="night-grid' +
+          (players.length >= 13 ? " night-full" : "") + '">' +
           players.map(function (p, i) {
             var home = p.home ? components.placeMeta(p.home) : null;
             return '<button type="button" class="night-seat' +
@@ -1295,7 +1300,9 @@
               ? " (tu compañero lobo)" : "");
           }).join(", ")) +
           ". Elige presa y estilo</p>" +
-          '<div class="night-grid hunt-grid">' +
+          '<div class="night-grid hunt-grid' +
+          (view.players.length >= 13 && prey.length >= 7
+            ? " hunt-full" : "") + '">' +
           shuffled(view, prey, "presas").map(function (p, i) {
             return '<button type="button" class="night-seat' +
               (targetId === p.id ? " night-seat-selected" : "") +
@@ -1657,7 +1664,9 @@
         "</h2>" +
         '<p class="dawn-subline">' + esc(info.tasksSubline) + "</p>" +
         (t.goal
-          ? '<div class="dawn-tasks" role="img" aria-label="' +
+          ? '<div class="dawn-tasks' +
+            (t.goal >= 9 ? " dawn-tasks-many" : "") +
+            '" role="img" aria-label="' +
             esc(tasksCaption) + '">' +
             '<span class="dawn-tasks-moons" aria-hidden="true">' +
             moons + "</span>" +
@@ -2653,7 +2662,8 @@
     } else {
       /* Lo importante es quién era quién: la rejilla de jugadores
          entera, sin scroll. Sin predicciones ni puntos. */
-      body = '<div class="end-roles">' +
+      body = '<div class="end-roles' +
+        (view.players.length >= 13 ? " end-roles-full" : "") + '">' +
         view.players.map(function (p, i) {
           return '<div class="end-role' + (p.alive ? "" : " end-role-dead") +
             '"><span class="card-avatar" style="background:' +
@@ -2827,7 +2837,8 @@
         ? '<button type="button" class="btn btn-tiny lobby-kick" ' +
           'data-action="' + (p.isBot ? "remove-one-bot" : "kick") +
           '" data-id="' + esc(p.id) + '" aria-label="Quitar a ' +
-          esc(p.name) + '">Quitar</button>'
+          esc(p.name) + '"><span class="lobby-kick-text">Quitar</span>' +
+          '<span class="lobby-kick-x" aria-hidden="true">✕</span></button>'
         : "";
       return '<li class="lobby-player">' +
         '<span class="avatar" style="background:' +
@@ -2995,7 +3006,9 @@
           '<section class="lobby-tab-panel" role="tabpanel" ' +
             'aria-label="Jugadores" data-scroll="lobby-players"' +
             (tab === "jugadores" ? "" : " hidden") + ">" +
-            '<ul class="lobby-players">' + playersHtml + "</ul>" +
+            '<ul class="lobby-players' +
+              (count >= 13 ? " lobby-players-full" : "") + '">' +
+              playersHtml + "</ul>" +
             "<h3>Reparto con " + Math.max(config.MIN_PLAYERS, count) +
               " jugadores</h3>" +
             compositionChips(lobby.composition) +
@@ -3125,7 +3138,10 @@
         "<h2>Cómo jugar</h2>" +
         '<p class="howto-intro">' +
         (valle ? "Modo mapa («No todos duermen»). " : "Modo clásico. ") +
-        "Cada uno con su dispositivo. Se habla en persona.</p>" +
+        "Podéis jugar de 4 a 13 personas con rol. El narrador puede " +
+        "jugar también o solo narrar: si solo narra, caben 13 " +
+        "jugadores además de él. Cada uno con su dispositivo. " +
+        "Se habla en persona.</p>" +
         body +
         '<div class="howto-note">' + icon("eyeOff") +
           "<p><strong>Tu rol</strong> siempre está tapado. En el reparto, " +
@@ -3149,7 +3165,14 @@
     return '<div class="modal-backdrop" data-action="close-modal">' +
       '<div class="modal" role="dialog" aria-label="Novedades">' +
         "<h2>Novedades</h2>" +
-        version(config.VERSION + " — En clásico, sin pistas", [
+        version(config.VERSION + " — Ahora caben 13", [
+          "Ya podéis jugar 13 personas con rol. Si el narrador solo narra, caben 13 jugadores además de él.",
+          "Con 13 hay 3 Lobos, 1 Vidente, 1 Bruja, 1 Cazador, 1 Protector y 6 Aldeanos.",
+          "Los bots también rellenan la sala hasta 13.",
+          "En el mapa, con 13 el pueblo necesita 9 tareas para frenar el sabotaje.",
+          "Las 13 tarjetas caben enteras en cada fase, sin scroll, también en pantallas bajas."
+        ]) +
+        version("v0.13.2 — En clásico, sin pistas", [
           "En modo clásico, la explicación al empezar ya no promete pistas aunque la opción siga activada para el mapa: al amanecer, a debatir con lo visto y acusar.",
           "«Pistas e investigación» queda bloqueada en clásico y conserva su valor al volver al modo mapa.",
           "«Cómo jugar» en clásico tampoco menciona pistas."

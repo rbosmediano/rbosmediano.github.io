@@ -1,8 +1,10 @@
-# Wolf Valley — El juego del lobo · v0.13.2
+# Wolf Valley — El juego del lobo · v0.14.0
 
 Jugar: https://rbosmediano.github.io/wolf-valley/
 
-Juego social tipo Hombres Lobo para 4–12 jugadores, pensado para
+Juego social tipo Hombres Lobo para 4–13 jugadores con rol (con 13:
+3 Lobos, 1 Vidente, 1 Bruja, 1 Cazador, 1 Protector y 6 Aldeanos;
+el objetivo de tareas escala solo: 9 de 10 no-lobos), pensado para
 jugar en persona alrededor de una mesa: cada uno con su móvil y el
 del anfitrión en el centro narrando (también vale online hablando por
 Discord). Sin chat: el debate es en persona y los lobos se coordinan
@@ -413,15 +415,18 @@ real igualmente. Reglas y constantes viven en un solo sitio
   entra comprueba unos segundos que solo hay un narrador anunciándose
   con ese código; si aparece un segundo con otra clave, no se envía
   nada y se avisa en pantalla.
-- El anfitrión puede jugar con rol secreto (cuenta dentro de los 12)
-  o solo narrar (entonces caben 12 jugadores además de él). Su consola
+- El anfitrión puede jugar con rol secreto (cuenta dentro de los 13)
+  o solo narrar (entonces caben 13 jugadores además de él, bots
+  incluidos: hay 13 nombres y 13 colores de avatar). Su consola
   en partida permite pausar/reanudar, repetir el anuncio, dar +30 s,
   encender/apagar la voz, saltar la fase y terminar la partida.
 - La pantalla de partida no hace scroll fuera de ventanas internas
   (acción, modales): el tablero en rejilla no se
   mueve al cambiar de fase ni al votar. La rejilla de jugadores se
   adapta al alto de cada fase (densidades en game.css, medición en
-  ui.js) para encajar entera de 4 a 12 en un iPhone normal.
+  ui.js) para encajar entera de 4 a 13 en un iPhone normal: con 13
+  el tablero gana una columna (4 en móvil, 5 en escritorio) y
+  conserva las filas de 12; la sala llena pasa a dos columnas.
   Arrastrar hacia abajo no
   recarga: shell fijo, overscroll bloqueado y gesto táctil frenado
   fuera de los scrolls internos reales. Solo hacen scroll la lista
