@@ -1,4 +1,4 @@
-# Wolf Valley — El juego del lobo · v0.16.0
+# Wolf Valley — El juego del lobo · v0.17.0
 
 Jugar: https://rbosmediano.github.io/wolf-valley/
 
@@ -161,38 +161,45 @@ como siempre.
   avanza cuando confirman los vivos. De día susurran a una sola
   persona viva por ronda, con las frases de siempre. Sin
   predicciones, sin puntos y sin campana: la pantalla final es
-  jugadores y roles. Confirmación
-  manteniendo el dedo sobre la luna.
-- **Minijuego (sin duración fija, rediseño v0.16.0):** misma
-  carcasa y mismo escenario para todos (camuflaje) y un objetivo
-  claro completable en unos **15-25 s** (dormir incluido).
-  Dormir es siempre respirar con la luna, tranquilo; la caza,
-  aguja tensa según la situación. Cada lugar tiene **cuatro
-  minijuegos** y la rotación evita repetir el de anoche a la
-  misma persona. Hay **diez mecánicas distintas**, cada una en
-  exactamente dos lugares y sin repetir dentro del mismo lugar:
-  parar la aguja en la zona (farolillos, muela), memoria de
-  secuencia (monedas, velas), arrastrar y ordenar de menor a
-  mayor (banderines, sacos), atrapar un objetivo en movimiento
-  (luz de la plaza, gotas), tocar al ritmo de pulsos de 1,5 s
-  (polea, campana), encontrar el distinto en una rejilla de 9
-  (manzana podrida, piedra entre el grano), mantener el
-  equilibrio en la zona central (cubo, incensario), deslizar en
-  la dirección indicada (barrer, empujar cajas), seguir un
-  camino con el dedo (cuerda, rueda) y elegir rápido la pareja
-  correcta (pesas, vidrieras). **Dificultad pareja:** cada
-  objetivo está calibrado para ~18-20 s sin fallos jugando
-  normal (aguja 12, atrapar 14, pareja 11, ritmo 12 pulsos = 18 s,
-  distinto 10, deslizar 14, equilibrio 14 s en zona, camino 5
-  caminos, memoria y ordenar 4 rondas); fallar cuesta 0,5-2 s de pausa,
-  repetición o espera, pero nunca bloquea ni quita progreso.
-  La tarea del fantasma es la misma mecánica con objetivo ~1,5
-  veces mayor (`GHOST_GOALS` en minigames.js), igual de pareja
-  entre lugares; los bots completan con la misma probabilidad
-  sea cual sea el minijuego (82 % vivos, 45 % fantasmas, 95 %
-  dormir). Acertar, fallar o dar en el centro se ve al momento
-  (pop, shake, chispas y frase corta). Completar es completar,
-  sin rondas extra: al llegar al objetivo aparece enseguida el
+  jugadores y roles. Confirmación con un botón
+  «Listo» normal, de un toque.
+- **Minijuego (sin duración fija, v0.17.0 «cada sitio, su
+  juego»):** misma carcasa y mismo escenario para todos
+  (camuflaje) y un objetivo claro completable en unos
+  **15-25 s** (dormir incluido). Dormir es siempre respirar
+  con la luna, tranquilo; la caza, aguja tensa según la
+  situación. Cada lugar tiene **cuatro minijuegos únicos**:
+  ninguna mecánica se repite en otro sitio con otra
+  apariencia, y cada juego nace de lo que se hace en su
+  lugar. **Plaza:** atrapar la luz en movimiento, ordenar
+  banderines de menor a mayor, barrer deslizando en la
+  dirección indicada y parar la aguja para colgar
+  farolillos. **Pozo:** equilibrar el cubo en la zona
+  central, tapar las fugas manteniendo el dedo sobre cada
+  chorro, bajar el cubo por el brocal esquivando piedras y
+  seguir la cuerda nudo a nudo. **Mercado:** memoria de
+  monedas, emparejar la pesa igual, encontrar la manzana
+  distinta y servir el pedido arrastrando productos a la
+  cesta. **Iglesia:** limpiar la vidriera frotando los
+  cristales, tocar la campana al ritmo del anillo, afinar
+  el órgano igualando las dos ondas y proteger la llama de
+  las ráfagas de viento. **Molino:** girar la muela en
+  círculos, tamizar la harina sacudiendo el tamiz, cargar
+  el carro atrapando los sacos que caen y llenar el saco
+  justo con paladas de 1, 3 y 5 kg. La rotación evita
+  repetir el de anoche a la misma persona. **Dificultad
+  pareja:** cada objetivo está calibrado para ~17-20 s sin
+  fallos jugando normal; fallar cuesta 0,5-2 s de pausa,
+  repetición o espera, pero nunca bloquea ni quita
+  progreso. La tarea del fantasma es la misma mecánica con
+  objetivo ~1,5 veces mayor (`GHOST_GOALS` en
+  minigames.js), igual de pareja entre lugares; los bots
+  completan con la misma probabilidad sea cual sea el
+  minijuego (82 % vivos, 45 % fantasmas, 95 % dormir).
+  Acertar, fallar o dar en el centro se ve al momento
+  (pop, shake, chispas y frase corta). Completar es
+  completar, sin rondas extra: al llegar al objetivo
+  aparece enseguida el
   botón grande **«Tarea terminada»**; al tocarlo, espera
   tranquila e igual para todos con «X de Y listos» (sin
   nombres, Y = vivos) y, cuando todos los vivos estén listos,

@@ -41,7 +41,6 @@
     whisperTarget: null,    /* destinatario elegido, sin enviar aún */
     nightStep: "mapa",      /* mapa|accion dentro de Medianoche */
     huntMode: null,         /* caza|tarea elegido por el lobo */
-    moonFill: 0, moonTimer: null, moonDoneAt: 0,
     animations: readAnimations(),
     lastMatchId: 0,
     lastPhaseKey: "",
@@ -672,17 +671,16 @@
     return copy;
   }
 
-  /* Luna de espera/confirmación: mantener el dedo, igual para
-     todos, fiable en táctil; soltar no castiga. */
-  function moonHtml(kind, label, sub, enabled) {
-    return '<button type="button" class="moon-hold" data-moon="' + kind + '"' +
-      (enabled === false ? " disabled" : "") +
-      ' style="--moon-fill:' + (ui.moonFill || 0) + '"' +
-      ' aria-label="' + esc(label) + '. Mantén pulsado para confirmar.">' +
-      '<span class="moon-ring">' + icon("moon", "icon-moon") + "</span>" +
-      "<span><strong>" + esc(label) + "</strong>" +
-      (sub ? "<small>" + esc(sub) + "</small>" : "") +
-      "</span></button>";
+  /* Confirmar el movimiento: un botón «Listo» normal, de un
+     toque, claro y grande como los demás Listo del juego. El
+     dato útil (cuántos ya se mueven) va como texto pequeño
+     aparte, fuera del botón. */
+  function listoHtml(label, sub, enabled) {
+    return (sub ? '<p class="night-confirm-sub">' + esc(sub) + "</p>" : "") +
+      '<button type="button" class="btn btn-primary btn-action btn-listo" ' +
+      'data-action="night-confirm"' +
+      (enabled === false ? " disabled" : "") + ">" +
+      icon("check") + " " + esc(label) + "</button>";
   }
 
   /* Espera sin acción falsa: luna quieta y texto. Nada de mantener
@@ -1257,8 +1255,10 @@
                   esc((components.placeMeta(destination) || {}).name || "") +
                   " a hacer su tarea. Nadie sabrá que estás allí.") +
             "</p></div>") +
-      '<p class="night-detail">' + icon(detail.icon) + " " +
-        esc(detail.text) + "</p>" +
+      (showGrid || (view.me.alive && view.me.role === "lobo")
+        ? '<p class="night-detail">' + icon(detail.icon) + " " +
+          esc(detail.text) + "</p>"
+        : "") +
       (choices.length && view.me.role !== "lobo"
         ? '<div class="option-row" role="group" aria-label="Opciones">' +
           choices.map(function (choice) {
@@ -1285,9 +1285,8 @@
       '<div class="btn-row night-nav">' +
       '<button type="button" class="btn" data-action="night-back-map">' +
       "Volver al mapa</button></div>" +
-      moonHtml("night-confirm",
-        canConfirm ? "Mantén la luna para confirmar"
-          : "Completa tu movimiento",
+      listoHtml(
+        canConfirm ? "Listo" : "Completa tu movimiento",
         view.nightConfirmedCount + "/" +
           (view.nightConfirmedTotal || view.players.length) +
           " del valle ya se mueve",
@@ -3349,8 +3348,16 @@
     return '<div class="modal-backdrop" data-action="close-modal">' +
       '<div class="modal" role="dialog" aria-label="Novedades">' +
         "<h2>Novedades</h2>" +
-        version(config.VERSION + " — Minijuegos nuevos", [
-          "Los 20 minijuegos de lugar se han rediseñado: diez formas distintas de jugar (parar la aguja, memoria, ordenar arrastrando, atrapar lo que se mueve, ritmo, encontrar el distinto, equilibrio, deslizar, seguir el camino y emparejar), cada una en dos lugares.",
+        version(config.VERSION + " — Cada sitio, su juego", [
+          "Los 20 minijuegos de lugar ya son únicos: ninguna mecánica se repite en otro sitio con otra apariencia. Cada juego nace de su lugar y se reconoce sin leer el título.",
+          "Plaza: atrapar la luz, ordenar banderines, barrer y colgar farolillos. Pozo: equilibrar el cubo, tapar las fugas, bajar el cubo esquivando piedras y seguir la cuerda.",
+          "Mercado: memoria de monedas, emparejar pesas, la manzana distinta y servir el pedido en la cesta. Iglesia: limpiar la vidriera, tocar la campana, afinar el órgano y proteger la llama del viento.",
+          "Molino: girar la muela, tamizar la harina, cargar el carro con los sacos que caen y llenar el saco justo con paladas.",
+          "La dificultad sigue pareja: unos 15-25 segundos jugando normal, fallos que cuestan tiempo sin bloquear y la tarea de fantasma con un objetivo mayor. Dormir y la caza, como siempre.",
+          "Confirmar tu movimiento nocturno ya no es mantener la luna: es un botón «Listo» normal, de un toque, como los demás."
+        ]) +
+        version("v0.16.0 — Minijuegos nuevos y Cupido", [
+          "Los 20 minijuegos de lugar se rediseñaron con diez formas distintas de jugar.",
           "Todos cuestan parecido: unos 15-25 segundos jugando normal. Ninguno regalado ni imposible comparado con los demás. Fallar cuesta tiempo, pero no bloquea.",
           "La tarea de fantasma es la misma mecánica con un objetivo mayor, igual de pareja entre lugares.",
           "Dormir sigue tranquilo y la caza sigue tensa. Sin puntos: al terminar, «Tarea terminada» y a esperar a los demás, como siempre.",
@@ -3766,7 +3773,6 @@
       ui.investigationTarget = null;
       ui.lastWordsPower = null;
       ui.lastWordsText = "";
-      ui.moonFill = 0;
       ui.witchSave = false;
       ui.confirm = null;
       clearHeld();
@@ -4266,6 +4272,9 @@
         ui.nightStep = "mapa";
         render();
         break;
+      case "night-confirm":
+        sendNightConfirm();
+        break;
       case "night-select":
         if (isCupidChoosing(a.view) && a.view.valleVivo) {
           toggleCupidSelection(a.view, id);
@@ -4508,35 +4517,6 @@
     ui.selectedSabotage = undefined;
   }
 
-  /* Luna de espera/confirmación: mantener el dedo sobre la luna que
-     respira. El anillo se llena en ~0,9 s; soltar no castiga, solo
-     reinicia el llenado. Igual para todos y fiable en táctil: el
-     progreso vive en ui.moonFill y sobrevive a re-renderizados. */
-  function stopMoon() {
-    if (ui.moonTimer) { clearInterval(ui.moonTimer); ui.moonTimer = null; }
-    ui.moonFill = 0;
-    var el = document.querySelector("[data-moon]");
-    if (el) el.style.setProperty("--moon-fill", 0);
-  }
-  function startMoon(kind) {
-    stopMoon();
-    var started = Date.now();
-    ui.moonTimer = setInterval(function () {
-      var fill = Math.min(1, (Date.now() - started) / 900);
-      ui.moonFill = fill;
-      var el = document.querySelector("[data-moon]");
-      if (el) el.style.setProperty("--moon-fill", fill);
-      if (fill >= 1) {
-        var doneKind = kind;
-        stopMoon();
-        ui.moonDoneAt = Date.now();
-        try { if (navigator.vibrate) navigator.vibrate(35); } catch (e) {}
-        if (doneKind === "night-confirm") sendNightConfirm();
-        else render();
-      }
-    }, 40);
-  }
-
   /* Mantener pulsado para mirar: al soltar, se oculta. El render
      sustituye el botón, así que el soltar se escucha en la ventana
      y se sigue el dedo concreto que mantiene: otro toque no tapa
@@ -4544,12 +4524,6 @@
      preventDefault aquí y touch-action/user-select en CSS. */
   function onPointerDown(event) {
     ui.pointerDown = true;
-    var moon = event.target.closest ? event.target.closest("[data-moon]") : null;
-    if (moon && !moon.disabled) {
-      event.preventDefault();
-      startMoon(moon.dataset.moon);
-      return;
-    }
     var hold = event.target.closest ? event.target.closest("[data-hold]") : null;
     if (!hold) return;
     event.preventDefault();
@@ -4561,14 +4535,12 @@
   function onPointerUp(event) {
     if (ui.held && ui.heldBy !== "pointer:" + event.pointerId) return;
     ui.pointerDown = false;
-    if (ui.moonTimer) stopMoon();
     if (!ui.held) return;
     clearHeld();
     render();
   }
   function onBlur() {
     ui.pointerDown = false;
-    if (ui.moonTimer) stopMoon();
     if (!ui.held) return;
     clearHeld();
     render();
@@ -4577,18 +4549,6 @@
     var hold = event.target.closest ? event.target.closest("[data-hold]") : null;
     if (hold) event.preventDefault();
   }
-  /* Teclado: Enter/Espacio sobre la luna confirma sin mantener. El
-     clic tras mantener el dedo no duplica la acción. */
-  function onMoonClick(event) {
-    var moon = event.target.closest ? event.target.closest("[data-moon]") : null;
-    if (!moon || moon.disabled) return;
-    if (Date.now() - ui.moonDoneAt < 600) return;
-    if (event.detail === 0 && moon.dataset.moon === "night-confirm") {
-      ui.moonDoneAt = Date.now();
-      sendNightConfirm();
-    }
-  }
-
   /* Sin recarga al arrastrar: en iPhone, tirar hacia abajo desde
      una zona sin scroll (o desde el borde de una con scroll) puede
      disparar el pull-to-refresh del navegador/webview y recargar
@@ -4636,7 +4596,6 @@
     init: function () {
       root = document.getElementById("app");
       document.addEventListener("click", onClick);
-      document.addEventListener("click", onMoonClick);
       document.addEventListener("change", onChange);
       document.addEventListener("input", onInput);
       document.addEventListener("keydown", onKeydown);

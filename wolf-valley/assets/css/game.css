@@ -270,36 +270,11 @@
 .hunt-difficulty { color: var(--accent); font-weight: 800; }
 .night-toggles { flex: none; }
 
-/* Luna que se mantiene pulsada */
-.moon-hold {
-  flex: none; width: 100%;
-  display: flex; align-items: center; gap: 13px;
-  padding: 10px 14px; border-radius: 16px;
-  border: 1.5px solid var(--accent);
-  background: var(--panel-2); color: var(--ink);
-  text-align: left; touch-action: none;
-  -webkit-user-select: none; user-select: none;
+/* Confirmar el movimiento: «Listo» normal y el dato pequeño aparte */
+.night-confirm-sub {
+  flex: none; margin: 0; text-align: center;
+  color: var(--ink-soft); font-size: 0.86rem;
 }
-.moon-hold:disabled { opacity: 0.5; border-color: var(--line); }
-.moon-hold strong { display: block; font-size: 1rem; line-height: 1.2; }
-.moon-hold small { color: var(--ink-soft); font-size: 0.82rem; }
-.moon-ring {
-  flex: none; width: 56px; height: 56px; border-radius: 50%;
-  display: grid; place-items: center;
-  background:
-    radial-gradient(circle at center, var(--panel) 58%, transparent 59%),
-    conic-gradient(var(--accent) calc(var(--moon-fill) * 1turn),
-      var(--line) 0);
-  animation: moon-breathe 3.2s ease-in-out infinite;
-}
-.moon-hold { --moon-fill: 0; }
-.moon-hold .moon-ring {
-  background:
-    radial-gradient(circle at center, var(--panel) 58%, transparent 59%),
-    conic-gradient(var(--accent) calc(var(--moon-fill, 0) * 1turn),
-      var(--line) 0);
-}
-.icon-moon { width: 30px; height: 30px; color: var(--accent); }
 @keyframes moon-breathe {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.07); }
@@ -310,7 +285,6 @@
   justify-content: center; gap: 14px; text-align: center; padding: 12px;
 }
 .waiting-moon p { color: var(--ink-soft); margin: 0; }
-.waiting-moon .moon-hold { max-width: 460px; }
 
 /* ---------- Investigación ---------- */
 
@@ -555,7 +529,6 @@
   .night-grid { gap: 5px; }
   .night-home { display: none; }
   .option-chip { min-width: 82px; padding: 8px 5px; font-size: 0.85rem; }
-  .moon-ring { width: 50px; height: 50px; }
 }
 @media (min-width: 900px) {
   .board-grid { gap: 11px; }
@@ -1902,8 +1875,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   .map-mercado { top: 77%; }
 }
 @media (max-height: 760px) {
-  .moon-ring { width: 44px; height: 44px; }
-  .moon-hold { padding: 7px 12px; }
   .pack-sabotage { padding: 7px 12px; }
   .witch-save-toggle { min-height: 48px; }
   .mg-foot { min-height: 52px; }
@@ -2302,8 +2273,8 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   }
   .night-action-sabotage .night-detail { font-size: 0.84rem; }
   .night-action-sabotage .night-nav .btn { min-height: 42px; }
-  .night-action-sabotage .moon-hold { padding: 6px 12px; }
-  .night-action-sabotage .moon-ring { width: 40px; height: 40px; }
+  .night-action-sabotage
+  .night-action-sabotage
   .victim-choice { gap: 6px; }
   .victim-choice > p { font-size: 0.9rem; line-height: 1.3; }
   .victim-card { padding: 7px 10px; }
@@ -2747,10 +2718,10 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
     translateY(calc(min(29vw, 112px, 17dvh) * -1));
 }
 
-/* ---------- v0.16.0: minijuegos rediseñados ----------
-   Diez mecánicas, un mismo escenario del mismo tamaño para
-   todas (camuflaje): nadie ve desde fuera qué juega cada uno.
-   Feedback jugoso: pop al acertar, shake al fallar y chispas. */
+/* ---------- Minijuegos: un mismo escenario para todos ----------
+   Mismo tamaño para cada juego (camuflaje): nadie ve desde
+   fuera qué juega cada uno. Feedback jugoso: pop al acertar,
+   shake al fallar y chispas. */
 .mg2-stage {
   position: relative; flex: none;
   width: min(96%, 440px);
@@ -2803,10 +2774,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   border-left: 2px solid var(--accent);
   border-right: 2px solid var(--accent);
 }
-.mg2-needle-molino4 .mg2-zone {
-  background: rgba(143, 209, 143, 0.45);
-  border-color: var(--ok);
-}
 .mg2-needle-caza .mg2-zone {
   background: rgba(224, 101, 90, 0.55);
   border-color: var(--danger);
@@ -2841,11 +2808,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   background: linear-gradient(180deg, var(--accent), #c47b2a);
   clip-path: polygon(18% 0, 100% 14%, 18% 30%, 18% 100%, 6% 100%, 6% 0);
 }
-.mg2-sack {
-  display: block; border-radius: 46% 46% 38% 38% / 58% 58% 34% 34%;
-  background: linear-gradient(180deg, #c9a35f, #96702f);
-  border: 2px solid rgba(0, 0, 0, 0.25);
-}
 .mg2-sort-base {
   display: flex; align-items: flex-end; gap: 8px;
   width: min(96%, 420px); height: 26px; margin-top: -6px;
@@ -2878,14 +2840,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   border: 2px solid var(--accent);
   background: radial-gradient(circle, #fff3cf, #f7c65c 72%);
   box-shadow: 0 0 26px 8px rgba(247, 198, 92, 0.55);
-}
-.mg2-target-pozo3 span {
-  width: 38px; height: 50px;
-  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
-  transform: rotate(180deg);
-  border-color: #7eb8e8;
-  background: radial-gradient(circle at 50% 35%, #eaf6ff, #5b9bd8 75%);
-  box-shadow: 0 0 22px 6px rgba(126, 184, 232, 0.5);
 }
 .mg2-target.mg2-dim { opacity: 0.45; }
 
@@ -2945,25 +2899,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   width: 11px; height: 11px; border-radius: 50%;
   background: rgba(90, 58, 30, 0.85);
 }
-.mg2-grain {
-  position: relative; display: block; width: 26px; height: 44px;
-  border-radius: 50%; transform: rotate(24deg);
-  background: linear-gradient(180deg, #f0cf7e, #d9a94e);
-  border: 1.5px solid rgba(0, 0, 0, 0.18);
-}
-.mg2-grain i {
-  position: absolute; left: 50%; top: 12%; bottom: 12%; width: 2.5px;
-  margin-left: -1.25px; border-radius: 2px;
-  background: rgba(120, 82, 20, 0.55);
-}
-.mg2-odd-v0 .mg2-grain {
-  width: 38px; height: 34px; transform: rotate(-8deg);
-  border-radius: 46% 54% 52% 48% / 58% 52% 48% 42%;
-  background: linear-gradient(180deg, #b7bcc6, #7d8494);
-}
-.mg2-odd-v0 .mg2-grain i { display: none; }
-.mg2-odd-v1 .mg2-grain { background: linear-gradient(180deg, #9a8a6a, #6f6046); }
-.mg2-odd-v2 .mg2-grain i { display: none; }
 
 /* Equilibrio */
 .mg2-balance {
@@ -2991,10 +2926,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   border-radius: 8px 8px 14px 14px;
   border: 2.5px solid var(--line);
   background: linear-gradient(180deg, #7eb8e8 55%, #3d7ab8 56%);
-}
-.mg2-marker-iglesia4 span {
-  width: 38px; height: 38px; border-radius: 50%;
-  background: radial-gradient(circle at 50% 62%, #f0a04b, #8a5a33 78%);
 }
 .mg2-balance-marker.mg2-in-zone span { border-color: var(--ok); }
 .mg2-balance-btns {
@@ -3033,14 +2964,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
     radial-gradient(circle at 62% 45%, #b8642f 0 26%, transparent 27%),
     radial-gradient(circle at 50% 72%, #8a5a33 0 34%, transparent 35%),
     #a06a35;
-}
-.mg2-swipe-mercado4 .mg2-swipe-item span {
-  width: 76px; height: 76px; border-radius: 10px;
-  background:
-    linear-gradient(45deg, transparent 46%, rgba(0,0,0,0.28) 47% 53%, transparent 54%),
-    linear-gradient(-45deg, transparent 46%, rgba(0,0,0,0.28) 47% 53%, transparent 54%),
-    linear-gradient(180deg, #c99a5b, #96702f);
-  border: 2.5px solid rgba(0, 0, 0, 0.3);
 }
 .mg2-swipe-item.mg2-fly-up { transform: translateY(-150px); opacity: 0; }
 .mg2-swipe-item.mg2-fly-down { transform: translateY(150px); opacity: 0; }
@@ -3089,7 +3012,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   padding: 4px 26px; border-radius: 16px;
   border: 2px solid var(--accent); background: var(--panel);
 }
-.mg2-pane-big { font-size: 3rem; line-height: 1.15; }
 .mg2-weight-big {
   font-size: 2.2rem; font-weight: 800; color: var(--ink);
   display: flex; align-items: baseline; gap: 5px;
@@ -3106,7 +3028,6 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   justify-content: center; gap: 1px; color: var(--ink);
   touch-action: manipulation;
 }
-.mg2-pane span { font-size: 2.5rem; line-height: 1.1; }
 .mg2-weight span { font-size: 1.85rem; font-weight: 800; line-height: 1.1; }
 .mg2-weight small { color: var(--ink-soft); font-weight: 700; }
 
@@ -3121,4 +3042,405 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
   .mg2-spark, .minigame .mg2-pop, .minigame .mg2-shake,
   .mg2-path-dot.mg2-dot-next { animation: none; }
   .mg2-swipe-item { transition: none; }
+}
+
+/* ---------- v0.17.0: cada sitio, su juego único ----------
+   Diez mecánicas nuevas, cada una solo en su ubicación, en el
+   mismo escenario de siempre (camuflaje). El aspecto nace del
+   sitio: pared y brocal del pozo, puesto del mercado, vidriera,
+   órgano y vela de la iglesia, muela, tamiz, carro y saco del
+   molino. */
+
+/* Pozo · Tapar las fugas: pared de piedra con un chorro */
+.mg3-wall {
+  position: absolute; inset: 0; border-radius: 18px; overflow: hidden;
+  border: 1.5px solid var(--line); touch-action: none;
+  background:
+    linear-gradient(0deg, rgba(91,155,216,0.35), rgba(91,155,216,0) 26%),
+    repeating-linear-gradient(0deg, transparent 0 44px, rgba(0,0,0,0.28) 44px 47px),
+    repeating-linear-gradient(90deg, transparent 0 74px, rgba(0,0,0,0.22) 74px 77px),
+    linear-gradient(180deg, #4a5468, #333c4e);
+}
+.mg3-leak {
+  position: absolute; width: 84px; height: 84px; margin: -42px;
+  border-radius: 50%; border: none; background: transparent;
+  padding: 0; touch-action: none; -webkit-user-select: none;
+  user-select: none;
+}
+.mg3-leak-jet {
+  position: absolute; left: 50%; top: 50%; width: 30px; height: 30px;
+  margin: -15px; border-radius: 50%;
+  background: radial-gradient(circle, #eaf6ff, #5b9bd8 72%);
+  box-shadow: 0 0 22px 7px rgba(126,184,232,0.65);
+  animation: mg3-jet 0.5s ease-in-out infinite alternate;
+}
+.mg3-leak-jet::after {
+  content: ""; position: absolute; left: 50%; top: 78%;
+  width: 8px; height: 44px; margin-left: -4px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(190,225,255,0.95), rgba(190,225,255,0));
+}
+.mg3-leak-ring {
+  position: absolute; inset: 6px; border-radius: 50%;
+  border: 3px solid rgba(234,246,255,0.55);
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%);
+  mask: radial-gradient(circle, transparent 62%, #000 63%);
+}
+.mg3-leak.mg3-sealing .mg3-leak-jet { animation-duration: 0.16s; }
+@keyframes mg3-jet { from { scale: 0.88; } to { scale: 1.12; } }
+
+/* Pozo · Bajar el cubo: brocal, cuerda, piedras y agua */
+.mg3-shaft {
+  position: absolute; inset: 0; border-radius: 18px; overflow: hidden;
+  border: 1.5px solid var(--line); touch-action: none;
+  -webkit-user-select: none; user-select: none; cursor: grab;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,0.5), transparent 16%,
+      transparent 84%, rgba(0,0,0,0.5)),
+    repeating-linear-gradient(0deg, transparent 0 40px, rgba(0,0,0,0.25) 40px 43px),
+    linear-gradient(180deg, #2c3446, #161d2e);
+}
+.mg3-shaft-rope {
+  position: absolute; top: 0; width: 3px; height: 24%;
+  margin-left: -1.5px; background: #c9a35f;
+}
+.mg3-shaft-bucket {
+  position: absolute; top: 30%; width: 52px; height: 48px;
+  margin: -24px -26px; display: block; z-index: 3;
+}
+.mg3-shaft-bucket i {
+  display: block; width: 100%; height: 100%;
+  border-radius: 8px 8px 16px 16px; border: 2.5px solid var(--line);
+  background: linear-gradient(180deg, #8a6a3b 0 18%, #6f5230 19% 100%);
+  box-shadow: inset 0 10px 0 rgba(126,184,232,0.75);
+}
+.mg3-stone {
+  position: absolute; width: 46px; height: 36px; margin: -18px -23px;
+  border-radius: 46% 54% 52% 48% / 58% 52% 48% 42%;
+  background: linear-gradient(180deg, #9aa3b5, #646e82);
+  border: 2px solid rgba(0,0,0,0.3); z-index: 2;
+}
+.mg3-stone-passed { opacity: 0.35 !important; }
+.mg3-shaft-water {
+  position: absolute; left: 0; right: 0; bottom: 0; top: 92%;
+  background: linear-gradient(180deg, rgba(126,184,232,0.85), #2f6da8);
+  border-top: 3px solid #bfe1ff;
+}
+
+/* Mercado · Servir el pedido: pedido, puesto y cesta */
+.mg3-shop {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  gap: 10px; padding: 4px 2px;
+}
+.mg3-order {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  justify-content: center; min-height: 38px;
+}
+.mg3-order-label {
+  font-weight: 800; color: var(--accent); margin-right: 2px;
+}
+.mg3-chip {
+  display: inline-flex; gap: 5px; align-items: center;
+  padding: 4px 10px; border-radius: 999px; font-weight: 700;
+  border: 1.5px solid var(--accent); background: var(--panel);
+  color: var(--ink); font-size: 0.92rem;
+}
+.mg3-chip i { font-style: normal; font-size: 1.05rem; }
+.mg3-chip-done { opacity: 0.38; border-color: var(--line);
+  text-decoration: line-through; }
+.mg3-stall {
+  flex: 1; display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 8px; align-content: center;
+}
+.mg3-product {
+  min-height: 62px; border-radius: 14px; padding: 6px 2px;
+  border: 1.5px solid var(--line); background: var(--panel);
+  color: var(--ink); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1px;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  cursor: grab; position: relative; font: inherit;
+}
+.mg3-product i { font-style: normal; font-size: 1.7rem; line-height: 1.1; }
+.mg3-product span { font-size: 0.82rem; font-weight: 700; }
+.mg3-product.mg3-dragging { cursor: grabbing; border-color: var(--accent);
+  box-shadow: var(--shadow); }
+.mg3-basket {
+  align-self: center; width: min(62%, 260px); min-height: 58px;
+  border-radius: 12px 12px 22px 22px; border: 2px solid #a97c3f;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0 3px, transparent 3px 16px),
+    linear-gradient(180deg, #c99a5b, #96702f);
+  color: #2a1e05; font: inherit; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  touch-action: manipulation;
+}
+
+/* Iglesia · Limpiar la vidriera: cristales de colores con suciedad */
+.mg3-window {
+  position: relative; width: min(78%, 300px); height: 100%;
+  max-height: 320px; border-radius: 150px 150px 16px 16px;
+  border: 4px solid #6f6046; overflow: hidden; touch-action: none;
+  -webkit-user-select: none; user-select: none; cursor: pointer;
+  background: #202844;
+}
+.mg3-panes {
+  position: absolute; inset: 0; display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(5, 1fr); gap: 3px; background: #3a3428;
+}
+.mg3-pane { position: relative; background: var(--pane); }
+.mg3-pane i {
+  position: absolute; inset: 0; background: #4c4436;
+  transition: opacity 0.18s ease;
+}
+.mg3-pane.mg3-dirt-2 i { opacity: 0.88; }
+.mg3-pane.mg3-dirt-1 i { opacity: 0.45; }
+.mg3-pane.mg3-dirt-0 i { opacity: 0; }
+.mg3-pane.mg3-pane-cloth { outline: 2px solid rgba(255,255,255,0.75);
+  outline-offset: -2px; }
+
+/* Iglesia · Afinar el órgano: tubos, ondas y deslizador */
+.mg3-organ {
+  width: min(96%, 420px); display: flex; flex-direction: column;
+  align-items: center; gap: 12px; padding: 14px 16px;
+  border-radius: 18px; border: 1.5px solid var(--line);
+  background: var(--panel);
+}
+.mg3-pipes { display: flex; gap: 10px; align-items: flex-end; }
+.mg3-pipes i {
+  display: block; width: 26px; border-radius: 13px 13px 4px 4px;
+  background: linear-gradient(90deg, #8a93a5, #d7dce6 45%, #7d8494);
+  border: 1.5px solid rgba(0,0,0,0.3);
+}
+.mg3-waves { width: 100%; height: 58px; }
+.mg3-wave-target { stroke: var(--accent); stroke-width: 1.6;
+  stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.mg3-wave-tune { stroke: var(--ink); stroke-width: 2;
+  vector-effect: non-scaling-stroke; }
+.mg3-wave-tune.mg3-wave-close { stroke: var(--ok); }
+.mg3-tune-meter {
+  width: 100%; height: 10px; border-radius: 999px; overflow: hidden;
+  background: var(--panel-2); border: 1px solid var(--line);
+}
+.mg3-tune-meter i { display: block; height: 100%; width: 0;
+  background: var(--ok); }
+.mg3-tune { width: 100%; height: 44px; accent-color: var(--accent);
+  touch-action: pan-y; }
+
+/* Iglesia · Proteger la llama: vela, viento y escudo */
+.mg3-candle {
+  position: relative; width: min(88%, 360px); height: 100%;
+  max-height: 320px; border-radius: 18px; padding: 0;
+  border: 1.5px solid var(--line); background: var(--panel);
+  color: var(--ink); font: inherit; overflow: hidden;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.mg3-wax {
+  position: absolute; left: 50%; bottom: 12%; width: 54px; height: 96px;
+  margin-left: -27px; border-radius: 8px;
+  background: linear-gradient(90deg, #d9c99a, #f2ead8 45%, #cbbd92);
+  border: 1.5px solid rgba(0,0,0,0.2);
+}
+.mg3-flame {
+  position: absolute; left: 50%; bottom: calc(12% + 96px);
+  width: 34px; height: 58px; margin-bottom: -6px;
+  border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+  background: radial-gradient(circle at 50% 78%, #fff3cf,
+    #f7c65c 45%, #e07a2b 82%);
+  box-shadow: 0 0 34px 12px rgba(247,198,92,0.5);
+  transform-origin: 50% 100%;
+}
+.mg3-smoke {
+  position: absolute; left: 50%; bottom: calc(12% + 140px);
+  width: 44px; height: 70px; margin-left: -22px; opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(150,150,160,0.75), transparent 70%);
+}
+.mg3-wind {
+  position: absolute; inset: 0; opacity: 0; transition: opacity 0.2s;
+  pointer-events: none;
+}
+.mg3-wind i {
+  position: absolute; right: 6%; width: 42%; height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(190,225,255,0.9));
+}
+.mg3-wind i:nth-child(1) { top: 26%; }
+.mg3-wind i:nth-child(2) { top: 38%; width: 54%; }
+.mg3-wind i:nth-child(3) { top: 50%; width: 36%; }
+.mg3-candle.mg3-flame-warn .mg3-wind { opacity: 0.55; }
+.mg3-candle.mg3-flame-gust .mg3-wind { opacity: 1; }
+.mg3-shield {
+  position: absolute; left: 50%; bottom: calc(12% + 78px);
+  width: 128px; height: 128px; margin-left: -64px; border-radius: 50%;
+  border: 3px solid rgba(143,209,143,0.9);
+  border-left-color: transparent; border-bottom-color: transparent;
+  transform: rotate(-38deg); opacity: 0; transition: opacity 0.15s;
+  pointer-events: none;
+}
+.mg3-candle.mg3-shielding .mg3-shield { opacity: 1; }
+.mg3-candle-label {
+  position: absolute; left: 0; right: 0; bottom: 3%;
+  font-weight: 800; color: var(--ink-soft);
+}
+
+/* Molino · Girar la muela: piedra con mango y grano */
+.mg3-mill { position: relative; display: grid; place-items: center; }
+.mg3-stone {
+  width: min(62vw, 248px, 36dvh); height: min(62vw, 248px, 36dvh);
+  flex: none; border-radius: 50%;
+  border: none; background: transparent; padding: 0;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  cursor: grab;
+}
+.mg3-stone-face {
+  position: relative; display: block; width: 100%; height: 100%;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from 0deg, rgba(0,0,0,0.13) 0 4deg,
+      transparent 4deg 30deg),
+    radial-gradient(circle, #b7bcc6, #7d8494 78%);
+  border: 4px solid #5d6474;
+  box-shadow: inset 0 0 0 14px rgba(0,0,0,0.12), var(--shadow);
+}
+.mg3-stone-hole {
+  position: absolute; left: 50%; top: 50%; width: 17%; height: 17%;
+  margin: -8.5%; border-radius: 50%; background: #3a3f4c;
+  border: 3px solid #5d6474;
+}
+.mg3-stone-grain {
+  position: absolute; left: 50%; top: 50%; width: 9%; height: 9%;
+  margin: -4.5%; border-radius: 50%; background: #e8b45a;
+}
+.mg3-stone-handle {
+  position: absolute; left: 50%; top: 7%; width: 26px; height: 26px;
+  margin-left: -13px; border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #c99a5b, #7c5a2e);
+  border: 2.5px solid rgba(0,0,0,0.35);
+}
+.mg3-mill-arrow {
+  position: absolute; right: -34px; top: 2px; font-size: 2rem;
+  font-weight: 800; color: var(--accent);
+}
+
+/* Molino · Tamizar la harina */
+.mg3-sieve-wrap {
+  position: absolute; inset: 0; border-radius: 18px; overflow: hidden;
+  border: 1.5px dashed var(--line); background: var(--panel);
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  cursor: grab;
+}
+.mg3-sieve {
+  position: absolute; left: 50%; top: 30%; width: min(64%, 280px);
+  height: 92px; margin-left: calc(min(64%, 280px) / -2);
+  border-radius: 50%; border: 5px solid #a97c3f; overflow: hidden;
+  background: #e9dcb4;
+}
+.mg3-sieve-mesh {
+  position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.14) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.14) 0 2px, transparent 2px 9px);
+}
+.mg3-sieve-flour {
+  position: absolute; left: 12%; right: 12%; top: 22%; height: 52%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #fffdf4, #e9dcb4 78%);
+}
+.mg3-flour-pile {
+  position: absolute; left: 50%; bottom: 7%; width: 46%; height: 8px;
+  margin-left: -23%; border-radius: 50% 50% 8px 8px;
+  background: linear-gradient(180deg, #fffdf4, #e2d3ac);
+  border: 1.5px solid rgba(0,0,0,0.12);
+}
+
+/* Molino · Cargar el carro */
+.mg3-yard {
+  position: absolute; inset: 0; border-radius: 18px; overflow: hidden;
+  border: 1.5px dashed var(--line); background: var(--panel);
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  cursor: grab;
+}
+.mg3-chute {
+  position: absolute; left: 50%; top: 0; width: 34%; height: 34px;
+  margin-left: -17%;
+  background: linear-gradient(180deg, #96702f, #6f5230);
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
+}
+.mg3-fall-sack, .mg3-fall-stone {
+  position: absolute; margin: -20px -22px; display: block; z-index: 2;
+}
+.mg3-fall-sack {
+  width: 44px; height: 40px;
+  border-radius: 46% 46% 38% 38% / 58% 58% 34% 34%;
+  background: linear-gradient(180deg, #c9a35f, #96702f);
+  border: 2px solid rgba(0,0,0,0.25);
+}
+.mg3-fall-stone {
+  width: 40px; height: 34px;
+  border-radius: 46% 54% 52% 48% / 58% 52% 48% 42%;
+  background: linear-gradient(180deg, #9aa3b5, #646e82);
+  border: 2px solid rgba(0,0,0,0.3);
+}
+.mg3-cart {
+  position: absolute; top: 82%; width: 92px; height: 54px;
+  margin: -27px -46px; display: block; z-index: 3;
+}
+.mg3-cart-body {
+  position: absolute; left: 0; right: 0; top: 0; height: 34px;
+  border-radius: 6px 6px 14px 14px; border: 2.5px solid #6f5230;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0 3px, transparent 3px 18px),
+    linear-gradient(180deg, #c99a5b, #96702f);
+}
+.mg3-cart-wheel {
+  position: absolute; bottom: 0; width: 22px; height: 22px;
+  border-radius: 50%; border: 4px solid #4c3a22; background: #c99a5b;
+}
+.mg3-wheel-a { left: 10px; }
+.mg3-wheel-b { right: 10px; }
+.mg3-cart-stuck { filter: saturate(0.4); }
+
+/* Molino · Llenar el saco justo */
+.mg3-sack-game {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 16px; width: min(96%, 420px);
+}
+.mg3-big-sack {
+  position: relative; width: 168px; height: 178px; overflow: hidden;
+  border-radius: 46% 46% 40% 40% / 34% 34% 30% 30%;
+  border: 3px solid #96702f; background: var(--panel);
+  display: grid; place-items: center;
+}
+.mg3-big-sack-fill {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 0;
+  background: linear-gradient(180deg, #e8b45a, #c47b2a);
+  transition: height 0.25s ease;
+}
+.mg3-big-sack-kg {
+  position: relative; z-index: 1; font-size: 1.5rem; font-weight: 800;
+  color: var(--ink); text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+}
+.mg3-scoops { display: flex; gap: 12px; width: 100%; }
+.mg3-scoop {
+  flex: 1; min-height: 66px; border-radius: 16px;
+  border: 1.5px solid var(--line); background: var(--panel);
+  color: var(--ink); font: inherit; font-size: 1.6rem; font-weight: 800;
+  display: flex; align-items: baseline; justify-content: center;
+  gap: 4px; touch-action: manipulation;
+}
+.mg3-scoop small { font-size: 0.95rem; color: var(--ink-soft); }
+.mg3-scoop:active { transform: scale(0.96); }
+
+@media (max-height: 700px) {
+  .mg3-product { min-height: 52px; }
+  .mg3-basket { min-height: 50px; }
+  .mg3-big-sack { width: 140px; height: 148px; }
+  .mg3-scoop { min-height: 56px; }
+  .mg3-pipes i { transform: scaleY(0.78); transform-origin: bottom; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mg3-leak-jet { animation: none; }
+  .mg3-pane i, .mg3-wind, .mg3-shield, .mg3-big-sack-fill {
+    transition: none;
+  }
 }

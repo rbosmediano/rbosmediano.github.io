@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.16.0";
+  var VERSION = "v0.17.0";
   var MIN_PLAYERS = 4;
   var PROTECTOR_MAX_USES = 3;
   /* Jugadores con rol. El narrador que solo narra va aparte:
@@ -180,27 +180,27 @@
     { id: "pozo",    name: "Pozo",        icon: "pozo",
       task: "Una tarea del Pozo",
       tasks: [{ id: "pozo", name: "Equilibrar el cubo" },
-              { id: "pozo2", name: "Subir la polea" },
-              { id: "pozo3", name: "Atrapar gotas" },
+              { id: "pozo2", name: "Tapar las fugas" },
+              { id: "pozo3", name: "Bajar el cubo" },
               { id: "pozo4", name: "Seguir la cuerda" }] },
     { id: "mercado", name: "Mercado",     icon: "mercado",
       task: "Una tarea del Mercado",
       tasks: [{ id: "mercado", name: "Memoria de monedas" },
               { id: "mercado2", name: "Emparejar pesas" },
               { id: "mercado3", name: "La manzana distinta" },
-              { id: "mercado4", name: "Empujar cajas" }] },
+              { id: "mercado4", name: "Servir el pedido" }] },
     { id: "iglesia", name: "Iglesia",     icon: "iglesia",
       task: "Una tarea de la Iglesia",
-      tasks: [{ id: "iglesia", name: "Encender velas" },
+      tasks: [{ id: "iglesia", name: "Limpiar la vidriera" },
               { id: "iglesia2", name: "Tocar la campana" },
-              { id: "iglesia3", name: "Emparejar vidrieras" },
-              { id: "iglesia4", name: "Equilibrar el incensario" }] },
+              { id: "iglesia3", name: "Afinar el órgano" },
+              { id: "iglesia4", name: "Proteger la llama" }] },
     { id: "molino",  name: "Molino",      icon: "molino",
       task: "Una tarea del Molino",
-      tasks: [{ id: "molino", name: "Seguir la rueda" },
-              { id: "molino2", name: "Ordenar sacos" },
-              { id: "molino3", name: "La piedra entre el grano" },
-              { id: "molino4", name: "Ajustar la muela" }] }
+      tasks: [{ id: "molino", name: "Girar la muela" },
+              { id: "molino2", name: "Tamizar la harina" },
+              { id: "molino3", name: "Cargar el carro" },
+              { id: "molino4", name: "Llenar el saco justo" }] }
   ];
   var PUBLIC_PLACES = PLACES.filter(function (p) { return p.id !== "casa"; });
 
