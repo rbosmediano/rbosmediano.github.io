@@ -91,7 +91,8 @@
     "ultimas-palabras-foco", "ultimas-maldice", "ultimas-bendice",
     "ultimas-acusa", "ultimas-calla", "carta-se-gira",
     "identidad-sellada", "identidad-revelada", "cazador-dispara",
-    "cazador-resultado", "interrogatorio"];
+    "cazador-resultado", "interrogatorio", "muere-de-pena",
+    "cupido-elige", "enamorados-unidos", "ganan-enamorados"];
   function clearHeldSync() {
     heldSync = null;
     if (timers.syncHold) { clearTimeout(timers.syncHold); timers.syncHold = null; }
@@ -618,7 +619,7 @@
         "interrogationDone", "seerDone", "nightConfirm", "investigate",
         "evidenceShow", "evidenceKeep", "evidenceContinue",
         "hunterPass", "gateReady", "accuse", "suspect",
-        "whisper", "victimVote", "victimConfirm"]
+        "whisper", "victimVote", "victimConfirm", "cupid"]
         .indexOf(decision.kind) >= 0;
       var delay = decision.kind === "minigame"
         ? minigameBotDelay(p)
@@ -1294,6 +1295,19 @@
       }
       if (!voice.unlockAndTest())
         toast("Este navegador no puede reproducir la narración; los anuncios se verán en texto.");
+      render();
+    },
+    testLastWords: function () {
+      A.settings.voice = true;
+      voice.setEnabled(true);
+      ambient.setAudible(true);
+      if (A.settings.ambient) {
+        ambient.unlock();
+        syncAmbient();
+        if (!A.game) ambient.start("night");
+      }
+      if (!voice.unlockAndTestLastWords())
+        toast("Este navegador no tiene voz del sistema para leer las últimas palabras escritas.");
       render();
     },
     repeatAnnouncement: function () {

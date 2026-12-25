@@ -1,9 +1,11 @@
-# Wolf Valley — El juego del lobo · v0.14.0
+# Wolf Valley — El juego del lobo · v0.16.0
 
 Jugar: https://rbosmediano.github.io/wolf-valley/
 
 Juego social tipo Hombres Lobo para 4–13 jugadores con rol (con 13:
-3 Lobos, 1 Vidente, 1 Bruja, 1 Cazador, 1 Protector y 6 Aldeanos;
+3 Lobos, 1 Vidente, 1 Bruja, 1 Cazador, 1 Protector, 1 Cupido y
+5 Aldeanos; Cupido solo entra en mesas de 8 o más, sustituyendo
+a un Aldeano;
 el objetivo de tareas escala solo: 9 de 10 no-lobos), pensado para
 jugar en persona alrededor de una mesa: cada uno con su móvil y el
 del anfitrión en el centro narrando (también vale online hablando por
@@ -25,8 +27,32 @@ y el reparto no tiene temporizador: cada uno mira su carta de abajo
 cuando están todos, suena la
 cuenta atrás grabada antes de que caiga la noche. El anfitrión elige
 ritmo Tranquilo / Normal / Rápido. Todos los anuncios públicos
-tienen clip grabado (99 en total, incluida la pregunta de dónde
+tienen clip grabado (104 en total, incluida la pregunta de dónde
 ir al caer la noche en modo mapa y la explicación al empezar).
+
+## Cupido y los enamorados (v0.16.0, mesas de 8+)
+
+Cupido sustituye a un Aldeano en mesas de 8 o más jugadores con
+rol; en mesas menores no aparece. La primera noche elige en
+secreto a dos enamorados —en su pantalla camuflada de Medianoche
+en el mapa, en su turno de noche en clásico, antes que nadie— y
+puede elegirse a sí mismo como uno de los dos. Si no elige a
+tiempo, el valle une a dos al azar. Después juega como un
+aldeano. La voz anuncia «Cupido… elige a dos enamorados» y
+«Dos corazones han quedado unidos esta noche», sin nombres.
+Cada enamorado ve en su carta privada quién es su pareja, sin
+su rol; nadie más sabe quiénes son, ni los fantasmas (solo el
+narrador que solo narra y la pantalla final los nombran). Si un
+enamorado muere por cualquier causa —caza, veneno, voto o
+disparo del Cazador—, el otro muere de pena justo después, con
+últimas palabras e identidad sellada según el modo y la cadena
+correcta si es el Cazador, sin bucles. Si los enamorados son de
+bandos contrarios, solo ganan si quedan ellos dos solos
+(«¡Ganan los enamorados!»); mientras la pareja mixta siga viva
+no se declara ganador de los lobos por paridad. Si son del
+mismo bando, ganan con su bando. Los bots: Cupido elige dos al
+azar; el enamorado bot no vota contra su pareja si puede
+evitarlo y el lobo enamorado no caza a su pareja.
 
 ## «No todos duermen» (modo principal) y botón Listo
 
@@ -76,14 +102,16 @@ defecto y solo aplicable al modo mapa. En clásico queda bloqueada
 con el aviso de que no se aplica, sin perder su valor al volver al
 mapa. Activada, todo como hasta ahora: pistas personales,
 investigación, autopsia y pruebas por turnos; Apagar faroles
-debilita las pistas y Cerrar mercado salta Ver pistas. Desactivada
+debilita las pistas y oculta los votos en vivo hasta el resultado
+final, y Cerrar mercado salta Ver pistas. Desactivada
 no hay pistas, ni investigación, ni autopsia, ni ronda de pruebas
 en toda la partida: del amanecer se pasa a sospechar y acusar, la
 identidad sellada se abre sola al amanecer siguiente y la Vidente
 solo aprende identidad, nunca rastro. Los sabotajes se llaman
 igual pero hacen cosas simples y distintas: Apagar faroles oculta
-las sospechas de los demás mientras se acusa (cada uno marca en la
-oscuridad y el resultado se conoce al cerrarse la acusación),
+las sospechas de los demás mientras se acusa y también los votos
+en vivo (cada uno marca y vota en la oscuridad; solo se conoce el
+resultado final),
 Cerrar mercado quita la defensa (el acusado no habla y se pasa
 directo a votar) y Campana falsa deja 10 segundos para acusar.
 El efecto de cada sabotaje se dice también con la voz misteriosa
@@ -124,8 +152,10 @@ como siempre.
   fantasmas eligen lugar en el mismo mapa** (no duermen en casa)
   y hacen una tarea como las de los vivos, pero mucho más
   difícil (objetivo claramente mayor, misma carcasa y título):
-  si la completan, suma 1 al progreso del pueblo de esa noche;
-  si no, simplemente no suma. No saben quién es quién: ninguna
+  si la completa un fantasma del pueblo suma 1 al progreso de
+  esa noche; si la completa un fantasma lobo, resta 1 (nunca
+  por debajo de 0). Si no la terminan, no cuenta. No saben
+  quién es quién: ninguna
   vista de muerto muestra roles ajenos, pistas ni identidad
   sellada. Nunca dan el listo ni bloquean fases: la noche
   avanza cuando confirman los vivos. De día susurran a una sola
@@ -133,42 +163,61 @@ como siempre.
   predicciones, sin puntos y sin campana: la pantalla final es
   jugadores y roles. Confirmación
   manteniendo el dedo sobre la luna.
-- **Minijuego (sin duración fija):** misma carcasa para todos y un
-  objetivo claro completable en unos **15-25 s** (dormir incluido).
-  Dormir es siempre respirar con la luna. Cada lugar tiene
-  **cuatro minijuegos** (Plaza: faroles, banderines, barrer,
-  farolillos; Pozo: cubos, polea, gotas, nudos; Mercado: monedas,
-  báscula, manzanas podridas, cajas; Iglesia: velas, campana,
-  vidrieras, incensario; Molino: rueda, sacos, piedras, muela) y
-  la rotación evita repetir el de anoche a la misma persona.
-  La tarea del fantasma es la misma familia con objetivo
-  claramente mayor (`GHOST_GOALS` en minigames.js, en torno a
-  vez y media o más; los bots fantasma completan el 45 % frente
-  al 82 % de los vivos).
-  Completar es completar, sin rondas extra: al llegar al objetivo
-  aparece enseguida el botón grande **«Tarea terminada»**; al
-  tocarlo, espera tranquila e igual para todos con «X de Y listos»
-  (sin nombres, Y = vivos) y, cuando todos los vivos estén
-  listos, el juego sigue al instante, sin esperar a ningún
-  reloj ni al fantasma. Sin puntos: solo la barra
-  del objetivo. Tope de seguridad: a los 45 s la tarea de quien no haya
-  completado se da por terminada tal como está y le aparece el
-  mismo botón; si tras 8 s de gracia no lo toca, se avanza igual
-  (queda como no completado) y el anfitrión puede forzar el avance
-  desde su consola. Los bots completan y pulsan en tiempos
-  variados realistas. La caza termina al conseguirla (8 zarpazos) o
-  fallarla (4 fallos), con el mismo botón.
-- **Carrera de tareas (v0.8.5):** cada noche, casi todos los
-  no-lobos vivos tienen que completar su tarea en un lugar **esa
-  misma noche** para que el sabotaje intentado esa noche fracase.
-  Cada tarea completada suma **1**, también la difícil de cada
-  fantasma si la termina antes de que cierre la noche; dormir
-  en casa, dejarla a medias o el lobo vivo fingiendo suma **0**.
-  El progreso
-  **no se acumula**: cada noche empieza en 0 y el objetivo se
-  recalcula con los no-lobos vivos al caer la noche
-  (`config.taskGoalFor`: no-lobos vivos menos 1, mínimo 2; 2 con 3
-  no-lobos, 4 con 5, 8 con 9). En el mapa, antes de salir, se ve
+- **Minijuego (sin duración fija, rediseño v0.16.0):** misma
+  carcasa y mismo escenario para todos (camuflaje) y un objetivo
+  claro completable en unos **15-25 s** (dormir incluido).
+  Dormir es siempre respirar con la luna, tranquilo; la caza,
+  aguja tensa según la situación. Cada lugar tiene **cuatro
+  minijuegos** y la rotación evita repetir el de anoche a la
+  misma persona. Hay **diez mecánicas distintas**, cada una en
+  exactamente dos lugares y sin repetir dentro del mismo lugar:
+  parar la aguja en la zona (farolillos, muela), memoria de
+  secuencia (monedas, velas), arrastrar y ordenar de menor a
+  mayor (banderines, sacos), atrapar un objetivo en movimiento
+  (luz de la plaza, gotas), tocar al ritmo de pulsos de 1,5 s
+  (polea, campana), encontrar el distinto en una rejilla de 9
+  (manzana podrida, piedra entre el grano), mantener el
+  equilibrio en la zona central (cubo, incensario), deslizar en
+  la dirección indicada (barrer, empujar cajas), seguir un
+  camino con el dedo (cuerda, rueda) y elegir rápido la pareja
+  correcta (pesas, vidrieras). **Dificultad pareja:** cada
+  objetivo está calibrado para ~18-20 s sin fallos jugando
+  normal (aguja 12, atrapar 14, pareja 11, ritmo 12 pulsos = 18 s,
+  distinto 10, deslizar 14, equilibrio 14 s en zona, camino 5
+  caminos, memoria y ordenar 4 rondas); fallar cuesta 0,5-2 s de pausa,
+  repetición o espera, pero nunca bloquea ni quita progreso.
+  La tarea del fantasma es la misma mecánica con objetivo ~1,5
+  veces mayor (`GHOST_GOALS` en minigames.js), igual de pareja
+  entre lugares; los bots completan con la misma probabilidad
+  sea cual sea el minijuego (82 % vivos, 45 % fantasmas, 95 %
+  dormir). Acertar, fallar o dar en el centro se ve al momento
+  (pop, shake, chispas y frase corta). Completar es completar,
+  sin rondas extra: al llegar al objetivo aparece enseguida el
+  botón grande **«Tarea terminada»**; al tocarlo, espera
+  tranquila e igual para todos con «X de Y listos» (sin
+  nombres, Y = vivos) y, cuando todos los vivos estén listos,
+  el juego sigue al instante, sin esperar a ningún reloj ni al
+  fantasma. Sin puntos: solo la barra del objetivo. Tope de
+  seguridad: a los 45 s la tarea de quien no haya completado
+  se da por terminada tal como está y le aparece el mismo
+  botón; si tras 8 s de gracia no lo toca, se avanza igual
+  (queda como no completado) y el anfitrión puede forzar el
+  avance desde su consola. Los bots completan y pulsan en
+  tiempos variados realistas. La caza termina al conseguirla
+  (8 zarpazos) o fallarla (4 fallos), con el mismo botón.
+- **Carrera de tareas (v0.8.5, equilibrio v0.15.0):** cada
+  noche, el pueblo tiene que llegar al objetivo de tareas en
+  lugares **esa misma noche** para que el sabotaje intentado
+  fracase. Cada tarea de un no-lobo vivo suma **1**; la difícil
+  de un fantasma del pueblo suma **1** y la de un fantasma lobo
+  resta **1**. Dormir en casa, dejarla a medias o el lobo vivo
+  fingiendo suma **0**. El neto nunca baja de 0 y el progreso
+  contado y mostrado nunca pasa del objetivo (nada de «6 de 3»).
+  El progreso **no se acumula**: cada noche empieza en 0 y el
+  objetivo se recalcula al caer la noche
+  (`config.taskGoalFor`: no-lobos vivos menos 1, mínimo 2, más
+  1 por cada tres fantasmas del pueblo tras el primero, sin
+  pedir más que el neto máximo posible). En el mapa se ve
   «Esta noche: X tareas para frenar el sabotaje» (sin conteo en
   vivo, por camuflaje); el resultado se lee al amanecer, sin decir
   quién hizo qué. El amanecer va en **dos momentos separados**:
@@ -250,11 +299,14 @@ como siempre.
   deslizar.
 - **Muerte cinematográfica e identidad sellada:** campana, nombre
   en grande, últimas palabras a pantalla completa con poder
-  claro (Maldecir: hoy/mañana no podrá acusar; Bendecir: no
+  claro (Maldecir: hoy/mañana no podrá acusar ni votar; Bendecir: no
   podrá ser acusado; Acusar: queda señalado ante el pueblo;
   Callar) y, además, un **texto corto opcional** (140 caracteres)
   que el dispositivo del narrador lee en alto con la voz del
-  sistema antes de anunciar su acción y girar su carta; sin
+  sistema, en una frase clara a volumen máximo y pidiendo
+  sesión de reproducción en iOS para salir por el altavoz,
+  antes de anunciar su acción y girar su carta; en Opciones
+  hay «Probar últimas palabras» con ese mismo camino. Sin
   texto, el flujo es el de siempre. Carta girada una sola vez o
   sellada hasta
   2 autopsias o el amanecer siguiente. Una sola tarjeta montada una
@@ -303,7 +355,7 @@ assets/
                             muerte cinematográfica y hoja del
                             anfitrión. Sin scroll fuera de ventanas.
   audio/
-    narration/              99 clips MP3 mono de la narración grabada:
+    narration/              100 clips MP3 mono de la narración grabada:
                             bienvenida, roles, cuenta atrás, noches
                             1–12 y genérica, mapa nocturno,
                             despertar/dormir de cada rol (solo modo
@@ -321,7 +373,7 @@ assets/
                             con variante de modo mapa/clásico y
                             con/sin pistas).
                             Sin nombres de jugadores.
-    narration-data/         Los mismos 99 clips, uno por archivo
+    narration-data/         Los mismos 100 clips, uno por archivo
                             .js codificado en base64: es lo que el
                             navegador del anfitrión descarga y
                             decodifica para reproducir (los

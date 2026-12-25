@@ -481,12 +481,14 @@
 .role-bg-cazador { border-color: var(--role-cazador); }
 .role-bg-protector { border-color: var(--role-protector); }
 .role-bg-aldeano { border-color: var(--role-aldeano); }
+.role-bg-cupido { border-color: var(--role-cupido); }
 .role-lobo { color: var(--role-lobo); }
 .role-vidente { color: var(--role-vidente); }
 .role-bruja { color: var(--role-bruja); }
 .role-cazador { color: var(--role-cazador); }
 .role-protector { color: var(--role-protector); }
 .role-aldeano { color: var(--role-aldeano); }
+.role-cupido { color: var(--role-cupido); }
 .screen-awake .board-zone { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
 
 /* Pociones de la Bruja (clásico) */
@@ -1026,6 +1028,7 @@ body[data-theme="day"] .map-place {
 .reveal-secret-open.role-bg-cazador { border-color: var(--role-cazador); }
 .reveal-secret-open.role-bg-protector { border-color: var(--role-protector); }
 .reveal-secret-open.role-bg-aldeano { border-color: var(--role-aldeano); }
+.reveal-secret-open.role-bg-cupido { border-color: var(--role-cupido); }
 .reveal-secret-title {
   display: flex; align-items: center; justify-content: center; gap: 9px;
 }
@@ -2705,3 +2708,417 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
 }
 .hunt-grid.hunt-full { gap: 4px; }
 .hunt-grid.hunt-full .night-seat { padding: 3px 1px; }
+
+/* ---------- v0.15.0: feedback claro en minijuegos ----------
+   Acierto, fallo y centro se ven en la pieza tocada y en la frase
+   corta. Sin depender de movimiento: color, borde y marca. */
+.mg-status-good { color: var(--ok); font-weight: 800; }
+.mg-status-bad { color: var(--danger); font-weight: 800; }
+.mg-status-perfect { color: var(--accent); font-weight: 800; }
+.minigame .mg-feedback-good {
+  border-color: var(--ok) !important;
+  box-shadow: 0 0 0 3px rgba(143, 209, 143, 0.45);
+}
+.minigame .mg-feedback-bad {
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 3px rgba(224, 101, 90, 0.45);
+}
+.minigame .mg-feedback-perfect {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(238, 194, 94, 0.55);
+}
+.mg-hunt-claw.mg-feedback-good { color: var(--ok); }
+.mg-hunt-claw.mg-feedback-bad { color: var(--danger); }
+.mg-hunt-claw.mg-feedback-perfect { color: var(--accent); }
+.mg-release-marker {
+  position: absolute; z-index: 3; pointer-events: none;
+  background: var(--ink); border: 2px solid var(--panel);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+}
+.mg-release-marker[hidden] { display: none; }
+.mg-bucket .mg-release-marker {
+  left: 6px; right: 6px; height: 4px; margin-bottom: -2px;
+  border-radius: 999px;
+}
+.mg-moon .mg-release-marker {
+  left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.5px;
+  border-radius: 50%;
+  transform: rotate(var(--release-angle, 0deg))
+    translateY(calc(min(29vw, 112px, 17dvh) * -1));
+}
+
+/* ---------- v0.16.0: minijuegos rediseñados ----------
+   Diez mecánicas, un mismo escenario del mismo tamaño para
+   todas (camuflaje): nadie ve desde fuera qué juega cada uno.
+   Feedback jugoso: pop al acertar, shake al fallar y chispas. */
+.mg2-stage {
+  position: relative; flex: none;
+  width: min(96%, 440px);
+  height: clamp(225px, 42dvh, 330px);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px;
+}
+.mg2-stage > * { max-width: 100%; }
+.mg2-bursts {
+  position: absolute; inset: 0; pointer-events: none;
+  overflow: visible; z-index: 6;
+}
+.mg2-spark {
+  position: absolute; width: 8px; height: 8px; margin: -4px;
+  border-radius: 50%; background: var(--ok);
+  animation: mg2-burst 0.6s ease-out forwards;
+}
+.mg2-spark-perfect { background: var(--accent); }
+@keyframes mg2-burst {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.25); opacity: 0; }
+}
+@keyframes mg2-pop-kf {
+  0% { scale: 1; } 40% { scale: 1.07; } 100% { scale: 1; }
+}
+@keyframes mg2-shake-kf {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -5px 0; } 55% { translate: 5px 0; }
+  80% { translate: -3px 0; }
+}
+.minigame .mg2-pop { animation: mg2-pop-kf 0.32s ease-out; }
+.minigame .mg2-shake { animation: mg2-shake-kf 0.34s ease-out; }
+
+/* Aguja (y caza) */
+.mg2-needle {
+  width: min(96%, 430px); padding: 26px 16px; border-radius: 18px;
+  border: 1.5px solid var(--line); background: var(--panel);
+  color: var(--ink); display: flex; flex-direction: column; gap: 18px;
+  align-items: center; touch-action: manipulation;
+}
+.mg2-needle-caza { border-color: var(--danger); }
+.mg2-track {
+  position: relative; display: block; width: 100%; height: 40px;
+  border-radius: 999px; background: var(--panel-2);
+  border: 1px solid var(--line); overflow: hidden;
+}
+.mg2-zone {
+  position: absolute; top: 0; bottom: 0;
+  background: rgba(238, 194, 94, 0.5);
+  border-left: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+}
+.mg2-needle-molino4 .mg2-zone {
+  background: rgba(143, 209, 143, 0.45);
+  border-color: var(--ok);
+}
+.mg2-needle-caza .mg2-zone {
+  background: rgba(224, 101, 90, 0.55);
+  border-color: var(--danger);
+}
+.mg2-needle-pin {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  font-size: 1.5rem; line-height: 1; color: var(--ink);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+.mg2-needle-label { font-weight: 800; font-size: 1.12rem; }
+
+/* Ordenar arrastrando */
+.mg2-sort {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 8px; width: min(96%, 420px); min-height: 128px;
+}
+.mg2-sort-item {
+  flex: 1; min-width: 0; min-height: 118px; padding: 6px 2px;
+  border-radius: 14px; border: 1.5px solid var(--line);
+  background: var(--panel); display: flex;
+  align-items: flex-end; justify-content: center;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  cursor: grab; position: relative;
+}
+.mg2-sort-item.mg2-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(238, 194, 94, 0.45);
+}
+.mg2-sort-item.mg2-dragging { cursor: grabbing; border-color: var(--accent); }
+.mg2-flag {
+  display: block; width: 34px; position: relative;
+  background: linear-gradient(180deg, var(--accent), #c47b2a);
+  clip-path: polygon(18% 0, 100% 14%, 18% 30%, 18% 100%, 6% 100%, 6% 0);
+}
+.mg2-sack {
+  display: block; border-radius: 46% 46% 38% 38% / 58% 58% 34% 34%;
+  background: linear-gradient(180deg, #c9a35f, #96702f);
+  border: 2px solid rgba(0, 0, 0, 0.25);
+}
+.mg2-sort-base {
+  display: flex; align-items: flex-end; gap: 8px;
+  width: min(96%, 420px); height: 26px; margin-top: -6px;
+}
+.mg2-sort-base i {
+  flex: 1; background: var(--panel-2);
+  border: 1px solid var(--line); border-bottom: none;
+  border-radius: 6px 6px 0 0;
+}
+.mg2-sort-base i:nth-child(1) { height: 6px; }
+.mg2-sort-base i:nth-child(2) { height: 11px; }
+.mg2-sort-base i:nth-child(3) { height: 16px; }
+.mg2-sort-base i:nth-child(4) { height: 21px; }
+.mg2-sort-base i:nth-child(5) { height: 26px; }
+
+/* Atrapar objetivo en movimiento */
+.mg2-arena {
+  position: absolute; inset: 0; border-radius: 18px;
+  border: 1.5px dashed var(--line); background: var(--panel);
+  touch-action: manipulation; overflow: hidden;
+}
+.mg2-target {
+  position: absolute; width: 68px; height: 68px; margin: -34px;
+  border-radius: 50%; border: none; background: transparent;
+  display: grid; place-items: center; padding: 0;
+  touch-action: manipulation;
+}
+.mg2-target span {
+  display: block; width: 44px; height: 52px; border-radius: 10px;
+  border: 2px solid var(--accent);
+  background: radial-gradient(circle, #fff3cf, #f7c65c 72%);
+  box-shadow: 0 0 26px 8px rgba(247, 198, 92, 0.55);
+}
+.mg2-target-pozo3 span {
+  width: 38px; height: 50px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  transform: rotate(180deg);
+  border-color: #7eb8e8;
+  background: radial-gradient(circle at 50% 35%, #eaf6ff, #5b9bd8 75%);
+  box-shadow: 0 0 22px 6px rgba(126, 184, 232, 0.5);
+}
+.mg2-target.mg2-dim { opacity: 0.45; }
+
+/* Ritmo */
+.mg2-rhythm {
+  position: relative; width: min(58vw, 220px, 34dvh); aspect-ratio: 1;
+  border-radius: 50%; border: none; background: transparent;
+  display: grid; place-items: center; touch-action: manipulation;
+  -webkit-user-select: none; user-select: none;
+}
+.mg2-rhythm-core {
+  width: 46%; aspect-ratio: 1; border-radius: 50%;
+  border: 2.5px solid var(--accent); background: var(--panel);
+  display: grid; place-items: center; color: var(--accent);
+}
+.mg2-rhythm-core svg {
+  width: 56%; height: 56%; fill: currentColor;
+  stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round;
+}
+.mg2-ring {
+  position: absolute; left: 50%; top: 50%;
+  width: 46%; aspect-ratio: 1; border-radius: 50%;
+  border: 3px solid var(--ink-soft); opacity: 0.75;
+  pointer-events: none;
+}
+.mg2-ring.mg2-ring-close { border-color: var(--ok); opacity: 1; }
+
+/* Encontrar el distinto */
+.mg2-grid9 {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px; width: min(88%, 330px);
+}
+.mg2-odd-cell {
+  min-height: clamp(62px, 12dvh, 92px); border-radius: 16px;
+  border: 1.5px solid var(--line); background: var(--panel);
+  display: grid; place-items: center; touch-action: manipulation;
+}
+.mg2-apple {
+  position: relative; display: block; width: 40px; height: 40px;
+  border-radius: 50% 50% 48% 48% / 56% 56% 44% 44%;
+  background: radial-gradient(circle at 36% 30%, #f08a7a, #c63f31 72%);
+}
+.mg2-apple i {
+  position: absolute; left: 50%; top: -9px; width: 4px; height: 12px;
+  margin-left: -2px; border-radius: 3px; background: #6b4a26;
+  transform: rotate(12deg);
+}
+.mg2-apple i::after {
+  content: ""; position: absolute; left: 3px; top: -2px;
+  width: 15px; height: 8px; border-radius: 0 80% 0 80%;
+  background: #588157;
+}
+.mg2-odd-v0 .mg2-apple { background: radial-gradient(circle at 36% 30%, #b98a5a, #8a5a33 72%); }
+.mg2-odd-v1 .mg2-apple i { display: none; }
+.mg2-odd-v2 .mg2-apple::after {
+  content: ""; position: absolute; right: 6px; bottom: 8px;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: rgba(90, 58, 30, 0.85);
+}
+.mg2-grain {
+  position: relative; display: block; width: 26px; height: 44px;
+  border-radius: 50%; transform: rotate(24deg);
+  background: linear-gradient(180deg, #f0cf7e, #d9a94e);
+  border: 1.5px solid rgba(0, 0, 0, 0.18);
+}
+.mg2-grain i {
+  position: absolute; left: 50%; top: 12%; bottom: 12%; width: 2.5px;
+  margin-left: -1.25px; border-radius: 2px;
+  background: rgba(120, 82, 20, 0.55);
+}
+.mg2-odd-v0 .mg2-grain {
+  width: 38px; height: 34px; transform: rotate(-8deg);
+  border-radius: 46% 54% 52% 48% / 58% 52% 48% 42%;
+  background: linear-gradient(180deg, #b7bcc6, #7d8494);
+}
+.mg2-odd-v0 .mg2-grain i { display: none; }
+.mg2-odd-v1 .mg2-grain { background: linear-gradient(180deg, #9a8a6a, #6f6046); }
+.mg2-odd-v2 .mg2-grain i { display: none; }
+
+/* Equilibrio */
+.mg2-balance {
+  width: min(96%, 430px); display: flex; flex-direction: column;
+  gap: 20px; align-items: center;
+}
+.mg2-balance-track {
+  position: relative; width: 100%; height: 74px;
+  border-radius: 18px; border: 1.5px solid var(--line);
+  background: var(--panel); overflow: hidden;
+}
+.mg2-balance-zone {
+  position: absolute; top: 0; bottom: 0; left: 33%; right: 33%;
+  background: rgba(143, 209, 143, 0.32);
+  border-left: 2px dashed var(--ok);
+  border-right: 2px dashed var(--ok);
+}
+.mg2-balance-marker {
+  position: absolute; top: 50%; left: 50%;
+  width: 52px; height: 52px; margin: 0;
+  display: grid; place-items: center;
+}
+.mg2-balance-marker span {
+  display: block; width: 40px; height: 44px;
+  border-radius: 8px 8px 14px 14px;
+  border: 2.5px solid var(--line);
+  background: linear-gradient(180deg, #7eb8e8 55%, #3d7ab8 56%);
+}
+.mg2-marker-iglesia4 span {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 62%, #f0a04b, #8a5a33 78%);
+}
+.mg2-balance-marker.mg2-in-zone span { border-color: var(--ok); }
+.mg2-balance-btns {
+  display: flex; gap: 14px; width: 100%;
+}
+.mg2-balance-btns button {
+  flex: 1; min-height: 64px; border-radius: 16px;
+  border: 1.5px solid var(--line); background: var(--panel);
+  color: var(--ink); font-size: 1.7rem; font-weight: 800;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.mg2-balance-btns button.mg2-pushing {
+  border-color: var(--accent); background: var(--panel-2);
+}
+
+/* Deslizar en la dirección indicada */
+.mg2-swipe {
+  position: absolute; inset: 0; border-radius: 18px;
+  border: 1.5px dashed var(--line); background: var(--panel);
+  display: grid; place-items: center;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  overflow: hidden; cursor: grab;
+}
+.mg2-swipe-arrow {
+  position: absolute; top: 8px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.6rem; font-weight: 800; line-height: 1;
+  color: var(--accent);
+}
+.mg2-swipe-item { display: block; transition: transform 0.28s ease-in, opacity 0.28s; }
+.mg2-swipe-item span {
+  display: block; width: 84px; height: 58px;
+  border-radius: 50% 50% 46% 46% / 70% 70% 34% 34%;
+  background:
+    radial-gradient(circle at 30% 60%, #d98e4a 0 22%, transparent 23%),
+    radial-gradient(circle at 62% 45%, #b8642f 0 26%, transparent 27%),
+    radial-gradient(circle at 50% 72%, #8a5a33 0 34%, transparent 35%),
+    #a06a35;
+}
+.mg2-swipe-mercado4 .mg2-swipe-item span {
+  width: 76px; height: 76px; border-radius: 10px;
+  background:
+    linear-gradient(45deg, transparent 46%, rgba(0,0,0,0.28) 47% 53%, transparent 54%),
+    linear-gradient(-45deg, transparent 46%, rgba(0,0,0,0.28) 47% 53%, transparent 54%),
+    linear-gradient(180deg, #c99a5b, #96702f);
+  border: 2.5px solid rgba(0, 0, 0, 0.3);
+}
+.mg2-swipe-item.mg2-fly-up { transform: translateY(-150px); opacity: 0; }
+.mg2-swipe-item.mg2-fly-down { transform: translateY(150px); opacity: 0; }
+.mg2-swipe-item.mg2-fly-left { transform: translateX(-190px); opacity: 0; }
+.mg2-swipe-item.mg2-fly-right { transform: translateX(190px); opacity: 0; }
+
+/* Seguir el camino */
+.mg2-path {
+  position: absolute; inset: 0; border-radius: 18px;
+  border: 1.5px dashed var(--line); background: var(--panel);
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  overflow: hidden; cursor: pointer;
+}
+.mg2-path-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mg2-path-line {
+  stroke: var(--line); stroke-width: 1.6;
+  stroke-dasharray: 3 2.4; stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.mg2-path-done {
+  stroke: var(--ok); stroke-width: 2.6; stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.mg2-path-dot {
+  position: absolute; width: 26px; height: 26px; margin: -13px;
+  border-radius: 50%; border: 2.5px solid var(--line);
+  background: var(--panel-2);
+}
+.mg2-path-dot.mg2-dot-done { background: var(--ok); border-color: var(--ok); }
+.mg2-path-dot.mg2-dot-next {
+  border-color: var(--accent); background: var(--accent);
+  box-shadow: 0 0 0 6px rgba(238, 194, 94, 0.35);
+  animation: mg2-pulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes mg2-pulse {
+  from { scale: 1; } to { scale: 1.22; }
+}
+
+/* Elegir la pareja correcta */
+.mg2-pair {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 14px; width: min(96%, 400px);
+}
+.mg2-pair-target {
+  min-height: 76px; display: grid; place-items: center;
+  padding: 4px 26px; border-radius: 16px;
+  border: 2px solid var(--accent); background: var(--panel);
+}
+.mg2-pane-big { font-size: 3rem; line-height: 1.15; }
+.mg2-weight-big {
+  font-size: 2.2rem; font-weight: 800; color: var(--ink);
+  display: flex; align-items: baseline; gap: 5px;
+}
+.mg2-weight-big small { font-size: 1rem; color: var(--ink-soft); }
+.mg2-pair-options {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px; width: 100%;
+}
+.mg2-pair-opt {
+  min-height: clamp(70px, 13dvh, 96px); border-radius: 16px;
+  border: 1.5px solid var(--line); background: var(--panel);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 1px; color: var(--ink);
+  touch-action: manipulation;
+}
+.mg2-pane span { font-size: 2.5rem; line-height: 1.1; }
+.mg2-weight span { font-size: 1.85rem; font-weight: 800; line-height: 1.1; }
+.mg2-weight small { color: var(--ink-soft); font-weight: 700; }
+
+@media (max-height: 700px) {
+  .mg2-stage { height: clamp(205px, 40dvh, 300px); }
+  .mg2-sort { min-height: 104px; }
+  .mg2-sort-item { min-height: 96px; }
+  .mg2-pair-target { min-height: 62px; }
+  .mg2-balance-btns button { min-height: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mg2-spark, .minigame .mg2-pop, .minigame .mg2-shake,
+  .mg2-path-dot.mg2-dot-next { animation: none; }
+  .mg2-swipe-item { transition: none; }
+}

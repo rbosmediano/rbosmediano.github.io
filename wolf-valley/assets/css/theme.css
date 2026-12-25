@@ -18,6 +18,7 @@
   --role-cazador: #e0a458;
   --role-protector: #7aa8e8;
   --role-aldeano: #c9c2ae;
+  --role-cupido: #ef7fa8;
 }
 body[data-theme="night"] {
   --sky-1: #070b1e;
@@ -79,6 +80,7 @@ body[data-theme="day"] {
   --role-bruja: #1f7a76;
   --role-protector: #2f5fa3;
   --role-aldeano: #5f5747;
+  --role-cupido: #b83a68;
 }
 /* Amanecer cálido y atardecer de votación. */
 body[data-phase="dawn"] {

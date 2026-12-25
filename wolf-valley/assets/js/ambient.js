@@ -4,7 +4,9 @@
    nocturno (ruido filtrado con vaivén lento), un búho lejano de vez
    en cuando y una campana grave al amanecer y al cerrar la votación.
    Volumen bajo, por debajo de la voz, con ducking mientras el
-   narrador habla (lo pide voice.js). */
+   narrador habla (lo pide voice.js). Como la voz, pide sesión
+   de reproducción en iOS para no devolver la página a una ruta
+   ambiental/auricular entre anuncios. */
 (function (global) {
   "use strict";
 
@@ -47,7 +49,16 @@
       typeof global.webkitAudioContext !== "undefined";
   }
 
+  function requestPlaybackSession() {
+    try {
+      var session = global.navigator && global.navigator.audioSession;
+      if (session && session.type !== "playback")
+        session.type = "playback";
+    } catch (e) {}
+  }
+
   function ensureContext() {
+    requestPlaybackSession();
     if (ctx) return true;
     if (!supported()) return false;
     try {
@@ -186,6 +197,7 @@
 
   /* Campana grave y breve: amanecer y cierre de la votación. */
   function bell() {
+    requestPlaybackSession();
     if (!enabled || !audible || !unlocked) return;
     if (!ensureContext()) return;
     if (ctx.state === "suspended") {
@@ -215,6 +227,7 @@
   /* Desbloqueo dentro de un toque del anfitrión (iPhone no deja sonar
      audio antes). No arranca nada por sí solo. */
   function unlock() {
+    requestPlaybackSession();
     if (!ensureContext()) return false;
     unlocked = true;
     if (ctx.state === "suspended") {
@@ -283,6 +296,7 @@
     setAudible: setAudible,
     duck: duck,
     bell: bell,
+    requestPlaybackSession: requestPlaybackSession,
     isEnabled: function () { return enabled; },
     isUnlocked: function () { return unlocked; },
     isRunning: function () { return running; },

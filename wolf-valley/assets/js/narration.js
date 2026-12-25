@@ -101,6 +101,7 @@
     { id: "sabotaje-mercado-efecto", file: "sabotaje-mercado-efecto.mp3", duration: 2.37, text: "Hoy no habrá pistas." },
     { id: "sabotaje-campana-efecto", file: "sabotaje-campana-efecto.mp3", duration: 3.10, text: "Tendréis muy poco tiempo para acusar." },
     { id: "sabotaje-faroles-sin-pistas", file: "sabotaje-faroles-sin-pistas.mp3", duration: 3.87, text: "Hoy nadie verá las sospechas de los demás." },
+    { id: "sabotaje-faroles-votos", file: "sabotaje-faroles-votos.mp3", duration: 2.47, text: "Hoy, los votos serán anónimos." },
     { id: "sabotaje-mercado-sin-pistas", file: "sabotaje-mercado-sin-pistas.mp3", duration: 3.33, text: "Hoy el acusado no podrá defenderse." },
     { id: "intro-1", file: "intro-1.mp3", duration: 7.64, text: "Bienvenidos a Wolf Valley. Entre vosotros se esconden los lobos. Nadie debe saber tu rol." },
     { id: "intro-2", file: "intro-2.mp3", duration: 8.10, text: "Cada noche elegiréis dónde ir... o dormir en casa, a salvo. Los lobos solo pueden cazar donde estén." },
@@ -111,7 +112,11 @@
     { id: "intro-5", file: "intro-5.mp3", duration: 12.69, text: "Los fantasmas seguirán ayudando con tareas difíciles y susurros. Si caen todos los lobos, gana el pueblo. Si los lobos igualan al pueblo... ganan ellos." },
     { id: "intro-clasico-1", file: "intro-clasico-1.mp3", duration: 9.05, text: "Bienvenidos a Wolf Valley. Jugáis al modo clásico: entre vosotros se esconden los lobos, y nadie debe saber tu rol." },
     { id: "intro-clasico-2", file: "intro-clasico-2.mp3", duration: 8.24, text: "Cada noche, en silencio, los lobos elegirán a su presa y los roles especiales usarán su poder." },
-    { id: "intro-clasico-3", file: "intro-clasico-3.mp3", duration: 10.60, text: "Los fantasmas seguirán susurrando a los vivos. Si caen todos los lobos, gana el pueblo. Si los lobos igualan al pueblo... ganan ellos." }
+    { id: "intro-clasico-3", file: "intro-clasico-3.mp3", duration: 10.60, text: "Los fantasmas seguirán susurrando a los vivos. Si caen todos los lobos, gana el pueblo. Si los lobos igualan al pueblo... ganan ellos." },
+    { id: "cupido-elige", file: "cupido-elige.mp3", duration: 3.60, text: "Cupido... elige a dos enamorados." },
+    { id: "enamorados-unidos", file: "enamorados-unidos.mp3", duration: 3.64, text: "Dos corazones han quedado unidos esta noche." },
+    { id: "muere-de-pena", file: "muere-de-pena.mp3", duration: 4.42, text: "El amor también mata. Alguien ha muerto de pena." },
+    { id: "ganan-enamorados", file: "ganan-enamorados.mp3", duration: 2.28, text: "¡Ganan los enamorados!" }
   ];
 
   var byId = {};
@@ -139,6 +144,10 @@
 
   function roleClip(role, waking) {
     if (role === "lobo") return waking ? "lobos-despiertan" : "lobos-duermen";
+    /* Cupido despierta eligiendo y se duerme con los corazones
+       ya unidos: sin nombres, como todo clip. */
+    if (role === "cupido")
+      return waking ? "cupido-elige" : "enamorados-unidos";
     if (role === "protector" || role === "vidente" || role === "bruja")
       return role + (waking ? "-despierta" : "-duerme");
     return null;
@@ -187,14 +196,23 @@
         ids = [nightClip(event.nightNumber)];
         if (event.simultaneous && Number(event.nightNumber) === 1)
           ids.push("elegid-donde");
+        /* Primera noche con Cupido (mesas de 8+): la voz le
+           llama en su pantalla camuflada, sin decir quién es. */
+        if (event.cupid) ids.push("cupido-elige");
         break;
-      case "night-game": ids = ["mapa-noche"]; break;
+      case "night-game":
+        /* Si Cupido unió dos corazones en Medianoche, se anuncia
+           sin nombres antes de moveros en silencio. */
+        ids = event.lovers
+          ? ["enamorados-unidos", "mapa-noche"] : ["mapa-noche"];
+        break;
       case "wake": ids = [roleClip(event.role, true)]; break;
       case "sleep": ids = [roleClip(event.role, false)]; break;
       case "dawn":
         /* Segundo momento del amanecer: quién no ha despertado.
            Tareas y sabotaje ya sonaron antes, en su momento. */
         ids = [dawnClip(event.deaths)];
+        if (event.pena) ids.push("muere-de-pena");
         if (event.unsealed) ids.push("identidad-revelada");
         if (event.almostAttack) ids.push("casi-ataque");
         break;
@@ -210,17 +228,24 @@
         if (event.sabotageBlocked)
           ids = ["pueblo-completo-tareas", "sabotaje-fracaso"];
         else if (event.sabotage && event.cluesEnabled === false &&
-            event.sabotage !== "campana")
+            event.sabotage !== "campana") {
           /* Sin pistas, faroles y mercado explican su efecto con
              su clip propio (sospechas ocultas / sin defensa), igual
-             que con pistas: nombre y efecto, todo grabado. */
+             que con pistas: nombre y efecto, todo grabado. Con
+             faroles se añade el clip de votos anónimos, porque
+             también oculta los votos en vivo. */
           ids = ["no-completo-tareas",
                  "sabotaje-" + event.sabotage,
                  "sabotaje-" + event.sabotage + "-sin-pistas"];
-        else if (event.sabotage)
+          if (event.sabotage === "faroles")
+            ids.push("sabotaje-faroles-votos");
+        } else if (event.sabotage) {
           ids = ["no-completo-tareas",
                  "sabotaje-" + event.sabotage,
                  "sabotaje-" + event.sabotage + "-efecto"];
+          if (event.sabotage === "faroles")
+            ids.push("sabotaje-faroles-votos");
+        }
         else if (event.tasksDone)
           ids = ["pueblo-completo-tareas"];
         else
@@ -262,15 +287,22 @@
       case "vote": ids = ["votacion-inicio"]; break;
       case "runoff": ids = ["votacion-empate"]; break;
       case "verdict-none": ids = ["votacion-sin-eliminado"]; break;
-      case "verdict-eliminated": ids = ["votacion-eliminado"]; break;
+      case "verdict-eliminated":
+        ids = ["votacion-eliminado"];
+        if (event.pena) ids.push("muere-de-pena");
+        break;
+      case "pena": ids = ["muere-de-pena"]; break;
       case "hunter": ids = ["cazador-dispara"]; break;
       case "hunter-result":
         /* El disparo ya sonó al anunciarse; la carta que cae después
-           no lo repite. */
+           no lo repite. Si la bala mató de pena a la pareja, eso
+           sí suena. */
         ids = event.cinematic ? [] : ["cazador-resultado"];
+        if (event.pena) ids.push("muere-de-pena");
         break;
       case "victory-pueblo": ids = ["victoria-pueblo"]; break;
       case "victory-lobos": ids = ["victoria-lobos"]; break;
+      case "victory-enamorados": ids = ["ganan-enamorados"]; break;
       case "test": ids = ["prueba-voz"]; break;
       default: ids = []; break;
     }

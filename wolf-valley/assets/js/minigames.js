@@ -1,34 +1,51 @@
-/* Wolf Valley — minijuegos nocturnos estilo Among Us.
-   Todos ocupados a la vez y con la misma carcasa visual (camuflaje):
-   dormir en casa es siempre el mismo minijuego tranquilo (respirar
-   con la luna); cada lugar público tiene cuatro tareas y el motor
-   evita repetir la de anoche a la misma persona; el lobo caza con
-   un minijuego cuya dificultad
-   depende de la situación (presa sola: zona ancha y garra lenta;
-   testigos o estilo brutal: zona estrecha y garra rápida), según
-   el modelo compartido de config.huntDifficulty.
+/* Wolf Valley — minijuegos nocturnos (rediseño v0.16.0).
+   Todos ocupados a la vez y con la misma carcasa visual
+   (camuflaje): título, objetivo, barra, escenario del mismo
+   tamaño, frase corta y pie reservado para «Tarea terminada».
+   Desde fuera, dormir, tarea, caza y fantasma se ven igual de
+   ocupados.
 
-   Cada minijuego tiene un objetivo claro completable en unos
-   15-25 s (dormir incluido; la caza, al conseguirla o
-   fallarla). Completar es completar: sin rondas extra obligatorias.
-   Al llegar al objetivo el juego se congela y aparece enseguida el
-   botón grande «Tarea terminada»; al tocarlo avisa con
-   onReady(success, score 0..1) y la interfaz muestra la espera
-   común. Sin puntos: solo la barra del objetivo y, al completarlo,
-   «Tarea terminada». Completar una tarea en un lugar suma 1 al
-   pueblo; a medias suma 0.
-   Si llega el tope de seguridad del anfitrión (cb.isCapReached)
-   sin completar, la tarea se da por terminada tal como está y el
-   mismo botón aparece igual.
+   Diez mecánicas distintas, cada una usada exactamente dos
+   veces entre los 20 minijuegos de lugar (4 por lugar, sin
+   repetir mecánica dentro del mismo lugar):
+     aguja     parar la aguja en la zona buena
+     memoria   repetir una secuencia corta
+     ordenar   arrastrar y ordenar de menor a mayor
+     atrapar   acertar un objetivo en movimiento
+     ritmo     tocar al ritmo de los pulsos
+     distinto  encontrar el que no encaja
+     equilibrio mantener el marcador en la zona central
+     deslizar  deslizar en la dirección indicada
+     camino    seguir el camino con el dedo
+     pareja    elegir rápido la pareja correcta
+   Dormir sigue calmado (respirar con la luna) y la caza sigue
+   tensa (aguja rápida y estrecha según la situación, modelo
+   compartido de config.huntDifficulty).
 
-   El estado vive aquí y sobrevive a los re-renderizados de ui.js:
-   si la clave es la misma y el nodo es el mismo, no se reconstruye
-   nada (ni se pierde un dedo apoyado). La pausa del anfitrión
-   congela también el minijuego. Sin reglas de partida. */
+   Dificultad pareja: cada minijuego de vivo está calibrado
+   para completarse en unos 15-25 s jugando normal (objetivo
+   pensado para ~18-20 s sin fallos; cada fallo cuesta 0,5-2 s
+   de pausa, repetición o espera, pero nunca bloquea ni quita
+   progreso). La tarea del fantasma es la misma mecánica con
+   el objetivo multiplicado por ~1,5. Los bots completan con
+   la misma probabilidad sea cual sea el minijuego (bots.js).
+
+   Al llegar al objetivo el juego se congela y aparece enseguida
+   el botón grande «Tarea terminada»; al tocarlo avisa con
+   onReady(success, score 0..1). Sin puntos. Si llega el tope
+   de seguridad del anfitrión (cb.isCapReached) sin completar,
+   la tarea se da por terminada tal como está y el mismo botón
+   aparece igual.
+
+   El estado vive aquí y sobrevive a los re-renderizados de
+   ui.js: si la clave es la misma y el nodo es el mismo, no se
+   reconstruye nada (ni se pierde un dedo apoyado). La pausa
+   del anfitrión congela también el minijuego. Sin reglas de
+   partida. */
 (function (global) {
   "use strict";
 
-  var active = null; /* {key, kind, title, cb, container, els, state} */
+  var active = null; /* {key, kind, mech, title, hard, cb, container, els, state} */
   var ticker = null;
   var globalBound = false;
 
@@ -38,129 +55,130 @@
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function rnd(lo, hi) { return lo + Math.random() * (hi - lo); }
+  function irnd(n) { return Math.floor(Math.random() * n); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = irnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
 
-  var SYMBOLS = ["●", "▲", "■", "◆", "✦", "☾"];
-
-  /* Objetivo de cada minijuego, pensado para completarse en unos
-     15-25 s jugando normal: al llegar, la tarea/caza queda
-     conseguida y aparece «Tarea terminada» al instante. */
-  var GOALS = {
-    dormir: 7,
-    plaza: 18, plaza2: 4, plaza3: 16, plaza4: 9,
-    pozo: 8, pozo2: 10, pozo3: 16, pozo4: 4,
-    mercado: 3, mercado2: 8, mercado3: 14, mercado4: 16,
-    iglesia: 4, iglesia2: 10, iglesia3: 16, iglesia4: 7,
-    molino: 12, molino2: 18, molino3: 14, molino4: 9,
-    caza: 8
+  /* Qué mecánica juega cada minijuego. Cada lugar mezcla cuatro
+     mecánicas distintas y cada mecánica aparece dos veces. */
+  var MECHANIC = {
+    dormir: "dormir", caza: "caza",
+    plaza: "atrapar", plaza2: "ordenar", plaza3: "deslizar",
+    plaza4: "aguja",
+    pozo: "equilibrio", pozo2: "ritmo", pozo3: "atrapar",
+    pozo4: "camino",
+    mercado: "memoria", mercado2: "pareja", mercado3: "distinto",
+    mercado4: "deslizar",
+    iglesia: "memoria", iglesia2: "ritmo", iglesia3: "pareja",
+    iglesia4: "equilibrio",
+    molino: "camino", molino2: "ordenar", molino3: "distinto",
+    molino4: "aguja"
   };
-  /* La misma tarea, pero del fantasma: objetivo claramente mayor
-     (en torno a vez y media o más). Misma carcasa y mismo título
-     que los vivos —camuflaje—, solo cambia cuánto hay que hacer.
-     Sin dormir ni caza: el fantasma siempre ayuda en un lugar. */
+
+  /* Objetivo de cada minijuego de vivo, calibrado por mecánica
+     para ~18-20 s sin fallos jugando normal:
+       aguja 12 aciertos (~1,5 s por pasada y toque)
+       memoria 4 rondas de 4-6 (ver + repetir ≈ 4,5-5 s/ronda)
+       ordenar 4 rondas de 5 piezas (~4,5 s por ronda)
+       atrapar 14 toques (~1,3 s de apuntar y tocar)
+       ritmo 12 pulsos a 1,5 s = 18 s clavados
+       distinto 10 hallazgos en rejilla de 9 (~1,8 s de buscar)
+       equilibrio 14 s dentro de la zona (~18 s con salidas)
+       deslizar 14 gestos (~1,3 s de mirar y deslizar)
+       camino 5 caminos de 7-8 puntos (~3,6 s por camino)
+       pareja 11 elecciones (~1,6 s de comparar y tocar)
+     Dormir: 6 respiraciones tranquilas (~16-18 s). */
+  var GOALS = {
+    dormir: 6, caza: 8,
+    plaza: 14, plaza2: 4, plaza3: 14, plaza4: 12,
+    pozo: 14, pozo2: 12, pozo3: 14, pozo4: 5,
+    mercado: 4, mercado2: 11, mercado3: 10, mercado4: 14,
+    iglesia: 4, iglesia2: 12, iglesia3: 11, iglesia4: 14,
+    molino: 5, molino2: 4, molino3: 10, molino4: 12
+  };
+  /* La misma tarea, pero del fantasma: objetivo ~1,5 veces el
+     de los vivos, igual de parejo entre lugares. Misma carcasa
+     y mismo título —camuflaje—, solo cambia cuánto hay que
+     hacer. Sin dormir ni caza: el fantasma juega en un lugar. */
   var GHOST_GOALS = {
-    plaza: 30, plaza2: 6, plaza3: 26, plaza4: 15,
-    pozo: 13, pozo2: 16, pozo3: 26, pozo4: 6,
-    mercado: 5, mercado2: 13, mercado3: 22, mercado4: 26,
-    iglesia: 6, iglesia2: 16, iglesia3: 26, iglesia4: 12,
-    molino: 20, molino2: 30, molino3: 22, molino4: 15
+    plaza: 21, plaza2: 6, plaza3: 21, plaza4: 18,
+    pozo: 21, pozo2: 18, pozo3: 21, pozo4: 7,
+    mercado: 5, mercado2: 16, mercado3: 15, mercado4: 21,
+    iglesia: 5, iglesia2: 18, iglesia3: 16, iglesia4: 21,
+    molino: 7, molino2: 6, molino3: 15, molino4: 18
   };
   function goalFor(kind, hard) {
     return hard && GHOST_GOALS[kind] ? GHOST_GOALS[kind] : GOALS[kind];
   }
   var GOAL_LABEL = {
-    dormir: "Respiraciones",
-    plaza: "Faroles", plaza2: "Rondas", plaza3: "Montones",
+    dormir: "Respiraciones", caza: "Zarpazos",
+    plaza: "Luces", plaza2: "Rondas", plaza3: "Barridos",
     plaza4: "Farolillos",
-    pozo: "Cubos", pozo2: "Tirones", pozo3: "Gotas", pozo4: "Rondas",
-    mercado: "Rondas", mercado2: "Pesadas", mercado3: "Podridas",
+    pozo: "Equilibrio", pozo2: "Tirones", pozo3: "Gotas",
+    pozo4: "Caminos",
+    mercado: "Rondas", mercado2: "Pesas", mercado3: "Podridas",
     mercado4: "Cajas",
     iglesia: "Rondas", iglesia2: "Campanadas", iglesia3: "Vidrieras",
-    iglesia4: "Brasas",
-    molino: "Vueltas", molino2: "Sacos", molino3: "Piedras",
-    molino4: "Ajustes", caza: "Zarpazos"
+    iglesia4: "Equilibrio",
+    molino: "Caminos", molino2: "Rondas", molino3: "Piedras",
+    molino4: "Ajustes"
   };
   var DONE_TEXT = {
-    dormir: "Duermes en paz.",
-    plaza: "Plaza iluminada.", plaza2: "Banderines colgados.",
+    dormir: "Duermes en paz.", caza: "La garra acierta: caza conseguida.",
+    plaza: "Plaza iluminada.", plaza2: "Banderines en orden.",
     plaza3: "Plaza barrida.", plaza4: "Farolillos colgados.",
-    pozo: "Cubos llenos.", pozo2: "Cubo arriba.",
+    pozo: "Cubo en equilibrio.", pozo2: "Cubo arriba.",
     pozo3: "Gotas recogidas.", pozo4: "Cuerda atada.",
-    mercado: "Monedas ordenadas.", mercado2: "Mercancía pesada.",
-    mercado3: "Manzanas apartadas.", mercado4: "Cajas cargadas.",
+    mercado: "Monedas en orden.", mercado2: "Mercancía pesada.",
+    mercado3: "Manzanas apartadas.", mercado4: "Cajas empujadas.",
     iglesia: "Velas encendidas.", iglesia2: "Campanas al vuelo.",
-    iglesia3: "Vidrieras limpias.", iglesia4: "Incensario listo.",
-    molino: "Grano molido.", molino2: "Sacos guardados.",
-    molino3: "Grano limpio.", molino4: "Muela ajustada.",
-    caza: "La garra acierta: caza conseguida."
+    iglesia3: "Vidrieras emparejadas.", iglesia4: "Incensario listo.",
+    molino: "Rueda en marcha.", molino2: "Sacos en orden.",
+    molino3: "Grano limpio.", molino4: "Muela ajustada."
   };
-  /* Una instrucción corta por minijuego; el objetivo ya se ve en
-     la barra de progreso. */
+  /* Una instrucción corta por minijuego; el objetivo ya se ve
+     en la barra de progreso. */
   var INSTRUCTION = {
     dormir: "Mantén la luna y suelta en la zona verde.",
-    plaza: "Toca el farol que se enciende.",
-    plaza2: "Memoriza el orden de los banderines.",
-    plaza3: "Toca el montón de hojas que brilla.",
-    plaza4: "Toca cuando el farolillo pase por la zona dorada.",
-    pozo: "Mantén para llenar el cubo y suelta en la zona verde.",
-    pozo2: "Toca para tirar de la polea en la zona verde.",
-    pozo3: "Toca la gota que brilla.",
-    pozo4: "Memoriza el orden de los nudos.",
+    caza: "Toca para dar el zarpazo en la zona roja.",
+    plaza: "Toca la luz que se mueve.",
+    plaza2: "Ordena los banderines de menor a mayor.",
+    plaza3: "Desliza hacia donde apunta la flecha.",
+    plaza4: "Para la aguja en la zona dorada.",
+    pozo: "Mantén el cubo en la zona verde.",
+    pozo2: "Tira cuando el anillo toque el círculo.",
+    pozo3: "Toca la gota que se mueve.",
+    pozo4: "Sigue la cuerda con el dedo.",
     mercado: "Memoriza el orden de las monedas.",
-    mercado2: "Mantén para cargar la báscula y suelta en la zona verde.",
-    mercado3: "Toca la manzana podrida.",
-    mercado4: "Toca la caja que brilla.",
+    mercado2: "Toca la pesa igual a la de arriba.",
+    mercado3: "Toca la manzana que no encaja.",
+    mercado4: "Empuja la caja hacia donde apunta la flecha.",
     iglesia: "Mira qué velas se encienden.",
-    iglesia2: "Toca para hacer sonar la campana en la zona dorada.",
-    iglesia3: "Toca la vidriera que brilla.",
-    iglesia4: "Mantén para avivar las brasas y suelta en la zona verde.",
-    molino: "Arrastra en círculo para girar la rueda.",
-    molino2: "Toca el saco que brilla.",
+    iglesia2: "Toca la campana cuando el anillo se cierre.",
+    iglesia3: "Toca la vidriera igual a la de arriba.",
+    iglesia4: "Mantén el incensario en la zona verde.",
+    molino: "Sigue la rueda con el dedo.",
+    molino2: "Ordena los sacos de menor a mayor.",
     molino3: "Toca la piedra entre el grano.",
-    molino4: "Toca cuando la muela pase por la zona verde.",
-    caza: "Toca para dar el zarpazo en la zona roja."
+    molino4: "Para la aguja en la zona verde."
   };
+  var SYMBOLS = ["●", "▲", "■", "◆", "✦", "☾"];
+  var PANE_SHAPES = ["●", "▲", "■", "◆"];
+  var PANE_COLORS = ["#e0655a", "#7aa8e8", "#8fd18f", "#eec25e", "#b79ced"];
+  var WEIGHTS = [2, 3, 5, 8, 10, 12];
+  var DIRS = ["up", "right", "down", "left"];
+  var DIR_ARROW = { up: "↑", right: "→", down: "↓", left: "←" };
 
-  function isSequence(kind) {
-    return ["mercado", "iglesia", "plaza2", "pozo4"].indexOf(kind) >= 0;
-  }
-  function isHold(kind) {
-    return ["dormir", "pozo", "mercado2", "iglesia4"].indexOf(kind) >= 0;
-  }
-  function isTiming(kind) {
-    return ["caza", "pozo2", "iglesia2", "plaza4", "molino4"]
-      .indexOf(kind) >= 0;
-  }
-  function isTap(kind) {
-    return ["plaza", "plaza3", "pozo3", "mercado4", "iglesia3", "molino2"]
-      .indexOf(kind) >= 0;
-  }
-  function isChoice(kind) {
-    return kind === "mercado3" || kind === "molino3";
-  }
-
-  function seqLength(kind, round) {
-    var base = kind === "mercado" ? 4 : 3;
-    return Math.min(9, base + round);
-  }
-  function makeSequence(kind, round) {
-    var max = kind === "iglesia" ? 5 : SYMBOLS.length;
-    var seq = [], len = seqLength(kind, round);
-    for (var i = 0; i < len; i++)
-      seq.push(Math.floor(Math.random() * max));
-    return seq;
-  }
-  function holdZone(kind, done) {
-    var width = kind === "dormir"
-      ? Math.max(0.12, 0.22 - done * 0.014)
-      : Math.max(0.11, 0.20 - done * 0.011);
-    var start = rnd(0.48, 0.86 - width);
-    return [start, start + width];
-  }
   /* Dificultad de la caza que trae la interfaz (solo lobo):
      ancho de zona y velocidad base según testigos y estilo.
-     Sin datos, nivel normal. La rampa dentro de la caza es suave:
-     la zona se estrecha un poco y la garra acelera un poco con
-     cada acierto, sin borrar la ventaja de cazar a una presa sola. */
+     Sin datos, nivel normal. La rampa dentro de la caza es
+     suave: la zona se estrecha un poco y la garra acelera un
+     poco con cada acierto, sin borrar la ventaja de cazar a
+     una presa sola. */
   function huntParams(difficulty) {
     var d = difficulty || {};
     return {
@@ -171,64 +189,187 @@
       phrase: d.phrase || ""
     };
   }
-  function timingZone(kind, hits, difficulty) {
-    var width;
-    if (kind === "caza") {
-      var base = huntParams(difficulty).zoneWidth;
-      width = Math.max(base * 0.58, base - hits * 0.009);
-    } else {
-      width = Math.max(0.14, 0.25 - hits * 0.012);
-    }
-    var center = rnd(0.22, 0.78);
-    return [clamp(center - width / 2, 0.02, 0.98 - width),
-            clamp(center - width / 2, 0.02, 0.98 - width) + width];
+
+  function ratio() {
+    var g = goalFor(active.kind, active.hard);
+    return g ? clamp(active.state.progress / g, 0, 1) : 0;
   }
-  function huntSpeed(hits, difficulty) {
-    var base = huntParams(difficulty).speed;
-    return Math.min(base + 0.3, base + hits * 0.045);
+  function needleZone() {
+    var kind = active.kind, width;
+    if (kind === "caza") {
+      var base = huntParams(active.difficulty).zoneWidth;
+      width = Math.max(base * 0.58, base - active.state.progress * 0.009);
+    } else {
+      width = 0.25 - 0.07 * ratio();
+    }
+    var center = rnd(0.2, 0.8);
+    var start = clamp(center - width / 2, 0.02, 0.98 - width);
+    return [start, start + width];
+  }
+  function holdZone(done) {
+    var width = Math.max(0.19, 0.27 - done * 0.012);
+    var start = rnd(0.46, 0.86 - width);
+    return [start, start + width];
+  }
+  function seqLength(round) {
+    var lens = active.hard ? [5, 6, 6, 7, 7] : [4, 5, 5, 6];
+    return lens[Math.min(round, lens.length - 1)];
+  }
+  function makeSequence(round) {
+    var max = active.kind === "iglesia" ? 5 : SYMBOLS.length;
+    var seq = [], len = seqLength(round);
+    for (var i = 0; i < len; i++) seq.push(irnd(max));
+    return seq;
+  }
+  function makeSortRound() {
+    var order = shuffle([1, 2, 3, 4, 5]);
+    if (order.join() === "1,2,3,4,5") order = [2, 1, 3, 5, 4];
+    return order;
+  }
+  function makeOddRound() {
+    return { odd: irnd(9), variant: irnd(3), seed: irnd(100000) };
+  }
+  function makePairRound() {
+    var kind = active.kind, options, correct;
+    if (kind === "mercado2") {
+      var target = WEIGHTS[irnd(WEIGHTS.length)];
+      var pool = shuffle(WEIGHTS.filter(function (w) { return w !== target; }));
+      options = shuffle([target, pool[0], pool[1], pool[2]]);
+      correct = options.indexOf(target);
+      return { target: target, options: options, correct: correct };
+    }
+    var shape = irnd(PANE_SHAPES.length), color = irnd(PANE_COLORS.length);
+    var otherShape = (shape + 1 + irnd(PANE_SHAPES.length - 1)) % PANE_SHAPES.length;
+    var otherColor = (color + 1 + irnd(PANE_COLORS.length - 1)) % PANE_COLORS.length;
+    var combos = [
+      { shape: shape, color: color },
+      { shape: shape, color: otherColor },
+      { shape: otherShape, color: color },
+      { shape: otherShape, color: otherColor }
+    ];
+    options = shuffle(combos);
+    correct = options.findIndex(function (o) {
+      return o.shape === shape && o.color === color;
+    });
+    return { target: { shape: shape, color: color },
+             options: options, correct: correct };
+  }
+  function makePath() {
+    var pts = [], i;
+    if (active.kind === "molino") {
+      /* Ocho puntos alrededor de la rueda, en el sentido de
+         las agujas del reloj desde arriba. */
+      for (i = 0; i < 8; i++) {
+        var a = -Math.PI / 2 + i * Math.PI / 4;
+        pts.push({ x: 50 + 36 * Math.cos(a), y: 50 + 38 * Math.sin(a) });
+      }
+      return pts;
+    }
+    /* Cuerda del pozo: camino serpenteante de siete nudos. */
+    var x = rnd(14, 30), y = rnd(16, 84);
+    for (i = 0; i < 7; i++) {
+      pts.push({ x: x, y: y });
+      x += rnd(10, 14);
+      y = clamp(y + rnd(-42, 42), 12, 88);
+    }
+    pts[6].x = Math.min(pts[6].x, 90);
+    return pts;
+  }
+  function nextDir(prev) {
+    var d;
+    do { d = DIRS[irnd(4)]; } while (d === prev);
+    return d;
   }
 
   function newState(kind, difficulty) {
+    var mech = MECHANIC[kind] || "aguja";
     var st = {
       t: 0, status: INSTRUCTION[kind] || "Completa tu tarea.",
       progress: 0, goalDone: false, finished: false, reported: false,
-      holding: false, pointerId: null, result: null, misses: 0
+      pointerId: null, result: null, misses: 0,
+      feedback: null, feedbackIndex: null, feedbackUntil: 0,
+      lockUntil: 0, pauseLeft: 0, sig: "", bursts: []
     };
     if (kind === "caza" && huntParams(difficulty).phrase)
       st.status = huntParams(difficulty).phrase;
-    if (isHold(kind)) {
-      st.value = 0; st.zone = holdZone(kind, 0);
-    } else if (isSequence(kind)) {
+    if (mech === "dormir") {
+      st.value = 0; st.holding = false; st.zone = holdZone(0);
+      st.releaseValue = null; st.releaseUntil = 0;
+    } else if (mech === "aguja" || mech === "caza") {
+      st.pos = 0; st.dir = 1; st.zone = null; /* se crea al adjuntar */
+      st.pendingZone = null; st.strikePos = null;
+    } else if (mech === "memoria") {
       st.round = 0; st.phase = "show"; st.phaseT = 0;
-      st.showIdx = -1; st.inputIdx = 0;
-      st.sequence = makeSequence(kind, 0);
-    } else if (isTap(kind)) {
-      st.lit = -1; st.lastLit = -1; st.litLeft = 0; st.spawnLeft = 0.25;
-    } else if (isChoice(kind)) {
-      st.choiceTarget = Math.floor(Math.random() * 6);
-      st.choiceWait = 0;
-    } else if (kind === "molino") {
-      st.angle = 0; st.total = 0; st.velocity = 0;
-      st.lastPointerAngle = null; st.wheelMoved = 0;
-      st.lastTurns = 0;
-    } else if (isTiming(kind)) {
-      st.hits = 0; st.pos = 0; st.dir = 1;
-      st.zone = timingZone(kind, 0, difficulty); st.pauseLeft = 0;
+      st.showIdx = -1; st.inputIdx = 0; st.sequence = null;
+    } else if (mech === "ordenar") {
+      st.order = makeSortRound(); st.selected = -1;
+      st.dragSlot = -1; st.dragDx = 0; st.dragMoved = false;
+      st.phase = "play";
+    } else if (mech === "atrapar") {
+      st.tx = rnd(20, 80); st.ty = rnd(22, 78);
+      var a = rnd(0, Math.PI * 2);
+      st.tvx = Math.cos(a); st.tvy = Math.sin(a);
+    } else if (mech === "ritmo") {
+      st.beat = 1.5; st.nextBeatAt = 1.5; st.judgedBeat = 0;
+    } else if (mech === "distinto") {
+      st.oddRound = makeOddRound();
+    } else if (mech === "equilibrio") {
+      st.bpos = 0; st.bvel = 0; st.gust = 0; st.gustLeft = 0;
+      st.input = 0; st.inZone = 0; st.wasIn = true;
+    } else if (mech === "deslizar") {
+      st.prompt = nextDir(null); st.flyDir = null;
+      st.swipeStart = null; st.awaitRelease = false;
+    } else if (mech === "camino") {
+      st.points = makePath(); st.nextIdx = 0; st.tracing = false;
+    } else if (mech === "pareja") {
+      st.pair = makePairRound();
     }
     return st;
   }
+  /* La zona de la aguja y la secuencia necesitan `active` ya
+     creado (objetivo y dificultad): se siembran al adjuntar. */
+  function seedState() {
+    var st = active.state;
+    if ((active.mech === "aguja" || active.mech === "caza") && !st.zone)
+      st.zone = needleZone();
+    if (active.mech === "memoria" && !st.sequence)
+      st.sequence = makeSequence(0);
+  }
 
-  /* Termina el minijuego: el juego se congela y aparece el botón
-     grande «Tarea terminada» en el pie (paintFoot). */
+  /* Termina el minijuego: el juego se congela y aparece el
+     botón grande «Tarea terminada» en el pie (paintFoot). */
   function finishGame(status) {
     var st = active.state;
     if (st.finished) return;
     st.finished = true;
     st.holding = false;
     st.pointerId = null;
-    st.lastPointerAngle = null;
+    st.tracing = false;
     if (status) st.status = status;
     paint();
+  }
+  /* Feedback inmediato en la pieza tocada y en la frase corta:
+     verde si aciertas, rojo si fallas, dorado si es perfecto. */
+  function setFeedback(kind, index, seconds) {
+    var st = active.state;
+    st.feedback = kind;
+    st.feedbackIndex = index == null ? null : index;
+    st.feedbackUntil = st.t + (seconds || 0.55);
+  }
+  function burst(x, y, cls) {
+    if (!active.els.burstLayer) return;
+    var layer = active.els.burstLayer;
+    for (var i = 0; i < 7; i++) {
+      var s = document.createElement("span");
+      s.className = "mg2-spark " + (cls || "");
+      var a = (i / 7) * Math.PI * 2 + rnd(-0.3, 0.3);
+      var d = rnd(26, 48);
+      s.style.left = x + "%"; s.style.top = y + "%";
+      s.style.setProperty("--dx", (Math.cos(a) * d).toFixed(0) + "px");
+      s.style.setProperty("--dy", (Math.sin(a) * d).toFixed(0) + "px");
+      layer.appendChild(s);
+      active.state.bursts.push({ el: s, until: active.state.t + 0.62 });
+    }
   }
   function bumpProgress() {
     var st = active.state, kind = active.kind;
@@ -241,7 +382,6 @@
       finishGame(DONE_TEXT[kind]);
     }
   }
-
   function progressText() {
     var st = active.state, kind = active.kind;
     var base = GOAL_LABEL[kind] + " " +
@@ -251,367 +391,513 @@
       base += " · fallos " + st.misses + "/4";
     return base;
   }
-
   /* Resultado al terminar: completar es completar. La nota solo
-     refleja cuánto objetivo se hizo si llegó el tope; para el
-     pueblo, una tarea a medias suma 0. */
+     refleja cuánto objetivo se hizo si llegó el tope. */
   function finalResult() {
     var st = active.state, kind = active.kind;
     if (kind === "caza") {
       if (st.result) return st.result;
       return { success: false,
-               score: clamp(st.hits / GOALS.caza * 0.7, 0, 0.7) };
+               score: clamp(st.progress / GOALS.caza * 0.7, 0, 0.7) };
     }
-    var ratio = clamp(st.progress / goalFor(kind, active.hard), 0, 1);
-    return {
-      success: st.goalDone,
-      score: st.goalDone ? 1 : clamp(ratio, 0, 0.99)
-    };
+    var r = clamp(st.progress / goalFor(kind, active.hard), 0, 1);
+    return { success: st.goalDone,
+             score: st.goalDone ? 1 : clamp(r, 0, 0.99) };
   }
   function resultText() {
-    var st = active.state, kind = active.kind;
     var res = finalResult();
-    if (kind === "caza")
-      return res.success
-        ? "Caza conseguida"
+    if (active.kind === "caza")
+      return res.success ? "Caza conseguida"
         : "La presa escapó y quedan pistas";
-    if (kind === "dormir")
+    if (active.kind === "dormir")
       return res.success ? "Duermes en paz" : "Sueño ligero";
     return res.success ? "Tarea hecha" : "Tarea a medias: no suma";
   }
+  function finishAtCap() { finishGame(resultText()); }
+  function locked() { return active.state.t < active.state.lockUntil; }
 
-  /* Tope de seguridad: la tarea se da por terminada tal como está
-     y aparece el mismo botón «Tarea terminada». */
-  function finishAtCap() {
-    finishGame(resultText());
-  }
-
-  /* ---------- Lógica por minijuego (dt en segundos) ---------- */
+  /* ---------- Lógica por mecánica (dt en segundos) ---------- */
 
   function tickGame(dt) {
-    var st = active.state, kind = active.kind;
+    var st = active.state, mech = active.mech;
     if (st.finished) return;
     st.t += dt;
-    if (isHold(kind)) {
+    if (st.feedback && st.t > st.feedbackUntil) {
+      st.feedback = null; st.feedbackIndex = null;
+    }
+    if (st.bursts.length) {
+      st.bursts = st.bursts.filter(function (b) {
+        if (st.t > b.until) { b.el.remove(); return false; }
+        return true;
+      });
+    }
+    if (mech === "dormir") {
+      if (st.releaseValue != null && st.t > st.releaseUntil)
+        st.releaseValue = null;
       if (st.holding) {
-        var fillSeconds = kind === "dormir"
-          ? Math.max(2.3, 3.4 - st.progress * 0.12)
-          : kind === "pozo"
-            ? Math.max(1.7, 2.9 - st.progress * 0.1)
-            : kind === "iglesia4"
-              ? Math.max(1.8, 3.0 - st.progress * 0.1)
-              : Math.max(1.9, 3.1 - st.progress * 0.1);
-        st.value = clamp(st.value + dt / fillSeconds, 0, 1);
+        st.value = clamp(st.value + dt / 3.8, 0, 1);
         if (st.value >= 1) {
-          st.holding = false; st.value = 0;
-          st.status = kind === "dormir"
-            ? "Demasiado aire. Suelta antes, en la zona verde."
-            : kind === "pozo"
-              ? "¡Se desborda! Suelta en la zona verde."
-              : kind === "iglesia4"
-                ? "Demasiado humo. Suelta en la zona verde."
-                : "¡Demasiado peso! Suelta en la zona verde.";
+          st.holding = false;
+          st.releaseValue = 1; st.releaseUntil = st.t + 0.9;
+          setFeedback("bad", null, 0.8);
+          st.value = 0; st.misses += 1;
+          st.status = "Demasiado aire. Suelta antes, en la zona verde.";
         }
       }
-    } else if (isSequence(kind)) {
+    } else if (mech === "aguja" || mech === "caza") {
+      if (st.pauseLeft > 0) {
+        st.pauseLeft -= dt;
+        if (st.pauseLeft <= 0 && st.pendingZone) {
+          st.zone = st.pendingZone;
+          st.pendingZone = null; st.strikePos = null;
+        }
+      } else {
+        var speed = mech === "caza"
+          ? Math.min(huntParams(active.difficulty).speed + 0.3,
+                     huntParams(active.difficulty).speed +
+                       st.progress * 0.045)
+          : 0.58 + 0.28 * ratio();
+        st.pos += st.dir * speed * dt;
+        if (st.pos > 1) { st.pos = 2 - st.pos; st.dir = -1; }
+        if (st.pos < 0) { st.pos = -st.pos; st.dir = 1; }
+      }
+    } else if (mech === "memoria") {
       st.phaseT += dt;
       if (st.phase === "between") {
-        if (st.phaseT >= 0.75) startSequenceRound();
+        if (st.phaseT >= 0.55) startSequenceRound();
       } else if (st.phase === "show") {
-        var step = Math.max(0.38, 0.62 - st.round * 0.04);
+        var step = 0.5;
         var idx = Math.floor(st.phaseT / step);
         if (idx !== st.showIdx) {
           st.showIdx = idx;
           if (idx >= st.sequence.length) {
             st.phase = "input"; st.inputIdx = 0; st.phaseT = 0;
-            st.status = kind === "mercado"
+            st.status = active.kind === "mercado"
               ? "Ahora toca las monedas en ese orden."
-              : kind === "plaza2"
-                ? "Ahora cuelga los banderines en ese orden."
-                : kind === "pozo4"
-                  ? "Ahora ata los nudos en ese orden."
-                  : "Ahora enciende las velas en ese orden.";
+              : "Ahora enciende las velas en ese orden.";
           }
         }
       }
-    } else if (isTap(kind)) {
-      if (st.lit < 0) {
-        /* Pequeña pausa entre faroles/sacos: ritmo, no espera. */
-        st.spawnLeft -= dt;
-        if (st.spawnLeft <= 0) {
-          var next = Math.floor(Math.random() * 8);
-          if (next === st.lastLit) next = (next + 1 + Math.floor(Math.random() * 7)) % 8;
-          st.lit = next; st.lastLit = next;
-          st.litLeft = Math.max(0.65, 1.35 - st.progress * 0.04);
-        }
-      } else {
-        st.litLeft -= dt;
-        if (st.litLeft <= 0) {
-          st.lit = -1; st.spawnLeft = 0.4;
-          st.misses += 1;
-          st.status = "Se te escapó. Toca el siguiente que brille.";
-        }
-      }
-    } else if (isChoice(kind)) {
-      if (st.choiceWait > 0) {
-        st.choiceWait -= dt;
-        if (st.choiceWait <= 0) {
-          var nextChoice = Math.floor(Math.random() * 6);
-          if (nextChoice === st.lastChoice)
-            nextChoice = (nextChoice + 1 + Math.floor(Math.random() * 5)) % 6;
-          st.choiceTarget = nextChoice;
-          st.status = INSTRUCTION[kind];
-        }
-      }
-    } else if (kind === "molino") {
-      if (st.lastPointerAngle == null && Math.abs(st.velocity) > 1) {
-        var delta = st.velocity * dt;
-        st.angle += delta; st.total += delta;
-        st.velocity *= Math.pow(0.35, dt); /* fricción */
-        wheelProgress();
-      }
-    } else if (isTiming(kind)) {
-      if (st.pauseLeft > 0) {
+    } else if (mech === "ordenar") {
+      if (st.phase === "between") {
         st.pauseLeft -= dt;
-      } else {
-        var speed = kind === "caza"
-          ? huntSpeed(st.hits, active.difficulty)
-          : kind === "pozo2" || kind === "molino4"
-            ? Math.min(0.95, 0.48 + st.hits * 0.05)
-            : Math.min(1.05, 0.55 + st.hits * 0.06);
-        st.pos += st.dir * speed * dt;
-        if (st.pos > 1) { st.pos = 2 - st.pos; st.dir = -1; }
-        if (st.pos < 0) { st.pos = -st.pos; st.dir = 1; }
+        if (st.pauseLeft <= 0) {
+          st.order = makeSortRound();
+          st.selected = -1; st.phase = "play";
+          st.status = INSTRUCTION[active.kind];
+        }
+      }
+    } else if (mech === "atrapar") {
+      var sp = 27 + 14 * ratio(); /* % del escenario por segundo */
+      st.tx += st.tvx * sp * dt;
+      st.ty += st.tvy * sp * dt * 1.25;
+      if (st.tx < 9) { st.tx = 9; st.tvx = Math.abs(st.tvx); }
+      if (st.tx > 91) { st.tx = 91; st.tvx = -Math.abs(st.tvx); }
+      if (st.ty < 12) { st.ty = 12; st.tvy = Math.abs(st.tvy); }
+      if (st.ty > 88) { st.ty = 88; st.tvy = -Math.abs(st.tvy); }
+    } else if (mech === "ritmo") {
+      /* Pulso cada 1,5 s: si pasa sin tocar, se escapa y el
+         siguiente llega igual; fallar cuesta un pulso. */
+      if (st.t > st.nextBeatAt + 0.3 && st.judgedBeat < st.nextBeatAt) {
+        st.judgedBeat = st.nextBeatAt;
+        st.misses += 1;
+        setFeedback("bad", null, 0.55);
+        st.status = "Se te escapó el pulso. Al siguiente.";
+      }
+      if (st.t > st.nextBeatAt + 0.3) st.nextBeatAt += st.beat;
+    } else if (mech === "equilibrio") {
+      st.gustLeft -= dt;
+      if (st.gustLeft <= 0) {
+        st.gustLeft = rnd(0.9, 1.5);
+        st.gust = rnd(-1.15, 1.15);
+      }
+      var accel = st.gust + st.bpos * 0.55 + st.input * 2.9;
+      st.bvel = clamp((st.bvel + accel * dt) * Math.pow(0.35, dt),
+                      -1.5, 1.5);
+      st.bpos += st.bvel * dt;
+      if (st.bpos > 1) { st.bpos = 1; st.bvel *= -0.35; }
+      if (st.bpos < -1) { st.bpos = -1; st.bvel *= -0.35; }
+      var inside = Math.abs(st.bpos) <= 0.34;
+      if (inside) {
+        st.inZone += dt;
+        var whole = Math.floor(st.inZone);
+        while (st.progress < whole && !st.finished) bumpProgress();
+        if (!st.wasIn) st.status = "Ahí, en la zona verde.";
+      } else if (st.wasIn) {
+        st.status = st.bpos > 0 ? "Se va a la derecha…" : "Se va a la izquierda…";
+      }
+      st.wasIn = inside;
+    } else if (mech === "deslizar" || mech === "camino") {
+      if (st.phase === "between") {
+        st.pauseLeft -= dt;
+        if (st.pauseLeft <= 0) {
+          st.phase = "play"; st.flyDir = null;
+          if (mech === "camino") {
+            st.points = makePath(); st.nextIdx = 0;
+          }
+          st.status = INSTRUCTION[active.kind];
+        }
       }
     }
     paint();
   }
 
   function startSequenceRound() {
-    var st = active.state, kind = active.kind;
+    var st = active.state;
     if (st.repeatSequence) {
       st.sequence = st.repeatSequence;
       st.repeatSequence = null;
     } else {
-      st.sequence = makeSequence(kind, st.round);
+      st.sequence = makeSequence(st.round);
     }
     st.phase = "show"; st.phaseT = 0; st.showIdx = -1; st.inputIdx = 0;
     st.status = "Memoriza el orden.";
   }
 
+  /* --- Dormir --- */
   function releaseHold() {
-    var st = active.state, kind = active.kind;
-    if (!st.holding || st.finished) return;
+    var st = active.state;
+    if (!st.holding || st.finished || active.mech !== "dormir") return;
     st.holding = false;
-    if (!isHold(kind)) return;
+    st.releaseValue = st.value;
+    st.releaseUntil = st.t + 0.9;
     if (st.value >= st.zone[0] && st.value <= st.zone[1]) {
       var center = (st.zone[0] + st.zone[1]) / 2;
       var perfect = Math.abs(st.value - center) <= (st.zone[1] - st.zone[0]) / 4;
+      setFeedback(perfect ? "perfect" : "good", null, 0.8);
       bumpProgress();
       if (st.finished) { paint(); return; }
-      st.status = perfect
-        ? "¡En el centro! Otra vez."
-        : kind === "dormir" ? "Bien. Otra respiración con la luna."
-          : kind === "pozo" ? "Cubo lleno. Otro más."
-          : kind === "iglesia4" ? "Brasa justa. Otra más."
-          : "Peso justo. Otra pesada.";
-      st.zone = holdZone(kind, st.progress);
+      st.status = perfect ? "Respiración perfecta. Otra más."
+        : "Bien. Otra respiración con la luna.";
+      st.zone = holdZone(st.progress);
     } else {
-      st.status = kind === "dormir"
-        ? "Suelta dentro de la zona verde."
-        : kind === "pozo" ? "Se derrama. Suelta en la zona verde."
-        : kind === "iglesia4" ? "Humo flojo. Suelta en la zona verde."
-        : "Peso mal. Suelta en la zona verde.";
+      setFeedback("bad", null, 0.8);
+      st.misses += 1;
+      st.status = "Suelta dentro de la zona verde.";
     }
     st.value = 0;
     paint();
   }
 
+  /* --- Aguja y caza --- */
+  function strike() {
+    var st = active.state, mech = active.mech;
+    if (st.finished || st.pauseLeft > 0) return;
+    st.strikePos = st.pos;
+    if (st.pos >= st.zone[0] && st.pos <= st.zone[1]) {
+      var center = (st.zone[0] + st.zone[1]) / 2;
+      var perfect = Math.abs(st.pos - center) <= (st.zone[1] - st.zone[0]) / 4;
+      setFeedback(perfect ? "perfect" : "good", null, 0.55);
+      burst(st.pos * 100, 42, perfect ? "mg2-spark-perfect" : "");
+      bumpProgress();
+      if (st.finished) { paint(); return; }
+      st.status = perfect ? "¡En el centro! Otra vez."
+        : mech === "caza" ? "¡Acierta! La presa se revuelve… otra vez."
+        : "¡Bien! Otra vez en la zona.";
+      st.pendingZone = needleZone();
+      st.pauseLeft = 0.32;
+    } else {
+      setFeedback("bad", null, 0.55);
+      st.misses += 1;
+      if (mech === "caza" && st.misses >= 4) {
+        st.result = { success: false,
+                      score: clamp(st.progress / GOALS.caza * 0.7, 0, 0.7) };
+        finishGame("La presa escapa y quedan pistas.");
+        paint();
+        return;
+      }
+      st.status = mech === "caza"
+        ? "¡Falla! Te quedan " + (4 - st.misses) + " fallos."
+        : "Fuera de la zona. Otra vez.";
+      st.pendingZone = needleZone();
+      st.pauseLeft = 0.5;
+    }
+    paint();
+  }
+
+  /* --- Memoria --- */
   function tapSymbol(index) {
-    var st = active.state, kind = active.kind;
+    var st = active.state;
     if (st.finished || st.phase !== "input") return;
     if (index === st.sequence[st.inputIdx]) {
+      setFeedback("good", index, 0.45);
       st.inputIdx += 1;
       if (st.inputIdx >= st.sequence.length) {
         st.round += 1;
+        burst(50, 45, "");
         bumpProgress();
         if (st.finished) { paint(); return; }
-        st.status = "Memoriza el orden.";
+        st.status = "¡Ese era el orden! Memoriza el siguiente.";
         st.phase = "between"; st.phaseT = 0;
       } else {
         st.status = "Bien… sigue.";
       }
     } else {
+      setFeedback("bad", index, 0.7);
+      st.misses += 1;
       st.phase = "between"; st.phaseT = 0;
-      st.status = "Ese no era. Otra vez…";
-      /* Repetir la misma secuencia: entre medias, startSequenceRound
-         genera otra; guardamos la actual para reenseñarla. */
+      st.status = "Ese no era. Te lo enseño otra vez…";
       st.repeatSequence = st.sequence;
     }
     paint();
   }
 
-  function tapLantern(index) {
-    var st = active.state, kind = active.kind;
-    if (st.finished || st.lit < 0) return;
-    if (index === st.lit) {
-      st.lit = -1; st.spawnLeft = 0.4;
+  /* --- Ordenar --- */
+  function sortSwap(a, b) {
+    var st = active.state;
+    if (a === b || st.phase !== "play") return;
+    var t = st.order[a]; st.order[a] = st.order[b]; st.order[b] = t;
+    st.selected = -1;
+    if (st.order.join() === "1,2,3,4,5") {
+      setFeedback("good", null, 0.6);
+      burst(50, 45, "");
       bumpProgress();
-      if (!st.finished) st.status = "Bien.";
+      if (st.finished) { paint(); return; }
+      st.status = "¡En orden! Otra ronda.";
+      st.phase = "between"; st.pauseLeft = 0.65;
     } else {
-      st.misses += 1;
-      st.status = "Toca el que brilla.";
+      st.status = "De menor a mayor, de izquierda a derecha.";
     }
     paint();
   }
 
+  /* --- Atrapar --- */
+  function tapTarget() {
+    var st = active.state;
+    if (st.finished || locked()) return;
+    setFeedback("good", null, 0.45);
+    burst(st.tx, st.ty, "");
+    bumpProgress();
+    if (st.finished) { paint(); return; }
+    st.status = active.kind === "plaza" ? "¡Luz atrapada! Otra."
+      : "¡Gota recogida! Otra.";
+    var nx, ny, tries = 0;
+    do {
+      nx = rnd(14, 86); ny = rnd(16, 84); tries += 1;
+    } while (tries < 8 && Math.abs(nx - st.tx) + Math.abs(ny - st.ty) < 45);
+    st.tx = nx; st.ty = ny;
+    var a = rnd(0, Math.PI * 2);
+    st.tvx = Math.cos(a); st.tvy = Math.sin(a);
+    paint();
+  }
+  function missTarget() {
+    var st = active.state;
+    if (st.finished || locked()) return;
+    setFeedback("bad", null, 0.5);
+    st.misses += 1;
+    st.lockUntil = st.t + 0.45;
+    st.status = "¡Por poco! Apunta bien.";
+    paint();
+  }
+
+  /* --- Ritmo --- */
+  function tapRhythm() {
+    var st = active.state;
+    if (st.finished || locked()) return;
+    var candidates = [st.nextBeatAt, st.nextBeatAt - st.beat];
+    var best = null, bestAbs = 99;
+    candidates.forEach(function (b) {
+      var d = Math.abs(st.t - b);
+      if (d < bestAbs) { bestAbs = d; best = b; }
+    });
+    if (bestAbs <= 0.3 && st.judgedBeat >= best) {
+      return; /* ese pulso ya se tocó: no es un fallo */
+    }
+    if (bestAbs <= 0.3 && st.judgedBeat < best) {
+      st.judgedBeat = best;
+      var perfect = bestAbs <= 0.13;
+      setFeedback(perfect ? "perfect" : "good", null, 0.5);
+      burst(50, 46, perfect ? "mg2-spark-perfect" : "");
+      bumpProgress();
+      if (st.finished) { paint(); return; }
+      st.status = perfect ? "¡Al pulso exacto!" : "Bien, a ritmo.";
+    } else {
+      setFeedback("bad", null, 0.5);
+      st.misses += 1;
+      st.lockUntil = st.t + 0.35;
+      st.status = "Fuera de ritmo. Espera a que el anillo se cierre.";
+    }
+    paint();
+  }
+
+  /* --- Distinto y pareja (elección en rejilla) --- */
   function tapChoice(index) {
-    var st = active.state, kind = active.kind;
-    if (st.finished || st.choiceWait > 0 || st.choiceTarget < 0) return;
-    if (index === st.choiceTarget) {
-      st.lastChoice = st.choiceTarget;
-      st.choiceTarget = -1;
-      st.choiceWait = 0.65;
+    var st = active.state, mech = active.mech;
+    if (st.finished || locked()) return;
+    var correct = mech === "distinto"
+      ? index === st.oddRound.odd : index === st.pair.correct;
+    if (correct) {
+      setFeedback("good", index, 0.5);
+      burst(50, 45, "");
       bumpProgress();
-      if (!st.finished)
-        st.status = kind === "mercado3"
-          ? "Podrida fuera. Busca la siguiente."
-          : "Piedra fuera. Busca la siguiente.";
+      if (st.finished) { paint(); return; }
+      st.lockUntil = st.t + 0.25;
+      st.status = mech === "distinto"
+        ? (active.kind === "mercado3" ? "Podrida fuera. Busca la siguiente."
+                                      : "Piedra fuera. Busca la siguiente.")
+        : "¡Esa es la pareja! Otra.";
+      if (mech === "distinto") st.oddRound = makeOddRound();
+      else st.pair = makePairRound();
     } else {
+      setFeedback("bad", index, 0.55);
       st.misses += 1;
-      st.status = kind === "mercado3"
-        ? "Esa manzana está buena. Busca la podrida."
-        : "Eso es grano. Busca la piedra.";
+      st.lockUntil = st.t + 0.5;
+      st.status = mech === "distinto"
+        ? (active.kind === "mercado3" ? "Esa está buena. Busca la que no encaja."
+                                      : "Eso es grano. Busca la piedra.")
+        : "Esa no es. Compara bien.";
     }
     paint();
   }
 
-  function strike() {
-    var st = active.state, kind = active.kind;
-    if (st.finished || st.pauseLeft > 0) return;
-    if (st.pos >= st.zone[0] && st.pos <= st.zone[1]) {
-      st.hits += 1;
-      if (kind === "caza" && st.hits < GOALS.caza) {
-        st.progress = st.hits;
-        st.status = "¡Acierta! La presa se revuelve… otra vez.";
-      } else {
+  /* --- Deslizar --- */
+  function judgeSwipe(dir) {
+    var st = active.state;
+    if (st.finished || locked() || st.phase === "between") return;
+    if (dir === st.prompt) {
+      setFeedback("good", null, 0.45);
+      st.flyDir = dir;
+      bumpProgress();
+      if (st.finished) { paint(); return; }
+      st.status = "¡Bien! Siguiente flecha.";
+      st.prompt = nextDir(st.prompt);
+      st.phase = "between"; st.pauseLeft = 0.3;
+    } else {
+      setFeedback("bad", null, 0.55);
+      st.misses += 1;
+      st.lockUntil = st.t + 0.5;
+      st.status = "Hacia " + DIR_ARROW[st.prompt] + ", no hacia " +
+        DIR_ARROW[dir] + ".";
+    }
+    paint();
+  }
+
+  /* --- Camino --- */
+  function traceAt(clientX, clientY) {
+    var st = active.state;
+    if (st.finished || st.phase === "between") return;
+    var stage = active.els.stage;
+    if (!stage) return;
+    var rect = stage.getBoundingClientRect();
+    var x = (clientX - rect.left) / rect.width * 100;
+    var y = (clientY - rect.top) / rect.height * 100;
+    var p = st.points[st.nextIdx];
+    if (!p) return;
+    var dx = (x - p.x) / 100 * rect.width;
+    var dy = (y - p.y) / 100 * rect.height;
+    if (Math.sqrt(dx * dx + dy * dy) <= 48) {
+      burst(p.x, p.y, "");
+      st.nextIdx += 1;
+      if (st.nextIdx >= st.points.length) {
+        setFeedback("good", null, 0.6);
         bumpProgress();
         if (st.finished) { paint(); return; }
-        st.status = "¡Bien! Otra vez en la zona.";
+        st.status = "¡Camino completo! Otro.";
+        st.phase = "between"; st.pauseLeft = 0.55;
+      } else {
+        st.status = "Sigue el camino…";
       }
-    } else {
-      st.misses += 1;
-      if (kind === "caza" && st.misses >= 4) {
-        /* Caza fallada: también termina aquí, con su botón. */
-        st.result = { success: false,
-                      score: clamp(st.hits / GOALS.caza * 0.7, 0, 0.7) };
-        finishGame("La presa escapa y quedan pistas.");
-        paint();
-        return;
-      }
-      st.status = kind === "caza"
-        ? "¡Falla! Te quedan " + (4 - st.misses) + " fallos."
-        : "Fuera de la zona. Otra vez.";
+      paint();
     }
-    st.zone = timingZone(kind, st.hits, active.difficulty);
-    st.pauseLeft = 0.4;
-    paint();
-  }
-
-  function wheelProgress() {
-    var st = active.state;
-    var turns = Math.floor(Math.abs(st.total) / 360);
-    while (st.lastTurns < turns && !st.finished) {
-      st.lastTurns += 1;
-      bumpProgress();
-    }
-    if (!st.finished)
-      st.status = "Girando…";
   }
 
   /* ---------- DOM: misma carcasa para todos ---------- */
 
-  function areaHtml() {
-    var kind = active.kind;
-    if (kind === "dormir") {
+  function stageHtml() {
+    var kind = active.kind, mech = active.mech;
+    if (mech === "dormir") {
       return '<button type="button" class="mg-moon" data-mg="hold" ' +
         'aria-label="Mantén pulsada la luna y suelta en la zona verde">' +
         '<span class="mg-moon-ring"></span>' +
+        '<span class="mg-release-marker" hidden></span>' +
         '<span class="mg-moon-face">☾</span></button>';
     }
-    if (kind === "pozo" || kind === "mercado2" || kind === "iglesia4") {
-      var skin = kind === "mercado2" ? " mg-scale"
-        : kind === "iglesia4" ? " mg-incense" : "";
-      var label = kind === "mercado2" ? "Báscula"
-        : kind === "iglesia4" ? "Incensario" : "Cubo";
-      return '<button type="button" class="mg-bucket' + skin +
-        '" data-mg="hold" aria-label="' + esc(INSTRUCTION[kind]) + '">' +
-        '<span class="mg-water' +
-        (kind === "mercado2" ? " mg-load" : "") + '"></span>' +
-        '<span class="mg-zone"></span>' +
-        '<span class="mg-bucket-label">' + label + "</span></button>";
+    if (mech === "aguja" || mech === "caza") {
+      var label = mech === "caza" ? "¡Zarpazo!"
+        : kind === "plaza4" ? "¡Cuelga el farolillo!" : "¡Ajusta la muela!";
+      return '<button type="button" class="mg2-needle mg2-needle-' + kind +
+        '" data-mg="strike" aria-label="' + esc(INSTRUCTION[kind]) + '">' +
+        '<span class="mg2-track"><span class="mg2-zone"></span>' +
+        '<span class="mg2-needle-pin">' +
+        (mech === "caza" ? "✦" : "▼") + "</span></span>" +
+        '<span class="mg2-needle-label">' + label + "</span></button>";
     }
-    if (kind === "mercado" || kind === "plaza2" || kind === "pozo4") {
-      var seqSkin = kind === "plaza2" ? " mg-flags"
-        : kind === "pozo4" ? " mg-knots" : "";
-      var seqName = kind === "plaza2" ? "Banderín "
-        : kind === "pozo4" ? "Nudo " : "Moneda ";
-      return '<div class="mg-sequence" aria-hidden="true"></div>' +
-        '<div class="mg-symbols' + seqSkin + '">' +
-        SYMBOLS.map(function (sym, i) {
-          return '<button type="button" class="mg-symbol' +
-            (kind === "plaza2" ? " mg-flag" : "") +
-            '" data-mg="symbol" data-i="' + i + '" aria-label="' +
-            seqName + sym + '">' + sym + "</button>";
-        }).join("") + "</div>";
-    }
-    if (kind === "iglesia") {
+    if (mech === "memoria" && kind === "iglesia") {
       return '<div class="mg-candles">' + [0, 1, 2, 3, 4].map(function (i) {
         return '<button type="button" class="mg-candle" data-mg="symbol" ' +
           'data-i="' + i + '" aria-label="Vela ' + (i + 1) + '">' +
           '<span class="mg-flame"></span><span class="mg-wax"></span></button>';
       }).join("") + "</div>";
     }
-    if (isTap(kind)) {
-      var tapSkin = {
-        plaza: ["", "Farol"], plaza3: [" mg-leaves", "Montón"],
-        pozo3: [" mg-drops", "Gota"], mercado4: [" mg-crates", "Caja"],
-        iglesia3: [" mg-panes", "Vidriera"], molino2: [" mg-sacks", "Saco"]
-      }[kind];
-      return '<div class="mg-lanterns' + tapSkin[0] + '">' +
-        [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) {
-          return '<button type="button" class="mg-lantern" ' +
-            'data-mg="lantern" data-i="' + i + '" aria-label="' +
-            tapSkin[1] + " " + (i + 1) + '">' +
-            '<span class="mg-lantern-glass"></span></button>';
+    if (mech === "memoria") {
+      return '<div class="mg-sequence" aria-hidden="true"></div>' +
+        '<div class="mg-symbols">' +
+        SYMBOLS.map(function (sym, i) {
+          return '<button type="button" class="mg-symbol" ' +
+            'data-mg="symbol" data-i="' + i + '" aria-label="Moneda ' +
+            sym + '">' + sym + "</button>";
         }).join("") + "</div>";
     }
-    if (isChoice(kind)) {
-      var choiceName = kind === "mercado3" ? "Manzana" : "Grano";
-      return '<div class="mg-choices mg-choices-' + kind + '">' +
-        [0, 1, 2, 3, 4, 5].map(function (i) {
-          return '<button type="button" class="mg-choice" ' +
-            'data-mg="choice" data-i="' + i + '" aria-label="' +
-            choiceName + " " + (i + 1) + '"><span></span></button>';
-        }).join("") + "</div>";
+    if (mech === "ordenar") {
+      return '<div class="mg2-sort" role="group" aria-label="' +
+        esc(INSTRUCTION[kind]) + '"></div>' +
+        '<div class="mg2-sort-base" aria-hidden="true">' +
+        "<i></i><i></i><i></i><i></i><i></i></div>";
     }
-    if (kind === "molino") {
-      return '<div class="mg-wheel" data-mg="wheel" role="button" tabindex="0" ' +
-        'aria-label="Arrastra en círculo para girar la rueda del molino">' +
-        '<span class="mg-blades"><i></i><i></i><i></i><i></i></span>' +
-        '<span class="mg-hub"></span></div>';
+    if (mech === "atrapar") {
+      return '<div class="mg2-arena" data-mg="arena">' +
+        '<button type="button" class="mg2-target mg2-target-' + kind +
+        '" data-mg="target" aria-label="' + esc(INSTRUCTION[kind]) +
+        '"><span></span></button></div>';
     }
-    if (isTiming(kind)) {
-      var label = {
-        caza: "¡Zarpazo!", pozo2: "¡Tira de la polea!",
-        iglesia2: "¡Campanada!", plaza4: "¡Cuelga el farolillo!",
-        molino4: "¡Ajusta la muela!"
-      }[kind];
-      return '<button type="button" class="mg-hunt mg-timing-' + kind +
-        '" data-mg="strike" aria-label="' + esc(INSTRUCTION[kind]) + '">' +
-        '<span class="mg-hunt-track"><span class="mg-hunt-zone"></span>' +
-        '<span class="mg-hunt-claw">✦</span></span>' +
-        '<span class="mg-hunt-label">' + label + "</span></button>";
+    if (mech === "ritmo") {
+      return '<button type="button" class="mg2-rhythm mg2-rhythm-' + kind +
+        '" data-mg="rhythm" aria-label="' + esc(INSTRUCTION[kind]) + '">' +
+        '<span class="mg2-ring"></span>' +
+        '<span class="mg2-rhythm-core">' +
+        (kind === "iglesia2"
+          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 1 6 6c0 4 1.2 5.6 2.4 7H3.6C4.8 14.6 6 13 6 9a6 6 0 0 1 6-6Z"/><circle cx="12" cy="19.4" r="1.9"/></svg>'
+          : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1.6 10.2a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8L5 9Z"/><path d="M5 9a7 5.4 0 0 1 14 0" fill="none"/></svg>') +
+        "</span></button>";
+    }
+    if (mech === "distinto") {
+      return '<div class="mg2-grid9" role="group" aria-label="' +
+        esc(INSTRUCTION[kind]) + '"></div>';
+    }
+    if (mech === "equilibrio") {
+      return '<div class="mg2-balance">' +
+        '<div class="mg2-balance-track"><span class="mg2-balance-zone">' +
+        '</span><span class="mg2-balance-marker mg2-marker-' + kind +
+        '"><span></span></span></div>' +
+        '<div class="mg2-balance-btns">' +
+        '<button type="button" data-mg="push" data-dir="-1" ' +
+        'aria-label="Empujar a la izquierda">←</button>' +
+        '<button type="button" data-mg="push" data-dir="1" ' +
+        'aria-label="Empujar a la derecha">→</button>' +
+        "</div></div>";
+    }
+    if (mech === "deslizar") {
+      return '<div class="mg2-swipe mg2-swipe-' + kind +
+        '" data-mg="swipe" role="button" tabindex="0" aria-label="' +
+        esc(INSTRUCTION[kind]) + '">' +
+        '<span class="mg2-swipe-arrow"></span>' +
+        '<span class="mg2-swipe-item"><span></span></span></div>';
+    }
+    if (mech === "camino") {
+      return '<div class="mg2-path mg2-path-' + kind +
+        '" data-mg="path" role="button" tabindex="0" aria-label="' +
+        esc(INSTRUCTION[kind]) + '">' +
+        '<svg class="mg2-path-svg" viewBox="0 0 100 100" ' +
+        'preserveAspectRatio="none" aria-hidden="true">' +
+        '<polyline class="mg2-path-line" fill="none" points=""/>' +
+        '<polyline class="mg2-path-done" fill="none" points=""/></svg>' +
+        '<div class="mg2-path-dots"></div></div>';
+    }
+    if (mech === "pareja") {
+      return '<div class="mg2-pair">' +
+        '<div class="mg2-pair-target" aria-hidden="true"></div>' +
+        '<div class="mg2-pair-options" role="group" aria-label="' +
+        esc(INSTRUCTION[kind]) + '"></div></div>';
     }
     return "";
   }
@@ -619,11 +905,11 @@
   function buildDom(container) {
     container.innerHTML =
       '<div class="mg-head"><strong class="mg-title">' +
-      esc(active.title) + "</strong>" +
-      "</div>" +
+      esc(active.title) + "</strong></div>" +
       '<div class="mg-goal"><span class="mg-progress"></span></div>' +
       '<div class="mg-bar" aria-hidden="true"><i></i></div>' +
-      '<div class="mg-area">' + areaHtml() + "</div>" +
+      '<div class="mg-area"><div class="mg2-stage">' + stageHtml() +
+      '<div class="mg2-bursts" aria-hidden="true"></div></div></div>' +
       '<p class="mg-status" aria-live="polite"></p>' +
       '<div class="mg-foot"></div>' +
       '<div class="mg-paused" hidden>Partida en pausa</div>';
@@ -635,8 +921,10 @@
       status: container.querySelector(".mg-status"),
       foot: container.querySelector(".mg-foot"),
       paused: container.querySelector(".mg-paused"),
-      area: container.querySelector(".mg-area")
+      stage: container.querySelector(".mg2-stage"),
+      burstLayer: container.querySelector(".mg2-bursts")
     };
+    active.state.sig = "";
     bindPointer(container);
     paint();
   }
@@ -657,25 +945,80 @@
     }
   }
 
+  function paintFeedback(el, index) {
+    if (!el) return;
+    var st = active.state;
+    var on = !!st.feedback &&
+      (index == null || st.feedbackIndex === index);
+    el.classList.toggle("mg-feedback-good", on && st.feedback === "good");
+    el.classList.toggle("mg-feedback-bad", on && st.feedback === "bad");
+    el.classList.toggle("mg-feedback-perfect",
+      on && st.feedback === "perfect");
+    el.classList.toggle("mg2-shake", on && st.feedback === "bad");
+    el.classList.toggle("mg2-pop",
+      on && (st.feedback === "good" || st.feedback === "perfect"));
+  }
+
+  function sortItemHtml(size, slot) {
+    var kind = active.kind;
+    var h = 34 + size * 13; /* 47..99 px */
+    var inner = kind === "plaza2"
+      ? '<span class="mg2-flag" style="height:' + h + 'px"></span>'
+      : '<span class="mg2-sack" style="height:' + h + 'px;width:' +
+        (30 + size * 7) + 'px"></span>';
+    return '<button type="button" class="mg2-sort-item" data-mg="sort" ' +
+      'data-i="' + slot + '" aria-label="Pieza de tamaño ' + size +
+      '">' + inner + "</button>";
+  }
+  function oddCellHtml(i) {
+    var kind = active.kind, st = active.state;
+    var odd = i === st.oddRound.odd, v = st.oddRound.variant;
+    var cls = "mg2-odd-cell" + (odd ? " mg2-odd-is mg2-odd-v" + v : "");
+    var glyph = kind === "mercado3"
+      ? '<span class="mg2-apple"><i></i></span>'
+      : '<span class="mg2-grain"><i></i></span>';
+    return '<button type="button" class="' + cls + '" data-mg="choice" ' +
+      'data-i="' + i + '" aria-label="' +
+      (kind === "mercado3" ? "Manzana " : "Grano ") + (i + 1) + '">' +
+      glyph + "</button>";
+  }
+  function pairOptionHtml(opt, i) {
+    if (active.kind === "mercado2") {
+      return '<button type="button" class="mg2-pair-opt mg2-weight" ' +
+        'data-mg="choice" data-i="' + i + '" aria-label="Pesa de ' +
+        opt + ' kilos"><span>' + opt + "</span><small>kg</small></button>";
+    }
+    return '<button type="button" class="mg2-pair-opt mg2-pane" ' +
+      'data-mg="choice" data-i="' + i + '" aria-label="Vidriera ' +
+      (i + 1) + '"><span style="color:' + PANE_COLORS[opt.color] +
+      '">' + PANE_SHAPES[opt.shape] + "</span></button>";
+  }
+
   function paint() {
     if (!active || !active.container || !active.container.isConnected)
       return;
-    var st = active.state, kind = active.kind, els = active.els;
+    var st = active.state, kind = active.kind, mech = active.mech;
+    var els = active.els;
     if (els.title && els.title.textContent !== active.title)
       els.title.textContent = active.title;
     if (els.progress) els.progress.textContent = progressText();
     if (els.bar)
       els.bar.style.width =
         Math.round(clamp(st.progress / goalFor(kind, active.hard), 0, 1) * 100) + "%";
-    if (els.status) els.status.textContent = st.status;
+    if (els.status) {
+      els.status.textContent = st.status;
+      els.status.classList.toggle("mg-status-good", st.feedback === "good");
+      els.status.classList.toggle("mg-status-bad", st.feedback === "bad");
+      els.status.classList.toggle("mg-status-perfect",
+        st.feedback === "perfect");
+    }
     var paused = active.cb.isPaused && active.cb.isPaused();
     if (els.paused) els.paused.hidden = !paused;
     paintFoot();
     var q = function (sel) { return active.container.querySelector(sel); };
-    var qa = function (sel) {
-      return active.container.querySelectorAll(sel);
-    };
-    if (kind === "dormir") {
+    var qa = function (sel) { return active.container.querySelectorAll(sel); };
+
+    if (mech === "dormir") {
       var ring = q(".mg-moon-ring"), face = q(".mg-moon-face");
       if (ring) ring.style.background =
         "conic-gradient(var(--accent) 0deg " + (st.value * 360) + "deg, " +
@@ -685,18 +1028,38 @@
         "deg, var(--line) " + (st.zone[1] * 360) + "deg)";
       if (face) face.style.transform =
         "scale(" + (0.72 + st.value * 0.55).toFixed(3) + ")";
-    } else if (kind === "pozo" || kind === "mercado2" ||
-               kind === "iglesia4") {
-      /* Cubo, báscula e incensario pintan igual: carga y zona. */
-      var water = q(".mg-water"), zone = q(".mg-zone");
-      if (water) water.style.height = Math.round(st.value * 100) + "%";
-      if (zone) {
-        zone.style.bottom = Math.round(st.zone[0] * 100) + "%";
-        zone.style.height =
-          Math.round((st.zone[1] - st.zone[0]) * 100) + "%";
+      paintFeedback(q(".mg-moon"), null);
+      var marker = q(".mg-release-marker");
+      if (marker) {
+        marker.hidden = st.releaseValue == null;
+        if (st.releaseValue != null)
+          marker.style.setProperty("--release-angle",
+            (st.releaseValue * 360) + "deg");
       }
-    } else if (kind === "mercado" || kind === "plaza2" ||
-               kind === "pozo4") {
+    } else if (mech === "aguja" || mech === "caza") {
+      var zoneEl = q(".mg2-zone"), pin = q(".mg2-needle-pin");
+      if (zoneEl && st.zone) {
+        zoneEl.style.left = (st.zone[0] * 100) + "%";
+        zoneEl.style.width = ((st.zone[1] - st.zone[0]) * 100) + "%";
+      }
+      if (pin) {
+        pin.style.left =
+          ((st.strikePos == null ? st.pos : st.strikePos) * 100) + "%";
+        paintFeedback(pin, null);
+      }
+      paintFeedback(q(".mg2-needle"), null);
+    } else if (mech === "memoria" && kind === "iglesia") {
+      var stepT = st.phaseT - st.showIdx * 0.5;
+      qa(".mg-candle").forEach(function (candle, i) {
+        var lit = st.phase === "show" && st.showIdx >= 0 &&
+          st.showIdx < st.sequence.length && stepT > 0.09 &&
+          st.sequence[st.showIdx] === i;
+        var doneInput = st.phase === "input" &&
+          st.sequence.slice(0, st.inputIdx).indexOf(i) >= 0;
+        candle.classList.toggle("mg-lit", lit || doneInput);
+        paintFeedback(candle, i);
+      });
+    } else if (mech === "memoria") {
       var dotsBox = q(".mg-sequence");
       if (dotsBox && dotsBox.children.length !== st.sequence.length) {
         dotsBox.innerHTML = st.sequence.map(function () {
@@ -706,84 +1069,161 @@
       qa(".mg-seq-dot").forEach(function (dot, i) {
         var shown = st.phase === "show" && i <= st.showIdx &&
           i < st.sequence.length;
-        var doneInput = st.phase === "input" && i < st.inputIdx;
+        var doneIn = st.phase === "input" && i < st.inputIdx;
         dot.textContent = shown ? SYMBOLS[st.sequence[i]]
-          : doneInput ? "✓" : "·";
+          : doneIn ? "✓" : "·";
         dot.classList.toggle("mg-seq-on",
           st.phase === "show" && i === st.showIdx);
       });
-    } else if (kind === "iglesia") {
-      /* Breve apagado entre pasos: si una vela se repite en la
-         secuencia, se ve que son dos encendidos, no uno largo. */
-      var stepSecs = Math.max(0.38, 0.62 - st.round * 0.04);
-      var stepT = st.phaseT - st.showIdx * stepSecs;
-      qa(".mg-candle").forEach(function (candle, i) {
-        var lit = st.phase === "show" && st.showIdx >= 0 &&
-          st.showIdx < st.sequence.length && stepT > 0.12 &&
-          st.sequence[st.showIdx] === i;
-        var doneInput = st.phase === "input" &&
-          st.sequence.slice(0, st.inputIdx).indexOf(i) >= 0;
-        candle.classList.toggle("mg-lit", lit || doneInput);
+      qa(".mg-symbol").forEach(function (symbol, i) {
+        paintFeedback(symbol, i);
       });
-    } else if (isTap(kind)) {
-      qa(".mg-lantern").forEach(function (lantern, i) {
-        lantern.classList.toggle("mg-lit", i === st.lit);
-      });
-    } else if (isChoice(kind)) {
-      qa(".mg-choice").forEach(function (choice, i) {
-        var odd = i === st.choiceTarget;
-        choice.classList.toggle("mg-choice-odd", odd);
-        choice.classList.toggle("mg-choice-wait", st.choiceWait > 0);
-        var glyph = choice.querySelector("span");
-        if (glyph) glyph.textContent = kind === "mercado3"
-          ? (odd ? "✕" : "●") : (odd ? "■" : "✦");
-      });
-    } else if (kind === "molino") {
-      var blades = q(".mg-blades");
-      if (blades) blades.style.transform =
-        "rotate(" + st.angle.toFixed(1) + "deg)";
-    } else if (isTiming(kind)) {
-      var zoneEl = q(".mg-hunt-zone"), claw = q(".mg-hunt-claw");
-      if (zoneEl) {
-        zoneEl.style.left = (st.zone[0] * 100) + "%";
-        zoneEl.style.width = ((st.zone[1] - st.zone[0]) * 100) + "%";
+    } else if (mech === "ordenar") {
+      var sig = "sort" + st.order.join() + st.phase;
+      var box = q(".mg2-sort");
+      if (box && st.sig !== sig) {
+        st.sig = sig;
+        box.innerHTML = st.order.map(sortItemHtml).join("");
       }
-      if (claw) claw.style.left = (st.pos * 100) + "%";
+      qa(".mg2-sort-item").forEach(function (item, i) {
+        item.classList.toggle("mg2-selected", i === st.selected);
+        item.classList.toggle("mg2-dragging", i === st.dragSlot);
+        item.style.transform = i === st.dragSlot
+          ? "translate(" + st.dragDx + "px,-8px) scale(1.06)" : "";
+        item.style.zIndex = i === st.dragSlot ? "3" : "";
+        if (st.phase === "between") paintFeedback(item, null);
+      });
+    } else if (mech === "atrapar") {
+      var target = q(".mg2-target");
+      if (target) {
+        target.style.left = st.tx + "%";
+        target.style.top = st.ty + "%";
+        target.classList.toggle("mg2-dim", locked());
+        paintFeedback(target, null);
+      }
+    } else if (mech === "ritmo") {
+      var ringEl = q(".mg2-ring");
+      if (ringEl) {
+        var until = st.nextBeatAt - st.t;
+        var p = clamp(1 - until / st.beat, 0, 1);
+        var scale = 1.9 - 0.9 * p;
+        ringEl.style.transform =
+          "translate(-50%,-50%) scale(" + scale.toFixed(3) + ")";
+        ringEl.classList.toggle("mg2-ring-close", Math.abs(until) <= 0.3);
+      }
+      paintFeedback(q(".mg2-rhythm"), null);
+    } else if (mech === "distinto") {
+      var sig2 = "odd" + st.oddRound.seed + "-" + st.oddRound.odd +
+        "-" + st.oddRound.variant;
+      var grid = q(".mg2-grid9");
+      if (grid && st.sig !== sig2) {
+        st.sig = sig2;
+        grid.innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(oddCellHtml).join("");
+      }
+      qa(".mg2-odd-cell").forEach(function (cell, i) {
+        paintFeedback(cell, i);
+      });
+    } else if (mech === "equilibrio") {
+      var bmarker = q(".mg2-balance-marker");
+      if (bmarker) {
+        bmarker.style.left = ((st.bpos + 1) / 2 * 100) + "%";
+        bmarker.style.transform = "translate(-50%,-50%) rotate(" +
+          clamp(st.bvel * 14, -22, 22).toFixed(1) + "deg)";
+        bmarker.classList.toggle("mg2-in-zone", Math.abs(st.bpos) <= 0.34);
+      }
+      qa("[data-mg='push']").forEach(function (btn) {
+        btn.classList.toggle("mg2-pushing",
+          st.input === Number(btn.dataset.dir));
+      });
+    } else if (mech === "deslizar") {
+      var arrow = q(".mg2-swipe-arrow"), item = q(".mg2-swipe-item");
+      if (arrow) arrow.textContent = DIR_ARROW[st.prompt];
+      if (item) {
+        item.className = "mg2-swipe-item" +
+          (st.flyDir ? " mg2-fly-" + st.flyDir : "");
+        paintFeedback(item, null);
+      }
+      paintFeedback(q(".mg2-swipe"), null);
+    } else if (mech === "camino") {
+      var sig3 = "path" + st.points.map(function (p) {
+        return p.x.toFixed(0) + "," + p.y.toFixed(0);
+      }).join(";");
+      var dots = q(".mg2-path-dots");
+      if (dots && st.sig !== sig3) {
+        st.sig = sig3;
+        dots.innerHTML = st.points.map(function (p, i) {
+          return '<span class="mg2-path-dot" style="left:' + p.x +
+            "%;top:" + p.y + '%" data-i="' + i + '"></span>';
+        }).join("");
+        var line = q(".mg2-path-line");
+        if (line) line.setAttribute("points", st.points.map(function (p) {
+          return p.x + "," + p.y;
+        }).join(" "));
+      }
+      var doneLine = q(".mg2-path-done");
+      if (doneLine) doneLine.setAttribute("points",
+        st.points.slice(0, Math.max(0, st.nextIdx)).map(function (p) {
+          return p.x + "," + p.y;
+        }).join(" "));
+      qa(".mg2-path-dot").forEach(function (dot, i) {
+        dot.classList.toggle("mg2-dot-done", i < st.nextIdx);
+        dot.classList.toggle("mg2-dot-next", i === st.nextIdx &&
+          st.phase !== "between");
+      });
+    } else if (mech === "pareja") {
+      var sig4 = "pair" + JSON.stringify(st.pair);
+      var opts = q(".mg2-pair-options"), tgt = q(".mg2-pair-target");
+      if (opts && st.sig !== sig4) {
+        st.sig = sig4;
+        opts.innerHTML = st.pair.options.map(pairOptionHtml).join("");
+        if (tgt) {
+          tgt.innerHTML = kind === "mercado2"
+            ? '<span class="mg2-weight-big">' + st.pair.target +
+              "<small>kg</small></span>"
+            : '<span class="mg2-pane-big" style="color:' +
+              PANE_COLORS[st.pair.target.color] + '">' +
+              PANE_SHAPES[st.pair.target.shape] + "</span>";
+        }
+      }
+      qa(".mg2-pair-opt").forEach(function (opt, i) {
+        paintFeedback(opt, i);
+      });
     }
   }
 
-  function pointerAngle(event) {
-    var wheel = active.container.querySelector(".mg-wheel");
-    if (!wheel) return null;
-    var rect = wheel.getBoundingClientRect();
-    var x = event.clientX - (rect.left + rect.width / 2);
-    var y = event.clientY - (rect.top + rect.height / 2);
-    var radius = Math.sqrt(x * x + y * y);
-    /* Cerca del centro el ángulo salta con cualquier temblor:
-       ese trozo de arrastre no cuenta. */
-    if (radius < rect.width * 0.16) return null;
-    return Math.atan2(y, x) * 180 / Math.PI;
-  }
+  /* ---------- Entrada: un dedo manda ---------- */
 
   function endPointer(event) {
     if (!active) return;
     var st = active.state;
     if (st.pointerId != null && event && event.pointerId != null &&
         event.pointerId !== st.pointerId) return;
-    var hadPointer = st.pointerId != null;
     st.pointerId = null;
-    if (active.kind === "molino" &&
-        (hadPointer || st.lastPointerAngle != null)) {
-      /* Toque sin arrastre (también en el centro): un empujón de
-         verdad, para quien no puede arrastrar en círculo. */
-      if ((st.wheelMoved || 0) < 6 && !st.finished) {
-        st.velocity = 520;
-      }
-      st.lastPointerAngle = null;
-      paint();
-      return;
+    if (active.mech === "dormir") { releaseHold(); return; }
+    if (active.mech === "equilibrio") { st.input = 0; paint(); return; }
+    if (active.mech === "camino") { st.tracing = false; return; }
+    if (active.mech === "deslizar") {
+      st.swipeStart = null; st.awaitRelease = false; return;
     }
-    releaseHold();
+    if (active.mech === "ordenar" && st.dragSlot >= 0) {
+      var slot = st.dragSlot, moved = st.dragMoved, dx = st.dragDx;
+      st.dragSlot = -1; st.dragDx = 0; st.dragMoved = false;
+      if (st.finished || st.phase !== "play") { paint(); return; }
+      if (!moved) {
+        /* Toque sin arrastrar: elegir pieza y tocar otra para
+           intercambiar (también vale con teclado). */
+        if (st.selected < 0) st.selected = slot;
+        else if (st.selected === slot) st.selected = -1;
+        else { sortSwap(st.selected, slot); return; }
+        paint();
+        return;
+      }
+      var box = active.container.querySelector(".mg2-sort");
+      var slotW = box ? box.getBoundingClientRect().width / 5 : 60;
+      var target = clamp(slot + Math.round(dx / slotW), 0, 4);
+      if (target !== slot) sortSwap(slot, target);
+      else paint();
+    }
   }
 
   function bindPointer(container) {
@@ -801,51 +1241,75 @@
       if (active.cb.isPaused && active.cb.isPaused()) return;
       if (active.state.pointerId != null) return; /* un dedo manda */
       event.preventDefault();
-      active.state.pointerId = event.pointerId;
+      var st = active.state;
+      st.pointerId = event.pointerId;
       try { el.setPointerCapture(event.pointerId); } catch (e) {}
-      if (action === "hold") active.state.holding = true;
-      else if (action === "symbol") tapSymbol(Number(el.dataset.i));
-      else if (action === "lantern") tapLantern(Number(el.dataset.i));
-      else if (action === "choice") tapChoice(Number(el.dataset.i));
+      if (action === "hold") st.holding = true;
       else if (action === "strike") strike();
-      else if (action === "wheel") {
-        active.state.lastPointerAngle = pointerAngle(event);
-        active.state.wheelMoved = 0;
-        active.state.velocity = 0;
-        active.state.lastMoveAt = Date.now();
+      else if (action === "symbol") tapSymbol(Number(el.dataset.i));
+      else if (action === "choice") tapChoice(Number(el.dataset.i));
+      else if (action === "target") tapTarget();
+      else if (action === "arena") missTarget();
+      else if (action === "rhythm") tapRhythm();
+      else if (action === "push") st.input = Number(el.dataset.dir);
+      else if (action === "sort") {
+        st.dragSlot = Number(el.dataset.i);
+        st.dragStartX = event.clientX;
+        st.dragDx = 0; st.dragMoved = false;
+      } else if (action === "swipe") {
+        st.swipeStart = { x: event.clientX, y: event.clientY };
+        st.awaitRelease = false;
+      } else if (action === "path") {
+        st.tracing = true;
+        traceAt(event.clientX, event.clientY);
       }
       paint();
     };
     container.onpointermove = function (event) {
-      if (!active || active.kind !== "molino" || active.state.finished)
-        return;
+      if (!active || active.state.finished) return;
       var st = active.state;
-      if (st.pointerId != null && event.pointerId !== st.pointerId)
-        return;
-      if (st.lastPointerAngle == null) {
-        st.lastPointerAngle = pointerAngle(event);
-        return;
+      if (st.pointerId == null || event.pointerId !== st.pointerId) return;
+      if (active.mech === "ordenar" && st.dragSlot >= 0) {
+        st.dragDx = event.clientX - st.dragStartX;
+        if (Math.abs(st.dragDx) > 9) st.dragMoved = true;
+        paint();
+      } else if (active.mech === "deslizar" && st.swipeStart &&
+                 !st.awaitRelease) {
+        var dx = event.clientX - st.swipeStart.x;
+        var dy = event.clientY - st.swipeStart.y;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) >= 42) {
+          var dir = Math.abs(dx) > Math.abs(dy)
+            ? (dx > 0 ? "right" : "left")
+            : (dy > 0 ? "down" : "up");
+          st.awaitRelease = true;
+          judgeSwipe(dir);
+        }
+      } else if (active.mech === "camino" && st.tracing) {
+        traceAt(event.clientX, event.clientY);
       }
-      var angle = pointerAngle(event);
-      if (angle == null) return;
-      var delta = angle - st.lastPointerAngle;
-      if (delta > 180) delta -= 360;
-      if (delta < -180) delta += 360;
-      st.lastPointerAngle = angle;
-      st.angle += delta;
-      st.total += delta;
-      st.wheelMoved += Math.abs(delta);
-      var now = Date.now();
-      var dtMove = Math.max(16, now - (st.lastMoveAt || now)) / 1000;
-      st.lastMoveAt = now;
-      st.velocity = clamp(delta / dtMove, -720, 720);
-      wheelProgress();
-      paint();
     };
     container.onpointerup = endPointer;
     container.onpointercancel = endPointer;
     container.onkeydown = function (event) {
       if (!active) return;
+      var st = active.state;
+      var arrows = { ArrowUp: "up", ArrowRight: "right",
+                     ArrowDown: "down", ArrowLeft: "left" };
+      if (arrows[event.key] && !st.finished &&
+          !(active.cb.isPaused && active.cb.isPaused())) {
+        if (active.mech === "deslizar") {
+          event.preventDefault();
+          if (!event.repeat) judgeSwipe(arrows[event.key]);
+          return;
+        }
+        if (active.mech === "equilibrio" &&
+            (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+          event.preventDefault();
+          st.input = event.key === "ArrowLeft" ? -1 : 1;
+          paint();
+          return;
+        }
+      }
       if (event.key !== " " && event.key !== "Enter") return;
       var el = event.target.closest ? event.target.closest("[data-mg]") : null;
       if (!el) return;
@@ -853,27 +1317,37 @@
       if (event.repeat) return;
       var action = el.dataset.mg;
       if (action === "ready") { reportReady(); return; }
-      if (active.state.finished) return;
+      if (st.finished) return;
       if (active.cb.isPaused && active.cb.isPaused()) return;
-      if (action === "hold") active.state.holding = true;
-      else if (action === "symbol") tapSymbol(Number(el.dataset.i));
-      else if (action === "lantern") tapLantern(Number(el.dataset.i));
-      else if (action === "choice") tapChoice(Number(el.dataset.i));
+      if (action === "hold") st.holding = true;
       else if (action === "strike") strike();
-      else if (action === "wheel") {
-        active.state.velocity = 520;
+      else if (action === "symbol") tapSymbol(Number(el.dataset.i));
+      else if (action === "choice") tapChoice(Number(el.dataset.i));
+      else if (action === "target") tapTarget();
+      else if (action === "rhythm") tapRhythm();
+      else if (action === "sort") {
+        var slot = Number(el.dataset.i);
+        if (st.selected < 0) st.selected = slot;
+        else if (st.selected === slot) st.selected = -1;
+        else { sortSwap(st.selected, slot); return; }
       }
       paint();
     };
     container.onkeyup = function (event) {
-      if (!active || event.key !== " ") return;
+      if (!active) return;
+      var st = active.state;
+      if (active.mech === "equilibrio" &&
+          (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        st.input = 0; paint(); return;
+      }
+      if (event.key !== " ") return;
       var el = event.target.closest ? event.target.closest("[data-mg]") : null;
       if (!el) return;
       event.preventDefault();
       if (el.dataset.mg === "hold") releaseHold();
     };
     /* Soltar fuera del contenedor también suelta: si el dedo se
-       sale de la luna o de la rueda, el juego no se queda pegado. */
+       sale, el juego no se queda pegado. */
     if (!globalBound && global.addEventListener) {
       globalBound = true;
       global.addEventListener("pointerup", endPointer, true);
@@ -881,7 +1355,8 @@
       global.addEventListener("blur", function () {
         if (!active) return;
         active.state.pointerId = null;
-        active.state.lastPointerAngle = null;
+        active.state.input = 0;
+        active.state.tracing = false;
         releaseHold();
       });
     }
@@ -913,21 +1388,26 @@
 
   global.Lobo = global.Lobo || {};
   global.Lobo.minigames = {
-    /* spec: {key, kind, title, difficulty?, hard?} (difficulty solo
-       en la caza; hard = tarea difícil del fantasma, mismo juego
-       con objetivo mayor); cb: {onReady, isPaused, isCapReached}.
-       Si la clave y el nodo son los mismos, el juego sigue donde
-       iba sin reconstruir el DOM (un dedo apoyado no se pierde). */
+    /* spec: {key, kind, title, difficulty?, hard?} (difficulty
+       solo en la caza; hard = tarea difícil del fantasma, misma
+       mecánica con objetivo mayor); cb: {onReady, isPaused,
+       isCapReached}. Si la clave y el nodo son los mismos, el
+       juego sigue donde iba sin reconstruir el DOM. */
     attach: function (container, spec, cb) {
       if (!container || !spec) return;
       if (!active || active.key !== spec.key) {
         active = {
-          key: spec.key, kind: spec.kind, title: spec.title,
-          hard: !!spec.hard,
+          key: spec.key, kind: spec.kind,
+          mech: MECHANIC[spec.kind] || "aguja",
+          title: spec.title, hard: !!spec.hard,
           difficulty: spec.difficulty || null,
-          cb: cb || {}, state: newState(spec.kind, spec.difficulty),
+          cb: cb || {}, state: null,
           container: null, els: {}
         };
+        /* El estado se crea con `active` ya puesto: varias
+           mecánicas leen kind/hard al generarse. */
+        active.state = newState(spec.kind, spec.difficulty);
+        seedState();
       } else {
         active.cb = cb || active.cb;
         active.title = spec.title;
@@ -947,36 +1427,50 @@
     },
     detach: function () { active = null; },
     isActive: function () { return !!active; },
-    /* Para la sonda de pruebas: estado y fin sin esperar. */
+    /* Para la sonda de pruebas: estado completo sin esperar. */
     debugState: function () {
       if (!active) return null;
       var st = active.state;
-      return { kind: active.kind, progress: st.progress,
-               hard: !!active.hard,
+      return { kind: active.kind, mechanic: active.mech,
+               progress: st.progress, hard: !!active.hard,
                goal: goalFor(active.kind, active.hard),
-               goalDone: st.goalDone,
-               finished: st.finished,
-               holding: st.holding, status: st.status,
+               goalDone: st.goalDone, finished: st.finished,
+               holding: !!st.holding, status: st.status,
+               misses: st.misses || 0, t: st.t,
                difficulty: active.kind === "caza"
                  ? huntParams(active.difficulty) : null,
+               zone: st.zone ? st.zone.slice() : null,
                zoneWidth: st.zone ? st.zone[1] - st.zone[0] : null,
-               speed: active.kind === "caza"
-                 ? huntSpeed(st.hits || 0, active.difficulty) : null,
-               hits: st.hits || 0, misses: st.misses || 0,
-               lit: st.lit == null ? -1 : st.lit,
-               choiceTarget: st.choiceTarget == null ? -1 : st.choiceTarget,
-               choiceWait: st.choiceWait || 0,
+               value: st.value == null ? null : st.value,
+               pos: st.pos == null ? null : st.pos,
+               pauseLeft: st.pauseLeft || 0,
+               strikePos: st.strikePos == null ? null : st.strikePos,
                phase: st.phase || null,
                sequence: st.sequence ? st.sequence.slice() : null,
                inputIdx: st.inputIdx || 0,
-               value: st.value == null ? null : st.value,
-               zone: st.zone ? st.zone.slice() : null,
-               pos: st.pos == null ? null : st.pos,
-               pauseLeft: st.pauseLeft || 0,
+               order: st.order ? st.order.slice() : null,
+               target: st.tx == null ? null : { x: st.tx, y: st.ty },
+               nextBeatIn: st.nextBeatAt == null
+                 ? null : st.nextBeatAt - st.t,
+               oddIndex: st.oddRound ? st.oddRound.odd : null,
+               balancePos: st.bpos == null ? null : st.bpos,
+               balanceVel: st.bvel == null ? null : st.bvel,
+               inZone: st.inZone == null ? null : st.inZone,
+               prompt: st.prompt || null,
+               points: st.points ? st.points.map(function (p) {
+                 return { x: p.x, y: p.y };
+               }) : null,
+               nextIdx: st.nextIdx == null ? null : st.nextIdx,
+               pair: st.pair ? JSON.parse(JSON.stringify(st.pair)) : null,
+               feedback: st.feedback || null,
+               feedbackIndex: st.feedbackIndex == null
+                 ? null : st.feedbackIndex,
+               locked: locked(),
                result: finalResult() };
     },
     debugFinishAtCap: function () { if (active) finishAtCap(); },
-    /* Objetivos vivos/fantasma, para tests de equilibrio. */
-    goals: GOALS, ghostGoals: GHOST_GOALS, goalFor: goalFor
+    /* Objetivos y mecánicas, para tests de equilibrio. */
+    goals: GOALS, ghostGoals: GHOST_GOALS, goalFor: goalFor,
+    mechanics: MECHANIC
   };
 })(typeof window !== "undefined" ? window : globalThis);

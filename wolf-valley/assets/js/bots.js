@@ -81,6 +81,26 @@
     return best;
   }
 
+  /* Cupido bot elige dos enamorados al azar entre los vivos
+     (puede salir él mismo). El enamorado bot sabe quién es su
+     pareja y no vota ni caza contra ella si puede evitarlo:
+     se filtra de las opciones solo si queda alternativa. */
+  function twoLovers(state, rng) {
+    var alive = engine.alivePlayers(state).slice();
+    var a = pick(rng, alive);
+    var rest = alive.filter(function (p) { return p.id !== a.id; });
+    var b = pick(rng, rest);
+    return a && b ? [a.id, b.id] : null;
+  }
+  function avoidPartner(state, me, options) {
+    var partnerId = engine.loverOf(state, me.id);
+    if (!partnerId || !me.alive) return options;
+    var filtered = options.filter(function (p) {
+      return p.id !== partnerId;
+    });
+    return filtered.length ? filtered : options;
+  }
+
   /* Fantasma bot de día: un susurro por ronda, a una persona viva,
      mientras el pueblo debate o acusa. Elige con lo público (ver
      suspectScore) y nunca da el listo ni bloquea una fase. */
@@ -116,7 +136,9 @@
     return rng() < 0.72 ? publicPlace(rng) : "casa";
   }
 
-  /* Probabilidades de acierto de los minijuegos bot de tarea. La
+  /* Probabilidades de acierto de los minijuegos bot de tarea:
+     la misma sea cual sea el minijuego que toque (las diez
+     mecánicas están calibradas a la misma exigencia). La
      caza no tiene una fija: depende de la situación (testigos en
      el lugar y estilo), con la probabilidad equivalente del
      modelo compartido (config.huntDifficulty). */
@@ -147,14 +169,15 @@
     if (state.phase === "night" && state.settings.valleVivo) {
       var night = state.night;
       if (night.round === 3) {
-        if (me.role !== "lobo") return null;
+        if (!me.alive || me.role !== "lobo") return null;
         if (night.victimConfirmed[botId]) return null;
         if (night.victimVotes[botId]) return { kind: "victimConfirm" };
         var victimOptions = (night.victimOptions || []).map(function (a) {
           return engine.playerById(state, a.targetId);
         }).filter(Boolean);
         if (!victimOptions.length) return null;
-        var chosenPrey = leastSuspected(state, me, victimOptions, rng);
+        var chosenPrey = leastSuspected(state, me,
+          avoidPartner(state, me, victimOptions), rng);
         return chosenPrey ? { kind: "victimVote", target: chosenPrey.id }
           : null;
       }
@@ -164,7 +187,12 @@
       if (night.round === 2) {
         var dest = night.destinations[botId] || "casa";
         if (me.alive && me.role === "lobo") {
-          var pool = engine.huntTargetsFor(state, me);
+          /* El lobo enamorado no caza a su pareja: si solo está
+             ella en su lugar, finge la tarea. */
+          var pool = avoidPartner(state, me,
+            engine.huntTargetsFor(state, me));
+          if (pool.length === 1 &&
+              pool[0].id === engine.loverOf(state, me.id)) pool = [];
           if (pool.length) {
             /* Presa: quien menos sospecha levanta, como un lobo de
                verdad; estilo con coste, como un humano. */
@@ -185,9 +213,9 @@
                    success: fakeOk, score: fakeOk ? 1 : 0 };
         }
         if (!me.alive) {
-          /* Tarea difícil del fantasma: si la completa suma 1 al
-             pueblo, sea quien sea. Menor probabilidad que los
-             vivos por el objetivo mayor. */
+          /* Tarea difícil del fantasma: si la completa suma 1
+             siendo del pueblo y resta 1 siendo lobo. Menor
+             probabilidad que los vivos por el objetivo mayor. */
           var ghostOk = rng() < MINIGAME_SKILL.fantasma;
           return { kind: "minigame", hunt: false, success: ghostOk,
                    score: ghostOk ? 1 : 0 };
@@ -246,7 +274,8 @@
         if (me.role === "bruja") {
           var poison = null;
           if (me.potions.death && state.nightNumber >= 2 && rng() < 0.25) {
-            var cand = mostSuspected(state, me, others, rng);
+            var cand = mostSuspected(state, me,
+              avoidPartner(state, me, others), rng);
             poison = cand ? cand.id : null;
           }
           /* Decide antes de la caza si salvaría si atacan a alguien. */
@@ -254,7 +283,12 @@
                    option: poison ? "veneno" : "guardar", target: poison,
                    saveIfAttacked: !!(me.potions.life && rng() < 0.7) };
         }
-        /* Aldeano/Cazador: destino y tarea, sin vigilar a nadie. */
+        if (me.role === "cupido" && state.nightNumber === 1 &&
+            !state.lovers) {
+          var loversBot = twoLovers(state, rng);
+          if (loversBot) return { kind: "cupid", targets: loversBot };
+        }
+        /* Aldeano/Cazador/Cupido: destino y tarea, sin vigilar. */
         return { kind: "nightMove", destination: destination,
                  target: null };
       }
@@ -266,6 +300,11 @@
       if (!me.alive) return null; /* clásico: el fantasma espera */
       var role = engine.currentStepRole(state);
       if (!me.alive || me.role !== role) return null;
+      if (role === "cupido") {
+        var loversClassic = twoLovers(state, rng);
+        return loversClassic
+          ? { kind: "cupid", targets: loversClassic } : null;
+      }
       if (role === "protector") {
         if (me.protectorUses >= config.PROTECTOR_MAX_USES)
           return { kind: "protect", target: null };
@@ -278,7 +317,8 @@
         if (state.night.wolfVotes[botId])
           return state.night.wolfConfirmed[botId]
             ? null : { kind: "wolfConfirm" };
-        var preyClassic = alive.filter(function (p) { return p.role !== "lobo"; });
+        var preyClassic = avoidPartner(state, me,
+          alive.filter(function (p) { return p.role !== "lobo"; }));
         if (!preyClassic.length) return null;
         var idxClassic = (state.nightNumber * 7 + alive.length * 3) % preyClassic.length;
         return { kind: "wolfVote", target: preyClassic[idxClassic].id };
@@ -299,9 +339,9 @@
         var save = !!(state.night.wolfVictim && me.potions.life && rng() < 0.75);
         var poisonClassic = null;
         if (me.potions.death && state.nightNumber >= 2 && rng() < 0.25) {
-          var candClassic = others.filter(function (p) {
+          var candClassic = avoidPartner(state, me, others.filter(function (p) {
             return p.id !== state.night.wolfVictim;
-          });
+          }));
           var victimClassic = pick(rng, candClassic);
           poisonClassic = victimClassic ? victimClassic.id : null;
         }
@@ -378,9 +418,9 @@
       if (state.accusationConfirmed[botId]) return null;
       if (state.cursed[botId] === state.nightNumber)
         return { kind: "accuse", target: null };
-      var accuseOptions = others.filter(function (p) {
+      var accuseOptions = avoidPartner(state, me, others.filter(function (p) {
         return state.blessed[p.id] !== state.nightNumber;
-      });
+      }));
       if (!accuseOptions.length)
         return { kind: "accuse", target: null };
       if (!state.suspicions[botId]) {
@@ -416,7 +456,7 @@
       var chosen = power === "bendecir"
         ? leastSuspected(state, me,
             blessOptions.length ? blessOptions : others, rng)
-        : mostSuspected(state, me, others, rng);
+        : mostSuspected(state, me, avoidPartner(state, me, others), rng);
       return { kind: "lastWords", power: power,
                target: chosen ? chosen.id : null };
     }
@@ -425,7 +465,7 @@
     if (state.phase === "revealcard" && state.deathCurrent &&
         state.deathCurrent.id === botId &&
         state.deathCurrent.hunterPending) {
-      var targets = others;
+      var targets = avoidPartner(state, me, others);
       if (me.role === "lobo") {
         var nw = targets.filter(function (p) { return p.role !== "lobo"; });
         if (nw.length) targets = nw;
@@ -436,7 +476,7 @@
         : { kind: "hunterPass" };
     }
     if (state.phase === "hunter" && state.hunterQueue[0] === botId) {
-      var classicTargets = others;
+      var classicTargets = avoidPartner(state, me, others);
       if (me.role === "lobo") {
         var nwClassic = classicTargets.filter(function (p) {
           return p.role !== "lobo";
@@ -450,6 +490,9 @@
     /* --- Votación --- */
     if (state.phase === "vote" || state.phase === "runoff") {
       if (!me.alive) return null;
+      if (state.cursed[botId] === state.nightNumber)
+        return state.voteConfirmed[botId]
+          ? null : { kind: "voteConfirm" };
       if (state.votes[botId])
         return state.voteConfirmed[botId]
           ? null : { kind: "voteConfirm" };
@@ -458,6 +501,7 @@
         options2 = others.filter(function (p) {
           return state.runoffCandidates.indexOf(p.id) >= 0;
         });
+      options2 = avoidPartner(state, me, options2);
       if (!options2.length) return null;
       if (me.role === "vidente") {
         var known = me.seerHistory.filter(function (h) {
@@ -472,7 +516,10 @@
         var nonWolf = options2.filter(function (p) { return p.role !== "lobo"; });
         if (nonWolf.length) options2 = nonWolf;
       }
-      var tally = engine.tallyVotes(state.votes);
+      /* Con faroles nadie ve el recuento en vivo, tampoco un
+         bot: no sigue una mayoría que no puede ver. */
+      var tally = engine.votesHidden(state)
+        ? { top: [] } : engine.tallyVotes(state.votes);
       var followed = tally.top.filter(function (id) {
         return options2.some(function (p) { return p.id === id; });
       });

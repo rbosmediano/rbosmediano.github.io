@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.14.0";
+  var VERSION = "v0.16.0";
   var MIN_PLAYERS = 4;
   var PROTECTOR_MAX_USES = 3;
   /* Jugadores con rol. El narrador que solo narra va aparte:
@@ -22,7 +22,7 @@
     vidente: {
       id: "vidente", name: "Vidente", team: "pueblo",
       goal: "Objetivo: descubrir a los lobos y guiar al pueblo sin delatarte.",
-      desc: "Cada noche eliges a una persona: sabrás si es lobo o dónde estuvo.",
+      desc: "Cada noche eliges a otra persona: sabrás si es lobo o dónde estuvo. Nunca puedes mirarte a ti misma.",
       wake: "Vidente… despierta. Mira a quien quieras conocer.",
       sleep: "Vidente, vuelve a dormir. Guarda bien tu secreto."
     },
@@ -51,6 +51,13 @@
       goal: "Objetivo: debatir, sospechar y votar bien.",
       desc: "De noche duermes en casa o haces una tarea en un lugar. De día lees tu pista, sospechas y votas.",
       wake: "", sleep: ""
+    },
+    cupido: {
+      id: "cupido", name: "Cupido", team: "pueblo",
+      goal: "Objetivo: que gane tu bando… y que tus enamorados vivan.",
+      desc: "La primera noche eliges en secreto a dos enamorados: puedes ser uno de ellos. Si uno muere, el otro muere de pena. Después juegas como un aldeano.",
+      wake: "Cupido… despierta. Elige a dos enamorados.",
+      sleep: "Dos corazones han quedado unidos esta noche."
     }
   };
 
@@ -67,38 +74,46 @@
       if (roleId === "lobo")
         return "De noche despertáis en silencio y elegís una presa. De día, fingid ser del pueblo.";
       if (roleId === "vidente")
-        return "Cada noche eliges a una persona: sabrás si es lobo o pueblo.";
+        return "Cada noche eliges a otra persona: sabrás si es lobo o pueblo. Nunca puedes mirarte a ti misma.";
       if (roleId === "bruja")
         return "Cuando despiertas, decides si salvas a la presa de los lobos y si usas tu veneno. Cada poción, una sola vez.";
       if (roleId === "cazador")
         return "De noche duermes. Si mueres, puedes disparar a un jugador vivo.";
       if (roleId === "aldeano")
         return "De noche duermes. De día debates, sospechas y votas.";
+      if (roleId === "cupido")
+        return "La primera noche despiertas y eliges en secreto a dos enamorados: puedes ser uno de ellos. Si uno muere, el otro muere de pena. Después juegas como un aldeano.";
       return role.desc;
     }
     if (cluesEnabled === false && roleId === "vidente")
-      return "Cada noche eliges a una persona: sabrás si es lobo o pueblo.";
+      return "Cada noche eliges a otra persona: sabrás si es lobo o pueblo. Nunca puedes mirarte a ti misma.";
     if (cluesEnabled === false && roleId === "aldeano")
       return "De noche duermes en casa o haces una tarea en un lugar. De día sospechas y votas.";
+    if (cluesEnabled === false && roleId === "cupido")
+      return "La primera noche eliges en secreto a dos enamorados: puedes ser uno de ellos. Si uno muere, el otro muere de pena. Después juegas como un aldeano: de día sospechas y votas.";
     return role.desc;
   }
 
-  /* Reparto exacto según número de jugadores con rol (4 a 13). */
+  /* Reparto exacto según número de jugadores con rol (4 a 13).
+     Cupido entra en mesas de 8 o más, sustituyendo a un Aldeano;
+     en mesas menores no aparece. */
   var COMPOSITIONS = {
     4:  { lobo: 1, vidente: 1, aldeano: 2 },
     5:  { lobo: 1, vidente: 1, bruja: 1, aldeano: 2 },
     6:  { lobo: 1, vidente: 1, bruja: 1, cazador: 1, aldeano: 2 },
     7:  { lobo: 2, vidente: 1, bruja: 1, cazador: 1, aldeano: 2 },
-    8:  { lobo: 2, vidente: 1, bruja: 1, cazador: 1, protector: 1, aldeano: 2 },
-    9:  { lobo: 2, vidente: 1, bruja: 1, cazador: 1, protector: 1, aldeano: 3 },
-    10: { lobo: 3, vidente: 1, bruja: 1, cazador: 1, protector: 1, aldeano: 3 },
-    11: { lobo: 3, vidente: 1, bruja: 1, cazador: 1, protector: 1, aldeano: 4 },
-    12: { lobo: 3, vidente: 1, bruja: 1, cazador: 1, protector: 1, aldeano: 5 },
-    13: { lobo: 3, vidente: 1, bruja: 1, cazador: 1, protector: 1, aldeano: 6 }
+    8:  { lobo: 2, vidente: 1, bruja: 1, cazador: 1, protector: 1, cupido: 1, aldeano: 1 },
+    9:  { lobo: 2, vidente: 1, bruja: 1, cazador: 1, protector: 1, cupido: 1, aldeano: 2 },
+    10: { lobo: 3, vidente: 1, bruja: 1, cazador: 1, protector: 1, cupido: 1, aldeano: 2 },
+    11: { lobo: 3, vidente: 1, bruja: 1, cazador: 1, protector: 1, cupido: 1, aldeano: 3 },
+    12: { lobo: 3, vidente: 1, bruja: 1, cazador: 1, protector: 1, cupido: 1, aldeano: 4 },
+    13: { lobo: 3, vidente: 1, bruja: 1, cazador: 1, protector: 1, cupido: 1, aldeano: 5 }
   };
 
-  /* Orden de actuación nocturna. */
-  var NIGHT_ORDER = ["protector", "lobo", "vidente", "bruja"];
+  /* Orden de actuación nocturna clásica. Cupido solo actúa la
+     primera noche, antes que nadie: une a los enamorados y
+     después juega como un aldeano. */
+  var NIGHT_ORDER = ["cupido", "protector", "lobo", "vidente", "bruja"];
 
   /* Tiempos de acción en segundos. El reloj de cada fase arranca
      cuando el narrador termina de hablar (app.js), así que estos
@@ -158,33 +173,33 @@
       tasks: [{ id: "dormir", name: "Respira con la luna" }] },
     { id: "plaza",   name: "Plaza",       icon: "plaza",
       task: "Una tarea de la Plaza",
-      tasks: [{ id: "plaza", name: "Encender faroles" },
+      tasks: [{ id: "plaza", name: "Atrapar la luz" },
               { id: "plaza2", name: "Ordenar banderines" },
               { id: "plaza3", name: "Barrer la plaza" },
               { id: "plaza4", name: "Colgar farolillos" }] },
     { id: "pozo",    name: "Pozo",        icon: "pozo",
       task: "Una tarea del Pozo",
-      tasks: [{ id: "pozo", name: "Llenar cubos" },
+      tasks: [{ id: "pozo", name: "Equilibrar el cubo" },
               { id: "pozo2", name: "Subir la polea" },
-              { id: "pozo3", name: "Recoger gotas" },
-              { id: "pozo4", name: "Atar la cuerda" }] },
+              { id: "pozo3", name: "Atrapar gotas" },
+              { id: "pozo4", name: "Seguir la cuerda" }] },
     { id: "mercado", name: "Mercado",     icon: "mercado",
       task: "Una tarea del Mercado",
       tasks: [{ id: "mercado", name: "Memoria de monedas" },
-              { id: "mercado2", name: "Pesar la mercancía" },
-              { id: "mercado3", name: "Apartar manzanas podridas" },
-              { id: "mercado4", name: "Cargar cajas" }] },
+              { id: "mercado2", name: "Emparejar pesas" },
+              { id: "mercado3", name: "La manzana distinta" },
+              { id: "mercado4", name: "Empujar cajas" }] },
     { id: "iglesia", name: "Iglesia",     icon: "iglesia",
       task: "Una tarea de la Iglesia",
       tasks: [{ id: "iglesia", name: "Encender velas" },
               { id: "iglesia2", name: "Tocar la campana" },
-              { id: "iglesia3", name: "Limpiar vidrieras" },
-              { id: "iglesia4", name: "Preparar el incensario" }] },
+              { id: "iglesia3", name: "Emparejar vidrieras" },
+              { id: "iglesia4", name: "Equilibrar el incensario" }] },
     { id: "molino",  name: "Molino",      icon: "molino",
       task: "Una tarea del Molino",
-      tasks: [{ id: "molino", name: "Girar la rueda" },
-              { id: "molino2", name: "Recoger sacos" },
-              { id: "molino3", name: "Separar piedras del grano" },
+      tasks: [{ id: "molino", name: "Seguir la rueda" },
+              { id: "molino2", name: "Ordenar sacos" },
+              { id: "molino3", name: "La piedra entre el grano" },
               { id: "molino4", name: "Ajustar la muela" }] }
   ];
   var PUBLIC_PLACES = PLACES.filter(function (p) { return p.id !== "casa"; });
@@ -261,18 +276,30 @@
     };
   }
 
-  /* Carrera de cada noche (v0.8.5): casi todos los no-lobos vivos
-     tienen que completar su tarea en un lugar esa misma noche
-     para que el sabotaje intentado esa noche fracase. Dormir en
-     casa, fingir (lobos) o dejarla a medias suma 0; cada
-     fantasma que ya existía suma 1 si completa su tarea difícil
-     esa noche. El
-     progreso no se acumula: cada noche empieza en 0 y el objetivo
-     se recalcula con los no-lobos vivos al caer la noche. Solo
-     puede fallar (o quedarse en casa) uno. */
-  function taskGoalFor(aliveNonWolves) {
-    var n = Math.max(0, Math.floor(aliveNonWolves || 0));
-    return Math.max(2, n - 1);
+  /* Carrera de cada noche (v0.8.5, equilibrio con fantasmas en
+     v0.15.0): casi todos los no-lobos vivos tienen que completar
+     su tarea en un lugar esa misma noche para que el sabotaje
+     intentado esa noche fracase. Dormir en casa, fingir (lobos
+     vivos) o dejarla a medias suma 0. Un fantasma del pueblo que
+     completa su tarea difícil suma 1; un fantasma lobo que la
+     completa resta 1, sin bajar el total de 0. El progreso no se
+     acumula y nunca se cuenta ni se muestra por encima del
+     objetivo: nada de «6 de 3 tareas».
+     El objetivo parte de los no-lobos vivos menos 1 y crece
+     despacio con los fantasmas del pueblo (el primero no lo
+     sube; después, +1 por cada tres), para que muchos fantasmas
+     ayuden sin volverlo trivial. Además nunca pide más que el
+     neto máximo posible esa noche (vivos no-lobos + fantasmas
+     del pueblo − fantasmas lobos), así sigue siendo alcanzable. */
+  function taskGoalFor(aliveNonWolves, townGhosts, wolfGhosts) {
+    var alive = Math.max(0, Math.floor(aliveNonWolves || 0));
+    var town = Math.max(0, Math.floor(townGhosts || 0));
+    var wolves = Math.max(0, Math.floor(wolfGhosts || 0));
+    var goal = Math.max(2, alive - 1) + Math.floor((town + 1) / 3);
+    var reachable = alive + town - wolves;
+    if (reachable >= 2) goal = Math.min(goal, reachable);
+    else goal = 1;
+    return Math.max(1, goal);
   }
 
   /* Sabotajes de la manada (votados en Medianoche). Sin
@@ -283,15 +310,16 @@
      elección de la manada). effect: frase corta que el amanecer
      muestra en pantalla y dice la voz misteriosa tras nombrar el
      sabotaje aplicado (clips sabotaje-<id>-efecto).
-     Sin pistas, los mismos nombres hacen cosas simples y duras:
-     faroles ciega las sospechas, mercado quita la defensa y
-     campana sigue dejando 10 segundos. */
+     Apagar faroles, con y sin pistas, también oculta los votos
+     en vivo: nadie ve los de los demás hasta el resultado final.
+     Sin pistas, además, ciega las sospechas; mercado quita la
+     defensa y campana sigue dejando 10 segundos. */
   var SABOTAGES = [
     { id: "faroles", name: "Apagar faroles", icon: "farol",
-      desc: "Hoy las pistas son más borrosas. La autopsia sigue clara.",
-      effect: "Las pistas de hoy serán más débiles.",
-      descNoClues: "Hoy nadie ve las sospechas de los demás. Cada uno marca en la oscuridad y el resultado se conoce al acusar.",
-      effectNoClues: "Hoy nadie verá las sospechas de los demás." },
+      desc: "Hoy las pistas son más borrosas y nadie ve los votos de los demás hasta el resultado final. La autopsia sigue clara.",
+      effect: "Las pistas serán más débiles y los votos no se verán hasta el resultado.",
+      descNoClues: "Hoy nadie ve las sospechas de los demás ni los votos en vivo. Cada uno marca y vota en la oscuridad; solo se conoce el resultado final.",
+      effectNoClues: "Hoy nadie verá las sospechas ni los votos de los demás." },
     { id: "mercado", name: "Cerrar mercado", icon: "mercado",
       desc: "Hoy no hay pistas ni Ver pistas: directo a sospechar y acusar.",
       effect: "Hoy no habrá pistas.",
@@ -327,11 +355,13 @@
 
   /* Fantasmas (v0.13.0): de noche hacen una tarea como las de
      los vivos, pero con un objetivo claramente mayor (los
-     objetivos duros viven en minigames.js, GHOST_GOALS); si la
-     completan, suma 1 al progreso del pueblo de esa noche. No
-     saben quién es quién, no reciben pistas y nunca dan el listo
-     ni bloquean una fase: si no la terminan, simplemente no
-     suma. De día susurran a una sola persona viva por ronda. */
+     objetivos duros viven en minigames.js, GHOST_GOALS). Si la
+     completa un fantasma del pueblo, suma 1 al progreso de esa
+     noche; si la completa un fantasma lobo, resta 1 (nunca por
+     debajo de 0). No saben quién es quién, no reciben pistas y
+     nunca dan el listo ni bloquean una fase: si no la terminan,
+     simplemente no cuenta. De día susurran a una sola persona
+     viva por ronda. */
 
   /* Explicación al empezar: frases cortas que la voz misteriosa
      dice antes del reparto (clips intro-* en narration.js, con el
@@ -401,7 +431,7 @@
   /* Poderes de últimas palabras: quien cae elige uno. */
   var LAST_WORD_POWERS = [
     { id: "maldecir", name: "Maldecir", icon: "maldicion",
-      desc: "Alguien no podrá acusar en la próxima acusación." },
+      desc: "Alguien no podrá acusar ni votar en la próxima acusación y votación." },
     { id: "bendecir", name: "Bendecir", icon: "protector",
       desc: "Alguien no podrá ser acusado en la próxima acusación." },
     { id: "acusar", name: "Acusar", icon: "sospecha",

@@ -16,7 +16,10 @@
      (Misteriosa por defecto) y anuncios por frases con pausas reales.
 
    Ambos comparten una sola cola sin solapes; mientras suena algo, el
-   ambiente (ambient.js) baja de volumen. */
+   ambiente (ambient.js) baja de volumen. En iPhone se pide una
+   sesión de audio de reproducción (navigator.audioSession) antes
+   de clips y de la voz del sistema, para que las últimas palabras
+   escritas salgan por el altavoz y no por el auricular. */
 (function (global) {
   "use strict";
 
@@ -59,6 +62,12 @@
 
   var SAMPLE_TEXT =
     "La noche cae sobre Wolf Valley. El pueblo duerme… pero no todos.";
+  var LAST_WORDS_SAMPLE =
+    "Así sonarán las últimas palabras escritas.";
+  /* Las palabras escritas no son la narración misteriosa: una
+     sola frase, clara y a volumen máximo, para que se entienda
+     por el altavoz del narrador. */
+  var LAST_WORDS_SPEECH = { rate: 0.95, pitch: 1, volume: 1 };
 
   /* Presets de interpretación de la voz del dispositivo. Misteriosa
      es el defecto: ritmo lento y tono grave sin deformar. */
@@ -96,6 +105,21 @@
   var paused = false;    /* pausa del anfitrión: congela cola y clip */
   var pauseEndsAt = 0;   /* fin previsto del silencio entre anuncios */
   var pauseRemaining = 0;
+
+  /* iOS: sin pedir «playback», una página puede quedarse en una
+     sesión ambiental y la voz del sistema puede oírse bajita o
+     por el auricular. Pedirlo antes de cada reproducción es
+     inocuo donde no existe y no cambia el volumen del sistema. */
+  function requestPlaybackSession() {
+    try {
+      var session = global.navigator && global.navigator.audioSession;
+      if (session && session.type !== "playback")
+        session.type = "playback";
+      return session ? session.type : null;
+    } catch (e) {
+      return null;
+    }
+  }
 
   function deviceSupported() {
     return typeof global.speechSynthesis !== "undefined" &&
@@ -256,8 +280,21 @@
     var preset = PRESETS[presetId];
     return splitSentences(text).map(function (sentence) {
       return { kind: "speech", text: sentence,
+               rate: preset.rate, pitch: preset.pitch,
                pauseAfter: pauseAfter(sentence, preset) };
     });
+  }
+
+  /* Últimas palabras escritas: el texto entero (máx. 140
+     caracteres) en una sola locución clara. Nada de partirlo en
+     frases con el preset grave ni de encolarlo por trozos. */
+  function writtenSpeechItems(text) {
+    var clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return [];
+    return [{ kind: "speech", text: clean, written: true,
+              rate: LAST_WORDS_SPEECH.rate,
+              pitch: LAST_WORDS_SPEECH.pitch,
+              pauseAfter: CLIP_PAUSE }];
   }
 
   function clipItem(id, fallbackText, onStart) {
@@ -334,6 +371,7 @@
   }
 
   function playClipItem(item) {
+    requestPlaybackSession();
     primeToken += 1;
     var clip = narration.clip(item.id);
     var audio = ensurePlayer();
@@ -378,7 +416,9 @@
     if (item.watchdog) clearTimeout(item.watchdog);
     item.watchdog = setTimeout(item.onEnded, (clip.duration + 4) * 1000);
     try {
+      requestPlaybackSession();
       audio.muted = false;
+      audio.volume = 1;
       audio.src = item.resolvedSrc || clip.src;
       audio.load();
       var promise = audio.play();
@@ -392,14 +432,16 @@
 
   function speakItem(item) {
     if (!deviceSupported()) { finishItem(item); return; }
+    requestPlaybackSession();
     duck(true);
     var preset = PRESETS[presetId];
+    var rate = item.rate || preset.rate;
     var u = new global.SpeechSynthesisUtterance(item.text);
     var v = effectiveVoice();
     if (v) { u.voice = v; u.lang = v.lang; }
     else u.lang = "es-ES";
-    u.rate = preset.rate;
-    u.pitch = preset.pitch;
+    u.rate = rate;
+    u.pitch = item.pitch == null ? preset.pitch : item.pitch;
     u.volume = 1;
 
     var done = false;
@@ -415,7 +457,7 @@
        bloquear la cola. Y un resume periódico contra el corte de
        Chrome en locuciones largas. */
     item.watchdog = setTimeout(finish,
-      Math.max(4000, item.text.length * 190 / preset.rate));
+      Math.max(4000, item.text.length * 190 / rate));
     item.resumeTimer = setInterval(function () {
       try {
         if (global.speechSynthesis.paused) global.speechSynthesis.resume();
@@ -532,16 +574,17 @@
           promise.catch(function () { if (item.onError) item.onError(); });
       }
     } else if (item.kind === "speech") {
-      var preset = PRESETS[presetId];
+      var rate = item.rate || PRESETS[presetId].rate;
       item.watchdog = setTimeout(function () { finishItem(item); },
-        Math.max(4000, item.text.length * 190 / preset.rate));
+        Math.max(4000, item.text.length * 190 / rate));
+      requestPlaybackSession();
       if (deviceSupported()) {
         try { global.speechSynthesis.resume(); } catch (e) {}
       }
     }
   }
 
-  /* Precarga de los 96 clips para que durante la partida
+  /* Precarga de los 100 clips para que durante la partida
      suenen al instante. Se pide desde el toque de «Activar y probar
      la voz» en el lobby del anfitrión; los invitados nunca precargan. */
   function preloadOne(clip) {
@@ -596,7 +639,8 @@
         if (opts.onStart) opts.onStart();
         return false;
       }
-      var speech = speechItems(text);
+      requestPlaybackSession();
+      var speech = writtenSpeechItems(text);
       if (speech.length && opts.onStart) speech[0].onStart = opts.onStart;
       if (speech.length && opts.onEnd)
         speech[speech.length - 1].onEnd = opts.onEnd;
@@ -693,6 +737,7 @@
   }
 
   function unlockPlayer() {
+    requestPlaybackSession();
     var audio = ensurePlayer();
     var src = silentWavUrl();
     if (!audio || !src || isBusy()) return;
@@ -708,6 +753,7 @@
         if (token !== primeToken || current) return;
         try { audio.pause(); } catch (e) {}
         audio.muted = false;
+        audio.volume = 1;
       };
       if (promise && typeof promise.then === "function")
         promise.then(settle, settle);
@@ -722,6 +768,7 @@
      prueba del narrador elegido. */
   function unlockAndTest() {
     unlocked = true;
+    requestPlaybackSession();
     stop();
     if (mode === "recorded") {
       unlockPlayer();
@@ -738,18 +785,47 @@
     return true;
   }
 
-  /* Desbloqueo silencioso dentro de un gesto (crear sala, empezar…). */
-  function prime() {
-    if (unlocked) return;
+  /* Prueba exacta de las últimas palabras escritas: mismo camino
+     que en partida (voz del sistema, una frase clara, volumen 1,
+     sesión de reproducción y la cola única), para comprobar en
+     el lobby que suena por el altavoz del narrador. */
+  function unlockAndTestLastWords() {
     unlocked = true;
+    requestPlaybackSession();
+    stop();
+    if (!deviceSupported()) return false;
+    unlockPlayer();
+    lastAnnouncement = { text: LAST_WORDS_SAMPLE, clips: [],
+      deviceSpeech: true };
+    enqueueItems(writtenSpeechItems(LAST_WORDS_SAMPLE), 0);
+    return true;
+  }
+
+  /* Desbloqueo silencioso dentro de un gesto (crear sala, empezar…).
+     Se puede repetir en gestos posteriores para reafirmar la
+     sesión de reproducción, pero nunca si algo ya suena o espera:
+     la locución muda no debe colarse fuera de la cola única. */
+  function prime() {
+    requestPlaybackSession();
+    var wasUnlocked = unlocked;
+    unlocked = true;
+    if (isBusy()) return;
     if (mode === "recorded") unlockPlayer();
-    if (deviceSupported()) {
+    if (deviceSupported() &&
+        !global.speechSynthesis.speaking &&
+        !global.speechSynthesis.pending) {
       try {
         var u = new global.SpeechSynthesisUtterance("");
+        var v = effectiveVoice();
+        if (v) { u.voice = v; u.lang = v.lang; }
+        else u.lang = "es-ES";
+        u.rate = 1;
+        u.pitch = 1;
         u.volume = 0;
         global.speechSynthesis.speak(u);
       } catch (e) {}
     }
+    return wasUnlocked;
   }
 
   /* Tiempo estimado de narración pendiente; los bots esperan a que el
@@ -767,7 +843,8 @@
           seconds = Math.max(0, player.duration - (player.currentTime || 0));
         return seconds * 1000 + (item.pauseAfter || 0);
       }
-      return item.text.length * 95 / PRESETS[presetId].rate +
+      return item.text.length * 95 /
+        (item.rate || PRESETS[presetId].rate) +
         (item.pauseAfter || 0);
     }
     total += itemMs(current);
@@ -805,7 +882,9 @@
     deviceSupported: deviceSupported,
     recordedSupported: recordedSupported,
     unlockAndTest: unlockAndTest,
+    unlockAndTestLastWords: unlockAndTestLastWords,
     prime: prime,
+    requestPlaybackSession: requestPlaybackSession,
     preload: preload,
     preloadClips: preloadClips,
     isPreloaded: function () { return preloaded; },
@@ -827,6 +906,7 @@
       return lastAnnouncement ? lastAnnouncement.text : "";
     },
     sampleText: SAMPLE_TEXT,
+    lastWordsSample: LAST_WORDS_SAMPLE,
     presets: PRESET_ORDER.map(function (id) { return PRESETS[id]; }),
     preset: function () { return PRESETS[presetId]; },
     presetId: function () { return presetId; },
@@ -845,6 +925,8 @@
     pickBestVoice: pickBestVoice,
     splitSentences: splitSentences,
     pauseAfter: pauseAfter,
+    writtenSpeechItems: writtenSpeechItems,
+    LAST_WORDS_SPEECH: LAST_WORDS_SPEECH,
     PRESETS: PRESETS,
     _queueLength: function () { return queue.length; },
     _current: function () { return current; },

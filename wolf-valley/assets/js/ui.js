@@ -25,6 +25,7 @@
   var ui = {
     modal: null,            /* howto|news|end */
     selectedTarget: null,
+    cupidSelection: [],   /* dos enamorados elegidos por Cupido */
     selectedDestination: null,
     selectedOption: null,
     selectedSabotage: undefined,
@@ -191,6 +192,7 @@
           instruction = step === "lobo" ? "Elige a vuestra presa"
             : step === "protector" ? "Elige a quién proteges"
             : step === "vidente" ? "Elige a quién mirar"
+            : step === "cupido" ? "Elige a dos enamorados"
             : "Tus pociones te esperan";
         } else if (!me) instruction = "Despierta: " + roleName;
         return { icon: step || "moon",
@@ -282,10 +284,13 @@
           instruction: me && view.hunterId === me.id
             ? "Elige tu último disparo" : "El Cazador dispara…" };
       case "over":
-        return { icon: view.winner === "lobos" ? "lobo" : "trophy",
+        return { icon: view.winner === "lobos" ? "lobo"
+            : view.winner === "enamorados" ? "cupido" : "trophy",
           label: "Fin de la partida",
           instruction: view.winner === "lobos"
-            ? "¡Ganan los lobos!" : "¡Gana el pueblo!" };
+            ? "¡Ganan los lobos!"
+            : view.winner === "enamorados"
+              ? "¡Ganan los enamorados!" : "¡Gana el pueblo!" };
       default:
         return { icon: "moon", label: "", instruction: "" };
     }
@@ -305,6 +310,8 @@
       if (view.valleVivo) return [];
       if (!me.alive) return [];
       var alive = view.players.filter(function (p) { return p.alive; });
+      if (view.stepRole === "cupido" && me.role === "cupido")
+        return alive.map(function (p) { return p.id; });
       if (view.stepRole === "protector" && me.role === "protector") {
         if (view.private && view.private.protectorLeft <= 0) return [];
         return alive.filter(function (p) {
@@ -345,6 +352,7 @@
     }
     if (view.phase === "vote" || view.phase === "runoff") {
       if (!me.alive) return [];
+      if (view.private && view.private.cursed) return [];
       return view.players.filter(function (p) {
         return p.alive && p.id !== me.id &&
           (view.phase !== "runoff" ||
@@ -431,12 +439,17 @@
         view.players.length + " listos</span>";
     }
     if (view.phase === "vote" || view.phase === "runoff") {
-      var confirmed = view.players.filter(function (p) {
-        return p.voteConfirmed;
-      }).length;
-      var alive = view.players.filter(function (p) { return p.alive; }).length;
+      /* Agregado siempre visible; con faroles no viaja quién
+         confirmó ni a quién votó, solo cuántos van listos. */
+      var confirmed = view.voteConfirmedCount != null
+        ? view.voteConfirmedCount
+        : view.players.filter(function (p) {
+            return p.voteConfirmed;
+          }).length;
+      var alive = view.voteTotal ||
+        view.players.filter(function (p) { return p.alive; }).length;
       chips += '<span class="board-chip">' + confirmed + " de " + alive +
-        " votos</span>";
+        " listos</span>";
     }
     if (A().paused)
       chips += '<span class="board-chip board-paused">' +
@@ -537,8 +550,9 @@
     else if (opts.selected &&
              (view.phase === "vote" || view.phase === "runoff"))
       markLine = "Tu voto";
-    else if (view.phase === "acusacion" && p.alive && p.cursed)
-      markLine = "Maldito: hoy no acusa";
+    else if ((view.phase === "acusacion" || view.phase === "vote" ||
+        view.phase === "runoff") && p.alive && p.cursed)
+      markLine = "Maldito: hoy no acusa ni vota";
     else if (view.phase === "acusacion" && p.alive && p.blessed)
       markLine = "Bendito: hoy no acusado";
     var classes = ["player-card"];
@@ -625,7 +639,9 @@
           (view.private && view.private.myVote === p.id &&
             (view.phase === "vote" || view.phase === "runoff")) ||
           (view.private && view.private.myWolfVote === p.id &&
-            view.phase === "night" && view.stepRole === "lobo");
+            view.phase === "night" && view.stepRole === "lobo") ||
+          (isCupidChoosing(view) && !view.valleVivo &&
+            cupidSelection(view).indexOf(p.id) >= 0);
         return cardHtml(p, view, i, {
           selectable: selectable.indexOf(p.id) >= 0,
           selected: !!selected,
@@ -704,6 +720,32 @@
     if (me.role === "bruja") return "guardar";
     return null;
   }
+  /* Enamorados que Cupido lleva elegidos en su pantalla: los
+     que tocó, o los que ya unió si la vista se reconstruyó. */
+  function cupidSelection(view) {
+    if (ui.cupidSelection.length) return ui.cupidSelection;
+    var priv = view.private || {};
+    return priv.cupidChoice
+      ? priv.cupidChoice.map(function (p) { return p.id; }) : [];
+  }
+  function toggleCupidSelection(view, id) {
+    var sel = cupidSelection(view).slice();
+    var at = sel.indexOf(id);
+    if (at >= 0) sel.splice(at, 1);
+    else {
+      if (sel.length >= 2) sel.shift();
+      sel.push(id);
+    }
+    ui.cupidSelection = sel;
+    if (sel.length === 2)
+      app().act({ kind: "cupid", targets: sel.slice() });
+    render();
+  }
+  function isCupidChoosing(view) {
+    return !!(view.me && view.me.alive && view.me.role === "cupido" &&
+      view.phase === "night" && view.nightNumber === 1);
+  }
+
   function nightOptionChoices(view) {
     var me = view.me;
     if (!me.alive) return []; /* fantasma: solo su tarea difícil */
@@ -740,8 +782,12 @@
       return { icon: "fantasma", text: destination &&
           destination !== "casa"
         ? "Harás la tarea difícil de " + (destName || "un lugar") +
-          ": si la completas, suma 1 para el pueblo. Si no, no pasa nada."
-        : "Elige un lugar: tu tarea difícil suma 1 para el pueblo." };
+          (me.role === "lobo"
+            ? ": si la completas, resta 1 tarea al pueblo. Si no, no pasa nada."
+            : ": si la completas, suma 1 para el pueblo. Si no, no pasa nada.")
+        : me.role === "lobo"
+          ? "Elige un lugar: tu tarea difícil resta 1 tarea al pueblo."
+          : "Elige un lugar: tu tarea difícil suma 1 para el pueblo." };
     if (me.role === "lobo") {
       var pack = priv.pack || [];
       var dests = pack.map(function (w) {
@@ -771,6 +817,17 @@
           : "Toca a quién proteger (puedes ser tú) o guarda tu " +
             "protección. Te quedan " + left + "." };
     }
+    if (me.role === "cupido" && view.nightNumber === 1) {
+      var sel = cupidSelection(view);
+      var names = sel.map(function (id) {
+        return playerName(view, id);
+      }).join(" y ");
+      return { icon: "cupido", text: sel.length === 2
+        ? "Enamorados: " + names + ". Si uno muere, el otro " +
+          "muere de pena. Puedes cambiarlos hasta confirmar."
+        : "Elige a dos enamorados (" + sel.length + "/2): " +
+          "puedes ser uno de ellos. Nadie sabrá quiénes son." };
+    }
     if (me.role === "bruja")
       return { icon: "moon", text:
         (priv.witchSaveDecision
@@ -795,13 +852,23 @@
     if (!destination) return false;
     if (me.role === "lobo")
       return destination !== "casa"; /* presa en el minijuego */
+    var target = targetId ? view.players.filter(function (p) {
+      return p.id === targetId;
+    })[0] : null;
+    if (me.role === "vidente")
+      return !targetId || (!!target && target.alive &&
+        target.id !== me.id);
     if (me.role === "protector") {
       if (!targetId) return true; /* se guarda la protección */
+      if (!target || !target.alive) return false;
       if (priv.protectorLeft != null && priv.protectorLeft <= 0)
         return false;
       return targetId !== priv.protectorLastPerson;
     }
-    if (me.role === "bruja" && option === "veneno") return !!targetId;
+    if (me.role === "bruja" && option === "veneno")
+      return !!target && target.alive && target.id !== me.id;
+    if (me.role === "cupido" && view.nightNumber === 1)
+      return cupidSelection(view).length === 2;
     return true;
   }
 
@@ -874,16 +941,17 @@
         "Dormir es seguro, pero no ayudas al pueblo contra el " +
         "sabotaje de los lobos.</p>";
     }
+    var shownProgress = Math.min(view.tasks.progress, view.tasks.goal);
     var pct = view.tasks.goal
       ? Math.min(100, Math.round(
-          100 * view.tasks.progress / view.tasks.goal)) : 0;
+          100 * shownProgress / view.tasks.goal)) : 0;
     var verdict = view.tasks.justBlocked
       ? "" /* ya lo dice el banner en grande de encima */
-      : view.tasks.progress >= view.tasks.goal
+      : shownProgress >= view.tasks.goal
         ? "Objetivo cumplido."
         : "No llegaron al objetivo.";
     return '<p class="tasks-progress" role="status">' +
-      "<strong>Tareas de anoche: " + view.tasks.progress +
+      "<strong>Tareas de anoche: " + shownProgress +
       " de " + view.tasks.goal + ".</strong>" +
       (verdict ? " " + verdict : "") +
       '<span class="task-bar" aria-hidden="true"><span style="width:' +
@@ -959,9 +1027,14 @@
         ? "Tarea difícil en " +
           (components.placeMeta(destination) || {}).name +
           ": objetivo mucho mayor que el de los vivos. Si la " +
-          "completas, suma 1 para el pueblo; si no, no pasa nada."
-        : "Elige un lugar para ayudar con una tarea difícil. " +
-          "No sabes quién es quién.";
+          (view.me.role === "lobo"
+            ? "completas, resta 1 tarea al pueblo; si no, no pasa nada."
+            : "completas, suma 1 para el pueblo; si no, no pasa nada.")
+        : view.me.role === "lobo"
+          ? "Elige un lugar para tu tarea difícil: si la completas, " +
+            "resta 1 tarea al pueblo. No sabes quién es quién."
+          : "Elige un lugar para ayudar con una tarea difícil. " +
+            "No sabes quién es quién.";
     } else if (view.me.role === "lobo") {
       var pack = (priv.pack || []).map(function (w) {
         var d = w.destination
@@ -1106,16 +1179,28 @@
     var priv = view.private || {};
     var destination = ui.selectedDestination || priv.myDestination || "casa";
     var targetId = ui.selectedTarget || priv.myNightTarget || null;
+    /* La Vidente no aparece entre sus opciones; si quedara una
+       selección vieja sobre sí misma, se descarta en pantalla. */
+    if (view.me.role === "vidente" && targetId === view.me.id)
+      targetId = null;
     var option = ui.selectedOption || priv.myNightOption ||
       nightDefaults(view);
-    var players = shuffled(view, view.players, "jugadores");
+    var optionPlayers = view.players.filter(function (p) {
+      if (!p.alive) return false;
+      if ((view.me.role === "vidente" || view.me.role === "bruja") &&
+          p.id === view.me.id) return false;
+      return true;
+    });
+    var players = shuffled(view, optionPlayers, "jugadores");
     var detail = nightDetail(view, destination, targetId, option);
     var choices = nightOptionChoices(view);
     var canConfirm = nightCanConfirm(view, destination, targetId, option);
     /* Solo elige persona quien tiene a quién elegir: Vidente,
        Protector y Bruja (veneno), y solo en vida. */
+    var cupidChoosing = isCupidChoosing(view);
     var showGrid = view.me.alive &&
-      ["vidente", "protector", "bruja"].indexOf(view.me.role) >= 0;
+      (["vidente", "protector", "bruja"].indexOf(view.me.role) >= 0 ||
+       cupidChoosing);
     return '<section class="night-zone night-action-zone' +
       (view.me.role === "lobo" ? " night-action-sabotage"
         : showGrid ? " night-action-people" : "") +
@@ -1129,16 +1214,21 @@
           (players.length >= 13 ? " night-full" : "") + '">' +
           players.map(function (p, i) {
             var home = p.home ? components.placeMeta(p.home) : null;
+            var invalid = view.me.role === "protector" &&
+              ((priv.protectorLeft != null && priv.protectorLeft <= 0) ||
+               p.id === priv.protectorLastPerson);
+            var seatSelected = cupidChoosing
+              ? cupidSelection(view).indexOf(p.id) >= 0
+              : targetId === p.id;
             return '<button type="button" class="night-seat' +
-              (!p.alive ? " night-seat-dead" : "") +
-              (targetId === p.id ? " night-seat-selected" : "") +
+              (seatSelected ? " night-seat-selected" : "") +
               (view.me && p.id === view.me.id ? " night-seat-me" : "") +
               '" data-action="night-select" data-id="' + esc(p.id) + '"' +
+              (invalid ? " disabled" : "") +
               ' aria-label="' + esc(p.name) + '">' +
               '<span class="night-avatar" style="background:' +
                 avatarColor(p.id, i) + '">' +
                 esc(p.name.slice(0, 1).toUpperCase()) +
-                (!p.alive ? '<span class="card-x">✕</span>' : "") +
               "</span>" +
               '<span class="night-name">' + esc(p.name) +
                 (view.me && p.id === view.me.id ? " (tú)" : "") + "</span>" +
@@ -1154,10 +1244,13 @@
               : (components.placeMeta(destination) || {}).icon || "moon",
               "icon-big") +
             "</p><p>" + (!view.me.alive
-              ? "Ayudarás en " +
+              ? (view.me.role === "lobo" ? "Harás en " : "Ayudarás en ") +
                 esc((components.placeMeta(destination) || {}).name || "") +
-                " con una tarea mucho más difícil. Si la completas, " +
-                "suma 1 para el pueblo. La noche no te esperará."
+                " una tarea mucho más difícil. Si la completas, " +
+                (view.me.role === "lobo"
+                  ? "resta 1 tarea al pueblo. "
+                  : "suma 1 para el pueblo. ") +
+                "La noche no te esperará."
               : destination === "casa"
                 ? "Dormir es seguro, pero no ayudas al pueblo contra el sabotaje de los lobos."
                 : "Irás a " +
@@ -1643,7 +1736,7 @@
       }
       var tasksCaption = !t.goal ? ""
         : missedTasks === 0
-          ? t.progress + " de " + t.goal + " tareas · todas hechas"
+          ? doneTasks + " de " + t.goal + " tareas · todas hechas"
           : doneTasks === 0
             ? "Ninguna de las " + t.goal + " tareas se completó"
             : doneTasks + " de " + t.goal + " tareas · " +
@@ -1727,12 +1820,16 @@
       body = '<p class="cinematic-cause">' +
         (dc.cause === "votacion" ? "El pueblo ha hablado"
           : dc.cause === "cazador" ? "El disparo resuena"
+          : dc.cause === "pena" ? "El amor también mata"
           : "No ha despertado") + "</p>" +
         '<h2 class="cinematic-name">' + esc(dc.name) + "</h2>" +
         (dc.silenced
           ? '<p class="cinematic-note">' + icon("silencio") +
             " La caza fue brutal: no podrá decir nada.</p>"
-          : '<p class="cinematic-note">Silencio en la mesa…</p>');
+          : dc.cause === "pena"
+            ? '<p class="cinematic-note">' + icon("cupido") +
+              " Ha muerto de pena.</p>"
+            : '<p class="cinematic-note">Silencio en la mesa…</p>');
     } else if (view.phase === "lastwords") {
       if (view.lastWordsVoice) {
         /* El narrador lee el texto en alto. En su dispositivo se
@@ -1908,10 +2005,13 @@
     if (view.phase === "reveal")
       return view.players.filter(function (p) { return !p.ready; })
         .map(function (p) { return p.name; });
-    if (view.phase === "vote" || view.phase === "runoff")
+    if (view.phase === "vote" || view.phase === "runoff") {
+      /* Con faroles no se nombra a quién falta: solo el agregado. */
+      if (view.anonymousVotes) return [];
       return view.players.filter(function (p) {
         return p.alive && !p.voteConfirmed;
       }).map(function (p) { return p.name; });
+    }
     if (view.phase === "night" && view.stepRole === "lobo" &&
         view.me && view.me.role === "lobo")
       return view.players.filter(function (p) {
@@ -2158,6 +2258,16 @@
               "Tus compañeros lobos: " +
               priv.wolfMates.map(function (m) { return m.name; })
                 .join(", ") + ".";
+          if (priv.lover)
+            cardExtra += (cardExtra ? " " : "") +
+              "Tu pareja es " + priv.lover.name +
+              ". Si uno cae, el otro muere de pena. Si sois de " +
+              "bandos contrarios, solo ganáis quedando los dos solos.";
+          if (priv.cupidChoice && priv.cupidChoice.length === 2)
+            cardExtra += (cardExtra ? " " : "") +
+              "Enamorados: " + priv.cupidChoice.map(function (m) {
+                return m.name;
+              }).join(" y ") + ".";
           card = '<button type="button" class="reveal-secret-card ' +
             'reveal-secret-open role-bg-' + me.role + '" data-hold="role" ' +
             'aria-pressed="true" aria-label="Tu rol está visible. ' +
@@ -2210,6 +2320,23 @@
         } else if (isSleeping(view)) {
           html = '<div class="action-waiting">' + icon("moon", "icon-big") +
             "<p>Duerme… escucha al narrador.</p></div>";
+        } else if (view.stepRole === "cupido") {
+          var cupidSel = cupidSelection(view);
+          var cupidNames = cupidSel.map(function (id) {
+            return playerName(view, id);
+          }).join(" y ");
+          html = '<div class="action-main"><p>' +
+            (cupidSel.length === 2
+              ? "Enamorados: <strong>" + esc(cupidNames) + "</strong>. " +
+                "Si uno muere, el otro muere de pena."
+              : "Toca a dos personas para unirlas (" + cupidSel.length +
+                "/2). Puedes ser uno de ellos. Nadie sabrá quiénes son.") +
+            '</p><button type="button" ' +
+            'class="btn btn-primary btn-action" data-action="cupid-confirm"' +
+            (cupidSel.length === 2 ? "" : " disabled") + ">" +
+            (cupidSel.length === 2
+              ? "Unir a " + esc(cupidNames) : "Elige a dos enamorados") +
+            "</button></div>";
         } else if (view.stepRole === "protector") {
           html = '<div class="action-main"><p>' +
             (priv.protectorLeft <= 0
@@ -2352,7 +2479,7 @@
             "»</strong></p>"
           : "";
         if (priv.cursed)
-          accuseText = "Estás maldito: hoy no puedes acusar.";
+          accuseText = "Estás maldito: hoy no puedes acusar ni votar.";
         else if (already && priv.myAccusation)
           accuseText = "Acusaste a <strong>" +
             esc(playerName(view, priv.myAccusation)) +
@@ -2367,9 +2494,12 @@
             (!cluesOn(view) && view.sabotageToday === "mercado"
               ? "Con 2 acusaciones, directo a votar: hoy no hay defensa."
               : "Con 2 acusaciones, se defenderá.");
-        if (!cluesOn(view) && view.sabotageToday === "faroles")
-          accuseText += " Faroles apagados: marcas en la oscuridad, " +
-            "sin ver las sospechas de los demás.";
+        if (view.sabotageToday === "faroles")
+          accuseText += cluesOn(view)
+            ? " Faroles apagados: nadie verá los votos de los " +
+              "demás hasta el resultado final."
+            : " Faroles apagados: marcas en la oscuridad, sin ver " +
+              "las sospechas de los demás ni los votos en vivo.";
         if (priv.blessed)
           accuseText += " Estás bendito: hoy nadie puede acusarte.";
         var chosenBlessed = chosen && view.players.some(function (x) {
@@ -2414,22 +2544,46 @@
       case "vote":
       case "runoff": {
         var missingVoters = waitingNames(view);
-        html = '<div class="action-main"><p>' +
-          (priv.myVoteConfirmed
-            ? "Voto confirmado contra <strong>" +
-              esc(playerName(view, priv.myVote)) + "</strong>." +
-              (missingVoters.length
-                ? " Faltan: " + esc(missingVoters.join(", ")) + "."
-                : "")
-            : priv.myVote
-              ? "Votas a <strong>" + esc(playerName(view, priv.myVote)) +
-                "</strong>."
-              : "Toca una tarjeta. Tienes 20 segundos.") +
+        var missingCount = Math.max(0,
+          (view.voteTotal || 0) - (view.voteConfirmedCount || 0));
+        var missingText = missingVoters.length
+          ? " Faltan: " + esc(missingVoters.join(", ")) + "."
+          : view.anonymousVotes && missingCount
+            ? " Faltan " + missingCount + " por confirmar."
+            : "";
+        var farolesVoteText = view.anonymousVotes
+          ? " Faroles apagados: nadie ve los votos de los demás " +
+            "hasta el resultado final."
+          : "";
+        var voteText;
+        if (priv.cursed) {
+          voteText = priv.myVoteConfirmed
+            ? "Estás maldito: hoy no acusas ni votas." + missingText
+            : "Estás maldito: hoy no puedes acusar ni votar. " +
+              "Toca «Entendido» para que la votación siga.";
+        } else if (priv.myVoteConfirmed) {
+          voteText = "Voto confirmado contra <strong>" +
+            esc(playerName(view, priv.myVote)) + "</strong>." +
+            farolesVoteText + missingText;
+        } else if (priv.myVote) {
+          voteText = "Votas a <strong>" +
+            esc(playerName(view, priv.myVote)) + "</strong>." +
+            farolesVoteText;
+        } else {
+          voteText = "Toca una tarjeta. Tienes 20 segundos." +
+            farolesVoteText;
+        }
+        html = '<div class="action-main"><p>' + voteText +
           '</p><button type="button" class="btn btn-primary btn-action" ' +
           'data-action="vote-confirm"' +
-          (priv.myVote && !priv.myVoteConfirmed ? "" : " disabled") + ">" +
+          ((priv.cursed || priv.myVote) && !priv.myVoteConfirmed
+            ? "" : " disabled") + ">" +
           icon("vote") + " " +
-          (priv.myVoteConfirmed ? "Voto confirmado"
+          (priv.cursed
+            ? priv.myVoteConfirmed
+              ? "Sin voto · esperando"
+              : "Entendido: no voto hoy"
+            : priv.myVoteConfirmed ? "Voto confirmado"
             : priv.myVote ? "Confirmar voto contra " +
                 esc(playerName(view, priv.myVote))
               : "Elige a quién votar") +
@@ -2546,6 +2700,14 @@
     else if (priv.potions)
       extra += "Vida: " + (priv.potions.life ? "lista" : "usada") +
         " · Muerte: " + (priv.potions.death ? "lista" : "usada") + ".";
+    if (priv.lover)
+      extra += (extra ? " " : "") + "Tu pareja es " + priv.lover.name +
+        ". Si uno cae, el otro muere de pena. Si sois de bandos " +
+        "contrarios, solo ganáis quedando los dos solos.";
+    if (priv.cupidChoice && priv.cupidChoice.length === 2)
+      extra += (extra ? " " : "") + "Enamorados: " +
+        priv.cupidChoice.map(function (m) { return m.name; })
+          .join(" y ") + ".";
     else if (priv.seerHistory && priv.seerHistory.length) {
       var last = priv.seerHistory[priv.seerHistory.length - 1];
       extra += "Última visión: " + last.targetName +
@@ -2647,17 +2809,25 @@
   function endOverlayHtml(view) {
     if (view.phase !== "over") return "";
     var wolves = view.winner === "lobos";
+    var loversWin = view.winner === "enamorados";
     var stage = view.overStage || "roles";
     var key = [view.matchId, "over", view.winner].join("|");
     var head = '<div class="end-bell">' +
-      icon(wolves ? "lobo" : "trophy", "icon-big") + "</div>" +
+      icon(wolves ? "lobo" : loversWin ? "cupido" : "trophy",
+        "icon-big") + "</div>" +
       '<p class="cinematic-cause">Fin de la partida</p>' +
       '<h2 class="end-winner">' +
-      (wolves ? "¡Ganan los lobos!" : "¡Gana el pueblo!") + "</h2>";
+      (wolves ? "¡Ganan los lobos!"
+        : loversWin ? "¡Ganan los enamorados!"
+        : "¡Gana el pueblo!") + "</h2>";
     var body;
     if (stage !== "roles") {
       body = '<p class="cinematic-note">' +
-        (wolves ? "El valle es de los lobos." : "Los lobos han caído.") +
+        (wolves ? "El valle es de los lobos."
+          : loversWin && view.lovers && view.lovers.length === 2
+            ? view.lovers[0].name + " y " + view.lovers[1].name +
+              " quedan solos en el valle."
+            : "Los lobos han caído.") +
         "</p>";
     } else {
       /* Lo importante es quién era quién: la rejilla de jugadores
@@ -2686,7 +2856,8 @@
     }
     return '<div class="death-overlay end-overlay" data-overlay-key="' +
       esc(key) + '" role="alert" aria-label="' +
-      (wolves ? "Ganan los lobos" : "Gana el pueblo") + '">' +
+      (wolves ? "Ganan los lobos"
+        : loversWin ? "Ganan los enamorados" : "Gana el pueblo") + '">' +
       head + body + "</div>";
   }
 
@@ -2932,6 +3103,9 @@
           '<button type="button" class="btn btn-action settings-test" ' +
             'data-action="test-voice">' + icon("speaker") +
             " Probar la voz</button>" +
+          '<button type="button" class="btn btn-action settings-test" ' +
+            'data-action="test-last-words">' + icon("speaker") +
+            " Probar últimas palabras</button>" +
           '<p class="settings-note">' + esc(voiceNote) + "</p>" +
           settingRow("ambientToggle", "Ambiente",
             "Viento y campana, bajitos.", a.settings.ambient) +
@@ -3066,21 +3240,21 @@
         step("moon", "De noche: el mapa",
           "Elige dormir en casa o ir a un lugar. Dormir es seguro, pero no ayudas al pueblo contra el sabotaje de los lobos. Los lobos no duermen en casa y ven quiénes son sus compañeros. Nadie más sabe dónde está quién.") +
         step("plaza", "Minijuegos",
-          "Cada lugar tiene 4 tareas distintas. Completa la tuya y toca «Tarea terminada».") +
+          "Cada lugar tiene 4 tareas distintas, de unos 15-25 segundos. Al acertar o fallar se ve al momento en la propia tarea. Completa la tuya y toca «Tarea terminada».") +
         step("check", "Tareas del pueblo",
-          "Cada noche, si casi todo el pueblo completa su tarea en un lugar, el sabotaje de esa noche fracasa. Dormir, fingir o dejarla a medias suma 0. El objetivo se ve en el mapa y cada noche empieza de cero.") +
+          "Cada noche, si el pueblo llega al objetivo de tareas, el sabotaje de esa noche fracasa. Dormir, fingir o dejarla a medias suma 0. El objetivo tiene en cuenta a los fantasmas y el progreso nunca pasa de ese objetivo. Cada noche empieza de cero.") +
         step("lobo", "La caza",
           "El lobo solo caza a quien esté en su lugar. Presa sola: caza fácil. Con testigos o estilo brutal: más difícil; sigilosa: más fácil. Si dos lobos cazan bien a personas distintas, la manada elige quién cae; las demás presas sobreviven en silencio. Si todos fallan, nadie sabe quién fue atacado" +
           (clues ? " y quedan pistas." : ".")) +
         step("fantasma", "Si mueres: fantasma",
-          "Sigues jugando, pero sin saber quién es quién: no ves roles, ni pistas, ni la identidad sellada, y nunca das el listo. De noche eliges un lugar en el mismo mapa y haces una tarea mucho más difícil que las de los vivos; si la completas, suma 1 a las tareas del pueblo de esa noche, y si no, simplemente no suma. La noche no te espera. De día puedes susurrar a una persona viva por ronda, con frases cerradas.") +
+          "Sigues jugando, pero sin saber quién es quién: no ves roles, ni pistas, ni la identidad sellada, y nunca das el listo. De noche eliges un lugar en el mismo mapa y haces una tarea mucho más difícil que las de los vivos. Si eres del pueblo y la completas, suma 1; si eres lobo y la completas, resta 1 tarea al pueblo. La noche no te espera. De día puedes susurrar a una persona viva por ronda, con frases cerradas.") +
         step("dawn", "Amanecer",
           "Primero se dice si el pueblo completó sus tareas y qué pasó con el sabotaje. Después, quién no ha despertado, en grande. " +
           (clues
             ? "Identidad sellada: se sabrá con 2 autopsias o mañana al amanecer."
             : "Identidad sellada: se sabrá mañana al amanecer.")) +
         step("ultimas", "Últimas palabras",
-          "Quien cae elige un poder: maldecir, bendecir, acusar o callar. Además puede escribir unas palabras cortas y el dispositivo del narrador las leerá en alto antes de girar su carta.") +
+          "Quien cae elige un poder: maldecir (no podrá acusar ni votar), bendecir, acusar o callar. Además puede escribir unas palabras cortas y el dispositivo del narrador las leerá en alto por su altavoz antes de girar su carta.") +
         (clues
           ? step("interrogatorio", "De día: tu pista",
               "Recibes una pista según dónde estuviste anoche y qué pasó cerca: señala una zona o dos nombres, nunca a un lobo seguro. La caza engañosa puede plantar una pista falsa con la misma pinta. Si hay identidad sellada, puedes ayudar en la autopsia en vez de recoger tu pista: sabrás si era lobo o pueblo.") +
@@ -3093,15 +3267,15 @@
           (clues ? ". " : ", salvo si el sabotaje de hoy es Cerrar mercado: entonces no hay defensa y se vota directo. ") +
           "Al acabar el tiempo se sigue solo.") +
         step("vote", "¿A quién votas?",
-          "Toca una tarjeta y confirma tu voto. Solo hay 20 segundos y después se sigue solo. Si hay empate, se vota otra vez.") +
+          "Toca una tarjeta y confirma tu voto. Solo hay 20 segundos y después se sigue solo. Si hay empate, se vota otra vez. Con Apagar faroles, nadie ve los votos de los demás hasta el resultado final.") +
         '<div class="howto-note">' + icon("protector") +
           "<p><strong>El Protector</strong> protege personas, él incluido. " +
           "Máximo 3 protecciones en toda la partida. No protege lugares.</p></div>" +
         '<div class="howto-note">' + icon("farol") +
           "<p><strong>Sabotajes:</strong> los lobos ven qué elige cada compañero y cuál sale al final. De día, toca el sabotaje de hoy para ver qué hace. " +
           (clues
-            ? "Apagar faroles hace las pistas más borrosas; la autopsia sigue clara. Cerrar mercado deja al pueblo sin pistas ese día: no hay Ver pistas y se pasa directo a sospechar y acusar. "
-            : "Apagar faroles: nadie ve las sospechas de los demás. Cerrar mercado: no hay defensa, directo a votar. ") +
+            ? "Apagar faroles hace las pistas más borrosas y oculta los votos en vivo; la autopsia sigue clara. Cerrar mercado deja al pueblo sin pistas ese día: no hay Ver pistas y se pasa directo a sospechar y acusar. "
+            : "Apagar faroles: nadie ve las sospechas de los demás ni los votos en vivo. Cerrar mercado: no hay defensa, directo a votar. ") +
           "Campana falsa deja solo 10 segundos para sospechar y acusar.</p></div>" +
         '<div class="howto-note">' + icon("bruja") +
           "<p><strong>La Bruja</strong> decide antes de la caza si salvaría " +
@@ -3147,8 +3321,18 @@
           "<p><strong>Tu rol</strong> siempre está tapado. En el reparto, " +
           "mantén tu carta de abajo para verlo. Después, mantén «Tu rol» " +
           "arriba. Al soltar se tapa.</p></div>" +
+        '<div class="howto-note">' + icon("cupido") +
+          "<p><strong>Cupido</strong> solo entra en mesas de 8 o más, " +
+          "sustituyendo a un Aldeano. La primera noche une en secreto " +
+          "a dos enamorados (puede ser uno de ellos). Cada enamorado " +
+          "ve en su carta quién es su pareja, sin su rol. Si uno " +
+          "muere, el otro muere de pena. Si son de bandos contrarios, " +
+          "solo ganan si quedan ellos dos solos; si son del mismo " +
+          "bando, ganan con su bando.</p></div>" +
         "<p>El pueblo gana si mueren todos los lobos. Los lobos ganan si " +
-        "igualan en número a los demás.</p>" +
+        "igualan en número a los demás, salvo que una pareja de " +
+        "enamorados de bandos contrarios siga viva: entonces la " +
+        "partida sigue hasta que queden ellos dos solos o uno caiga.</p>" +
         "<h3>Roles</h3><ul class=\"howto-roles\">" + roles + "</ul>" +
         "<h3>Reparto según jugadores</h3>" +
         '<table class="howto-table">' + table + "</table>" +
@@ -3165,7 +3349,25 @@
     return '<div class="modal-backdrop" data-action="close-modal">' +
       '<div class="modal" role="dialog" aria-label="Novedades">' +
         "<h2>Novedades</h2>" +
-        version(config.VERSION + " — Ahora caben 13", [
+        version(config.VERSION + " — Minijuegos nuevos", [
+          "Los 20 minijuegos de lugar se han rediseñado: diez formas distintas de jugar (parar la aguja, memoria, ordenar arrastrando, atrapar lo que se mueve, ritmo, encontrar el distinto, equilibrio, deslizar, seguir el camino y emparejar), cada una en dos lugares.",
+          "Todos cuestan parecido: unos 15-25 segundos jugando normal. Ninguno regalado ni imposible comparado con los demás. Fallar cuesta tiempo, pero no bloquea.",
+          "La tarea de fantasma es la misma mecánica con un objetivo mayor, igual de pareja entre lugares.",
+          "Dormir sigue tranquilo y la caza sigue tensa. Sin puntos: al terminar, «Tarea terminada» y a esperar a los demás, como siempre.",
+          "Nuevo rol: Cupido. En mesas de 8 o más sustituye a un Aldeano y la primera noche une en secreto a dos enamorados. Puedes ser uno de ellos.",
+          "Cada enamorado ve en su carta quién es su pareja, sin su rol. Si uno muere, el otro muere de pena.",
+          "Si los enamorados son de bandos contrarios, solo ganan si quedan ellos dos solos. Si son del mismo bando, ganan con su bando."
+        ]) +
+        version("v0.15.0 — Faroles apagados, votos ocultos", [
+          "Las últimas palabras escritas suenan por el altavoz del narrador, con voz clara. Puedes probarlas en Opciones antes de empezar.",
+          "Minijuegos más claros: se ve al momento si aciertas o fallas, y los objetivos duran unos 15-25 segundos. La tarea de fantasma sigue siendo difícil, sin hacerse eterna.",
+          "Quien esté maldito no puede acusar ni votar.",
+          "La Vidente ya no puede mirarse a sí misma.",
+          "Apagar faroles también oculta los votos en vivo. Solo se ve el resultado final.",
+          "Si un lobo muerto completa su tarea de fantasma, resta 1 tarea. Los fantasmas del pueblo siguen sumando 1.",
+          "Las tareas ya no pasan del objetivo: nada de 6 de 3. El objetivo tiene en cuenta a los fantasmas."
+        ]) +
+        version("v0.14.0 — Ahora caben 13", [
           "Ya podéis jugar 13 personas con rol. Si el narrador solo narra, caben 13 jugadores además de él.",
           "Con 13 hay 3 Lobos, 1 Vidente, 1 Bruja, 1 Cazador, 1 Protector y 6 Aldeanos.",
           "Los bots también rellenan la sala hasta 13.",
@@ -3534,6 +3736,7 @@
     if (a.view && a.view.matchId !== ui.lastMatchId) {
       ui.lastMatchId = a.view.matchId;
       ui.selectedTarget = null;
+      ui.cupidSelection = [];
       ui.witchSave = false;
       ui.confirm = null;
       clearHeld();
@@ -3555,6 +3758,7 @@
       var firstKey = !ui.lastPhaseKey;
       ui.lastPhaseKey = phaseKey;
       ui.selectedTarget = null;
+      ui.cupidSelection = [];
       ui.selectedDestination = null;
       ui.selectedOption = null;
       ui.selectedSabotage = undefined;
@@ -3863,6 +4067,7 @@
         break;
       }
       case "test-voice": app().testVoice(); break;
+      case "test-last-words": app().testLastWords(); break;
       case "add-bot": app().addBot(); break;
       case "remove-bot": app().removeBot(); break;
       case "remove-one-bot": app().removeBot(id); break;
@@ -4062,6 +4267,10 @@
         render();
         break;
       case "night-select":
+        if (isCupidChoosing(a.view) && a.view.valleVivo) {
+          toggleCupidSelection(a.view, id);
+          break;
+        }
         ui.selectedTarget = ui.selectedTarget === id ? null : id;
         /* En directo: si se acaba el tiempo, tu elección ya está. */
         app().act({ kind: "nightChoice", target: ui.selectedTarget });
@@ -4123,6 +4332,8 @@
         if (!view) break;
         if (view.phase === "vote" || view.phase === "runoff") {
           app().act({ kind: "vote", target: id });
+        } else if (view.phase === "night" && view.stepRole === "cupido") {
+          toggleCupidSelection(view, id);
         } else if (view.phase === "night" && view.stepRole === "lobo") {
           app().act({ kind: "wolfVote", target: id });
         } else if (view.phase === "acusacion" && view.me && view.me.alive) {
@@ -4150,6 +4361,13 @@
         ui.selectedTarget = null;
         break;
       case "seer-done": app().act({ kind: "seerDone" }); break;
+      case "cupid-confirm": {
+        var cupidView = a.view;
+        var cupidSel2 = cupidView ? cupidSelection(cupidView) : [];
+        if (cupidSel2.length === 2)
+          app().act({ kind: "cupid", targets: cupidSel2.slice() });
+        break;
+      }
       case "witch-save":
         ui.witchSave = !ui.witchSave;
         render();
@@ -4266,12 +4484,15 @@
     if (!view || !view.me) return;
     var priv = view.private || {};
     var dead = !view.me.alive;
+    var target = dead ? null
+      : ui.selectedTarget || priv.myNightTarget || null;
+    if (view.me.role === "vidente" && target === view.me.id)
+      target = null;
     app().act({
       kind: "nightMove",
       destination: ui.selectedDestination || priv.myDestination ||
         (dead ? priv.home : "casa"),
-      target: dead ? null
-        : ui.selectedTarget || priv.myNightTarget || null,
+      target: target,
       option: dead ? "espera"
         : ui.selectedOption || priv.myNightOption ||
           nightDefaults(view),

@@ -15,7 +15,8 @@
    distintas, una votación privada de la manada para elegir qué
    presa cae—. Los fantasmas eligen un lugar en el mismo mapa y
    hacen una tarea como las de los vivos, pero mucho más difícil:
-   si la completan, suma 1 al progreso del pueblo de esa noche.
+   si la completa un fantasma del pueblo suma 1 al progreso de
+   esa noche; si la completa un fantasma lobo, resta 1.
    No saben quién es quién, no reciben pistas ni identidad sellada
    y nunca dan el listo ni bloquean una fase: la noche avanza
    cuando los vivos confirman, y si el fantasma no termina su
@@ -48,7 +49,8 @@
    identidad sellada se abre sola al amanecer siguiente. La
    Vidente solo aprende identidad y los sabotajes cambian de
    efecto (config.sabotageFor): faroles ciega las sospechas y
-   mercado quita la defensa.
+   mercado quita la defensa. Con y sin pistas, faroles también
+   oculta los votos en vivo hasta el resultado final.
    Opción de sala «Explicación al empezar»
    (settings.introEnabled, activada por defecto): antes del
    reparto, fase «intro» con el resumen grabado
@@ -197,10 +199,103 @@
       return p.alive && p.role !== "lobo";
     }).length;
   }
+  /* Objetivo de tareas de esta noche: vivos no-lobos y fantasmas
+     de cada bando, con la fórmula equilibrada de config. */
+  function taskGoal(state) {
+    var townGhosts = 0, wolfGhosts = 0;
+    state.players.forEach(function (p) {
+      if (p.alive) return;
+      if (p.role === "lobo") wolfGhosts += 1;
+      else townGhosts += 1;
+    });
+    return config.taskGoalFor(
+      aliveNonWolves(state), townGhosts, wolfGhosts);
+  }
+  /* ---------- Cupido y los enamorados (mesas de 8+) ----------
+     La primera noche Cupido une en secreto a dos enamorados
+     (puede ser uno de ellos). Cada enamorado solo sabe quién es
+     su pareja, sin su rol; nadie más lo sabe, ni los fantasmas.
+     Si uno muere por cualquier causa, el otro muere de pena
+     justo después. Si son de bandos contrarios, solo ganan si
+     quedan ellos dos solos; si son del mismo bando, ganan con
+     su bando. */
+  function cupidPlayer(state) {
+    return state.players.filter(function (p) {
+      return p.role === "cupido";
+    })[0] || null;
+  }
+  function loverOf(state, id) {
+    if (!state.lovers) return null;
+    if (state.lovers[0] === id) return state.lovers[1];
+    if (state.lovers[1] === id) return state.lovers[0];
+    return null;
+  }
+  function loversAlive(state) {
+    if (!state.lovers) return false;
+    return state.lovers.every(function (id) {
+      var p = playerById(state, id);
+      return p && p.alive;
+    });
+  }
+  function loversMixed(state) {
+    if (!state.lovers) return false;
+    var a = playerById(state, state.lovers[0]);
+    var b = playerById(state, state.lovers[1]);
+    if (!a || !b) return false;
+    return (a.role === "lobo") !== (b.role === "lobo");
+  }
+  /* Añade la muerte de pena a una lista de muertes: la pareja
+     viva de quien cae muere justo después, una sola vez y sin
+     bucles (si los dos ya están en la lista, no se añade nada). */
+  function withLoversDeaths(state, deaths) {
+    var out = deaths.slice();
+    var seen = {};
+    out.forEach(function (d) { seen[d.id] = true; });
+    var added = true;
+    while (added) {
+      added = false;
+      out.slice().forEach(function (d) {
+        var partnerId = loverOf(state, d.id);
+        if (!partnerId || seen[partnerId]) return;
+        var partner = playerById(state, partnerId);
+        if (!partner || !partner.alive) return;
+        seen[partnerId] = true;
+        out.push({ id: partnerId, cause: "pena" });
+        added = true;
+      });
+    }
+    return out;
+  }
+  /* Si Cupido no eligió a tiempo la primera noche, el valle
+     elige por él: dos vivos al azar. Los enamorados siempre
+     quedan unidos en mesas con Cupido. */
+  function ensureLovers(state, rng) {
+    if (state.lovers || state.nightNumber !== 1) return;
+    if (!cupidPlayer(state)) return;
+    var alive = shuffle(alivePlayers(state), rng || Math.random);
+    if (alive.length >= 2)
+      state.lovers = [alive[0].id, alive[1].id];
+  }
+  function setLovers(state, a, b) {
+    state.lovers = [a, b];
+  }
+
   function checkWinner(state) {
+    var alive = alivePlayers(state);
     var wolves = aliveWolves(state).length;
-    var others = alivePlayers(state).length - wolves;
-    return checkWinnerCounts(wolves, others);
+    var others = alive.length - wolves;
+    /* Enamorados de bandos contrarios solos en el valle: ganan
+       ellos, aunque uno sea lobo y el otro del pueblo. */
+    if (alive.length === 2 && loversAlive(state) && loversMixed(state))
+      return "enamorados";
+    var winner = checkWinnerCounts(wolves, others);
+    /* Con la pareja mixta viva no se declara ganador de los
+       lobos por paridad: la partida sigue hasta que queden
+       ellos dos solos o uno de los dos caiga (y el otro, de
+       pena). Sin lobos no puede haber pareja mixta viva. */
+    if (winner === "lobos" && loversAlive(state) && loversMixed(state))
+      return null;
+    return winner;
   }
   function valle(state) { return state.settings.valleVivo; }
   /* «Pistas e investigación»: activada por defecto; solo se apaga
@@ -239,6 +334,15 @@
     return valle(state) && !cluesOn(state) &&
       state.sabotage.today === "faroles" &&
       state.phase === "acusacion";
+  }
+  /* Faroles, con y sin pistas: mientras se vota (también en la
+     segunda votación) nadie ve los votos de los demás en vivo,
+     ni siquiera el solo narrador. Tu propio voto sí se ve en tu
+     vista privada. Al resolverse, el resultado final se enseña. */
+  function votesHidden(state) {
+    return valle(state) &&
+      state.sabotage.today === "faroles" &&
+      (state.phase === "vote" || state.phase === "runoff");
   }
   /* Mercado sin pistas: hoy no hay defensa. Aunque una persona
      junte las acusaciones, no habla y se pasa directo a votar. */
@@ -323,6 +427,7 @@
       night: null,
       votes: {}, voteConfirmed: {}, runoffCandidates: null,
       deathsLast: [], hunterQueue: [], afterHunter: null,
+      lovers: null, /* [id, id] desde la primera noche, si hay Cupido */
       deathQueue: [], deathCurrent: null, afterDeaths: null,
       winner: null,
       /* Secretos en el mapa */
@@ -334,7 +439,7 @@
          lastCompletedNight, la última en que se llegó al objetivo,
          y lastBlockedNight, la última en que eso hizo fracasar el
          sabotaje intentado. */
-      tasks: { progress: 0, goal: config.taskGoalFor(nonWolves),
+      tasks: { progress: 0, goal: config.taskGoalFor(nonWolves, 0, 0),
                lastNight: 0, lastCompletedNight: 0,
                lastBlockedNight: 0, blockedCount: 0 },
       /* attempted: sabotaje que la manada eligió anoche (se cierra
@@ -354,7 +459,7 @@
       presentedSeq: 0,
       presentedByDay: {},    /* jugador -> día en que mostró prueba */
       evidenceRound: null,   /* ronda de pruebas por turnos */
-      cursed: {},            /* jugador -> día en que no puede acusar */
+      cursed: {},            /* jugador -> día en que no acusa ni vota */
       blessed: {},           /* jugador -> día en que no puede ser acusado */
       finalAccusation: null, /* {targetId, byName, day} de últimas palabras */
       investigation: null,   /* {choices: pista|autopsia, confirmed, day} */
@@ -435,9 +540,10 @@
     state.dawnInfo = null;
     state.lastWordsVoice = null;
     /* Carrera nueva: el progreso de anoche no se guarda y el
-       objetivo se recalcula con los no-lobos vivos de esta noche. */
+       objetivo se recalcula con los vivos y los fantasmas de
+       esta noche, sin pedir más de lo que el neto puede dar. */
     state.tasks.progress = 0;
-    state.tasks.goal = config.taskGoalFor(aliveNonWolves(state));
+    state.tasks.goal = taskGoal(state);
     state.night = {
       protectTarget: null, protectPlace: null,
       wolfVotes: {}, wolfConfirmed: {}, wolfVictim: null,
@@ -478,17 +584,25 @@
       });
       /* El texto sigue a los clips: «Elegid dónde iréis…» solo la
          primera noche; las demás terminan en «…pero no todos». */
+      var cupidFirst = state.nightNumber === 1 &&
+        !!cupidPlayer(state) && !state.lovers;
       announce(state, events,
         (prefix || "") + "La noche " + state.nightNumber +
         " cae sobre Wolf Valley. El pueblo duerme… pero no todos." +
         (state.nightNumber === 1
           ? " Elegid dónde iréis... " +
             "¿O... os quedaréis en casa... a salvo?"
-          : ""),
-        "night", { nightNumber: state.nightNumber, simultaneous: true });
+          : "") +
+        (cupidFirst ? " Cupido… elige a dos enamorados." : ""),
+        "night", { nightNumber: state.nightNumber, simultaneous: true,
+                   cupid: cupidFirst });
       return;
     }
     state.steps = config.NIGHT_ORDER.filter(function (role) {
+      /* Cupido solo despierta la primera noche; después juega
+         como un aldeano y duerme con el pueblo. */
+      if (role === "cupido" &&
+          (state.nightNumber !== 1 || state.lovers)) return false;
       return state.players.some(function (p) {
         if (!p.alive || p.role !== role) return false;
         if (role === "bruja" && !p.potions.life && !p.potions.death) return false;
@@ -635,10 +749,19 @@
           }),
           config.SABOTAGES.map(function (s) { return s.id; }), rng)
       : null;
+    /* Primera noche con Cupido: si no eligió en el mapa, el
+       valle une a dos al azar. Se anuncia sin nombres: todo el
+       pueblo sabe que dos corazones han quedado unidos, nadie
+       sabe quiénes son. */
+    var loversJustUnited = state.nightNumber === 1 &&
+      !!cupidPlayer(state);
+    if (loversJustUnited) ensureLovers(state, rng);
     announce(state, events,
+      (loversJustUnited && state.lovers
+        ? "Dos corazones han quedado unidos esta noche. " : "") +
       "Moveos en silencio. Nadie debe saber dónde vais. " +
       "Completad vuestra tarea y tocad «Tarea terminada».",
-      "night-game");
+      "night-game", { lovers: !!(loversJustUnited && state.lovers) });
   }
 
   /* Cierre del minijuego: si dos o más lobos cazaron bien a
@@ -747,7 +870,9 @@
     })[0];
     if (!seer || !night.choices[seer.id]) return;
     var target = playerById(state, night.choices[seer.id]);
-    if (!target) return;
+    /* La Vidente nunca se mira a sí misma ni a un muerto, aunque
+       una elección vieja o manipulada lo intentara. */
+    if (!target || !target.alive || target.id === seer.id) return;
     night.seerTarget = target.id;
     /* Sin pistas, la Vidente solo aprende identidad, nunca rastro. */
     night.seerType = cluesOn(state) &&
@@ -859,24 +984,28 @@
     }
     /* Carrera de esta noche. Primero se cuentan solo las tareas
        de esta noche: cada tarea completada en un lugar por un
-       no-lobo vivo suma 1, y cada fantasma que completó su tarea
-       difícil antes de que cerrara la noche suma 1. Dormir en
-       casa, dejarla a medias o fallarla suma 0; el lobo vivo que
-       finge tarea suma 0. Quien muere esta noche cuenta como vivo,
-       porque hizo su tarea antes de caer. Nada se acumula de noches
-       anteriores: progress se sustituye, no se suma. */
-    var tonightDone = 0;
+       no-lobo vivo suma 1; cada fantasma del pueblo que completó
+       su tarea difícil suma 1 y cada fantasma lobo que la
+       completó resta 1. Dormir en casa, dejarla a medias o
+       fallarla suma 0; el lobo vivo que finge tarea suma 0.
+       Quien muere esta noche cuenta como vivo, porque hizo su
+       tarea antes de caer. El neto nunca baja de 0 y el progreso
+       contado y mostrado nunca pasa del objetivo (nada de
+       «6 de 3»): solo se enseña el agregado, nunca quién sumó o
+       restó. Nada se acumula de noches anteriores. */
+    var tonightNet = 0;
     state.players.forEach(function (p) {
       if (p.alive && p.role === "lobo") return;
       var dest = night.destinations[p.id];
       if (!dest || dest === "casa") return;
       var game = night.minigames[p.id];
       if (!game || game.kind !== "tarea" || !game.success) return;
-      tonightDone += 1;
+      tonightNet += !p.alive && p.role === "lobo" ? -1 : 1;
     });
-    state.tasks.progress = tonightDone;
+    tonightNet = Math.max(0, tonightNet);
+    state.tasks.progress = Math.min(tonightNet, state.tasks.goal);
     state.tasks.lastNight = state.nightNumber;
-    var goalReached = tonightDone >= state.tasks.goal;
+    var goalReached = tonightNet >= state.tasks.goal;
     if (goalReached)
       state.tasks.lastCompletedNight = state.nightNumber;
     /* Sabotaje de la manada, votado en Medianoche: si el pueblo
@@ -919,6 +1048,9 @@
 
   function advanceStep(state, events, rng) {
     var role = currentStepRole(state);
+    /* Cupido se durmió sin elegir: el valle une a dos al azar
+       antes de anunciar que los corazones han quedado unidos. */
+    if (role === "cupido") ensureLovers(state, rng);
     if (role) announce(state, events, ROLES[role].sleep,
       "sleep", { role: role });
     state.stepIndex += 1;
@@ -948,7 +1080,9 @@
     var night = state.night;
     var deaths = [];
     if (!valle(state)) {
-      deaths = resolveNightDeaths(night);
+      /* Si cae un enamorado, su pareja muere de pena justo
+         después, también de noche y también en clásico. */
+      deaths = withLoversDeaths(state, resolveNightDeaths(night));
       killPlayers(state, deaths);
       state.phase = "dawn";
       state.afterHunter = "debate";
@@ -957,8 +1091,11 @@
             return d.name + ". Y era " + ROLES[d.role].name;
           }).join("; y también ha muerto ") + "."
         : "Amanece en el valle. Y esta vez… nadie ha muerto. El pueblo respira.";
+      if (deaths.some(function (d) { return d.cause === "pena"; }))
+        classicText += " El amor también mata. Alguien ha muerto de pena.";
       announce(state, events, classicText, "dawn",
-        { deaths: state.deathsLast.length });
+        { deaths: state.deathsLast.length,
+          pena: deaths.some(function (d) { return d.cause === "pena"; }) });
       /* Sin muertes no hay temporizador: solo «Listo». Con muerte,
          el nombre se anuncia en grande y sigue solo tras su barra. */
       if (!deaths.length) openGate(state, aliveIds(state), {});
@@ -985,6 +1122,10 @@
     }
     if (victim && !attackBlocked) addDeath(victim.id, "lobos");
     if (night.witchPoison) addDeath(night.witchPoison, "veneno");
+    /* Muerte de pena: la pareja de quien cae (caza o veneno)
+       muere justo después, con su identidad sellada y sus
+       últimas palabras como cualquier muerte de noche. */
+    deaths = withLoversDeaths(state, deaths);
 
     var wolfKill = deaths.some(function (d) { return d.cause === "lobos"; });
     /* Solo hay «casi ataque» si nadie cayó por los lobos: si un
@@ -1141,6 +1282,10 @@
     } else {
       wakeText += " Alguien no ha despertado: " +
         state.deathsLast.map(function (d) { return d.name; }).join(" y ") + ".";
+      if (deaths.some(function (d) { return d.cause === "pena"; })) {
+        wakeExtra.pena = true;
+        wakeText += " El amor también mata. Alguien ha muerto de pena.";
+      }
       /* Sin nota de identidad sellada bajo el nombre: esa
          explicación va una sola vez, en la tarjeta sellada de
          la revelación, después de las últimas palabras. Aquí
@@ -1192,7 +1337,11 @@
     state.deathCurrent = state.deathQueue[0];
     state.phase = "cinematic";
     var p = playerById(state, state.deathCurrent.id);
-    if (state.deathCurrent.cause === "votacion") {
+    if (state.deathCurrent.cause === "pena") {
+      announce(state, events,
+        "El amor también mata. " + p.name + " ha muerto de pena.",
+        "pena");
+    } else if (state.deathCurrent.cause === "votacion") {
       announce(state, events,
         "El pueblo ha hablado. " + p.name + " cae…",
         "cinematic-vote");
@@ -1787,9 +1936,13 @@
       "con dos acusaciones, esa persona se defenderá." +
       (state.sabotage.today === "campana"
         ? " La campana falsa os deja solo 10 segundos."
-        : !cluesOn(state) && state.sabotage.today === "faroles"
-          ? " Los faroles están apagados: nadie ve las sospechas " +
-            "de los demás."
+        : state.sabotage.today === "faroles"
+          ? cluesOn(state)
+            ? " Los faroles están apagados: nadie verá los votos " +
+              "de los demás hasta el resultado final."
+            : " Los faroles están apagados: nadie ve las sospechas " +
+              "de los demás ni verá los votos en vivo; solo el " +
+              "resultado final."
           : !cluesOn(state) && state.sabotage.today === "mercado"
             ? " El mercado está cerrado: hoy no habrá defensa; " +
               "directo a votar."
@@ -1802,7 +1955,7 @@
     });
     if (cursed.length)
       text += " " + cursed.map(function (p) { return p.name; }).join(", ") +
-        " no puede acusar hoy (maldición).";
+        " no puede acusar ni votar hoy (maldición).";
     if (blessed.length)
       text += " " + blessed.map(function (p) { return p.name; }).join(", ") +
         " no puede ser acusado hoy (bendición).";
@@ -1837,23 +1990,46 @@
     state.votes = {};
     state.voteConfirmed = {};
     state.interrogationId = null;
+    var farolesNote = valle(state) &&
+        state.sabotage.today === "faroles"
+      ? " Faroles apagados: nadie ve los votos de los demás " +
+        "hasta el resultado final."
+      : "";
+    var cursedNames = alivePlayers(state).filter(function (p) {
+      return cursedToday(state, p.id);
+    }).map(function (p) { return p.name; });
+    var cursedNote = cursedNames.length
+      ? " " + cursedNames.join(", ") +
+        " está maldito: hoy no puede votar."
+      : "";
     if (candidates && candidates.length) {
       state.phase = "runoff";
       state.runoffCandidates = candidates.slice();
       var names = candidates.map(function (id) { return playerById(state, id).name; });
       announce(state, events,
-        "Empate entre " + names.join(" y ") + ". Votad otra vez.",
+        "Empate entre " + names.join(" y ") + ". Votad otra vez." +
+        farolesNote + cursedNote,
         "runoff");
     } else {
       state.phase = "vote";
       state.runoffCandidates = null;
       announce(state, events,
-        (prefix || "") + "¿A quién votáis?",
+        (prefix || "") + "¿A quién votáis?" + farolesNote + cursedNote,
         "vote");
     }
   }
 
   function resolveVote(state, events, rng) {
+    /* Solo cuentan votos válidos: vivo que vota a otro vivo y
+       sin maldición. Cualquier voto imposible se limpia antes de
+       contar y de enseñar el resultado final. */
+    Object.keys(state.votes).forEach(function (voterId) {
+      var voter = playerById(state, voterId);
+      var target = playerById(state, state.votes[voterId]);
+      if (!voter || !voter.alive || cursedToday(state, voterId) ||
+          !target || !target.alive || target.id === voterId)
+        delete state.votes[voterId];
+    });
     var tally = tallyVotes(state.votes);
     if (!tally.top.length || (tally.tie && state.phase === "runoff")) {
       state.phase = "verdict";
@@ -1873,21 +2049,35 @@
       return;
     }
     var victim = playerById(state, tally.top[0]);
-    killPlayers(state, [{ id: victim.id, cause: "votacion" }]);
+    /* Si el pueblo elimina a un enamorado, su pareja muere de
+       pena justo después, con últimas palabras en el mapa. */
+    var voteDeaths = withLoversDeaths(state,
+      [{ id: victim.id, cause: "votacion" }]);
+    killPlayers(state, voteDeaths);
     if (valle(state)) {
       state.hunterQueue = [];
       state.afterDeaths = "night";
-      state.deathQueue = [{ id: victim.id, cause: "votacion",
-        sealed: false, silenced: false, hunterPending: false,
-        shotDone: false }];
+      state.deathQueue = voteDeaths.map(function (d) {
+        return { id: d.id, cause: d.cause,
+          sealed: false, silenced: false, hunterPending: false,
+          shotDone: false };
+      });
       startDeathSequence(state, events);
     } else {
       state.afterHunter = "night";
       state.phase = "verdict";
-      announce(state, events,
-        "El pueblo ha decidido. " + victim.name + " queda eliminado. Y era " +
-        ROLES[victim.role].name + ".",
-        "verdict-eliminated");
+      var verdictText = "El pueblo ha decidido. " + victim.name +
+        " queda eliminado. Y era " + ROLES[victim.role].name + ".";
+      voteDeaths.filter(function (d) {
+        return d.cause === "pena";
+      }).forEach(function (d) {
+        var partner = playerById(state, d.id);
+        verdictText += " El amor también mata: " + partner.name +
+          " ha muerto de pena. Y era " + ROLES[partner.role].name + ".";
+      });
+      announce(state, events, verdictText, "verdict-eliminated",
+        { pena: voteDeaths.some(function (d) {
+            return d.cause === "pena"; }) });
     }
   }
 
@@ -1895,10 +2085,25 @@
     state.phase = "over";
     state.winner = winner;
     state.players.forEach(function (p) { p.sealed = false; });
-    announce(state, events, (prefix || "") + (winner === "lobos"
-      ? "Los lobos igualan en número al pueblo. La manada se queda con Wolf Valley. ¡Ganan los lobos!"
-      : "Ya no queda ningún lobo con vida. El valle puede dormir tranquilo. ¡Gana el pueblo!"),
-      winner === "lobos" ? "victory-lobos" : "victory-pueblo");
+    var text, cue;
+    if (winner === "enamorados") {
+      var names = (state.lovers || []).map(function (id) {
+        var p = playerById(state, id);
+        return p ? p.name : "";
+      }).filter(Boolean);
+      text = (names.length === 2
+        ? names[0] + " y " + names[1] +
+          " quedan solos en el valle. "
+        : "") + "¡Ganan los enamorados!";
+      cue = "victory-enamorados";
+    } else if (winner === "lobos") {
+      text = "Los lobos igualan en número al pueblo. La manada se queda con Wolf Valley. ¡Ganan los lobos!";
+      cue = "victory-lobos";
+    } else {
+      text = "Ya no queda ningún lobo con vida. El valle puede dormir tranquilo. ¡Gana el pueblo!";
+      cue = "victory-pueblo";
+    }
+    announce(state, events, (prefix || "") + text, cue);
   }
 
   /* Modo clásico: tras muertes y posible disparo del cazador. */
@@ -2051,6 +2256,41 @@
         return { ok: true, events: events };
       }
 
+      /* --- Cupido: une a dos enamorados la primera noche --- */
+      case "cupid": {
+        if (me.role !== "cupido" || !me.alive)
+          return fail("Solo Cupido une corazones.");
+        if (state.nightNumber !== 1 || state.phase !== "night")
+          return fail("Cupido solo actúa la primera noche.");
+        var targets = Array.isArray(action.targets)
+          ? action.targets : [];
+        if (targets.length !== 2 || targets[0] === targets[1])
+          return fail("Elige a dos personas distintas.");
+        var loversOk = targets.every(function (id) {
+          var p = playerById(state, id);
+          return p && p.alive;
+        });
+        if (!loversOk) return fail("Los enamorados tienen que estar vivos.");
+        if (valle(state)) {
+          /* En su pantalla camuflada de Medianoche: puede
+             cambiar de idea hasta confirmar su movimiento. */
+          if (!state.night || state.night.round !== 1)
+            return fail("Ya es tarde para unir corazones.");
+          if (state.night.confirmed[playerId])
+            return fail("Ya confirmaste tu movimiento.");
+          setLovers(state, targets[0], targets[1]);
+          state.night.acted[playerId] = true;
+          return { ok: true, events: events };
+        }
+        /* En clásico, en su turno de noche, antes que nadie. */
+        if (currentStepRole(state) !== "cupido")
+          return fail("No es tu turno, Cupido.");
+        setLovers(state, targets[0], targets[1]);
+        state.night.acted[playerId] = true;
+        advanceStep(state, events, rng);
+        return { ok: true, events: events };
+      }
+
       /* --- Noche del mapa: mapa y minijuego --- */
       case "nightChoice":
       case "nightMove": {
@@ -2165,8 +2405,11 @@
           if (targetId && (!tgt || !tgt.alive))
             return fail("Esa persona no está viva.");
           if (targetId && me.alive &&
-              (me.role === "aldeano" || me.role === "cazador")) {
-            /* Sin vigilar: aldeano y Cazador no eligen a nadie. */
+              (me.role === "aldeano" || me.role === "cazador" ||
+               me.role === "cupido")) {
+            /* Sin vigilar: aldeano y Cazador no eligen a nadie.
+               Cupido elige a sus dos enamorados con su acción
+               propia, no con este objetivo único. */
             targetId = null;
           }
           if (targetId) {
@@ -2396,6 +2639,8 @@
             (state.phase !== "debate" && state.phase !== "acusacion"))
           return fail("Ahora no se sospecha.");
         if (!me.alive) return fail("Los muertos susurran, no señalan.");
+        if (cursedToday(state, playerId))
+          return fail("Estás maldito: hoy no puedes acusar ni votar.");
         if (!target || !target.alive) return fail("Esa persona no está viva.");
         if (target.id === me.id) return fail("No puedes sospechar de ti mismo.");
         if (state.suspicions[playerId] === target.id &&
@@ -2409,10 +2654,10 @@
           return fail("Ahora no se acusa.");
         if (!me.alive) return fail("Los muertos no acusan.");
         var accusedId = action.target || null;
-        /* Maldito: no puede acusar, pero sí confirmar «no acuso»
-           para que la fase pueda seguir. */
+        /* Maldito: no puede acusar ni votar, pero sí confirmar
+           «no acuso» para que la fase pueda seguir. */
         if (accusedId && cursedToday(state, playerId))
-          return fail("Estás maldito: hoy no puedes acusar a nadie.");
+          return fail("Estás maldito: hoy no puedes acusar ni votar.");
         if (accusedId) {
           var accusedP = playerById(state, accusedId);
           if (!accusedP || !accusedP.alive)
@@ -2424,6 +2669,8 @@
               " está bendito: hoy no puede ser acusado.");
           /* Selección exclusiva: tu sospecha pasa a tu acusado. */
           state.suspicions[playerId] = accusedId;
+        } else if (cursedToday(state, playerId)) {
+          delete state.suspicions[playerId];
         }
         state.accusations[playerId] = accusedId;
         state.accusationConfirmed[playerId] = true;
@@ -2472,6 +2719,8 @@
         if (state.phase !== "vote" && state.phase !== "runoff")
           return fail("Ahora no se vota.");
         if (!me.alive) return fail("Los muertos no votan.");
+        if (cursedToday(state, playerId))
+          return fail("Estás maldito: hoy no puedes acusar ni votar.");
         if (!target || !target.alive) return fail("Esa persona no está viva.");
         if (target.id === me.id) return fail("No puedes votarte a ti mismo.");
         if (state.phase === "runoff" &&
@@ -2486,8 +2735,14 @@
         if (state.phase !== "vote" && state.phase !== "runoff")
           return fail("Ahora no se vota.");
         if (!me.alive) return fail("Los muertos no votan.");
-        if (!state.votes[playerId])
+        if (cursedToday(state, playerId)) {
+          /* Confirmar sin votar: reconoce la maldición para que
+             la votación no se quede esperando a quien no puede
+             votar. No es un voto y no cuenta en el recuento. */
+          delete state.votes[playerId];
+        } else if (!state.votes[playerId]) {
           return fail("Señala primero a un sospechoso.");
+        }
         state.voteConfirmed[playerId] = true;
         if (alivePlayers(state).every(function (p) {
           return state.voteConfirmed[p.id];
@@ -2522,8 +2777,8 @@
         var duringDay = state.deathCurrent &&
           (state.deathCurrent.cause === "votacion" ||
            state.deathCurrent.cause === "cazador");
-        /* Poderes claros, sin puntos: maldecir impide acusar,
-           bendecir impide ser acusado y acusar señala en público.
+        /* Poderes claros, sin puntos: maldecir impide acusar y
+           votar, bendecir impide ser acusado y acusar señala.
            De noche valen hoy; de día, en la próxima acusación. */
         var effectDay = duringDay
           ? state.nightNumber + 1 : state.nightNumber;
@@ -2532,7 +2787,7 @@
         if (power === "maldecir") {
           state.cursed[chosen.id] = effectDay;
           resultText = me.name + " maldice a " + chosen.name +
-            ": no podrá acusar a nadie " + whenText + ".";
+            ": no podrá acusar ni votar " + whenText + ".";
         } else if (power === "bendecir") {
           state.blessed[chosen.id] = effectDay;
           resultText = me.name + " bendice a " + chosen.name +
@@ -2587,11 +2842,18 @@
           state.deathCurrent.shotDone = true;
           state.deathCurrent.hunterPending = false;
           me.sealed = false; /* disparar desella al Cazador */
-          killPlayers(state, [{ id: target.id, cause: "cazador" }]);
+          /* Si la bala da a un enamorado, su pareja muere de
+             pena justo después (y si es el Cazador, disparará
+             a su vez: la cadena sigue sin bucles). */
+          var shotDeaths = withLoversDeaths(state,
+            [{ id: target.id, cause: "cazador" }]);
+          killPlayers(state, shotDeaths);
           state.hunterQueue = [];
-          state.deathQueue.splice(1, 0, {
-            id: target.id, cause: "cazador", sealed: false,
-            silenced: false, hunterPending: false, shotDone: false
+          shotDeaths.forEach(function (d, i) {
+            state.deathQueue.splice(1 + i, 0, {
+              id: d.id, cause: d.cause, sealed: false,
+              silenced: false, hunterPending: false, shotDone: false
+            });
           });
           announce(state, events,
             "¡Bang! " + me.name + " era el Cazador y dispara a " +
@@ -2606,12 +2868,22 @@
         if (target.id === me.id) return fail("No puedes dispararte a ti mismo.");
         state.hunterQueue.shift();
         var prevQueue = state.hunterQueue;
-        killPlayers(state, [{ id: target.id, cause: "cazador" }]);
+        var classicShotDeaths = withLoversDeaths(state,
+          [{ id: target.id, cause: "cazador" }]);
+        killPlayers(state, classicShotDeaths);
         state.hunterQueue = prevQueue.concat(state.hunterQueue);
-        announce(state, events,
-          "¡Bang! El Cazador dispara a " + target.name +
-          ". Y era " + ROLES[target.role].name + ".",
-          "hunter-result");
+        var shotText = "¡Bang! El Cazador dispara a " + target.name +
+          ". Y era " + ROLES[target.role].name + ".";
+        classicShotDeaths.filter(function (d) {
+          return d.cause === "pena";
+        }).forEach(function (d) {
+          var partner = playerById(state, d.id);
+          shotText += " El amor también mata: " + partner.name +
+            " ha muerto de pena. Y era " + ROLES[partner.role].name + ".";
+        });
+        announce(state, events, shotText, "hunter-result",
+          { pena: classicShotDeaths.some(function (d) {
+              return d.cause === "pena"; }) });
         continueAfterDeaths(state, events);
         return { ok: true, events: events };
       }
@@ -2643,10 +2915,23 @@
       return null;
     }
     if (!night.destinations[me.id]) night.destinations[me.id] = "casa";
+    if (me.role === "cupido" && state.nightNumber === 1 && !state.lovers)
+      return "Elige a dos enamorados antes de confirmar: puedes ser uno de ellos.";
     if (me.role === "lobo" && night.destinations[me.id] === "casa")
       return "Los lobos no duermen en casa: elige un lugar del valle.";
     /* El lobo elige presa en el minijuego, entre quien esté en su
        lugar; en el mapa solo elige dónde ir. */
+    var chosenPerson = night.choices[me.id]
+      ? playerById(state, night.choices[me.id]) : null;
+    if (me.role === "vidente" && chosenPerson &&
+        (!chosenPerson.alive || chosenPerson.id === me.id))
+      return "Elige a otra persona viva para mirar: nunca a ti misma.";
+    if (me.role === "bruja" && night.options[me.id] === "veneno" &&
+        chosenPerson &&
+        (!chosenPerson.alive || chosenPerson.id === me.id))
+      return "Elige a otra persona viva para envenenar o guarda el veneno.";
+    if (me.role === "protector" && chosenPerson && !chosenPerson.alive)
+      return "Elige a una persona viva para proteger.";
     if (me.role === "protector" && night.choices[me.id]) {
       if (me.protectorUses >= config.PROTECTOR_MAX_USES)
         return "Ya gastaste tus 3 protecciones.";
@@ -2888,6 +3173,14 @@
        recuentos no viajan en ninguna vista (tampoco al narrador).
        Tu propia marca sí, en tu vista privada. */
     var hideSuspicions = suspicionsHidden(state);
+    /* Faroles con y sin pistas: en votación y segunda votación
+       los votos ajenos y su recuento no viajan en ninguna vista.
+       Solo queda tu voto, en tu vista privada, y el agregado de
+       cuántos ya confirmaron. El resultado final sí se enseña. */
+    var hideVotes = votesHidden(state);
+    var voteConfirmedCount = alivePlayers(state).filter(function (p) {
+      return state.voteConfirmed[p.id];
+    }).length;
     var totals = hideSuspicions ? {} : suspicionCounts(state);
 
     function roleVisibleFor(p) {
@@ -2926,8 +3219,10 @@
           ? !!state.debateReady[p.id] : false,
         accuseConfirmed: state.phase === "acusacion"
           ? !!state.accusationConfirmed[p.id] : false,
-        voteTarget: voting ? (state.votes[p.id] || null) : null,
-        voteConfirmed: voting ? !!state.voteConfirmed[p.id] : false
+        voteTarget: voting && (!hideVotes || p.id === viewerId)
+          ? (state.votes[p.id] || null) : null,
+        voteConfirmed: voting && (!hideVotes || p.id === viewerId)
+          ? !!state.voteConfirmed[p.id] : false
       };
     });
 
@@ -2958,6 +3253,20 @@
            Nada de roles ajenos, pistas ni identidad sellada en su
            vista: no sabe quién es quién. */
         ghost: !me.alive,
+        /* Mi pareja, si soy enamorado: solo su nombre, nunca su
+           rol. Nadie más recibe esto, ni los fantasmas. */
+        lover: (function () {
+          var partnerId = loverOf(state, me.id);
+          var partner = partnerId ? playerById(state, partnerId) : null;
+          return partner ? { id: partner.id, name: partner.name } : null;
+        })(),
+        /* Cupido recuerda a quién unió; los demás, no. */
+        cupidChoice: me.role === "cupido" && state.lovers
+          ? state.lovers.map(function (id) {
+              var p = playerById(state, id);
+              return { id: id, name: p ? p.name : "" };
+            })
+          : null,
         seerHistory: me.alive && me.role === "vidente"
           ? me.seerHistory.slice() : [],
         seerResult: (me.alive && me.role === "vidente" && night &&
@@ -3160,9 +3469,18 @@
       private: priv,
       wolfVotes: wolfVotes,
       wolfConfirmed: wolfConfirmed,
-      votes: voting ? Object.assign({}, state.votes) : {},
-      voteCounts: voting ? voteTally.counts : {},
-      anonymousVotes: false,
+      votes: voting && !hideVotes
+        ? Object.assign({}, state.votes)
+        : voting && viewerId && state.votes[viewerId]
+          ? (function () {
+              var own = {}; own[viewerId] = state.votes[viewerId];
+              return own;
+            })()
+          : {},
+      voteCounts: voting && !hideVotes ? voteTally.counts : {},
+      anonymousVotes: hideVotes,
+      voteConfirmedCount: voting ? voteConfirmedCount : 0,
+      voteTotal: voting ? alivePlayers(state).length : 0,
       runoffCandidates: state.runoffCandidates,
       deathsLast: state.deathsLast.map(function (d) {
         var p = playerById(state, d.id);
@@ -3173,6 +3491,14 @@
       deathCurrent: deathCurrent,
       hunterId: state.phase === "hunter" ? state.hunterQueue[0] : null,
       winner: state.winner,
+      /* Los enamorados solo se nombran al final (o al narrador
+         que solo narra, que ya ve todos los roles). */
+      lovers: (narrator || state.phase === "over") && state.lovers
+        ? state.lovers.map(function (id) {
+            var p = playerById(state, id);
+            return { id: id, name: p ? p.name : "" };
+          })
+        : null,
       valleVivo: valle(state),
       cluesEnabled: cluesOn(state),
       introEnabled: introOn(state),
@@ -3197,7 +3523,8 @@
          viaja: rompería el camuflaje); al amanecer y de día, el
          resultado de anoche. Nunca quién hizo qué. */
       tasks: valle(state) ? {
-        progress: state.tasks.progress, goal: state.tasks.goal,
+        progress: Math.min(state.tasks.progress, state.tasks.goal),
+        goal: state.tasks.goal,
         lastNight: state.tasks.lastNight,
         justCompleted: state.phase === "dawn" &&
           state.tasks.lastCompletedNight === state.nightNumber,
@@ -3310,6 +3637,12 @@
     cluesOn: cluesOn,
     introOn: introOn,
     suspicionsHidden: suspicionsHidden,
+    votesHidden: votesHidden,
+    cursedToday: cursedToday,
+    loverOf: loverOf,
+    loversMixed: loversMixed,
+    checkWinner: checkWinner,
+    taskGoal: taskGoal,
     noDefenseToday: noDefenseToday,
     personalClueFor: personalClueFor
   };
