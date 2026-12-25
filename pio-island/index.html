@@ -7736,7 +7736,41 @@
   body.scene-editing .scene-obj:active,
   body.scene-editing .furniture[data-scene-furn]:active{cursor:grabbing}
   body.scene-editing #scenery [data-scene-layer],
-  body.scene-editing #scenery [data-scene-building]{cursor:grab}
+  body.scene-editing #scenery [data-scene-building],
+  body.scene-editing #scenery [data-scene-sign]{cursor:grab}
+  /* Carteles de destino (laterales HTML, inferiores y de puerta
+     dibujados, nombre de la sala): en juego no se tocan, pero
+     editando se agarran y se arrastran como cualquier pieza.
+     Sin esto, pointer-events:none los hacía invisibles al dedo. */
+  body.scene-editing #stage{touch-action:none}
+  body.scene-editing #zoneSign,body.scene-editing .exit-sign,
+  body.scene-editing #scenery .entra-sign,
+  body.scene-editing #scenery .exit-guide,
+  body.scene-editing #scenery [data-scene-sign]{
+    pointer-events:auto;cursor:grab;touch-action:none}
+  body.scene-editing #zoneSign:active,body.scene-editing .exit-sign:active,
+  body.scene-editing #scenery [data-scene-sign]:active{cursor:grabbing}
+  /* Marcadores de respawn: solo se ven editando con admin */
+  .scene-respawn-marker{position:absolute;z-index:91;pointer-events:none;
+    transform:translate(-50%,-100%);display:flex;flex-direction:column;
+    align-items:center;gap:1px;font-family:"Fredoka",sans-serif}
+  .scene-respawn-marker b{padding:2px 9px;border-radius:999px;
+    background:#1f6e4a;color:#fff;border:2.5px solid #fff;
+    font-size:11.5px;font-weight:900;line-height:1.3;white-space:nowrap;
+    box-shadow:0 3px 0 rgba(23,45,66,.4)}
+  .scene-respawn-marker i{width:16px;height:16px;border-radius:50%;
+    background:#ffd93b;border:3px solid #1f6e4a;
+    box-shadow:0 2px 0 rgba(23,45,66,.35)}
+  .scene-respawn-marker.selected b{background:#e6396b}
+  .scene-respawn-marker.selected i{border-color:#e6396b;background:#fff}
+  body.scene-editing .scene-respawn-marker{pointer-events:auto;cursor:grab;
+    touch-action:none}
+  .scene-ed-sel .scene-ed-sign-text{flex:1 1 100%;display:flex;gap:7px;
+    align-items:center;font-weight:900;font-size:13.5px;color:#52708c}
+  .scene-ed-sel .scene-ed-sign-text input{flex:1;min-width:0;min-height:40px;
+    border:3px solid #bcd9f2;border-radius:12px;background:#fff;
+    color:#173f5f;font:inherit;font-weight:800;font-size:14.5px;
+    padding:4px 10px}
   .scene-obj{transform-origin:50% 100%}
   .scene-obj.flat-obj::before{display:none}
   .scene-obj.flat-obj svg{filter:drop-shadow(0 3px 3px rgba(23,63,95,.22))}
@@ -7903,9 +7937,482 @@
   }
   body.no-anim .scene-cloud,body.no-anim .sun-rays,
   body.no-anim .scene-bunting{animation:none!important}
+
+  /* ============================================================
+     v3.2.0 · Pantalla «En mantenimiento» y batería
+     Muse, el pollito de la Plaza, con su cartel tapa la isla
+     cuando el
+     interruptor del código está activado (y en vista previa
+     admin). Detrás, la sala y la entrada quedan en pausa:
+     ni animaciones CSS ni redibujos gastando batería.
+     ============================================================ */
+  #maintenanceScreen{position:fixed;inset:0;z-index:500;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;display:flex;align-items:center;
+    justify-content:center;
+    padding:max(14px,env(safe-area-inset-top,0px))
+      max(12px,env(safe-area-inset-right,0px))
+      max(18px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))
+      max(12px,env(safe-area-inset-left,0px));
+    background:
+      radial-gradient(circle at 12% 16%,rgba(255,255,255,.95) 0 3px,transparent 4px),
+      radial-gradient(circle at 88% 26%,rgba(255,255,255,.9) 0 3px,transparent 4px),
+      radial-gradient(circle at 70% 8%,rgba(255,255,255,.85) 0 2.5px,transparent 3.5px),
+      radial-gradient(circle at 30% 6%,rgba(255,255,255,.85) 0 2.5px,transparent 3.5px),
+      radial-gradient(130% 46% at 6% 114%,#ffffff 58%,rgba(255,255,255,0) 59%),
+      radial-gradient(120% 42% at 96% 116%,#eaf5ff 58%,rgba(234,245,255,0) 59%),
+      linear-gradient(#4db2ef 0%,#8fd8f2 40%,#cdeffd 58%,#ffffff 58.4%,#eaf5ff 100%)}
+  #maintenanceScreen[hidden]{display:none!important}
+  .maint-card{position:relative;width:min(520px,100%);margin:auto 0;
+    background:linear-gradient(#ffffff,#eaf5ff);
+    border:5px solid var(--blue);border-radius:clamp(24px,5vmin,34px);
+    box-shadow:0 20px 46px rgba(15,77,138,.35),0 6px 0 var(--blue-d),
+      inset 0 3px 0 #fff;
+    padding:clamp(16px,4vmin,26px) clamp(16px,4.5vmin,28px)
+      clamp(18px,4vmin,26px);text-align:center;
+    animation:maintCardIn .45s cubic-bezier(.2,1.25,.35,1)}
+  @keyframes maintCardIn{from{transform:translateY(26px) scale(.96);opacity:0}
+    to{transform:translateY(0) scale(1);opacity:1}}
+  .maint-pill{display:inline-block;padding:4px 14px;border-radius:999px;
+    background:linear-gradient(#ffd93b,#ffb52e);border:3px solid #a86e04;
+    color:#6b4a08;font-family:"Fredoka",sans-serif;font-weight:700;
+    font-size:14.5px;box-shadow:0 3px 0 #a86e04}
+  .maint-art{width:min(380px,92%);margin:6px auto 0}
+  .maint-art svg{width:100%;height:auto;display:block;overflow:hidden}
+  .maint-muse{animation:maintBob 2.6s ease-in-out infinite}
+  @keyframes maintBob{0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-6px)}}
+  .maint-sign{animation:maintSway 3.4s ease-in-out infinite;
+    transform-box:fill-box;transform-origin:12% 88%}
+  @keyframes maintSway{0%,100%{transform:rotate(-1.6deg)}
+    50%{transform:rotate(1.8deg)}}
+  .maint-wing-wave{animation:maintWave 1.15s ease-in-out infinite;
+    transform-box:fill-box;transform-origin:88% 6%}
+  @keyframes maintWave{0%,100%{transform:rotate(0deg)}
+    50%{transform:rotate(-17deg)}}
+  .maint-eyes{animation:maintBlink 4.6s ease-in-out infinite;
+    transform-box:fill-box;transform-origin:50% 50%}
+  @keyframes maintBlink{0%,92%,100%{transform:scaleY(1)}
+    95%{transform:scaleY(.08)}}
+  .maint-snow{animation:maintSnow 3.8s linear infinite}
+  .maint-snow.s2{animation-duration:5.2s;animation-delay:-1.7s}
+  .maint-snow.s3{animation-duration:4.4s;animation-delay:-2.9s}
+  @keyframes maintSnow{0%{transform:translateY(-14px);opacity:0}
+    18%{opacity:.95}82%{opacity:.95}
+    100%{transform:translateY(46px);opacity:0}}
+  .maint-cone-light{animation:maintCone 1.3s ease-in-out infinite alternate}
+  @keyframes maintCone{from{opacity:.25}to{opacity:1}}
+  .maint-card h2{font-family:"Luckiest Guy","Fredoka",sans-serif;
+    font-weight:800;font-synthesis:none;color:var(--blue-d);
+    font-size:clamp(34px,9vmin,52px);line-height:1.05;margin:2px 0 6px;
+    filter:drop-shadow(0 3px 0 rgba(255,217,59,.9))}
+  .maint-card p{margin:0 auto;max-width:38ch;font-weight:800;
+    color:var(--muted);font-size:clamp(14.5px,3.8vw,16.5px);line-height:1.5}
+  #maintenanceMsg{margin-top:10px;padding:9px 14px;border-radius:16px;
+    background:#fff7e0;border:3px dashed #e8a90c;color:#6b4a08}
+  #maintenanceMsg[hidden]{display:none!important}
+  .maint-actions{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;
+    margin-top:16px}
+  .maint-btn{min-height:52px;padding:10px 22px;border-radius:999px;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:17px;
+    border:4px solid var(--green-d);color:#fff;cursor:pointer;
+    background:linear-gradient(#8ae065,#4caf2e);
+    box-shadow:0 5px 0 var(--green-d),inset 0 2px 0 rgba(255,255,255,.55);
+    text-shadow:0 2px 3px rgba(0,0,0,.25)}
+  .maint-btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green-d)}
+  .maint-btn.blue{border-color:var(--blue-d);
+    background:linear-gradient(#5db2f0,#2b84d8);
+    box-shadow:0 5px 0 var(--blue-d),inset 0 2px 0 rgba(255,255,255,.55)}
+  .maint-btn.blue:active{box-shadow:0 2px 0 var(--blue-d)}
+  .maint-btn[hidden]{display:none!important}
+  .maint-preview-bar,.maint-admin-bar{margin:0 auto 12px;padding:8px 14px;
+    border-radius:999px;font-family:"Fredoka",sans-serif;font-weight:700;
+    font-size:14px;line-height:1.35}
+  .maint-preview-bar{background:#fff0f5;border:3px dashed #e6396b;color:#a4133c}
+  .maint-admin-bar{background:linear-gradient(135deg,#274b63,#173f5f);
+    border:3px solid #5b7fa6;color:#d8f7c8}
+  .maint-preview-bar[hidden],.maint-admin-bar[hidden]{display:none!important}
+  .maint-card p.maint-version{margin-top:20px;font-size:12.5px;
+    font-weight:900;color:#8aa5b8}
+  /* Botón de vista previa en la tarjeta admin */
+  #adminMaintenanceBtn{display:block;width:100%;margin:0;min-height:48px;
+    padding:11px 14px;border:3px solid #0b6e7a;border-radius:16px;
+    background:linear-gradient(180deg,#7fe3f2,#1fa8bd);color:#07333b;
+    font-family:Fredoka,sans-serif;font-weight:700;font-size:16px;
+    box-shadow:0 4px 0 rgba(7,51,59,.45);cursor:pointer}
+  #adminMaintenanceBtn:active{transform:translateY(2px);
+    box-shadow:0 2px 0 rgba(7,51,59,.45)}
+  #adminMaintenanceBtn[hidden],#adminMaintenanceNote[hidden]{
+    display:none!important}
+  .admin-maint-note{margin:2px 2px 0;font-size:12.5px;font-weight:800;
+    line-height:1.4;color:#cfe3f5;text-align:center}
+  @media (orientation:landscape) and (max-height:560px){
+    .maint-card{width:min(760px,97vw);display:grid;
+      grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+      column-gap:20px;align-items:center;text-align:left}
+    .maint-preview-bar,.maint-admin-bar{grid-column:1/3}
+    .maint-art{width:100%}
+    .maint-actions{justify-content:flex-start}
+    .maint-card p{margin:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .maint-card,.maint-muse,.maint-sign,.maint-wing-wave,
+    .maint-eyes,.maint-snow,.maint-cone-light{animation:none!important}
+  }
+
+  /* --- Batería: pausas y efectos caros --- */
+  /* Con una ventana abierta, la sala de detrás no se anima:
+     el aspecto es el mismo y el móvil descansa. El editor de
+     escenas no entra aquí: editando la sala se ve viva. */
+  body.perf-pause-room #world *,
+  body.perf-pause-room #world *::before,
+  body.perf-pause-room #world *::after{
+    animation-play-state:paused!important}
+  body.maintenance-on #game *,
+  body.maintenance-on #game *::before,
+  body.maintenance-on #game *::after,
+  body.maintenance-on #entry *,
+  body.maintenance-on #entry *::before,
+  body.maintenance-on #entry *::after{
+    animation-play-state:paused!important}
+  @media (pointer:coarse){
+    /* Cristal esmerilado y brillos que repintan sin parar:
+       mismo aspecto, sin el coste por fotograma en el móvil */
+    .phone-widget,.game-hud span{
+      backdrop-filter:none;-webkit-backdrop-filter:none}
+    #aurora i{filter:blur(9px)}
+    .furniture.game-sign svg{animation:none;
+      filter:drop-shadow(0 0 7px rgba(255,181,46,.75))
+        drop-shadow(0 3px 3px rgba(23,63,95,.28))}
+    .furniture,.mem-card{will-change:auto}
+    .scene-obj svg{filter:drop-shadow(0 4px 4px rgba(23,63,95,.24))}
+  }
 </style>
 </head>
 <body>
+
+<!-- ==========================================================
+     ✨ PANTALLA «EN MANTENIMIENTO» — INTERRUPTOR PARA TODOS
+     Para que TODOS vean a Muse con el cartel mientras
+     actualizamos: cambia PIO_MAINTENANCE a true (justo debajo,
+     en el script) y sube la página a GitHub.
+     Para volver al juego normal: ponlo otra vez en false y
+     sube de nuevo. El botón del modo admin solo enseña una
+     vista previa en tu dispositivo; no afecta a nadie más.
+     ========================================================== -->
+<div id="maintenanceScreen" role="dialog" aria-modal="true"
+     aria-labelledby="maintenanceTitle" hidden>
+  <div class="maint-card">
+    <p class="maint-preview-bar" id="maintenancePreviewBar" hidden>
+      👀 Vista previa admin · así lo verán los pollitos</p>
+    <p class="maint-admin-bar" id="maintenanceAdminBar" hidden>
+      🛡️ Admin · está activado en el código: lo ven todos</p>
+    <div class="maint-art" aria-hidden="true">
+      <svg viewBox="0 0 380 292" role="img"
+           aria-label="Muse, el pollito de la Plaza con su corona, sujetando un cartel de En mantenimiento">
+        <!-- colinas y pinos -->
+        <ellipse cx="70" cy="262" rx="120" ry="34" fill="#dff3ff"/>
+        <ellipse cx="322" cy="266" rx="110" ry="32" fill="#eaf5ff"/>
+        <g fill="#1f7a4d" stroke="#14532d" stroke-width="3" stroke-linejoin="round">
+          <path d="M34 238 L52 188 L70 238 Z"/>
+          <path d="M26 252 L52 206 L78 252 Z"/>
+          <path d="M316 240 L332 196 L348 240 Z"/>
+          <path d="M308 254 L332 214 L356 254 Z"/>
+        </g>
+        <path d="M52 188 L44 206 L60 206 Z" fill="#ffffff"/>
+        <path d="M332 196 L325 211 L339 211 Z" fill="#ffffff"/>
+        <!-- nieve cayendo -->
+        <g fill="#ffffff">
+          <circle class="maint-snow" cx="66" cy="52" r="4"/>
+          <circle class="maint-snow s2" cx="128" cy="30" r="3.2"/>
+          <circle class="maint-snow s3" cx="300" cy="42" r="3.8"/>
+          <circle class="maint-snow s2" cx="342" cy="86" r="3"/>
+          <circle class="maint-snow" cx="238" cy="22" r="2.8"/>
+        </g>
+        <!-- suelo de nieve -->
+        <ellipse cx="190" cy="268" rx="168" ry="24" fill="#ffffff"/>
+        <ellipse cx="190" cy="262" rx="150" ry="19" fill="#f4fbff"/>
+        <!-- cono de obra -->
+        <g stroke-linejoin="round">
+          <path d="M306 266 L322 218 L338 266 Z" fill="#f28c28"
+                stroke="#b95d08" stroke-width="3.5"/>
+          <path d="M314 242 L330 242 L334 254 L310 254 Z" fill="#ffffff"/>
+          <circle class="maint-cone-light" cx="322" cy="214" r="6"
+                  fill="#ffd93b" stroke="#a86e04" stroke-width="2.5"/>
+          <rect x="300" y="264" width="44" height="8" rx="4"
+                fill="#d96f06" stroke="#b95d08" stroke-width="3"/>
+        </g>
+        <!-- caja de herramientas -->
+        <g stroke-linejoin="round">
+          <rect x="224" y="242" width="58" height="30" rx="7" fill="#e63946"
+                stroke="#a31f30" stroke-width="3.5"/>
+          <path d="M238 242 q15 -16 30 0" fill="none" stroke="#a31f30"
+                stroke-width="5" stroke-linecap="round"/>
+          <rect x="246" y="252" width="14" height="10" rx="3" fill="#ffd93b"
+                stroke="#a86e04" stroke-width="2.5"/>
+        </g>
+        <!-- Muse: alas de ángel y anillo de luz, tras el cartel -->
+        <g class="maint-muse">
+          <g transform="translate(12 52) scale(1.62)">
+            <ellipse cx="60" cy="130" rx="44" ry="7" fill="rgba(245,185,33,.38)"/>
+            <ellipse cx="60" cy="130" rx="30" ry="4.6" fill="rgba(23,63,95,.20)"/>
+            <g transform="translate(60 84) scale(.84 .92) translate(-60 -84)">
+            <ellipse cx="44" cy="88" rx="17" ry="7.5" transform="rotate(-38 44 88)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="33" cy="91" rx="17" ry="7.5" transform="rotate(-29 33 91)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="22" cy="94" rx="17" ry="7.5" transform="rotate(-20 22 94)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="11" cy="97" rx="17" ry="7.5" transform="rotate(-11 11 97)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="45.0" cy="72" rx="15.5" ry="7" transform="rotate(-18 45.0 72)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="34.5" cy="68" rx="15.5" ry="7" transform="rotate(-8 34.5 68)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="24.0" cy="64" rx="15.5" ry="7" transform="rotate(2 24.0 64)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="13.5" cy="60" rx="15.5" ry="7" transform="rotate(12 13.5 60)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <path d="M56 78 C42 44 16 30 4 38 C10 52 26 62 42 68 C50 71 55 74 56 78 Z" fill="#eef6ff" stroke="#173f5f" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M48 66 C34 50 20 42 10 42" fill="none" stroke="#bcd9f2" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="76" cy="88" rx="17" ry="7.5" transform="rotate(38 76 88)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="87" cy="91" rx="17" ry="7.5" transform="rotate(29 87 91)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="98" cy="94" rx="17" ry="7.5" transform="rotate(20 98 94)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="109" cy="97" rx="17" ry="7.5" transform="rotate(11 109 97)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="75.0" cy="72" rx="15.5" ry="7" transform="rotate(18 75.0 72)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="85.5" cy="68" rx="15.5" ry="7" transform="rotate(8 85.5 68)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="96.0" cy="64" rx="15.5" ry="7" transform="rotate(-2 96.0 64)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <ellipse cx="106.5" cy="60" rx="15.5" ry="7" transform="rotate(-12 106.5 60)" fill="#ffffff" stroke="#173f5f" stroke-width="3"/>
+            <path d="M64 78 C78 44 104 30 116 38 C110 52 94 62 78 68 C70 71 65 74 64 78 Z" fill="#eef6ff" stroke="#173f5f" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M72 66 C86 50 100 42 110 42" fill="none" stroke="#bcd9f2" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </g>
+        </g>
+        <!-- cartel de madera -->
+        <g class="maint-sign">
+          <rect x="196" y="150" width="13" height="112" rx="5"
+                fill="#8a5a2b" stroke="#6e4a22" stroke-width="3.5"/>
+          <rect x="150" y="52" width="208" height="108" rx="16"
+                fill="#b07a42" stroke="#6e4a22" stroke-width="5"/>
+          <path d="M150 88 H358 M150 124 H358" stroke="#8a5a2b"
+                stroke-width="3" opacity=".65"/>
+          <rect x="162" y="63" width="184" height="86" rx="12"
+                fill="#fff8e6" stroke="#6e4a22" stroke-width="3"/>
+          <circle cx="174" cy="75" r="4" fill="#8a5a2b"/>
+          <circle cx="334" cy="75" r="4" fill="#8a5a2b"/>
+          <circle cx="174" cy="137" r="4" fill="#8a5a2b"/>
+          <circle cx="334" cy="137" r="4" fill="#8a5a2b"/>
+          <text x="254" y="96" text-anchor="middle"
+                font-family="Fredoka, Nunito, sans-serif" font-weight="700"
+                font-size="25" letter-spacing="6" fill="#b01e4b">EN</text>
+          <text x="254" y="130" text-anchor="middle"
+                font-family="Fredoka, Nunito, sans-serif" font-weight="700"
+                font-size="24" fill="#173f5f"
+                textLength="172" lengthAdjust="spacingAndGlyphs">MANTENIMIENTO</text>
+        </g>
+        <!-- Muse, el pollito de la Plaza: plumas perla, corona,
+             traje de noche con pajarita dorada y zapatillas
+             doradas, como pasea por la Plaza central -->
+        <g class="maint-muse">
+          <!-- placa dorada con su nombre, como en la Plaza -->
+          <defs>
+            <linearGradient id="maintMuseTag" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f5b921"/>
+              <stop offset="1" stop-color="#ff8fab"/>
+            </linearGradient>
+          </defs>
+          <rect x="63" y="22" width="92" height="27" rx="13.5"
+                fill="url(#maintMuseTag)" stroke="#fff3b0" stroke-width="2.5"/>
+          <text x="109" y="41" text-anchor="middle"
+                font-family="Fredoka, Nunito, sans-serif" font-weight="700"
+                font-size="15.5" fill="#4a2b00">✨ Muse</text>
+          <g transform="translate(12 52) scale(1.62)">
+            <!-- mechón despeinado marca Pio -->
+            <g transform="translate(60 27) scale(.7) translate(-60 -27)">
+            <path d="M55 27 C46 19 43 9 47 2 C55 7 58 17 57.5 27 Z"
+                  fill="#cfc4b4" stroke="#173f5f" stroke-width="3"
+                  stroke-linejoin="round"/>
+            <path d="M65 27 C74 19 77 9 73 2 C65 7 62 17 62.5 27 Z"
+                  fill="#aa9d8c" stroke="#173f5f" stroke-width="3"
+                  stroke-linejoin="round"/>
+            </g>
+            <!-- cuerpo perla, redondo y regordete -->
+            <path d="M60 25 C86 25 99 48 98.5 78 C98 107 84 125 60 125
+                     C36 125 22 107 21.5 78 C21 48 34 25 60 25 Z"
+                  fill="#f2ece4" stroke="#173f5f" stroke-width="3.8"
+                  stroke-linejoin="round"/>
+            <path d="M79 33 C92 45 98.5 61 98.5 78 C98 103 88 119 73 124
+                     C85 112 90 95 89.5 75 C89 56 85.5 43 79 33 Z"
+                  fill="#d8cbb8" opacity=".5"/>
+            <path d="M41 27 C30 34 22.5 50 21.8 72 C21.4 92 27 108 38 118
+                     C29 104 26.5 88 27.5 68 C28.4 50 33 36 41 27 Z"
+                  fill="#ffffff" opacity=".55"/>
+            <ellipse cx="40" cy="48" rx="14" ry="23"
+                     transform="rotate(-17 40 48)" fill="#ffffff" opacity=".2"/>
+            <ellipse cx="60" cy="97" rx="25" ry="25" fill="#ffffff"/>
+            <!-- traje de noche con pajarita dorada -->
+            <path d="M34 69 Q60 80 86 69 L90.5 103 Q89 117 60 118.5
+                     Q31 117 29.5 103 Z" fill="#1d3557" stroke="#173f5f"
+                  stroke-width="3.4" stroke-linejoin="round"/>
+            <path d="M30.5 104 Q60 114 89.5 104 L89 111 Q60 120 31 111 Z"
+                  fill="#12233c"/>
+            <path d="M45.5 69.5 Q60 78 74.5 69.5 L65.5 99.5 Q60 102 54.5 99.5 Z"
+                  fill="#ffffff" stroke="#173f5f" stroke-width="2.8"
+                  stroke-linejoin="round"/>
+            <path d="M47 70 L38 82 L50 88 L55 75 Z M73 70 L82 82 L70 88 L65 75 Z"
+                  fill="#12233c" stroke="#173f5f" stroke-width="2.6"
+                  stroke-linejoin="round"/>
+            <polygon points="60,80.5 49.5,75.5 49.5,85.5" fill="#ffd93b"
+                     stroke="#173f5f" stroke-width="2.4" stroke-linejoin="round"/>
+            <polygon points="60,80.5 70.5,75.5 70.5,85.5" fill="#ffd93b"
+                     stroke="#173f5f" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="60" cy="80.5" r="3.2" fill="#d9a50a"
+                    stroke="#173f5f" stroke-width="2.2"/>
+            <path d="M77 88 l8 -3.2 v7 h-8 Z" fill="#ff8fab"
+                  stroke="#173f5f" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="60" cy="106" r="2.3" fill="#ffd93b"/>
+            <circle cx="60" cy="112.5" r="2.3" fill="#ffd93b"/>
+            <!-- correas doradas de las alas de ángel -->
+            <path d="M36 66 Q33.5 88 38 104 M84 66 Q86.5 88 82 104" fill="none"
+                  stroke="#f2c14e" stroke-width="4.2" stroke-linecap="round"/>
+            <!-- aleta izquierda saludando -->
+            <g transform="rotate(118 32 62)">
+              <g class="maint-wing-wave">
+                <path d="M31 58 C16 64 7 84 10.5 106 C12 115.5 20.5 116 25.5 107
+                         C33 93 35.5 72 34.5 61 C34.2 58.4 32.6 57.3 31 58 Z"
+                      fill="#cfc4b4" stroke="#173f5f" stroke-width="3.6"
+                      stroke-linejoin="round"/>
+                <path d="M28 65 C19 73 15 89 17.5 102 C18.5 107.5 22.5 107.5
+                         25.5 101 C30 90 31.5 76 30.5 65 Z"
+                      fill="#aa9d8c" opacity=".38"/>
+                <path d="M30 61 C19 67 12.5 82 14 99" fill="none"
+                      stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"
+                      opacity=".5"/>
+                <path d="M17 82 Q22 90 27 88 M19 94 Q23.5 101 28 99.5"
+                      fill="none" stroke="#aa9d8c" stroke-width="2.6"
+                      stroke-linecap="round" opacity=".8"/>
+              </g>
+            </g>
+            <!-- aleta derecha sujetando el poste del cartel -->
+            <path d="M84 59 C99 60 111 70 117 81 C120.5 87.5 115 94 107.5 92
+                     C96 89 86.5 78 83.5 67 C83 62.5 83.2 59.4 84 59 Z"
+                  fill="#cfc4b4" stroke="#173f5f" stroke-width="3.6"
+                  stroke-linejoin="round"/>
+            <path d="M90 65 C100 68 108 76 112 84" fill="none"
+                  stroke="#ffffff" stroke-width="3" stroke-linecap="round"
+                  opacity=".45"/>
+            <path d="M96 80 Q103 85 110 85" fill="none" stroke="#aa9d8c"
+                  stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+            <!-- deditos de pluma cerrados sobre el poste -->
+            <ellipse cx="117.5" cy="85" rx="7.5" ry="5.4" fill="#cfc4b4"
+                     stroke="#173f5f" stroke-width="3"/>
+            <path d="M112 82.5 Q117.5 80 123 82.5 M111.5 87 Q117 84.8 122.5 87"
+                  fill="none" stroke="#aa9d8c" stroke-width="2.2"
+                  stroke-linecap="round"/>
+            <!-- mangas del traje sobre los hombros -->
+            <path d="M36.5 56 C30 54.5 23.5 59.5 22.5 67.5 C26.5 72.5 33 72
+                     35.8 67 C38 62.8 38.3 58.2 36.5 56 Z" fill="#1d3557"
+                  stroke="#173f5f" stroke-width="3.1" stroke-linejoin="round"/>
+            <path d="M83.5 56 C90 54.5 96.5 59.5 97.5 67.5 C93.5 72.5 87 72
+                     84.2 67 C82 62.8 81.7 58.2 83.5 56 Z" fill="#1d3557"
+                  stroke="#173f5f" stroke-width="3.1" stroke-linejoin="round"/>
+            <!-- patitas con zapatillas doradas -->
+            <rect x="35" y="112" width="10" height="11" rx="4" fill="#f28c28"/>
+            <rect x="75" y="112" width="10" height="11" rx="4" fill="#f28c28"/>
+            <g stroke="#173f5f" stroke-width="3.2" stroke-linejoin="round">
+              <path d="M23.5 126 Q23.5 115 40 115 Q56.5 115 56.5 126
+                       Q56.5 133 40 133 Q23.5 133 23.5 126 Z" fill="#f7b731"/>
+              <path d="M63.5 126 Q63.5 115 80 115 Q96.5 115 96.5 126
+                       Q96.5 133 80 133 Q63.5 133 63.5 126 Z" fill="#f7b731"/>
+            </g>
+            <path d="M24 128.5 Q40 132.5 56 128.5 L56 130 Q54 133.5 40 133.5
+                     Q26 133.5 24 130 Z" fill="#ffffff"/>
+            <path d="M64 128.5 Q80 132.5 96 128.5 L96 130 Q94 133.5 80 133.5
+                     Q66 133.5 64 130 Z" fill="#ffffff"/>
+            <ellipse cx="40" cy="121" rx="9" ry="4.6" fill="#fff3b0" opacity=".9"/>
+            <ellipse cx="80" cy="121" rx="9" ry="4.6" fill="#fff3b0" opacity=".9"/>
+            <path d="M40 118.5 l1.7 3.4 3.8.6 -2.7 2.7.6 3.8 -3.4-1.8 -3.4 1.8
+                     .6-3.8 -2.7-2.7 3.8-.6 Z" fill="#ffffff"
+                  stroke="#d98e04" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M80 118.5 l1.7 3.4 3.8.6 -2.7 2.7.6 3.8 -3.4-1.8 -3.4 1.8
+                     .6-3.8 -2.7-2.7 3.8-.6 Z" fill="#ffffff"
+                  stroke="#d98e04" stroke-width="1.6" stroke-linejoin="round"/>
+            <!-- cara: ojos grandes, mofletes y pico pequeñito -->
+            <ellipse cx="36" cy="66" rx="6.6" ry="4.2" fill="#ff9db8" opacity=".5"/>
+            <ellipse cx="84" cy="66" rx="6.6" ry="4.2" fill="#ff9db8" opacity=".5"/>
+            <g class="maint-eyes">
+              <ellipse cx="46" cy="51" rx="11" ry="14" fill="#ffffff"
+                       stroke="#173f5f" stroke-width="3"/>
+              <ellipse cx="74" cy="51" rx="11" ry="14" fill="#ffffff"
+                       stroke="#173f5f" stroke-width="3"/>
+              <circle cx="47.5" cy="54.5" r="5.6" fill="#173f5f"/>
+              <circle cx="75.5" cy="54.5" r="5.6" fill="#173f5f"/>
+              <circle cx="49.5" cy="51.8" r="2.1" fill="#ffffff"/>
+              <circle cx="77.5" cy="51.8" r="2.1" fill="#ffffff"/>
+              <circle cx="44.2" cy="58.6" r="1.15" fill="#ffffff" opacity=".85"/>
+              <circle cx="72.2" cy="58.6" r="1.15" fill="#ffffff" opacity=".85"/>
+            </g>
+            <path d="M50 66 Q60 61.5 70 66 Q68 76 60 78 Q52 76 50 66 Z"
+                  fill="#f59e0b" stroke="#173f5f" stroke-width="3.2"
+                  stroke-linejoin="round"/>
+            <path d="M53.5 70.5 Q60 73.5 66.5 70.5" fill="none" stroke="#c96a12"
+                  stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="54.5" cy="67.5" rx="4.2" ry="2"
+                     transform="rotate(-14 54.5 67.5)" fill="#ffe1a8" opacity=".9"/>
+            <!-- corona real de Muse -->
+            <g transform="translate(0 -5)">
+            <polygon points="33,46 33,17 47,31 60,12 73,31 87,17 87,46"
+                     fill="#ffd93b" stroke="#173f5f" stroke-width="3.5"
+                     stroke-linejoin="round"/>
+            <rect x="33" y="40" width="54" height="9" rx="4" fill="#f5b921"
+                  stroke="#173f5f" stroke-width="3"/>
+            <circle cx="45" cy="35" r="4.4" fill="#e63946"
+                    stroke="#173f5f" stroke-width="2.4"/>
+            <circle cx="60" cy="30" r="5" fill="#2b84d8"
+                    stroke="#173f5f" stroke-width="2.4"/>
+            <circle cx="75" cy="35" r="4.4" fill="#2a9d8f"
+                    stroke="#173f5f" stroke-width="2.4"/>
+            </g>
+            <!-- destellos de Muse -->
+            <path d="M6 30 l2.2 5.8 5.8 2.2 -5.8 2.2 -2.2 5.8 -2.2-5.8
+                     -5.8-2.2 5.8-2.2 Z" fill="#ffd93b" stroke="#d98e04"
+                  stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M112 18 l1.8 4.7 4.7 1.8 -4.7 1.8 -1.8 4.7 -1.8-4.7
+                     -4.7-1.8 4.7-1.8 Z" fill="#ff8fab" stroke="#c2185b"
+                  stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="16" cy="52" r="2.6" fill="#5db2f0"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="maint-text">
+      <span class="maint-pill">🛠️ Actualización en curso</span>
+      <h2 id="maintenanceTitle">En mantenimiento</h2>
+      <p>Estamos puliendo la isla para que vuelva mejor que nunca.
+         Tu pollito y tu partida están a salvo: vuelve en un ratito. ✨</p>
+      <p id="maintenanceMsg" hidden></p>
+      <div class="maint-actions">
+        <button class="maint-btn" id="maintenanceRetryBtn" type="button">
+          🔄 Volver a intentarlo</button>
+        <button class="maint-btn blue" id="maintenanceCloseBtn" type="button" hidden>
+          Cerrar vista previa</button>
+        <button class="maint-btn blue" id="maintenanceEnterBtn" type="button" hidden>
+          🛡️ Entrar igualmente (admin)</button>
+      </div>
+      <p class="maint-version">Pio Island · v3.2.0</p>
+    </div>
+  </div>
+</div>
+<script>
+  /* ✨ INTERRUPTOR DE MANTENIMIENTO PARA TODOS:
+     true  = al subir la página, todos ven «En mantenimiento».
+     false = juego normal para todos (así está ahora).
+     Mensaje opcional para el cartel, ej.: "Volvemos a las 18:00". */
+  window.PIO_MAINTENANCE = true;
+  window.PIO_MAINTENANCE_MSG = "";
+  (function () {
+    if (window.PIO_MAINTENANCE !== true) return;
+    var el = document.getElementById("maintenanceScreen");
+    if (el) { el.hidden = false; el.classList.add("show"); }
+    document.body.classList.add("maintenance-on");
+    var msg = document.getElementById("maintenanceMsg");
+    if (msg && window.PIO_MAINTENANCE_MSG) {
+      msg.textContent = window.PIO_MAINTENANCE_MSG;
+      msg.hidden = false;
+    }
+  })();
+</script>
 
 <div id="game" aria-hidden="true" inert>
   <div id="topbar">
@@ -8361,6 +8868,8 @@
             <div class="admin-actions">
               <button id="adminBoatBtn" type="button" hidden>⛵ Llamar al barco al Muelle</button>
               <button id="adminLevelBtn" type="button" hidden>⭐ Subir de nivel +1</button>
+              <button id="adminMaintenanceBtn" type="button" hidden>✨ Ver «En mantenimiento»</button>
+              <p class="admin-maint-note" id="adminMaintenanceNote" hidden>Solo vista previa en tu dispositivo. Para que lo vean todos, se activa en el código al publicar.</p>
             </div>
             <button id="adminOffBtn" type="button" hidden>Desactivar modo admin</button>
             <p id="adminMsg" role="status" aria-live="polite"></p>
@@ -9244,6 +9753,43 @@ var store = {
   set: function (k, v) { try { localStorage.setItem("pollitos-" + k, JSON.stringify(v)); } catch (e) {} }
 };
 
+/* ---------- Batería y calor (v3.2.0) ----------
+   Sin cambiar el aspecto: en el móvil se limitan fotogramas
+   y partículas, con una ventana abierta la sala de detrás
+   se actualiza despacio y sin animaciones CSS, y al ocultar
+   la pestaña todo se pausa (Phaser duerme y la música no
+   programa notas). Lo que se ve jugando es lo de siempre. */
+var perfMobileCache = null;
+function perfMobile() {
+  if (perfMobileCache === null) {
+    try {
+      perfMobileCache =
+        window.matchMedia("(pointer: coarse)").matches ||
+        window.innerWidth <= 820;
+    } catch (e) { perfMobileCache = window.innerWidth <= 820; }
+  }
+  return perfMobileCache;
+}
+window.addEventListener("resize", function () {
+  perfMobileCache = null;
+}, { passive: true });
+function perfParticleScale() { return perfMobile() ? 0.55 : 1; }
+var perfWindowOpen = false, perfWindowCheckAt = 0;
+function perfRefreshWindowState(force) {
+  var now = performance.now();
+  if (!force && now - perfWindowCheckAt < 240) return perfWindowOpen;
+  perfWindowCheckAt = now;
+  /* El editor de escenas no cuenta: editando, la sala se ve */
+  var open = !!document.querySelector(
+    ".modal-wrap.show,#help.show,#shop.show,#topMenu.show," +
+    "#maintenanceScreen.show");
+  if (open !== perfWindowOpen) {
+    perfWindowOpen = open;
+    document.body.classList.toggle("perf-pause-room", open);
+  }
+  return open;
+}
+
 /* ---------- Versión y novedades ----------
    El número de versión se ve en la entrada y en el menú, y el
    registro de cambios cuenta qué trae cada versión: así siempre
@@ -9272,8 +9818,11 @@ var CHANGELOG = [
   { version: "3.2.0", date: "25 de diciembre de 2026", name: VERSION_NAME, items: [
     ["🎨 Editor de escenas", "Solo con el modo admin activo, en tu PioMóvil aparece la app Editor: toca y arrastra cualquier cosa de la sala —objetos, textura del suelo, edificios, fondo, cielo y decoración—, cambia su tamaño y su giro, y añade objetos, caminos, edificios y decoración nuevos. Se guarda en tu dispositivo y puedes restablecer un elemento, una sala o todo cuando quieras."],
     ["🪑 Sentarse con patitas", "Al sentarte se ven las plantas de las patitas hacia delante, lisas y balanceándose, con el cuerpo erguido y sin aplastar: en el suelo y en sillas, sofás y bancos. Los bancos, sofás y puffs que pongas con el editor también sirven para sentarse."],
+    ["🪧 Carteles y respawns editables", "En el editor admin también puedes mover, girar, escalar y cambiar el texto de los carteles de lugares tocándolos y arrastrándolos: ENTRA, SALIR, los destinos laterales e inferiores (← TIOVIVO, TIENDAS →, PISTA HIELO ↓ y los de cada sala), el nombre de la sala y los carteles de juegos. También mover los puntos de respawn de entradas y salidas de cada sala: aparecen marcados en el suelo mientras editas y tu pollito llegará allí al entrar o salir. Mientras editas, tu pollito se queda quieto: los toques solo editan. Y fuera las dos líneas que se veían entre la pared y el suelo en las salas interiores."],
     ["✨ Isla más viva", "Pollitos con más detalle de plumas y el mechón y las aletas con vida en reposo; las nubes derivan, el sol gira despacito y los banderines se mecen en cada sala."],
-    ["🐣 Tu pollito, permanente", "Al volver entras con tu pollito tal cual lo dejaste, sin volver a elegir color ni accesorios: la creación es solo la primera vez. La gorra, el lazo, la bufanda y las gafas de sol ya no son gratis al crear: están siempre en la tienda, más baratos que el resto de su tipo, y si ya tenías partida los conservas."]
+    ["🐣 Tu pollito, permanente", "Al volver entras con tu pollito tal cual lo dejaste, sin volver a elegir color ni accesorios: la creación es solo la primera vez. La gorra, el lazo, la bufanda y las gafas de sol ya no son gratis al crear: están siempre en la tienda, más baratos que el resto de su tipo, y si ya tenías partida los conservas."],
+    ["✨ En mantenimiento", "Cuando estemos actualizando la isla, al entrar verás a Muse, el pollito de la Plaza, sujetando su cartel de «En mantenimiento». Tu pollito y tu partida quedan a salvo: en cuanto terminemos, el juego vuelve como siempre."],
+    ["🔋 Menos batería y menos calor", "La isla se ve igual, pero gasta menos: con una ventana abierta la sala de detrás se pausa, al ocultar la pestaña todo duerme, y en el móvil los efectos y los minijuegos van a un ritmo más ligero sin perder fluidez al moverte."]
   ] },
   { version: "3.1.0", date: "23 de diciembre de 2026", name: "¡Phaser en los minijuegos y los casos!", items: [
     ["🎮 Minijuegos con Phaser", "Los once minijuegos se ven y se mueven como nunca: pesca, carrera, atrapa el maíz y desciende se dibujan con Phaser, y el resto gana partículas, focos, estelas, confeti y textos flotantes. Reglas, premios y récords, igual que siempre."],
@@ -12954,7 +13503,9 @@ function clockHands(cx, cy, r) {
     '<circle cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + n1(r * 0.1) + '" fill="#ffd93b" stroke="' + INK + '" stroke-width="2"/>';
 }
 function updateClockHands() {
-  if (!entered) return;
+  /* Sin mirar la sala (pestaña oculta o ventana abierta) el
+     reloj no se redibuja: al volver se pone al día solo */
+  if (!entered || document.hidden || perfRefreshWindowState()) return;
   var now = new Date();
   var sec = now.getSeconds(), min = now.getMinutes() + sec / 60;
   var hour = (now.getHours() % 12) + min / 60;
@@ -12970,12 +13521,31 @@ setInterval(updateClockHands, 1000);
    que se puede entrar y «← SALIR» en las puertas de salida de
    los interiores. Mismo estilo en toda la isla, con un brillo
    suave que pulsa (se apaga con «sin animaciones»). */
-function entraSign(cx, cy, label, bg) {
+/* Carteles de lugares editables en el editor admin: cada uno
+   lleva su clave estable (sign:...) y su retoque —mover, girar,
+   escalar y texto— se guarda con el resto de la escena de la
+   sala, solo en este dispositivo y solo activo con admin. */
+function sceneSignText(key, label) {
+  if (!key || typeof sceneZoneData !== "function") return label;
+  var d = sceneZoneData(currentSceneryZone);
+  var t = d && d.signTexts ? d.signTexts[key] : "";
+  return t ? String(t) : label;
+}
+function sceneSignTransformAttr(key, cx, cy) {
+  if (!key || typeof sceneTransformFor !== "function") return "";
+  var t = sceneTransformFor(currentSceneryZone, key);
+  return t ? ' transform="' + sceneSvgTransformValue(t, cx, cy) + '"' : "";
+}
+function entraSign(cx, cy, label, bg, key) {
   var g = roomGeom, fs = clamp(g.chickW * 0.31, 12, 21);
+  label = sceneSignText(key, label);
   var w = fs * (label.length * 0.62 + 1.5), h = fs * 1.5;
   var bs = backSpan(g);
   cx = clamp(cx, bs.l + w / 2 + 2, bs.r - w / 2 - 2);
-  return '<g class="entra-sign"><rect x="' + n1(cx - w / 2 + 2) + '" y="' +
+  return '<g class="entra-sign"' + (key
+    ? ' data-scene-sign="' + key + '" data-cx="' + n1(cx) +
+      '" data-cy="' + n1(cy) + '"' + sceneSignTransformAttr(key, cx, cy)
+    : "") + '>' + '<rect x="' + n1(cx - w / 2 + 2) + '" y="' +
     n1(cy - h / 2 + 4) + '" width="' + n1(w) + '" height="' + n1(h) +
     '" rx="' + n1(h / 2) + '" fill="rgba(23,45,66,.34)"/>' +
     '<rect class="entra-pill" x="' + n1(cx - w / 2) + '" y="' + n1(cy - h / 2) +
@@ -12986,7 +13556,7 @@ function entraSign(cx, cy, label, bg) {
     '" fill="rgba(255,255,255,.22)"/>' +
     '<text x="' + n1(cx) + '" y="' + n1(cy + fs * 0.36) + '" text-anchor="middle" ' +
     'font-family="Fredoka,sans-serif" font-weight="700" letter-spacing=".8" font-size="' + n1(fs) +
-    '" fill="#ffffff">' + label + '</text></g>';
+    '" fill="#ffffff">' + escapeHtml(label) + '</text></g>';
 }
 /* Dónde va la puerta de salida de un interior: dentro del
    tramo trasero, apoyada en el borde del suelo, con sitio
@@ -13033,7 +13603,7 @@ function exitDoorSVG(x, w, base, color) {
     '" stroke="' + INK + '" stroke-width="2.4"/>' +
     '<circle cx="' + n1(x + w * 0.8) + '" cy="' + n1(top + h * 0.58) + '" r="4.2" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
     '<circle cx="' + n1(x + w * 0.8 - 1.4) + '" cy="' + n1(top + h * 0.58 - 1.4) + '" r="1.5" fill="#fff3b0"/></g>' +
-    entraSign(x + w / 2, top - clamp(g.chickW * 0.26, 10.5, 18) * 0.95, "← SALIR", "#155aab");
+    entraSign(x + w / 2, top - clamp(g.chickW * 0.26, 10.5, 18) * 0.95, "← SALIR", "#155aab", "sign:salir");
 }
 
 /* Edificios de la isla (v2.26.0): 3D pulido y suave, de
@@ -13266,7 +13836,15 @@ function building(x, w, top, base, wall, roof, sign, signBg, door, enterable) {
         n1(lx) + ',' + n1(ly - cw * 0.17) + ' ' + n1(lx + cw * 0.085) + ',' +
         n1(ly - cw * 0.09) + '" fill="#5b4a2a"/>';
     }).join("") +
-    /* Letrero: placa con degradado, filete interior y tornillos */
+    /* Letrero: placa con degradado, filete interior y tornillos.
+       Grupo editable en el editor admin (mover y texto). */
+    '<g data-scene-sign="sign:nombre-' +
+      sceneBuildingKey(sign).slice("building:".length) +
+      '" data-cx="' + n1(x + w / 2) + '" data-cy="' +
+      n1(signY + signH / 2) + '"' +
+      sceneSignTransformAttr("sign:nombre-" +
+        sceneBuildingKey(sign).slice("building:".length),
+        x + w / 2, signY + signH / 2) + '>' +
     '<rect x="' + n1(signX + 3) + '" y="' + n1(signY + 4) + '" width="' + n1(signW) +
       '" height="' + n1(signH) + '" rx="' + n1(fs * 0.34) +
       '" fill="rgba(35,63,86,.3)"/>' +
@@ -13283,12 +13861,14 @@ function building(x, w, top, base, wall, roof, sign, signBg, door, enterable) {
     '<text x="' + n1(x + w / 2) + '" y="' + n1(signY + fs * 1.2) +
       '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" ' +
       'letter-spacing="1.2" font-size="' + n1(fs * 0.94) + '" fill="rgba(23,45,66,.45)">' +
-      sign + '</text>' +
+      escapeHtml(sceneSignText("sign:nombre-" +
+        sceneBuildingKey(sign).slice("building:".length), sign)) + '</text>' +
     '<text x="' + n1(x + w / 2) + '" y="' + n1(signY + fs * 1.14) +
       '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" ' +
       'letter-spacing="1.2" font-size="' + n1(fs * 0.94) + '" fill="#ffffff">' +
-      sign + '</text>' +
-    (enterable ? entraSign(x + w / 2, base - doorH * 0.66, "ENTRA ↓", signBg) : "") + '</g>';
+      escapeHtml(sceneSignText("sign:nombre-" +
+        sceneBuildingKey(sign).slice("building:".length), sign)) + '</text></g>' +
+    (enterable ? entraSign(x + w / 2, base - doorH * 0.66, "ENTRA ↓", signBg, "sign:entra-" + sceneBuildingKey(sign).slice("building:".length)) : "") + '</g>';
 }
 function sceneryPlaza() {
   var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT, DFH = DH - FT;
@@ -13440,7 +14020,7 @@ function sceneryBiblioteca() {
     '<path d="M' + n1(dx + dw / 2) + ' ' + n1(dTop + dw * 0.51) + ' V' + n1(dTop + dw * 0.93) + ' M' + n1(dx + dw * 0.29) + ' ' + n1(dTop + dw * 0.72) +
     ' H' + n1(dx + dw * 0.71) + '" stroke="' + INK + '" stroke-width="2.6"/>' +
     '<circle cx="' + n1(dx + dw * 0.82) + '" cy="' + n1(dBase - (dBase - dTop) * 0.38) + '" r="4.4" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.2"/>' +
-    '</g>' + entraSign(dx + dw / 2, dTop - clamp(g.chickW * 0.26, 10.5, 18) * 0.95, "← SALIR", "#155aab");
+    '</g>' + entraSign(dx + dw / 2, dTop - clamp(g.chickW * 0.26, 10.5, 18) * 0.95, "← SALIR", "#155aab", "sign:salir");
   /* Estanterías llenas de libros de colores */
   var bookCols = ["#e63946", "#2b84d8", "#4caf2e", "#ffd93b", "#ff5d8f", "#9b72cf", "#2a9d8f", "#f28c28"];
   function shelfUnit(x, w, seed) {
@@ -13905,7 +14485,7 @@ function sceneryParque() {
       '<ellipse cx="' + n1(fx2) + '" cy="' + n1(FT - FH * 0.015) + '" rx="7" ry="4" fill="#ffffff"/>';
   }
   s += "<!--iso-->";
-  s += entraSign(W * 0.52, FT - DH * 0.052, "↑ BOSQUE", "#1f6e4a");
+  s += entraSign(W * 0.52, FT - DH * 0.052, "↑ BOSQUE", "#1f6e4a", "sign:destino-bosque-up");
   /* Estanque helado para pescar, con agujero en el hielo */
   var pc = roomPoint(0.26, 0.7), prx = W * 0.215, pry = DFH * 0.3;
   /* Igual que la meta de la Plaza: restar el desplazamiento de la
@@ -14167,7 +14747,7 @@ function sceneryFaro() {
       '" r="' + n1(pw3 * 0.52) + '" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.4"/>';
   });
   /* Cartelito en la puerta: dentro también hay faro */
-  s += entraSign(lx, lBase - DH * 0.155, "ENTRA ↓", "#e63946");
+  s += entraSign(lx, lBase - DH * 0.155, "ENTRA ↓", "#e63946", "sign:entra-faro");
   var fs2 = clamp(Math.min(W, DH) * 0.034, 11, 24);
   s += '<rect x="' + n1(W * 0.62 - fs2 * 3.4) + '" y="' + n1(FT - fs2 * 1.9) + '" width="' + n1(fs2 * 6.8) +
     '" height="' + n1(fs2 * 1.55) + '" rx="' + n1(fs2 * 0.5) + '" fill="#155aab" stroke="' + INK + '" stroke-width="3.4"/>' +
@@ -14270,7 +14850,7 @@ function sceneryFaroInterior() {
     '" stroke="#4a2c14" stroke-width="3.4"/>' +
     '<circle cx="' + n1(dx1 - W * 0.018) + '" cy="' + n1((dy0 + dy1) / 2) +
     '" r="' + n1(Math.min(W, DH) * 0.014) + '" fill="#ffd93b" stroke="' + INK + '" stroke-width="2.8"/>';
-  s += entraSign((dx0 + dx1) / 2, dy0 - clamp(g.chickW * 0.26, 10.5, 18) * 0.95, "← SALIR", "#155aab");
+  s += entraSign((dx0 + dx1) / 2, dy0 - clamp(g.chickW * 0.26, 10.5, 18) * 0.95, "← SALIR", "#155aab", "sign:salir");
   /* Mapa del farero y lucecitas */
   s += '<rect x="' + n1(W * 0.225 + 6) + '" y="' + n1(DH * 0.43 + 8) +
     '" width="' + n1(W * 0.105) + '" height="' + n1(DH * 0.16) +
@@ -14964,7 +15544,7 @@ function sceneryJardin() {
     '<rect x="' + n1(dg.x - 8) + '" y="' + n1(base) + '" width="' + n1(dg.w + 16) +
     '" height="10" rx="5" fill="#c9b58c" stroke="' + INK + '" stroke-width="2.8"/>' +
     entraSign(dg.cx, dg.top - clamp(g.chickW * 0.26, 10.5, 18) * 0.95,
-      "DENTRO ↓", "#2c7a1e");
+      "DENTRO ↓", "#2c7a1e", "sign:entra-nido");
   /* Césped continuo; el suelo isométrico va en su capa */
   s += '<rect x="0" y="' + n1(FT) + '" width="' + W + '" height="' + FH +
     '" fill="#57b86e"/><!--iso-->';
@@ -15184,7 +15764,7 @@ function sceneryBosque() {
     s += '<ellipse cx="' + n1(bsx) + '" cy="' + n1(bsy) + '" rx="' + n1(W * (0.026 + bst * 0.005)) + '" ry="' + n1(DFH * 0.03) +
       '" fill="#d5c29c" stroke="#bfa87e" stroke-width="2.6"/>';
   }
-  s += entraSign(W * 0.64, FT + FH * 0.9, "↓ PARQUE", "#1f6e4a");
+  s += entraSign(W * 0.64, FT + FH * 0.9, "↓ PARQUE", "#1f6e4a", "sign:destino-parque-down");
   /* Luciérnagas / destellos entre los pinos */
   for (var ff = 0; ff < 12; ff++) {
     var fx4 = W * (0.06 + ((ff * 37) % 88) / 100), fy4 = FT * (0.35 + ((ff * 53) % 55) / 100);
@@ -15465,13 +16045,18 @@ function nestDoorSVG(style, W, FT, DH) {
   var signW = Math.max(dw * 1.24, fs * 7.8),
       signCx = clamp(cx, backSpan(roomGeom).l + signW / 2 + 3,
         backSpan(roomGeom).r - signW / 2 - 3);
-  s += '<g class="exit-guide"><rect x="' + n1(signCx - signW / 2 + 4) + '" y="' + n1(y0 - fs * 2.15 + 5) +
+  s += '<g class="exit-guide" data-scene-sign="sign:salir-plaza" data-cx="' +
+    n1(signCx) + '" data-cy="' + n1(y0 - fs * 1.3) + '"' +
+    sceneSignTransformAttr("sign:salir-plaza", signCx, y0 - fs * 1.3) +
+    '><rect x="' + n1(signCx - signW / 2 + 4) + '" y="' + n1(y0 - fs * 2.15 + 5) +
     '" width="' + n1(signW) + '" height="' + n1(fs * 1.7) + '" rx="' +
     n1(fs * 0.55) + '" fill="rgba(23,63,95,.3)"/>' +
     '<rect x="' + n1(signCx - signW / 2) + '" y="' + n1(y0 - fs * 2.15) + '" width="' + n1(signW) +
     '" height="' + n1(fs * 1.7) + '" rx="' + n1(fs * 0.55) + '" fill="#fff8e6" stroke="' + INK + '" stroke-width="3"/>' +
     '<text x="' + n1(signCx) + '" y="' + n1(y0 - fs * 0.92) + '" text-anchor="middle" font-family="Fredoka,sans-serif" ' +
-    'font-weight="800" font-size="' + n1(fs) + '" fill="#173f5f">SALIR → Plaza</text></g>';
+    'font-weight="800" font-size="' + n1(fs) + '" fill="#173f5f">' +
+    escapeHtml(sceneSignText("sign:salir-plaza", "SALIR → Plaza")) +
+    '</text></g>';
   return s;
 }
 /* ---------- Nidos DE LUJO con relieve jugable 👑 ----------
@@ -16160,9 +16745,14 @@ function seaBackdrop(id) {
   });
   return s;
 }
-function woodSign(cx, baseY, label, fs) {
+function woodSign(cx, baseY, label, fs, key) {
+  label = key ? sceneSignText(key, label) : label;
   var w = fs * (label.length * 0.68 + 1.6), h = fs * 1.7;
-  return '<rect x="' + n1(cx - 4) + '" y="' + n1(baseY - fs * 2.6) + '" width="8" height="' +
+  var cy = baseY - fs * 2.6 - h / 2;
+  return (key ? '<g data-scene-sign="' + key + '" data-cx="' + n1(cx) +
+      '" data-cy="' + n1(cy) + '"' +
+      sceneSignTransformAttr(key, cx, cy) + '>' : "") +
+    '<rect x="' + n1(cx - 4) + '" y="' + n1(baseY - fs * 2.6) + '" width="8" height="' +
     n1(fs * 2.6) + '" rx="4" fill="#8a5a2b" stroke="' + INK + '" stroke-width="2.8"/>' +
     '<rect x="' + n1(cx - w / 2) + '" y="' + n1(baseY - fs * 2.6 - h) + '" width="' + n1(w) +
     '" height="' + n1(h) + '" rx="' + n1(h * 0.32) + '" fill="#a06a35" stroke="' + INK +
@@ -16171,7 +16761,8 @@ function woodSign(cx, baseY, label, fs) {
     n1(cx + w / 2 - 5) + '" stroke="rgba(84,55,15,.5)" stroke-width="2.6"/>' +
     '<text x="' + n1(cx) + '" y="' + n1(baseY - fs * 2.6 - h / 2 + fs * 0.36) +
     '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="800" font-size="' +
-    n1(fs) + '" fill="#fff8e6">' + label + '</text>';
+    n1(fs) + '" fill="#fff8e6">' + escapeHtml(label) + '</text>' +
+    (key ? '</g>' : "");
 }
 function sceneryPlaya() {
   var g = roomGeom, W = g.w, H = g.h, DH = g.dh || H, FT = g.floorTop, FH = H - FT;
@@ -16207,7 +16798,7 @@ function sceneryPlaya() {
     '<text x="' + n1((kx0 + kx1) / 2) + '" y="' + n1(kTop - DH * 0.078) +
     '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="800" font-size="' +
     n1(kfs) + '" fill="#b01e4b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">HELADOS 🍦</text>';
-  s += woodSign(W * 0.67, FT + 8, "LA PLAYA", clamp(g.chickW * 0.3, 12, 20));
+  s += woodSign(W * 0.67, FT + 8, "LA PLAYA", clamp(g.chickW * 0.3, 12, 20), "sign:nombre-playa");
   s += "<!--iso-->";
   /* El mar a la derecha, como en una playa de verdad, y sin
      cortarse: sigue hasta el borde del escenario y hasta
@@ -16293,7 +16884,7 @@ function sceneryPlaya() {
       n1(bwB.y + (bwC.y - bwB.y) * bf) +
       '" stroke="rgba(84,55,15,.55)" stroke-width="3"/>';
   }
-  s += woodSign(W * 0.29, H - 6, "MUELLE ↓", clamp(g.chickW * 0.28, 11.5, 19));
+  s += woodSign(W * 0.29, H - 6, "MUELLE ↓", clamp(g.chickW * 0.28, 11.5, 19), "sign:destino-muelle-down");
   /* Toallas de colores y pelota sobre la arena */
   [[0.55, 0.6, "#ff7aa2", -14], [0.14, 0.88, "#2b9fd8", 10]].forEach(function (tw) {
     var c = roomPoint(tw[0], tw[1]), twW = clamp(W * 0.13, 44, 92), twH = twW * 0.52;
@@ -16345,7 +16936,7 @@ function sceneryMuelle() {
   var span = backSpan(g);
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
   s += seaBackdrop("MU");
-  s += woodSign(W * 0.23, FT + 8, "EL MUELLE", clamp(g.chickW * 0.28, 11.5, 19));
+  s += woodSign(W * 0.23, FT + 8, "EL MUELLE", clamp(g.chickW * 0.28, 11.5, 19), "sign:nombre-muelle");
   if (boatActive()) {
     var boatCx = W * 0.51, boatBase = FT + 6;
     s += boatSVG(boatCx, boatBase, clamp(W * 0.37, 132, 345));
@@ -16358,7 +16949,7 @@ function sceneryMuelle() {
       '<path d="M' + n1(boatCx + W * 0.11) + ' ' + n1(boatBase - DH * 0.05) + ' Q' +
       n1(boatCx + W * 0.17) + ' ' + n1(FT + FH * 0.05) + ' ' + n1(boatCx + W * 0.2) + ' ' +
       n1(FT + FH * 0.12) + '" fill="none" stroke="#fff3d9" stroke-width="3.4" stroke-linecap="round"/>';
-    s += entraSign(boatCx, DH * 0.16, "OFERTAS ↓", "#b95d08");
+    s += entraSign(boatCx, DH * 0.16, "OFERTAS ↓", "#b95d08", "sign:ofertas");
   } else {
     var fs2 = clamp(g.chickW * 0.24, 10.5, 16);
     s += '<rect x="' + n1(W * 0.5 - 4) + '" y="' + n1(FT - DH * 0.13) + '" width="8" height="' +
@@ -16751,7 +17342,7 @@ function furnSwing() {
    sala ni a los pollitos. La zona tocable es más generosa que el
    dibujo (ver positionRoomButtons). */
 function furnSignpost(text, color, game, glyph) {
-  return function () {
+  var signFn = function () {
     var bw = Math.round(Math.min(104, Math.max(78, 56 + text.length * 5.4)));
     var bx = Math.round(60 - bw / 2);
     var fs = text.length <= 5 ? 16.5 : text.length <= 7 ? 13 : 12;
@@ -16779,6 +17370,8 @@ function furnSignpost(text, color, game, glyph) {
     }
     return s + "</svg>";
   };
+  signFn.signText = text;
+  return signFn;
 }
 /* Huerto de maíz del Parque: aquí se juega a Atrapa el maíz */
 function furnCornPatch() {
@@ -18317,7 +18910,7 @@ function isoFloorSVG(zoneId) {
   }
   for (var ag = -3; ag <= aCols + 3; ag++)
     out += line(ept(ag / aCols, 0), ept(ag / aCols, 1.18), pal.line, 2);
-  for (var ah = 0; ah <= aRows + 1; ah++)
+  for (var ah = indoor ? 1 : 0; ah <= aRows + 1; ah++)
     out += line(ept(-0.4, ah / aRows), ept(1.4, ah / aRows), pal.line, 2);
   /* Luz diagonal también fuera del cono, como la del pollito */
   out += poly([[0, A[1]], [W * 0.42, A[1]], [W * 0.16, H], [0, H]],
@@ -18325,13 +18918,8 @@ function isoFloorSVG(zoneId) {
     poly([[W * 0.78, B[1]], [W, B[1]], [W, H], [W * 0.88, H]],
       "rgba(23,63,95,.07)");
   out += "</g>";
-  if (indoor && !luxuryNestZone(zoneId)) {
-    /* Zócalo en sombra junto a la pared del fondo (en los
-       palacios no: dejaba una banda bajo la segunda planta) */
-    var bb = FH * 0.045;
-    out += poly([[A[0], A[1] - bb], [B[0], B[1] - bb],
-      [B[0], B[1]], [A[0], A[1]]], "rgba(60,38,18,.26)");
-  }
+  /* Sin banda de zócalo junto a la pared: su borde superior
+     era una línea horizontal más en los interiores. */
   /* Sombra de la plataforma y sus caras con grosor */
   out += poly([[D[0] + 8, D[1] + thick + 5], [C[0] + 8, C[1] + thick + 5],
       [C[0] + 18, C[1] + thick + 14], [D[0] + 18, D[1] + thick + 14]],
@@ -18354,9 +18942,19 @@ function isoFloorSVG(zoneId) {
         n1(thick * 0.34) + '" fill="#ffffff" opacity=".85"/>';
     }
   }
-  /* Cara superior con baldosas en rombo / tablas en diagonal */
-  out += poly([A, B, C, D], "url(#" + id + "T)",
-    'stroke="rgba(23,63,95,.4)" stroke-width="3" stroke-linejoin="round"');
+  /* Cara superior con baldosas en rombo / tablas en diagonal.
+     En interiores sin borde trasero: la pared se posa en el
+     suelo sin línea entre medias (solo quedan los bordes
+     laterales y el frontal de la plataforma). */
+  if (indoor) {
+    out += poly([A, B, C, D], "url(#" + id + "T)") +
+      line(A, D, "rgba(23,63,95,.4)", 3) +
+      line(D, C, "rgba(23,63,95,.4)", 3) +
+      line(C, B, "rgba(23,63,95,.4)", 3);
+  } else {
+    out += poly([A, B, C, D], "url(#" + id + "T)",
+      'stroke="rgba(23,63,95,.4)" stroke-width="3" stroke-linejoin="round"');
+  }
   out += '<g clip-path="url(#' + id + 'C)">';
   var cols = 8, rows = 6;
   for (var r = 0; r < rows; r++) {
@@ -18380,7 +18978,7 @@ function isoFloorSVG(zoneId) {
   }
   for (var gi = 0; gi <= cols; gi++)
     out += line(pt(gi / cols, 0), pt(gi / cols, 1), pal.line, 2);
-  for (var gj = 0; gj <= rows; gj++)
+  for (var gj = indoor ? 1 : 0; gj <= rows; gj++)
     out += line(pt(0, gj / rows), pt(1, gj / rows), pal.line, 2);
   /* Luz diagonal, como la del pollito: arriba a la izquierda */
   out += poly([A, pt(0.55, 0), pt(0.25, 1), D], "rgba(255,255,255,.10)") +
@@ -18870,11 +19468,8 @@ function interiorVolumeSVG(zoneId) {
     out += '<polygon points="' + pts([A, B,
         [B[0], B[1] + FH * 0.13], [A[0], A[1] + FH * 0.13]]) +
         '" fill="url(#' + id + 'B)"/>';
-    /* El filo de luz del zócalo, menos en el Refugio */
-    if (zoneId !== "refugio")
-      out += '<path d="M' + n1(A[0]) + " " + n1(A[1]) + " L" +
-        n1(B[0]) + " " + n1(B[1]) +
-        '" stroke="rgba(255,255,255,.55)" stroke-width="3.4" stroke-linecap="round"/>';
+    /* Sin filo de luz: era una de las dos líneas que se veían
+       entre la pared y el suelo en los interiores. */
   }
   /* Charco de luz sesgado en el plano del suelo y reflejo
      suave de la pared sobre la plataforma */
@@ -18960,18 +19555,11 @@ function roomDecorSVG(zoneId) {
       n1(c.x + rx * 0.7) + '" cy="' + n1(c.y + ry * 1.6) + '" rx="' + n1(rx * 0.55) +
       '" ry="' + n1(ry * 0.7) + '" fill="rgba(255,255,255,.4)"/>';
   }
-  if (indoor && !luxuryNestZone(zoneId)) {
-    /* Zocalo con filo de luz al pie de la pared. En los
-       palacios no: sus líneas cruzaban la segunda planta,
-       las escaleras y la puerta. */
-    var bsD = backSpan(g);
-    out += '<rect x="' + n1(bsD.l) + '" y="' + n1(FT - 11) + '" width="' +
-      n1(bsD.w) + '" height="11" fill="rgba(255,255,255,.32)"/>' +
-      '<path d="M' + n1(bsD.l) + ' ' + n1(FT - 11) + ' H' + n1(bsD.r) +
-      '" stroke="rgba(255,255,255,.65)" stroke-width="3"/>' +
-      '<path d="M' + n1(bsD.l) + ' ' + n1(FT) + ' H' + n1(bsD.r) +
-      '" stroke="rgba(60,38,18,.35)" stroke-width="3.4"/>';
-  } else if (!indoor && zoneId !== "playa" && zoneId !== "muelle") {
+  /* Sin zócalo de dos líneas al pie de la pared: en los
+     interiores se veían dos rayas horizontales entre la pared
+     y el suelo (captura de la Biblioteca). La sombra suave de
+     contacto de interiorVolumeSVG ya posa la pared. */
+  if (!indoor && zoneId !== "playa" && zoneId !== "muelle") {
     out += mound(W * 0.145, FT + 8, clamp(W * 0.04, 15, 44)) +
       mound(W * 0.855, FT + 8, clamp(W * 0.04, 15, 44));
   }
@@ -19228,8 +19816,8 @@ function roomDecorSVG(zoneId) {
     if (zoneId === "circuito" && ex.dir === "up") { sx = W * 0.745; sy = FT - DH * 0.115; }
     if (zoneId === "tiovivo" && ex.dir === "down") sx = W * 0.79;
     out += ex.dir === "up"
-      ? entraSign(sx, sy, "↑ " + short, col)
-      : entraSign(sx, sy, short + " ↓", col);
+      ? entraSign(sx, sy, "↑ " + short, col, "sign:destino-" + ex.to + "-up")
+      : entraSign(sx, sy, short + " ↓", col, "sign:destino-" + ex.to + "-down");
   });
   return out;
 }
@@ -19564,7 +20152,8 @@ function sceneTransformIsDefault(t) {
     Math.abs(t.s - 1) < 0.0005 && Math.abs(t.rot) < 0.05 && !t.flip);
 }
 function cleanSceneZone(raw) {
-  var out = { floor: "", sky: "", bg: "", objects: [], transforms: {} };
+  var out = { floor: "", sky: "", bg: "", objects: [], transforms: {},
+    signTexts: {}, respawns: {} };
   if (!raw || typeof raw !== "object") return out;
   if (sceneIdOk(SCENE_FLOORS, raw.floor)) out.floor = raw.floor;
   if (sceneIdOk(SCENE_SKIES, raw.sky)) out.sky = raw.sky;
@@ -19588,6 +20177,27 @@ function cleanSceneZone(raw) {
       if (!/^[a-z0-9:_-]{1,72}$/i.test(key)) return;
       var t = cleanSceneTransform(raw.transforms[key]);
       if (t) out.transforms[key] = t;
+    });
+  }
+  /* Texto de los carteles de lugares (sign:...) */
+  if (raw.signTexts && typeof raw.signTexts === "object") {
+    Object.keys(raw.signTexts).slice(0, 80).forEach(function (key) {
+      if (!/^sign:[a-z0-9:_-]{1,60}$/i.test(key)) return;
+      var txt = String(raw.signTexts[key] || "").trim().slice(0, 28);
+      if (txt) out.signTexts[key] = txt;
+    });
+  }
+  /* Respawns de entradas/salidas: "desde>hasta" -> {x,y} en
+     coordenadas de la sala de llegada (5..95, minY..94) */
+  if (raw.respawns && typeof raw.respawns === "object") {
+    Object.keys(raw.respawns).slice(0, 80).forEach(function (key) {
+      if (!/^[a-z]+>[a-z]+$/i.test(key)) return;
+      var r = raw.respawns[key];
+      if (!r || typeof r !== "object") return;
+      out.respawns[key] = {
+        x: clamp(Number(r.x) || 50, 5, 95),
+        y: clamp(Number(r.y) || 80, 50, 94)
+      };
     });
   }
   return out;
@@ -19617,7 +20227,9 @@ function saveSceneEditor() {
         delete d.transforms[key];
     });
     if (!d.floor && !d.sky && !d.bg && !d.objects.length &&
-        !Object.keys(d.transforms || {}).length)
+        !Object.keys(d.transforms || {}).length &&
+        !Object.keys(d.signTexts || {}).length &&
+        !Object.keys(d.respawns || {}).length)
       delete sceneEditorState.zones[z];
   });
   store.set("sceneEditor", sceneEditorState);
@@ -19632,6 +20244,10 @@ function ensureSceneZone(zoneId) {
     sceneEditorState.zones[zoneId] = cleanSceneZone(null);
   if (!sceneEditorState.zones[zoneId].transforms)
     sceneEditorState.zones[zoneId].transforms = {};
+  if (!sceneEditorState.zones[zoneId].signTexts)
+    sceneEditorState.zones[zoneId].signTexts = {};
+  if (!sceneEditorState.zones[zoneId].respawns)
+    sceneEditorState.zones[zoneId].respawns = {};
   return sceneEditorState.zones[zoneId];
 }
 function sceneTransformFor(zoneId, key) {
@@ -19926,6 +20542,222 @@ function sceneEditorSeatSpots() {
   return out;
 }
 
+/* ---------- Carteles y respawns editables (v3.2.0) ----------
+   Carteles de lugares: ENTRA/SALIR de puertas, destinos de
+   caminos y laterales, nombre de la sala, nombre de cada
+   edificio y carteles de juegos (estos últimos ya eran muebles
+   movibles; ahora se listan con su nombre en «Carteles»).
+   Respawns: dónde apareces al llegar a cada sala por cada
+   puerta, camino, borde lateral o viaje general (mapa). Se
+   guardan con la escena de la sala de llegada y solo mandan
+   con el modo admin activo, como el resto del editor. */
+var SCENE_DOOR_RESPAWNS = [
+  ["tiendas", "tienda", 11, 66], ["tiendas", "mascotasInt", 11, 66],
+  ["tienda", "tiendas", 14.5, 70], ["mascotasInt", "tiendas", 50, 70],
+  ["cafe", "tiendas", 85.5, 70], ["tiendas", "cafe", 13, 68],
+  ["plaza", "disco", 16, 66], ["disco", "plaza", 84, 70],
+  ["plaza", "biblioteca", 11, 66], ["biblioteca", "plaza", 16, 70],
+  ["montana", "refugio", 14, 68], ["refugio", "montana", 22, 70],
+  ["refugio", "agencia", 14, 68], ["agencia", "refugio", 74, 68],
+  ["faro", "faroInt", 16, 72], ["faroInt", "faro", 17.5, 70],
+  ["nido", "plaza", 50, 86], ["nido", "jardin", 58, 72],
+  ["jardin", "nido", 58, 68]
+];
+function sceneRespawnFor(from, to) {
+  var d = sceneZoneData(to);
+  if (!d || !d.respawns) return null;
+  return d.respawns[from + ">" + to] || null;
+}
+function sceneRespawnList(zoneId) {
+  var out = [], seen = {};
+  function push(from, kind, x, y) {
+    var key = from + ">" + zoneId;
+    if (seen[key]) return;
+    seen[key] = 1;
+    out.push({ key: key, from: from, kind: kind, x: x, y: y,
+      name: "📍 Llegada desde " +
+        (from === "mapa" ? "el mapa (viaje general)"
+          : (ZONE_LABEL[from] || from)) + " · " + kind });
+  }
+  SCENE_DOOR_RESPAWNS.forEach(function (r) {
+    if (r[1] === zoneId) push(r[0], "puerta", r[2], r[3]);
+  });
+  if (typeof PATH_EXITS !== "undefined")
+    Object.keys(PATH_EXITS).forEach(function (from) {
+      PATH_EXITS[from].forEach(function (ex) {
+        if (ex.to !== zoneId) return;
+        var minY = ZONES[zoneId].minY;
+        push(from, "camino", ex.spawn.x,
+          ex.spawn.y === null ? minY + 2 : ex.spawn.y);
+      });
+    });
+  if (typeof ZONES !== "undefined")
+    Object.keys(ZONES).forEach(function (from) {
+      var z = ZONES[from];
+      if (z.left === zoneId)
+        push(from, "borde izquierdo", 93.5,
+          ZONES[zoneId].minY + (94 - ZONES[zoneId].minY) / 2);
+      if (z.right === zoneId)
+        push(from, "borde derecho", 6.5,
+          ZONES[zoneId].minY + (94 - ZONES[zoneId].minY) / 2);
+    });
+  push("mapa", "general", 50, 86);
+  return out;
+}
+function sceneRespawnPoint(zoneId, key) {
+  var found = null;
+  sceneRespawnList(zoneId).forEach(function (r) {
+    if (r.key === key) found = r;
+  });
+  if (!found) return null;
+  var ov = sceneRespawnFor(found.from, zoneId);
+  return { key: key, from: found.from, kind: found.kind,
+    name: found.name, x: ov ? ov.x : found.x, y: ov ? ov.y : found.y,
+    defX: found.x, defY: found.y, edited: !!ov };
+}
+function sceneSignList(zoneId) {
+  var out = [{ key: "sign:zone", html: "#zoneSign",
+    name: "🪧 Cartel del lugar (nombre de la sala)",
+    text: (typeof ZONES !== "undefined" && ZONES[zoneId])
+      ? ZONES[zoneId].name : zoneId }];
+  (SCENE_BUILDINGS[zoneId] || []).forEach(function (b) {
+    var slug = b.key.slice("building:".length);
+    var label = b.name.replace(/^🏠 Edificio /, "");
+    out.push({ key: "sign:nombre-" + slug,
+      name: "🪧 Cartel " + label.toUpperCase(),
+      text: label.toUpperCase() });
+    out.push({ key: "sign:entra-" + slug,
+      name: "🪧 ENTRA · " + label, text: "ENTRA ↓" });
+  });
+  var interior = { cafe: 1, disco: 1, biblioteca: 1, tienda: 1,
+    mascotasInt: 1, faroInt: 1, refugio: 1, agencia: 1 };
+  if (interior[zoneId])
+    out.push({ key: "sign:salir", name: "🪧 SALIR (puerta)",
+      text: "← SALIR" });
+  if (zoneId === "faro")
+    out.push({ key: "sign:entra-faro", name: "🪧 ENTRA · Faro",
+      text: "ENTRA ↓" });
+  if (zoneId === "jardin")
+    out.push({ key: "sign:entra-nido", name: "🪧 DENTRO · Nido",
+      text: "DENTRO ↓" });
+  if (zoneId === "nido")
+    out.push({ key: "sign:salir-plaza", name: "🪧 SALIR → Plaza",
+      text: "SALIR → Plaza" });
+  if (zoneId === "muelle") {
+    out.push({ key: "sign:ofertas", name: "🪧 OFERTAS · Barco",
+      text: "OFERTAS ↓" });
+    out.push({ key: "sign:nombre-muelle", name: "🪧 Cartel EL MUELLE",
+      text: "EL MUELLE" });
+  }
+  if (zoneId === "playa")
+    out.push({ key: "sign:nombre-playa", name: "🪧 Cartel LA PLAYA",
+      text: "LA PLAYA" });
+  if (typeof PATH_EXITS !== "undefined")
+    (PATH_EXITS[zoneId] || []).forEach(function (ex) {
+      if (ex.dir !== "up" && ex.dir !== "down") return;
+      var short = { pista: "PISTA HIELO", circuito: "CARRERAS",
+        tiendas: "TIENDAS" }[ex.to] ||
+        (ZONE_LABEL[ex.to] || ex.to).toUpperCase();
+      out.push({ key: "sign:destino-" + ex.to + "-" + ex.dir,
+        name: "🪧 Destino " + short,
+        text: zoneId === "bosque" && ex.dir === "down"
+          ? "↓ " + short
+          : ex.dir === "up" ? "↑ " + short : short + " ↓" });
+    });
+  if (typeof ZONES !== "undefined" && ZONES[zoneId]) {
+    var z = ZONES[zoneId];
+    var lp = typeof pathExitFor === "function"
+      ? pathExitFor(zoneId, "left") : null;
+    var rp = typeof pathExitFor === "function"
+      ? pathExitFor(zoneId, "right") : null;
+    var leftTo = z.left || (lp && lp.to);
+    var rightTo = z.right || (rp && rp.to);
+    function sideShort(to) {
+      return { pista: "PISTA HIELO", circuito: "CARRERAS",
+        tiendas: "TIENDAS" }[to] ||
+        (ZONE_LABEL[to] || to).toUpperCase();
+    }
+    if (leftTo)
+      out.push({ key: "sign:lado-izquierda", html: "#exitSignLeft",
+        name: "🪧 Destino izquierda · " + sideShort(leftTo),
+        text: "← " + sideShort(leftTo) });
+    if (rightTo)
+      out.push({ key: "sign:lado-derecha", html: "#exitSignRight",
+        name: "🪧 Destino derecha · " + sideShort(rightTo),
+        text: sideShort(rightTo) + " →" });
+  }
+  return out;
+}
+function sceneSignDef(zoneId, key) {
+  var found = null;
+  sceneSignList(zoneId).forEach(function (sg) {
+    if (sg.key === key) found = sg;
+  });
+  return found;
+}
+/* Carteles HTML (nombre de la sala y destinos laterales):
+   mismo retoque que los dibujados, con transform CSS */
+function applySceneHtmlSigns(zoneId) {
+  if (!roomGeom) return;
+  [["#zoneSign", "sign:zone", "translateX(-50%)"],
+   ["#exitSignLeft", "sign:lado-izquierda", ""],
+   ["#exitSignRight", "sign:lado-derecha", ""]].forEach(function (cfg) {
+    var el = document.querySelector(cfg[0]);
+    if (!el) return;
+    var t = sceneTransformFor(zoneId, cfg[1]);
+    el.style.transformOrigin = "50% 50%";
+    el.style.transform = cfg[2] + (t
+      ? " translate(" + t.dx * roomGeom.w + "px," +
+        t.dy * roomGeom.h + "px) rotate(" + t.rot + "deg) scale(" +
+        ((t.flip ? -1 : 1) * t.s) + "," + t.s + ")"
+      : "");
+  });
+}
+function applySceneHtmlSignTexts(zoneId) {
+  [["#zoneSign", "sign:zone"],
+   ["#exitSignLeft", "sign:lado-izquierda"],
+   ["#exitSignRight", "sign:lado-derecha"]].forEach(function (cfg) {
+    var el = document.querySelector(cfg[0]);
+    if (!el) return;
+    if (el.dataset.sceneDefZone !== zoneId) {
+      el.dataset.sceneDef = el.textContent;
+      el.dataset.sceneDefZone = zoneId;
+    }
+    var d = sceneZoneData(zoneId);
+    var txt = d && d.signTexts ? d.signTexts[cfg[1]] : "";
+    el.textContent = txt || el.dataset.sceneDef || el.textContent;
+  });
+}
+/* Marcadores de respawn en el suelo, solo editando esta sala */
+function buildSceneRespawnMarkers() {
+  var stage = document.getElementById("stage");
+  if (!stage) return;
+  stage.querySelectorAll(".scene-respawn-marker")
+    .forEach(function (el) { el.remove(); });
+  if (typeof sceneEditorOpen === "undefined" || !sceneEditorOpen ||
+      !sceneEditorActive() || sceneEditorZone !== me.zone || !roomGeom)
+    return;
+  sceneRespawnList(me.zone).forEach(function (r) {
+    var pt = sceneRespawnPoint(me.zone, r.key);
+    var el = document.createElement("div");
+    el.className = "scene-respawn-marker" +
+      (sceneEditorSel === "respawn:" + r.key ? " selected" : "");
+    el.dataset.respawn = r.key;
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = "<b>📍 " + escapeHtml(r.from === "mapa"
+      ? "Mapa" : (ZONE_LABEL[r.from] || r.from)) + "</b><i></i>";
+    stage.appendChild(el);
+    positionSceneRespawnMarker(el, pt);
+  });
+}
+function positionSceneRespawnMarker(el, pt) {
+  if (!el || !pt || !roomGeom) return;
+  var p = roomProject(pt.x, pt.y, me.zone);
+  el.style.left = p.x + "px";
+  el.style.top = p.y + "px";
+  el.style.zIndex = String(88 + Math.round(clamp(pt.y, 0, 100) / 10));
+}
+
 /* ---------- Panel del editor ---------- */
 var sceneEditorOpen = false, sceneEditorZone = "plaza",
   sceneEditorTab = "mover", sceneEditorSel = "", sceneDrag = null,
@@ -20048,11 +20880,15 @@ function sceneEditorTargets(zoneId) {
   (SCENE_BUILDINGS[zoneId] || []).forEach(function (b) {
     out.push({ sel: "transform:" + b.key, name: b.name, group: "Edificios" });
   });
+  sceneSignList(zoneId).forEach(function (sg) {
+    out.push({ sel: "transform:" + sg.key, name: sg.name,
+      group: "Carteles de lugares" });
+  });
   var counts = {};
-  function pushFurn(key, name) {
+  function pushFurn(key, name, group) {
     counts[name] = (counts[name] || 0) + 1;
     out.push({ sel: "transform:" + key, name: name,
-      group: "Objetos que ya trae la sala", countKey: name });
+      group: group || "Objetos que ya trae la sala", countKey: name });
   }
   if (zoneId === "nido") {
     currentNestData().placed.forEach(function (pl, idx) {
@@ -20071,8 +20907,21 @@ function sceneEditorTargets(zoneId) {
   } else {
     (FURNITURE_BY_ZONE[zoneId] || []).forEach(function (f, idx) {
       var kind = (f.svg && f.svg.name) || "";
-      pushFurn(sceneFurnitureKey(idx, f),
-        SCENE_FURN_LABELS[kind] || "Cartel");
+      var signText = f.svg && f.svg.signText;
+      var isSign = !!signText || f.cls === "game-sign" ||
+        kind === "furnMemorySign" || kind === "furnDanceSign" ||
+        kind === "furnCornPatch" || kind === "furnBookStand";
+      if (isSign) {
+        var signName = signText ? "🪧 Cartel " + signText
+          : kind === "furnCornPatch" ? "🪧 Cartel MAÍZ"
+          : kind === "furnBookStand" ? "🪧 Cartel CUENTOS"
+          : "🪧 " + (SCENE_FURN_LABELS[kind] || "Cartel");
+        pushFurn(sceneFurnitureKey(idx, f), signName,
+          "Carteles de lugares");
+      } else {
+        pushFurn(sceneFurnitureKey(idx, f),
+          SCENE_FURN_LABELS[kind] || "Objeto");
+      }
     });
   }
   var seen = {};
@@ -20082,6 +20931,10 @@ function sceneEditorTargets(zoneId) {
       t.name += " " + seen[t.countKey];
     }
     delete t.countKey;
+  });
+  sceneRespawnList(zoneId).forEach(function (r) {
+    out.push({ sel: "respawn:" + r.key, name: r.name,
+      group: "Respawns (llegadas a esta sala)" });
   });
   var d = sceneZoneData(zoneId);
   if (d) d.objects.forEach(function (obj) {
@@ -20117,7 +20970,16 @@ function sceneSelectedElement() {
   if (sceneEditorSel.indexOf("added:") === 0)
     return document.querySelector('.scene-obj[data-scene-obj="' +
       sceneEditorSel.slice("added:".length) + '"]');
+  if (sceneEditorSel.indexOf("respawn:") === 0)
+    return document.querySelector('.scene-respawn-marker[data-respawn="' +
+      sceneEditorSel.slice("respawn:".length) + '"]');
   var key = sceneEditorSel.slice("transform:".length);
+  if (key.indexOf("sign:") === 0) {
+    var def = sceneSignDef(sceneEditorZone, key);
+    if (def && def.html) return document.querySelector(def.html);
+    return document.querySelector('#scenery [data-scene-sign="' +
+      key + '"]');
+  }
   if (key.indexOf("layer:") === 0)
     return document.querySelector('#scenery [data-scene-layer="' +
       key.slice("layer:".length) + '"]');
@@ -20165,6 +21027,8 @@ function refreshSceneSelectionVisuals() {
   if (el && el.classList.contains("scene-obj")) el.classList.add("selected");
   if (el && el.classList.contains("furniture"))
     el.classList.add("scene-selected");
+  if (typeof buildSceneRespawnMarkers === "function")
+    buildSceneRespawnMarkers();
   updateSceneSelectionBox();
 }
 function selectSceneTarget(sel, render) {
@@ -20175,6 +21039,13 @@ function selectSceneTarget(sel, render) {
 }
 function applySceneSelectionLive() {
   if (sceneEditorZone !== me.zone || !roomGeom) return;
+  if (sceneEditorSel.indexOf("respawn:") === 0) {
+    var pt = sceneRespawnPoint(me.zone,
+      sceneEditorSel.slice("respawn:".length));
+    positionSceneRespawnMarker(sceneSelectedElement(), pt);
+    updateSceneSelectionBox();
+    return;
+  }
   var obj = sceneSelectedObject();
   if (obj) {
     var objEl = sceneSelectedElement();
@@ -20192,6 +21063,13 @@ function applySceneSelectionLive() {
       el.setAttribute("transform", sceneSvgTransformValue(t, c.x, c.y));
     } else el.removeAttribute("transform");
     if (key === "layer:sky") applySceneSky(me.zone);
+  } else if (key.indexOf("sign:") === 0 && el) {
+    var sdef = sceneSignDef(sceneEditorZone, key);
+    if (sdef && sdef.html) applySceneHtmlSigns(me.zone);
+    else if (t) el.setAttribute("transform", sceneSvgTransformValue(t,
+      Number(el.dataset.cx) || roomGeom.w / 2,
+      Number(el.dataset.cy) || roomGeom.h / 2));
+    else el.removeAttribute("transform");
   } else if (key.indexOf("building:") === 0 && el) {
     if (t) el.setAttribute("transform", sceneSvgTransformValue(t,
       Number(el.dataset.cx) || roomGeom.w / 2,
@@ -20235,6 +21113,75 @@ function renderSceneSelectionControls(body) {
   }
   edBtn("◀", function () { cycleSceneSel(-1); }, "", "Elemento anterior");
   edBtn("▶", function () { cycleSceneSel(1); }, "", "Elemento siguiente");
+  if (sceneEditorSel.indexOf("respawn:") === 0) {
+    var rkey = sceneEditorSel.slice("respawn:".length);
+    var rpt = sceneRespawnPoint(sceneEditorZone, rkey);
+    var rhelp = document.createElement("p");
+    rhelp.className = "scene-ed-help";
+    rhelp.textContent = "Arrastra el marcador 📍 en el suelo o usa las " +
+      "flechas. Al entrar o salir por ahí, tu pollito aparecerá en " +
+      "ese punto (solo con admin, en tu dispositivo).";
+    box.appendChild(rhelp);
+    function moveRespawn(dx, dy) {
+      var cur = sceneRespawnPoint(sceneEditorZone, rkey);
+      if (!cur) return;
+      var minY = (typeof ZONES !== "undefined" &&
+        ZONES[sceneEditorZone]) ? ZONES[sceneEditorZone].minY : 56;
+      var d = ensureSceneZone(sceneEditorZone);
+      d.respawns[rkey] = {
+        x: clamp(cur.x + dx, 5, 95),
+        y: clamp(cur.y + dy, minY, 94)
+      };
+      saveSceneEditor();
+      buildSceneRespawnMarkers();
+      applySceneSelectionLive();
+    }
+    var rnudge = document.createElement("span");
+    rnudge.className = "scene-ed-nudge";
+    [["←", -2, 0, "Respawn a la izquierda"],
+     ["↑", 0, -2, "Respawn hacia el fondo"],
+     ["↓", 0, 2, "Respawn hacia delante"],
+     ["→", 2, 0, "Respawn a la derecha"]].forEach(function (n) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "scene-ed-btn plain";
+      b.textContent = n[0];
+      b.setAttribute("aria-label", n[3]);
+      b.addEventListener("click", function () {
+        moveRespawn(n[1], n[2]);
+        sfx("pop");
+      });
+      rnudge.appendChild(b);
+    });
+    box.appendChild(rnudge);
+    edBtn("🐣 Probar llegada", function () {
+      var cur = sceneRespawnPoint(sceneEditorZone, rkey);
+      if (!cur || sceneEditorZone !== me.zone) {
+        sceneEditorMsg("Ve a " +
+          (ZONE_LABEL[sceneEditorZone] || sceneEditorZone) +
+          " para probar esta llegada.");
+        return;
+      }
+      me.x = cur.x; me.y = cur.y; me.tx = cur.x; me.ty = cur.y;
+      me.sitting = false; me.seatTarget = null;
+      clampToZone(me);
+      netSendPresence();
+      sceneEditorMsg("Ahí aparecerás al llegar. 🐣");
+      sfx("pop");
+    });
+    edBtn("↩️ Restablecer respawn", function () {
+      var d = ensureSceneZone(sceneEditorZone);
+      delete d.respawns[rkey];
+      saveSceneEditor();
+      buildSceneRespawnMarkers();
+      applySceneSelectionLive();
+      renderSceneEditor();
+      sceneEditorMsg("Respawn restablecido. ✨");
+      sfx("pop");
+    });
+    body.appendChild(box);
+    return box;
+  }
   function slider(label, min, max, step, value, format, onInput) {
     var lab = document.createElement("label");
     var name = document.createElement("span");
@@ -20280,6 +21227,39 @@ function renderSceneSelectionControls(body) {
     applySceneSelectionLive();
     sfx("pop");
   });
+  if (!obj && sceneEditorSel.indexOf("transform:sign:") === 0) {
+    var signKey = sceneEditorSel.slice("transform:".length);
+    var signDef = sceneSignDef(sceneEditorZone, signKey);
+    if (signDef) {
+      var textRow = document.createElement("label");
+      textRow.className = "scene-ed-sign-text";
+      var textName = document.createElement("span");
+      textName.textContent = "Texto";
+      var textInput = document.createElement("input");
+      textInput.type = "text";
+      textInput.maxLength = 28;
+      textInput.setAttribute("aria-label", "Texto del cartel");
+      var curData = sceneZoneData(sceneEditorZone);
+      textInput.value = (curData && curData.signTexts &&
+        curData.signTexts[signKey]) || signDef.text || "";
+      textInput.addEventListener("change", function () {
+        var d = ensureSceneZone(sceneEditorZone);
+        var val = textInput.value.trim().slice(0, 28);
+        if (!val || val === signDef.text) delete d.signTexts[signKey];
+        else d.signTexts[signKey] = val;
+        saveSceneEditor();
+        refreshSceneRoom();
+        if (sceneEditorZone === me.zone)
+          applySceneHtmlSignTexts(me.zone);
+        renderSceneEditor();
+        sceneEditorMsg("Cartel actualizado. 🪧");
+        sfx("pop");
+      });
+      textRow.appendChild(textName);
+      textRow.appendChild(textInput);
+      box.appendChild(textRow);
+    }
+  }
   var nudge = document.createElement("span");
   nudge.className = "scene-ed-nudge";
   [["←", -1, 0, "Mover a la izquierda"], ["↑", 0, -1, "Mover arriba"],
@@ -20311,7 +21291,9 @@ function renderSceneSelectionControls(body) {
       obj.s = 1; obj.rot = 0; obj.flip = false;
     } else {
       var d = ensureSceneZone(sceneEditorZone);
-      delete d.transforms[sceneEditorSel.slice("transform:".length)];
+      var resetKey = sceneEditorSel.slice("transform:".length);
+      delete d.transforms[resetKey];
+      if (d.signTexts) delete d.signTexts[resetKey];
     }
     saveSceneEditor();
     refreshSceneRoom();
@@ -20380,13 +21362,15 @@ function renderSceneMover(body) {
     sceneListToggle(body, "☰ Elegir otra pieza");
     if (!sceneEdListOpen) return selBox;
   }
-  sceneHelp(body, "Toca una pieza en la sala y arrástrala, o elígela aquí. Solo cambia el dibujo en tu dispositivo.");
+  sceneHelp(body, "Toca una pieza, un cartel 🪧 o un marcador de respawn 📍 en la sala y arrástralo, o elígelo aquí. Solo cambia tu dispositivo, con admin.");
   sceneSectionTitle(body, "Al tocar la sala, elegir");
   var filters = document.createElement("div");
   filters.className = "scene-ed-chip-grid";
-  [["todo", "✨ Todo"], ["sky", "🌤️ Cielo"], ["backdrop", "🖼️ Fondo"],
-   ["floor", "🧱 Suelo"], ["decor", "🌸 Decoración"],
-   ["building", "🏠 Edificios"], ["furniture", "🪑 Objetos"]]
+  [["todo", "✨ Todo"], ["signs", "🪧 Carteles"],
+   ["respawn", "📍 Respawns"], ["sky", "🌤️ Cielo"],
+   ["backdrop", "🖼️ Fondo"], ["floor", "🧱 Suelo"],
+   ["decor", "🌸 Decoración"], ["building", "🏠 Edificios"],
+   ["furniture", "🪑 Objetos"]]
   .forEach(function (f) {
     filters.appendChild(sceneChip(f[1], sceneEditorFilter === f[0],
       function () {
@@ -20566,12 +21550,29 @@ function renderSceneEditor(scrollMode) {
       Math.max(0, body.scrollHeight - body.clientHeight));
   });
 }
+function stopMeForSceneEditor() {
+  me.tx = me.x; me.ty = me.y;
+  me.vel = 0; me.vx = 0; me.vy = 0; me.walking = false;
+  me._route = null; me.drinkTarget = null;
+  if (!me.sitting) me.seatTarget = null;
+  edgeExit = null; pathExit = null; doorWalk = null;
+  if (typeof keys !== "undefined")
+    keys.left = keys.right = keys.up = keys.down = false;
+  if (typeof kbActive !== "undefined") kbActive = false;
+  if (typeof carouselRide !== "undefined" && carouselRide.active &&
+      typeof stopCarouselRide === "function") stopCarouselRide(false);
+  hideDestMarker(true);
+}
 function openSceneEditor() {
   if (!sceneEditorActive()) {
     syncSceneEditorAccess();
     return;
   }
   sceneEditorOpen = true;
+  /* Editando, tu pollito se queda quieto: ni destino anterior,
+     ni salida por el borde, ni puerta, ni teclado lo mueven.
+     Los toques y arrastres solo editan. */
+  stopMeForSceneEditor();
   sceneEditorZone = me.zone;
   sceneEditorTab = "mover";
   sceneEditorFilter = "todo";
@@ -20642,6 +21643,32 @@ function sceneNearestSelection(tapX, tapY) {
     });
   return best;
 }
+/* Cartel bajo el dedo, por geometría: los laterales
+   (← TIOVIVO, TIENDAS →), los inferiores/superiores de destino
+   (PISTA HIELO ↓…), ENTRA/SALIR y el nombre de la sala se
+   agarran tocándolos, con un margen de dedo alrededor. */
+function sceneSignAtPoint(clientX, clientY) {
+  var pad = 14, best = "", bestArea = Infinity;
+  function consider(el, sel) {
+    if (!el || el.style.display === "none") return;
+    var r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    if (clientX < r.left - pad || clientX > r.right + pad ||
+        clientY < r.top - pad || clientY > r.bottom + pad) return;
+    var area = r.width * r.height;
+    if (area < bestArea) { bestArea = area; best = sel; }
+  }
+  document.querySelectorAll("#scenery [data-scene-sign]")
+    .forEach(function (el) {
+      consider(el, "transform:" + el.dataset.sceneSign);
+    });
+  consider(document.getElementById("zoneSign"), "transform:sign:zone");
+  consider(document.getElementById("exitSignLeft"),
+    "transform:sign:lado-izquierda");
+  consider(document.getElementById("exitSignRight"),
+    "transform:sign:lado-derecha");
+  return best;
+}
 function sceneHitTarget(e, tapX, tapY) {
   var filter = sceneEditorTab === "mover" ? sceneEditorFilter : "todo";
   if (filter === "sky" || filter === "backdrop" ||
@@ -20649,10 +21676,20 @@ function sceneHitTarget(e, tapX, tapY) {
     return "transform:layer:" + filter;
   var stack = document.elementsFromPoint
     ? document.elementsFromPoint(e.clientX, e.clientY) : [e.target];
-  var added = "", furn = "", building = "", decor = false,
-    floor = false, backdrop = false, sky = false;
+  var added = "", furn = "", building = "", sign = "", respawn = "",
+    decor = false, floor = false, backdrop = false, sky = false;
   stack.forEach(function (el) {
     if (!el || !el.closest) return;
+    var markerEl = el.closest(".scene-respawn-marker");
+    if (markerEl && !respawn) respawn = "respawn:" + markerEl.dataset.respawn;
+    var signEl = el.closest("[data-scene-sign]");
+    if (signEl && !sign) sign = "transform:" + signEl.dataset.sceneSign;
+    if (!sign && el.closest && el.closest("#zoneSign"))
+      sign = "transform:sign:zone";
+    if (!sign && el.closest && el.closest("#exitSignLeft"))
+      sign = "transform:sign:lado-izquierda";
+    if (!sign && el.closest && el.closest("#exitSignRight"))
+      sign = "transform:sign:lado-derecha";
     var objEl = el.closest(".scene-obj");
     if (objEl && !added) added = "added:" + objEl.dataset.sceneObj;
     var furnEl = el.closest(".furniture[data-scene-furn]");
@@ -20669,6 +21706,8 @@ function sceneHitTarget(e, tapX, tapY) {
       else if (layer === "sky") sky = true;
     }
   });
+  var geoSign = sceneSignAtPoint(e.clientX, e.clientY);
+  if (geoSign) sign = geoSign;
   if (filter === "building") {
     if (building) return building;
     var buildings = sceneEditorTargets(sceneEditorZone).filter(function (t) {
@@ -20679,6 +21718,23 @@ function sceneHitTarget(e, tapX, tapY) {
   if (filter === "furniture")
     return added || furn || sceneNearestSelection(tapX, tapY) ||
       "transform:layer:backdrop";
+  if (filter === "signs") {
+    if (sign) return sign;
+    var signTargets = sceneEditorTargets(sceneEditorZone).filter(
+      function (t) { return t.group === "Carteles de lugares"; });
+    return furn && signTargets.some(function (t) { return t.sel === furn; })
+      ? furn : (signTargets.length ? signTargets[0].sel
+        : "transform:layer:backdrop");
+  }
+  if (filter === "respawn") {
+    if (respawn) return respawn;
+    var respTargets = sceneEditorTargets(sceneEditorZone).filter(
+      function (t) { return t.sel.indexOf("respawn:") === 0; });
+    return respTargets.length ? respTargets[0].sel
+      : "transform:layer:floor";
+  }
+  if (respawn) return respawn;
+  if (sign) return sign;
   if (added) return added;
   if (furn) return furn;
   if (building) return building;
@@ -20716,7 +21772,13 @@ function sceneEditorTap(e, tapX, tapY) {
   sceneEditorSel = sel;
   sceneEdListOpen = false;
   var obj = sceneSelectedObject();
-  if (obj) {
+  if (sel.indexOf("respawn:") === 0) {
+    var rpt = sceneRespawnPoint(me.zone, sel.slice("respawn:".length));
+    var ruv = roomInverse(tapX, tapY);
+    sceneDrag = { sel: sel, moved: false, respawn: true,
+      startX: ruv.x, startY: ruv.y,
+      origX: rpt ? rpt.x : 50, origY: rpt ? rpt.y : 80 };
+  } else if (obj) {
     var uv = roomInverse(tapX, tapY);
     sceneDrag = { sel: sel, moved: false, startU: uv.u, startV: uv.v,
       origU: obj.u, origV: obj.v };
@@ -20736,7 +21798,16 @@ window.addEventListener("pointermove", function (e) {
   if (!stage) return;
   var rect = stage.getBoundingClientRect();
   var obj = sceneSelectedObject();
-  if (obj && sceneDrag.sel === sceneEditorSel) {
+  if (sceneDrag.respawn && sceneDrag.sel === sceneEditorSel) {
+    var ruv2 = roomInverse(e.clientX - rect.left,
+      e.clientY - rect.top);
+    var rd = ensureSceneZone(me.zone);
+    rd.respawns[sceneDrag.sel.slice("respawn:".length)] = {
+      x: clamp(sceneDrag.origX + ruv2.x - sceneDrag.startX, 5, 95),
+      y: clamp(sceneDrag.origY + ruv2.y - sceneDrag.startY,
+        ZONES[me.zone].minY, 94)
+    };
+  } else if (obj && sceneDrag.sel === sceneEditorSel) {
     var uv = roomInverse(e.clientX - rect.left, e.clientY - rect.top);
     obj.u = clamp(sceneDrag.origU + uv.u - sceneDrag.startU, -0.08, 1.08);
     obj.v = clamp(sceneDrag.origV + uv.v - sceneDrag.startV, -0.04, 1.04);
@@ -20893,6 +21964,10 @@ function layoutRoom(zoneId) {
   }
   buildFurniture(zoneId);
   if (typeof buildSceneObjects === "function") buildSceneObjects(zoneId);
+  if (typeof applySceneHtmlSigns === "function")
+    applySceneHtmlSigns(zoneId);
+  if (typeof buildSceneRespawnMarkers === "function")
+    buildSceneRespawnMarkers();
   if (typeof applySceneSky === "function") applySceneSky(zoneId);
   if (typeof sceneEditorRoomChanged === "function") sceneEditorRoomChanged(zoneId);
   if (typeof updateSceneSelectionBox === "function")
@@ -21115,10 +22190,18 @@ function pathExitFor(zoneId, dir) {
   return null;
 }
 function takePathExit(exit) {
+  var fromZone = me.zone;
   setZone(exit.to, true);
   var sp = exit.spawn, minY = ZONES[exit.to].minY;
   me.x = sp.x; me.y = sp.y === null ? minY + 2 : sp.y;
   me.tx = sp.tx; me.ty = sp.ty === null ? minY + 12 : sp.ty;
+  var rov = typeof sceneRespawnFor === "function"
+    ? sceneRespawnFor(fromZone, exit.to) : null;
+  if (rov) {
+    me.tx = rov.x + (me.tx - me.x);
+    me.ty = rov.y + (me.ty - me.y);
+    me.x = rov.x; me.y = rov.y;
+  }
   me.dir = sp.dir;
   if (sp.facing) me.facing = sp.facing;
   clampToZone(me);
@@ -22484,6 +23567,9 @@ function enterGardenNow() {
   edgeExit = null; pathExit = null; doorWalk = null;
   setZone("jardin", true);
   me.x = 58; me.y = 72; me.tx = 58; me.ty = 82;
+  var rovJ = typeof sceneRespawnFor === "function"
+    ? sceneRespawnFor("nido", "jardin") : null;
+  if (rovJ) { me.x = rovJ.x; me.y = rovJ.y; me.tx = rovJ.x; me.ty = rovJ.y + 10; }
   me.dir = "front"; me.facing = 1;
   clampToZone(me);
   sfx("pop");
@@ -22494,6 +23580,9 @@ function backInsideNest() {
   edgeExit = null; pathExit = null; doorWalk = null;
   setZone("nido", true);
   me.x = 58; me.y = 68; me.tx = 50; me.ty = 82;
+  var rovN = typeof sceneRespawnFor === "function"
+    ? sceneRespawnFor("jardin", "nido") : null;
+  if (rovN) { me.tx = rovN.x + (me.tx - me.x); me.ty = rovN.y + (me.ty - me.y); me.x = rovN.x; me.y = rovN.y; }
   me.dir = "front"; me.facing = -1;
   clampToZone(me);
   sfx("pop");
@@ -23897,16 +24986,28 @@ function createActorEl(a) {
 /* El pollito cartoon de frente o de espaldas según la dirección,
    con pasitos de patitas al caminar. Solo se redibuja si cambia algo. */
 function updateActorLook(a, frame) {
-  var accs = normalizeAccs(a.accs || a.acc);
+  /* Atajo por fotograma: firma con los valores tal cual, sin
+     normalizar ni construir el SVG si nada ha cambiado */
+  var raw = a.accs || a.acc;
+  var rawSig = typeof raw === "string" ? raw
+    : raw ? [raw.head, raw.eyes, raw.neck, raw.body, raw.hands,
+        raw.back, raw.feet].join(",") : "";
+  var sig = a.color + "|" + rawSig + "|" + (a.dir || "front") +
+    "|" + frame + "|" + a.name;
+  if (a._lookSig === sig) return;
+  a._lookSig = sig;
+  var accs = normalizeAccs(raw);
   var base = a.color + "|" + accs.head + "," + accs.eyes + "," + accs.neck + "," + accs.body + "," + accs.hands + "," + accs.back + "," + accs.feet;
   var key = "cp|" + base + "|" + (a.dir || "front") + "|" + frame;
-  if (a._lookKey === key) return;
-  a._lookKey = key;
-  a.chickEl.innerHTML = chickSVG(a.color, accs, a.dir === "back", frame);
-  a.nameEl.textContent = a.name;
+  if (a._lookKey !== key) {
+    a._lookKey = key;
+    a.chickEl.innerHTML = chickSVG(a.color, accs, a.dir === "back", frame);
+  }
+  if (a.nameEl.textContent !== a.name) a.nameEl.textContent = a.name;
 }
 function refreshActorLook(a) {
   a._lookKey = null;
+  a._lookSig = null;
   updateActorLook(a, 2);
 }
 function showBubble(a, text, ms) {
@@ -23958,11 +25059,11 @@ function updatePet(a, now, dt) {
   var ps = a.petState;
   ps.zone = a.zone;
   if (!actorVisible(a) || !roomGeom) {
-    a.petEl.style.display = "none";
+    if (ps._shown !== false) { ps._shown = false; a.petEl.style.display = "none"; }
     ps.x = a.x; ps.y = a.y; ps.walking = false;
     return;
   }
-  a.petEl.style.display = "";
+  if (ps._shown !== true) { ps._shown = true; a.petEl.style.display = ""; }
   /* Destino: un pasito detrás y al lado de su pollito; el búho
      vuela pegado a tu lado, un poco por detrás y en alto */
   var def = petDef(a.pet.id);
@@ -24014,33 +25115,59 @@ function updatePet(a, now, dt) {
     a.petBodyEl.innerHTML = petSVG(a.pet.id, frame, a.pet.acc);
   }
   if (a.petNameEl.textContent !== a.pet.name) a.petNameEl.textContent = a.pet.name;
-  a.petEl.classList.toggle("walking", !!ps.walking && animationsOn);
-  a.petEl.classList.toggle("happy", !!happy && animationsOn);
-  a.petEl.classList.toggle("flying", petFlies(def));
-  a.petEl.classList.toggle("sliding", def.kind === "penguin" && !!ps.walking);
   var ownCare = a.kind === "me" && petsState.owned[a.pet.id]
     ? petsState.owned[a.pet.id].care : null;
-  a.petEl.classList.toggle("sleeping",
-    !!(ownCare && ownCare.sleeping && !ps.walking));
+  var petClsSig = (!!ps.walking && animationsOn ? "w" : "") +
+    (!!happy && animationsOn ? "h" : "") +
+    (petFlies(def) ? "f" : "") +
+    (def.kind === "penguin" && ps.walking ? "s" : "") +
+    (ownCare && ownCare.sleeping && !ps.walking ? "z" : "");
+  if (ps._clsSig !== petClsSig) {
+    ps._clsSig = petClsSig;
+    a.petEl.classList.toggle("walking", petClsSig.indexOf("w") >= 0);
+    a.petEl.classList.toggle("happy", petClsSig.indexOf("h") >= 0);
+    a.petEl.classList.toggle("flying", petClsSig.indexOf("f") >= 0);
+    a.petEl.classList.toggle("sliding", petClsSig.indexOf("s") >= 0);
+    a.petEl.classList.toggle("sleeping", petClsSig.indexOf("z") >= 0);
+  }
   var p = roomProject(ps.x, ps.y, a.zone);
   var petElevT = a.zone === "nido" ? nestElevationAt(ps.x, ps.y) : 0;
   if (ps._elev === undefined) ps._elev = petElevT;
   ps._elev += (petElevT - ps._elev) * (1 - Math.exp(-dt * 7));
   var petSink = wadeAmount({ zone: a.zone, x: ps.x, y: ps.y }) *
     roomGeom.chickW * p.scale * 0.14;
-  a.petEl.style.width = (roomGeom.chickW * 0.62 * p.scale) + "px";
-  a.petEl.style.zIndex = String(9 + Math.round(p.depth * 100));
+  var petWPx = Math.round(roomGeom.chickW * 0.62 * p.scale * 2) / 2;
+  if (ps._wPx !== petWPx) {
+    ps._wPx = petWPx;
+    a.petEl.style.width = petWPx + "px";
+  }
+  var petZPx = 9 + Math.round(p.depth * 100);
+  if (ps._zPx !== petZPx) {
+    ps._zPx = petZPx;
+    a.petEl.style.zIndex = String(petZPx);
+  }
   if (ps._flip === undefined) ps._flip = ps.facing;
   ps._flip = animationsOn
     ? ps._flip + (ps.facing - ps._flip) * (1 - Math.exp(-dt * 13))
     : ps.facing;
-  a.petEl.style.transform = "translate(" + p.x + "px," +
-    (p.y - nestElevPx(ps._elev, p.v) + petSink) +
+  var petTf = "translate(" + p.x.toFixed(2) + "px," +
+    (p.y - nestElevPx(ps._elev, p.v) + petSink).toFixed(2) +
     "px) translate(-50%,-96%) scaleX(" + ps._flip.toFixed(3) + ")";
+  if (ps._tfStr !== petTf) {
+    ps._tfStr = petTf;
+    a.petEl.style.transform = petTf;
+  }
   /* El nombre no se espeja con la mascota */
-  a.petNameEl.style.transform = "translateX(-50%) scaleX(" + ps.facing + ")";
-  a.petBubbleEl.style.transform = ps.bubbleUntil > now
+  if (ps._nameFacing !== ps.facing) {
+    ps._nameFacing = ps.facing;
+    a.petNameEl.style.transform = "translateX(-50%) scaleX(" + ps.facing + ")";
+  }
+  var petBubbleTf = ps.bubbleUntil > now
     ? "translateX(-50%) scale(" + ps.facing + ",1)" : "";
+  if (ps._bubbleTf !== petBubbleTf) {
+    ps._bubbleTf = petBubbleTf;
+    a.petBubbleEl.style.transform = petBubbleTf;
+  }
   if (ps.bubbleUntil && now > ps.bubbleUntil) {
     a.petBubbleEl.classList.remove("show");
     ps.bubbleUntil = 0;
@@ -26965,7 +28092,9 @@ function actorScreenPos(a) {
 function spawnParticles(a, emoji, n) {
   if (isMutedActor(a)) return;
   if (!animationsOn) { showBubble(a, emoji, 1600); return; }
-  if (particlesEl.children.length > 140) return; /* techo anti-inundación */
+  /* En el móvil, menos partículas y techo más bajo */
+  if (particlesEl.children.length > (perfMobile() ? 80 : 140)) return;
+  n = Math.max(1, Math.round(n * perfParticleScale()));
   var p = actorScreenPos(a);
   for (var i = 0; i < n; i++) {
     (function (i) {
@@ -27039,7 +28168,9 @@ function botReact(kind, replyText, forceBot) {
 /* Objetos que reaccionan al tocarlos: la campana suena, el
    muneco saluda, los pinos y el arbol sueltan nieve */
 function spawnParticlesAt(x, y, emoji, n) {
-  if (!animationsOn || particlesEl.children.length > 140) return;
+  if (!animationsOn ||
+      particlesEl.children.length > (perfMobile() ? 80 : 140)) return;
+  n = Math.max(1, Math.round(n * perfParticleScale()));
   for (var i = 0; i < n; i++) {
     (function (i) {
       var sp = document.createElement("span");
@@ -28497,7 +29628,9 @@ function scheduleMusicStep(track, step, at, cycle) {
   }
 }
 function musicScheduler() {
-  if (!audioCtx || !musicZone) return;
+  /* Pestaña oculta: el audio está suspendido y no se
+     programan notas que nadie va a oír (batería) */
+  if (!audioCtx || !musicZone || document.hidden) return;
   var track = MUSIC[musicZone];
   var stepDur = 60 / track.bpm / 2 * 1.08;
   if (musicNextAt < audioCtx.currentTime - 0.3) musicNextAt = audioCtx.currentTime + 0.05;
@@ -28698,6 +29831,7 @@ function tryEdgeWalk(dir) {
   if (!next || me.seatTarget || me.drinkTarget) return false;
   var from = ZONES[me.zone], to = ZONES[next];
   var v = clamp((me.y - from.minY) / (94 - from.minY), 0, 1);
+  var fromZone = me.zone;
   edgeExit = null;
   setZone(next, true);
   /* Entras por el borde contrario, a la misma altura, y sigues
@@ -28706,6 +29840,12 @@ function tryEdgeWalk(dir) {
   me.y = to.minY + v * (94 - to.minY);
   me.tx = dir < 0 ? 86 : 14;
   me.ty = me.y;
+  var rov = typeof sceneRespawnFor === "function"
+    ? sceneRespawnFor(fromZone, next) : null;
+  if (rov) {
+    me.x = rov.x; me.y = rov.y;
+    me.tx = rov.x + (dir < 0 ? -7.5 : 7.5); me.ty = rov.y;
+  }
   me.facing = dir;
   me.dir = "front";
   pushOutOfObstacles(me, me.zone);
@@ -28725,6 +29865,13 @@ var doorWalk = null; /* {from,to,walkX,walkY,spawnX,spawnY,thenX,thenY,at,after}
 var pathExit = null; /* {kind:"bosque"|"parque"|"muelle"|"playa", zone} caminos por arriba/abajo */
 function walkThroughDoor(toZone, walkX, walkY, spawnX, spawnY, thenX, thenY, after) {
   if (decorateMode || (typeof snowballMode !== "undefined" && snowballMode)) return;
+  var rov = typeof sceneRespawnFor === "function"
+    ? sceneRespawnFor(me.zone, toZone) : null;
+  if (rov) {
+    thenX = rov.x + (thenX - spawnX);
+    thenY = rov.y + (thenY - spawnY);
+    spawnX = rov.x; spawnY = rov.y;
+  }
   if (carouselRide.active) stopCarouselRide(false);
   standUp();
   me.drinkTarget = null;
@@ -28930,6 +30077,9 @@ function setZone(zoneId, announce, hostId) {
   if (zoneId !== "jardin" || nestHostId) setGardenDecorate(false);
   me.zone = zoneId;
   me.x = 50; me.y = 86; me.tx = 50; me.ty = 86; me.sitting = false; me.seatLift = 0; me.seatTarget = null; me.drinkTarget = null; me.vel = 0;
+  var rovMap = typeof sceneRespawnFor === "function"
+    ? sceneRespawnFor("mapa", zoneId) : null;
+  if (rovMap) { me.x = rovMap.x; me.y = rovMap.y; me.tx = rovMap.x; me.ty = rovMap.y; }
   if (pendingCafeItem) cafeOrderAt = performance.now() - 9000; /* tu merienda te sigue */
   me.vx = 0; me.vy = 0; /* sin inercia heredada al cambiar de sala */
   hideDestMarker(true);
@@ -29022,6 +30172,10 @@ function setZone(zoneId, announce, hostId) {
   var rightPath = pathExitFor(zoneId, "right");
   showExitSign("#exitSignLeft", -1, z.left || (leftPath && leftPath.to));
   showExitSign("#exitSignRight", 1, z.right || (rightPath && rightPath.to));
+  if (typeof applySceneHtmlSignTexts === "function")
+    applySceneHtmlSignTexts(zoneId);
+  if (typeof applySceneHtmlSigns === "function")
+    applySceneHtmlSigns(zoneId);
   edgeExit = null;
   doorWalk = null;
   pathExit = null;
@@ -30200,19 +31354,34 @@ function skateStep(dt) {
 /* ---------- Bucle principal ---------- */
 var lastFrame = performance.now();
 var kbActive = false, lastPuffAt = 0, puffSide = 1, lastStepAt = 0, lastWadeAt = 0;
+var perfLastMainAt = 0;
 function frame() {
   requestAnimationFrame(frame);
   /* Un solo reloj para todo: el sello de rAF y performance.now() no
      coinciden en algunos navegadores y los bocadillos caducaban al instante */
   var now = performance.now();
+  if (document.hidden || !entered) { lastFrame = now; return; }
+  /* Batería: con una ventana abierta la sala va a 10 fps (las
+     animaciones CSS ya están en pausa) y en el móvil, quieto,
+     a 30 fps; en cuanto caminas vuelve la fluidez completa. */
+  var perfGap = perfRefreshWindowState() ? 100
+    : perfMobile() && !me.walking && !kbActive &&
+      !(typeof carouselRide !== "undefined" && carouselRide.active)
+      ? 33 : 0;
+  if (perfGap && now - perfLastMainAt < perfGap) return;
+  perfLastMainAt = now;
   var dt = Math.min(0.05, (now - lastFrame) / 1000);
   lastFrame = now;
-  if (!entered) return;
 
   /* En modo bolas el pollito se queda quieto: ni teclado, ni
      destino anterior, ni inercia de la pista lo mueven */
   var snowLocked = typeof snowballMode !== "undefined" && snowballMode;
   if (snowLocked) stopMeForSnowball();
+  /* Editando con el editor admin, tu pollito no se mueve ni por
+     accidente: sin destino, sin inercia y sin salidas. */
+  var editLocked = typeof sceneEditorOpen !== "undefined" &&
+    sceneEditorOpen;
+  if (editLocked) stopMeForSceneEditor();
   /* Teclado: destino lejos mientras se mantiene la tecla (para
      acelerar del todo) y frenada suave al soltarla */
   var kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
@@ -30394,7 +31563,8 @@ function frame() {
     ], { duration: 520, easing: "ease-out" }).onfinish = function () { puff.remove(); };
     /* Huella que se queda un ratito en la nieve (fuera, sin hielo) */
     if (me.zone !== "pista" && isOutdoorZone(me.zone) &&
-        stageEl.querySelectorAll(".footprint").length < 46) {
+        stageEl.getElementsByClassName("footprint").length <
+          (perfMobile() ? 26 : 46)) {
       var print = document.createElement("span");
       print.className = "footprint";
       print.style.left = (pp.x + puffSide * roomGeom.chickW * pp.scale * 0.17) + "px";
@@ -30550,7 +31720,10 @@ function frame() {
     }
     /* En el agua baja de la Playa, las patitas se hunden */
     var wade = wadeAmount(a);
-    a.el.classList.toggle("wading", wade > 0.04);
+    if (a._wading !== (wade > 0.04)) {
+      a._wading = wade > 0.04;
+      a.el.classList.toggle("wading", a._wading);
+    }
     var sinkPx = wade * roomGeom.chickW * 136 / 120 * p.scale * 0.17;
     var wPx = Math.round(roomGeom.chickW * p.scale *
       (1 - 0.045 * a._elev) * 2) / 2;
@@ -30558,8 +31731,14 @@ function frame() {
     var zPx = a.kind === "me" && carouselRide.active ? 72
       : 10 + Math.round(p.depth * 100) + (a.sitting && a.seatLift > 0.02 ? 3 : 0);
     if (a._zPx !== zPx) { a._zPx = zPx; a.el.style.zIndex = String(zPx); }
-    a.el.style.transform = "translate(" + p.x + "px," +
-      (p.y - elevPx + sinkPx) + "px) translate(-50%,-96%)";
+    /* Sala quieta, pollito quieto: sin escribir el mismo
+       transform 60 veces por segundo (batería) */
+    var tfStr = "translate(" + p.x.toFixed(2) + "px," +
+      (p.y - elevPx + sinkPx).toFixed(2) + "px) translate(-50%,-96%)";
+    if (a._tfStr !== tfStr) {
+      a._tfStr = tfStr;
+      a.el.style.transform = tfStr;
+    }
     var lean = 0;
     if (a.zone === "pista" && a.walking) {
       lean = a.kind === "me"
@@ -30584,9 +31763,13 @@ function frame() {
       ? a._flip + (a.facing - a._flip) * (1 - Math.exp(-dt * 13))
       : a.facing;
     var turnSquash = 1 - Math.abs(a._turn) * 0.075;
-    a.flipEl.style.transform = "scaleX(" + (a._flip * turnSquash).toFixed(3) +
+    var flipStr = "scaleX(" + (a._flip * turnSquash).toFixed(3) +
       ") skewY(" + (a._turn * -2.4).toFixed(2) + "deg) rotate(" +
       (lean * a.facing).toFixed(1) + "deg)";
+    if (a._flipStr !== flipStr) {
+      a._flipStr = flipStr;
+      a.flipEl.style.transform = flipStr;
+    }
     var bright = Math.round((0.93 + 0.09 * clamp(p.v, 0, 1)) * 200) / 200;
     if (a._bright !== bright) {
       a._bright = bright;
@@ -30610,9 +31793,15 @@ function frame() {
       a._actShown = !!a.activity;
       a.activityEl.style.display = a.activity ? "block" : "none";
     }
-    a.el.classList.toggle("walking", !!a.walking && animationsOn && a.zone !== "pista");
-    a.el.classList.toggle("skating", !!a.walking && animationsOn && a.zone === "pista");
-    a.el.classList.toggle("sitting", !!a.sitting);
+    var clsSig = (!!a.walking && animationsOn && a.zone !== "pista" ? "w" : "") +
+      (!!a.walking && animationsOn && a.zone === "pista" ? "k" : "") +
+      (a.sitting ? "s" : "");
+    if (a._clsSig !== clsSig) {
+      a._clsSig = clsSig;
+      a.el.classList.toggle("walking", clsSig.indexOf("w") >= 0);
+      a.el.classList.toggle("skating", clsSig.indexOf("k") >= 0);
+      a.el.classList.toggle("sitting", clsSig.indexOf("s") >= 0);
+    }
     /* Al levantarse, el muelle manda medio segundo: sin esto la
        respiración en reposo cortaba la transición de golpe */
     if (a._wasSitting !== undefined && a._wasSitting !== !!a.sitting &&
@@ -30631,7 +31820,10 @@ function frame() {
       a._liftStr = liftStr;
       a.el.style.setProperty("--seat-lift", liftStr);
     }
-    a.el.classList.toggle("seated-furniture", liftPx > 2);
+    if (a._seatedFurn !== (liftPx > 2)) {
+      a._seatedFurn = liftPx > 2;
+      a.el.classList.toggle("seated-furniture", a._seatedFurn);
+    }
     if (a.drinkUntil && now > a.drinkUntil) {
       a.drinkUntil = 0;
       a.el.classList.remove("drinking");
@@ -30645,8 +31837,12 @@ function frame() {
       a.bubbleUntil = 0;
     }
     /* Bocadillo siempre dentro de la sala, también en los bordes */
-    a.bubbleEl.classList.toggle("edge-l", a.x < 24);
-    a.bubbleEl.classList.toggle("edge-r", a.x > 76);
+    var edgeSig = (a.x < 24 ? "l" : "") + (a.x > 76 ? "r" : "");
+    if (a._edgeSig !== edgeSig) {
+      a._edgeSig = edgeSig;
+      a.bubbleEl.classList.toggle("edge-l", edgeSig === "l");
+      a.bubbleEl.classList.toggle("edge-r", edgeSig === "r");
+    }
   });
   /* Mascotas siguiendo a su pollito y mascotas en casa en el nido */
   actorIds.forEach(function (id) { updatePet(actors[id], now, dt); });
@@ -32054,6 +33250,10 @@ function renderAdminBox(message, warn) {
       ? "⭐ Nivel máximo (50)"
       : "⭐ Subir de nivel +1 (ahora Nv. " + myLevel() + ")";
   }
+  var maintBtn = $("#adminMaintenanceBtn"),
+      maintNote = $("#adminMaintenanceNote");
+  if (maintBtn) maintBtn.hidden = !adminMode;
+  if (maintNote) maintNote.hidden = !adminMode;
   msg.textContent = message || "";
   msg.className = warn ? "warn" : "";
 }
@@ -32072,6 +33272,8 @@ function setAdminMode(on, message) {
     layoutRoom(me.zone);
   var pin = $("#adminPin");
   if (pin) pin.hidden = !adminMode;
+  /* La barra admin de «En mantenimiento» sigue a tu modo */
+  if (typeof syncMaintenance === "function") syncMaintenance();
   if ($("#shop").classList.contains("show")) renderShop();
   if ($("#profile").classList.contains("show")) renderProfile(false);
 }
@@ -32133,6 +33335,97 @@ $("#adminBoatBtn").addEventListener("click", function () {
   if ($("#boatOffers").classList.contains("show")) renderBoat();
   renderAdminBox("⛵ Barco llamado: ya está atracado en el Muelle durante 50 minutos.");
 });
+/* ---------- Pantalla «En mantenimiento» (v3.2.0) ----------
+   Para todos manda el interruptor del código, arriba del
+   todo en la página (PIO_MAINTENANCE): activado y publicado,
+   todos ven a Muse con su cartel; desactivado y
+   publicado, juego normal. Aquí solo vive la vista previa
+   del modo admin (en este dispositivo, sin tocar guardados
+   ni la entrada) y el «entrar igualmente» del admin cuando
+   está activado para todos. */
+var maintenancePreview = false;
+var maintenanceBypass = false; /* solo esta visita, solo admin */
+function maintenancePublished() {
+  return window.PIO_MAINTENANCE === true;
+}
+function syncMaintenance() {
+  var el = $("#maintenanceScreen");
+  if (!el) return;
+  var show = maintenancePreview ||
+    (maintenancePublished() && !maintenanceBypass);
+  el.hidden = !show;
+  el.classList.toggle("show", show);
+  document.body.classList.toggle("maintenance-on", show);
+  $("#maintenancePreviewBar").hidden = !maintenancePreview;
+  $("#maintenanceAdminBar").hidden = !(show && !maintenancePreview &&
+    maintenancePublished() && adminMode);
+  $("#maintenanceCloseBtn").hidden = !maintenancePreview;
+  $("#maintenanceEnterBtn").hidden = !(show && !maintenancePreview &&
+    maintenancePublished() && adminMode);
+  $("#maintenanceRetryBtn").hidden = maintenancePreview;
+  var msg = $("#maintenanceMsg");
+  if (msg && window.PIO_MAINTENANCE_MSG) {
+    msg.textContent = window.PIO_MAINTENANCE_MSG;
+    msg.hidden = false;
+  }
+  perfRefreshWindowState(true);
+}
+function showMaintenancePreview() {
+  if (!adminMode) return;
+  maintenancePreview = true;
+  syncMaintenance();
+  sfx("pop");
+  try { $("#maintenanceCloseBtn").focus({ preventScroll: true }); }
+  catch (e) {}
+}
+function hideMaintenancePreview() {
+  if (!maintenancePreview) return;
+  maintenancePreview = false;
+  syncMaintenance();
+  sfx("pop");
+  var btn = $("#adminMaintenanceBtn");
+  if (btn && !btn.hidden) {
+    try { btn.focus({ preventScroll: true }); } catch (e) {}
+  }
+}
+$("#adminMaintenanceBtn").addEventListener("click", showMaintenancePreview);
+$("#maintenanceCloseBtn").addEventListener("click", hideMaintenancePreview);
+$("#maintenanceRetryBtn").addEventListener("click", function () {
+  window.location.reload();
+});
+$("#maintenanceEnterBtn").addEventListener("click", function () {
+  if (!adminMode) return;
+  maintenanceBypass = true;
+  syncMaintenance();
+  sfx("welcome");
+});
+document.addEventListener("keydown", function (e) {
+  var el = $("#maintenanceScreen");
+  if (!el || el.hidden) return;
+  if (e.key === "Escape" && maintenancePreview) {
+    e.preventDefault();
+    hideMaintenancePreview();
+    return;
+  }
+  /* Con el cartel delante, el tabulador no se escapa detrás */
+  if (e.key === "Tab") {
+    var btns = Array.prototype.slice.call(
+      el.querySelectorAll("button:not([hidden])"));
+    if (!btns.length) return;
+    var first = btns[0], last = btns[btns.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault(); first.focus();
+    }
+  }
+});
+window.PioMaintenance = {
+  preview: showMaintenancePreview,
+  closePreview: hideMaintenancePreview,
+  isPublished: maintenancePublished
+};
+syncMaintenance();
 renderAdminBox("");
 /* Devuelve true si el texto era el comando admin (se consume
    siempre y nunca viaja como chat). Sin modo admin no hace
@@ -32287,10 +33580,13 @@ function fxOn() { return animationsOn && !reducedMotion(); }
    mundo sigue midiéndose en píxeles CSS pero nada se estira
    borroso en el iPhone. Las texturas por código se generan
    supersampleadas ×3 y los textos con resolución DPR. */
-var PX_SS = 3;
+/* En el móvil, texturas ×2 y lienzo hasta DPR 2: nítido
+   igual a ese tamaño y mucha menos memoria/GPU que ×3 */
+var PX_SS = perfMobile() ? 2 : 3;
 function pxDPR(w, h) {
-  var d = Math.min(3, window.devicePixelRatio || 1);
-  while (d > 1 && w * h * d * d > 5200000) d -= 0.5;
+  var d = Math.min(perfMobile() ? 2 : 3, window.devicePixelRatio || 1);
+  var budget = perfMobile() ? 3200000 : 5200000;
+  while (d > 1 && w * h * d * d > budget) d -= 0.5;
   return d;
 }
 function pxMeasure(el) {
@@ -32308,7 +33604,9 @@ function pxApplyCamera(scene, m) {
   cam.setZoom(m.dpr);
   cam.centerOn(m.w / 2, m.h / 2);
 }
-function pxTextRes() { return Math.min(3, window.devicePixelRatio || 1); }
+function pxTextRes() {
+  return Math.min(perfMobile() ? 2 : 3, window.devicePixelRatio || 1);
+}
 function pxSyncSize(holder, layer, onResize) {
   if (!layer || !layer.isConnected) return;
   var m = pxMeasure(layer);
@@ -32347,8 +33645,13 @@ function pxGameConfig(layer, transparent, bg) {
     banner: false,
     disableContextMenu: true,
     audio: { noAudio: true },
-    render: { antialias: true, roundPixels: false },
-    fps: { target: 60 },
+    render: { antialias: true, roundPixels: false,
+      powerPreference: "low-power" },
+    /* En el móvil Phaser dibuja a 30 fps (la lógica de cada
+       minijuego sigue a su ritmo): mitad de GPU y de calor */
+    fps: perfMobile()
+      ? { target: 30, forceSetTimeOut: true }
+      : { target: 60 },
     scale: { mode: Phaser.Scale.NONE,
       width: Math.round(m.w * m.dpr), height: Math.round(m.h * m.dpr) },
     scene: []
@@ -32516,7 +33819,8 @@ function pxBurst(scene, x, y, opts) {
     emitting: false
   });
   em.setDepth(opts.depth == null ? 60 : opts.depth);
-  em.explode(opts.count || 16, x, y);
+  em.explode(Math.max(4, Math.round((opts.count || 16) *
+    perfParticleScale())), x, y);
   scene.time.delayedCall(life + 120, function () { em.destroy(); });
 }
 function pxConfetti(scene, big) {
@@ -32533,8 +33837,8 @@ function pxConfetti(scene, big) {
     rotate: { min: 0, max: 360 },
     gravityY: 120,
     tint: [0xff5d8f, 0xffd93b, 0x5db2f0, 0x7ed957, 0xb388e6, 0xffb52e],
-    quantity: 3,
-    frequency: 45,
+    quantity: perfMobile() ? 2 : 3,
+    frequency: perfMobile() ? 75 : 45,
     emitting: true
   });
   em.setDepth(65);
@@ -32618,7 +33922,7 @@ function pxAmbient(scene, kind) {
     rotate: { min: 0, max: 360 },
     tint: cfg.tint,
     quantity: 1,
-    frequency: cfg.freq,
+    frequency: Math.round(cfg.freq * (perfMobile() ? 1.8 : 1)),
     emitting: true
   });
   em.setDepth(4);
@@ -36387,7 +37691,7 @@ function danceScheduleBeat(k, at) {
   }
 }
 function danceMusicScheduler() {
-  if (dance.state !== "playing") return;
+  if (dance.state !== "playing" || document.hidden) return;
   var now = performance.now();
   var lastBeat = dance.notes.length + 3;
   while (dance.nextBeat <= lastBeat) {
@@ -40185,7 +41489,8 @@ var snowFlakes = [], snowW = 0, snowH = 0, snowLast = performance.now();
 function resizeSnow() {
   var r = stageEl.getBoundingClientRect();
   if (!r.width || !r.height) return;
-  var dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  var dpr = Math.min(perfMobile() ? 1.25 : 1.5,
+    window.devicePixelRatio || 1);
   snowW = r.width; snowH = r.height;
   snowCanvas.width = Math.round(r.width * dpr);
   snowCanvas.height = Math.round(r.height * dpr);
@@ -40193,7 +41498,8 @@ function resizeSnow() {
   snowCanvas.style.height = r.height + "px";
   snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   var count = Math.round(clamp(r.width / 9, 36, 110) *
-    (typeof snowIntensity === "function" ? snowIntensity() : 1));
+    (typeof snowIntensity === "function" ? snowIntensity() : 1) *
+    (perfMobile() ? 0.6 : 1));
   while (snowFlakes.length < count) {
     var fr = rand(1.2, 4.1);
     snowFlakes.push({
@@ -40206,21 +41512,28 @@ function resizeSnow() {
   }
   snowFlakes.length = count;
 }
+var perfLastSnowAt = 0;
 function snowFrame() {
-  requestAnimationFrame(snowFrame);
   var now = performance.now();
-  var dt = Math.min(0.05, (now - snowLast) / 1000);
-  snowLast = now;
-  if (!snowCtx || !snowW) return;
-  var active = entered && animationsOn && !document.hidden &&
+  var active = snowCtx && snowW && entered && animationsOn &&
+    !document.hidden && !perfRefreshWindowState() &&
     isOutdoorZone(me.zone);
   if (!active) {
+    /* Dormida: ni un fotograma hasta que vuelva a verse */
     if (snowCanvas.dataset.dirty) {
       snowCtx.clearRect(0, 0, snowW, snowH);
       delete snowCanvas.dataset.dirty;
     }
+    snowLast = now;
+    setTimeout(function () { requestAnimationFrame(snowFrame); }, 350);
     return;
   }
+  requestAnimationFrame(snowFrame);
+  /* En el móvil la nieve va a 30 fps: se ve igual de suave */
+  if (perfMobile() && now - perfLastSnowAt < 33) return;
+  perfLastSnowAt = now;
+  var dt = Math.min(0.05, (now - snowLast) / 1000);
+  snowLast = now;
   snowCanvas.dataset.dirty = "1";
   snowCtx.clearRect(0, 0, snowW, snowH);
   var t = now / 1000;
@@ -42888,31 +44201,37 @@ var fxParts = [], fxLast = performance.now(), fxNextLaunch = 0;
 function resizeFx() {
   var r = stageEl.getBoundingClientRect();
   if (!r.width || !r.height) return;
-  var dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  var dpr = Math.min(perfMobile() ? 1.25 : 1.5,
+    window.devicePixelRatio || 1);
   fxCanvas.width = Math.round(r.width * dpr);
   fxCanvas.height = Math.round(r.height * dpr);
   fxCanvas.style.width = r.width + "px";
   fxCanvas.style.height = r.height + "px";
   fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
+var perfLastFxAt = 0;
 function fxFrame() {
-  requestAnimationFrame(fxFrame);
   var now = performance.now();
-  var dt = Math.min(0.05, (now - fxLast) / 1000);
-  fxLast = now;
-  if (!fxCtx || !fxCanvas.width) return;
-  var active = entered && animationsOn && !document.hidden &&
+  var active = fxCtx && fxCanvas.width && entered && animationsOn &&
+    !document.hidden && !perfRefreshWindowState() &&
     fireworksActive() && isOutdoorZone(me.zone);
   if (!active) {
     if (fxParts.length) {
       fxParts = [];
       fxCtx.clearRect(0, 0, fxCanvas.clientWidth, fxCanvas.clientHeight);
     }
+    fxLast = now;
+    setTimeout(function () { requestAnimationFrame(fxFrame); }, 500);
     return;
   }
+  requestAnimationFrame(fxFrame);
+  if (perfMobile() && now - perfLastFxAt < 33) return;
+  perfLastFxAt = now;
+  var dt = Math.min(0.05, (now - fxLast) / 1000);
+  fxLast = now;
   var r = { width: fxCanvas.clientWidth, height: fxCanvas.clientHeight };
   if (now >= fxNextLaunch) {
-    fxNextLaunch = now + rand(550, 1100);
+    fxNextLaunch = now + rand(550, 1100) * (perfMobile() ? 1.7 : 1);
     fxParts.push({ rocket: true, x: rand(r.width * 0.12, r.width * 0.88),
       y: r.height * 0.92, vy: -rand(r.height * 0.75, r.height * 1.05),
       targetY: rand(r.height * 0.14, r.height * 0.4),
@@ -42931,8 +44250,9 @@ function fxFrame() {
       if (p.y <= p.targetY) {
         p.life = 0;
         if (Math.random() < 0.6) sfx("firework");
-        for (var i = 0; i < 34; i++) {
-          var ang = i / 34 * Math.PI * 2 + rand(-0.08, 0.08);
+        var sparkN = perfMobile() ? 20 : 34;
+        for (var i = 0; i < sparkN; i++) {
+          var ang = i / sparkN * Math.PI * 2 + rand(-0.08, 0.08);
           var sp = rand(60, 190);
           born.push({ x: p.x, y: p.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
             life: rand(0.8, 1.5), maxLife: 1.5, color: p.color });
@@ -42952,7 +44272,7 @@ function fxFrame() {
       fxCtx.globalAlpha = 1;
     }
   });
-  fxParts = fxParts.concat(born).slice(0, 420);
+  fxParts = fxParts.concat(born).slice(0, perfMobile() ? 240 : 420);
 }
 requestAnimationFrame(fxFrame);
 
@@ -43055,10 +44375,17 @@ worldEl.addEventListener("pointerdown", function (e) {
   var rect = stageEl.getBoundingClientRect();
   var tapX = e.clientX - rect.left, tapY = e.clientY - rect.top;
   /* Editor admin: tocar la sala selecciona y arrastra antes
-     que caminar, lanzar bolas o entrar en un edificio. */
-  if ((!e.button || e.button === 0) &&
-      typeof sceneEditorTap === "function" &&
-      sceneEditorTap(e, tapX, tapY)) return;
+     que caminar, lanzar bolas o entrar en un edificio. Y
+     editando, ningún toque mueve a tu pollito: si el toque no
+     es de edición (fuera de la sala, clic derecho…), se traga. */
+  if (typeof sceneEditorOpen !== "undefined" && sceneEditorOpen &&
+      typeof sceneEditorActive === "function" && sceneEditorActive()) {
+    if ((!e.button || e.button === 0) &&
+        typeof sceneEditorTap === "function")
+      sceneEditorTap(e, tapX, tapY);
+    e.preventDefault();
+    return;
+  }
   /* Modo bolas: cualquier sitio de la sala es destino (suelo,
      cielo, edificios, letreros, mascotas o tu propio sitio) y
      tocar nunca te hace caminar ni abre tiendas o viajes. Solo
@@ -43422,7 +44749,14 @@ var KEYMAP = {
 document.addEventListener("keydown", function (e) {
   if (!entered) return;
   var tag = (document.activeElement || {}).tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  /* Editando, flechas y WASD no mueven a tu pollito */
+  if (typeof sceneEditorOpen !== "undefined" && sceneEditorOpen &&
+      KEYMAP[e.key]) {
+    keys.left = keys.right = keys.up = keys.down = false;
+    e.preventDefault();
+    return;
+  }
   /* Con un minijuego abierto, el teclado es para el minijuego */
   if (mgOpen) {
     if ((mgOpen === "catch" || mgOpen === "sled") &&
@@ -43634,7 +44968,25 @@ document.addEventListener("visibilitychange", function () {
       var suspended = audioCtx.suspend();
       if (suspended && suspended.catch) suspended.catch(function () {});
     }
+    /* Phaser duerme del todo sin mirar: ni GPU ni calor */
+    [typeof mgPhaser !== "undefined" ? mgPhaser : null,
+     typeof casePhaser !== "undefined" ? casePhaser : null]
+      .forEach(function (holder) {
+        if (holder && holder.game && holder.game.loop) {
+          try { holder.game.loop.sleep(); } catch (e) {}
+        }
+      });
   } else {
+    [typeof mgPhaser !== "undefined" ? mgPhaser : null,
+     typeof casePhaser !== "undefined" ? casePhaser : null]
+      .forEach(function (holder) {
+        if (holder && holder.game && holder.game.loop) {
+          try { holder.game.loop.wake(); } catch (e) {}
+        }
+      });
+    /* Al volver, ningún bucle da un salto de tiempo */
+    lastFrame = performance.now();
+    perfRefreshWindowState(true);
     if (entered && netOnline) netSendPresence();
     /* Al volver, iOS puede no dejar reanudar sin un toque:
        se intenta ya y, si no, el primer toque lo retoma
