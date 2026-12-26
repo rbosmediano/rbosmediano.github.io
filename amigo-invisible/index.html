@@ -84,7 +84,7 @@
       .hero-inner {
         max-width: 1020px;
         margin: 0 auto;
-        padding: 34px 20px 0;
+        padding: 26px 20px 0;
         display: grid;
         grid-template-columns: 1.15fr 0.85fr;
         gap: 12px;
@@ -100,7 +100,7 @@
       }
       .hero h1 .accent { color: #f0c35c; }
       .hero p {
-        margin: 0 0 26px;
+        margin: 0 0 20px;
         font-size: 1.05rem;
         color: #cfe3d4;
         max-width: 34rem;
@@ -108,7 +108,7 @@
       .hero-art {
         width: 100%;
         height: 100%;
-        min-height: 190px;
+        min-height: 168px;
         display: block;
         border-radius: 16px 16px 0 0;
         background: #0f4d30;
@@ -123,48 +123,44 @@
       }
       @media (prefers-color-scheme: dark) { .noscript-note { color: #f0a3ab; } }
       @media (max-width: 680px) {
-        .hero-inner { grid-template-columns: 1fr; padding-top: 26px; }
-        .hero p { margin-bottom: 16px; }
-        .hero-art { min-height: 150px; max-height: 190px; }
+        .hero-inner { grid-template-columns: 1fr; padding-top: 20px; }
+        .hero h1 { font-size: 1.95rem; margin-bottom: 8px; }
+        .hero p { margin-bottom: 12px; font-size: 1rem; }
+        .hero-art { min-height: 108px; max-height: 132px; }
       }
 
       /* ---------- Layout ---------- */
       main {
         max-width: 1020px;
         margin: 0 auto;
-        padding: 22px 20px 56px;
+        padding: 14px 20px 56px;
       }
       .tabs {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 6px;
-        background: var(--surface-2);
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        padding: 6px;
         max-width: 560px;
-        margin: 0 auto 22px;
+        margin: 0 auto 16px;
+        border-bottom: 1.5px solid var(--line);
       }
       .tabs button {
         border: 0;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -1.5px;
         background: transparent;
         color: var(--muted);
         font-weight: 700;
-        border-radius: 999px;
         padding: 10px 12px;
         min-height: 48px;
       }
       .tabs button[aria-selected="true"] {
-        background: var(--green);
-        color: var(--green-ink);
-        box-shadow: var(--shadow);
+        color: var(--green-text);
+        border-bottom-color: var(--red);
       }
       .panel {
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: var(--radius);
-        box-shadow: var(--shadow);
-        padding: clamp(18px, 4vw, 32px);
+        padding: clamp(16px, 4vw, 30px);
       }
       .panel + .panel { margin-top: 20px; }
       .step-label {
@@ -309,16 +305,12 @@
         padding: 0;
         display: flex;
         flex-wrap: wrap;
-        gap: 9px;
+        gap: 8px 20px;
       }
       .couple-chip {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        background: var(--gold-soft);
-        border: 1.5px solid var(--line);
-        border-radius: 999px;
-        padding: 7px 15px;
+        gap: 7px;
         font-weight: 700;
       }
       .couple-chip .heart { color: var(--red); font-size: 0.95rem; }
@@ -330,16 +322,12 @@
         padding: 0;
         display: flex;
         flex-wrap: wrap;
-        gap: 9px;
+        gap: 8px 20px;
       }
       .wish-chip {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        background: var(--surface-2);
-        border: 1.5px solid var(--line);
-        border-radius: 999px;
-        padding: 7px 15px;
+        gap: 7px;
         font-weight: 700;
       }
       .wish-chip .wish-count { color: var(--muted); font-weight: 700; font-size: 0.9rem; }
@@ -375,10 +363,8 @@
          this shows exactly how each list will look on the private card. */
       .wish-preview {
         margin-top: 18px;
-        background: var(--surface-2);
-        border: 1.5px dashed var(--line);
-        border-radius: 14px;
-        padding: 16px 18px 18px;
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
       }
       .wish-preview-title {
         font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
@@ -402,21 +388,13 @@
          its full written length. It turns to a warning when over the max. */
       .wish-char-count {
         flex: 0 0 auto;
-        background: var(--surface);
-        border: 1.5px solid var(--line);
-        border-radius: 999px;
-        padding: 1px 10px;
         color: var(--muted);
         font-size: 0.85rem;
         font-weight: 800;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
-      .wish-char-count.over {
-        background: var(--danger-bg);
-        border-color: transparent;
-        color: var(--red-dark);
-      }
+      .wish-char-count.over { color: var(--red-dark); }
       @media (prefers-color-scheme: dark) { .wish-char-count.over { color: #f0a3ab; } }
       .wish-preview ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
       .wish-preview li {
@@ -473,26 +451,22 @@
         letter-spacing: 0.06em;
       }
       .howto {
-        background: var(--surface-2);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 14px 18px;
-        margin: 14px 0 20px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding: 14px 0;
+        margin: 14px 0 6px;
       }
       .howto ol { margin: 6px 0 0; padding-left: 1.3rem; }
       .howto li { margin: 4px 0; }
       .howto p { margin: 0; font-weight: 800; }
 
-      .link-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+      .link-list { list-style: none; margin: 0; padding: 0; }
       .link-card {
-        border: 1.5px solid var(--line);
-        border-radius: 14px;
-        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        padding: 16px 2px;
         display: grid;
         gap: 10px;
-        background: var(--surface);
       }
-      .link-card.sent { border-color: var(--green); background: var(--surface-2); }
       .link-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
       .avatar {
         width: 42px; height: 42px;
@@ -519,10 +493,9 @@
         font-size: 0.78rem;
         line-height: 1.45;
         color: var(--muted);
-        background: var(--surface-2);
-        border: 1px dashed var(--line);
-        border-radius: 10px;
-        padding: 9px 12px;
+        background: transparent;
+        border: 0;
+        padding: 0;
         word-break: break-all;
         min-height: 0;
         resize: none;
@@ -608,10 +581,8 @@
       .btn-reveal:hover { background: var(--red-dark); }
       .wishlist {
         text-align: left;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1.5px dashed rgba(240, 195, 92, 0.55);
-        border-radius: 14px;
-        padding: 16px 18px 14px;
+        border-top: 1.5px dashed rgba(240, 195, 92, 0.55);
+        padding: 14px 2px 4px;
         margin: 4px auto 18px;
         max-width: 26rem;
         position: relative;
@@ -656,23 +627,17 @@
       }
       .budget-reminder strong { font-size: 1.22rem; white-space: nowrap; }
       .budget-note {
-        background: var(--gold-soft);
-        border: 1.5px solid var(--line);
-        border-radius: 14px;
-        padding: 13px 16px;
         margin: 0 0 16px;
         font-weight: 700;
       }
       .budget-note strong { white-space: nowrap; }
       .saved-note {
-        background: var(--surface-2);
-        border: 1.5px solid var(--line);
-        border-radius: 14px;
-        padding: 13px 16px;
-        margin: 0 0 22px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 12px;
+        margin: 0 0 18px;
       }
       .saved-note p { margin: 0; }
-      .saved-note .saved-status { font-weight: 800; color: var(--ok); margin-bottom: 4px; }
+      .saved-note .saved-status { font-weight: 800; color: var(--ok); margin-bottom: 2px; }
       .saved-note .saved-detail { color: var(--muted); font-size: 0.94rem; }
       .btn-hide {
         background: transparent;
@@ -864,11 +829,8 @@
         <div>
           <h1 id="hero-title">¿A quién te toca <span class="accent">regalar</span> este año?</h1>
           <p id="hero-text">
-            Añade a los participantes, indica quién es pareja de quién y, si quieres,
-            la lista de deseos de cada uno. Haz el sorteo y envía a cada amigo su
-            enlace individual y secreto: al revelar a quién regala verá también su
-            lista de deseos y el recordatorio del presupuesto: <strong>50&nbsp;€</strong>.
-            Nadie se toca a sí mismo ni a su pareja, y ningún nombre se repite.
+            Añade a los participantes, haz el sorteo y envía a cada amigo su enlace
+            secreto. Nadie se toca a sí mismo ni a su pareja.
           </p>
         </div>
         <!-- Lightweight inline illustration: no image file to download or
@@ -946,14 +908,9 @@
           <div class="saved-note" id="saved-note">
             <p class="saved-status" id="saved-status">Guardado automático en este dispositivo</p>
             <p class="saved-detail">
-              Los participantes, las parejas, las listas de deseos y, si ya has
-              sorteado, los enlaces individuales se guardan automáticamente solo
-              en este navegador y dispositivo: puedes cerrar la app y al volver
-              a abrirla todo seguirá aquí, sin volver a sortear. Si cambias de
-              móvil o borras los datos del sitio, no estarán; los enlaces
-              individuales ya enviados seguirán funcionando en cualquier
-              dispositivo. Para eliminar lo guardado, usa «Borrar todo y
-              empezar de cero» al final de esta página.
+              Todo queda en este navegador: al volver seguirá aquí, sin volver a
+              sortear. Si cambias de móvil, descarga una copia de los enlaces.
+              Para borrarlo, «Borrar todo y empezar de cero» al final.
             </p>
           </div>
           <h2 class="step-label"><span class="step-num">1</span> Participantes</h2>
@@ -980,12 +937,8 @@
           <div class="couples-zone">
             <h2 class="step-label"><span class="step-num">2</span> Parejas <span class="optional">(opcional)</span></h2>
             <p class="hint">
-              Escribe <strong>una pareja por línea</strong> con el formato
-              <span class="fmt">Nombre + Nombre</span> — también vale con guion
-              (<span class="fmt">Nombre - Nombre</span>) o con coma
-              (<span class="fmt">Nombre, Nombre</span>). A quien no tenga pareja
-              no lo escribas aquí: le podrá tocar cualquiera menos él mismo.
-              A nadie le tocará regalar a su pareja.
+              <strong>Una pareja por línea:</strong> <span class="fmt">Nombre + Nombre</span>
+              (también vale con guion o coma). A quien no tenga pareja, no lo escribas.
             </p>
             <textarea id="couples-input" maxlength="100000" placeholder="Ana + Luis&#10;María + Pedro" aria-label="Parejas, una por línea, con el formato Nombre más Nombre"></textarea>
             <div class="error hidden" id="couples-error" role="alert"></div>
@@ -996,21 +949,11 @@
           <div class="wishes-zone">
             <h2 class="step-label"><span class="step-num">3</span> Listas de deseos <span class="optional">(opcional)</span></h2>
             <p class="hint">
-              Escribe <strong>una persona por línea</strong> con el formato
-              <span class="fmt">Nombre: deseo, deseo, deseo</span> — también vale
-              con guion (<span class="fmt">Nombre - deseo, deseo</span>). Quien no
-              tenga lista, simplemente no lo escribas aquí. Al revelar a quién le
-              toca regalar, cada amigo verá únicamente la lista de deseos de su
-              destinatario, nunca las de los demás. Recuerda pedir ideas que
-              encajen en el presupuesto de <strong>50&nbsp;€</strong>.
-              Cada lista puede tener <strong>máximo 600 caracteres por
-              persona</strong> (sin contar el nombre; un enlace cuenta por su
-              dirección completa escrita). En la vista previa de abajo verás
-              el contador de cada persona, por ejemplo «123/600».
-              Si un deseo lleva un enlace, pégalo tal cual junto al texto
-              (por ejemplo <span class="fmt">zapatillas rojas https://…</span>):
-              no se verá la dirección entera, sino un botón corto tipo
-              «Ver en amazon.es&nbsp;↗» que lo abre en otra pestaña.
+              <strong>Una persona por línea:</strong>
+              <span class="fmt">Nombre: deseo, deseo</span> (también vale con guion).
+              Ideas que encajen en <strong>50&nbsp;€</strong>, máximo 600 caracteres
+              por persona. Un enlace pegado junto al deseo se verá como botón corto,
+              tipo «Ver en amazon.es&nbsp;↗».
             </p>
             <textarea id="wishes-input" maxlength="300000" placeholder="Robert: libro de cocina, calcetines de colores&#10;Ana: una planta, chocolate" aria-label="Listas de deseos, una persona por línea, con el formato Nombre, dos puntos y sus deseos separados por comas; máximo 600 caracteres por persona"></textarea>
             <div class="error hidden" id="wishes-error" role="alert"></div>
@@ -1019,12 +962,8 @@
             <div class="wish-preview hidden" id="wish-preview">
               <p class="wish-preview-title">Así se verán los deseos</p>
               <p class="wish-preview-note">
-                Vista previa en vivo: cada amigo verá solo la lista de su
-                destinatario en su tarjeta privada, con los enlaces como
-                botones cortos. Junto a cada nombre, el contador muestra los
-                caracteres de su lista sobre el máximo de 600. Arriba, en el
-                cuadro de texto, sigue estando el texto completo para poder
-                editarlo.
+                Cada amigo verá solo la lista de su destinatario. El contador
+                junto a cada nombre es sobre 600 caracteres.
               </p>
               <div id="wish-preview-body"></div>
             </div>
@@ -1033,12 +972,10 @@
           <div class="draw-zone">
             <h2 class="step-label"><span class="step-num">4</span> Sorteo</h2>
             <p class="hint">
-              Al sortear se crea un enlace individual para cada participante.
-              Tú no verás a quién le toca a cada uno: el resultado solo se abre
-              con el enlace o código de esa persona, y cada enlace solo lleva la
-              lista de deseos de su destinatario.
+              Se crea un enlace secreto para cada participante. Tú no verás a
+              quién le toca a cada uno.
             </p>
-            <p class="budget-note">Presupuesto del regalo: <strong>50&nbsp;€</strong>. Cada amigo verá este recordatorio en su tarjeta privada, junto a la persona a la que regala y su lista de deseos.</p>
+            <p class="budget-note">Presupuesto del regalo: <strong>50&nbsp;€</strong>, recordado en la tarjeta de cada amigo.</p>
             <div class="wish-update hidden" id="wish-update" role="alert">
               <p>⚠ Los enlaces de este sorteo no incluyen las listas de deseos que
               hay escritas arriba, así que al revelar la tarjeta no saldrían.
@@ -1055,9 +992,6 @@
               <li>Nadie se toca a sí mismo</li>
               <li>Nadie regala a su pareja</li>
               <li>Ningún nombre se repite</li>
-              <li>Cada enlace es único y secreto</li>
-              <li>Cada uno solo ve la lista de deseos de su destinatario</li>
-              <li>Presupuesto del regalo: 50&nbsp;€</li>
             </ul>
           </div>
         </div>
@@ -1081,11 +1015,9 @@
             <p>Cómo enviar cada enlace</p>
             <p class="hint" id="link-base-note" style="margin:8px 0 0"></p>
             <ol>
-              <li>En la tarjeta de cada amigo, pulsa «Copiar enlace individual» (o «Compartir enlace» si aparece): se copia la dirección completa, lista para enviar. Si tu móvil bloquea la copia automática, se abrirá una caja con el enlace seleccionado para copiarlo a mano: nunca se dará por copiado si no lo está.</li>
-              <li>Pégala en WhatsApp (o donde quieras) y envíasela solo a esa persona. Al tocarla llegará directamente a su tarjeta privada, sin copiar ni pegar códigos.</li>
-              <li>«Copiar mensaje listo» copia un texto de presentación con su enlace y el recordatorio del presupuesto de 50&nbsp;€, listo para pegar y enviar.</li>
-              <li>Cada enlace solo contiene la asignación de su dueño y, si su destinatario dejó una, su lista de deseos: quien lo abra verá únicamente a quién le toca regalar y qué desea esa persona, sin la lista de participantes, sin las parejas y sin las listas de los demás.</li>
-              <li>No abras el enlace individual de otra persona: verías su asignación. Si lo abres en esta pestaña, la vista del organizador se cierra para proteger la lista, pero tus datos quedan guardados en este dispositivo: vuelve a abrir la app sin ese enlace y recuperarás participantes, parejas, deseos y enlaces tal cual, sin volver a sortear.</li>
+              <li>Pulsa «Copiar enlace individual» (o «Compartir enlace») en la fila de cada amigo y envíaselo solo a esa persona, por WhatsApp o donde quieras. Si el móvil bloquea la copia, se abrirá una caja para copiarlo a mano.</li>
+              <li>«Copiar mensaje listo» copia la presentación con su enlace, lista para pegar.</li>
+              <li>No abras el enlace de otra persona: verías su asignación. Tus datos quedan guardados en este dispositivo aunque se cierre esta vista.</li>
             </ol>
           </div>
 
@@ -1102,11 +1034,8 @@
             <button class="btn btn-reset" type="button" id="reset-btn">Reiniciar y volver a sortear</button>
           </div>
           <p class="backup-note">
-            Puedes cerrar la app sin miedo: este sorteo y sus enlaces quedan
-            guardados en este dispositivo y volverán a aparecer al abrirla de
-            nuevo, sin volver a sortear. Aun así, descarga una copia si vas a
-            cambiar de móvil o a borrar los datos del sitio; los enlaces ya
-            enviados seguirán funcionando en cualquier dispositivo.
+            El sorteo queda guardado en este dispositivo. Descarga una copia si
+            vas a cambiar de móvil o borrar los datos del sitio.
           </p>
 
           <div class="confirm-box hidden" id="reset-confirm">
@@ -1127,7 +1056,7 @@
 
         <div class="panel hidden" id="clear-panel">
           <h2 class="step-label">Empezar de cero</h2>
-          <p class="hint">Borra de este dispositivo los participantes, las parejas, las listas de deseos, las asignaciones y los enlaces guardados, para preparar un sorteo distinto. Es distinto de «Reiniciar y volver a sortear», que conserva participantes, parejas y deseos y solo genera enlaces nuevos. Los enlaces individuales ya enviados seguirán funcionando para quien los tenga.</p>
+          <p class="hint">Borra de este dispositivo participantes, parejas, deseos y enlaces, para un sorteo distinto. Los enlaces ya enviados seguirán funcionando.</p>
           <button class="btn btn-ghost" type="button" id="clear-btn">Borrar todo y empezar de cero</button>
           <div class="confirm-box hidden" id="clear-confirm">
             <p>Se borrarán de este dispositivo los participantes, las parejas, las listas de deseos y cualquier sorteo y enlaces guardados. ¿Seguro?</p>
@@ -1145,12 +1074,8 @@
           <div class="panel" id="code-entry">
             <h2 class="step-label">Tu código secreto</h2>
             <p class="hint">
-              Pega aquí tu código, tu enlace individual completo o el mensaje entero
-              que te han enviado: la app encuentra tu código dentro del texto y te
-              muestra directamente tu tarjeta. Al abrirla, la vista del organizador
-              se cierra en esta pestaña para que nadie vea la lista; si eres el
-              organizador, tus datos quedan guardados en este dispositivo y
-              volverán al abrir la app sin código.
+              Pega tu código, tu enlace o el mensaje entero que te han enviado:
+              la app encuentra tu código dentro del texto.
             </p>
             <form id="code-form" style="display:grid;gap:10px">
               <textarea id="code-input" placeholder="Pega tu código, tu enlace individual o el mensaje completo" aria-label="Código, enlace individual o mensaje completo" style="min-height:84px"></textarea>
@@ -1200,10 +1125,7 @@
     </main>
 
     <footer id="page-footer">
-      Cada enlace solo contiene, de forma oculta, la asignación de su dueño y la
-      lista de deseos de su destinatario — nunca la lista de participantes, las
-      parejas ni las listas de los demás —: envía cada uno solo a su persona y no
-      los compartas en grupo.
+      Envía cada enlace solo a su persona; no los compartas en grupo.
     </footer>
 
     <div class="manual-copy hidden" id="manual-copy" role="dialog" aria-modal="true" aria-labelledby="manual-copy-title">
@@ -3024,8 +2946,8 @@
           var baseNote = $("link-base-note");
           if (baseNote) {
             baseNote.textContent = currentPageBase()
-              ? "Estás en la página independiente, así que cada enlace lleva la dirección de esta página y el código solo tras la almohadilla (#): es mucho más corto que antes, no viaja al servidor, y al tocarlo tu amigo llegará directamente a su tarjeta privada, sin pegar ningún código. Los enlaces antiguos que ya hubieras enviado siguen funcionando igual."
-              : "Estás dentro de Muse, y su enlace compartido no pasa el código individual a la app: si envías solo el enlace, tu amigo tendrá que pegar el código de respaldo en «Abrir mi código». Para que el enlace abra directamente su tarjeta, genera los enlaces desde la página independiente de la app.";
+              ? "Cada enlace abre directamente la tarjeta privada de su dueño, sin pegar códigos."
+              : "Estás dentro de Muse: su enlace compartido no pasa el código, así que tu amigo tendrá que pegarlo en «Abrir mi código». Para enlaces directos, genera el sorteo desde la página independiente.";
           }
           var sentCount = draw.links.filter(function (l) { return l.sent; }).length;
           sentProgress.textContent = sentCount === draw.links.length
@@ -3060,7 +2982,7 @@
             var frag = document.createElement("textarea");
             frag.className = "link-frag";
             frag.readOnly = true;
-            frag.rows = 4;
+            frag.rows = 2;
             frag.value = individualLink(link);
             frag.title = "Enlace individual de " + link.name + " (toca para seleccionarlo entero)";
             frag.setAttribute("aria-label",
@@ -3318,9 +3240,8 @@
           hideToast();
           $("hero-title").textContent = "Tu amigo invisible te espera";
           $("hero-text").textContent =
-            "Este enlace es solo para ti: revela a quién te toca regalar, " +
-            "recuerda que el presupuesto del regalo son 50 € y guarda el " +
-            "secreto hasta el día del intercambio.";
+            "Este enlace es solo para ti. Guarda el secreto hasta el " +
+            "día del intercambio.";
           participants = [];
           draw = null;
           nameInput.value = "";
