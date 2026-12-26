@@ -31,10 +31,10 @@
    Verde y Amarillo, de 2 a 4 equipos con tanta gente como quepa):
    uno dibuja, su equipo adivina en voz alta y al tocar
    «¡ACERTAMOS!» sale otra palabra al instante, con la misma
-   puntuación y bonus por tiempo restante que el clásico; se
-   puede pasar palabra sin penalización y al acabarse el tiempo
-   se ven los puntos del turno antes de pasar al siguiente
-   equipo. Y «60 segundos»: parejas que avanzan por un tablero
+   puntuación y bonus por tiempo restante que el clásico; no
+   hay botón de pasar, la palabra se mantiene hasta acertarla
+   o que se acabe el tiempo, y entonces se ven los puntos del
+   turno antes de pasar al siguiente equipo. Y «60 segundos»: parejas que avanzan por un tablero
    tirando un dado; la casilla manda la prueba (imitación,
    dibujo, mímica, modulación o sonido/rima, las categorías de
    las tarjetas) y si aciertan siguen tirando, hasta llegar
@@ -366,7 +366,7 @@
     var out = [];
     for (var i = 0; i < count; i++)
       out.push({ id: i, score: 0, hits: 0, passed: 0, position: 0,
-                 turnPoints: 0, turnHits: 0, turnPassed: 0,
+                 turnPoints: 0, turnHits: 0,
                  drawerIdx: 0, speed: 0 });
     return out;
   }
@@ -473,7 +473,7 @@
       botGuess: {}, botDrawTimer: null, botSeq: 0,
       wordSeq: 0, lastWordAt: 0, turnWords: [], teamOrder: [],
       diceValue: 0, challengeSuccess: null, botResolveAt: 0,
-      botPassAt: 0, readyAt: 0, reactionAt: {},
+      readyAt: 0, reactionAt: {},
       heartbeatTimer: null, tickTimer: null, lastStateSent: 0
     };
   }
@@ -1218,8 +1218,8 @@
     else if (soundConnectedHumans !== null &&
              connectedHumans < soundConnectedHumans)
       playSound("leave");
-    /* Palabra nueva en modo equipos: acierto o pasada suenan en
-       todos los dispositivos al cambiar la secuencia. */
+    /* Palabra nueva en modo equipos: el acierto suena en todos
+       los dispositivos al cambiar la secuencia. */
     if (state.mode === "teams" && state.phase === "drawing" &&
         soundWordSeq !== null && state.wordSeq !== soundWordSeq &&
         state.lastResult) {
@@ -1227,8 +1227,6 @@
         playSound("teamCorrect");
         playSound("points", { delay: 0.28 });
         if (state.lastResult.team === myTeam()) confettiBurst(45);
-      } else if (state.lastResult.status === "pass") {
-        playSound("pass");
       }
     }
     if (state.phase !== soundPhase) {
@@ -1806,8 +1804,8 @@
     return !!p && !p.isBot && p.team === state.activeTeam &&
       (p.connected || p.id === me.id);
   }
-  /* «¡ACERTAMOS!» y pasar palabra solo los toca quien dibuja o
-     actúa en ese turno, no sus compañeros. Único respaldo: si
+  /* «¡ACERTAMOS!» (y pasar, solo en 60 segundos) lo toca quien
+     dibuja o actúa en ese turno, no sus compañeros. Único respaldo: si
      quien actúa es un bot, un compañero humano del equipo en
      juego puede pulsar para que el turno no se atasque. */
   function canPressTeamButtons(playerId) {
@@ -1909,9 +1907,10 @@
   /* ============================================================
      MODO POR EQUIPOS
      Un equipo dibuja contra el reloj: palabra tras palabra con
-     «¡ACERTAMOS!» y «Pasar palabra», misma puntuación que el
-     clásico (10/20/30, el doble desde la segunda ronda, más
-     bonus de 1 a 9 por el tiempo que quedaba del turno). Al
+     «¡ACERTAMOS!», sin botón de pasar: la palabra se mantiene
+     hasta acertarla o que se acabe el tiempo. Misma puntuación
+     que el clásico (10/20/30, el doble desde la segunda ronda,
+     más bonus de 1 a 9 por el tiempo que quedaba del turno). Al
      acabarse el tiempo, resumen del turno y siguiente equipo.
      ============================================================ */
   function nextTeamTurn() {
@@ -1938,7 +1937,6 @@
     team.drawerIdx++;
     team.turnPoints = 0;
     team.turnHits = 0;
-    team.turnPassed = 0;
     host.turnWords = [];
     host.turnId++;
     state.drawerId = d.id;
@@ -1986,37 +1984,32 @@
     board.reset();
     sendWordToDrawer();
     setupBotGuessers();
-    host.botPassAt = d && d.isBot
-      ? Date.now() + rand(16000, 26000) : 0;
     if (d && d.isBot) startBotDrawing(picked.word);
   }
 
-  /* Acierto o pasada: suma (o no), guarda el dibujo para el pase
-     final y sale la siguiente palabra sin parar el reloj. */
+  /* Acierto: suma, guarda el dibujo para el pase final y sale
+     la siguiente palabra sin parar el reloj. En equipos no se
+     pasa palabra: sin acierto, la palabra aguanta hasta el fin
+     del tiempo. */
   function teamWordDone(status, playerId, seq) {
     if (state.phase !== "drawing" || host.settings.mode !== "teams")
       return false;
+    if (status !== "hit") return false;
     if (playerId && !canPressTeamButtons(playerId)) return false;
     if (typeof seq === "number" && seq !== host.wordSeq) return false;
     /* Candado anti doble toque: la palabra recién salida no se
-       puede acertar ni pasar en el primer instante. */
+       puede acertar en el primer instante. */
     if (Date.now() - host.lastWordAt < 450) return false;
     var team = state.teams[state.activeTeam];
-    var points = 0;
-    if (status === "hit") {
-      var score = scoreNow();
-      points = score.guesserPoints;
-      team.score += points;
-      team.hits++;
-      team.turnHits++;
-      team.turnPoints += points;
-      team.speed = (team.speed || 0) + score.speed;
-      var d = drawer();
-      if (d) { d.hits = (d.hits || 0) + 1; }
-    } else {
-      team.passed++;
-      team.turnPassed++;
-    }
+    var score = scoreNow();
+    var points = score.guesserPoints;
+    team.score += points;
+    team.hits++;
+    team.turnHits++;
+    team.turnPoints += points;
+    team.speed = (team.speed || 0) + score.speed;
+    var d = drawer();
+    if (d) { d.hits = (d.hits || 0) + 1; }
     host.turnWords.push({ word: host.word, status: status, points: points });
     state.lastResult = { seq: host.wordSeq, word: host.word,
       status: status, points: points, team: state.activeTeam,
@@ -2585,13 +2578,6 @@
         if (shouter && shouter.isBot) botGuessed(shouter);
         else host.correctShout = null;
       }
-      /* Bot dibujando por equipos: si se atasca, pasa palabra. */
-      if (host.settings.mode === "teams" && host.botPassAt &&
-          now >= host.botPassAt && !host.correctShout) {
-        host.botPassAt = 0;
-        teamWordDone("pass", null, null);
-        return;
-      }
       /* Bot actuando en 60 segundos sin dibujar: se resuelve solo. */
       if (host.settings.mode === "sixty" && host.botResolveAt &&
           now >= host.botResolveAt) {
@@ -2638,10 +2624,8 @@
       teamWordDone("hit", fromId,
         typeof msg.seq === "number" ? msg.seq : null);
     else if (msg.t === "passWord") {
-      if (host.settings.mode === "teams")
-        teamWordDone("pass", fromId,
-          typeof msg.seq === "number" ? msg.seq : null);
-      else if (host.settings.mode === "sixty")
+      /* Pasar solo existe en 60 segundos; en equipos, no. */
+      if (host.settings.mode === "sixty")
         sixtyDone(false, fromId,
           typeof msg.seq === "number" ? msg.seq : null);
     }
@@ -3075,9 +3059,10 @@
     if (role === "host") chooseWord(me.id, index);
     else if (transport) transport.sendToHost({ t: "choose", index: index });
   }
-  /* Botones de los modos nuevos: ¡ACERTAMOS!, pasar, empezar el
-     turno y tirar el dado. Viajan con la secuencia de la palabra
-     para que un doble toque no acierte la siguiente. */
+  /* Botones de los modos nuevos: ¡ACERTAMOS!, pasar (solo en
+     60 segundos), empezar el turno y tirar el dado. Viajan con
+     la secuencia de la palabra para que un doble toque no
+     acierte la siguiente. */
   function pressTeamCorrect() {
     if (!state || state.phase !== "drawing") return;
     correctAttention = false;
@@ -3092,11 +3077,12 @@
     render();
   }
   function pressPass() {
-    if (!state || state.phase !== "drawing") return;
+    /* En equipos no hay botón de pasar: solo en 60 segundos. */
+    if (!state || state.phase !== "drawing" || state.mode !== "sixty")
+      return;
     correctAttention = false;
     if (role === "host") {
-      if (state.mode === "teams") teamWordDone("pass", me.id, state.wordSeq);
-      else if (state.mode === "sixty") sixtyDone(false, me.id, state.wordSeq);
+      sixtyDone(false, me.id, state.wordSeq);
     } else if (transport) {
       transport.sendToHost({ t: "passWord", seq: state.wordSeq });
     }
@@ -3917,7 +3903,6 @@
     var r = state.lastResult;
     el.textContent = r.status === "hit"
       ? "¡Correcto! +" + fmtPoints(r.points)
-      : r.status === "pass" ? "Pasada: " + r.word
       : "";
     if (!el.textContent) { el.hidden = true; return; }
     el.className = "word-flash " + r.status;
@@ -4316,7 +4301,7 @@
             return '<li class="word-chip ' + w.status + '">' +
               escapeHtml(w.word) +
               (w.status === "hit" ? " +" + fmtPoints(w.points)
-                : w.status === "pass" ? " · pasada" : " · sin adivinar") +
+                : " · sin adivinar") +
               "</li>";
           }).join("");
         } else if (mode === "sixty") {
@@ -4413,8 +4398,7 @@
             var detail = mode === "sixty"
               ? (team.position >= boardLength() ? "Meta" : "Casilla " + team.position) +
                 " · " + team.hits + " aciertos"
-              : team.hits + (team.hits === 1 ? " palabra" : " palabras") +
-                " · " + team.passed + " pasadas";
+              : team.hits + (team.hits === 1 ? " palabra" : " palabras");
             return '<li class="' + cls + '" style="animation-delay:' +
               (i * 0.1) + 's"><span class="rank">' + medal + "</span>" +
               '<span class="team-chip" style="background:' + info.color + '"></span>' +
@@ -4474,9 +4458,10 @@
       $("btn-team-correct").hidden = true;
       $("btn-pass").hidden = true;
     } else {
-      /* En equipos, ¡ACERTAMOS! y Pasar solo le salen a quien
-         dibuja o actúa; sus compañeros no los ven. Si quien actúa
-         es un bot, le salen a su equipo humano para no atascarse. */
+      /* En equipos, ¡ACERTAMOS! solo le sale a quien dibuja; en
+         60 segundos, también «No sale… pasar» a quien actúa. Sus
+         compañeros no los ven. Si quien actúa es un bot, le salen
+         a su equipo humano para no atascarse. */
       var canPress = drawing &&
         (iDraw || (d && d.isBot && iAmActiveTeam));
       $("action-bar").hidden = !canPress;
@@ -4485,9 +4470,8 @@
       btnTeam.hidden = !canPress;
       btnTeam.classList.toggle("attention", correctAttention && canPress);
       var btnPass = $("btn-pass");
-      btnPass.hidden = !canPress;
-      btnPass.textContent = mode === "sixty"
-        ? "No sale… pasar" : "Pasar palabra →";
+      btnPass.hidden = !(canPress && mode === "sixty");
+      btnPass.textContent = "No sale… pasar";
     }
     /* Fila de reacciones: solo para quien espera (y para todo el
        mundo al revelar y en el podio, menos durante el pase de
