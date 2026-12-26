@@ -15,7 +15,7 @@
 <title>Pio Island</title>
 <!-- Instalar como app: en el head, para guardar el aviso de
      instalacion en cuanto Chrome/Edge lo ofrece. -->
-<script src="assets/js/core/instalar-app.js?v=3.2.6"></script>
+<script src="assets/js/core/instalar-app.js?v=3.2.7"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Luckiest+Guy&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -23,16 +23,16 @@
 <script defer src="https://unpkg.com/phaser@3.60.0/dist/phaser.min.js" integrity="sha384-bcpiSslshEqIfUoxXWFNw7kqGDrRhwSYbr2IHOzGmD5dX3pDoM89ZGkqW9qFP0Ks" crossorigin="anonymous"></script>
 <!-- Estilos: el orden de estos <link> es la cascada del juego.
      No reordenar sin revisar (ver README.md). -->
-<link rel="stylesheet" href="assets/css/01-base.css?v=3.2.6">
-<link rel="stylesheet" href="assets/css/02-paneles-y-minijuegos.css?v=3.2.6">
-<link rel="stylesheet" href="assets/css/03-piomovil-y-nido.css?v=3.2.6">
-<link rel="stylesheet" href="assets/css/04-ventanas-y-catalogos.css?v=3.2.6">
-<link rel="stylesheet" href="assets/css/05-portada-y-apps.css?v=3.2.6">
-<link rel="stylesheet" href="assets/css/06-salas-y-juegos.css?v=3.2.6">
-<link rel="stylesheet" href="assets/css/07-ropa-y-salas.css?v=3.2.6">
-<link rel="stylesheet" href="assets/css/08-isla-y-agencia.css?v=3.2.6">
-<link rel="stylesheet" href="assets/css/09-mapa-y-niveles.css?v=3.2.6">
-<link rel="stylesheet" href="assets/css/10-editor-y-mantenimiento.css?v=3.2.6">
+<link rel="stylesheet" href="assets/css/01-base.css?v=3.2.7">
+<link rel="stylesheet" href="assets/css/02-paneles-y-minijuegos.css?v=3.2.7">
+<link rel="stylesheet" href="assets/css/03-piomovil-y-nido.css?v=3.2.7">
+<link rel="stylesheet" href="assets/css/04-ventanas-y-catalogos.css?v=3.2.7">
+<link rel="stylesheet" href="assets/css/05-portada-y-apps.css?v=3.2.7">
+<link rel="stylesheet" href="assets/css/06-salas-y-juegos.css?v=3.2.7">
+<link rel="stylesheet" href="assets/css/07-ropa-y-salas.css?v=3.2.7">
+<link rel="stylesheet" href="assets/css/08-isla-y-agencia.css?v=3.2.7">
+<link rel="stylesheet" href="assets/css/09-mapa-y-niveles.css?v=3.2.7">
+<link rel="stylesheet" href="assets/css/10-editor-y-mantenimiento.css?v=3.2.7">
 </head>
 <body>
 
@@ -336,11 +336,11 @@
         <button class="maint-btn blue" id="maintenanceEnterBtn" type="button" hidden>
           🛡️ Entrar igualmente (admin)</button>
       </div>
-      <p class="maint-version">Pio Island · v3.2.6</p>
+      <p class="maint-version">Pio Island · v3.2.7</p>
     </div>
   </div>
 </div>
-<script src="assets/js/core/mantenimiento.js?v=3.2.6"></script>
+<script src="assets/js/core/mantenimiento.js?v=3.2.7"></script>
 
 <div id="game" aria-hidden="true" inert>
   <div id="topbar">
@@ -363,22 +363,22 @@
               <div class="app-pages-track" id="appPagesTrack">
                 <div class="app-page" id="appPage1">
                   <div class="app-grid">
-                    <button class="app-btn" id="mapBtn" type="button" role="menuitem"><span class="app-icon app-map" aria-hidden="true">🗺️</span><span class="app-label">Mapa</span><small>elige dónde ir</small></button>
+                    <button class="app-btn" id="mapBtn" type="button" role="menuitem"><span class="app-icon app-map" aria-hidden="true"><span class="ico" data-icon="map"></span></span><span class="app-label">Mapa</span><small>elige dónde ir</small></button>
                     <button class="app-btn" id="gamesBtn" type="button" role="menuitem"><span class="app-icon app-games" aria-hidden="true"><span class="ico" data-icon="pad"></span></span><span class="app-label">Juegos</span><small>gana maíces</small></button>
-                    <button class="app-btn" id="missionsBtn" type="button" role="menuitem"><span class="app-icon app-missions" aria-hidden="true">🎯</span><span class="app-label">Misiones</span><small id="missionsMenuHint">diaria y semanal</small></button>
+                    <button class="app-btn" id="missionsBtn" type="button" role="menuitem"><span class="app-icon app-missions" aria-hidden="true"><span class="ico" data-icon="target"></span></span><span class="app-label">Misiones</span><small id="missionsMenuHint">diaria y semanal</small></button>
                     <button class="app-btn" id="stampsBtn" type="button" role="menuitem"><span class="app-icon app-stamps" aria-hidden="true"><span class="ico" data-icon="medal"></span></span><span class="app-label">Sellos</span><small id="stampsMenuHint">tu álbum</small></button>
-                    <button class="app-btn" id="friendsBtn" type="button" role="menuitem"><span class="app-icon app-friends" aria-hidden="true">⭐</span><span class="app-label">Amigos</span><small id="friendsMenuHint">tus amigos</small></button>
-                    <button class="app-btn" id="postcardsBtn" type="button" role="menuitem"><span class="app-icon app-postcards" aria-hidden="true">💌</span><span class="app-label">Postales</span><small id="postcardsMenuHint">tu buzón</small></button>
-                    <button class="app-btn" id="eventsBtn" type="button" role="menuitem"><span class="app-icon app-events" aria-hidden="true">🎆</span><span class="app-label">Eventos</span><small id="eventsMenuHint">21:00 · 22:00</small></button>
+                    <button class="app-btn" id="friendsBtn" type="button" role="menuitem"><span class="app-icon app-friends" aria-hidden="true"><span class="ico" data-icon="star"></span></span><span class="app-label">Amigos</span><small id="friendsMenuHint">tus amigos</small></button>
+                    <button class="app-btn" id="postcardsBtn" type="button" role="menuitem"><span class="app-icon app-postcards" aria-hidden="true"><span class="ico" data-icon="mail"></span></span><span class="app-label">Postales</span><small id="postcardsMenuHint">tu buzón</small></button>
+                    <button class="app-btn" id="eventsBtn" type="button" role="menuitem"><span class="app-icon app-events" aria-hidden="true"><span class="ico" data-icon="fireworks"></span></span><span class="app-label">Eventos</span><small id="eventsMenuHint">21:00 · 22:00</small></button>
                     <button class="app-btn" id="helpBtn" type="button" role="menuitem" title="Cómo funciona"><span class="app-icon app-help" aria-hidden="true">?</span><span class="app-label">Cómo jugar</span><small>con dibujos</small></button>
-                    <button class="app-btn" id="settingsBtn" type="button" role="menuitem" title="Ajustes: animaciones, accesibilidad y copia de seguridad"><span class="app-icon app-settings" aria-hidden="true">⚙️</span><span class="app-label">Ajustes</span><small>y tu copia</small></button>
+                    <button class="app-btn" id="settingsBtn" type="button" role="menuitem" title="Ajustes: animaciones, accesibilidad y copia de seguridad"><span class="app-icon app-settings" aria-hidden="true"><span class="ico" data-icon="gear"></span></span><span class="app-label">Ajustes</span><small>y tu copia</small></button>
                   </div>
                 </div>
                 <div class="app-page" id="appPage2">
                   <div class="app-grid">
                     <button class="app-btn" id="bestiaryBtn" type="button" role="menuitem"><span class="app-icon app-bestiary" aria-hidden="true"><span class="ico" data-icon="fish"></span></span><span class="app-label">Bestiario</span><small id="bestiaryMenuHint">peces pescados</small></button>
-                    <button class="app-btn" id="sceneEditorBtn" type="button" role="menuitem" hidden title="Editor de escenas, solo con modo admin: mueve y añade lo que quieras en cada sala"><span class="app-icon app-editor" aria-hidden="true">🎨</span><span class="app-label">Editor</span><small>solo admin</small></button>
-                    <button class="app-btn" id="newsBtn" type="button" role="menuitem"><span class="app-icon app-news" aria-hidden="true">📰</span><span class="app-label">Novedades</span><small id="newsMenuHint">versión</small></button>
+                    <button class="app-btn" id="sceneEditorBtn" type="button" role="menuitem" hidden title="Editor de escenas, solo con modo admin: mueve y añade lo que quieras en cada sala"><span class="app-icon app-editor" aria-hidden="true"><span class="ico" data-icon="palette"></span></span><span class="app-label">Editor</span><small>solo admin</small></button>
+                    <button class="app-btn" id="newsBtn" type="button" role="menuitem"><span class="app-icon app-news" aria-hidden="true"><span class="ico" data-icon="news"></span></span><span class="app-label">Novedades</span><small id="newsMenuHint">versión</small></button>
                   </div>
                 </div>
               </div>
@@ -583,7 +583,6 @@
          permanente te espera tal cual lo dejaste. -->
     <section id="coverStep" aria-label="Portada de Pio Island">
       <h1 aria-label="Pio Island"><span class="logo-word logo-pio" aria-hidden="true"><span>P</span><span>I</span><span>O</span></span> <span class="logo-word logo-island" aria-hidden="true"><span>I</span><span>S</span><span>L</span><span>A</span><span>N</span><span>D</span></span></h1>
-      <p class="sub">La isla nevada de Pio Island</p>
       <div id="coverChicks" aria-hidden="true"></div>
       <button id="coverEnterBtn" type="button"><span class="ico" data-icon="chick" aria-hidden="true"></span> Entrar a Pio Island</button>
     </section>
@@ -615,14 +614,14 @@
     </div>
     <div class="modal-body" id="helpBody">
     <div class="help-grid">
-      <div class="help-card"><span class="help-art art-blue" data-icon="chick" aria-hidden="true"></span><b>Muévete</b><span>Toca el suelo y tu pollito camina hasta ahí. Para ir a otro lugar, camina hasta el borde o sigue el caminito con su señal: la isla se recorre como se ve en el mapa 🗺️.</span></div>
-      <div class="help-card"><span class="help-art art-pink" data-icon="home" aria-hidden="true"></span><b>Entra y sal</b><span>En las puertas, toca el cartel <b>ENTRA</b> para entrar y <b>SALIR</b> para volver fuera.</span></div>
-      <div class="help-card"><span class="help-art art-yellow" data-icon="star" aria-hidden="true"></span><b>Juega y sube de nivel</b><span>Cada lugar tiene juegos con su cartel. Ganarás maíces 🌽 y experiencia ⭐: sube hasta el nivel 50 y recoge recompensas exclusivas en <b>Mi carrera</b>, en tu perfil.</span></div>
-      <div class="help-card"><span class="help-art art-orange" data-icon="paw" aria-hidden="true"></span><b>Tu pollito y tu mascota</b><span>Tócate para vestirte y ver tu tarjeta. Adopta una mascota en la tienda de mascotas: te sigue por toda la isla.</span></div>
-      <div class="help-card"><span class="help-art art-green" data-icon="chat" aria-hidden="true"></span><b>Habla y haz amigos</b><span>Escribe en el chat y toca a otro pollito para ver su tarjeta y añadirlo a tus amigos.</span></div>
-      <div class="help-card"><span class="help-art art-purple" data-icon="home" aria-hidden="true"></span><b>Tu nido</b><span>Decóralo a tu gusto, planta en tu jardín y visita los nidos de tus amigos.</span></div>
+      <div class="help-card"><span class="help-art" data-icon="chick" aria-hidden="true"></span><div class="help-txt"><b>Muévete</b><span>Toca el suelo y tu pollito camina hasta ahí. Para ir a otro lugar, camina hasta el borde o sigue el caminito con su señal.</span></div></div>
+      <div class="help-card"><span class="help-art" data-icon="home" aria-hidden="true"></span><div class="help-txt"><b>Entra y sal</b><span>En las puertas, toca el cartel <b>ENTRA</b> para entrar y <b>SALIR</b> para volver fuera.</span></div></div>
+      <div class="help-card"><span class="help-art" data-icon="star" aria-hidden="true"></span><div class="help-txt"><b>Juega y sube de nivel</b><span>Cada lugar tiene juegos con su cartel. Ganarás maíces y experiencia: sube hasta el nivel 50 y recoge recompensas exclusivas en <b>Mi carrera</b>, en tu perfil.</span></div></div>
+      <div class="help-card"><span class="help-art" data-icon="paw" aria-hidden="true"></span><div class="help-txt"><b>Tu pollito y tu mascota</b><span>Tócate para vestirte y ver tu tarjeta. Adopta una mascota en la tienda de mascotas: te sigue por toda la isla.</span></div></div>
+      <div class="help-card"><span class="help-art" data-icon="chat" aria-hidden="true"></span><div class="help-txt"><b>Habla y haz amigos</b><span>Escribe en el chat y toca a otro pollito para ver su tarjeta y añadirlo a tus amigos.</span></div></div>
+      <div class="help-card"><span class="help-art" data-icon="home" aria-hidden="true"></span><div class="help-txt"><b>Tu nido</b><span>Decóralo a tu gusto, planta en tu jardín y visita los nidos de tus amigos.</span></div></div>
     </div>
-    <p class="help-note help-safe">🔒 Plaza pública: usa un apodo y no compartas datos personales.</p>
+    <p class="help-note help-safe">Plaza pública: usa un apodo y no compartas datos personales.</p>
     <button id="closeHelp" type="button">¡A jugar!</button>
     </div>
   </div>
@@ -679,9 +678,9 @@
         <div id="profileInfo">
           <div id="profileNameRow">
             <div id="profileName" aria-label="Tu nombre"></div>
-            <span id="levelPin" class="level-badge" title="Tu nivel de pollito: se ve en tu tarjeta de jugador"><span class="level-badge-star" aria-hidden="true">⭐</span><span id="levelPinNum">Nv. 1</span></span>
-            <span id="adminPin" class="admin-badge" hidden title="Modo admin activado: tu insignia se ve en tu tarjeta de jugador"><span class="admin-badge-shield" aria-hidden="true">🛡️</span>ADMIN</span>
-            <span id="agentPin" class="agent-badge" hidden title="Tu rango en la Agencia Pío: se ve en tu tarjeta de jugador"><span class="agent-badge-star" aria-hidden="true">⭐</span><span id="agentPinRank"></span></span>
+            <span id="levelPin" class="level-badge" title="Tu nivel de pollito: se ve en tu tarjeta de jugador"><span class="level-badge-star ico" data-icon="star" aria-hidden="true"></span><span id="levelPinNum">Nv. 1</span></span>
+            <span id="adminPin" class="admin-badge" hidden title="Modo admin activado: tu insignia se ve en tu tarjeta de jugador"><span class="admin-badge-shield ico" data-icon="shield" aria-hidden="true"></span>ADMIN</span>
+            <span id="agentPin" class="agent-badge" hidden title="Tu rango en la Agencia Pío: se ve en tu tarjeta de jugador"><span class="agent-badge-star ico" data-icon="star" aria-hidden="true"></span><span id="agentPinRank"></span></span>
             <span class="name-lock-note" title="El nombre se elige al crear tu partida y no se puede cambiar">🔒 Nombre de tu partida</span>
           </div>
           <div id="profileSocial" aria-label="Datos sociales de tu pollito"></div>
@@ -751,7 +750,7 @@
 <div id="settingsApp" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="settingsAppTitle">
   <div class="modal-card">
     <div class="modal-head">
-      <h2 id="settingsAppTitle">⚙️ Ajustes</h2>
+      <h2 id="settingsAppTitle"><span class="ico" data-icon="gear" aria-hidden="true"></span> Ajustes</h2>
       <button class="modal-close" id="closeSettings" type="button" aria-label="Cerrar ajustes">✕</button>
     </div>
     <div class="modal-body">
@@ -840,9 +839,9 @@
         <div style="min-width:0">
           <div class="card-name-row">
             <div id="cardName">Pollito</div>
-            <span id="cardLevelBadge" class="level-badge" hidden title="Nivel de pollito" aria-label="Nivel de pollito"><span class="level-badge-star" aria-hidden="true">⭐</span><span id="cardLevelNum">Nv. 1</span></span>
-            <span id="cardAdminBadge" class="admin-badge" hidden title="Lleva la insignia de admin" aria-label="Insignia de admin"><span class="admin-badge-shield" aria-hidden="true">🛡️</span>ADMIN</span>
-            <span id="cardAgentBadge" class="agent-badge" hidden title="Rango en la Agencia Pío"><span class="agent-badge-star" aria-hidden="true">⭐</span><span id="cardAgentRank"></span></span>
+            <span id="cardLevelBadge" class="level-badge" hidden title="Nivel de pollito" aria-label="Nivel de pollito"><span class="level-badge-star ico" data-icon="star" aria-hidden="true"></span><span id="cardLevelNum">Nv. 1</span></span>
+            <span id="cardAdminBadge" class="admin-badge" hidden title="Lleva la insignia de admin" aria-label="Insignia de admin"><span class="admin-badge-shield ico" data-icon="shield" aria-hidden="true"></span>ADMIN</span>
+            <span id="cardAgentBadge" class="agent-badge" hidden title="Rango en la Agencia Pío"><span class="agent-badge-star ico" data-icon="star" aria-hidden="true"></span><span id="cardAgentRank"></span></span>
           </div>
           <p id="cardKind"></p>
           <p id="cardWearing"></p>
@@ -874,84 +873,84 @@
       <button class="modal-close" id="closeGames" type="button" aria-label="Cerrar los minijuegos">✕</button>
     </div>
     <div class="modal-body">
-      <p class="panel-hint" style="text-align:center">Elige un juego: irás a su sala y tocarás su cartel. Carrera, Memoria, Baile y Escondite, <b>en línea</b>. 🎮</p>
+      <p class="panel-hint">Elige un juego: irás a su sala y tocarás su cartel. Carrera, Memoria, Baile y Escondite se juegan <b>en línea</b>.</p>
       <div class="game-cards">
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="fish" aria-hidden="true"></span></div>
           <h3>Pesca</h3>
           <p>En el Parque, cartel PESCA. Toca cuando pique: hay <b>50 especies</b> en tu Bestiario, de comunes a legendarias, y cada una paga sus maíces.</p>
           <span class="g-record" id="hubFishRecord"></span>
-          <button class="big-btn" id="hubFishBtn" type="button" aria-label="Ir al Parque a pescar"><span class="ico" data-icon="fish" aria-hidden="true"></span> Ir →</button>
+          <button class="big-btn" id="hubFishBtn" type="button" aria-label="Ir al Parque a pescar">Ir →</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="flag" aria-hidden="true"></span></div>
           <h3>Carrera de pollitos</h3>
           <p>Junto a la pista de hielo, <b>en línea</b> (hasta 4). Toca «¡Corre!» rapidísimo: 25/15/10/5 <span class="maiz-symbol" aria-hidden="true">M</span>. Sin nadie, contra bots.</p>
           <span class="g-record" id="hubRaceRecord"></span>
-          <button class="big-btn" id="hubRaceBtn" type="button" aria-label="Ir a la pista de hielo a correr"><span class="ico" data-icon="flag" aria-hidden="true"></span> Ir →</button>
+          <button class="big-btn" id="hubRaceBtn" type="button" aria-label="Ir a la pista de hielo a correr">Ir →</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="corn" aria-hidden="true"></span></div>
           <h3>Atrapa el maíz</h3>
-          <p>En el maizal de la Granja llueven maíces 🌽: muévete de lado a lado para agarrarlos. Cada uno son 2 <span class="maiz-symbol" aria-hidden="true">M</span>, dorado doble, hasta 40 <span class="maiz-symbol" aria-hidden="true">M</span>.</p>
+          <p>En el maizal de la Granja llueven maíces: muévete de lado a lado para agarrarlos. Cada uno son 2 <span class="maiz-symbol" aria-hidden="true">M</span>, dorado doble, hasta 40 <span class="maiz-symbol" aria-hidden="true">M</span>.</p>
           <span class="g-record" id="hubCatchRecord"></span>
-          <button class="big-btn" id="hubCatchBtn" type="button" aria-label="Ir a la Granja a atrapar maíz"><span class="ico" data-icon="corn" aria-hidden="true"></span> Ir →</button>
+          <button class="big-btn" id="hubCatchBtn" type="button" aria-label="Ir a la Granja a atrapar maíz">Ir →</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="star" aria-hidden="true"></span></div>
           <h3>Memoria de la isla</h3>
           <p>En la Cafetería, <b>1 contra 1 en línea</b> por turnos: más parejas que tu rival. Ganar da 30 <span class="maiz-symbol" aria-hidden="true">M</span>; sin rival, en solitario.</p>
           <span class="g-record" id="hubMemoryRecord"></span>
-          <button class="big-btn" id="hubMemoryBtn" type="button" aria-label="Ir a la Cafetería a jugar a la Memoria"><span class="ico" data-icon="star" aria-hidden="true"></span> Ir →</button>
+          <button class="big-btn" id="hubMemoryBtn" type="button" aria-label="Ir a la Cafetería a jugar a la Memoria">Ir →</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="note" aria-hidden="true"></span></div>
           <h3>Concurso de baile</h3>
           <p>En la Discoteca, <b>1 contra 1 en línea</b>: sigue las flechas al ritmo y encadena combos. Ganar da 30 <span class="maiz-symbol" aria-hidden="true">M</span>; sin rival, contra un bot.</p>
           <span class="g-record" id="hubDanceRecord"></span>
-          <button class="big-btn" id="hubDanceBtn" type="button" aria-label="Ir a la Discoteca al Concurso de baile"><span class="ico" data-icon="note" aria-hidden="true"></span> Ir →</button>
+          <button class="big-btn" id="hubDanceBtn" type="button" aria-label="Ir a la Discoteca al Concurso de baile">Ir →</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="sled" aria-hidden="true"></span></div>
           <h3>Desciende por la montaña</h3>
           <p>En la Montaña: tu pollito arriba y la ladera subiendo hacia ti. Esquiva pinos, rocas y muñecos de nieve, agarra maíces y llega abajo. Terminar da 20 <span class="maiz-symbol" aria-hidden="true">M</span> o más.</p>
           <span class="g-record" id="hubSledRecord"></span>
-          <button class="big-btn" id="hubSledBtn" type="button" aria-label="Ir a la Montaña a jugar a Desciende por la montaña"><span class="ico" data-icon="sled" aria-hidden="true"></span> Ir →</button>
+          <button class="big-btn" id="hubSledBtn" type="button" aria-label="Ir a la Montaña a jugar a Desciende por la montaña">Ir →</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="hide" aria-hidden="true"></span></div>
           <h3>Escondite</h3>
           <p>En el Bosque nevado, <b>hasta 4 pollitos</b>: uno busca y los demás se esconden en el claro. Ganar da 30 <span class="maiz-symbol" aria-hidden="true">M</span>; sin jugadores, contra 3 bots.</p>
           <span class="g-record" id="hubHideRecord"></span>
-          <button class="big-btn" id="hubHideBtn" type="button" aria-label="Ir al Bosque nevado a jugar al Escondite"><span class="ico" data-icon="hide" aria-hidden="true"></span> Ir →</button>
+          <button class="big-btn" id="hubHideBtn" type="button" aria-label="Ir al Bosque nevado a jugar al Escondite">Ir →</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="car" aria-hidden="true"></span></div>
           <h3>Coches de montaña</h3>
           <p>En la Pista de carreras, <b>en solitario</b>: acelera y frena entre montañas, recoge monedas y bidones y no te quedes sin gasolina. Llegar lejos da 20 <span class="maiz-symbol" aria-hidden="true">M</span> o más.</p>
           <span class="g-record" id="hubCarRecord"></span>
-          <button class="big-btn" id="hubCarBtn" type="button" aria-label="Ir a la Pista de carreras a jugar a Coches de montaña"><span class="ico" data-icon="car" aria-hidden="true"></span> Ir →</button>
+          <button class="big-btn" id="hubCarBtn" type="button" aria-label="Ir a la Pista de carreras a jugar a Coches de montaña">Ir →</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="coffee" aria-hidden="true"></span></div>
           <h3>Servir muffins</h3>
           <p>En la Cafetería, contra reloj: atiende a la cola de clientes antes de que pierdan la paciencia. Combos y pedidos dorados dan segundos extra.</p>
           <span class="g-record" id="hubMuffinRecord"></span>
-          <button class="big-btn" id="hubMuffinBtn" type="button" aria-label="Ir a la Cafetería a servir muffins"><span class="ico" data-icon="coffee" aria-hidden="true"></span> Ir →</button>
+          <button class="big-btn" id="hubMuffinBtn" type="button" aria-label="Ir a la Cafetería a servir muffins">Ir →</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="paw" aria-hidden="true"></span></div>
           <h3>¡Vuela, mascota!</h3>
           <p>En el Parque, junto al cañón: apunta, carga la potencia y lanza a tu mascota por los anillos de maíz hasta el pajar.</p>
           <span class="g-record" id="hubPetRaceRecord"></span>
-          <button class="big-btn" id="hubPetRaceBtn" type="button" aria-label="Ir al Parque a jugar a ¡Vuela, mascota!"><span class="ico" data-icon="paw" aria-hidden="true"></span> Ir →</button>
+          <button class="big-btn" id="hubPetRaceBtn" type="button" aria-label="Ir al Parque a jugar a ¡Vuela, mascota!">Ir →</button>
         </div>
         <div class="game-card">
           <div class="g-emo" aria-hidden="true"><span class="ico" data-icon="galaxy" aria-hidden="true"></span></div>
           <h3>Saltos a la galaxia</h3>
           <p>Junto al Faro: rebota de plataforma en plataforma hasta la galaxia. Si te caes, pierdes; llegar arriba da 35 <span class="maiz-symbol" aria-hidden="true">M</span>.</p>
           <span class="g-record" id="hubSkyRecord"></span>
-          <button class="big-btn" id="hubSkyBtn" type="button" aria-label="Ir al Faro a jugar a Saltos a la galaxia"><span class="ico" data-icon="galaxy" aria-hidden="true"></span> Ir →</button>
+          <button class="big-btn" id="hubSkyBtn" type="button" aria-label="Ir al Faro a jugar a Saltos a la galaxia">Ir →</button>
         </div>
       </div>
       <p class="mg-record">El maíz solo se gana jugando, y perder nunca quita nada: hasta el último puesto se lleva algo.</p>
@@ -969,10 +968,9 @@
     <div class="modal-body">
 
       <div class="album-head">
-        <h3>🏅 Álbum de sellos</h3>
         <span class="album-count" id="albumCount">0 de 0</span>
       </div>
-      <p class="album-note">Cada sello nuevo te da <b>+50 <span class="maiz-symbol" aria-hidden="true">M</span></b> y se consigue jugando y socializando en la isla. Los de colores ya son tuyos, con su fecha; los grises te cuentan cómo conseguirlos. Se guardan en este dispositivo.</p>
+      <p class="album-note">Cada sello nuevo te da <b>+50 <span class="maiz-symbol" aria-hidden="true">M</span></b>. Los de colores ya son tuyos, con su fecha; los grises te cuentan cómo conseguirlos.</p>
       <div class="progress-track" role="progressbar" id="albumProgress" aria-label="Sellos conseguidos" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
         <div class="progress-fill" id="albumFill"></div>
       </div>
@@ -985,7 +983,7 @@
 <div id="missionsApp" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="missionsTitle">
   <div class="modal-card">
     <div class="modal-head">
-      <h2 id="missionsTitle">🎯 Misiones</h2>
+      <h2 id="missionsTitle"><span class="ico" data-icon="target" aria-hidden="true"></span> Misiones</h2>
       <span class="modal-balance" title="Tus maíces"><span class="ico" data-icon="corn" aria-hidden="true"></span> <span id="missionsMaiz">0</span> <span class="maiz-symbol" aria-hidden="true">M</span></span>
       <button class="modal-close" id="closeMissions" type="button" aria-label="Cerrar las misiones">✕</button>
     </div>
@@ -994,7 +992,7 @@
         <div class="mission-top">
           <span class="ico m-ico" id="missionIcon" aria-hidden="true"></span>
           <div>
-            <h3 id="missionTitle">🎯 Misión del día</h3>
+            <h3 id="missionTitle">Misión del día</h3>
             <span class="mission-date" id="missionDate"></span>
           </div>
           <span class="mission-reward" id="missionReward"></span>
@@ -1335,7 +1333,7 @@
 <div id="friends" class="modal-wrap sheet-modal" role="dialog" aria-modal="true" aria-labelledby="friendsTitle">
   <div class="modal-card">
     <div class="modal-head">
-      <h2 id="friendsTitle">⭐ Amigos</h2>
+      <h2 id="friendsTitle"><span class="ico" data-icon="star" aria-hidden="true"></span> Amigos</h2>
       <button class="modal-close" id="closeFriends" type="button" aria-label="Cerrar amigos">✕</button>
     </div>
     <div class="modal-body">
@@ -1358,7 +1356,7 @@
 <div id="postcardsApp" class="modal-wrap sheet-modal" role="dialog" aria-modal="true" aria-labelledby="postcardsTitle">
   <div class="modal-card">
     <div class="modal-head">
-      <h2 id="postcardsTitle">💌 Postales</h2>
+      <h2 id="postcardsTitle"><span class="ico" data-icon="mail" aria-hidden="true"></span> Postales</h2>
       <button class="modal-close" id="closePostcards" type="button" aria-label="Cerrar postales">✕</button>
     </div>
     <div class="modal-body">
@@ -1422,7 +1420,7 @@
 <div id="islandMap" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
   <div class="modal-card">
     <div class="modal-head">
-      <h2 id="mapTitle">🗺️ Mapa de Pio Island</h2>
+      <h2 id="mapTitle"><span class="ico" data-icon="map" aria-hidden="true"></span> Mapa de Pio Island</h2>
       <button class="modal-close" id="closeMap" type="button" aria-label="Cerrar el mapa">✕</button>
     </div>
     <div class="modal-body map-body">
@@ -1568,7 +1566,7 @@
 <div id="eventsApp" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="eventsTitle">
   <div class="modal-card">
     <div class="modal-head">
-      <h2 id="eventsTitle">🎆 Eventos de la isla</h2>
+      <h2 id="eventsTitle"><span class="ico" data-icon="fireworks" aria-hidden="true"></span> Eventos de la isla</h2>
       <button class="modal-close" id="closeEvents" type="button" aria-label="Cerrar los eventos">✕</button>
     </div>
     <div class="modal-body" id="eventsBody"></div>
@@ -1578,7 +1576,7 @@
 <div id="news" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
   <div class="modal-card">
     <div class="modal-head">
-      <h2 id="newsTitle">📰 Novedades</h2>
+      <h2 id="newsTitle"><span class="ico" data-icon="news" aria-hidden="true"></span> Novedades</h2>
       <button class="modal-close" id="closeNews" type="button" aria-label="Cerrar las novedades">✕</button>
     </div>
     <div class="modal-body" id="newsBody"></div>
@@ -1588,7 +1586,7 @@
 <div id="boatOffers" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="boatTitle">
   <div class="modal-card">
     <div class="modal-head">
-      <h2 id="boatTitle">⛵ Tienda del barco</h2>
+      <h2 id="boatTitle"><span class="ico" data-icon="boat" aria-hidden="true"></span> Tienda del barco</h2>
       <button class="modal-close" id="closeBoat" type="button" aria-label="Cerrar las ofertas del barco">✕</button>
     </div>
     <div class="modal-body">
@@ -1678,52 +1676,52 @@
 
 <!-- Codigo del juego: scripts clasicos en este orden exacto,
      compartiendo el ambito global (ver README.md). -->
-<script src="assets/js/core/compatibilidad.js?v=3.2.6"></script>
-<script src="assets/js/core/base.js?v=3.2.6"></script>
-<script src="assets/js/data/novedades.js?v=3.2.6"></script>
-<script src="assets/js/core/convivencia.js?v=3.2.6"></script>
-<script src="assets/js/data/catalogo-tienda.js?v=3.2.6"></script>
-<script src="assets/js/arte/pollito.js?v=3.2.6"></script>
-<script src="assets/js/arte/iconos-y-mascotas.js?v=3.2.6"></script>
+<script src="assets/js/core/compatibilidad.js?v=3.2.7"></script>
+<script src="assets/js/core/base.js?v=3.2.7"></script>
+<script src="assets/js/data/novedades.js?v=3.2.7"></script>
+<script src="assets/js/core/convivencia.js?v=3.2.7"></script>
+<script src="assets/js/data/catalogo-tienda.js?v=3.2.7"></script>
+<script src="assets/js/arte/pollito.js?v=3.2.7"></script>
+<script src="assets/js/arte/iconos-y-mascotas.js?v=3.2.7"></script>
 <!-- arte/muebles antes que arte/salas-*: las salas usan sus
      funciones de mueble al cargar -->
-<script src="assets/js/arte/muebles.js?v=3.2.6"></script>
-<script src="assets/js/arte/salas-plaza.js?v=3.2.6"></script>
-<script src="assets/js/arte/salas-parque.js?v=3.2.6"></script>
-<script src="assets/js/arte/salas-nido.js?v=3.2.6"></script>
-<script src="assets/js/arte/salas-playa.js?v=3.2.6"></script>
-<script src="assets/js/arte/navidad-en-casa.js?v=3.2.6"></script>
-<script src="assets/js/arte/profundidad-y-suelo.js?v=3.2.6"></script>
-<script src="assets/js/editor/editor-escenas.js?v=3.2.6"></script>
-<script src="assets/js/editor/editor-interacciones.js?v=3.2.6"></script>
-<script src="assets/js/editor/editor-panel.js?v=3.2.6"></script>
-<script src="assets/js/editor/exportar-importar.js?v=3.2.6"></script>
-<script src="assets/js/juego/estado.js?v=3.2.6"></script>
-<script src="assets/js/juego/isla-viva.js?v=3.2.6"></script>
-<script src="assets/js/juego/sellos-y-bestiario.js?v=3.2.6"></script>
-<script src="assets/js/juego/actores-y-bots.js?v=3.2.6"></script>
-<script src="assets/js/juego/agencia.js?v=3.2.6"></script>
-<script src="assets/js/juego/agencia-motor.js?v=3.2.6"></script>
-<script src="assets/js/juego/movimiento-y-acciones.js?v=3.2.6"></script>
-<script src="assets/js/juego/tienda-y-biblioteca.js?v=3.2.6"></script>
-<script src="assets/js/juego/sonido.js?v=3.2.6"></script>
-<script src="assets/js/juego/zonas-y-viajes.js?v=3.2.6"></script>
-<script src="assets/js/red/red-mqtt.js?v=3.2.6"></script>
-<script src="assets/js/juego/bucle-principal.js?v=3.2.6"></script>
-<script src="assets/js/minijuegos/clasicos-y-niveles.js?v=3.2.6"></script>
-<script src="assets/js/core/ajustes-y-admin.js?v=3.2.6"></script>
-<script src="assets/js/minijuegos/phaser-motor.js?v=3.2.6"></script>
-<script src="assets/js/minijuegos/phaser-casos.js?v=3.2.6"></script>
-<script src="assets/js/minijuegos/juegos-cafeteria-y-parque.js?v=3.2.6"></script>
-<script src="assets/js/minijuegos/juegos-discoteca-y-montana.js?v=3.2.6"></script>
-<script src="assets/js/minijuegos/juegos-circuito-y-faro.js?v=3.2.6"></script>
-<script src="assets/js/minijuegos/escondite.js?v=3.2.6"></script>
-<script src="assets/js/minijuegos/accesos-online.js?v=3.2.6"></script>
-<script src="assets/js/ui/perfil-y-tiendas.js?v=3.2.6"></script>
-<script src="assets/js/ui/entrada-y-piomovil.js?v=3.2.6"></script>
-<script src="assets/js/juego/bolas-de-nieve.js?v=3.2.6"></script>
-<script src="assets/js/ui/amigos-y-postales.js?v=3.2.6"></script>
-<script src="assets/js/ui/mascota-cuidados.js?v=3.2.6"></script>
-<script src="assets/js/ui/eventos-y-controles.js?v=3.2.6"></script>
+<script src="assets/js/arte/muebles.js?v=3.2.7"></script>
+<script src="assets/js/arte/salas-plaza.js?v=3.2.7"></script>
+<script src="assets/js/arte/salas-parque.js?v=3.2.7"></script>
+<script src="assets/js/arte/salas-nido.js?v=3.2.7"></script>
+<script src="assets/js/arte/salas-playa.js?v=3.2.7"></script>
+<script src="assets/js/arte/navidad-en-casa.js?v=3.2.7"></script>
+<script src="assets/js/arte/profundidad-y-suelo.js?v=3.2.7"></script>
+<script src="assets/js/editor/editor-escenas.js?v=3.2.7"></script>
+<script src="assets/js/editor/editor-interacciones.js?v=3.2.7"></script>
+<script src="assets/js/editor/editor-panel.js?v=3.2.7"></script>
+<script src="assets/js/editor/exportar-importar.js?v=3.2.7"></script>
+<script src="assets/js/juego/estado.js?v=3.2.7"></script>
+<script src="assets/js/juego/isla-viva.js?v=3.2.7"></script>
+<script src="assets/js/juego/sellos-y-bestiario.js?v=3.2.7"></script>
+<script src="assets/js/juego/actores-y-bots.js?v=3.2.7"></script>
+<script src="assets/js/juego/agencia.js?v=3.2.7"></script>
+<script src="assets/js/juego/agencia-motor.js?v=3.2.7"></script>
+<script src="assets/js/juego/movimiento-y-acciones.js?v=3.2.7"></script>
+<script src="assets/js/juego/tienda-y-biblioteca.js?v=3.2.7"></script>
+<script src="assets/js/juego/sonido.js?v=3.2.7"></script>
+<script src="assets/js/juego/zonas-y-viajes.js?v=3.2.7"></script>
+<script src="assets/js/red/red-mqtt.js?v=3.2.7"></script>
+<script src="assets/js/juego/bucle-principal.js?v=3.2.7"></script>
+<script src="assets/js/minijuegos/clasicos-y-niveles.js?v=3.2.7"></script>
+<script src="assets/js/core/ajustes-y-admin.js?v=3.2.7"></script>
+<script src="assets/js/minijuegos/phaser-motor.js?v=3.2.7"></script>
+<script src="assets/js/minijuegos/phaser-casos.js?v=3.2.7"></script>
+<script src="assets/js/minijuegos/juegos-cafeteria-y-parque.js?v=3.2.7"></script>
+<script src="assets/js/minijuegos/juegos-discoteca-y-montana.js?v=3.2.7"></script>
+<script src="assets/js/minijuegos/juegos-circuito-y-faro.js?v=3.2.7"></script>
+<script src="assets/js/minijuegos/escondite.js?v=3.2.7"></script>
+<script src="assets/js/minijuegos/accesos-online.js?v=3.2.7"></script>
+<script src="assets/js/ui/perfil-y-tiendas.js?v=3.2.7"></script>
+<script src="assets/js/ui/entrada-y-piomovil.js?v=3.2.7"></script>
+<script src="assets/js/juego/bolas-de-nieve.js?v=3.2.7"></script>
+<script src="assets/js/ui/amigos-y-postales.js?v=3.2.7"></script>
+<script src="assets/js/ui/mascota-cuidados.js?v=3.2.7"></script>
+<script src="assets/js/ui/eventos-y-controles.js?v=3.2.7"></script>
 </body>
 </html>

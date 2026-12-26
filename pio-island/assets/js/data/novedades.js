@@ -7,8 +7,8 @@
    lo que se puede jugar, ver o usar en la isla. Nada técnico
    ni de código interno, y nada del editor ni del modo admin:
    si un cambio no se nota jugando, no se anuncia aquí. */
-var VERSION = "3.2.6";
-var VERSION_NAME = "¡Sentado a la vista!";
+var VERSION = "3.2.7";
+var VERSION_NAME = "¡La portada es la isla!";
 function parseVersion(v) {
   var m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v || ""));
   return m ? [Number(m[1]), Number(m[2]), Number(m[3] || 0)] : null;
@@ -28,7 +28,10 @@ function versionAtLeastPatch(v, major, minor, patch) {
     (p[1] === minor && p[2] >= patch)));
 }
 var CHANGELOG = [
-  { version: "3.2.6", date: "26 de diciembre de 2026", name: VERSION_NAME, items: [
+  { version: "3.2.7", date: "26 de diciembre de 2026", name: VERSION_NAME, items: [
+    ["La portada es la isla", "Al abrir el juego ya no hay tarjeta ni marco: el logo, la bandada de pollitos en la nieve y el botón de entrar ocupan toda la pantalla. Cómo jugar, Juegos y Sellos se leen ahora en filas y como álbum, sin tarjetas repetidas, y el PioMóvil usa los dibujos de la isla en todas sus apps."]
+  ] },
+  { version: "3.2.6", date: "26 de diciembre de 2026", name: "¡Sentado a la vista!", items: [
     ["🪑 Sentado, a la vista", "Al sentarte en un banco de la Plaza ya no quedas tapado por el respaldo: te sientas encima y se te ve entero, con las patitas hacia delante. Y al caminar pasas por delante o por detrás de cada mueble según donde esté de verdad."]
   ] },
   { version: "3.2.5", date: "26 de diciembre de 2026", name: "¡Solo Pio Island!", items: [

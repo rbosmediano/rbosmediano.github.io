@@ -1031,3 +1031,20 @@
     #raceView .lane{min-height:58px}
   }
 
+
+  /* ---------- v3.2.7: Juegos en filas sin tarjetas ----------
+     Cada juego es una fila de la lista: dibujo, nombre, qué se
+     gana y el botón de ir. Sin caja, sin sombra y sin píldora
+     de récord; una línea punteada de nieve separa las filas. */
+  #games .game-card{
+    background:none;border:0;border-bottom:2px dashed #cfe6f7;
+    border-radius:0;box-shadow:none;padding:11px 2px;
+  }
+  #games .game-cards{gap:0}
+  #games .game-card .g-record{
+    background:none;border:0;padding:0;color:var(--blue-d);
+  }
+  #games .panel-hint{text-align:left}
+  @media (max-width:480px){
+    #games .game-card{padding:10px 2px}
+  }

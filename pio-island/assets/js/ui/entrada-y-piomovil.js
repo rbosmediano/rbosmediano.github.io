@@ -12,13 +12,13 @@ function buildCoverChicks() {
   var host = $("#coverChicks");
   if (!host || host.children.length) return;
   var flock = [
-    { color: "celeste", accs: { eyes: "glasses" }, left: 10, bottom: 34, w: 15, say: "" },
-    { color: "rosa", accs: { head: "bow", body: "vestido-fiesta" }, left: 25, bottom: 8, w: 19, say: "¡Hola!" },
-    { color: "amarillo", accs: { head: "cap", neck: "scarf" }, left: 45, bottom: 16, w: 23, say: "¡Pío!" },
-    { color: "menta", accs: { head: "straw" }, left: 63, bottom: 6, w: 18, say: "" },
-    { color: "naranja", accs: { head: "party" }, left: 78, bottom: 30, w: 15, say: "🎉" },
-    { color: "crema", accs: { neck: "rainbow", back: "alas-mariposa" }, left: 90, bottom: 10, w: 17, say: "" },
-    { color: "lila", accs: { head: "crown", body: "traje-elegante", back: "capa-heroe" }, left: 35, bottom: 42, w: 12, say: "" }
+    { color: "celeste", accs: { eyes: "glasses" }, left: 10, bottom: 92, w: 19, say: "" },
+    { color: "rosa", accs: { head: "bow", body: "vestido-fiesta" }, left: 25, bottom: 10, w: 25, say: "¡Hola!" },
+    { color: "amarillo", accs: { head: "cap", neck: "scarf" }, left: 47, bottom: 28, w: 30, say: "¡Pío!" },
+    { color: "menta", accs: { head: "straw" }, left: 65, bottom: 8, w: 24, say: "" },
+    { color: "naranja", accs: { head: "party" }, left: 80, bottom: 84, w: 19, say: "¡Fiesta!" },
+    { color: "crema", accs: { neck: "rainbow", back: "alas-mariposa" }, left: 90, bottom: 14, w: 22, say: "" },
+    { color: "lila", accs: { head: "crown", body: "traje-elegante", back: "capa-heroe" }, left: 34, bottom: 126, w: 16, say: "" }
   ];
   flock.forEach(function (c, i) {
     var el = document.createElement("div");
@@ -26,7 +26,7 @@ function buildCoverChicks() {
     el.style.left = c.left + "%";
     el.style.bottom = c.bottom + "px";
     el.style.width = c.w + "%";
-    el.style.maxWidth = "150px";
+    el.style.maxWidth = "215px";
     el.style.minWidth = "52px";
     el.style.zIndex = String(10 + Math.round(c.w));
     el.style.animationDelay = (i * 0.37) + "s";
@@ -39,7 +39,7 @@ function buildCoverChicks() {
   pet.style.left = "55%";
   pet.style.bottom = "4px";
   pet.style.width = "13%";
-  pet.style.maxWidth = "92px";
+  pet.style.maxWidth = "110px";
   pet.style.minWidth = "46px";
   pet.style.zIndex = "30";
   pet.innerHTML = petSVG("toby", 2);

@@ -143,56 +143,56 @@ function eventsNowLines(now) {
   if (fireworksActive(now)) lines.push("🎆 ¡Fuegos artificiales ahora mismo!");
   if (isNightTime(now)) lines.push("🌌 La aurora está en el cielo");
   var ph = dayPhase(now);
-  if (ph === "dawn") lines.push("🌅 Está amaneciendo en la isla");
-  if (ph === "dusk") lines.push("🌇 Atardecer: las farolas se encienden");
-  if (ph === "evening") lines.push("🌆 Anochece: ventanas y farolas encendidas");
-  lines.push(nextBoatText(now));
-  lines.push("🔔 El reloj de la Plaza da las horas con campanadas suaves");
-  if (isWinterMonth(now)) lines.push("❄️ Nieva fuerte en toda la isla");
+  if (ph === "dawn") lines.push("Está amaneciendo en la isla");
+  if (ph === "dusk") lines.push("Atardecer: las farolas se encienden");
+  if (ph === "evening") lines.push("Anochece: ventanas y farolas encendidas");
+  lines.push(nextBoatText(now).replace(/^⛵ /, ""));
+  lines.push("El reloj de la Plaza da las horas con campanadas suaves");
+  if (isWinterMonth(now)) lines.push("Nieva fuerte en toda la isla");
   return lines;
 }
 function updateEventsHint() {
   var hint = $("#eventsMenuHint");
   if (!hint) return;
   var now = new Date();
-  hint.textContent = fireworksActive(now) ? "🎆 ¡ahora mismo!"
-    : isNightTime(now) ? "🌌 aurora ahora"
-    : isWinterMonth(now) ? "❄️ 21:00 · 22:00"
+  hint.textContent = fireworksActive(now) ? "¡ahora mismo!"
+    : isNightTime(now) ? "aurora ahora"
+    : isWinterMonth(now) ? "nieve · 21:00 · 22:00"
     : "21:00 · 22:00";
 }
 function renderEvents() {
   var now = new Date();
   var season = currentSeason();
   var rows = [
-    { ico: "❄️", title: "Nieve fuerte", when: "Invierno", sub: "dic · ene · feb",
+    { ico: "snow", title: "Nieve fuerte", when: "Invierno", sub: "dic · ene · feb",
       text: "En invierno nieva más fuerte en toda la isla.",
       live: isWinterMonth(now),
       liveText: "Está nevando fuerte ahora mismo." },
-    { ico: "🎆", title: "Fuegos artificiales", when: "21:00", sub: "cada día",
+    { ico: "fireworks", title: "Fuegos artificiales", when: "21:00", sub: "cada día",
       text: "Unos minutos de cohetes sobre las zonas exteriores. Verlos da sello.",
       live: fireworksActive(now),
       liveText: "¡Están explotando ahora mismo! Sal fuera y mira al cielo." },
-    { ico: "🌌", title: "Aurora boreal", when: "22:00", sub: "hasta las 06:00",
+    { ico: "aurora", title: "Aurora boreal", when: "22:00", sub: "hasta las 06:00",
       text: "El cielo se llena de colores de noche en las zonas exteriores. Verla da sello.",
       live: isNightTime(now),
       liveText: "Está en el cielo ahora mismo, en cualquier zona exterior." },
-    { ico: season.emoji, title: "Temporada de " + season.monthName,
+    { ico: "calendar", title: "Temporada de " + season.monthName,
       when: season.monthName, sub: "todo el mes",
       text: "«" + season.theme + "»: objetos únicos de temporada en la Tienda y en el catálogo del nido. Fuera de su mes no se ven, salvo lo que ya es tuyo.",
       live: true, liveText: "" },
-    { ico: "🛍️", title: "Stock de la semana", when: "Lunes", sub: "cada semana",
+    { ico: "bag", title: "Stock de la semana", when: "Lunes", sub: "cada semana",
       text: "Cada lunes cambia la selección del catálogo: solo aparece lo que hay en stock esa semana, con varios objetos de cada parte de tu pollito.",
       live: false, liveText: "" },
-    { ico: "⛵", title: "Barco visitante", when: "10:00 · 13:00",
+    { ico: "boat", title: "Barco visitante", when: "10:00 · 13:00",
       sub: "17:00 · 20:00",
       text: "Atraca en el Muelle con tres ofertas del Capitán Brisa. " +
         nextBoatText(now).replace(/^⛵ /, "") + ".",
       live: boatActive(),
       liveText: "¡Está atracado en el Muelle con sus ofertas!" },
-    { ico: "🎯", title: "Misión del día", when: "Hoy", sub: "+25 maíces",
+    { ico: "target", title: "Misión del día", when: "Hoy", sub: "+25 maíces",
       text: todayMission().text + " Reclámala en la app Misiones.",
       live: false, liveText: "" },
-    { ico: "🗓️", title: "Misión semanal", when: "Semana", sub: "+100 maíces",
+    { ico: "star", title: "Misión semanal", when: "Semana", sub: "+100 maíces",
       text: todayWeeklyDef().text + " Reclámala en la app Misiones.",
       live: false, liveText: "" }
   ];
@@ -203,7 +203,7 @@ function renderEvents() {
   nowCard.className = "events-now";
   nowCard.textContent = liveLines.length
     ? "Ahora mismo en la isla: " + liveLines.join(" · ")
-    : "Ahora mismo la isla está tranquila 🐣 El próximo espectáculo: fuegos a las 21:00 y aurora desde las 22:00.";
+    : "Ahora mismo la isla está tranquila. El próximo espectáculo: fuegos a las 21:00 y aurora desde las 22:00.";
   body.appendChild(nowCard);
   var list = document.createElement("div");
   list.className = "events-list";
@@ -212,7 +212,7 @@ function renderEvents() {
     row.className = "event-row" + (r.live ? " live" : "");
     var ico = document.createElement("span");
     ico.className = "ev-ico"; ico.setAttribute("aria-hidden", "true");
-    ico.textContent = r.ico;
+    ico.innerHTML = icoSpan(r.ico);
     var main = document.createElement("div");
     main.className = "ev-main";
     var b = document.createElement("b");
