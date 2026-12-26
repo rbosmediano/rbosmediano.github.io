@@ -22,11 +22,68 @@
   Avatar elegible en SVG («Elige tu avatar»). Interfaz y sonidos sintetizados
   para cada acción: empezar ronda, acertar, sumar puntos, botones,
   herramientas y pase final, con confeti y números que cuentan.
-  Música de fondo sintetizada que cambia según el momento (menú,
-  partida, tensión en los últimos segundos, pase final y
-  clasificación) y se agacha bajo las fanfarrias; el audio se
+  Música de fondo sintetizada: un tema original de 64 compases
+  en 8 secciones (tema, respuesta, estribillo, variación, puente
+  tranquilo, vuelta, subida y cierre), unos 2 minutos y 12
+  segundos antes de repetirse, cuyo arreglo cambia según el
+  momento (menú, partida, tensión en los últimos segundos sin
+  acelerar el tema, pase final y clasificación) conservando la
+  posición en la melodía, y se agacha bajo las fanfarrias; el audio se
   desbloquea en cada gesto y usa sesión de reproducción para que
   suene en iPhone aunque esté el interruptor de silencio.
 
 Sin módulos ES: scripts clásicos cargados en orden bajo el espacio de nombres
 `window.Drawtonary`, porque el alojamiento no sirve módulos locales.
+
+## Modos (v4.3.0)
+
+- **Clásico**: el de siempre, cada uno dibuja por turnos.
+- **Por equipos**: de 2 a 4 equipos (Rojo, Azul, Verde y Amarillo)
+  con tanta gente como quepa en la sala (13). Uno dibuja y su equipo
+  adivina en voz alta contra el reloj: «¡ACERTAMOS!» suma como en el
+  clásico (10/20/30 según dificultad, el doble desde la segunda
+  ronda, más bonus de 1 a 9 por el tiempo que quedaba del turno) y
+  sale otra palabra al instante; «Pasar palabra» sin penalización.
+  Al acabarse el tiempo se ven los puntos y las palabras del turno
+  y pasa el siguiente equipo; al final, resultados por equipo.
+- **60 segundos**: parejas (hasta 6, con Morado y Naranja) que
+  avanzan tirando un dado por un tablero 3D en serpiente, más
+  largo cuantas más parejas jueguen: 6 columnas y una fila más
+  por pareja, 29 casillas hasta la meta con 2 parejas y 6 más
+  por pareja extra, hasta 53 con 6 (`boardLength()` en app.js).
+  La mesa se inclina en perspectiva con cantos con grosor, cada
+  casilla está levantada con su cara frontal y el color e inicial
+  de su categoría, y el peón de cada pareja —de pie, con sombra y
+  anillo sobre su casilla— salta casilla a casilla (fase
+  «moving», con sonido por casilla) antes de presentar la prueba.
+  Las categorías son las cinco de las tarjetas del juego:
+  Imitación (morada), Dibujo (roja), Mímica (amarilla con
+  estrella), Modulación (azul) y Sonido/Rima (verde), cada una
+  con su lista de palabras en words.js. La prueba dura 60
+  segundos fijos, sin ajuste de tiempo posible en este modo; si
+  aciertan siguen tirando y si no, pasa la siguiente pareja.
+  Gana quien llega a la meta y acierta su prueba final.
+- Sin scroll en ninguna parte: cada pantalla cabe entera en el
+  alto del dispositivo y el contenido se aprieta según el alto.
+  Solo desplazan por dentro las zonas que lo necesitan: la
+  tarjeta de la sala con sus opciones y la ayuda.
+- El anfitrión elige modo y número de equipos en la sala, mueve a
+  cada persona de equipo tocando los colores junto a su nombre (o
+  equilibra de golpe) y puede poner el tiempo a su gusto (15–300 s)
+  además de las opciones de 45/70/100, menos en 60 segundos, donde
+  el ajuste ni se muestra y cada prueba dura 60 s fijos
+  (`effectiveDuration()` en app.js; el tiempo elegido se conserva
+  para los otros modos).
+- `assets/js/voice.js` + `assets/audio/presenter/` — presentador
+  grabado como en Wolf Valley, pero de fiesta: 51 clips MP3 con
+  la voz que Robert eligió escuchando muestras («la 10»):
+  masculina de España, tono medio-alto y cercano, grabada a
+  velocidad 110 con frases de anunciador de juego de fiesta
+  (turnos de los 6
+  equipos, dado, categorías, fin de tiempo, aciertos, meta y
+  ganador), sin nombres ni puntos, que se leen en pantalla. Nada
+  de voz del dispositivo: si un clip fallara, ese anuncio se salta
+  en silencio. Solo habla el dispositivo del anfitrión, que
+  precarga los clips al crear la sala; los invitados no bajan
+  audio. Tiene su propio botón «Voz», que al activarla reproduce
+  una muestra grabada.

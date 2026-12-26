@@ -820,10 +820,77 @@
       .replace(/\s+/g, " ").trim();
   }
 
+  /* Categorías del modo «60 segundos», las de las tarjetas:
+     imitación va de personajes, profesiones y animales que se
+     pueden imitar con voz y gestos; dibujo y modulación usan la
+     lista general (dibujar o pronunciar modulando la voz);
+     mímica va de acciones que se actúan sin hablar; sonido/rima,
+     de cosas cuyo ruido se imita con la boca y palabras que
+     riman fácil. */
+  var IMITACION = [
+    "un presentador de televisión", "un comentarista de fútbol",
+    "un locutor de radio", "una abuela contando un cuento",
+    "un bebé llorando", "un niño haciendo un berrinche",
+    "un profesor enfadado", "un anciano con bastón",
+    "una modelo en la pasarela", "un cantante de ópera",
+    "un rapero", "un payaso", "un pirata", "un vampiro",
+    "una bruja", "un robot", "un zombi", "un superhéroe",
+    "un villano de película", "un torero", "un árbitro",
+    "un entrenador dando órdenes", "un vendedor ambulante",
+    "un camarero apurado", "un dentista", "un policía",
+    "un bombero", "un cocinero famoso", "un peluquero",
+    "un fotógrafo de bodas", "un director de orquesta",
+    "un gallo", "un gato", "un perro", "una vaca", "un mono",
+    "un león", "una rana", "un búho", "una serpiente",
+    "un elefante", "un pato", "un burro", "un lobo aullando",
+    "un mosquito", "una abeja", "una gallina", "un caballo"
+  ];
+  var MIMICA = [
+    "cepillarse los dientes", "comer espaguetis", "pescar", "nadar",
+    "esquiar", "montar en bicicleta", "tocar la guitarra",
+    "tocar el piano", "jugar al fútbol", "jugar al tenis",
+    "levantar pesas", "bailar flamenco", "hacer yoga", "dormir",
+    "roncar", "estornudar", "bostezar", "reírse a carcajadas",
+    "llorar", "tener frío", "tener mucho calor", "estar mareado",
+    "caminar sobre hielo", "pisar un charco", "cargar una maleta pesada",
+    "abrir un paraguas con viento", "comer un limón", "oler algo asqueroso",
+    "bombero", "cocinero", "médico", "peluquero", "fotógrafo",
+    "director de orquesta", "payaso", "pirata", "robot", "zombi",
+    "fantasma", "mono", "canguro", "pingüino", "gallina", "serpiente",
+    "elefante", "cangrejo", "rana", "caballo", "mariposa", "araña",
+    "superhéroe", "astronauta en la luna", "bebé gateando",
+    "abuelo con bastón", "modelo en una pasarela", "ladrón sigiloso",
+    "hacer una tarta", "pintar una pared", "regar las plantas",
+    "pasear un perro", "volar una cometa", "jugar a los bolos",
+    "saltar a la comba", "hacer malabares", "tirar una caña de pescar"
+  ];
+  var SONIDO_RIMA = [
+    "gato", "perro", "vaca", "cerdo", "gallina", "pato", "león",
+    "elefante", "mono", "rana", "búho", "abeja", "caballo", "oveja",
+    "serpiente", "pájaro carpintero", "despertador", "timbre",
+    "teléfono", "ambulancia", "coche de policía", "tren", "avión",
+    "moto", "campana", "tambor", "trompeta", "guitarra", "piano",
+    "taladro", "aspiradora", "secador de pelo", "microondas",
+    "palomitas explotando", "lluvia", "trueno", "fuegos artificiales",
+    "bebé llorando", "ronquido", "estornudo", "bostezo", "silbato",
+    "bocina", "grifo goteando", "puerta que chirría", "hervidor de agua",
+    "corazón", "canción", "ratón", "balón", "camión", "estrella",
+    "botella", "silla", "tortilla", "zapato", "plato", "queso",
+    "beso", "casa", "taza", "mesa", "fresa", "sol", "flor",
+    "mar", "luna", "cuna", "zapato de tacón", "melón", "limón"
+  ];
+
   global.Drawtonary = global.Drawtonary || {};
   global.Drawtonary.words = {
     list: WORDS,
     drawable: Object.keys(RECIPES),
+    categories: {
+      imitacion: IMITACION,
+      dibujo: WORDS,
+      mimica: MIMICA,
+      modulacion: WORDS,
+      "sonido-rima": SONIDO_RIMA
+    },
     recipe: function (word) {
       var fn = RECIPES[word];
       return fn ? fn() : null;

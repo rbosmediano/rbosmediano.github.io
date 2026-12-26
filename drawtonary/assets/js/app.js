@@ -20,16 +20,44 @@
    quien los dibujó en negro, antes de la clasificación. Cada
    acción suena: empezar la ronda, acertar, sumar puntos, botones,
    herramientas y el pase final, con sonidos sintetizados, y hay
-   música de fondo que cambia según el momento: menú, partida,
-   tensión en los últimos segundos, pase final y clasificación.
+   música de fondo: un tema original de 64 compases (unos dos
+   minutos antes de repetirse) cuyo arreglo cambia según el
+   momento: menú, partida, tensión en los últimos segundos,
+   pase final y clasificación.
    Arriba no se enseña la dificultad ni los puntos de la palabra,
    ni hay pistas de letras: quien adivina solo ve el dibujo y
-   quién está dibujando. */
+   quién está dibujando.
+   Además del clásico hay dos modos más. Por equipos (Rojo, Azul,
+   Verde y Amarillo, de 2 a 4 equipos con tanta gente como quepa):
+   uno dibuja, su equipo adivina en voz alta y al tocar
+   «¡ACERTAMOS!» sale otra palabra al instante, con la misma
+   puntuación y bonus por tiempo restante que el clásico; se
+   puede pasar palabra sin penalización y al acabarse el tiempo
+   se ven los puntos del turno antes de pasar al siguiente
+   equipo. Y «60 segundos»: parejas que avanzan por un tablero
+   tirando un dado; la casilla manda la prueba (imitación,
+   dibujo, mímica, modulación o sonido/rima, las categorías de
+   las tarjetas) y si aciertan siguen tirando, hasta llegar
+   a la meta y acertar la prueba final; el tablero es una mesa 3D
+   en serpiente, más larga cuantas más parejas jueguen (29
+   casillas con 2 parejas, hasta 53 con 6), y el peón de cada
+   pareja salta casilla a casilla tras tirar el dado. Nada tiene
+   scroll salvo la tarjeta de la sala con sus opciones y la
+   ayuda. El anfitrión reparte a la gente
+   entre equipos desde la sala y puede poner el tiempo a su
+   gusto además de las tres opciones, menos en 60 segundos,
+   donde cada prueba dura 60 segundos fijos, ni uno más ni uno
+   menos. Un presentador grabado anuncia los turnos, el fin del
+   tiempo, el dado y el ganador, solo desde el dispositivo del
+   anfitrión como en Wolf Valley, pero con voz masculina,
+   realista y muy animada, de presentador de juego de fiesta
+   (voice.js y assets/audio/presenter/). */
 (function () {
   "use strict";
 
   var net = window.Drawtonary.net;
   var words = window.Drawtonary.words;
+  var voice = window.Drawtonary.voice;
   var MAX_PLAYERS = 13;
   var CHOOSE_SECONDS = 15;
   var REVEAL_SECONDS = 5;
@@ -218,6 +246,134 @@
     return Math.min(Math.max(round || 1, 1), 2);
   }
 
+  /* ---------- Modos, equipos y categorías ---------- */
+  var MODES = {
+    classic: { label: "Clásico", duration: 70 },
+    teams: { label: "Por equipos", duration: 60 },
+    sixty: { label: "60 segundos", duration: 60 }
+  };
+  /* Rojo, Azul, Verde y Amarillo son los cuatro equipos; Morado y
+     Naranja solo entran en «60 segundos», donde las parejas pueden
+     ser hasta seis. */
+  var TEAMS = [
+    { name: "Rojo", color: "#e63946", dark: "#8f1d2c", soft: "#ffe3e6" },
+    { name: "Azul", color: "#2470d8", dark: "#123f7d", soft: "#dbeafe" },
+    { name: "Verde", color: "#1fa855", dark: "#0d5c2e", soft: "#d8f7e3" },
+    { name: "Amarillo", color: "#f2b705", dark: "#7a5b00", soft: "#fff3c4" },
+    { name: "Morado", color: "#8b5cf6", dark: "#4c2a8f", soft: "#ece4ff" },
+    { name: "Naranja", color: "#f97316", dark: "#8a3d05", soft: "#ffe8d6" }
+  ];
+  /* Tablero de 60 segundos: más largo que antes y según cuántas
+     parejas jueguen. Seis columnas en serpiente y una fila más
+     por pareja: 29 casillas hasta la meta con 2 parejas, 35 con
+     3, 41 con 4, 47 con 5 y 53 con 6. La última es la meta. */
+  var BOARD_COLS = 6;
+  function boardRows() {
+    var teams = (state && state.teamCount) ||
+      (host && host.settings && host.settings.teamCount) || 4;
+    return Math.max(2, Math.min(6, teams)) + 3;
+  }
+  function boardLength() { return BOARD_COLS * boardRows() - 1; }
+  /* Las cinco categorías de las tarjetas del juego, con su color
+     y su inicial en círculo como en la foto: Imitación morada,
+     Dibujo rojo/naranja, Mímica amarilla con estrella, Modulación
+     azul y Sonido/Rima verde. */
+  function catIcon(letter, color, star) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      (star
+        ? '<path d="M12 1.8 L14.6 8.6 L21.8 9.1 L16.2 13.6 L18 20.6 ' +
+          'L12 16.7 L6 20.6 L7.8 13.6 L2.2 9.1 L9.4 8.6 Z" fill="' +
+          color + '" stroke="rgba(255,255,255,0.95)" stroke-width="1.4" ' +
+          'stroke-linejoin="round"/>'
+        : '<circle cx="12" cy="12" r="10" fill="' + color + '"' +
+          ' stroke="rgba(255,255,255,0.95)" stroke-width="1.6"/>') +
+      '<text x="12" y="' + (star ? "15.6" : "16.2") +
+      '" text-anchor="middle" fill="#ffffff" ' +
+      'font-family="\'Baloo 2\',sans-serif" font-weight="800" ' +
+      'font-size="' + (letter.length > 1 ? "7.6" : "11.5") + '">' +
+      letter + "</text></svg>";
+  }
+  var CATEGORIES = {
+    imitacion: { label: "Imitación", color: "#9333ea",
+      text: "Imita a la persona, personaje o animal: voz, gestos y muletillas. Sin decir su nombre.",
+      voice: "categoria-imitacion", icon: catIcon("I", "#9333ea") },
+    dibujo: { label: "Dibujo", color: "#e83e1f",
+      text: "A dibujar en el lienzo, sin letras ni números.",
+      voice: "categoria-dibujo", icon: catIcon("D", "#e83e1f") },
+    mimica: { label: "Mímica", color: "#e8a812",
+      text: "Actúa sin hablar ni hacer sonidos. Solo gestos.",
+      voice: "categoria-mimica", icon: catIcon("M", "#f2b705", true) },
+    modulacion: { label: "Modulación", color: "#2470d8",
+      text: "Pronuncia la palabra modulando la voz: grave, aguda, cantando, como un robot o susurrando. Tu pareja tiene que reconocerla.",
+      voice: "categoria-modulacion", icon: catIcon("M", "#2470d8") },
+    "sonido-rima": { label: "Sonido/Rima", color: "#1fa855",
+      text: "Haz el sonido de la palabra con la boca o di una palabra que rima con ella. Sin decir la palabra.",
+      voice: "categoria-sonido-rima", icon: catIcon("S/R", "#1fa855") }
+  };
+  var CATEGORY_ORDER = ["imitacion", "dibujo", "mimica",
+                        "modulacion", "sonido-rima"];
+  /* Reacciones de quien espera su turno: iconos dibujados en SVG,
+     pequeños, sin chat. Se ven un momento y se van. */
+  var REACTIONS = [
+    { kind: "aplauso", label: "Aplaudir", svg:
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M7.5 11.5c-1.8-2.6-2-5.6-.6-7.2 1.2-1.4 3.4-.4 4.2 1.6l.7 1.8c.5-1.3 1.9-1.7 2.8-.8.8.8.6 2.2-.3 3.4l-3.2 4.4c-1.2 1.6-3.4 1.2-4.4-.4-.7-1.1-.5-2 .8-2.8Z" fill="#f2c9a0" stroke="#8a5a33" stroke-width="1.3" stroke-linejoin="round"/>' +
+      '<path d="M16.8 20.6c2-1 3.4-3 3.7-5.4.2-1.6-1.5-2.6-2.9-1.7l-1.2.8c.3-1.3-.5-2.4-1.7-2.3-1 .1-1.7 1.3-1.6 2.7l.5 4.9c.2 1.8 2 2.7 3.2 1Z" fill="#f7d7b5" stroke="#8a5a33" stroke-width="1.3" stroke-linejoin="round"/>' +
+      '<path d="M4.5 4.5 3 3M20 6.5l1.8-1M12 2.8V1" stroke="#e8a812" stroke-width="1.7" stroke-linecap="round"/></svg>' },
+    { kind: "risa", label: "Reír", svg:
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="9.5" fill="#ffd23f" stroke="#c98f04" stroke-width="1.4"/>' +
+      '<path d="M6.2 10.2q1.9-2.1 3.8 0M14 10.2q1.9-2.1 3.8 0" fill="none" stroke="#22223a" stroke-width="1.7" stroke-linecap="round"/>' +
+      '<path d="M6.8 13.6a5.6 4.6 0 0 0 10.4 0Z" fill="#22223a"/>' +
+      '<path d="M9.4 17.3a3.4 2 0 0 0 5.2 0Z" fill="#ff7b9c"/></svg>' },
+    { kind: "sorpresa", label: "Sorpresa", svg:
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="9.5" fill="#ffe58a" stroke="#c98f04" stroke-width="1.4"/>' +
+      '<path d="M5.8 7.2q2-1.3 4-.3M14.2 6.9q2-1 4 .3" fill="none" stroke="#22223a" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<circle cx="8.2" cy="10.4" r="1.35" fill="#22223a"/><circle cx="15.8" cy="10.4" r="1.35" fill="#22223a"/>' +
+      '<ellipse cx="12" cy="16" rx="2.3" ry="2.9" fill="#22223a"/>' +
+      '<ellipse cx="12" cy="17.6" rx="1.3" ry="1" fill="#ff7b9c"/></svg>' },
+    { kind: "corazon", label: "Me encanta", svg:
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M12 20.4C5.8 15.8 3 12.4 3 8.9 3 5.9 5.3 3.8 8 3.8c1.7 0 3.2.9 4 2.3.8-1.4 2.3-2.3 4-2.3 2.7 0 5 2.1 5 5.1 0 3.5-2.8 6.9-9 11.5Z" fill="#ff4757" stroke="#b81f33" stroke-width="1.3" stroke-linejoin="round"/>' +
+      '<ellipse cx="8" cy="8" rx="1.7" ry="1.1" fill="#fff" opacity="0.75" transform="rotate(-24 8 8)"/></svg>' },
+    { kind: "bien", label: "¡Bien!", svg:
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M7 21v-9.5H4.2A1.2 1.2 0 0 1 3 10.3V10c0-.7.5-1.2 1.2-1.2h2.3c.6 0 1.1.3 1.4.8L9.4 12V6.6c0-2 1.2-3.9 3-4.8.9-.5 2 .1 2.2 1.1.2 1.2-.2 2.7-.9 4h5.1c1.2 0 2 1.1 1.7 2.3l-1.4 6.4A3 3 0 0 1 16.2 18H9.8c-1 0-1.8.8-1.8 1.8V21Z" fill="#f2c9a0" stroke="#8a5a33" stroke-width="1.3" stroke-linejoin="round"/>' +
+      '<rect x="2.6" y="10.6" width="4.4" height="10" rx="1.2" fill="#2470d8" stroke="#123f7d" stroke-width="1.2"/></svg>' },
+    { kind: "genial", label: "¡Genial!", svg:
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M12 2.4l2.7 5.8 6.3.8-4.6 4.4 1.2 6.2-5.6-3-5.6 3 1.2-6.2L3 9l6.3-.8Z" fill="#f7b731" stroke="#b97e06" stroke-width="1.4" stroke-linejoin="round"/>' +
+      '<circle cx="9.6" cy="11.4" r="1.1" fill="#22223a"/><circle cx="14.4" cy="11.4" r="1.1" fill="#22223a"/>' +
+      '<path d="M9.4 14.2q2.6 2.2 5.2 0" fill="none" stroke="#22223a" stroke-width="1.5" stroke-linecap="round"/></svg>' }
+  ];
+  function reactionByKind(kind) {
+    return REACTIONS.filter(function (r) { return r.kind === kind; })[0] || null;
+  }
+  function categoryForSquare(pos) {
+    if (pos >= boardLength()) return "dibujo"; /* la meta se dibuja */
+    return CATEGORY_ORDER[(pos - 1) % CATEGORY_ORDER.length];
+  }
+  function teamInfo(i) { return TEAMS[Math.max(0, Math.min(TEAMS.length - 1, i || 0))]; }
+  function teamSlug(i) { return teamInfo(i).name.toLowerCase(); }
+  /* En 60 segundos el tiempo no se toca: 60 segundos por prueba,
+     por algo se llama así. El tiempo a tu gusto solo vale en el
+     clásico y por equipos. */
+  function effectiveDuration() {
+    return host.settings.mode === "sixty" ? 60 : host.settings.duration;
+  }
+  function freshTeams(count) {
+    var out = [];
+    for (var i = 0; i < count; i++)
+      out.push({ id: i, score: 0, hits: 0, passed: 0, position: 0,
+                 turnPoints: 0, turnHits: 0, turnPassed: 0,
+                 drawerIdx: 0, speed: 0 });
+    return out;
+  }
+  function isTeamMode() {
+    return state && (state.mode === "teams" || state.mode === "sixty");
+  }
+
   function $(id) { return document.getElementById(id); }
   function rand(min, max) { return min + Math.random() * (max - min); }
   function shuffle(list) {
@@ -259,6 +415,7 @@
   var correctListSig = "";
   var sfxOn = true;    /* efectos de sonido */
   var musicOn = true;  /* música de fondo, independiente */
+  var voiceOn = true;  /* presentador por voz, independiente */
   var audioCtx = null;
   var audioMaster = null;
   var audioSfx = null;       /* bus de efectos */
@@ -282,7 +439,12 @@
   var soundRound = null;
   var soundAwaiting = false;
   var soundConnectedHumans = null;
+  var soundActiveTeam = null;
+  var soundWordSeq = null;
+  var lastFlashSeq = -1;
   var guestTimers = [];
+  var lastReactionSentAt = 0; /* freno para no inundar de reacciones */
+  var pendingDraws = []; /* trazos de la palabra siguiente, en espera */
 
   /* Pase final: un dibujo por turno, guardado en cada dispositivo
      al revelarse la palabra. */
@@ -300,7 +462,8 @@
   var host = null;
   function freshHost() {
     return {
-      settings: { rounds: 2, duration: 70, customWords: [] },
+      settings: { mode: "classic", rounds: 2, duration: 70,
+                  durationTouched: false, teamCount: 4, customWords: [] },
       tokens: {}, lastSeen: {},
       order: [], turnIdx: -1, turnId: 0,
       word: "", choices: [], choiceTiers: [], usedWords: {},
@@ -308,6 +471,9 @@
       pending: null,      /* acierto pulsado: puntos y tiempo en pausa */
       correctShout: null, /* un bot lo ha dicho y espera que lo marquen */
       botGuess: {}, botDrawTimer: null, botSeq: 0,
+      wordSeq: 0, lastWordAt: 0, turnWords: [], teamOrder: [],
+      diceValue: 0, challengeSuccess: null, botResolveAt: 0,
+      botPassAt: 0, readyAt: 0, reactionAt: {},
       heartbeatTimer: null, tickTimer: null, lastStateSent: 0
     };
   }
@@ -315,7 +481,8 @@
   var board = window.Drawtonary.drawing.create($("canvas"), {
     canDraw: function () {
       return state && state.phase === "drawing" && state.drawerId === me.id &&
-        !state.awaitingWinner;
+        !state.awaitingWinner &&
+        (state.mode !== "sixty" || state.category === "dibujo");
     },
     onAction: function (action) { sendDrawAction(action); }
   });
@@ -508,47 +675,116 @@
   }
 
   /* ---------- Música ----------
-     Secuenciador con adelanto sobre una progresión de fiesta
-     (Do–La menor–Fa–Sol): bajo, colchón de acordes, melodía con
-     eco y percusión ligera. Cada momento tiene su tempo y su
-     arreglo, y al cambiar el volumen se funde sin cortes. */
+     Tema original de fiesta compuesto entero, no un bucle corto:
+     64 compases en 8 secciones de 8 (tema, respuesta, estribillo,
+     tema con variación, puente tranquilo, vuelta, subida y cierre)
+     que a 116 ppm tardan unos 2 minutos y 12 segundos en repetirse.
+     El secuenciador va con adelanto y un poco de swing. La posición
+     en el tema se conserva al cambiar de momento (menú, partida,
+     tensión, pase final, clasificación): solo cambia el arreglo,
+     con capas de bajo, rasgueo, colchón, arpegio, percusión y
+     armonía que entran y salen por sección y rellenos al final de
+     cada una. La tensión no acelera el tema: dobla la percusión y
+     pulsa el bajo, sin salto de tempo en mitad del compás. */
   function midiFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   var CHORDS = {
+    G:  { root: 43, tones: [59, 62, 67] },
+    Em: { root: 40, tones: [55, 59, 64] },
     C:  { root: 48, tones: [60, 64, 67] },
+    D:  { root: 50, tones: [57, 62, 66] },
     Am: { root: 45, tones: [57, 60, 64] },
-    F:  { root: 41, tones: [53, 57, 60] },
-    G:  { root: 43, tones: [55, 59, 62] }
+    Bm: { root: 47, tones: [59, 62, 66] },
+    E7: { root: 40, tones: [56, 59, 62] },
+    B7: { root: 47, tones: [59, 63, 66] }
   };
+  /* Un acorde por compás, en sol mayor con dominantes secundarias. */
+  var PROGRESSION = [
+    "G", "Em", "C", "D", "G", "Em", "Am", "D",      /* tema */
+    "G", "Em", "C", "D", "Bm", "Em", "Am", "D",     /* respuesta */
+    "C", "D", "G", "Em", "Am", "D", "G", "D",       /* estribillo */
+    "G", "Em", "C", "D", "G", "Em", "Am", "D",      /* tema, variación */
+    "Em", "C", "G", "D", "Em", "C", "Am", "B7",     /* puente */
+    "Em", "C", "G", "D", "C", "D", "G", "E7",       /* vuelta */
+    "Am", "D", "G", "Em", "C", "D", "G", "D",       /* subida */
+    "G", "Em", "C", "D", "Am", "D", "G", "D"        /* cierre */
+  ];
+  /* Melodía compás a compás: nota:corcheas, «-» es silencio y cada
+     compás suma 8 corcheas. */
+  var MELODY_BARS = [
+    "B4:1 D5:1 G5:2 F#5:1 E5:1 D5:2", "E5:3 D5:1 B4:2 -:2",
+    "C5:1 E5:1 G5:2 E5:1 D5:1 C5:2", "D5:2 F#5:1 A5:2 G5:1 F#5:2",
+    "G5:2 F#5:1 E5:1 D5:2 B4:2", "E5:1 G5:1 B5:2 A5:1 G5:1 E5:2",
+    "A4:1 C5:1 E5:2 D5:1 C5:1 B4:2", "A4:2 D5:2 F#5:3 -:1",
+    "-:1 B4:1 D5:1 G5:3 F#5:2", "E5:2 G5:1 F#5:1 E5:2 D5:2",
+    "E5:1 G5:1 A5:2 G5:1 E5:1 D5:2", "F#5:2 A5:1 G5:1 F#5:2 E5:2",
+    "D5:1 F#5:1 B5:2 A5:1 F#5:1 D5:2", "E5:3 G5:1 A5:2 G5:2",
+    "C5:2 E5:1 D5:1 C5:2 B4:2", "D5:1 F#5:1 A5:3 G5:1 F#5:2",
+    "E5:2 G5:2 A5:1 G5:1 E5:2", "F#5:2 A5:2 G5:1 F#5:1 E5:2",
+    "G5:3 B5:1 A5:2 G5:2", "B5:2 A5:1 G5:1 E5:4",
+    "A5:2 G5:1 E5:1 C5:2 D5:2", "F#5:2 A5:1 G5:1 F#5:4",
+    "B4:1 D5:1 G5:2 B5:2 A5:2", "A5:3 G5:1 F#5:2 -:2",
+    "B5:1 A5:1 G5:2 F#5:1 E5:1 D5:2", "E5:2 G5:1 B5:3 A5:2",
+    "G5:1 A5:1 B5:2 A5:1 G5:1 E5:2", "A5:2 G5:1 F#5:1 E5:2 F#5:2",
+    "G5:2 B5:1 A5:1 G5:2 F#5:2", "E5:1 G5:1 B5:2 A5:1 G5:1 F#5:2",
+    "E5:2 D5:1 C5:1 B4:2 C5:2", "D5:2 F#5:2 A5:2 G5:1 F#5:1",
+    "E5:3 -:1 B4:2 G4:2", "C5:3 -:1 E5:2 G4:2",
+    "B4:4 D5:2 B4:2", "A4:3 -:1 F#4:2 A4:2",
+    "G4:2 B4:2 E5:4", "E5:3 D5:1 C5:2 A4:2",
+    "A4:4 C5:2 B4:2", "D#5:3 F#5:1 A5:2 F#5:2",
+    "E5:1 G5:1 B5:2 A5:1 G5:1 E5:2", "G5:2 E5:1 D5:1 C5:2 E5:2",
+    "D5:1 B4:1 G4:2 B4:2 D5:2", "F#5:3 A5:1 G5:2 F#5:2",
+    "E5:1 G5:1 A5:2 G5:1 E5:1 D5:2", "F#5:2 A5:2 B5:1 A5:1 G5:2",
+    "B5:3 A5:1 G5:2 F#5:2", "G#5:2 B5:2 A5:1 G#5:1 E5:2",
+    "A4:1 C5:1 E5:2 A5:2 G5:2", "F#5:2 A5:1 G5:1 F#5:2 E5:2",
+    "G5:3 F#5:1 E5:2 D5:2", "B4:2 E5:2 G5:3 F#5:1",
+    "E5:2 G5:1 A5:1 G5:2 E5:2", "A5:2 G5:1 F#5:1 E5:2 D5:2",
+    "B4:1 D5:1 G5:2 A5:1 B5:1 A5:2", "A5:4 G5:1 F#5:3",
+    "B4:1 D5:1 G5:2 F#5:1 E5:1 D5:2", "E5:3 D5:1 B4:2 G4:2",
+    "C5:1 E5:1 G5:2 A5:1 G5:1 E5:2", "F#5:2 A5:2 G5:1 F#5:1 E5:2",
+    "A5:2 G5:1 E5:1 C5:2 D5:2", "F#5:2 A5:2 G5:2 F#5:2",
+    "G5:4 B5:2 A5:2", "A5:2 G5:1 F#5:1 E5:1 D5:1 B4:2"
+  ];
+  var MUSIC_STEPS = 64 * 8;
+  var SECTION_ENERGY = [0.65, 0.85, 1, 1, 0.35, 0.8, 0.95, 1];
+  var NOTE_BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function parseNoteName(name) {
+    var m = /^([A-G])(#|b)?(\d)$/.exec(name);
+    if (!m) return 0;
+    return 12 * (parseInt(m[3], 10) + 1) + NOTE_BASE[m[1]] +
+      (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+  }
+  var MELODY = {};
+  MELODY_BARS.forEach(function (barText, bar) {
+    var step = 0;
+    barText.split(" ").forEach(function (token) {
+      var parts = token.split(":");
+      var len = parseInt(parts[1], 10) || 1;
+      if (parts[0] !== "-")
+        MELODY[bar * 8 + step] = { note: parseNoteName(parts[0]), len: len };
+      step += len;
+    });
+  });
+  /* Tercera diatónica por debajo, para la armonía de las secciones
+     fuertes; 0 si la nota es cromática y no tiene tercera en la escala. */
+  var G_MAJOR = [0, 2, 4, 6, 7, 9, 11];
+  function thirdBelow(note) {
+    var idx = G_MAJOR.indexOf(note % 12);
+    if (idx < 0) return 0;
+    var octave = Math.floor(note / 12), target = idx - 2;
+    if (target < 0) { target += 7; octave--; }
+    return octave * 12 + G_MAJOR[target];
+  }
+  /* Arreglo por momento: mismo tema y mismo tempo (salvo el pase
+     final, más lento), distinta densidad. «floor» es la energía
+     mínima: en partida el puente no se queda vacío. */
   var MUSIC = {
-    menu: { bpm: 112, gain: 0.5, drums: 0, pad: true, bass: [0, 3, 6],
-      prog: [CHORDS.C, CHORDS.Am, CHORDS.F, CHORDS.G],
-      melody: [72, 0, 76, 0, 79, 0, 76, 0,
-               74, 0, 72, 0, 69, 0, 0, 0,
-               72, 0, 76, 0, 81, 0, 79, 0,
-               76, 0, 74, 0, 72, 0, 0, 0] },
-    game: { bpm: 126, gain: 0.4, drums: 1, pad: true, bass: [0, 3, 6],
-      prog: [CHORDS.C, CHORDS.Am, CHORDS.F, CHORDS.G],
-      melody: [72, 0, 0, 76, 0, 0, 79, 0,
-               0, 0, 76, 0, 74, 0, 0, 0,
-               72, 0, 0, 69, 0, 0, 72, 0,
-               74, 0, 76, 0, 0, 0, 0, 0] },
-    tense: { bpm: 144, gain: 0.45, drums: 2, pad: false,
-      bass: [0, 1, 2, 3, 4, 5, 6, 7],
-      prog: [CHORDS.C, CHORDS.Am, CHORDS.F, CHORDS.G],
-      melody: [76, 0, 76, 0, 79, 0, 76, 0,
-               74, 0, 74, 0, 72, 0, 74, 0,
-               76, 0, 76, 0, 81, 0, 79, 0,
-               83, 0, 79, 0, 76, 0, 74, 0] },
-    gallery: { bpm: 92, gain: 0.5, drums: 0, pad: true, arp: true,
-      bass: [0, 4],
-      prog: [CHORDS.C, CHORDS.G, CHORDS.Am, CHORDS.F],
-      melody: null },
-    podium: { bpm: 122, gain: 0.55, drums: 1, pad: true, bass: [0, 3, 6],
-      prog: [CHORDS.C, CHORDS.F, CHORDS.G, CHORDS.C],
-      melody: [72, 0, 76, 0, 79, 0, 84, 0,
-               81, 0, 77, 0, 81, 0, 0, 0,
-               79, 0, 83, 0, 86, 0, 83, 0,
-               84, 0, 79, 0, 76, 0, 72, 0] }
+    menu:    { bpm: 116, gain: 0.5,  drums: 0.35, lead: 1,    floor: 0 },
+    game:    { bpm: 116, gain: 0.42, drums: 1,    lead: 0.85, floor: 0.55 },
+    tense:   { bpm: 116, gain: 0.48, drums: 1.4,  lead: 0.7,  floor: 1,
+               tense: true },
+    gallery: { bpm: 96,  gain: 0.5,  drums: 0,    lead: 0.9,  floor: 0,
+               cap: 0.4, soft: true },
+    podium:  { bpm: 116, gain: 0.55, drums: 1.15, lead: 1.05, floor: 0.9 }
   };
   function musicTone(freq, t, dur, type, vol, glideTo, echo) {
     var ctx = audioCtx;
@@ -557,12 +793,31 @@
     osc.frequency.setValueAtTime(freq, t);
     if (glideTo)
       osc.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+    /* Ataque rápido, caída a un sostenido y suelta al final: las
+       notas largas cantan en vez de apagarse como un pitido. */
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(vol * 0.55,
+      t + Math.min(0.18, dur * 0.4));
+    gain.gain.setValueAtTime(vol * 0.55, t + dur * 0.75);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     osc.connect(gain); gain.connect(audioMusicGain);
     if (echo && audioEcho) gain.connect(audioEcho);
     osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  /* Melodía tipo marimba (fundamental y armónicos cortos) o, en el
+     puente y el pase final, una flauta suave de senos. */
+  function musicLead(note, t, dur, vol, soft) {
+    var freq = midiFreq(note);
+    if (soft) {
+      musicTone(freq, t, dur, "sine", vol, null, true);
+      musicTone(freq * 2, t, dur * 0.7, "sine", vol * 0.18, null, true);
+    } else {
+      musicTone(freq, t, dur, "sine", vol, null, true);
+      musicTone(freq, t, dur * 0.6, "triangle", vol * 0.45, null, true);
+      musicTone(freq * 2, t, dur * 0.5, "sine", vol * 0.3, null, true);
+      musicTone(freq * 4, t, dur * 0.2, "sine", vol * 0.08, null, true);
+    }
   }
   function musicNoise(t, dur, vol, freq, type) {
     var ctx = audioCtx;
@@ -584,9 +839,15 @@
   function scheduleMusicStep(mode, step, t) {
     var cfg = MUSIC[mode];
     var stepDur = 60 / cfg.bpm / 2; /* corcheas */
-    var bar = Math.floor(step / 8) % 4, s = step % 8;
-    var chord = cfg.prog[bar];
-    if (s === 0 && cfg.pad) {
+    var bar = Math.floor(step / 8) % 64, s = step % 8;
+    var section = Math.floor(bar / 8);
+    var chord = CHORDS[PROGRESSION[bar]];
+    var nextChord = CHORDS[PROGRESSION[(bar + 1) % 64]];
+    var energy = Math.max(SECTION_ENERGY[section], cfg.floor || 0);
+    if (cfg.cap) energy = Math.min(energy, cfg.cap);
+    if (s % 2 === 1) t += stepDur * 0.11; /* swing */
+    /* Colchón de acordes en las secciones llenas y en el pase final. */
+    if (s === 0 && (energy >= 0.85 || cfg.soft)) {
       chord.tones.forEach(function (m) {
         [-5, 5].forEach(function (cents) {
           var osc = audioCtx.createOscillator();
@@ -597,8 +858,8 @@
           osc.detune.value = cents;
           filter.type = "lowpass"; filter.frequency.value = 1100;
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.exponentialRampToValueAtTime(0.03, t + stepDur * 1.6);
-          gain.gain.setValueAtTime(0.03, t + stepDur * 6.4);
+          gain.gain.exponentialRampToValueAtTime(0.026, t + stepDur * 1.6);
+          gain.gain.setValueAtTime(0.026, t + stepDur * 6.4);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + stepDur * 8.2);
           osc.connect(filter); filter.connect(gain);
           gain.connect(audioMusicGain);
@@ -606,31 +867,90 @@
         });
       });
     }
-    if (cfg.bass.indexOf(s) >= 0) {
-      musicTone(midiFreq(chord.root), t, stepDur * 1.7, "triangle", 0.17);
-      musicTone(midiFreq(chord.root + 12), t, stepDur * 1.2, "sine", 0.05);
-    }
-    var note = cfg.melody ? cfg.melody[step % 32] : 0;
-    if (note) {
-      musicTone(midiFreq(note), t, stepDur * 1.9, "triangle", 0.1, null, true);
-      musicTone(midiFreq(note), t, stepDur * 1.4, "square", 0.018, null, true);
-    }
-    if (cfg.arp && s % 2 === 0) {
-      var idx = [0, 2, 1, 2][(s / 2) | 0];
-      musicTone(midiFreq(chord.tones[idx] + 12), t, stepDur * 2.4,
-        "sine", 0.075, null, true);
-    }
-    if (cfg.drums) {
-      if (s === 0 || s === 4 || (cfg.drums === 2 && s === 7))
-        musicTone(140, t, 0.13, "sine", 0.5, 48);
-      if (s === 2 || s === 6) {
-        musicNoise(t, 0.11, 0.13, 1900, "bandpass");
-        musicTone(195, t, 0.07, "triangle", 0.07);
+    /* Bajo: pulso en tensión, notas largas en el puente y un patrón
+       con quinta, octava y nota de paso cromática en el resto. */
+    if (cfg.tense) {
+      musicTone(midiFreq(chord.root + (s % 2 ? 12 : 0)), t,
+        stepDur * 0.95, "triangle", 0.16);
+    } else if (energy < 0.5) {
+      if (s === 0) {
+        musicTone(midiFreq(chord.root), t, stepDur * 3.6, "triangle", 0.15);
+        musicTone(midiFreq(chord.root + 12), t, stepDur * 2.4, "sine", 0.05);
       }
-      if (cfg.drums === 1 && (s === 2 || s === 6))
-        musicNoise(t, 0.04, 0.05, 7500, "highpass");
-      if (cfg.drums === 2 && s % 2 === 1)
-        musicNoise(t, 0.035, 0.07, 7500, "highpass");
+      if (s === 4)
+        musicTone(midiFreq(chord.root + 7), t, stepDur * 3, "triangle", 0.11);
+    } else {
+      if (s === 0) {
+        musicTone(midiFreq(chord.root), t, stepDur * 1.8, "triangle", 0.17);
+        musicTone(midiFreq(chord.root + 12), t, stepDur * 1.2, "sine", 0.05);
+      }
+      if (s === 3 && energy > 0.7)
+        musicTone(midiFreq(chord.root + 12), t, stepDur * 0.9, "triangle", 0.09);
+      if (s === 4)
+        musicTone(midiFreq(chord.root + 7), t, stepDur * 1.6, "triangle", 0.14);
+      if (s === 6)
+        musicTone(midiFreq(chord.root + (bar % 2 ? 19 : 12)), t,
+          stepDur * 0.9, "triangle", 0.1);
+      if (s === 7 && bar % 2 === 1 && energy >= 0.85)
+        musicTone(midiFreq(nextChord.root + 11), t, stepDur * 0.8,
+          "triangle", 0.08);
+    }
+    /* Rasgueo de ukelele o arpegio, según la energía. */
+    if (cfg.soft || energy < 0.5) {
+      if (cfg.soft || s % 2 === 0) {
+        var arpIdx = [0, 1, 2, 1, 0, 1, 2, 1][s];
+        musicTone(midiFreq(chord.tones[arpIdx] + 12), t, stepDur * 2.2,
+          "sine", cfg.soft ? 0.055 : 0.04, null, true);
+      }
+    } else {
+      var strum = energy >= 0.9 ? (s === 2 || s === 6 || s === 7)
+                                : (s === 4 || s === 6);
+      if (strum) {
+        var strumVol = s === 7 ? 0.02 : 0.034;
+        chord.tones.forEach(function (m, i) {
+          musicTone(midiFreq(m), t + i * 0.012, stepDur * 0.85,
+            "triangle", strumVol);
+        });
+      }
+    }
+    /* Melodía, con armonía a tercera en las secciones fuertes. */
+    var ev = MELODY[step];
+    if (ev) {
+      var leadDur = stepDur * ev.len * 0.92 + 0.08;
+      var leadVol = 0.11 * cfg.lead * (0.75 + 0.25 * energy);
+      var soft = cfg.soft || energy < 0.5;
+      musicLead(ev.note, t, leadDur, leadVol, soft);
+      if (!soft && !cfg.tense && energy >= 0.95) {
+        var harmony = thirdBelow(ev.note);
+        if (harmony) musicLead(harmony, t, leadDur, leadVol * 0.35, false);
+      }
+    }
+    /* Percusión: bombo, palmas y shaker según el momento, con
+       relleno de toms al cerrar cada sección. */
+    var drumLevel = cfg.drums * energy;
+    if (drumLevel > 0.05) {
+      var drumVol = Math.min(1, drumLevel);
+      var kick = cfg.tense ? s % 2 === 0
+        : s === 0 || s === 4 || (s === 7 && energy >= 0.95 && bar % 2 === 1);
+      if (kick) musicTone(140, t, 0.13, "sine", 0.45 * drumVol, 48);
+      if ((s === 2 || s === 6) && drumLevel > 0.45) {
+        musicNoise(t, 0.11, 0.11 * drumVol, 1700, "bandpass");
+        musicTone(195, t, 0.07, "triangle", 0.06 * drumVol);
+      }
+      if (s % 2 === 1)
+        musicNoise(t, 0.04, 0.04 * drumVol, 7500, "highpass");
+      else if (energy >= 0.9)
+        musicNoise(t, 0.03, 0.018 * drumVol, 7500, "highpass");
+      if (cfg.tense)
+        musicNoise(t + stepDur / 2, 0.03, 0.05, 8000, "highpass");
+      if (bar === 63 && s >= 4) {
+        var tom = [196, 220, 262, 330][s - 4];
+        musicTone(tom, t, 0.16, "triangle", 0.13 * drumVol, tom * 0.7);
+      } else if (bar % 8 === 7 && s >= 6 && drumLevel > 0.5) {
+        var fill = s === 6 ? 220 : 294;
+        musicTone(fill, t, 0.14, "triangle", 0.11 * drumVol, fill * 0.7);
+        if (s === 7) musicNoise(t, 0.09, 0.09 * drumVol, 1700, "bandpass");
+      }
     }
   }
   function musicTick() {
@@ -641,7 +961,7 @@
     while (musicNextAt < audioCtx.currentTime + 0.16) {
       scheduleMusicStep(musicMode, musicStep, musicNextAt);
       musicNextAt += 60 / MUSIC[musicMode].bpm / 2;
-      musicStep = (musicStep + 1) % 32;
+      musicStep = (musicStep + 1) % MUSIC_STEPS;
     }
   }
   function startMusicTimer() {
@@ -655,8 +975,14 @@
     if (musicMode === mode && musicTimer) return;
     var now = audioCtx.currentTime;
     var gain = audioMusicGain.gain;
-    if (musicMode && musicMode !== mode) {
-      /* Fundido corto entre arreglos, sin perder el compás. */
+    /* El eco sigue al tempo: corchea con puntillo. */
+    if (audioEcho)
+      audioEcho.delayTime.setTargetAtTime(45 / MUSIC[mode].bpm, now, 0.1);
+    if (musicMode && musicMode !== mode &&
+        MUSIC[musicMode].bpm !== MUSIC[mode].bpm) {
+      /* Solo el pase final cambia de tempo: fundido corto, sin
+         perder el sitio en el tema. Al mismo tempo el arreglo
+         cambia en la siguiente corchea, sin corte ni fundido. */
       gain.cancelScheduledValues(now);
       gain.setTargetAtTime(0.0001, now, 0.07);
       gain.setTargetAtTime(MUSIC[mode].gain, now + 0.24, 0.3);
@@ -673,6 +999,7 @@
   function stopMusic() {
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
     musicMode = null;
+    musicStep = 0; /* al reactivarla, el tema empieza desde el principio */
     if (audioCtx && audioMusicGain) {
       var now = audioCtx.currentTime;
       audioMusicGain.gain.cancelScheduledValues(now);
@@ -812,6 +1139,36 @@
       noise(d, 0.28, 0.045, 700, "bandpass", 2600);
       tone(784, d + 0.1, 0.16, "sine", 0.09, 1047);
       tone(1568, d + 0.2, 0.14, "sine", 0.04);
+    } else if (kind === "teamCorrect") {
+      /* ¡ACERTAMOS! en ráfaga: corto y alegre, sin tapar la voz. */
+      notes([784, 1047, 1319], d, 0.07, 0.2, "triangle", 0.15);
+      tone(1568, d + 0.22, 0.22, "sine", 0.07);
+      noise(d + 0.1, 0.22, 0.035, 6500, "highpass");
+    } else if (kind === "pass") {
+      noise(d, 0.32, 0.07, 700, "bandpass", 2600);
+      tone(880, d + 0.05, 0.16, "triangle", 0.07, 1175);
+    } else if (kind === "dice") {
+      /* El dado rodando: golpecitos que se espacian. */
+      [0, 0.09, 0.19, 0.31, 0.45, 0.62].forEach(function (t, i) {
+        noise(d + t, 0.05, 0.1 - i * 0.01, 1500 + i * 250, "bandpass");
+        tone(320 + i * 40, d + t, 0.05, "triangle", 0.05);
+      });
+    } else if (kind === "hop") {
+      /* La ficha salta de casilla en casilla, cada vez más aguda. */
+      tone(520 + step * 70, d, 0.12, "triangle", 0.11, 780 + step * 90);
+      noise(d, 0.05, 0.03, 2400, "bandpass");
+    } else if (kind === "diceLand") {
+      tone(523, d, 0.16, "triangle", 0.13);
+      tone(784, d + 0.09, 0.24, "triangle", 0.13);
+      noise(d, 0.12, 0.05, 2200, "bandpass");
+    } else if (kind === "teamTurn") {
+      notes([659, 784, 1047], d, 0.09, 0.24, "triangle", 0.14);
+      noise(d, 0.25, 0.03, 5000, "highpass");
+    } else if (kind === "timeUp") {
+      /* Bocina de concurso: ¡se acabó el tiempo! */
+      tone(466, d, 0.34, "sawtooth", 0.06);
+      tone(466, d + 0.4, 0.5, "sawtooth", 0.06);
+      noise(d, 0.3, 0.03, 900, "lowpass", 300);
     } else if (kind === "classification") {
       notes([784, 1047, 1319], d, 0.11, 0.32, "triangle", 0.13);
       noise(d, 0.4, 0.04, 6000, "highpass");
@@ -823,8 +1180,19 @@
     soundRound = null;
     soundAwaiting = false;
     soundConnectedHumans = null;
+    soundActiveTeam = null;
+    soundWordSeq = null;
     lastTickKey = "";
   }
+  /* El presentador grabado solo habla en el dispositivo del
+     anfitrión, como en Wolf Valley, para que no se oigan varias
+     voces a la vez en la misma habitación. Se le pasan ids de
+     clips (voice.js), nunca texto libre. */
+  function announce(clip, opts) {
+    if (role !== "host" || !voiceOn || !voice) return;
+    voice.announce(clip, opts);
+  }
+  if (voice) voice.onDuck(duckMusic);
   /* Suena según el cambio de estado que acaba de llegar, igual en
      el anfitrión y en cada invitado: empezar ronda, dibujar,
      acertar, sumar puntos, fin de partida y entradas/salidas. */
@@ -839,6 +1207,8 @@
       soundRound = state.round;
       soundAwaiting = !!state.awaitingWinner;
       soundConnectedHumans = connectedHumans;
+      soundActiveTeam = state.activeTeam;
+      soundWordSeq = state.wordSeq;
       return;
     }
     if (soundConnectedHumans !== null &&
@@ -848,8 +1218,28 @@
     else if (soundConnectedHumans !== null &&
              connectedHumans < soundConnectedHumans)
       playSound("leave");
+    /* Palabra nueva en modo equipos: acierto o pasada suenan en
+       todos los dispositivos al cambiar la secuencia. */
+    if (state.mode === "teams" && state.phase === "drawing" &&
+        soundWordSeq !== null && state.wordSeq !== soundWordSeq &&
+        state.lastResult) {
+      if (state.lastResult.status === "hit") {
+        playSound("teamCorrect");
+        playSound("points", { delay: 0.28 });
+        if (state.lastResult.team === myTeam()) confettiBurst(45);
+      } else if (state.lastResult.status === "pass") {
+        playSound("pass");
+      }
+    }
     if (state.phase !== soundPhase) {
-      if (state.phase === "choosing") {
+      if (state.phase === "ready" || state.phase === "roll") {
+        playSound("teamTurn");
+        announceTeamTurn();
+      } else if (state.phase === "rolling") {
+        playSound("dice");
+      } else if (state.phase === "moving") {
+        playSound("diceLand");
+      } else if (state.phase === "choosing") {
         if (soundPhase === "lobby" || soundPhase === "podium") {
           duckMusic();
           playSound("start");
@@ -865,7 +1255,30 @@
       } else if (state.phase === "drawing") {
         playSound("drawStart");
       } else if (state.phase === "reveal") {
-        if (state.winnerId) {
+        if (state.mode === "teams") {
+          duckMusic();
+          playSound("timeUp");
+          playSound("points", { delay: 0.95 });
+          var tt = state.teams && state.teams[state.activeTeam];
+          announce(tt && tt.turnHits >= 3
+            ? "tiempo-equipos-grande" : "tiempo-equipos",
+            { urgent: true });
+          if (tt && tt.turnHits >= 3) confettiBurst(80);
+        } else if (state.mode === "sixty") {
+          if (state.challengeSuccess) {
+            duckMusic();
+            playSound("correct");
+            confettiBurst(70);
+            announce((state.teams && state.teams[state.activeTeam] &&
+              state.teams[state.activeTeam].position >= boardLength()
+              ? "meta-" : "correcto-") + teamSlug(state.activeTeam),
+              { urgent: true });
+          } else {
+            playSound("timeUp");
+            announce(state.failReason === "time"
+              ? "fallo-tiempo" : "fallo-pasar", { urgent: true });
+          }
+        } else if (state.winnerId) {
           duckMusic();
           playSound("correct");
           playSound("points", { delay: 0.62 });
@@ -877,6 +1290,12 @@
         duckMusic();
         playSound("podium");
         confettiBurst(160);
+        if (isTeamMode() && state.teams && state.teams.length) {
+          var ranked = rankedTeams();
+          if (ranked.length)
+            announce("ganador-" + teamSlug(ranked[0].id),
+              { urgent: true });
+        }
       }
     } else if (state.phase === "choosing" &&
                state.turnId !== soundTurnId) {
@@ -893,6 +1312,37 @@
     soundRound = state.round;
     soundAwaiting = !!state.awaitingWinner;
     soundConnectedHumans = connectedHumans;
+    soundActiveTeam = state.activeTeam;
+    soundWordSeq = state.wordSeq;
+  }
+  function myTeam() {
+    var mePlayer = state && playerById(me.id);
+    return mePlayer && typeof mePlayer.team === "number"
+      ? mePlayer.team : -1;
+  }
+  function rankedTeams() {
+    if (!state || !state.teams) return [];
+    return state.teams.slice().sort(function (a, b) {
+      if (state.mode === "sixty")
+        return b.position - a.position || b.hits - a.hits ||
+          (b.speed || 0) - (a.speed || 0) || a.id - b.id;
+      return b.score - a.score || b.hits - a.hits ||
+        (b.speed || 0) - (a.speed || 0) || a.id - b.id;
+    });
+  }
+  /* Anuncio de turno: equipo, quién actúa y, en 60 segundos, la
+     categoría de la casilla. Solo suena en el anfitrión. */
+  function announceTeamTurn() {
+    if (!isTeamMode()) return;
+    var slug = teamSlug(state.activeTeam);
+    if (state.mode === "sixty" && state.phase === "roll") {
+      announce(state.chain ? "otra-vez-" + slug : "dado-turno-" + slug);
+    } else if (state.mode === "sixty" && state.phase === "ready") {
+      var cat = CATEGORIES[state.category] || CATEGORIES.dibujo;
+      announce(cat.voice);
+    } else if (state.mode === "teams") {
+      announce("turno-equipo-" + slug);
+    }
   }
 
   /* ---------- Avisos ---------- */
@@ -993,16 +1443,31 @@
   function publicState() {
     return {
       phase: state.phase,
+      mode: host.settings.mode,
+      teamCount: host.settings.teamCount,
+      teams: state.teams,
+      activeTeam: state.activeTeam,
+      category: state.category,
+      dice: state.dice,
+      moveFrom: state.moveFrom || 0,
+      moveTo: state.moveTo || 0,
+      wordSeq: host.wordSeq,
+      lastResult: state.lastResult,
+      turnWords: state.phase === "reveal" ? host.turnWords : [],
+      challengeSuccess: state.challengeSuccess,
+      failReason: state.failReason || null,
+      chain: !!state.chain,
       players: state.players.map(function (p) {
         return { id: p.id, name: p.name, color: p.color, face: p.face,
                  score: p.score, hits: p.hits || 0, speed: p.speed || 0,
                  delta: p.delta, isBot: !!p.isBot, connected: p.connected,
-                 guessed: !!p.guessed };
+                 guessed: !!p.guessed,
+                 team: typeof p.team === "number" ? p.team : -1 };
       }),
       drawerId: state.drawerId,
       round: state.round,
       rounds: host.settings.rounds,
-      duration: host.settings.duration,
+      duration: effectiveDuration(),
       pattern: [],
       wordLength: 0,
       difficulty: state.difficulty,
@@ -1028,8 +1493,12 @@
   function broadcastState() {
     if (role !== "host") return;
     state.turnId = host.turnId;
+    state.mode = host.settings.mode;
+    state.teamCount = host.settings.teamCount;
+    state.wordSeq = host.wordSeq;
+    state.turnWords = state.phase === "reveal" ? host.turnWords : [];
     state.rounds = host.settings.rounds;
-    state.duration = host.settings.duration;
+    state.duration = effectiveDuration();
     state.awaitingWinner = !!host.pending;
     state.pendingPoints = host.pending ? host.pending.points : 0;
     state.pendingDrawerPoints = host.pending ? host.pending.drawerPoints : 0;
@@ -1049,24 +1518,93 @@
   }
   function drawer() { return playerById(state.drawerId); }
 
+  function blankState() {
+    return { phase: "lobby", mode: "classic", teamCount: 4,
+             teams: freshTeams(4), activeTeam: 0, category: null,
+             dice: 0, moveFrom: 0, moveTo: 0,
+             wordSeq: 0, lastResult: null, turnWords: [],
+             challengeSuccess: null,
+             players: [], drawerId: null, round: 1, rounds: 2,
+             duration: 70, pattern: [], wordLength: 0,
+             difficulty: null, basePoints: 0, winnerId: null,
+             awaitingWinner: false, pendingPoints: 0,
+             pendingDrawerPoints: 0, pendingBase: 0,
+             pendingTimeBonus: 0, pendingRemainingMs: 0,
+             revealWord: "", revealBase: 0, revealTimeBonus: 0,
+             phaseDuration: 0, turnId: 0 };
+  }
+
+  /* ---------- Equipos: reparto y equilibrio ---------- */
+  function teamMembers(teamId) {
+    return state.players.filter(function (p) { return p.team === teamId; });
+  }
+  function playableMembers(teamId) {
+    return teamMembers(teamId).filter(function (p) {
+      return p.connected || p.isBot;
+    });
+  }
+  /* El equipo activo con menos gente, para repartir al entrar. */
+  function smallestTeam() {
+    var best = 0, bestCount = Infinity;
+    for (var i = 0; i < host.settings.teamCount; i++) {
+      var n = teamMembers(i).length;
+      if (n < bestCount) { bestCount = n; best = i; }
+    }
+    return best;
+  }
+  function ensureTeams() {
+    if (!state.teams || state.teams.length !== host.settings.teamCount)
+      state.teams = freshTeams(host.settings.teamCount);
+    state.players.forEach(function (p) {
+      if (typeof p.team !== "number" || p.team < 0 ||
+          p.team >= host.settings.teamCount)
+        p.team = smallestTeam();
+    });
+  }
+  /* Reparte a todo el mundo por turnos para equilibrar números. */
+  function balanceTeams() {
+    ensureTeams();
+    var order = shuffle(state.players.slice());
+    order.forEach(function (p, i) {
+      p.team = i % host.settings.teamCount;
+    });
+  }
+  function movePlayerToTeam(playerId, teamId) {
+    if (role !== "host" || state.phase !== "lobby") return;
+    var p = playerById(playerId);
+    if (!p || teamId < 0 || teamId >= host.settings.teamCount) return;
+    p.team = teamId;
+    playSound("select", { step: teamId });
+    broadcastState();
+  }
+  /* ¿Se puede empezar? Devuelve "" o el motivo en cristiano. */
+  function startProblem() {
+    var mode = host.settings.mode;
+    if (mode === "classic")
+      return state.players.length < 2
+        ? "Añade bots o espera a alguien más" : "";
+    ensureTeams();
+    for (var i = 0; i < host.settings.teamCount; i++) {
+      var n = playableMembers(i).length;
+      if (n < 2)
+        return "Al equipo " + teamInfo(i).name + " le falta gente (mínimo 2)";
+    }
+    return "";
+  }
+
   /* ============================================================
      ANFITRIÓN: motor de partida
      ============================================================ */
   function createRoom(withBots) {
     role = "host";
+    if (voiceOn && voice) voice.preload();
     host = freshHost();
     roomCode = net.makeCode();
-    state = { phase: "lobby", players: [{ id: me.id, name: me.name,
+    state = blankState();
+    state.players = [{ id: me.id, name: me.name,
               color: me.color, face: me.face, score: 0, delta: 0,
-              hits: 0, speed: 0, isBot: false,
-              connected: true, guessed: false }],
-              drawerId: null, round: 1, rounds: 2, duration: 70,
-              pattern: [], wordLength: 0, difficulty: null, basePoints: 0,
-              winnerId: null, awaitingWinner: false, pendingPoints: 0,
-              pendingDrawerPoints: 0,
-              pendingBase: 0, pendingTimeBonus: 0, pendingRemainingMs: 0,
-              revealWord: "", revealBase: 0, revealTimeBonus: 0,
-              phaseDuration: 0, turnId: 0 };
+              hits: 0, speed: 0, isBot: false, team: 0,
+              connected: true, guessed: false }];
     myPrivate = {};
     resetGallery();
     resetSoundBaseline();
@@ -1125,9 +1663,10 @@
     if (face >= FACES.length) face = state.players.length % FACES.length;
     var bot = { id: "bot-" + net.randomId(8), name: name,
       color: FACES[face].bg, face: face,
-      score: 0, delta: 0, hits: 0, speed: 0, isBot: true,
+      score: 0, delta: 0, hits: 0, speed: 0, isBot: true, team: 0,
       connected: true, guessed: false,
       skill: rand(0.35, 0.85) };
+    bot.team = smallestTeam();
     state.players.push(bot);
     return true;
   }
@@ -1172,9 +1711,12 @@
   }
 
   function startGame(firstDrawerId) {
-    if (state.players.length < 2) {
+    var problem = startProblem();
+    if (problem) {
       playSound("error");
-      toast("Hace falta al menos otra persona o un bot para empezar");
+      toast(host.settings.mode === "classic"
+        ? "Hace falta al menos otra persona o un bot para empezar"
+        : problem);
       return;
     }
     state.players.forEach(function (p) {
@@ -1182,15 +1724,88 @@
     });
     resetGallery();
     host.usedWords = {};
+    host.turnWords = [];
+    host.pending = null;
+    host.correctShout = null;
     state.round = 1;
-    host.order = shuffle(state.players.map(function (p) { return p.id; }));
-    if (firstDrawerId) {
-      host.order = [firstDrawerId].concat(
-        host.order.filter(function (id) { return id !== firstDrawerId; }));
-    }
-    host.turnIdx = -1;
+    state.winnerId = null;
+    state.lastResult = null;
+    state.challengeSuccess = null;
+    state.category = null;
+    state.dice = 0;
+    ensureTeams();
+    state.teams = freshTeams(host.settings.teamCount);
     showScreen("game");
-    nextTurn();
+    if (host.settings.mode === "classic") {
+      host.order = shuffle(state.players.map(function (p) { return p.id; }));
+      if (firstDrawerId) {
+        host.order = [firstDrawerId].concat(
+          host.order.filter(function (id) { return id !== firstDrawerId; }));
+      }
+      host.turnIdx = -1;
+      nextTurn();
+    } else {
+      /* Los equipos juegan en orden de colores, ronda a ronda en
+         el modo equipos y sin fin en 60 segundos hasta la meta. */
+      host.teamOrder = state.teams.map(function (t) { return t.id; });
+      host.turnIdx = -1;
+      if (host.settings.mode === "teams") nextTeamTurn();
+      else nextSixtyTurn();
+    }
+  }
+
+  /* Una palabra suelta para los modos nuevos: dificultad al azar
+     (más fáciles que difíciles) y sin repetir en la partida. */
+  function pickSingleWord(forBot, category) {
+    var pool;
+    if (category && words.categories && words.categories[category])
+      pool = (forBot && category === "dibujo")
+        ? words.drawable.slice()
+        : words.categories[category].concat(
+            category === "dibujo" || category === "modulacion" ||
+              category === "sonido-rima"
+              ? host.settings.customWords : []);
+    else
+      pool = forBot ? words.drawable.slice()
+        : words.list.concat(host.settings.customWords);
+    var fresh = pool.filter(function (w) {
+      return !host.usedWords[words.normalize(w)];
+    });
+    if (!fresh.length) fresh = pool.slice();
+    var r = Math.random();
+    var tier = r < 0.45 ? 0 : r < 0.8 ? 1 : 2;
+    var candidates = fresh.filter(function (w) {
+      return words.difficulty(w) === tier;
+    });
+    if (!candidates.length) candidates = fresh;
+    var word = candidates[Math.floor(Math.random() * candidates.length)];
+    return { word: word, tier: words.difficulty(word) };
+  }
+  function sendWordToDrawer() {
+    var d = drawer();
+    myPrivate = d && d.id === me.id ? { word: host.word } : {};
+    if (d && !d.isBot && d.id !== me.id && transport)
+      transport.sendTo(d.id, { t: "yourWord", word: host.word,
+        turnId: host.turnId, wordSeq: host.wordSeq });
+  }
+  function setupBotGuessers() {
+    host.botGuess = {};
+    state.players.forEach(function (p) {
+      if (!p.isBot || p.id === state.drawerId) return;
+      if (isTeamMode() && p.team !== state.activeTeam) return;
+      host.botGuess[p.id] = {
+        nextAt: Date.now() + rand(5000, 11000) - (p.skill || 0.5) * 2500
+      };
+    });
+  }
+  /* ¿Puede esta persona tocar los botones del equipo en juego?
+     Alguien de su equipo: quien dibuja o actúa, o un compañero si
+     quien actúa es un bot. Es un juego de honor, como gritarlo. */
+  function canActForTeam(playerId) {
+    if (!isTeamMode()) return false;
+    var p = playerById(playerId);
+    return !!p && !p.isBot && p.team === state.activeTeam &&
+      (p.connected || p.id === me.id);
   }
 
   function nextTurn() {
@@ -1245,6 +1860,7 @@
   }
 
   function chooseWord(playerId, index) {
+    if (host.settings.mode !== "classic") return;
     if (state.phase !== "choosing" || state.drawerId !== playerId) return;
     var word = host.choices[index] || host.choices[0];
     if (!word) return;
@@ -1259,8 +1875,8 @@
     host.correctShout = null;
     host.usedWords[words.normalize(word)] = true;
     state.phase = "drawing";
-    state.phaseDuration = host.settings.duration;
-    host.phaseEndsAt = Date.now() + host.settings.duration * 1000;
+    state.phaseDuration = effectiveDuration();
+    host.phaseEndsAt = Date.now() + effectiveDuration() * 1000;
     /* Sin pistas de letras: ni huecos ni letras que se revelen.
        Quien adivina solo ve el dibujo. */
     state.wordLength = 0;
@@ -1282,12 +1898,341 @@
     broadcastState();
   }
 
+  /* ============================================================
+     MODO POR EQUIPOS
+     Un equipo dibuja contra el reloj: palabra tras palabra con
+     «¡ACERTAMOS!» y «Pasar palabra», misma puntuación que el
+     clásico (10/20/30, el doble desde la segunda ronda, más
+     bonus de 1 a 9 por el tiempo que quedaba del turno). Al
+     acabarse el tiempo, resumen del turno y siguiente equipo.
+     ============================================================ */
+  function nextTeamTurn() {
+    stopBotDrawing();
+    var guard = 0;
+    do {
+      host.turnIdx++;
+      if (host.turnIdx >= host.teamOrder.length) {
+        state.round++;
+        if (state.round > host.settings.rounds) { showPodium(); return; }
+        host.turnIdx = 0;
+      }
+      guard++;
+    } while (playableMembers(host.teamOrder[host.turnIdx]).length < 1 &&
+             guard <= host.teamOrder.length * (host.settings.rounds + 1));
+    if (playableMembers(host.teamOrder[host.turnIdx]).length < 1) {
+      showPodium();
+      return;
+    }
+    state.activeTeam = host.teamOrder[host.turnIdx];
+    var team = state.teams[state.activeTeam];
+    var members = playableMembers(state.activeTeam);
+    var d = members[team.drawerIdx % members.length];
+    team.drawerIdx++;
+    team.turnPoints = 0;
+    team.turnHits = 0;
+    team.turnPassed = 0;
+    host.turnWords = [];
+    host.turnId++;
+    state.drawerId = d.id;
+    state.phase = "ready";
+    state.phaseDuration = 0;
+    host.phaseEndsAt = 0;
+    host.readyAt = Date.now();
+    host.word = "";
+    host.pending = null;
+    host.correctShout = null;
+    state.winnerId = null;
+    state.revealWord = "";
+    state.lastResult = null;
+    state.challengeSuccess = null;
+    state.players.forEach(function (p) { p.guessed = false; p.delta = 0; });
+    board.reset();
+    correctAttention = false;
+    myPrivate = {};
+    broadcastState();
+  }
+
+  function startTeamDrawing(playerId) {
+    if (state.phase !== "ready" || host.settings.mode !== "teams") return;
+    if (playerId && !canActForTeam(playerId)) return;
+    state.phase = "drawing";
+    state.phaseDuration = effectiveDuration();
+    host.phaseEndsAt = Date.now() + effectiveDuration() * 1000;
+    assignTeamWord();
+    broadcastState();
+  }
+
+  function assignTeamWord() {
+    stopBotDrawing();
+    var d = drawer();
+    var picked = pickSingleWord(d && d.isBot, null);
+    host.word = picked.word;
+    state.difficulty = picked.tier;
+    state.basePoints = DIFFICULTIES[picked.tier].points *
+      roundMultiplier(state.round);
+    host.usedWords[words.normalize(picked.word)] = true;
+    host.wordSeq++;
+    host.lastWordAt = Date.now();
+    host.correctShout = null;
+    correctAttention = false;
+    board.reset();
+    sendWordToDrawer();
+    setupBotGuessers();
+    host.botPassAt = d && d.isBot
+      ? Date.now() + rand(16000, 26000) : 0;
+    if (d && d.isBot) startBotDrawing(picked.word);
+  }
+
+  /* Acierto o pasada: suma (o no), guarda el dibujo para el pase
+     final y sale la siguiente palabra sin parar el reloj. */
+  function teamWordDone(status, playerId, seq) {
+    if (state.phase !== "drawing" || host.settings.mode !== "teams")
+      return false;
+    if (playerId && !canActForTeam(playerId)) return false;
+    if (typeof seq === "number" && seq !== host.wordSeq) return false;
+    /* Candado anti doble toque: la palabra recién salida no se
+       puede acertar ni pasar en el primer instante. */
+    if (Date.now() - host.lastWordAt < 450) return false;
+    var team = state.teams[state.activeTeam];
+    var points = 0;
+    if (status === "hit") {
+      var score = scoreNow();
+      points = score.guesserPoints;
+      team.score += points;
+      team.hits++;
+      team.turnHits++;
+      team.turnPoints += points;
+      team.speed = (team.speed || 0) + score.speed;
+      var d = drawer();
+      if (d) { d.hits = (d.hits || 0) + 1; }
+    } else {
+      team.passed++;
+      team.turnPassed++;
+    }
+    host.turnWords.push({ word: host.word, status: status, points: points });
+    state.lastResult = { seq: host.wordSeq, word: host.word,
+      status: status, points: points, team: state.activeTeam,
+      drawerId: state.drawerId };
+    captureWordDrawing(host.word, drawer(),
+      "Equipo " + teamInfo(state.activeTeam).name);
+    if (transport)
+      transport.publishPublic({ t: "wordDone",
+        result: state.lastResult,
+        drawerName: drawer() ? drawer().name : "—",
+        drawerFace: drawer() ? drawer().face : 0,
+        actions: compactActions(board.getActions(), 14) });
+    if (Date.now() >= host.phaseEndsAt) { endTeamTurn(); return true; }
+    assignTeamWord();
+    broadcastState();
+    return true;
+  }
+
+  function endTeamTurn() {
+    if (state.phase !== "drawing") return;
+    stopBotDrawing();
+    /* La palabra que quedó a medias también cuenta en el resumen. */
+    var already = host.turnWords.some(function (w) {
+      return w.word === host.word;
+    });
+    if (host.word && !already) {
+      host.turnWords.push({ word: host.word, status: "time", points: 0 });
+      captureWordDrawing(host.word, drawer(),
+        "Equipo " + teamInfo(state.activeTeam).name);
+      if (transport)
+        transport.publishPublic({ t: "wordDone",
+          result: { seq: host.wordSeq, word: host.word, status: "time",
+                    points: 0, team: state.activeTeam,
+                    drawerId: state.drawerId },
+          drawerName: drawer() ? drawer().name : "—",
+          drawerFace: drawer() ? drawer().face : 0,
+          actions: compactActions(board.getActions(), 14) });
+    }
+    host.pending = null;
+    host.correctShout = null;
+    state.phase = "reveal";
+    state.phaseDuration = 6;
+    state.revealWord = "";
+    host.phaseEndsAt = Date.now() + 6000;
+    broadcastState();
+  }
+
+  /* ============================================================
+     MODO 60 SEGUNDOS
+     Parejas por un tablero: dado, casilla con categoría (dibujo,
+     mímica, modulación, sonido/rima) y prueba contra el reloj. Si
+     aciertan, siguen tirando; si no, pasa la siguiente pareja.
+     Gana quien llega a la meta y acierta su prueba final.
+     ============================================================ */
+  function nextPerformer(teamId) {
+    var members = playableMembers(teamId);
+    if (!members.length) return null;
+    var team = state.teams[teamId];
+    return members[team.drawerIdx % members.length];
+  }
+  function setupRollPhase(chain) {
+    var team = state.teams[state.activeTeam];
+    var performer = nextPerformer(state.activeTeam);
+    if (!performer) { nextSixtyTurn(); return; }
+    host.turnId++;
+    state.drawerId = performer.id;
+    state.phase = "roll";
+    state.phaseDuration = 0;
+    host.phaseEndsAt = 0;
+    host.readyAt = Date.now();
+    state.dice = 0;
+    state.category = null;
+    state.challengeSuccess = null;
+    state.chain = !!chain;
+    state.moveFrom = team.position;
+    state.moveTo = team.position;
+    state.revealWord = "";
+    host.word = "";
+    host.pending = null;
+    host.correctShout = null;
+    board.reset();
+    correctAttention = false;
+    myPrivate = {};
+    broadcastState();
+  }
+  function nextSixtyTurn() {
+    stopBotDrawing();
+    var guard = 0;
+    do {
+      host.turnIdx++;
+      if (host.turnIdx >= host.teamOrder.length) {
+        host.turnIdx = 0;
+        /* Todas las parejas han jugado: empieza otra vuelta. La
+           primera llamada de la partida viene con turnIdx -1 y
+           no cuenta como vuelta nueva. */
+        if (state.phase !== "lobby") state.round = (state.round || 1) + 1;
+      }
+      guard++;
+    } while (playableMembers(host.teamOrder[host.turnIdx]).length < 1 &&
+             guard <= host.teamOrder.length);
+    if (playableMembers(host.teamOrder[host.turnIdx]).length < 1) {
+      showPodium();
+      return;
+    }
+    state.activeTeam = host.teamOrder[host.turnIdx];
+    setupRollPhase(false);
+  }
+  function rollDice(playerId) {
+    if (state.phase !== "roll" || host.settings.mode !== "sixty") return;
+    if (playerId && !canActForTeam(playerId)) return;
+    state.dice = 1 + Math.floor(Math.random() * 6);
+    state.phase = "rolling";
+    state.phaseDuration = 0.95;
+    host.phaseEndsAt = Date.now() + 950;
+    broadcastState();
+  }
+  /* El dado cae y la ficha se ve avanzar casilla a casilla
+     (fase «moving», unos 0,43 s por casilla) antes de presentar
+     la prueba. La posición oficial ya es la destino; cada
+     dispositivo anima el recorrido desde moveFrom. */
+  var MOVE_STEP_MS = 430;
+  function landDice() {
+    var team = state.teams[state.activeTeam];
+    var from = team.position;
+    var to = Math.min(boardLength(), from + state.dice);
+    team.position = to;
+    state.moveFrom = from;
+    state.moveTo = to;
+    state.category = categoryForSquare(to);
+    host.turnId++;
+    state.phase = "moving";
+    var steps = Math.max(1, to - from);
+    state.phaseDuration = (steps * MOVE_STEP_MS + 450) / 1000;
+    host.phaseEndsAt = Date.now() + steps * MOVE_STEP_MS + 450;
+    announce(to >= boardLength()
+      ? ["dado-" + state.dice, "casilla-meta"]
+      : "dado-" + state.dice);
+    broadcastState();
+  }
+  function finishMove() {
+    state.phase = "ready";
+    state.phaseDuration = 0;
+    host.phaseEndsAt = 0;
+    host.readyAt = Date.now();
+    broadcastState();
+  }
+  function startSixtyChallenge(playerId) {
+    if (state.phase !== "ready" || host.settings.mode !== "sixty") return;
+    if (playerId && !canActForTeam(playerId)) return;
+    var d = drawer();
+    var picked = pickSingleWord(d && d.isBot, state.category);
+    host.word = picked.word;
+    state.difficulty = picked.tier;
+    state.basePoints = DIFFICULTIES[picked.tier].points;
+    host.usedWords[words.normalize(picked.word)] = true;
+    host.wordSeq++;
+    host.lastWordAt = Date.now();
+    host.correctShout = null;
+    correctAttention = false;
+    state.phase = "drawing";
+    state.phaseDuration = effectiveDuration();
+    host.phaseEndsAt = Date.now() + effectiveDuration() * 1000;
+    board.reset();
+    sendWordToDrawer();
+    setupBotGuessers();
+    host.botResolveAt = 0;
+    if (d && d.isBot) {
+      if (state.category === "dibujo") startBotDrawing(picked.word);
+      else {
+        /* Un bot actuando: se resuelve solo según su maña. */
+        var span = Math.max(8, effectiveDuration() - 8);
+        host.botResolveAt = Date.now() +
+          rand(9000, Math.min(34000, span * 1000));
+      }
+    }
+    broadcastState();
+  }
+  function sixtyDone(success, playerId, seq, reason) {
+    if (state.phase !== "drawing" || host.settings.mode !== "sixty")
+      return false;
+    if (playerId && !canActForTeam(playerId)) return false;
+    if (typeof seq === "number" && seq !== host.wordSeq) return false;
+    if (Date.now() - host.lastWordAt < 450) return false;
+    stopBotDrawing();
+    var team = state.teams[state.activeTeam];
+    state.challengeSuccess = !!success;
+    state.failReason = success ? null : (reason || "pass");
+    if (success) {
+      team.hits++;
+      var frac = Math.max(0, Math.min(1,
+        (host.phaseEndsAt - Date.now()) / 1000 / effectiveDuration()));
+      team.speed = (team.speed || 0) + frac;
+    } else {
+      team.passed++;
+    }
+    team.drawerIdx++; /* la próxima prueba actúa el otro de la pareja */
+    host.pending = null;
+    host.correctShout = null;
+    host.botResolveAt = 0;
+    state.phase = "reveal";
+    state.phaseDuration = 4.5;
+    state.revealWord = host.word;
+    host.phaseEndsAt = Date.now() + 4500;
+    broadcastState();
+    return true;
+  }
+  function afterSixtyReveal() {
+    var team = state.teams[state.activeTeam];
+    if (state.challengeSuccess && team.position >= boardLength()) {
+      showPodium();
+    } else if (state.challengeSuccess) {
+      setupRollPhase(true); /* siguen tirando */
+    } else {
+      nextSixtyTurn();
+    }
+  }
+
   function eligibleGuessers() {
     return state.players.filter(function (p) {
       return p.id !== state.drawerId && (p.connected || p.isBot);
     });
   }
   function checkNoGuessers() {
+    if (host.settings.mode !== "classic") return;
     if (state.phase === "drawing" && !eligibleGuessers().length) endTurn();
   }
 
@@ -1298,7 +2243,7 @@
      tiempo exacta va en speed para desempatar si igualan. */
   function scoreForTimeLeft(timeLeft) {
     var base = state.basePoints || DIFFICULTIES[0].points;
-    var frac = Math.max(0, Math.min(1, timeLeft / host.settings.duration));
+    var frac = Math.max(0, Math.min(1, timeLeft / effectiveDuration()));
     var timeBonus = timeBonusForFrac(frac);
     return { base: base, timeBonus: timeBonus, speed: frac,
              guesserPoints: base + timeBonus, drawerPoints: base };
@@ -1308,6 +2253,7 @@
   }
 
   function awardCorrect(guesserId, score) {
+    if (host.settings.mode !== "classic") return false;
     if (state.phase !== "drawing") return false;
     var guesser = playerById(guesserId), d = drawer();
     if (!guesser || !d || guesser.id === d.id || guesser.guessed ||
@@ -1332,6 +2278,7 @@
   /* Quien dibuja pulsa «¡Acertó!»: el reloj se pausa con los puntos
      ya fijados mientras elige el nombre de quien lo ha dicho. */
   function pressCorrect(playerId) {
+    if (host.settings.mode !== "classic") return false;
     if (state.phase !== "drawing" || state.drawerId !== playerId ||
         host.pending) return false;
     var d = drawer();
@@ -1369,6 +2316,7 @@
   }
 
   function endTurn() {
+    if (host.settings.mode !== "classic") return;
     if (state.phase !== "drawing") return;
     stopBotDrawing();
     host.pending = null;
@@ -1406,6 +2354,14 @@
     state.drawerId = null;
     state.winnerId = null;
     state.round = 1;
+    state.activeTeam = 0;
+    state.category = null;
+    state.dice = 0;
+    state.chain = false;
+    state.lastResult = null;
+    state.challengeSuccess = null;
+    ensureTeams();
+    state.teams = freshTeams(host.settings.teamCount);
     state.players.forEach(function (p) { p.delta = 0; p.guessed = false; });
     /* Fuera los que se desconectaron durante la partida. */
     state.players = state.players.filter(function (p) {
@@ -1421,25 +2377,41 @@
   function botGuessed(bot) {
     var d = drawer();
     if (d && d.isBot) {
-      awardCorrect(bot.id, scoreNow());
+      if (host.settings.mode === "teams") teamWordDone("hit", null, null);
+      else if (host.settings.mode === "sixty") sixtyDone(true, null, null);
+      else awardCorrect(bot.id, scoreNow());
       return;
     }
     host.correctShout = { botId: bot.id, nextRepeatAt: Date.now() + 9000 };
-    if (d && d.id === me.id) {
-      correctAttention = true;
-      playSound("botShout");
-      toast(bot.name + " lo ha adivinado: pulsa «¡Acertó!»");
-      render();
-    } else if (d && transport) {
-      transport.sendTo(d.id, { t: "botSaid", name: bot.name });
-    }
+    var button = host.settings.mode === "classic"
+      ? "«¡Acertó!»" : "«¡ACERTAMOS!»";
+    /* El aviso llega a quien puede pulsar el botón: quien dibuja
+       en el clásico, todo el equipo en juego en los modos nuevos. */
+    var targets = isTeamMode()
+      ? playableMembers(state.activeTeam).filter(function (p) { return !p.isBot; })
+      : (d ? [d] : []);
+    targets.forEach(function (p) {
+      if (p.id === me.id) {
+        correctAttention = true;
+        playSound("botShout");
+        toast(bot.name + " lo ha adivinado: pulsa " + button);
+        render();
+      } else if (transport) {
+        transport.sendTo(p.id, { t: "botSaid", name: bot.name });
+      }
+    });
   }
 
   /* ---------- Bots ---------- */
   function botGuessTick(now) {
     if (state.phase !== "drawing" || host.pending || host.correctShout) return;
-    var elapsed = host.settings.duration - Math.max(0, (host.phaseEndsAt - now) / 1000);
-    var frac = elapsed / host.settings.duration;
+    if (host.settings.mode === "sixty" && state.category !== "dibujo" &&
+        drawer() && !drawer().isBot) {
+      /* En las pruebas sin dibujo los bots de la pareja también
+         pueden pillarlo, un poco más despacio. */
+    }
+    var elapsed = effectiveDuration() - Math.max(0, (host.phaseEndsAt - now) / 1000);
+    var frac = elapsed / effectiveDuration();
     var tierFactor = [1.3, 1, 0.65][state.difficulty || 0];
     state.players.forEach(function (bot) {
       if (!bot.isBot || bot.id === state.drawerId || bot.guessed) return;
@@ -1468,7 +2440,7 @@
       return { c: s[0], w: s[1], pts: s[2], len: Math.max(len, 1) };
     });
     var totalLen = strokes.reduce(function (a, s) { return a + s.len; }, 0);
-    var targetMs = host.settings.duration * 620;
+    var targetMs = effectiveDuration() * 620;
     var speed = totalLen / targetMs; /* unidades por ms */
     var strokeIdx = 0, segIdx = 0, segDist = 0, pauseUntil = Date.now() + 700;
     var currentId = null, lastPoint = null, lastAt = Date.now();
@@ -1519,7 +2491,8 @@
     var action = { k: "s", id: id, c: stroke.c, w: stroke.w, pts: pts };
     board.addAction(action);
     if (transport)
-      transport.publishPublic({ t: "draw", from: state.drawerId, action: action });
+      transport.publishPublic({ t: "draw", from: state.drawerId,
+        action: action, seq: host.wordSeq });
   }
   function stopBotDrawing() {
     if (host && host.botDrawTimer) {
@@ -1552,7 +2525,29 @@
       checkNoGuessers();
     }
 
-    if (state.phase === "choosing") {
+    if (state.phase === "ready") {
+      /* Si actúa un bot, arranca solo tras la presentación. */
+      var rd = drawer();
+      if (rd && rd.isBot && now - host.readyAt > 2100) {
+        if (host.settings.mode === "teams") startTeamDrawing(null);
+        else if (host.settings.mode === "sixty") startSixtyChallenge(null);
+      } else if (rd && !rd.isBot && rd.id !== me.id && !rd.connected) {
+        if (!host.drawerGoneSince) host.drawerGoneSince = now;
+        if (now - host.drawerGoneSince > 8000) {
+          host.drawerGoneSince = 0;
+          if (host.settings.mode === "teams") nextTeamTurn();
+          else nextSixtyTurn();
+        }
+      } else host.drawerGoneSince = 0;
+    } else if (state.phase === "roll") {
+      var roller = drawer();
+      if (roller && roller.isBot && now - host.readyAt > 1500)
+        rollDice(null);
+    } else if (state.phase === "rolling") {
+      if (now >= host.phaseEndsAt) landDice();
+    } else if (state.phase === "moving") {
+      if (now >= host.phaseEndsAt) finishMove();
+    } else if (state.phase === "choosing") {
       var d = drawer();
       if (d && d.isBot && host.chooseAt && now >= host.chooseAt) {
         host.chooseAt = 0;
@@ -1571,7 +2566,10 @@
       if (dr && !dr.isBot && dr.id !== me.id && !dr.connected) {
         if (!host.drawerGoneSince) host.drawerGoneSince = now;
         if (now - host.drawerGoneSince > 8000) {
-          endTurn();
+          host.drawerGoneSince = 0;
+          if (host.settings.mode === "teams") endTeamTurn();
+          else if (host.settings.mode === "sixty") sixtyDone(false, null, null);
+          else endTurn();
           return;
         }
       } else host.drawerGoneSince = 0;
@@ -1581,10 +2579,33 @@
         if (shouter && shouter.isBot) botGuessed(shouter);
         else host.correctShout = null;
       }
+      /* Bot dibujando por equipos: si se atasca, pasa palabra. */
+      if (host.settings.mode === "teams" && host.botPassAt &&
+          now >= host.botPassAt && !host.correctShout) {
+        host.botPassAt = 0;
+        teamWordDone("pass", null, null);
+        return;
+      }
+      /* Bot actuando en 60 segundos sin dibujar: se resuelve solo. */
+      if (host.settings.mode === "sixty" && host.botResolveAt &&
+          now >= host.botResolveAt) {
+        host.botResolveAt = 0;
+        var skill = dr && dr.skill ? dr.skill : 0.55;
+        sixtyDone(Math.random() < 0.25 + skill * 0.55, null, null, "bot");
+        return;
+      }
       botGuessTick(now);
-      if (now >= host.phaseEndsAt) endTurn();
+      if (state.phase === "drawing" && now >= host.phaseEndsAt) {
+        if (host.settings.mode === "teams") endTeamTurn();
+        else if (host.settings.mode === "sixty") sixtyDone(false, null, null, "time");
+        else endTurn();
+      }
     } else if (state.phase === "reveal") {
-      if (now >= host.phaseEndsAt) nextTurn();
+      if (now >= host.phaseEndsAt) {
+        if (host.settings.mode === "teams") nextTeamTurn();
+        else if (host.settings.mode === "sixty") afterSixtyReveal();
+        else nextTurn();
+      }
     }
   }
 
@@ -1607,23 +2628,57 @@
     else if (msg.t === "awardCorrect") confirmCorrect(fromId, msg.playerId);
     else if (msg.t === "cancelCorrect") cancelCorrect(fromId);
     else if (msg.t === "choose") chooseWord(fromId, msg.index | 0);
+    else if (msg.t === "teamCorrect")
+      teamWordDone("hit", fromId,
+        typeof msg.seq === "number" ? msg.seq : null);
+    else if (msg.t === "passWord") {
+      if (host.settings.mode === "teams")
+        teamWordDone("pass", fromId,
+          typeof msg.seq === "number" ? msg.seq : null);
+      else if (host.settings.mode === "sixty")
+        sixtyDone(false, fromId,
+          typeof msg.seq === "number" ? msg.seq : null);
+    }
+    else if (msg.t === "sixtyCorrect")
+      sixtyDone(true, fromId,
+        typeof msg.seq === "number" ? msg.seq : null);
+    else if (msg.t === "startTurn") {
+      if (host.settings.mode === "teams") startTeamDrawing(fromId);
+      else if (host.settings.mode === "sixty") startSixtyChallenge(fromId);
+    }
+    else if (msg.t === "rollDice") rollDice(fromId);
+    else if (msg.t === "reaction") {
+      /* Solo quien espera, y con freno: una cada poco, sin inundar. */
+      var nowR = Date.now();
+      if (reactionByKind(msg.kind) && playerCanReact(player) &&
+          nowR - (host.reactionAt[fromId] || 0) >= 600) {
+        host.reactionAt[fromId] = nowR;
+        showReaction(player, msg.kind);
+        if (transport) transport.publishPublic(
+          { t: "reaction", from: fromId, kind: msg.kind });
+      }
+    }
     else if (msg.t === "draw") {
-      if (state.phase === "drawing" && state.drawerId === fromId && !host.pending && msg.action) {
+      if (state.phase === "drawing" && state.drawerId === fromId && !host.pending && msg.action &&
+          (host.settings.mode !== "sixty" || state.category === "dibujo")) {
         board.addAction(msg.action);
         if (transport)
-          transport.publishPublic({ t: "draw", from: fromId, action: msg.action });
+          transport.publishPublic({ t: "draw", from: fromId,
+            action: msg.action, seq: host.wordSeq });
       }
     } else if (msg.t === "undo") {
       if (state.phase === "drawing" && state.drawerId === fromId && !host.pending) {
         board.popLast();
-        if (transport) transport.publishPublic({ t: "undo", from: fromId });
+        if (transport) transport.publishPublic({ t: "undo", from: fromId,
+          seq: host.wordSeq });
       }
     } else if (msg.t === "clear") {
       if (state.phase === "drawing" && state.drawerId === fromId && !host.pending) {
         var action = { k: "clear" };
         board.addAction(action);
         if (transport)
-          transport.publishPublic({ t: "draw", from: fromId, action: action });
+          transport.publishPublic({ t: "draw", from: fromId,
+            action: action, seq: host.wordSeq });
       }
     } else if (msg.t === "leave") {
       player.connected = false;
@@ -1658,8 +2713,9 @@
         return;
       }
       player = { id: fromId, name: name, color: color, face: face,
-                 score: 0, delta: 0, hits: 0, speed: 0,
+                 score: 0, delta: 0, hits: 0, speed: 0, team: 0,
                  isBot: false, connected: true, guessed: false };
+      player.team = smallestTeam();
       state.players.push(player);
     }
     player.name = name;
@@ -1701,14 +2757,7 @@
   function joinRoom(code) {
     role = "guest";
     roomCode = code;
-    state = { phase: "lobby", players: [], drawerId: null, round: 1,
-              rounds: 2, duration: 70, pattern: [], wordLength: 0,
-              difficulty: null, basePoints: 0, winnerId: null,
-              awaitingWinner: false, pendingPoints: 0,
-              pendingDrawerPoints: 0, pendingBase: 0,
-              pendingTimeBonus: 0, pendingRemainingMs: 0,
-              revealWord: "", revealBase: 0, revealTimeBonus: 0,
-              phaseDuration: 0, turnId: 0 };
+    state = blankState();
     myPrivate = {};
     resetGallery();
     resetSoundBaseline();
@@ -1785,10 +2834,27 @@
       return;
     }
     if (msg.t === "draw") {
-      if (msg.from !== me.id) board.addAction(msg.action);
+      if (msg.from === me.id) return;
+      /* Trazos con secuencia: los de la palabra siguiente esperan
+         a que llegue su estado; los de la anterior se descartan. */
+      if (typeof msg.seq === "number" && state &&
+          state.mode === "teams") {
+        if (msg.seq < state.wordSeq) return;
+        if (msg.seq > state.wordSeq) {
+          pendingDraws.push(msg.action);
+          if (pendingDraws.length > 300) pendingDraws.shift();
+          return;
+        }
+      }
+      board.addAction(msg.action);
       return;
     }
-    if (msg.t === "undo") { board.popLast(); return; }
+    if (msg.t === "undo") {
+      if (typeof msg.seq === "number" && state &&
+          state.mode === "teams" && msg.seq !== state.wordSeq) return;
+      board.popLast();
+      return;
+    }
     if (msg.t === "choices") {
       myPrivate = { choices: msg.choices,
         tiers: msg.tiers || msg.choices.map(function (w) {
@@ -1800,8 +2866,24 @@
     if (msg.t === "botSaid") {
       correctAttention = true;
       playSound("botShout");
-      toast(msg.name + " lo ha adivinado: pulsa «¡Acertó!»");
+      toast(msg.name + " lo ha adivinado: pulsa " +
+        (state && state.mode === "classic" ? "«¡Acertó!»" : "«¡ACERTAMOS!»"));
       render();
+      return;
+    }
+    if (msg.t === "wordDone") {
+      /* Dibujo terminado en modo equipos: al pase final. */
+      var item = sanitizeGallery([{
+        word: msg.result && msg.result.word,
+        drawerName: msg.drawerName,
+        drawerFace: msg.drawerFace,
+        winnerName: msg.result && msg.result.status === "hit"
+          ? "Equipo " + teamInfo(msg.result.team).name : "",
+        round: state ? state.round : 1,
+        actions: msg.actions || []
+      }]);
+      if (item && item.length && item[0].actions.length)
+        gallery.push(item[0]);
       return;
     }
     if (msg.t === "correctRejected") {
@@ -1815,6 +2897,10 @@
       return;
     }
     if (msg.t === "yourWord") { myPrivate = { word: msg.word }; render(); return; }
+    if (msg.t === "reaction") {
+      if (msg.from !== me.id) showReaction(playerById(msg.from), msg.kind);
+      return;
+    }
     if (msg.t === "sound") { playSound(msg.kind); return; }
     if (msg.t === "hostBye") { leaveToHome("El anfitrión ha cerrado la sala."); }
   }
@@ -1827,13 +2913,25 @@
     if (next.phase === "choosing" && state &&
         (state.phase === "podium" || state.phase === "lobby"))
       resetGallery();
+    var prevWordSeq = state ? state.wordSeq : null;
     state = next;
     deadline = Date.now() + (next.timeLeft || 0) * 1000;
     if (next.turnId !== undefined && next.turnId !== lastTurnId) {
-      if (lastTurnId !== -1 && next.phase === "choosing") board.reset();
+      if (lastTurnId !== -1 &&
+          (next.phase === "choosing" || next.phase === "ready" ||
+           next.phase === "roll" || next.phase === "moving")) board.reset();
       lastTurnId = next.turnId;
       correctAttention = false;
-        if (state.drawerId !== me.id) myPrivate = {};
+      if (state.drawerId !== me.id) myPrivate = {};
+    }
+    /* Palabra nueva en equipos: lienzo limpio para la siguiente. */
+    if (next.mode === "teams" && next.phase === "drawing" &&
+        prevWordSeq !== null && next.wordSeq !== prevWordSeq) {
+      board.reset();
+      correctAttention = false;
+      if (state.drawerId !== me.id) myPrivate = {};
+      pendingDraws.forEach(function (a) { board.addAction(a); });
+      pendingDraws = [];
     }
     if (wasLobby && next.phase !== "lobby") showScreen("game");
     if (!wasLobby && next.phase === "lobby") showScreen("lobby");
@@ -1868,9 +2966,11 @@
     }
     if (role === "host") {
       if (transport)
-        transport.publishPublic({ t: "draw", from: me.id, action: action });
+        transport.publishPublic({ t: "draw", from: me.id, action: action,
+          seq: host.wordSeq });
     } else if (role === "guest" && transport) {
-      transport.sendToHost({ t: "draw", action: action });
+      transport.sendToHost({ t: "draw", action: action,
+        seq: state ? state.wordSeq : 0 });
     }
   }
   function requestUndo() {
@@ -1878,7 +2978,8 @@
     playSound("undo");
     if (role === "host") {
       board.popLast();
-      if (transport) transport.publishPublic({ t: "undo", from: me.id });
+      if (transport) transport.publishPublic({ t: "undo", from: me.id,
+        seq: host.wordSeq });
     } else if (transport) transport.sendToHost({ t: "undo" });
   }
   function requestClear() {
@@ -1888,7 +2989,8 @@
       var action = { k: "clear" };
       board.addAction(action);
       if (transport)
-        transport.publishPublic({ t: "draw", from: me.id, action: action });
+        transport.publishPublic({ t: "draw", from: me.id, action: action,
+          seq: host.wordSeq });
     } else if (transport) {
       board.addAction({ k: "clear" });
       transport.sendToHost({ t: "clear" });
@@ -1967,6 +3069,103 @@
     if (role === "host") chooseWord(me.id, index);
     else if (transport) transport.sendToHost({ t: "choose", index: index });
   }
+  /* Botones de los modos nuevos: ¡ACERTAMOS!, pasar, empezar el
+     turno y tirar el dado. Viajan con la secuencia de la palabra
+     para que un doble toque no acierte la siguiente. */
+  function pressTeamCorrect() {
+    if (!state || state.phase !== "drawing") return;
+    correctAttention = false;
+    if (role === "host") {
+      if (state.mode === "teams") teamWordDone("hit", me.id, state.wordSeq);
+      else if (state.mode === "sixty") sixtyDone(true, me.id, state.wordSeq);
+    } else if (transport) {
+      transport.sendToHost({
+        t: state.mode === "sixty" ? "sixtyCorrect" : "teamCorrect",
+        seq: state.wordSeq });
+    }
+    render();
+  }
+  function pressPass() {
+    if (!state || state.phase !== "drawing") return;
+    correctAttention = false;
+    if (role === "host") {
+      if (state.mode === "teams") teamWordDone("pass", me.id, state.wordSeq);
+      else if (state.mode === "sixty") sixtyDone(false, me.id, state.wordSeq);
+    } else if (transport) {
+      transport.sendToHost({ t: "passWord", seq: state.wordSeq });
+    }
+    render();
+  }
+  function pressReady() {
+    if (!state || state.phase !== "ready") return;
+    if (role === "host") {
+      if (state.mode === "teams") startTeamDrawing(me.id);
+      else if (state.mode === "sixty") startSixtyChallenge(me.id);
+    } else if (transport) transport.sendToHost({ t: "startTurn" });
+  }
+  /* Reacciones: las manda quien no está jugando porque no es su
+     turno. En el clásico, quien adivina no tiene botón y puede
+     reaccionar; en equipos y 60 segundos, los equipos/parejas que
+     esperan. Al revelar y en el podio puede reaccionar todo el
+     mundo. Nunca hay chat: solo estos iconos. */
+  function playerCanReact(p) {
+    if (!state || !p || p.isBot) return false;
+    if (state.phase === "lobby") return false;
+    if (state.phase === "reveal" || state.phase === "podium") return true;
+    if ((state.mode || "classic") === "classic")
+      return p.id !== state.drawerId;
+    return typeof p.team === "number" && p.team >= 0 &&
+      p.team !== state.activeTeam;
+  }
+  function iCanReact() {
+    return playerCanReact(playerById(me.id) ||
+      { id: me.id, team: myTeam(), isBot: false });
+  }
+  function sendReaction(kind) {
+    if (!reactionByKind(kind) || !iCanReact() || galleryOpen) return;
+    var now = Date.now();
+    if (now - lastReactionSentAt < 650) return;
+    lastReactionSentAt = now;
+    playSound("pop");
+    if (role === "host") {
+      showReaction(playerById(me.id), kind);
+      if (transport) transport.publishPublic(
+        { t: "reaction", from: me.id, kind: kind });
+    } else if (transport) {
+      /* El anfitrión comprueba que de verdad te toca esperar y lo
+         reparte; tu burbuja sale ya, sin esperar al viaje. */
+      showReaction(playerById(me.id), kind);
+      transport.sendToHost({ t: "reaction", kind: kind });
+    }
+  }
+  /* Burbuja pequeña por el borde derecho: avatar, icono y nombre
+     corto. Sube, se queda un instante y se va. Como mucho unas
+     pocas a la vez para que nunca tapen el dibujo ni la palabra. */
+  function showReaction(player, kind) {
+    var reaction = reactionByKind(kind);
+    if (!reaction || !player || galleryOpen) return;
+    var layer = $("reaction-layer");
+    if (!layer || $("screen-game").hidden) return;
+    while (layer.children.length >= 5)
+      layer.removeChild(layer.firstChild);
+    var bubble = document.createElement("div");
+    bubble.className = "reaction-bubble";
+    bubble.style.setProperty("--drift",
+      (Math.random() * 14 - 7).toFixed(0) + "px");
+    bubble.innerHTML = avatarHtml(player, "reaction-avatar") +
+      '<span class="reaction-icon">' + reaction.svg + "</span>" +
+      '<span class="reaction-name">' +
+      escapeHtml(String(player.name || "").slice(0, 10)) + "</span>";
+    layer.appendChild(bubble);
+    setTimeout(function () {
+      if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+    }, reducedMotion ? 1600 : 2700);
+  }
+  function pressRoll() {
+    if (!state || state.phase !== "roll") return;
+    if (role === "host") rollDice(me.id);
+    else if (transport) transport.sendToHost({ t: "rollDice" });
+  }
 
   function leaveToHome(message) {
     if (role === "host" && transport)
@@ -1987,6 +3186,8 @@
     state = null;
     myPrivate = {};
     correctAttention = false;
+    $("reaction-layer").innerHTML = "";
+    if (voice) voice.cancel(); /* corta la cola al salir */
     resetGallery();
     resetSoundBaseline();
     seatsSig = ""; knownSeatIds = {};
@@ -2033,23 +3234,16 @@
       captureDrawing();
     }, 700);
   }
-  function captureDrawing() {
-    if (!state || state.phase !== "reveal" ||
-        state.turnId === undefined ||
-        state.turnId === galleryCapturedTurn)
-      return;
-    galleryCapturedTurn = state.turnId;
+  function captureWordDrawing(word, d, winnerName) {
     var actions = board.getActions();
-    if (!actions.length) return; /* turno sin dibujar: no pasa */
-    var d = drawer();
-    var winner = playerById(state.winnerId);
+    if (!actions.length) return; /* sin dibujar: no pasa al pase */
     gallery.push({
-      word: state.revealWord || "",
+      word: word || "",
       drawerName: d ? d.name : "—",
       drawerColor: d ? d.color : FACES[0].bg,
       drawerFace: d && validFace(d.face) ? d.face : 0,
-      winnerName: winner ? winner.name : "",
-      round: state.round,
+      winnerName: winnerName || "",
+      round: state ? state.round : 1,
       actions: actions.map(function (a) {
         if (a.k === "s")
           return { k: "s", id: a.id, c: a.c, w: a.w,
@@ -2058,6 +3252,23 @@
         return { k: "clear" };
       })
     });
+  }
+  function captureDrawing() {
+    if (!state || state.phase !== "reveal" ||
+        state.turnId === undefined ||
+        state.turnId === galleryCapturedTurn)
+      return;
+    /* En equipos cada palabra ya se guardó al terminar; en 60
+       segundos solo pasan las pruebas de dibujo. */
+    if (state.mode === "teams") return;
+    if (state.mode === "sixty" && state.category !== "dibujo") return;
+    galleryCapturedTurn = state.turnId;
+    var winner = playerById(state.winnerId);
+    captureWordDrawing(state.revealWord || "", drawer(),
+      state.mode === "sixty"
+        ? (state.challengeSuccess
+            ? "Equipo " + teamInfo(state.activeTeam).name : "")
+        : winner ? winner.name : "");
   }
 
   /* Versión ligera para enviarla a la sala: fuera lo borrado y
@@ -2233,28 +3444,86 @@
 
   function renderLobby() {
     var players = state.players;
+    var mode = state.mode || "classic";
+    var teamMode = mode !== "classic";
     $("seats-count").textContent = "(" + players.length + "/" + MAX_PLAYERS + ")";
-    var sig = role + "|" + players.map(function (p) {
-      return p.id + ":" + p.name + ":" + p.face + ":" + (p.isBot ? 1 : 0);
-    }).join(",");
-    if (sig !== seatsSig) {
-      var firstPaint = seatsSig === "";
-      seatsSig = sig;
-      var html = players.map(function (p) {
-        var tag = p.id === (role === "host" ? me.id : null) && role === "host"
-          ? '<span class="tag" title="Anfitrión">♛</span>'
-          : p.isBot ? '<span class="tag bot">Bot</span>'
-          : p.id === me.id ? '<span class="tag">Tú</span>' : "";
-        var isNew = !firstPaint && !knownSeatIds[p.id];
-        return '<li class="seat' + (isNew ? " seat-new" : "") + '">' +
-          avatarHtml(p) +
-          '<span class="seat-name">' + escapeHtml(p.name) + "</span>" + tag + "</li>";
-      }).join("");
-      for (var i = players.length; i < MAX_PLAYERS; i++)
-        html += '<li class="seat empty">Sitio libre</li>';
-      $("seats").innerHTML = html;
-      knownSeatIds = {};
-      players.forEach(function (p) { knownSeatIds[p.id] = true; });
+    $("seats").hidden = teamMode;
+    $("team-board").hidden = !teamMode;
+    if (!teamMode) {
+      var sig = role + "|" + players.map(function (p) {
+        return p.id + ":" + p.name + ":" + p.face + ":" + (p.isBot ? 1 : 0);
+      }).join(",");
+      if (sig !== seatsSig) {
+        var firstPaint = seatsSig === "";
+        seatsSig = sig;
+        var html = players.map(function (p) {
+          var tag = p.id === (role === "host" ? me.id : null) && role === "host"
+            ? '<span class="tag" title="Anfitrión">♛</span>'
+            : p.isBot ? '<span class="tag bot">Bot</span>'
+            : p.id === me.id ? '<span class="tag">Tú</span>' : "";
+          var isNew = !firstPaint && !knownSeatIds[p.id];
+          return '<li class="seat' + (isNew ? " seat-new" : "") + '">' +
+            avatarHtml(p) +
+            '<span class="seat-name">' + escapeHtml(p.name) + "</span>" + tag + "</li>";
+        }).join("");
+        for (var i = players.length; i < MAX_PLAYERS; i++)
+          html += '<li class="seat empty">Sitio libre</li>';
+        $("seats").innerHTML = html;
+        knownSeatIds = {};
+        players.forEach(function (p) { knownSeatIds[p.id] = true; });
+      }
+    } else {
+      /* Equipos agrupados por color. El anfitrión mueve a cada
+         persona tocando el color del equipo al que va. */
+      var tSig = role + "|" + mode + "|" + state.teamCount + "|" +
+        players.map(function (p) {
+          return [p.id, p.name, p.face, p.team, p.isBot ? 1 : 0,
+                  p.connected ? 1 : 0].join(":");
+        }).join(",");
+      if (tSig !== seatsSig) {
+        seatsSig = tSig;
+        var board = "";
+        for (var t = 0; t < state.teamCount; t++) {
+          var info = teamInfo(t);
+          var members = players.filter(function (p) { return p.team === t; });
+          board += '<section class="team-card" style="--team:' + info.color +
+            ';--team-dark:' + info.dark + ';--team-soft:' + info.soft + '">' +
+            '<h4><span class="team-chip"></span>Equipo ' + info.name +
+            ' <span class="team-count">(' + members.length + ")</span></h4>" +
+            '<ul class="team-members">';
+          if (!members.length)
+            board += '<li class="team-empty">Sin gente todavía</li>';
+          members.forEach(function (p) {
+            var tag = role === "host" && p.id === me.id
+              ? '<span class="tag" title="Anfitrión">♛</span>'
+              : p.isBot ? '<span class="tag bot">Bot</span>'
+              : p.id === me.id ? '<span class="tag">Tú</span>' : "";
+            var move = "";
+            if (role === "host") {
+              move = '<span class="move-dots" role="group" aria-label="Mover a ' +
+                escapeHtml(p.name) + ' de equipo">';
+              for (var m = 0; m < state.teamCount; m++) {
+                move += '<button type="button" class="move-dot' +
+                  (m === t ? " current" : "") +
+                  '" style="background:' + teamInfo(m).color +
+                  '" data-move-player="' + escapeHtml(p.id) +
+                  '" data-move-team="' + m +
+                  '" aria-label="Mover a ' + escapeHtml(p.name) +
+                  " al equipo " + teamInfo(m).name + '"' +
+                  (m === t ? ' aria-current="true"' : "") + "></button>";
+              }
+              move += "</span>";
+            }
+            board += '<li class="team-member' +
+              (!p.connected && !p.isBot ? " offline" : "") + '">' +
+              avatarHtml(p) +
+              '<span class="seat-name">' + escapeHtml(p.name) + "</span>" +
+              tag + move + "</li>";
+          });
+          board += "</ul></section>";
+        }
+        $("team-board").innerHTML = board;
+      }
     }
 
     var isHost = role === "host";
@@ -2265,18 +3534,68 @@
       : "Ya estás dentro. El anfitrión empezará cuando estéis todos.";
     if (isHost) {
       $("bots-count").textContent = botCount();
+      Array.prototype.forEach.call(
+        $("opt-mode").querySelectorAll("button"), function (btn) {
+          btn.setAttribute("aria-checked",
+            String(btn.getAttribute("data-value") === mode));
+          btn.setAttribute("role", "radio");
+        });
+      $("setting-teams").hidden = !teamMode;
+      $("setting-teams-label").textContent =
+        mode === "sixty" ? "Parejas" : "Equipos";
+      if (teamMode) {
+        var maxTeams = mode === "sixty" ? 6 : 4;
+        var optTeams = $("opt-teams");
+        var wantSig = mode + ":" + maxTeams;
+        if (optTeams.getAttribute("data-sig") !== wantSig) {
+          optTeams.setAttribute("data-sig", wantSig);
+          var btns = "";
+          for (var n = 2; n <= maxTeams; n++)
+            btns += '<button type="button" data-value="' + n + '">' + n + "</button>";
+          optTeams.innerHTML = btns;
+        }
+        markSegmented(optTeams, host.settings.teamCount);
+      }
+      $("setting-rounds").hidden = mode === "sixty";
+      /* En 60 segundos no hay ajuste de tiempo que valga. */
+      $("setting-time").hidden = mode === "sixty";
       markSegmented($("opt-rounds"), host.settings.rounds);
+      $("setting-time-label").textContent =
+        mode === "teams" ? "Tiempo por equipo"
+        : mode === "sixty" ? "Tiempo por prueba"
+        : "Tiempo por dibujo";
       markSegmented($("opt-time"), host.settings.duration);
+      var customTime = $("custom-time");
+      if (document.activeElement !== customTime)
+        customTime.value = host.settings.duration;
+      customTime.classList.toggle("is-custom",
+        [45, 70, 100].indexOf(host.settings.duration) < 0);
+      $("btn-balance").hidden = !teamMode;
+      $("settings-hint").textContent =
+        mode === "teams"
+          ? "Cada equipo necesita al menos 2 personas. Mueve a la gente tocando los colores junto a su nombre, añade bots o equilibra de golpe. Tu dispositivo anuncia los turnos por voz: déjalo con volumen."
+          : mode === "sixty"
+          ? "Parejas de 2 (si sois impares, una pareja de 3 también vale). Mueve a la gente tocando los colores junto a su nombre. Con " + state.teamCount + " parejas el tablero tiene " + boardLength() + " casillas hasta la meta: cuantas más parejas, más largo. Cada prueba dura 60 segundos, ni uno más ni uno menos. Tu dispositivo anuncia el dado y las casillas por voz: déjalo con volumen."
+          : "En cada ronda dibuja todo el mundo una vez. Con 13 personas, 1 ronda ya son 13 dibujos. Mantén esta página abierta mientras dure la partida: tu dispositivo hace de anfitrión.";
+      var problem = startProblem();
       var startBtn = $("btn-start");
-      startBtn.disabled = players.length < 2;
-      startBtn.textContent = players.length < 2
-        ? "Añade bots o espera a alguien más"
+      startBtn.disabled = !!problem;
+      startBtn.textContent = problem
+        ? problem
         : "Empezar partida (" + players.length + " jugadores)";
     }
     var rounds = state.rounds || 2, duration = state.duration || 70;
     $("lobby-settings-summary").textContent =
-      rounds + (rounds === 1 ? " ronda" : " rondas") + " · " + duration +
-      " segundos por dibujo · en cada ronda dibuja todo el mundo una vez.";
+      mode === "teams"
+        ? "Modo por equipos · " + state.teamCount + " equipos · " +
+          rounds + (rounds === 1 ? " ronda" : " rondas") + " · " +
+          duration + " segundos por equipo, a adivinar tantas palabras como podáis."
+        : mode === "sixty"
+        ? "Modo 60 segundos · " + state.teamCount + " parejas · " +
+          duration + " segundos por prueba · tablero de " +
+          boardLength() + " casillas hasta la meta."
+        : rounds + (rounds === 1 ? " ronda" : " rondas") + " · " + duration +
+          " segundos por dibujo · en cada ronda dibuja todo el mundo una vez.";
   }
   function markSegmented(container, value) {
     Array.prototype.forEach.call(container.querySelectorAll("button"), function (btn) {
@@ -2286,94 +3605,511 @@
     });
   }
 
+  /* Dado 3D de verdad: un cubo con tres caras visibles (frente,
+     arriba y derecha) y valores coherentes —las caras opuestas
+     suman 7—. Las caras se construyen una sola vez y luego solo
+     cambian los puntos, para que la animación de rodar no se
+     reinicie en cada tirada. */
+  var DICE_PIPS = {
+    1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]
+  };
+  var DICE_ORIENTATION = {
+    1: [2, 3], 2: [1, 3], 3: [1, 2],
+    4: [1, 5], 5: [1, 4], 6: [2, 4]
+  }; /* frente -> [arriba, derecha] */
+  function setDiceFaces(value) {
+    var cube = document.querySelector("#dice .dice-cube");
+    if (!cube) return;
+    if (!cube.children.length) {
+      ["front", "top", "right", "back", "bottom", "left"]
+      .forEach(function (face) {
+        var el = document.createElement("span");
+        el.className = "dice-face face-" + face;
+        for (var i = 0; i < 9; i++) {
+          var pip = document.createElement("span");
+          pip.className = "pip";
+          el.appendChild(pip);
+        }
+        cube.appendChild(el);
+      });
+    }
+    var front = Math.max(1, Math.min(6, value || 6));
+    var top = DICE_ORIENTATION[front][0];
+    var right = DICE_ORIENTATION[front][1];
+    /* Las seis caras: al rodar se ven todas, y cada opuesta
+       suma 7 con la suya. */
+    var values = [front, top, right, 7 - front, 7 - top, 7 - right];
+    Array.prototype.forEach.call(cube.children, function (face, f) {
+      face.setAttribute("data-value", values[f]);
+      var pips = DICE_PIPS[values[f]];
+      Array.prototype.forEach.call(face.children, function (pip, i) {
+        pip.classList.toggle("on", pips.indexOf(i) >= 0);
+      });
+    });
+  }
+  /* Tablero 3D de 60 segundos: camino en serpiente de 6 columnas
+     y tantas filas como parejas haya más tres (salida arriba a la
+     izquierda), cada casilla levantada con el color y el icono de
+     su categoría y un peón por pareja que salta de casilla en
+     casilla sobre la mesa. */
+  function squareCenter(pos) {
+    var row = Math.floor(pos / BOARD_COLS);
+    var idx = pos % BOARD_COLS;
+    var col = row % 2 ? BOARD_COLS - 1 - idx : idx;
+    var rows = boardRows();
+    var boardEl = $("board");
+    var scene = boardEl && boardEl.parentElement;
+    /* El centro real de la casilla, contando el marco de la
+       mesa (trasero ancho para los peones de la salida) y los
+       huecos entre casillas. Sin esto, la primera fila quedaba
+       desplazada hacia fuera y los peones se salían por arriba.
+       Los valores en cqw son los mismos que usa el CSS. */
+    if (!boardEl || !scene || !boardEl.clientWidth ||
+        !boardEl.clientHeight || !scene.clientWidth)
+      return { x: (col + 0.5) / BOARD_COLS * 100,
+               y: (row + 0.5) / rows * 100 };
+    var cqw = scene.clientWidth / 100;
+    var padX = 2.2 * cqw / boardEl.clientWidth * 100;
+    var gapX = 1.4 * cqw / boardEl.clientWidth * 100;
+    var cellW = (100 - padX * 2 - (BOARD_COLS - 1) * gapX) /
+      BOARD_COLS;
+    var padTop = 8.2 * cqw / boardEl.clientHeight * 100;
+    var padBottom = 2.2 * cqw / boardEl.clientHeight * 100;
+    var gapY = 1.4 * cqw / boardEl.clientHeight * 100;
+    var cellH = (100 - padTop - padBottom - (rows - 1) * gapY) /
+      rows;
+    return {
+      x: padX + col * (cellW + gapX) + cellW / 2,
+      y: padTop + row * (cellH + gapY) + cellH / 2
+    };
+  }
+  function boardHtml() {
+    var html = '<div class="board-path" aria-hidden="true"></div>';
+    for (var row = 0; row < boardRows(); row++) {
+      for (var col = 0; col < BOARD_COLS; col++) {
+        var idx = row % 2 ? BOARD_COLS - 1 - col : col;
+        var pos = row * BOARD_COLS + idx;
+        var isMeta = pos === boardLength();
+        var catKey = pos === 0 ? null : categoryForSquare(pos);
+        var cat = catKey ? CATEGORIES[catKey] : null;
+        /* Un solo protagonista por casilla: el icono grande en
+           el centro y el número pequeño en su esquina, sin
+           flechas ni nombre de categoría (el nombre va en la
+           leyenda bajo el tablero). Salida y meta llevan su
+           palabra bajo el icono y nada más. */
+        html += '<div class="board-square' + (isMeta ? " meta" : "") +
+          (pos === 0 ? " start" : "") + '" data-pos="' + pos + '"' +
+          (cat ? ' style="--cat:' + cat.color + '"' : "") + ">" +
+          (pos === 0 || isMeta ? ""
+            : '<span class="board-num">' + pos + "</span>") +
+          '<span class="board-cat">' +
+          (pos === 0
+            ? '<svg viewBox="0 0 24 24"><path d="M5 21V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4h12l-3 4 3 4H5z" fill="currentColor"/></svg>'
+            : isMeta
+            ? '<svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v3M8.5 20h7M10 17h4l.7 3H9.3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            : cat.icon) + "</span>" +
+          (pos === 0 ? '<span class="board-word">Salida</span>'
+            : isMeta ? '<span class="board-word">Meta</span>' : "") +
+          "</div>";
+      }
+    }
+    html += '<div class="board-tokens-layer" aria-hidden="true"></div>';
+    return html;
+  }
+
+  var boardAnim = { key: "", timer: null, display: null };
+  /* Peón de juego de mesa en SVG: cabeza esférica con brillo,
+     cuello, cuerpo cónico y peana, todo con el color del equipo
+     en degradado para que se vea con volumen. */
+  function pawnSvg(teamId) {
+    var info = teamInfo(teamId);
+    var body = "pawn-body-" + teamId, head = "pawn-head-" + teamId;
+    return '<svg viewBox="0 0 48 64" aria-hidden="true">' +
+      "<defs>" +
+      '<linearGradient id="' + body + '" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" style="stop-color:color-mix(in srgb,' + info.color + ' 45%,#ffffff)"/>' +
+      '<stop offset="0.45" stop-color="' + info.color + '"/>' +
+      '<stop offset="1" style="stop-color:color-mix(in srgb,' + info.color + ' 55%,#14142b)"/>' +
+      "</linearGradient>" +
+      '<radialGradient id="' + head + '" cx="0.35" cy="0.28" r="0.95">' +
+      '<stop offset="0" style="stop-color:color-mix(in srgb,' + info.color + ' 30%,#ffffff)"/>' +
+      '<stop offset="0.55" stop-color="' + info.color + '"/>' +
+      '<stop offset="1" style="stop-color:color-mix(in srgb,' + info.color + ' 60%,#14142b)"/>' +
+      "</radialGradient></defs>" +
+      '<ellipse cx="24" cy="58.5" rx="19" ry="5.2" fill="url(#' + body + ')"' +
+      ' stroke="rgba(255,255,255,0.92)" stroke-width="2"/>' +
+      '<path d="M13.5 57 C14.5 46 17.5 37.5 20 31.5 L28 31.5' +
+      ' C30.5 37.5 33.5 46 34.5 57 Z" fill="url(#' + body + ')"' +
+      ' stroke="rgba(255,255,255,0.92)" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M24 39.5 l2.1 4.3 4.7.7 -3.4 3.3.8 4.7 -4.2-2.2' +
+      ' -4.2 2.2.8-4.7 -3.4-3.3 4.7-.7 Z" fill="rgba(255,255,255,0.92)"/>' +
+      '<ellipse cx="24" cy="31" rx="9.5" ry="3.6" fill="url(#' + body + ')"' +
+      ' stroke="rgba(255,255,255,0.92)" stroke-width="1.8"/>' +
+      '<rect x="20" y="23" width="8" height="7" fill="url(#' + body + ')"/>' +
+      '<circle cx="24" cy="14.5" r="11.5" fill="url(#' + head + ')"' +
+      ' stroke="rgba(255,255,255,0.95)" stroke-width="2.2"/>' +
+      '<ellipse cx="19.4" cy="9.6" rx="4.2" ry="2.7" fill="rgba(255,255,255,0.8)"' +
+      ' transform="rotate(-22 19.4 9.6)"/>' +
+      "</svg>";
+  }
+  function placeTokens(displayPos, hoppingTeamId) {
+    var layer = document.querySelector("#board .board-tokens-layer");
+    if (!layer) return;
+    var teams = state.teams || [];
+    if (layer.children.length !== teams.length) {
+      layer.innerHTML = teams.map(function (team) {
+        return '<span class="board-token" data-team="' + team.id +
+          '" style="--team:' + teamInfo(team.id).color + '">' +
+          pawnSvg(team.id) + "</span>";
+      }).join("");
+    }
+    boardAnim.display = displayPos;
+    /* Si varias fichas comparten casilla se reparten en
+       diagonal por ella y encogen, para que ninguna tape a
+       otra ni se salga del tablero: cada peón tiene su columna
+       y alterna delante/detrás, así las cabezas nunca quedan
+       justo detrás de otro peón. Los desplazamientos van en %
+       del tablero (x sobre el ancho, y sobre el alto). */
+    var groups = {};
+    teams.forEach(function (team) {
+      var pos = displayPos[team.id];
+      if (pos === undefined) pos = team.position;
+      (groups[pos] = groups[pos] || []).push(team.id);
+    });
+    var layouts = {
+      1: [[0, 0]],
+      2: [[-4.2, 1.6], [4.2, -1.6]],
+      3: [[-5, 2.4], [0, -2.6], [5, 2.4]],
+      4: [[-5.4, 2.8], [-1.8, -2.8], [1.8, 2.8], [5.4, -2.8]],
+      5: [[-5.6, 2.8], [-2.8, -2.8], [0, 2.8],
+          [2.8, -2.8], [5.6, 2.8]],
+      6: [[-6, 2.8], [-3.6, -2.8], [-1.2, 2.8],
+          [1.2, -2.8], [3.6, 2.8], [6, -2.8]]
+    };
+    var scales = [1, 1, 0.8, 0.7, 0.55, 0.48, 0.46];
+    teams.forEach(function (team) {
+      var pos = displayPos[team.id];
+      if (pos === undefined) pos = team.position;
+      var group = groups[pos];
+      var layout = layouts[Math.min(6, group.length)];
+      var off = layout[group.indexOf(team.id) % layout.length];
+      var center = squareCenter(pos);
+      var el = layer.querySelector('[data-team="' + team.id + '"]');
+      if (!el) return;
+      /* Nunca fuera de la mesa: ni en la salida ni en las
+         columnas de los bordes. */
+      var px = Math.max(4, Math.min(96, center.x + off[0]));
+      var py = Math.max(8, Math.min(95, center.y + off[1]));
+      el.style.left = px + "%";
+      el.style.top = py + "%";
+      el.style.zIndex = String(Math.round(py * 10));
+      el.style.setProperty("--pawn-scale",
+        scales[Math.min(6, group.length)]);
+      el.classList.toggle("active", team.id === state.activeTeam);
+      /* El peón que avanza salta en cada casilla; la profundidad
+         3D ya ordena quién tapa a quién, sin z-index. */
+      if (team.id === hoppingTeamId && !reducedMotion) {
+        el.classList.remove("hop");
+        void el.offsetWidth;
+        el.classList.add("hop");
+        clearTimeout(el._hopTimer);
+        el._hopTimer = setTimeout(function () {
+          el.classList.remove("hop");
+        }, MOVE_STEP_MS);
+      }
+    });
+  }
+  function markBoardTrail(from, upto, color, landed) {
+    document.querySelectorAll("#board .board-square").forEach(function (sq) {
+      var pos = Number(sq.getAttribute("data-pos"));
+      var onTrail = pos >= from && pos <= upto;
+      sq.classList.toggle("trail", onTrail);
+      if (onTrail) sq.style.setProperty("--trail", color);
+      sq.classList.toggle("landed", !!landed && pos === upto);
+    });
+  }
+  function clearBoardTrail() {
+    document.querySelectorAll("#board .board-square.trail, " +
+      "#board .board-square.landed").forEach(function (sq) {
+      sq.classList.remove("trail", "landed");
+    });
+  }
+  /* Pinta el tablero y, en fase «moving», anima el peón del
+     equipo en juego casilla a casilla con su salto y su sonido.
+     Con movimiento reducido, el peón aparece ya en destino. Si
+     cambia el número de parejas, el tablero se reconstruye con
+     su nueva longitud. */
+  function syncBoard() {
+    var boardEl = $("board");
+    var length = boardLength();
+    if (boardEl.getAttribute("data-length") !== String(length)) {
+      boardEl.setAttribute("data-length", String(length));
+      boardEl.style.setProperty("--cols", BOARD_COLS);
+      boardEl.style.setProperty("--rows", boardRows());
+      boardEl.innerHTML = boardHtml();
+      boardAnim.key = "";
+    }
+    var teams = state.teams || [];
+    if (state.phase === "moving" && !reducedMotion) {
+      var key = state.turnId + "|" + state.moveFrom + "|" +
+        state.moveTo + "|" + state.activeTeam;
+      if (boardAnim.key !== key) {
+        boardAnim.key = key;
+        if (boardAnim.timer) clearInterval(boardAnim.timer);
+        var display = {};
+        teams.forEach(function (team) {
+          display[team.id] = team.id === state.activeTeam
+            ? state.moveFrom : team.position;
+        });
+        placeTokens(display);
+        var color = teamInfo(state.activeTeam).color;
+        markBoardTrail(state.moveFrom, state.moveFrom, color, false);
+        var step = state.moveFrom, target = state.moveTo;
+        var teamId = state.activeTeam, from = state.moveFrom;
+        boardAnim.timer = setInterval(function () {
+          if (!state || state.phase !== "moving") {
+            clearInterval(boardAnim.timer);
+            boardAnim.timer = null;
+            return;
+          }
+          if (step < target) {
+            step++;
+            display[teamId] = step;
+            placeTokens(display, teamId);
+            markBoardTrail(from, step, color, step === target);
+            playSound("hop", { step: step - from });
+            $("dice-text").textContent = step === target
+              ? "¡Casilla " + target + " de " + boardLength() + "!"
+              : "Casilla " + step + " de " + boardLength() + "…";
+          }
+          if (step >= target) {
+            clearInterval(boardAnim.timer);
+            boardAnim.timer = null;
+          }
+        }, MOVE_STEP_MS);
+      }
+      return;
+    }
+    if (boardAnim.timer) {
+      clearInterval(boardAnim.timer);
+      boardAnim.timer = null;
+    }
+    boardAnim.key = "";
+    var displayNow = {};
+    teams.forEach(function (team) { displayNow[team.id] = team.position; });
+    placeTokens(displayNow);
+    if (state.phase === "roll") clearBoardTrail();
+  }
+
+  var flashTimer = null;
+  function showWordFlash() {
+    if (!state.lastResult || state.mode !== "teams") return;
+    if (state.lastResult.seq === lastFlashSeq) return;
+    lastFlashSeq = state.lastResult.seq;
+    var el = $("word-flash");
+    var r = state.lastResult;
+    el.textContent = r.status === "hit"
+      ? "¡Correcto! +" + fmtPoints(r.points)
+      : r.status === "pass" ? "Pasada: " + r.word
+      : "";
+    if (!el.textContent) { el.hidden = true; return; }
+    el.className = "word-flash " + r.status;
+    el.hidden = false;
+    el.classList.remove("flash-pop");
+    void el.offsetWidth;
+    el.classList.add("flash-pop");
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { el.hidden = true; }, 1400);
+  }
+
   function renderGame() {
     if (state.phase === "lobby") return;
     var d = drawer();
     var iDraw = state.drawerId === me.id;
-    $("round-label").textContent =
-      "Ronda " + Math.min(state.round, state.rounds) + " de " + state.rounds;
+    var mode = state.mode || "classic";
+    var teamMode = mode !== "classic";
+    var activeInfo = teamInfo(state.activeTeam);
+    var iAmActiveTeam = teamMode && myTeam() === state.activeTeam;
 
-    /* Jugadores ordenados por puntos; al cambiar el orden, cada
-       fila se desliza a su nuevo sitio en vez de saltar. */
+    /* Panel lateral: personas en el clásico, equipos en los demás. */
     var sorted = state.players.slice().sort(comparePlayers);
-    var pSig = state.phase + "|" + state.drawerId + "|" + sorted.map(function (p) {
-      return [p.id, p.name, p.face, p.score, p.delta, p.hits || 0,
-              p.speed || 0, p.guessed ? 1 : 0,
-              p.connected ? 1 : 0, p.isBot ? 1 : 0].join(":");
-    }).join(",");
-    if (pSig !== playersSig) {
-      var list = $("players");
-      var before = {};
-      Array.prototype.forEach.call(list.children, function (li) {
-        before[li.getAttribute("data-pid")] = li.getBoundingClientRect().top;
-      });
-      playersSig = pSig;
-      list.innerHTML = sorted.map(function (p, i) {
-        var cls = "player";
-        if (p.id === state.drawerId) cls += " drawing";
-        if (p.guessed) cls += " guessed";
-        if (!p.connected && !p.isBot) cls += " offline";
-        var badge = p.id === state.drawerId
-          ? '<span class="p-badge draw" title="Está dibujando">✎</span>'
-          : p.guessed ? '<span class="p-badge ok">✓</span>'
-          : p.isBot ? '<span class="p-badge bot">Bot</span>' : "";
-        var delta = state.phase === "reveal" && p.delta > 0
-          ? '<span class="p-delta">+' + fmtPoints(p.delta) + "</span>" : "";
-        return '<li class="' + cls + '" data-pid="' + escapeHtml(p.id) +
-          '"><span class="rank">' + (i + 1) + "</span>" +
-          avatarHtml(p) + '<span class="p-name">' + escapeHtml(p.name) +
-          (p.id === me.id ? " (tú)" : "") + "</span>" + badge + delta +
-          '<span class="p-score">' + fmtPoints(p.score) + "</span></li>";
-      }).join("");
-      if (!reducedMotion && !$("screen-game").hidden) {
+    if (!teamMode) {
+      var pSig = state.phase + "|" + state.drawerId + "|" + sorted.map(function (p) {
+        return [p.id, p.name, p.face, p.score, p.delta, p.hits || 0,
+                p.speed || 0, p.guessed ? 1 : 0,
+                p.connected ? 1 : 0, p.isBot ? 1 : 0].join(":");
+      }).join(",");
+      if (pSig !== playersSig) {
+        var list = $("players");
+        var before = {};
         Array.prototype.forEach.call(list.children, function (li) {
-          var prevTop = before[li.getAttribute("data-pid")];
-          if (prevTop === undefined) return;
-          var dy = prevTop - li.getBoundingClientRect().top;
-          if (!dy) return;
-          li.style.transition = "none";
-          li.style.transform = "translateY(" + dy + "px)";
-          requestAnimationFrame(function () {
-            li.style.transition =
-              "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)";
-            li.style.transform = "";
-          });
+          before[li.getAttribute("data-pid")] = li.getBoundingClientRect().top;
         });
+        playersSig = pSig;
+        list.innerHTML = sorted.map(function (p, i) {
+          var cls = "player";
+          if (p.id === state.drawerId) cls += " drawing";
+          if (p.guessed) cls += " guessed";
+          if (!p.connected && !p.isBot) cls += " offline";
+          var badge = p.id === state.drawerId
+            ? '<span class="p-badge draw" title="Está dibujando">✎</span>'
+            : p.guessed ? '<span class="p-badge ok">✓</span>'
+            : p.isBot ? '<span class="p-badge bot">Bot</span>' : "";
+          var delta = state.phase === "reveal" && p.delta > 0
+            ? '<span class="p-delta">+' + fmtPoints(p.delta) + "</span>" : "";
+          return '<li class="' + cls + '" data-pid="' + escapeHtml(p.id) +
+            '"><span class="rank">' + (i + 1) + "</span>" +
+            avatarHtml(p) + '<span class="p-name">' + escapeHtml(p.name) +
+            (p.id === me.id ? " (tú)" : "") + "</span>" + badge + delta +
+            '<span class="p-score">' + fmtPoints(p.score) + "</span></li>";
+        }).join("");
+        if (!reducedMotion && !$("screen-game").hidden) {
+          Array.prototype.forEach.call(list.children, function (li) {
+            var prevTop = before[li.getAttribute("data-pid")];
+            if (prevTop === undefined) return;
+            var dy = prevTop - li.getBoundingClientRect().top;
+            if (!dy) return;
+            li.style.transition = "none";
+            li.style.transform = "translateY(" + dy + "px)";
+            requestAnimationFrame(function () {
+              li.style.transition =
+                "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)";
+              li.style.transform = "";
+            });
+          });
+        }
+      }
+    } else {
+      var ranked = rankedTeams();
+      var tSig2 = mode + "|" + state.phase + "|" + state.activeTeam + "|" +
+        state.drawerId + "|" + ranked.map(function (team) {
+          return [team.id, team.score, team.hits, team.position,
+                  team.turnPoints].join(":");
+        }).join(",") + "|" + state.players.map(function (p) {
+          return p.id + ":" + p.team + ":" + p.name;
+        }).join(",");
+      if (tSig2 !== playersSig) {
+        playersSig = tSig2;
+        $("players").innerHTML = ranked.map(function (team, i) {
+          var info = teamInfo(team.id);
+          var members = state.players.filter(function (p) {
+            return p.team === team.id;
+          });
+          var names = members.map(function (p) {
+            return escapeHtml(p.name) + (p.id === state.drawerId ? " ✎" : "");
+          }).join(" · ");
+          var score = mode === "sixty"
+            ? (team.position >= boardLength() ? "META" : "Casilla " + team.position)
+            : fmtPoints(team.score);
+          var delta = mode === "teams" && state.phase === "reveal" &&
+              team.id === state.activeTeam && team.turnPoints > 0
+            ? '<span class="p-delta">+' + fmtPoints(team.turnPoints) + "</span>"
+            : "";
+          return '<li class="player team-row' +
+            (team.id === state.activeTeam &&
+             state.phase !== "podium" ? " team-active" : "") +
+            '" style="--team:' + info.color + '">' +
+            '<span class="rank">' + (i + 1) + "</span>" +
+            '<span class="team-chip"></span>' +
+            '<span class="p-name"><strong>Equipo ' + info.name +
+            (team.id === myTeam() ? " (tú)" : "") + "</strong>" +
+            '<span class="team-names">' + names + "</span></span>" +
+            delta +
+            '<span class="p-score">' + score + "</span></li>";
+        }).join("");
       }
     }
+    document.querySelector(".panel-title").textContent =
+      mode === "sixty" ? "Parejas" : teamMode ? "Equipos" : "Clasificación";
 
-    /* Arriba no va la pista de dificultad ni puntos, ni pistas de
-       letras: quien dibuja ve su palabra y quien adivina solo ve
-       quién está dibujando. */
+    /* Arriba: la palabra solo para quien dibuja o actúa. */
     var wordEl = $("word-display"), hintEl = $("word-hint");
     if (state.phase === "drawing" || state.phase === "choosing") {
-      if (iDraw && myPrivate.word) {
+      if (mode === "sixty" && state.phase === "drawing" &&
+          state.category && state.category !== "dibujo") {
+        /* Sin lienzo: arriba solo la categoría para todo el mundo.
+           La palabra va en grande en la tarjeta de quien actúa y
+           en ninguna otra pantalla. */
+        var catTop = CATEGORIES[state.category] || CATEGORIES.dibujo;
+        wordEl.textContent = catTop.label;
+        wordEl.className = "word-display";
+        hintEl.textContent = (d ? "Actúa " + d.name : "") +
+          " · equipo " + activeInfo.name;
+      } else if (iDraw && myPrivate.word) {
         wordEl.textContent = myPrivate.word;
         wordEl.className = "word-display is-word";
-        hintEl.textContent = "";
+        hintEl.textContent = mode === "sixty" && state.category
+          ? CATEGORIES[state.category].label + " · equipo " + activeInfo.name
+          : teamMode ? "Equipo " + activeInfo.name : "";
       } else if (state.phase === "drawing") {
-        wordEl.textContent = iDraw ? "Tu turno"
-          : d ? "Dibuja " + d.name : "¡Adivínalo!";
+        if (mode === "teams") {
+          wordEl.textContent = iAmActiveTeam
+            ? "¡Adivinadla!" : "Equipo " + activeInfo.name;
+          hintEl.textContent = d ? "Dibuja " + d.name : "";
+        } else if (mode === "sixty") {
+          var cat = CATEGORIES[state.category] || CATEGORIES.dibujo;
+          wordEl.textContent = cat.label;
+          hintEl.textContent = (d ? "Actúa " + d.name : "") +
+            " · equipo " + activeInfo.name;
+        } else {
+          wordEl.textContent = iDraw ? "Tu turno"
+            : d ? "Dibuja " + d.name : "¡Adivínalo!";
+          hintEl.textContent = state.awaitingWinner
+            ? (d ? d.name : "Quien dibuja") +
+              " está marcando quién ha acertado…"
+            : "";
+        }
         wordEl.className = "word-display";
-        hintEl.textContent = state.awaitingWinner
-          ? (d ? d.name : "Quien dibuja") +
-            " está marcando quién ha acertado…"
-          : "";
       } else {
         wordEl.textContent = iDraw ? "Tu turno" : "…";
         wordEl.className = "word-display";
         hintEl.textContent = d ? "Turno de " + d.name : "";
       }
+    } else if (state.phase === "ready" || state.phase === "roll" ||
+               state.phase === "rolling" || state.phase === "moving") {
+      wordEl.textContent = "Equipo " + activeInfo.name;
+      wordEl.className = "word-display";
+      hintEl.textContent = state.phase === "rolling"
+        ? "El dado está rodando…"
+        : state.phase === "moving"
+        ? "La ficha avanza casilla a casilla…"
+        : state.phase === "roll"
+        ? (d ? "Tira " + d.name : "")
+        : mode === "sixty" && state.category
+        ? CATEGORIES[state.category].label +
+          (d ? " · actúa " + d.name : "")
+        : d ? "Dibuja " + d.name : "";
     } else if (state.phase === "reveal") {
-      wordEl.textContent = state.revealWord || "";
-      wordEl.className = "word-display is-word";
-      hintEl.textContent = d ? "Dibujaba " + d.name : "";
+      if (mode === "teams") {
+        var tt = state.teams[state.activeTeam];
+        wordEl.textContent = "+" + fmtPoints(tt ? tt.turnPoints : 0) + " puntos";
+        wordEl.className = "word-display is-word";
+        hintEl.textContent = "Equipo " + activeInfo.name;
+      } else {
+        wordEl.textContent = state.revealWord || "";
+        wordEl.className = "word-display is-word";
+        hintEl.textContent = mode === "sixty"
+          ? "Equipo " + activeInfo.name
+          : d ? "Dibujaba " + d.name : "";
+      }
     } else {
       wordEl.textContent = "Fin de la partida";
       wordEl.className = "word-display";
       hintEl.textContent = gallery.length ? "Los dibujos de la partida" : "";
     }
-
+    /* La ronda, siempre visible bajo la palabra o el turno, en
+       todos los modos y también en móvil: «Ronda 2 de 3» en
+       clásico y por equipos, y la vuelta de parejas en 60
+       segundos (sin total: se juega hasta la meta). Va primero
+       para que nunca se pierda si la línea se corta. */
+    var roundText = mode === "sixty"
+      ? "Vuelta " + (state.round || 1)
+      : "Ronda " + Math.min(state.round, state.rounds) +
+        " de " + state.rounds;
+    hintEl.innerHTML = '<strong class="round-tag">' + roundText +
+      "</strong>" + (hintEl.textContent
+        ? " · " + escapeHtml(hintEl.textContent) : "");
     wordEl.classList.toggle("long", wordEl.textContent.length > 24);
     if (wordEl.textContent !== lastWordText) {
       lastWordText = wordEl.textContent;
@@ -2409,41 +4145,224 @@
     if (showWait && d)
       $("wait-text").textContent = d.name + " está eligiendo palabra…";
 
+    /* Presentación del turno (equipos y prueba de 60 segundos) */
+    var showReady = state.phase === "ready";
+    $("overlay-ready").hidden = !showReady;
+    if (showReady) {
+      var readyOverlay = $("overlay-ready");
+      readyOverlay.style.setProperty("--team", activeInfo.color);
+      readyOverlay.style.setProperty("--team-soft", activeInfo.soft);
+      var canStart = iAmActiveTeam &&
+        !(d && d.isBot && !iAmActiveTeam);
+      if (mode === "sixty") {
+        var cat2 = CATEGORIES[state.category] || CATEGORIES.dibujo;
+        var teamPos = state.teams[state.activeTeam].position;
+        $("ready-script").textContent = teamPos >= boardLength()
+          ? "¡casilla de meta!" : "¡a por ello!";
+        $("ready-title").textContent = cat2.label + " · equipo " + activeInfo.name;
+        $("ready-text").textContent = (d ? "Actúa " + d.name + ". " : "") +
+          cat2.text + " Tenéis " + state.duration + " segundos." +
+          (teamPos >= boardLength()
+            ? " Si acertáis, ganáis la partida." : "");
+        $("btn-ready").textContent = "¡Empezar la prueba!";
+      } else {
+        $("ready-script").textContent = "¡a por ello!";
+        $("ready-title").textContent = "Turno del equipo " + activeInfo.name;
+        $("ready-text").textContent = (d ? "Dibuja " + d.name + ". " : "") +
+          "Tenéis " + state.duration +
+          " segundos para adivinar tantas palabras como podáis. " +
+          "Si una se atasca, pasadla sin miedo.";
+        $("btn-ready").textContent = "¡Empezar!";
+      }
+      $("btn-ready").hidden = !canStart;
+      $("ready-wait").hidden = canStart;
+      $("ready-wait").textContent = d && d.isBot
+        ? d.name + " se está preparando…"
+        : "Esperando a que el equipo " + activeInfo.name + " empiece…";
+    }
+
+    /* Tablero y dado de 60 segundos */
+    var showRoll = state.phase === "roll" || state.phase === "rolling" ||
+      state.phase === "moving";
+    $("overlay-roll").hidden = !showRoll;
+    if (showRoll) {
+      $("overlay-roll").style.setProperty("--team", activeInfo.color);
+      $("roll-title").textContent = "Turno del equipo " + activeInfo.name;
+      syncBoard();
+      var diceEl = $("dice");
+      if (state.phase === "rolling") {
+        diceEl.classList.add("rolling");
+        diceEl.classList.remove("landed");
+        if (!renderGame.diceTimer) {
+          renderGame.diceTimer = setInterval(function () {
+            setDiceFaces(1 + Math.floor(Math.random() * 6));
+          }, 110);
+        }
+        $("dice-text").textContent = "Rodando…";
+      } else {
+        if (diceEl.classList.contains("rolling")) {
+          /* Aterrizaje: el cubo se asienta con un pequeño bote. */
+          diceEl.classList.add("landed");
+          clearTimeout(renderGame.diceLandTimer);
+          renderGame.diceLandTimer = setTimeout(function () {
+            $("dice").classList.remove("landed");
+          }, 600);
+        }
+        diceEl.classList.remove("rolling");
+        if (renderGame.diceTimer) {
+          clearInterval(renderGame.diceTimer);
+          renderGame.diceTimer = null;
+        }
+        setDiceFaces(state.dice || 6);
+        var myPos = state.teams[state.activeTeam].position;
+        if (state.phase === "moving") {
+          /* El texto lo va actualizando la animación de la ficha. */
+          if (!boardAnim.timer)
+            $("dice-text").textContent =
+              "¡Un " + state.dice + "! Avanzando…";
+        } else {
+          $("dice-text").textContent = state.dice
+            ? "Casilla " + myPos + " de " + boardLength()
+            : "Casilla " + myPos + " de " + boardLength() +
+              " · si acertáis, seguís tirando";
+        }
+      }
+      var canRoll = iAmActiveTeam && state.phase === "roll";
+      $("btn-roll").hidden = !canRoll;
+      $("roll-wait").hidden = canRoll;
+      $("roll-wait").textContent = state.phase === "rolling"
+        ? ""
+        : state.phase === "moving"
+        ? "La ficha avanza casilla a casilla…"
+        : d && d.isBot
+        ? d.name + " va a tirar el dado…"
+        : "Esperando a que tire el equipo " + activeInfo.name + "…";
+    } else if (renderGame.diceTimer) {
+      clearInterval(renderGame.diceTimer);
+      renderGame.diceTimer = null;
+    }
+
+    /* Tarjeta de categoría cuando no se dibuja: el lienzo se
+       convierte en cartel de la prueba. */
+    var showCategory = mode === "sixty" && state.phase === "drawing" &&
+      state.category && state.category !== "dibujo";
+    $("category-card").hidden = !showCategory;
+    /* En estas categorías no hay lienzo en ninguna pantalla. En
+       dibujo, en cambio, todo el mundo ve el lienzo en directo,
+       también quien espera: lo privado es solo la palabra. */
+    $("canvas").hidden = showCategory;
+    if (showCategory) {
+      var cat3 = CATEGORIES[state.category];
+      var card = $("category-card");
+      card.style.setProperty("--cat", cat3.color);
+      card.style.setProperty("--team", activeInfo.color);
+      $("category-icon").innerHTML = cat3.icon;
+      $("category-name").textContent = cat3.label;
+      var wordBig = $("category-word");
+      wordBig.hidden = !(iDraw && myPrivate.word);
+      wordBig.textContent = iDraw && myPrivate.word ? myPrivate.word : "";
+      wordBig.classList.toggle("long",
+        wordBig.textContent.length > 18);
+      $("category-text").textContent = iDraw
+        ? cat3.text + " Solo tú ves la palabra: ¡que no la vean!"
+        : iAmActiveTeam
+        ? (d ? d.name + " está en ello. " : "") +
+          "Adivínalo en voz alta."
+        : (d ? "Actúa " + d.name +
+            " (equipo " + activeInfo.name + "). " : "") + cat3.text;
+    }
+
+    showWordFlash();
+
     var showReveal = state.phase === "reveal";
     $("overlay-reveal").hidden = !showReveal;
     if (showReveal) {
       scheduleGalleryCapture();
-      var rSig = state.turnId + "|" + state.winnerId + "|" +
-        state.revealWord + "|" + state.players.map(function (p) {
-          return p.id + ":" + p.delta;
-        }).join(",");
+      var rSig = mode + "|" + state.turnId + "|" + state.winnerId + "|" +
+        state.revealWord + "|" + state.activeTeam + "|" +
+        (state.challengeSuccess ? 1 : 0) + "|" +
+        state.players.map(function (p) { return p.id + ":" + p.delta; }).join(",") +
+        "|" + (state.teams || []).map(function (team) {
+          return team.score + ":" + team.position + ":" + team.turnPoints;
+        }).join(",") + "|" + (state.turnWords || []).length;
       if (rSig !== revealSig) {
         revealSig = rSig;
-        var winner = playerById(state.winnerId);
-        $("reveal-kicker").textContent = winner
-          ? winner.name + " lo ha adivinado. La palabra era"
-          : "Nadie lo ha adivinado. La palabra era";
-        $("reveal-word").textContent = state.revealWord || "";
-        var scorers = state.players.filter(function (p) { return p.delta > 0; })
-          .sort(function (a, b) { return b.delta - a.delta; });
-        $("reveal-scores").innerHTML = scorers.length
-          ? scorers.map(function (p, i) {
-              var breakdown = p.id === state.winnerId
-                ? fmtPoints(state.revealBase) + " de la palabra + " +
-                  fmtPoints(state.revealTimeBonus) + " de tiempo"
-                : fmtPoints(state.revealBase) +
-                  " de la palabra por dibujarla";
-              return '<li style="animation-delay:' + (i * 0.14) + 's">' +
-                avatarHtml(p) +
-                '<span class="score-main"><span class="p-name">' +
-                escapeHtml(p.name) +
-                '</span><span class="score-breakdown">' + breakdown +
-                '</span></span><span class="p-delta" data-count="' +
-                p.delta + '" data-prefix="+">+0</span></li>';
-            }).join("")
-          : '<li><span class="p-name">Nadie ha sumado en este turno</span></li>';
-        Array.prototype.forEach.call(
-          $("reveal-scores").querySelectorAll("[data-count]"), countUp);
+        if (mode === "teams") {
+          var team = state.teams[state.activeTeam];
+          $("reveal-kicker").textContent =
+            "¡Se acabó el tiempo! El equipo " + activeInfo.name +
+            " ha adivinado " + team.turnHits +
+            (team.turnHits === 1 ? " palabra" : " palabras") +
+            " y ha ganado";
+          $("reveal-word").textContent =
+            "+" + fmtPoints(team.turnPoints) + " puntos";
+          $("reveal-scores").innerHTML = rankedTeams().map(function (tm, i) {
+            var info = teamInfo(tm.id);
+            return '<li style="animation-delay:' + (i * 0.12) + 's">' +
+              '<span class="team-chip" style="background:' + info.color + '"></span>' +
+              '<span class="score-main"><span class="p-name">Equipo ' +
+              info.name + '</span><span class="score-breakdown">' +
+              tm.hits + (tm.hits === 1 ? " acierto" : " aciertos") +
+              " en total</span></span>" +
+              '<span class="p-delta">' + fmtPoints(tm.score) + "</span></li>";
+          }).join("");
+          $("reveal-words").innerHTML = (state.turnWords || []).map(function (w) {
+            return '<li class="word-chip ' + w.status + '">' +
+              escapeHtml(w.word) +
+              (w.status === "hit" ? " +" + fmtPoints(w.points)
+                : w.status === "pass" ? " · pasada" : " · sin adivinar") +
+              "</li>";
+          }).join("");
+        } else if (mode === "sixty") {
+          $("reveal-kicker").textContent = state.challengeSuccess
+            ? "¡Correcto! El equipo " + activeInfo.name +
+              (state.teams[state.activeTeam].position >= boardLength()
+                ? " ha llegado a la meta. La palabra era"
+                : " sigue tirando. La palabra era")
+            : state.failReason === "time"
+            ? "¡Se acabó el tiempo! La palabra era"
+            : "¡No ha salido! La palabra era";
+          $("reveal-word").textContent = state.revealWord || "";
+          $("reveal-scores").innerHTML = rankedTeams().map(function (tm, i) {
+            var info = teamInfo(tm.id);
+            return '<li style="animation-delay:' + (i * 0.12) + 's">' +
+              '<span class="team-chip" style="background:' + info.color + '"></span>' +
+              '<span class="score-main"><span class="p-name">Equipo ' +
+              info.name + '</span><span class="score-breakdown">' +
+              tm.hits + (tm.hits === 1 ? " prueba acertada" : " pruebas acertadas") +
+              '</span></span><span class="p-delta">' +
+              (tm.position >= boardLength() ? "META"
+                : "Casilla " + tm.position) + "</span></li>";
+          }).join("");
+          $("reveal-words").innerHTML = "";
+        } else {
+          var winner = playerById(state.winnerId);
+          $("reveal-kicker").textContent = winner
+            ? winner.name + " lo ha adivinado. La palabra era"
+            : "Nadie lo ha adivinado. La palabra era";
+          $("reveal-word").textContent = state.revealWord || "";
+          var scorers = state.players.filter(function (p) { return p.delta > 0; })
+            .sort(function (a, b) { return b.delta - a.delta; });
+          $("reveal-scores").innerHTML = scorers.length
+            ? scorers.map(function (p, i) {
+                var breakdown = p.id === state.winnerId
+                  ? fmtPoints(state.revealBase) + " de la palabra + " +
+                    fmtPoints(state.revealTimeBonus) + " de tiempo"
+                  : fmtPoints(state.revealBase) +
+                    " de la palabra por dibujarla";
+                return '<li style="animation-delay:' + (i * 0.14) + 's">' +
+                  avatarHtml(p) +
+                  '<span class="score-main"><span class="p-name">' +
+                  escapeHtml(p.name) +
+                  '</span><span class="score-breakdown">' + breakdown +
+                  '</span></span><span class="p-delta" data-count="' +
+                  p.delta + '" data-prefix="+">+0</span></li>';
+              }).join("")
+            : '<li><span class="p-name">Nadie ha sumado en este turno</span></li>';
+          $("reveal-words").innerHTML = "";
+          Array.prototype.forEach.call(
+            $("reveal-scores").querySelectorAll("[data-count]"), countUp);
+        }
       }
     } else revealSig = "";
 
@@ -2461,57 +4380,119 @@
     $("gallery-caption").hidden = !galleryActive;
     if (showPodium) {
       $("btn-gallery-open").hidden = !gallery.length;
-      var podSig = sorted.map(function (p) {
-        return p.id + ":" + p.score + ":" + (p.hits || 0) + ":" +
-          (p.speed || 0);
-      }).join(",");
-      if (podSig !== podiumSig) {
-        podiumSig = podSig;
-        var crown = '<svg class="crown" viewBox="0 0 100 70" aria-hidden="true">' +
-          '<path d="M8 62 L14 22 L36 42 L50 12 L64 42 L86 22 L92 62 Z" ' +
-          'fill="#f7b731" stroke="#b97e06" stroke-width="4" ' +
-          'stroke-linejoin="round"/><circle cx="14" cy="17" r="7" ' +
-          'fill="#ffd23f"/><circle cx="50" cy="8" r="7" fill="#ffd23f"/>' +
-          '<circle cx="86" cy="17" r="7" fill="#ffd23f"/></svg>';
-        $("podium").innerHTML = sorted.map(function (p, i) {
-          var medal = i === 0 ? "1º" : i === 1 ? "2º" : i === 2 ? "3º" : (i + 1) + "º";
-          var cls = i === 0 ? "podium-gold" : i === 1 ? "podium-silver"
-            : i === 2 ? "podium-bronze" : "";
-          return '<li class="' + cls + '" style="animation-delay:' +
-            (i * 0.1) + 's"><span class="rank">' + medal + "</span>" +
-            avatarHtml(p) +
-            '<span class="p-name">' + escapeHtml(p.name) +
-            (p.id === me.id ? " (tú)" : "") + "</span>" +
-            (i === 0 ? crown : "") +
-            '<span class="p-score" data-count="' + p.score + '">0</span></li>';
-        }).join("");
-        Array.prototype.forEach.call(
-          $("podium").querySelectorAll("[data-count]"), countUp);
+      var crown = '<svg class="crown" viewBox="0 0 100 70" aria-hidden="true">' +
+        '<path d="M8 62 L14 22 L36 42 L50 12 L64 42 L86 22 L92 62 Z" ' +
+        'fill="#f7b731" stroke="#b97e06" stroke-width="4" ' +
+        'stroke-linejoin="round"/><circle cx="14" cy="17" r="7" ' +
+        'fill="#ffd23f"/><circle cx="50" cy="8" r="7" fill="#ffd23f"/>' +
+        '<circle cx="86" cy="17" r="7" fill="#ffd23f"/></svg>';
+      if (teamMode) {
+        var ranked2 = rankedTeams();
+        var podSig2 = mode + "|" + ranked2.map(function (team) {
+          return team.id + ":" + team.score + ":" + team.position + ":" + team.hits;
+        }).join(",");
+        if (podSig2 !== podiumSig) {
+          podiumSig = podSig2;
+          $("podium-title").textContent = ranked2.length
+            ? "¡Gana el equipo " + teamInfo(ranked2[0].id).name + "!"
+            : "Clasificación final";
+          $("podium").innerHTML = ranked2.map(function (team, i) {
+            var info = teamInfo(team.id);
+            var members = state.players.filter(function (p) {
+              return p.team === team.id;
+            }).map(function (p) { return escapeHtml(p.name); }).join(" · ");
+            var medal = (i + 1) + "º";
+            var cls = i === 0 ? "podium-gold" : i === 1 ? "podium-silver"
+              : i === 2 ? "podium-bronze" : "";
+            var detail = mode === "sixty"
+              ? (team.position >= boardLength() ? "Meta" : "Casilla " + team.position) +
+                " · " + team.hits + " aciertos"
+              : team.hits + (team.hits === 1 ? " palabra" : " palabras") +
+                " · " + team.passed + " pasadas";
+            return '<li class="' + cls + '" style="animation-delay:' +
+              (i * 0.1) + 's"><span class="rank">' + medal + "</span>" +
+              '<span class="team-chip" style="background:' + info.color + '"></span>' +
+              '<span class="score-main"><span class="p-name">Equipo ' +
+              info.name + (team.id === myTeam() ? " (tú)" : "") + "</span>" +
+              '<span class="score-breakdown">' + members + " · " + detail +
+              "</span></span>" +
+              (i === 0 ? crown : "") +
+              '<span class="p-score">' +
+              (mode === "sixty" ? team.position : fmtPoints(team.score)) +
+              "</span></li>";
+          }).join("");
+        }
+      } else {
+        $("podium-title").textContent = "Clasificación final";
+        var podSig = sorted.map(function (p) {
+          return p.id + ":" + p.score + ":" + (p.hits || 0) + ":" +
+            (p.speed || 0);
+        }).join(",");
+        if (podSig !== podiumSig) {
+          podiumSig = podSig;
+          $("podium").innerHTML = sorted.map(function (p, i) {
+            var medal = i === 0 ? "1º" : i === 1 ? "2º" : i === 2 ? "3º" : (i + 1) + "º";
+            var cls = i === 0 ? "podium-gold" : i === 1 ? "podium-silver"
+              : i === 2 ? "podium-bronze" : "";
+            return '<li class="' + cls + '" style="animation-delay:' +
+              (i * 0.1) + 's"><span class="rank">' + medal + "</span>" +
+              avatarHtml(p) +
+              '<span class="p-name">' + escapeHtml(p.name) +
+              (p.id === me.id ? " (tú)" : "") + "</span>" +
+              (i === 0 ? crown : "") +
+              '<span class="p-score" data-count="' + p.score + '">0</span></li>';
+          }).join("");
+          Array.prototype.forEach.call(
+            $("podium").querySelectorAll("[data-count]"), countUp);
+        }
       }
       $("podium-actions").hidden = role !== "host";
       $("podium-wait").hidden = role === "host";
     } else podiumSig = "";
 
-    /* Herramientas y botón de acierto */
-    var canDrawNow = state.phase === "drawing" && iDraw;
+    /* Herramientas y botones de acierto */
+    var canDrawNow = state.phase === "drawing" && iDraw &&
+      (mode !== "sixty" || state.category === "dibujo");
     $("toolbar").hidden = !canDrawNow;
     $("canvas").classList.toggle("can-draw", canDrawNow && !state.awaitingWinner);
     var drawing = state.phase === "drawing";
-    /* Sin barra inferior para los que adivinan: lo dicen en voz alta
-       y ese espacio lo gana el cuadro. Solo quien dibuja tiene la
-       barra, con su botón «¡Acertó!». */
-    $("action-bar").hidden = !(drawing && iDraw);
-    var btnCorrect = $("btn-correct");
-    btnCorrect.hidden = !(drawing && iDraw);
-    btnCorrect.disabled = !!state.awaitingWinner;
-    btnCorrect.classList.toggle("attention", correctAttention && drawing && iDraw);
+    if (!teamMode) {
+      /* Sin barra inferior para los que adivinan: lo dicen en voz alta
+         y ese espacio lo gana el cuadro. Solo quien dibuja tiene la
+         barra, con su botón «¡Acertó!». */
+      $("action-bar").hidden = !(drawing && iDraw);
+      var btnCorrect = $("btn-correct");
+      btnCorrect.hidden = !(drawing && iDraw);
+      btnCorrect.disabled = !!state.awaitingWinner;
+      btnCorrect.classList.toggle("attention", correctAttention && drawing && iDraw);
+      $("btn-team-correct").hidden = true;
+      $("btn-pass").hidden = true;
+    } else {
+      /* En equipos, quien puede tocar ¡ACERTAMOS! y Pasar es
+         cualquiera del equipo en juego. */
+      var canPress = drawing && iAmActiveTeam;
+      $("action-bar").hidden = !canPress;
+      $("btn-correct").hidden = true;
+      var btnTeam = $("btn-team-correct");
+      btnTeam.hidden = !canPress;
+      btnTeam.classList.toggle("attention", correctAttention && canPress);
+      var btnPass = $("btn-pass");
+      btnPass.hidden = !canPress;
+      btnPass.textContent = mode === "sixty"
+        ? "No sale… pasar" : "Pasar palabra →";
+    }
+    /* Fila de reacciones: solo para quien espera (y para todo el
+       mundo al revelar y en el podio, menos durante el pase de
+       dibujos, que se mira sin nada encima). */
+    $("reactions-bar").hidden = galleryOpen || !iCanReact();
     if (!$("correct-modal").hidden) {
-      if (!drawing || !iDraw) $("correct-modal").hidden = true;
+      if (!drawing || !iDraw || teamMode) $("correct-modal").hidden = true;
       else renderCorrectPicker();
     }
     updateTimer();
     requestAnimationFrame(fitCanvas);
   }
+
 
   /* ---------- Temporizador visual ----------
      Se pinta en cada fotograma para que el anillo y la barra se
@@ -2519,8 +4500,11 @@
   var lastTimerText = "", lastUrgent = null;
   function updateTimer() {
     if (!state || $("screen-game").hidden) return;
+    var waitingPhase = state.phase === "ready" || state.phase === "roll" ||
+      state.phase === "rolling" || state.phase === "moving";
     var left = state.awaitingWinner
       ? (state.pendingRemainingMs || 0) / 1000
+      : waitingPhase ? (state.duration || 60)
       : Math.max(0, (deadline - Date.now()) / 1000);
     var timerEl = $("timer");
     var secs = Math.ceil(left);
@@ -2532,15 +4516,13 @@
     }
     var urgent = left <= 10 && left > 0 &&
       (state.phase === "drawing" || state.phase === "choosing");
-    var total = state.phaseDuration || 1;
-    var frac = state.phase === "podium" ? 1
+    var total = state.phaseDuration || state.duration || 1;
+    var frac = state.phase === "podium" || waitingPhase ? 1
       : Math.max(0, Math.min(1, left / total));
     timerEl.style.setProperty("--frac", frac.toFixed(4));
-    $("time-fill").style.transform = "scaleX(" + frac.toFixed(4) + ")";
     if (urgent !== lastUrgent) {
       lastUrgent = urgent;
       timerEl.classList.toggle("urgent", urgent);
-      $("time-fill").classList.toggle("urgent", urgent);
       refreshMusic(); /* entra o sale la música de tensión */
     }
     /* Cuenta atrás sonora en los últimos cinco segundos. */
@@ -2569,9 +4551,19 @@
     canvas.style.width = side + "px";
     canvas.style.height = side + "px";
   }
-  window.addEventListener("resize", fitCanvas);
+  function refitBoard() {
+    /* Al girar o redimensionar cambia la proporción de la
+       escena y con ella el centro real de cada casilla. */
+    if (!state || state.mode !== "sixty" || !boardAnim.display ||
+        $("overlay-roll").hidden) return;
+    placeTokens(boardAnim.display);
+  }
+  window.addEventListener("resize", function () {
+    fitCanvas();
+    refitBoard();
+  });
   window.addEventListener("orientationchange", function () {
-    setTimeout(fitCanvas, 250);
+    setTimeout(function () { fitCanvas(); refitBoard(); }, 250);
   });
 
   /* ============================================================
@@ -2603,6 +4595,7 @@
   ["pointerdown", "touchend", "keydown"].forEach(function (evName) {
     document.addEventListener(evName, function () {
       if (sfxOn || musicOn) unlockAudio();
+      if (voiceOn && voice) voice.prime();
     }, { passive: true });
   });
   document.addEventListener("click", function (ev) {
@@ -2611,13 +4604,18 @@
     var id = btn.id;
     var silent = ["btn-bots", "btn-join", "btn-copy-code", "btn-start",
       "btn-again", "btn-gallery-open", "btn-music", "btn-music-home",
-      "btn-sound", "btn-sound-home",
+      "btn-sound", "btn-sound-home", "btn-voice", "btn-voice-home",
+      "btn-ready", "btn-roll", "btn-team-correct",
       "tool-undo", "tool-clear"];
     if (silent.indexOf(id) >= 0) return;
     if (btn.closest("#word-choices") || btn.closest("#correct-list"))
       return;
     if (id === "btn-create") playSound("create");
     else if (id === "btn-correct") playSound("correctPress");
+    else if (id === "btn-pass") playSound("pass");
+    else if (btn.closest("#team-board")) playSound("select", {
+      step: Number(btn.getAttribute("data-move-team") || 0) });
+    else if (btn.closest("#opt-mode")) playSound("pop");
     else if (id === "btn-bot-plus") playSound("pop");
     else if (id === "btn-bot-minus" || id === "btn-leave-lobby" ||
              id === "btn-leave-game" || id === "btn-to-lobby" ||
@@ -2742,7 +4740,63 @@
     });
   }
   segmentedHandler("opt-rounds", function (v) { host.settings.rounds = v; });
-  segmentedHandler("opt-time", function (v) { host.settings.duration = v; });
+  segmentedHandler("opt-time", function (v) {
+    if (host.settings.mode === "sixty") return;
+    host.settings.duration = v;
+    host.settings.durationTouched = true;
+  });
+  segmentedHandler("opt-teams", function (v) {
+    host.settings.teamCount = v;
+    state.teams = freshTeams(v);
+    balanceTeams();
+  });
+  /* Cambiar de modo: equipos equilibrados de salida y tiempo por
+     defecto del modo si el anfitrión no ha puesto uno a su gusto. */
+  $("opt-mode").addEventListener("click", function (ev) {
+    var btn = ev.target.closest("button");
+    if (!btn || role !== "host" || state.phase !== "lobby") return;
+    var mode = btn.getAttribute("data-value");
+    if (!MODES[mode] || mode === host.settings.mode) return;
+    host.settings.mode = mode;
+    if (mode === "teams")
+      host.settings.teamCount = Math.max(2, Math.min(4,
+        Math.floor(state.players.length / 2) || 2));
+    else if (mode === "sixty")
+      host.settings.teamCount = Math.max(2, Math.min(6,
+        Math.ceil(Math.max(state.players.length, 4) / 2)));
+    state.teams = freshTeams(host.settings.teamCount);
+    if (mode !== "classic") balanceTeams();
+    if (!host.settings.durationTouched && mode !== "sixty")
+      host.settings.duration = MODES[mode].duration;
+    seatsSig = "";
+    broadcastState();
+  });
+  /* Tiempo personalizado, además de 45/70/100. */
+  $("custom-time").addEventListener("change", function () {
+    if (role !== "host" || host.settings.mode === "sixty") return;
+    var v = Math.round(Number(this.value));
+    if (!isFinite(v)) { this.value = host.settings.duration; return; }
+    v = Math.max(15, Math.min(300, v));
+    this.value = v;
+    host.settings.duration = v;
+    host.settings.durationTouched = true;
+    playSound("select");
+    broadcastState();
+  });
+  $("btn-balance").addEventListener("click", function () {
+    if (role !== "host" || state.phase !== "lobby") return;
+    balanceTeams();
+    playSound("pop");
+    toast("Equipos equilibrados");
+    broadcastState();
+  });
+  /* Mover gente entre equipos tocando los colores. */
+  $("team-board").addEventListener("click", function (ev) {
+    var btn = ev.target.closest("[data-move-player]");
+    if (!btn || role !== "host") return;
+    movePlayerToTeam(btn.getAttribute("data-move-player"),
+      Number(btn.getAttribute("data-move-team")));
+  });
   $("btn-bot-plus").addEventListener("click", function () {
     if (role !== "host") return;
     if (!addBot()) toast("La sala ya está llena (13)");
@@ -2780,6 +4834,25 @@
 
   /* Acierto en voz alta: solo quien dibuja tiene botón */
   $("btn-correct").addEventListener("click", pressCorrectButton);
+  $("btn-team-correct").addEventListener("click", pressTeamCorrect);
+  $("btn-pass").addEventListener("click", pressPass);
+  REACTIONS.forEach(function (reaction) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "reaction-btn";
+    btn.setAttribute("aria-label", "Reacción: " + reaction.label);
+    btn.title = reaction.label;
+    btn.innerHTML = reaction.svg;
+    btn.addEventListener("click", function () {
+      sendReaction(reaction.kind);
+    });
+    $("reactions-row").appendChild(btn);
+  });
+  $("btn-ready").addEventListener("click", function () {
+    playSound("drawStart");
+    pressReady();
+  });
+  $("btn-roll").addEventListener("click", pressRoll);
   $("correct-list").addEventListener("click", function (ev) {
     var btn = ev.target.closest("button");
     if (btn) pickWinner(btn.getAttribute("data-player-id"));
@@ -2836,7 +4909,8 @@
      la partida: se pueden silenciar por separado. */
   function syncAudioButtons() {
     [[[$("btn-music"), $("btn-music-home")], musicOn, "música"],
-     [[$("btn-sound"), $("btn-sound-home")], sfxOn, "sonidos"]
+     [[$("btn-sound"), $("btn-sound-home")], sfxOn, "sonidos"],
+     [[$("btn-voice"), $("btn-voice-home")], voiceOn, "la voz del presentador"]
     ].forEach(function (entry) {
       var on = entry[1], what = entry[2];
       entry[0].forEach(function (btn) {
@@ -2849,6 +4923,7 @@
     });
     $("music-home-text").textContent = musicOn ? "Música" : "Sin música";
     $("sound-home-text").textContent = sfxOn ? "Sonidos" : "Sin sonidos";
+    $("voice-home-text").textContent = voiceOn ? "Voz" : "Sin voz";
   }
   function pauseSilentLoopIfAllOff() {
     if (!sfxOn && !musicOn && silentLoop) silentLoop.pause();
@@ -2874,6 +4949,18 @@
       pauseSilentLoopIfAllOff();
     }
   }
+  function toggleVoice() {
+    voiceOn = !voiceOn;
+    syncAudioButtons();
+    if (voice) voice.setEnabled(voiceOn);
+    if (voiceOn) {
+      unlockAudio();
+      /* Muestra del presentador grabado, para oír cómo suena. */
+      if (voice) voice.announce("voz-activada", { urgent: true });
+    }
+  }
+  $("btn-voice").addEventListener("click", toggleVoice);
+  $("btn-voice-home").addEventListener("click", toggleVoice);
   $("btn-music").addEventListener("click", toggleMusic);
   $("btn-music-home").addEventListener("click", toggleMusic);
   $("btn-sound").addEventListener("click", toggleSfx);

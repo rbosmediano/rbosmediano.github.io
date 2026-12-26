@@ -8,7 +8,7 @@
     <title>Drawtonary!</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@600;700;800&family=Caveat:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="assets/css/main.css" />
   </head>
   <body>
@@ -62,11 +62,11 @@
                    placeholder="Escribe tu nombre" />
           </div>
 
-          <button id="btn-create" class="btn btn-primary btn-big" type="button">
+          <button id="btn-create" class="btn btn-accent btn-big" type="button">
             <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
             Crear una sala
           </button>
-          <button id="btn-bots" class="btn btn-accent btn-big" type="button">Jugar ya contra bots</button>
+          <button id="btn-bots" class="btn btn-primary btn-big" type="button">Jugar ya contra bots</button>
 
           <div class="join-row">
             <input id="code-input" type="text" maxlength="9" autocomplete="off"
@@ -83,6 +83,11 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.8" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.8" fill="currentColor"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
                 <span id="music-home-text">Música</span>
               </button>
+              <button id="btn-voice-home" class="sound-pill" type="button"
+                      aria-pressed="false" aria-label="Silenciar la voz del presentador">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+                <span id="voice-home-text">Voz</span>
+              </button>
               <button id="btn-sound-home" class="sound-pill" type="button"
                       aria-pressed="false" aria-label="Silenciar sonidos">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="sound-waves" d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
@@ -91,7 +96,7 @@
             </div>
             <button id="btn-help-home" class="link-btn" type="button">Cómo se juega</button>
           </div>
-          <p class="version">v3.2.1</p>
+          <p class="version">v4.5.1</p>
         </div>
       </div>
     </main>
@@ -117,9 +122,31 @@
 
         <h3 class="seats-title">Jugadores <span id="seats-count"></span></h3>
         <ul id="seats" class="seats"></ul>
+        <div id="team-board" class="team-board" hidden></div>
 
         <div id="host-settings" class="settings" hidden>
-          <div class="setting">
+          <div class="setting setting-wide">
+            <span class="setting-label">Modo de juego</span>
+            <div class="mode-picker" id="opt-mode" role="radiogroup" aria-label="Modo de juego">
+              <button type="button" data-value="classic">
+                <span class="mode-name">Clásico</span>
+                <span class="mode-desc">Cada uno dibuja por turnos y los demás adivinan en voz alta.</span>
+              </button>
+              <button type="button" data-value="teams">
+                <span class="mode-name">Por equipos</span>
+                <span class="mode-desc">Rojo, Azul, Verde y Amarillo: tantas palabras como podáis antes de que acabe el tiempo.</span>
+              </button>
+              <button type="button" data-value="sixty">
+                <span class="mode-name">60 segundos</span>
+                <span class="mode-desc">Parejas, un dado y un tablero en 3D, más largo cuantas más parejas: imitación, dibujo, mímica, modulación y sonido/rima. Si acertáis, seguís tirando.</span>
+              </button>
+            </div>
+          </div>
+          <div class="setting" id="setting-teams" hidden>
+            <span class="setting-label" id="setting-teams-label">Equipos</span>
+            <div class="segmented" id="opt-teams" role="radiogroup" aria-label="Número de equipos"></div>
+          </div>
+          <div class="setting" id="setting-rounds">
             <span class="setting-label">Rondas</span>
             <div class="segmented" id="opt-rounds" role="radiogroup" aria-label="Rondas">
               <button type="button" data-value="1">1</button>
@@ -128,12 +155,19 @@
               <button type="button" data-value="4">4</button>
             </div>
           </div>
-          <div class="setting">
-            <span class="setting-label">Tiempo por dibujo</span>
-            <div class="segmented" id="opt-time" role="radiogroup" aria-label="Tiempo por dibujo">
-              <button type="button" data-value="45">45 s</button>
-              <button type="button" data-value="70">70 s</button>
-              <button type="button" data-value="100">100 s</button>
+          <div class="setting" id="setting-time">
+            <span class="setting-label" id="setting-time-label">Tiempo por dibujo</span>
+            <div class="time-picker">
+              <div class="segmented" id="opt-time" role="radiogroup" aria-label="Tiempo">
+                <button type="button" data-value="45">45 s</button>
+                <button type="button" data-value="70">70 s</button>
+                <button type="button" data-value="100">100 s</button>
+              </div>
+              <label class="custom-time">
+                <input id="custom-time" type="number" min="15" max="300" step="5"
+                       inputmode="numeric" aria-label="Tiempo personalizado en segundos" />
+                <span>segundos a tu gusto</span>
+              </label>
             </div>
           </div>
           <div class="setting">
@@ -149,7 +183,8 @@
             <textarea id="custom-words" rows="2" maxlength="600"
               placeholder="Separadas por comas: abuela, Santander, tortilla…"></textarea>
           </div>
-          <p class="muted small">En cada ronda dibuja todo el mundo una vez. Con 13 personas, 1 ronda ya son 13 dibujos. Mantén esta página abierta mientras dure la partida: tu dispositivo hace de anfitrión.</p>
+          <p class="muted small" id="settings-hint">En cada ronda dibuja todo el mundo una vez. Con 13 personas, 1 ronda ya son 13 dibujos. Mantén esta página abierta mientras dure la partida: tu dispositivo hace de anfitrión y es el que anuncia los turnos por voz.</p>
+          <button id="btn-balance" class="btn btn-ghost btn-small" type="button" hidden>Equilibrar equipos</button>
           <button id="btn-start" class="btn btn-accent btn-big" type="button">Empezar partida</button>
         </div>
         <p id="guest-waiting" class="muted" hidden>Esperando a que el anfitrión empiece la partida…</p>
@@ -160,7 +195,6 @@
     <!-- ===== Partida ===== -->
     <main id="screen-game" class="screen game" hidden>
       <header class="game-bar">
-        <span id="round-label" class="pill">Ronda 1 de 2</span>
         <div class="word-box">
           <span id="word-display" class="word-display" aria-live="polite"></span>
           <span id="word-hint" class="word-hint"></span>
@@ -172,12 +206,14 @@
         <button id="btn-sound" class="icon-btn" type="button" aria-label="Silenciar sonidos" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="sound-waves" d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         </button>
+        <button id="btn-voice" class="icon-btn" type="button" aria-label="Silenciar la voz del presentador" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
         <button id="btn-help-game" class="icon-btn" type="button" aria-label="Cómo se juega">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.2A2.6 2.6 0 1 1 12 12.4V14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.3" fill="currentColor"/></svg>
         </button>
         <button id="btn-leave-game" class="btn btn-ghost btn-small" type="button">Salir</button>
       </header>
-      <div class="time-track" aria-hidden="true"><div id="time-fill" class="time-fill"></div></div>
 
       <div class="game-grid">
         <aside class="players-panel" aria-label="Jugadores y puntos">
@@ -197,6 +233,51 @@
               <p class="muted-dark small">A más dificultad, más puntos. Si no eliges, se escoge la fácil.</p>
             </div>
 
+            <div id="overlay-ready" class="overlay" hidden>
+              <p class="overlay-script" id="ready-script" aria-hidden="true">¡a por ello!</p>
+              <h3 id="ready-title">Turno del equipo Rojo</h3>
+              <p id="ready-text" class="ready-text"></p>
+              <button id="btn-ready" class="btn btn-accent btn-big" type="button">¡Empezar!</button>
+              <p id="ready-wait" class="muted-dark small" hidden></p>
+            </div>
+
+            <div id="overlay-roll" class="overlay overlay-roll" hidden>
+              <p class="overlay-script" aria-hidden="true">60 segundos</p>
+              <h3 id="roll-title">Turno del equipo Rojo</h3>
+              <div class="board-scene">
+                <div id="board" class="board" aria-label="Tablero"></div>
+              </div>
+              <!-- Leyenda fuera de las casillas: dentro solo manda
+                   el icono, para que nada se pise. -->
+              <ul class="board-legend" aria-label="Categorías del tablero">
+                <li><span class="legend-dot" style="background:#9333ea">I</span>Imitación</li>
+                <li><span class="legend-dot" style="background:#e83e1f">D</span>Dibujo</li>
+                <li><span class="legend-dot legend-star" style="background:#f2b705">M</span>Mímica</li>
+                <li><span class="legend-dot" style="background:#2470d8">M</span>Modulación</li>
+                <li><span class="legend-dot legend-wide" style="background:#1fa855">S/R</span>Sonido/Rima</li>
+              </ul>
+              <div class="dice-row">
+                <span id="dice" class="dice" aria-hidden="true"><span class="dice-cube"></span></span>
+                <span id="dice-text" class="dice-text"></span>
+              </div>
+              <button id="btn-roll" class="btn btn-accent btn-big" type="button">Tirar el dado</button>
+              <p id="roll-wait" class="muted-dark small" hidden></p>
+            </div>
+
+            <div id="category-card" class="category-card" hidden>
+              <span id="category-icon" class="category-icon" aria-hidden="true"></span>
+              <span id="category-name" class="category-name"></span>
+              <span id="category-word" class="category-word" hidden></span>
+              <span id="category-text" class="category-text"></span>
+            </div>
+
+
+            <!-- Reacciones de quien espera: burbujas pequeñas que
+                 suben por el borde y se van, sin tapar el centro. -->
+            <div id="reaction-layer" class="reaction-layer" aria-hidden="true"></div>
+
+            <div id="word-flash" class="word-flash" hidden aria-live="polite"></div>
+
             <div id="overlay-wait" class="overlay overlay-soft" hidden>
               <p id="wait-text" class="wait-text"></p>
             </div>
@@ -205,11 +286,12 @@
               <p class="muted-dark" id="reveal-kicker">La palabra era</p>
               <h3 id="reveal-word" class="reveal-word"></h3>
               <ul id="reveal-scores" class="reveal-scores"></ul>
+              <ul id="reveal-words" class="reveal-words"></ul>
             </div>
 
             <div id="overlay-podium" class="overlay" hidden>
               <p class="overlay-script" aria-hidden="true">¡fin de la partida!</p>
-              <h3>Clasificación final</h3>
+              <h3 id="podium-title">Clasificación final</h3>
               <ol id="podium" class="podium"></ol>
               <button id="btn-gallery-open" class="btn btn-ghost-dark" type="button" hidden>Ver los dibujos</button>
               <div id="podium-actions" class="podium-actions" hidden>
@@ -229,8 +311,15 @@
             <span id="gallery-drawer" class="gallery-drawer"></span>
           </div>
 
+          <div id="reactions-bar" class="reactions-bar" hidden>
+            <span class="reactions-label" aria-hidden="true">Reacciona</span>
+            <div id="reactions-row" class="reactions-row" role="group" aria-label="Enviar una reacción"></div>
+          </div>
+
           <div id="action-bar" class="action-bar" hidden>
             <button id="btn-correct" class="btn btn-correct" type="button" hidden>✓ ¡Acertó!</button>
+            <button id="btn-team-correct" class="btn btn-correct" type="button" hidden>✓ ¡ACERTAMOS!</button>
+            <button id="btn-pass" class="btn btn-pass" type="button" hidden>Pasar palabra →</button>
           </div>
 
           <div id="toolbar" class="toolbar" hidden>
@@ -275,8 +364,25 @@
           <li>Quien acierta gana <strong>los puntos de la palabra más un bonus de tiempo de 1 a 9</strong>: cuanto antes lo diga, más bonus. Quien dibuja gana solo los puntos de la palabra, así que quien adivina siempre suma más en ese turno y casi nunca hay empate. Si aun así igualan, manda quien más palabras haya adivinado y más rápido.</li>
           <li>Con bots: si un bot lo adivina, quien dibuja recibe un aviso y lo marca con «¡Acertó!». Si dibuja un bot, acierta el primer bot que lo diga.</li>
           <li>Sala de hasta 13 personas con un código. Quien la crea deja la página abierta.</li>
+          <li>Quien no está en su turno puede enviar <strong>reacciones</strong> desde la fila pequeña de abajo: aparecen un momento en la pantalla de los demás, en pequeño y por el borde, sin tapar el dibujo.</li>
           <li>Al acabar la partida pasan solos <strong>todos los dibujos</strong>, uno a uno con su marco dorado, la palabra y quién los dibujó. Después sale la clasificación.</li>
           <li>Hay <strong>música mientras juegas</strong> y sonidos para cada acción. La nota musical y el altavoz los silencian por separado.</li>
+        </ol>
+        <h3 class="help-subtitle">Modo por equipos</h3>
+        <ol class="help-list">
+          <li>Hasta <strong>4 equipos</strong>: Rojo, Azul, Verde y Amarillo, con tanta gente como quepa. Quien crea la sala puede <strong>mover a cada persona de equipo</strong> tocando los colores junto a su nombre, o equilibrarlos de golpe.</li>
+          <li>En el turno de un equipo, <strong>una persona dibuja</strong> y su equipo adivina en voz alta. Al acertar, alguien del equipo toca <strong>«¡ACERTAMOS!»</strong> y sale otra palabra al instante: la idea es adivinar <strong>tantas como podáis</strong> antes de que acabe el tiempo.</li>
+          <li>Puntuación como en el modo clásico: <strong>10, 20 o 30 puntos</strong> según la dificultad (el doble desde la segunda ronda) <strong>más un bonus de 1 a 9</strong> por el tiempo que quedaba. Si una palabra se atasca, <strong>«Pasar palabra»</strong> las veces que haga falta, sin penalización.</li>
+          <li><strong>Todo el mundo ve el dibujo en directo</strong>, también los equipos que esperan, y pueden mandar reacciones mientras tanto. La palabra sigue siendo privada: solo la ve quien dibuja.</li>
+          <li>Al acabarse el tiempo se ven los puntos del turno y pasa el siguiente equipo. Al final, resultados de cada equipo y equipo ganador. El <strong>presentador grabado anuncia</strong> los turnos y el fin del tiempo desde el dispositivo del anfitrión, con su propio botón «Voz».</li>
+        </ol>
+        <h3 class="help-subtitle">Modo 60 segundos</h3>
+        <ol class="help-list">
+          <li>Se juega <strong>por parejas</strong> avanzando por un <strong>tablero en 3D</strong> de casillas de colores, con su ficha de peón para cada pareja. En vuestro turno tiráis el <strong>dado</strong> y vuestra <strong>ficha salta casilla a casilla</strong> hasta caer en una: hacéis su prueba en <strong>60 segundos</strong>, ni uno más ni uno menos.</li>
+          <li>Las cinco categorías de las tarjetas, cada una con su color: <strong>Imitación</strong> (morada: imitar a la persona, personaje o animal con voz y gestos, sin decir su nombre), <strong>Dibujo</strong> (roja: a dibujar en el lienzo), <strong>Mímica</strong> (amarilla: actuar sin hablar ni hacer sonidos), <strong>Modulación</strong> (azul: pronunciar la palabra modulando la voz —grave, aguda, cantando, como un robot— para que tu pareja la reconozca) y <strong>Sonido/Rima</strong> (verde: hacer el sonido con la boca o decir una palabra que rima). Solo quien actúa ve la palabra.</li>
+          <li>En las categorías sin dibujo no hay lienzo: la <strong>palabra sale en grande solo en la pantalla de quien actúa</strong>. Su pareja y las demás parejas ven la categoría, el turno y el tiempo, sin la palabra; y cuando toca dibujar, todas las parejas ven el dibujo en directo; la palabra solo la ve quien dibuja.</li>
+          <li>Si tu pareja lo adivina y tocáis <strong>«¡ACERTAMOS!»</strong>, <strong>seguís tirando</strong> y avanzando. Si se acaba el tiempo o pasáis, el turno pasa a la siguiente pareja. Gana quien llegue a la <strong>meta</strong> y acierte su prueba final. El tablero es <strong>más largo cuantas más parejas</strong> jueguen: 29 casillas con 2 parejas y 6 más por cada pareja extra, hasta 53 con 6.</li>
+          <li>En este modo el tiempo <strong>no se puede cambiar</strong>: por algo se llama 60 segundos. El tiempo a tu gusto sigue existiendo en el modo clásico y por equipos. El <strong>presentador grabado</strong> anuncia el dado, las casillas y el ganador desde el dispositivo del anfitrión.</li>
         </ol>
         <button id="btn-help-close" class="btn btn-accent btn-big" type="button">Entendido</button>
       </div>
@@ -308,6 +414,9 @@
     <script src="assets/js/network.js"></script>
     <script src="assets/js/words.js"></script>
     <script src="assets/js/drawing.js"></script>
+    <script src="assets/audio/presenter-data-1.js"></script>
+    <script src="assets/audio/presenter-data-2.js"></script>
+    <script src="assets/js/voice.js"></script>
     <script src="assets/js/app.js"></script>
   </body>
 </html>
