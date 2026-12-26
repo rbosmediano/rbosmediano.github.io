@@ -38,12 +38,10 @@ html{-webkit-text-size-adjust:100%;height:100%;overflow:clip;overscroll-behavior
 body{margin:0;height:100vh;height:100dvh;overflow:clip;overscroll-behavior:none;
   font-family:var(--body);color:var(--ink);
   background:
-    radial-gradient(90% 46% at 18% -6%, rgba(244,185,66,.28), transparent 58%),
-    radial-gradient(80% 50% at 88% 4%, rgba(61,139,253,.24), transparent 60%),
-    radial-gradient(120% 62% at 50% 38%, rgba(255,255,255,.14), transparent 62%),
+    radial-gradient(120% 62% at 50% 30%, rgba(255,233,168,.13), transparent 62%),
     radial-gradient(rgba(255,255,255,.055) 1px, transparent 1.4px),
     linear-gradient(180deg,var(--felt),var(--felt2) 58%,var(--felt3));
-  background-size:auto,auto,auto,15px 15px,auto;
+  background-size:auto,15px 15px,auto;
 }
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background:radial-gradient(115% 88% at 50% 44%, transparent 55%, rgba(0,0,0,.34) 100%);}
@@ -81,31 +79,35 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 @keyframes floaty{0%,100%{margin-bottom:0}50%{margin-bottom:7px}}
 .home h1{font-family:var(--display);font-weight:800;letter-spacing:-.5px;
   font-size:min(clamp(38px,9.5vw,66px),11.5dvh);line-height:.98;margin:12px 0 6px;
-  background:linear-gradient(180deg,#fff 30%,#ffe3a1);-webkit-background-clip:text;background-clip:text;
-  color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.22))}
+  color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
 .home .tagline{font-size:clamp(14.5px,2.4vw,17.5px);font-weight:650;opacity:.96;margin:0 auto 18px;
   max-width:480px;line-height:1.42;text-wrap:balance}
-.home-actions{display:flex;flex-direction:column;gap:10px;width:min(460px,100%)}
-.home-btn{display:flex;align-items:center;gap:14px;text-align:left;border:1px solid rgba(255,255,255,.5);
-  border-radius:20px;padding:13px 16px;min-height:clamp(58px,10dvh,74px);
-  /* Fondo claro fijo: el texto también es fijo oscuro, nunca hereda el
-     color del tema (en modo oscuro sería blanco sobre blanco). */
-  background:linear-gradient(180deg,#ffffff,#eef4f0);color:#14231c;
-  box-shadow:var(--shadow);transition:transform .14s ease,box-shadow .14s ease}
-.home-btn:hover{transform:translateY(-2px)}
+.home-actions{display:flex;flex-direction:column;gap:8px;width:min(460px,100%)}
+/* Opciones sobre el tapete, no tarjetas blancas: la principal manda
+   en grande y en naranja sólido; el resto son filas de tapete
+   oscuro con el texto en blanco. */
+.home-btn{display:flex;align-items:center;gap:14px;text-align:left;
+  border:1.5px solid rgba(255,255,255,.28);border-radius:16px;
+  padding:11px 16px;min-height:clamp(54px,9dvh,66px);
+  background:rgba(3,32,24,.42);color:#fff;
+  transition:transform .14s ease,background .14s ease}
+.home-btn:hover{background:rgba(3,32,24,.58)}
 .home-btn:active{transform:scale(.98)}
-.home-btn .ic{width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 5px 12px rgba(0,0,0,.25)}
-.home-btn .ic svg{width:26px;height:26px}
-.home-btn b{font-family:var(--display);font-size:19.5px;display:block;line-height:1.12;color:#14231c}
-.home-btn small{font-size:13px;font-weight:650;color:#43564c;display:block;margin-top:2px;line-height:1.3}
-.home-btn.primary{background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff;border-color:rgba(255,255,255,.35)}
-.home-btn.primary b{color:#fff}
-.home-btn.primary small{color:#ffe9df}
-.home-btn:disabled{background:#dfe7e1;color:#43564c}
-.home-btn:disabled b{color:#43564c}
-.home-btn:disabled small{color:#5a6d62}
-.home-btn.primary .ic{background:rgba(255,255,255,.24)}
+.home-btn .ic{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;
+  background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35)}
+.home-btn .ic svg{width:23px;height:23px}
+.home-btn b{font-family:var(--display);font-size:18px;display:block;line-height:1.12;color:#fff}
+.home-btn small{font-size:13px;font-weight:650;color:rgba(255,255,255,.84);display:block;margin-top:2px;line-height:1.3}
+.home-btn.primary{background:#c2411c;color:#fff;border-color:rgba(255,255,255,.4);
+  min-height:clamp(68px,11dvh,84px);padding:14px 18px;box-shadow:var(--shadow)}
+.home-btn.primary:hover{background:#cf4a22}
+.home-btn.primary b{font-size:22px}
+.home-btn.primary small{color:#ffe9df;font-size:13.5px}
+.home-btn.primary .ic{width:50px;height:50px;background:rgba(255,255,255,.2)}
+.home-btn.primary .ic svg{width:27px;height:27px}
+.home-btn:disabled{background:rgba(3,32,24,.3);color:rgba(255,255,255,.6)}
+.home-btn:disabled b{color:rgba(255,255,255,.6)}
+.home-btn:disabled small{color:rgba(255,255,255,.55)}
 .home .howto{margin-top:8px;background:none;border:0;color:#fff;font-weight:800;font-size:15.5px;
   text-decoration:underline;text-underline-offset:4px;padding:10px 14px}
 /* Cabecera del menú: perfil a la izquierda y, a la derecha, los
@@ -117,10 +119,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{
    menú sigue centrado. */
 .home>.homehead{margin-top:0;margin-bottom:auto}
 .homehead{width:min(1020px,100%);display:flex;align-items:center;gap:8px;flex-wrap:nowrap;
-  background:rgba(3,32,24,.34);border:1.5px solid rgba(255,255,255,.3);border-radius:22px;
-  padding:7px 8px;backdrop-filter:blur(4px);box-shadow:var(--shadow-sm);text-align:left}
+  padding:2px 0;text-align:left}
 .homehead .headright{margin-left:auto}
-.profilebtn{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.12);
+.profilebtn{display:inline-flex;align-items:center;gap:9px;background:rgba(3,32,24,.5);
   color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;flex:0 1 auto;
   padding:5px 16px 5px 6px;font-weight:850;font-size:15.5px;min-height:46px;min-width:0}
 .profilebtn:active{background:rgba(255,255,255,.3)}
@@ -129,7 +130,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   border:2px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
 .profilebtn .pname{max-width:150px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Versión en la cabecera: tocable, abre el registro de novedades. */
-.homehead .versionbtn{background:rgba(3,32,24,.42);color:#fff;flex:none;
+.homehead .versionbtn{background:rgba(3,32,24,.5);color:#fff;flex:none;
   border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:7px 15px;
   font-weight:800;font-size:13.5px;min-height:46px;white-space:nowrap}
 .homehead .versionbtn:active{background:rgba(255,255,255,.3)}
@@ -249,7 +250,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .changever h3{font-family:var(--display);font-size:17.5px;margin:0 0 2px;
   display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
 .changever .cdate{font-family:var(--body);font-size:12.5px;font-weight:800;color:var(--muted)}
-.changever .cbadge{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--goldink);
+.changever .cbadge{background:var(--gold);color:var(--goldink);
   font-family:var(--body);font-size:11px;font-weight:900;border-radius:999px;padding:2px 9px}
 .changever ul{margin:7px 0 0;padding-left:19px;font-size:14.5px;line-height:1.45;font-weight:600}
 .changever li{margin:3px 0}
@@ -261,6 +262,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   .home .tagline{font-size:13.5px;margin-bottom:11px}
   .home-btn{min-height:52px;padding:10px 14px}
   .home-btn .ic{width:40px;height:40px}
+  .home-btn.primary{min-height:60px;padding:10px 14px}
+  .home-btn.primary .ic{width:42px;height:42px}
+  .home-btn.primary b{font-size:19px}
   .home .howto{padding:6px 12px;margin-top:4px}
 }
 /* Ordenador con ventana baja (portátil con la barra del navegador):
@@ -273,6 +277,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   .home .tagline{margin-bottom:12px}
   .home-btn{min-height:64px;padding:11px 16px}
   .home-btn .ic{width:42px;height:42px}
+  .home-btn.primary{min-height:74px}
+  .home-btn.primary .ic{width:46px;height:46px}
   .home .howto{padding:6px 14px;margin-top:4px}
 }
 @media(min-width:761px) and (max-height:780px){
@@ -281,7 +287,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   .home h1{font-size:min(48px,8.5dvh);margin:8px 0 4px}
   .home .tagline{font-size:15px;margin-bottom:10px}
   .home-btn{min-height:58px;padding:9px 16px}
-  .home-btn .ic{width:38px;height:38px;border-radius:12px}
+  .home-btn .ic{width:38px;height:38px}
+  .home-btn.primary{min-height:66px;padding:10px 16px}
+  .home-btn.primary .ic{width:42px;height:42px}
+  .home-btn.primary b{font-size:20px}
   .home .howto{padding:5px 14px;margin-top:2px}
   }
 
@@ -296,18 +305,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .brand h1{font-family:var(--display);font-size:16.5px;line-height:1.05;margin:0;white-space:nowrap;font-weight:800}
 .brand small{display:block;font-family:var(--body);font-size:11.5px;font-weight:750;opacity:.88}
 .topbar .spacer{flex:1}
-.ghostbtn{background:rgba(3,32,24,.34);color:#fff;border:1.5px solid rgba(255,255,255,.42);
+.ghostbtn{background:rgba(3,32,24,.52);color:#fff;border:1.5px solid rgba(255,255,255,.42);
   border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;white-space:nowrap;flex:none;
-  min-height:42px;backdrop-filter:blur(4px);transition:background .15s ease}
+  min-height:42px;transition:background .15s ease}
 .ghostbtn:active{background:rgba(255,255,255,.3)}
 @media(max-width:900px){ .brand h1{display:none} }
 @media(max-width:560px){ .ghostbtn{padding:7px 10px;font-size:12.5px} }
 
 /* Guide */
 .guide{flex:none;height:88px;display:flex;align-items:center;gap:12px;color:var(--goldink);
-  background:linear-gradient(180deg,var(--gold2),var(--gold));
+  background:var(--gold);
   border:1px solid rgba(255,255,255,.55);border-radius:18px;padding:9px 12px 9px 15px;
-  box-shadow:var(--shadow-sm),inset 0 1px 0 rgba(255,255,255,.65)}
+  box-shadow:var(--shadow-sm)}
 .guide .msg{flex:1;min-width:0}
 /* Carta que acaba de jugar un bot, visible en la guía durante la
    pausa entre jugadas (también sin animaciones). */
@@ -323,9 +332,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .pips i{width:26px;height:8px;border-radius:99px;background:rgba(92,61,0,.22);display:block;transition:background .25s ease}
 .pips i.on{background:var(--accent)}
 .pips span{font-size:11.5px;font-weight:900;margin-left:3px;white-space:nowrap}
-.endbtn{flex:none;background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff;border:0;
+.endbtn{flex:none;background:#c2411c;color:#fff;border:0;
   border-radius:15px;padding:11px 14px;font-family:var(--display);font-size:16px;font-weight:800;
-  line-height:1.12;box-shadow:0 6px 15px rgba(120,40,10,.4),inset 0 1px 0 rgba(255,255,255,.4);
+  line-height:1.12;box-shadow:0 6px 15px rgba(120,40,10,.4);
   min-height:52px;transition:transform .13s ease,opacity .2s ease,filter .2s ease}
 .endbtn:not(:disabled):active{transform:translateY(1px) scale(.98)}
 .endbtn:disabled{background:rgba(92,61,0,.28);color:#4a3400;box-shadow:none}
@@ -339,9 +348,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .opps[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 .opps[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
 .opps[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
-.opp{background:linear-gradient(180deg,var(--panel),var(--panel));border-radius:16px;padding:8px 10px;
-  box-shadow:var(--shadow-sm);position:relative;border:2.5px solid transparent;text-align:left;
-  width:100%;height:100%;color:var(--ink);min-height:0;overflow:visible;
+.opp{background:rgba(3,32,24,.4);border-radius:16px;padding:8px 10px;
+  position:relative;border:1.5px solid rgba(255,255,255,.26);text-align:left;
+  width:100%;height:100%;color:#fff;min-height:0;overflow:visible;
   display:flex;flex-direction:column;
   transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease}
 .opp.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,185,66,.35),0 8px 20px rgba(2,32,24,.35);
@@ -364,15 +373,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   background:#fff;color:#33413a;display:grid;place-items:center;box-shadow:0 2px 5px rgba(0,0,0,.3)}
 .avatar .badge svg{width:10px;height:10px}
 .opp .nm{font-weight:900;font-size:15px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-.opp .kind{font-size:9.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-.opp .meta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:800;
+.opp .kind{font-size:9.5px;font-weight:900;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:.5px}
+.opp .meta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:rgba(255,255,255,.82);font-weight:800;
   margin-top:5px;white-space:nowrap;overflow:hidden}
 .opp .meta .bankmini{background:var(--green);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;flex:none}
 .opp .handcount{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:3px;
-  background:var(--chip);color:var(--ink);border-radius:999px;padding:2px 8px 2px 6px;
+  background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:2px 8px 2px 6px;
   font-size:12px;font-weight:900;line-height:1}
 .opp .handcount svg{width:14px;height:14px}
-.opp .setcount{display:none;font-weight:900;color:var(--ink);white-space:nowrap}
+.opp .setcount{display:none;font-weight:900;color:#fff;white-space:nowrap}
 /* En móvil las tarjetas de rival son estrechas: avatar y contador de
    mano más pequeños para que el nombre se lea entero (antes «Marco»
    salía como «M…»). */
@@ -390,7 +399,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   .opps[data-n="4"] .opp .nm{font-size:12px}
 }
 .setsdots{display:inline-flex;gap:4px;flex:none}
-.setsdots i{width:16px;height:16px;border-radius:50%;border:2px dashed var(--muted);display:grid;place-items:center;
+.setsdots i{width:16px;height:16px;border-radius:50%;border:2px dashed rgba(255,255,255,.55);display:grid;place-items:center;
   font-size:10px;color:#fff;opacity:.55;font-style:normal;transition:transform .3s ease,opacity .3s ease}
 .setsdots i.on{border-style:solid;border-color:rgba(0,0,0,.22);opacity:1;transform:scale(1.08)}
 /* Mesas: mini-cartas reales agrupadas por barrio, en abanico.
@@ -402,7 +411,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .setgroup{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
 .setgroup .fanrow{display:flex;align-items:flex-end;padding:2px}
 .minicard{width:var(--mw,34px);height:calc(var(--mw,34px)*var(--mr,1.42));flex:none;position:relative;
-  background:linear-gradient(180deg,#fffef9,#fff8ea);color:#1d2a24;border-radius:calc(var(--mw)*.14);
+  background:#fffdf4;color:#1d2a24;border-radius:calc(var(--mw)*.14);
   border:1.5px solid rgba(20,40,30,.35);box-shadow:0 2px 5px rgba(2,32,24,.3);
   overflow:hidden;display:flex;flex-direction:column}
 .minicard + .minicard{margin-left:calc(var(--mw)*var(--ov,-.63))}
@@ -421,7 +430,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .mesa.tiny .minicard .minitial{display:flex}
 .mesa.tiny .minicard .mval{display:none}
 .grouplabel{font-size:clamp(10px,calc(var(--mw)*.32),11.5px);font-weight:900;line-height:1.1;
-  white-space:nowrap;color:var(--ink);display:inline-flex;align-items:center;gap:3px}
+  white-space:nowrap;color:#fff;display:inline-flex;align-items:center;gap:3px}
 .grouplabel .gname-short{display:none}
 /* Etiqueta apilada (nombre encima, fracción debajo): ocupa la mitad
    de ancho que «Brisa 1/3» en una línea, y ese ancho va a la carta.
@@ -446,7 +455,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .mesa.ficha .minicard .mband svg{width:72%;height:72%}
 .opp .mesa.ficha{--mr:1.05}
 .opp .mesa.ficha.stacklabel{gap:4px 3px}
-.opp .mesa.ficha .grouplabel{color:var(--ink);line-height:1.05;gap:1px 3px;
+.opp .mesa.ficha .grouplabel{color:#fff;line-height:1.05;gap:1px 3px;
   font-size:clamp(9px,calc(var(--mw)*.24),11.5px);letter-spacing:-.02em}
 .mesa.ficha .grouplabel .gname,.mesa.ficha .grouplabel .gfrac{max-width:100%}
 .mesa.ficha .setgroup[data-cards="2"] .minicard{
@@ -468,12 +477,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{
    blanca, a ningún tamaño. layoutMesa elige el modo que deja la
    carta más grande contando ese alto. */
 .wildbadge{position:absolute;top:0;right:0;z-index:3;width:15px;height:15px;border-radius:50%;
-  background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--goldink);
+  background:var(--gold);color:var(--goldink);
   font-size:9.5px;font-weight:900;line-height:15px;text-align:center;
   box-shadow:0 2px 5px rgba(0,0,0,.35);pointer-events:none}
 .grouplabel .gdot{width:9px;height:9px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.25)}
 .setgroup.full .minicard{border-color:#b97e06;box-shadow:0 0 0 2px rgba(244,185,66,.75),0 3px 7px rgba(2,32,24,.35)}
-.setgroup.full .grouplabel{background:linear-gradient(180deg,var(--gold2),var(--gold));
+.setgroup.full .grouplabel{background:var(--gold);
   color:var(--goldink);border-radius:999px;padding:1px 6px}
 .mesa.tiny .grouplabel{gap:3px}
 /* Comodín ya bajado, en tu turno: se puede tocar para moverlo de
@@ -482,7 +491,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .minicard.movable .mval{display:none}
 .minicard.movable .mname{padding-bottom:calc(var(--mw)*.36)}
 .minicard.movable::after{content:"\21C4  Mover";position:absolute;left:50%;bottom:3px;
-  transform:translateX(-50%);background:linear-gradient(180deg,var(--gold2),var(--gold));
+  transform:translateX(-50%);background:var(--gold);
   color:var(--goldink);font-size:max(8px,calc(var(--mw)*.19));font-weight:900;line-height:1.25;
   border-radius:999px;padding:1px 7px;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.3);z-index:2}
 .mesa.tiny .minicard.movable::after{content:"\21C4";padding:0 4px}
@@ -492,7 +501,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   transform:translateY(-2px);box-shadow:0 8px 16px rgba(2,32,24,.45),0 0 0 4px rgba(228,87,46,.35)}
 .detailcardwrap{display:flex;flex-direction:column;align-items:stretch;gap:6px}
 .movewildbtn{border:0;border-radius:12px;padding:9px 10px;min-height:42px;
-  background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff;
+  background:#c2411c;color:#fff;
   font-family:var(--display);font-size:14.5px;font-weight:800;
   box-shadow:0 5px 13px rgba(140,50,15,.35)}
 .movewildbtn:active{transform:translateY(1px) scale(.98)}
@@ -507,7 +516,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .mesa.micro .setgroup.full .grouplabel{padding:0 4px}
 .opp .mesa.ficha.micro .grouplabel{font-size:8.5px}
 .you .mesa.stacklabel.micro .grouplabel{font-size:9px}
-.empty-note{font-size:12.5px;color:var(--muted);font-weight:700}
+.empty-note{font-size:12.5px;color:rgba(255,255,255,.8);font-weight:700}
 @media(max-width:640px){
   /* Rivales más altos en móvil y cabecera en una fila: sus cartas
      con símbolo y nombre se veían minúsculas. El alto sale de la
@@ -576,20 +585,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 
 /* Your table */
 .you{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative;
-  background:linear-gradient(180deg,var(--panel),var(--panel));border-radius:18px;
-  box-shadow:var(--shadow-sm);padding:10px 13px;border:2.5px solid transparent;
+  background:rgba(3,32,24,.4);border-radius:18px;color:#fff;
+  padding:10px 13px;border:1.5px solid rgba(255,255,255,.26);
   transition:border-color .25s ease,box-shadow .25s ease}
-.you::before{content:"";position:absolute;inset:6px;border:1.5px dashed var(--line);border-radius:13px;pointer-events:none}
+.you::before{content:"";position:absolute;inset:6px;border:1.5px dashed rgba(255,255,255,.35);border-radius:13px;pointer-events:none}
 .you::after{content:"★ ★ ★";position:absolute;inset:0;display:grid;place-items:center;
-  font-size:clamp(34px,8vw,58px);letter-spacing:.35em;color:var(--line);opacity:.5;pointer-events:none}
+  font-size:clamp(34px,8vw,58px);letter-spacing:.35em;color:#fff;opacity:.16;pointer-events:none}
 .you.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,185,66,.3),var(--shadow-sm)}
 .you .head{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;position:relative;z-index:1;min-height:32px}
 .you .head .nm{font-family:var(--display);font-size:18.5px;font-weight:800}
-.banktag{margin-left:auto;flex:none;background:linear-gradient(180deg,#23895c,var(--green));color:#fff;border-radius:999px;
-  padding:4px 13px;font-weight:900;font-size:13.5px;box-shadow:0 4px 10px rgba(20,100,60,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.banktag{margin-left:auto;flex:none;background:var(--green);color:#fff;border-radius:999px;
+  padding:4px 13px;font-weight:900;font-size:13.5px;box-shadow:0 4px 10px rgba(20,100,60,.35)}
 .banktag.pulse{animation:bankPulse .65s ease}
 @keyframes bankPulse{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
-.bankcards{font-size:12px;color:var(--muted);font-weight:700}
+.bankcards{font-size:12px;color:rgba(255,255,255,.82);font-weight:700}
 .you .mesa{margin-top:8px;position:relative;z-index:1;gap:6px 12px;cursor:pointer}
 .you .grouplabel{font-size:clamp(9.5px,calc(var(--mw)*.24),15px)}
 @media(min-width:900px){
@@ -696,10 +705,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{
    siempre visible sin robar una fila entera a «Tu mesa». Descartes es
    un botón: al tocarlo se ve la pila en grande. */
 .pilechips{margin-left:auto;flex:none;display:flex;gap:6px;align-items:center}
-.pilechip{display:inline-flex;align-items:center;gap:5px;background:rgba(3,32,24,.42);
+.pilechip{display:inline-flex;align-items:center;gap:5px;background:rgba(3,32,24,.52);
   border:1.5px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;
   padding:6px 11px;font-size:12.5px;font-weight:800;line-height:1;white-space:nowrap;
-  min-height:34px;backdrop-filter:blur(4px)}
+  min-height:34px}
 .pilechip b{font-family:var(--display);font-size:15px}
 .pilechip .chipicon{display:inline-flex}
 .pilechip .chipicon svg{width:15px;height:15px}
@@ -731,9 +740,9 @@ button.pilechip:active{background:rgba(255,255,255,.3)}
 .actionbar{position:absolute;z-index:55;left:4px;top:0;width:max-content;
   max-width:min(680px,calc(100% - 8px));
   display:flex;gap:7px;align-items:center;pointer-events:none;
-  background:rgba(6,32,25,.9);border:1px solid rgba(255,255,255,.3);border-radius:18px;
+  background:rgba(6,32,25,.96);border:1px solid rgba(255,255,255,.3);border-radius:18px;
   padding:6px;box-shadow:0 14px 30px rgba(2,32,24,.5);
-  backdrop-filter:blur(6px);animation:dockIn .22s ease both;
+  animation:dockIn .22s ease both;
   transition:left .22s ease,top .22s ease}
 .actionbar:empty{display:none}
 .actionbar.flip{flex-direction:row-reverse}
@@ -745,8 +754,8 @@ button.pilechip:active{background:rgba(255,255,255,.3)}
   font-family:var(--display);font-size:15.5px;font-weight:800;line-height:1.15;
   background:var(--panel);color:var(--ink);
   box-shadow:0 5px 14px rgba(2,32,24,.4);transition:transform .12s ease}
-.actionbar .abtn.primary{background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff}
-.actionbar .abtn.bank{background:linear-gradient(180deg,#23895c,var(--green));color:#fff}
+.actionbar .abtn.primary{background:#c2411c;color:#fff}
+.actionbar .abtn.bank{background:var(--green);color:#fff}
 .actionbar .abtn:active{transform:translateY(1px) scale(.98)}
 @keyframes dockIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 /* Explicación larga (acción no válida, conjunto completo…): el texto
@@ -770,7 +779,7 @@ button.pilechip:active{background:rgba(255,255,255,.3)}
 
 /* ================= CARDS ================= */
 .pcard{--cw:110px;width:var(--cw);height:calc(var(--cw)*1.42);font-size:calc(var(--cw)*.12);
-  background:linear-gradient(180deg,#fffef9,var(--card));color:var(--cardink);
+  background:var(--card);color:var(--cardink);
   border-radius:calc(var(--cw)*.095);border:1.5px solid rgba(20,40,30,.22);
   padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;position:relative;
   box-shadow:0 6px 15px rgba(2,32,24,.32),inset 0 0 0 3px rgba(255,255,255,.65);
@@ -852,14 +861,14 @@ button.pcard{cursor:pointer}
    más alta que la ventana, se puede desplazar hasta el título en vez
    de quedar cortado por arriba. */
 #lobbyView{height:100%;overflow-y:auto;display:flex;padding:8px 0}
-.lobby{margin:auto;background:var(--panel);border-radius:24px;box-shadow:var(--shadow);padding:24px 20px;
-  text-align:center;width:min(560px,100%);border:1px solid rgba(255,255,255,.5)}
+.lobby{margin:auto;background:var(--panel2);border-radius:18px;box-shadow:var(--shadow);padding:24px 20px;
+  text-align:center;width:min(560px,100%)}
 .lobby h2{font-family:var(--display);font-size:27px;margin:0 0 4px}
 .lobby .lead{color:var(--muted);font-weight:650;font-size:14.5px;line-height:1.45;margin:0 0 14px}
 .codebox{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
 .bigcode{font-family:var(--display);font-size:clamp(34px,10vw,46px);font-weight:800;letter-spacing:5px;
   background:var(--chip);border:2.5px dashed var(--muted);border-radius:16px;padding:6px 14px 6px 19px}
-.copybtn{background:linear-gradient(180deg,#32599f,var(--blue));color:#fff;border:0;border-radius:14px;
+.copybtn{background:var(--blue);color:#fff;border:0;border-radius:14px;
   padding:13px 18px;font-family:var(--display);font-size:16px;font-weight:800;box-shadow:var(--shadow-sm)}
 .lobbylist{display:flex;flex-direction:column;gap:8px;margin:0 0 16px;text-align:left}
 .lobbyrow{display:flex;align-items:center;gap:11px;background:var(--chip);border-radius:14px;
@@ -885,8 +894,8 @@ button.pcard{cursor:pointer}
 #connBanner[hidden]{display:none}
 
 /* ================= SHEETS / FORMS ================= */
-.overlay{position:fixed;inset:0;background:rgba(3,24,18,.62);z-index:70;display:flex;
-  align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.overlay{position:fixed;inset:0;background:rgba(3,24,18,.72);z-index:70;display:flex;
+  align-items:flex-end;justify-content:center;}
 .overlay[hidden]{display:none}
 .sheet{background:var(--panel2);color:var(--ink);width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;
   overscroll-behavior:contain;
@@ -923,7 +932,7 @@ button.pcard{cursor:pointer}
   width:100%;min-height:54px;transition:border-color .15s ease,transform .12s ease}
 .opt small{display:block;font-weight:600;color:var(--muted);font-size:13px;margin-top:1px}
 .opt .grow{flex:1;min-width:0}
-.opt.primary{background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff}
+.opt.primary{background:#c2411c;color:#fff}
 .opt.primary small{color:#ffe9df}
 .opt:disabled{opacity:.88;color:var(--ink);background:var(--chip)}
 .opt:disabled small{color:var(--ink);opacity:.75}
@@ -970,7 +979,7 @@ button.pcard{cursor:pointer}
 .seg button{border:2.5px solid var(--line);background:var(--chip);color:var(--ink);border-radius:15px;
   padding:10px 0;width:66px;font-family:var(--display);font-size:19px;font-weight:800;min-height:56px}
 .seg button small{display:block;font-family:var(--body);font-size:10.5px;font-weight:800;color:var(--muted)}
-.seg button.on{border-color:var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--goldink)}
+.seg button.on{border-color:var(--gold);background:var(--gold);color:var(--goldink)}
 .seg button.on small{color:var(--goldink)}
 .seglabel{text-align:center;font-weight:900;font-size:12.5px;color:var(--muted);
   text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
@@ -981,7 +990,7 @@ button.pcard{cursor:pointer}
   min-height:58px;text-align:center}
 .visseg button small{display:block;font-family:var(--body);font-size:12px;font-weight:700;
   color:var(--muted);margin-top:2px;line-height:1.3}
-.visseg button.on{border-color:var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--goldink)}
+.visseg button.on{border-color:var(--gold);background:var(--gold);color:var(--goldink)}
 .visseg button.on small{color:var(--goldink)}
 .visnote{font-size:13.5px;color:var(--muted);font-weight:650;line-height:1.45;margin:9px 2px 0;text-align:center}
 /* Ajuste de velocidad de los bots (Lenta / Normal) */
@@ -992,7 +1001,7 @@ button.pcard{cursor:pointer}
 .speedseg button{border:2.5px solid var(--line);background:var(--chip);color:var(--ink);
   border-radius:12px;padding:8px 0;width:74px;font-family:var(--display);font-size:14.5px;
   font-weight:800;min-height:46px}
-.speedseg button.on{border-color:var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--goldink)}
+.speedseg button.on{border-color:var(--gold);background:var(--gold);color:var(--goldink)}
 /* Lista de salas públicas (tablón) */
 .pubstatus{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;font-size:13.5px;
   color:var(--muted);margin:0 0 10px;min-height:22px}
@@ -1007,15 +1016,15 @@ button.pcard{cursor:pointer}
 .pubmeta{flex:1;min-width:0}
 .pubmeta b{display:block;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pubmeta small{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:1px;line-height:1.35}
-.pubjoin{flex:none;background:linear-gradient(180deg,#23895c,#1d7a4f);color:#fff;border:0;border-radius:13px;
+.pubjoin{flex:none;background:#1d7a4f;color:#fff;border:0;border-radius:13px;
   padding:11px 16px;font-family:var(--display);font-size:15.5px;font-weight:800;min-height:48px;
   box-shadow:var(--shadow-sm)}
 .pubjoin:active{transform:scale(.97)}
 .pubempty{color:var(--muted);font-weight:700;font-size:14.5px;line-height:1.5;text-align:center;
   margin:6px 0;padding:14px 10px;background:var(--chip);border-radius:15px}
-.bigbtn{display:block;width:100%;background:linear-gradient(180deg,#d64a20,#b93a14);color:#fff;
+.bigbtn{display:block;width:100%;background:#c2411c;color:#fff;
   border:0;border-radius:17px;padding:16px;font-family:var(--display);font-size:20px;font-weight:800;
-  box-shadow:0 7px 18px rgba(140,50,15,.38),inset 0 1px 0 rgba(255,255,255,.4);min-height:60px;
+  box-shadow:0 7px 18px rgba(140,50,15,.38);min-height:60px;
   transition:transform .12s ease,opacity .2s ease}
 .bigbtn:active{transform:translateY(1px) scale(.99)}
 .bigbtn:disabled{background:var(--chip);color:var(--muted);box-shadow:none}
@@ -1029,7 +1038,7 @@ button.pcard{cursor:pointer}
 .helpsteps li{counter-increment:step;display:flex;gap:11px;align-items:flex-start}
 .helpsteps li::before{content:counter(step);flex:none;width:27px;height:27px;
   border-radius:50%;display:grid;place-items:center;margin-top:1px;
-  background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--goldink);
+  background:var(--gold);color:var(--goldink);
   font-family:var(--display);font-weight:800;font-size:15px;
   box-shadow:0 3px 7px rgba(92,61,0,.3)}
 /* Cuadrícula de barrios: símbolo y color reales de cada carta */
@@ -1253,13 +1262,13 @@ button.pcard{cursor:pointer}
 .detailgrid{display:flex;flex-wrap:wrap;gap:8px}
 .detailgrid .pcard{--cw:min(102px,calc((100vw - 78px)/4));cursor:default}
 .bankchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
-.bankchips span{background:linear-gradient(180deg,#e9f6ec,#cdeeda);color:#17603e;border:1.5px solid #9fd3ae;
+.bankchips span{background:#dff2e4;color:#17603e;border:1.5px solid #9fd3ae;
   border-radius:10px;padding:5px 11px;font-weight:900;font-size:14px}
 @media (prefers-color-scheme: dark){ .bankchips span{background:#173d2a;color:#a9e6c0;border-color:#2c6b4a} }
 /* Interruptor de animaciones */
-.animtoggle{display:inline-flex;align-items:center;gap:9px;background:rgba(3,32,24,.42);color:#fff;
+.animtoggle{display:inline-flex;align-items:center;gap:9px;background:rgba(3,32,24,.52);color:#fff;
   border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:7px 13px 7px 15px;
-  font-weight:850;font-size:14px;min-height:42px;backdrop-filter:blur(4px)}
+  font-weight:850;font-size:14px;min-height:42px}
 .animtoggle .track{width:42px;height:24px;border-radius:999px;background:rgba(255,255,255,.32);
   position:relative;flex:none;transition:background .18s ease}
 .animtoggle .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;
@@ -1395,15 +1404,15 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
         <span><b>Jugar contra bots</b><small>Partida rápida de 2 a 5 jugadores, sin conexión</small></span>
       </button>
       <button type="button" class="home-btn" id="btnCreate">
-        <span class="ic" style="background:linear-gradient(180deg,#32599f,#274b8f)" data-icon="key"></span>
+        <span class="ic" data-icon="key"></span>
         <span><b>Crear sala multijugador</b><small>Pública para que entre cualquiera, o privada con código</small></span>
       </button>
       <button type="button" class="home-btn" id="btnPublic">
-        <span class="ic" style="background:linear-gradient(180deg,#8a63d2,#7b4fd0)" data-icon="people"></span>
+        <span class="ic" data-icon="people"></span>
         <span><b>Salas públicas</b><small>Mira las salas abiertas y entra con un toque, sin código</small></span>
       </button>
       <button type="button" class="home-btn" id="btnJoin">
-        <span class="ic" style="background:linear-gradient(180deg,#23895c,#1d7a4f)" data-icon="hand"></span>
+        <span class="ic" data-icon="hand"></span>
         <span><b>Unirme con un código</b><small>Entra en la sala que ha creado un amigo</small></span>
       </button>
     </div>
@@ -1518,8 +1527,13 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
    alimenta la cabecera del menú y el panel «Novedades». Al publicar
    una versión nueva, añade su entrada al principio de CHANGELOG con
    su fecha y 2-5 frases breves pensadas para jugadores. */
-const GAME_VERSION = "0.10.3";
+const GAME_VERSION = "0.11.0";
 const CHANGELOG = [
+  {version:"0.11.0", date:"26 dic 2026", items:[
+    "El menú ya no son tarjetas blancas sobre el tapete: jugar contra bots manda en grande y el resto de opciones van en filas sobre el tapete, con la cabecera sin cristal.",
+    "Tu mesa y las de tus rivales ahora son zonas del tapete, con su línea discontinua, en vez de paneles blancos de panel de control.",
+    "Botones, guía y etiquetas en colores planos, sin brillos: se lee igual de bien en móvil y en ordenador."
+  ]},
   {version:"0.10.3", date:"16 dic 2026", items:[
     "Tu avatar en tu mesa ahora lleva la inicial de tu nombre de perfil: contra bots ya no sale una «T» de «Tú». Sin nombre guardado sale «?», como en tu perfil.",
     "Cuando tienes nombre guardado, tu mesa se titula «Tu mesa · tu nombre», y lo mismo se ve en la sala de espera y en la clasificación final.",
