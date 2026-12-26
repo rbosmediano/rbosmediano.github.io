@@ -3348,7 +3348,12 @@
     return '<div class="modal-backdrop" data-action="close-modal">' +
       '<div class="modal" role="dialog" aria-label="Novedades">' +
         "<h2>Novedades</h2>" +
-        version(config.VERSION + " — Cada sitio, su juego", [
+        version(config.VERSION + " — El valle se ve", [
+          "La portada ya no es una tarjeta tapando el pueblo: el título y los controles viven sobre el valle, con su luna.",
+          "En partida han desaparecido los paneles opacos. El tablero, la noche y las acciones se apoyan en la escena, y los estados se leen en texto claro en vez de en píldoras.",
+          "En el mapa, cada lugar es ahora un edificio con su silueta: la iglesia con su torre, el molino, la plaza, el pozo y el mercado con su toldo. El elegido se ilumina el tejado."
+        ]) +
+        version("v0.17.0 — Cada sitio, su juego", [
           "Los 20 minijuegos de lugar ya son únicos: ninguna mecánica se repite en otro sitio con otra apariencia. Cada juego nace de su lugar y se reconoce sin leer el título.",
           "Plaza: atrapar la luz, ordenar banderines, barrer y colgar farolillos. Pozo: equilibrar el cubo, tapar las fugas, bajar el cubo esquivando piedras y seguir la cuerda.",
           "Mercado: memoria de monedas, emparejar pesas, la manzana distinta y servir el pedido en la cesta. Iglesia: limpiar la vidriera, tocar la campana, afinar el órgano y proteger la llama del viento.",

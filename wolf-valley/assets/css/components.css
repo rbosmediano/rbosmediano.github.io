@@ -187,3 +187,30 @@ body[data-theme="day"] .toast { background: #2f2b24; color: #fff7ea; }
 .howto-note p { margin: 0; line-height: 1.45; }
 .news-list { padding-left: 18px; line-height: 1.5; margin: 6px 0 14px; }
 .news-list li { margin: 4px 0; }
+
+/* ---------- v0.18.0: menos envoltorio, más valle ----------
+   Las etiquetas de estado se leen como texto, no como píldoras.
+   Las ventanas (modal) siguen siendo ventanas; el resto deja de
+   parecer una plantilla de tarjetas. */
+.btn { border-radius: 14px; }
+.btn-small, .btn-tiny { border-radius: 10px; }
+.field input, .field select { border-radius: 10px; }
+.badge, .chip {
+  padding: 0; border: 0; border-radius: 0;
+  background: transparent;
+}
+.badge-host { color: var(--accent); background: transparent; }
+.badge-off { color: var(--danger); }
+.chips { gap: 6px 16px; }
+.chip-lobo { color: var(--danger); }
+.banner { border-radius: 6px; box-shadow: none; }
+.step, .howto-card, .howto-step {
+  border: 0; border-radius: 0; background: transparent;
+}
+.step { padding-inline: 4px; }
+.howto-card, .howto-step {
+  border-bottom: 1px solid var(--line);
+  padding-inline: 2px;
+}
+.howto-note { border-radius: 6px; background: transparent; }
+.toast { border-radius: 10px; }

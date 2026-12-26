@@ -421,3 +421,78 @@
 @media (max-height: 760px) {
   .lobby-players-full .lobby-player { padding: 2px 6px; min-height: 38px; }
 }
+
+/* ---------- v0.18.0: portada y sala sobre el valle ----------
+   Sin tarjeta gigante: el título vive en el cielo, la luna de la
+   escena hace de luna y solo los controles llevan fondo. */
+.home-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 6px;
+  text-shadow: 0 2px 14px rgba(4, 6, 14, 0.55);
+}
+.home-moon { display: none; }
+.home-card .field input,
+.home-card .btn:not(.btn-primary) {
+  text-shadow: none;
+}
+.home-card .home-howto-btn,
+.home-card .home-secondary .btn {
+  background: transparent;
+}
+.join-row { border-top-color: rgba(245, 237, 217, 0.32); }
+@media (max-width: 560px) {
+  body[data-screen="home"] .scene .moon,
+  body[data-screen="home"] .scene .sun {
+    display: block;
+    width: 46px; height: 46px;
+    top: 3vh; right: 6vw;
+  }
+}
+
+/* Sala: código y jugadores sobre la escena, separados por líneas. */
+.lobby-panel {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: 0 1px 10px rgba(4, 6, 14, 0.45);
+}
+.lobby-panel .btn,
+.lobby-panel select,
+.lobby-panel input { text-shadow: none; }
+.room-code {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 2px;
+}
+.lobby-tabs {
+  gap: 18px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.lobby-tab {
+  border-radius: 0;
+  padding-inline: 2px;
+  text-align: left;
+}
+.lobby-tab-active {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+.lobby-player,
+.lobby-players-full .lobby-player {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.lobby-badges { gap: 2px 10px; }
+.setting-select { border-radius: 10px; }

@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.17.0";
+  var VERSION = "v0.18.1";
   var MIN_PLAYERS = 4;
   var PROTECTOR_MAX_USES = 3;
   /* Jugadores con rol. El narrador que solo narra va aparte:

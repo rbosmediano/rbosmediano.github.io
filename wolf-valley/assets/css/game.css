@@ -3444,3 +3444,496 @@ body[data-phase="reveal"] .instruction-zone p { display: none; }
     transition: none;
   }
 }
+
+/* ---------- v0.18.0: la partida ocurre en el valle ----------
+   Fuera los paneles opacos que tapaban la escena: tablero, noche,
+   acción y minijuego se apoyan en el cielo y las colinas. Solo
+   llevan fondo los controles y lo que hay que tocar. */
+.board-zone, .night-zone,
+.action-main, .action-waiting, .action-spectator, .action-narrator,
+.action-debate, .role-band, .minigame {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.screen-awake .board-zone { box-shadow: none; }
+.board-zone, .night-zone { padding-inline: 2px; }
+.action-main, .action-waiting, .action-spectator, .action-narrator,
+.action-debate { padding-inline: 4px; }
+.action-sospecha, .action-acusacion, .action-accused { border: 0; }
+.role-band { padding-inline: 2px; }
+.role-chip {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 2px;
+}
+.minigame { padding-inline: 2px; }
+.instruction-zone, .board-head, .night-head,
+.action-main p, .action-waiting p, .action-spectator p,
+.action-narrator p, .action-debate p {
+  text-shadow: 0 1px 10px rgba(4, 6, 14, 0.45);
+}
+body[data-theme="day"] .instruction-zone,
+body[data-theme="day"] .board-head,
+body[data-theme="day"] .night-head,
+body[data-theme="day"] .action-main p,
+body[data-theme="day"] .action-waiting p,
+body[data-theme="day"] .action-spectator p,
+body[data-theme="day"] .action-narrator p,
+body[data-theme="day"] .action-debate p {
+  text-shadow: 0 1px 10px rgba(255, 251, 240, 0.65);
+}
+
+/* Estado en texto claro, sin píldoras. */
+.board-chip {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.board-head, .night-head { gap: 6px 16px; }
+.board-sabotage-btn { background: transparent; }
+.tasks-progress {
+  padding-inline: 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.card-badge {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.card-votes, .card-wolf, .card-suspect {
+  min-width: 21px;
+  padding-inline: 5px;
+  border-radius: 5px;
+}
+.card-votes { background: var(--danger); }
+.card-wolf { background: var(--role-lobo); }
+.card-suspect { background: var(--accent); }
+.evidence-decision, .spectator-roles span {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.evidence-decisions, .spectator-roles { gap: 4px 14px; }
+.seer-vision, .sabotage-info, .confirm-box {
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+}
+.paused-banner {
+  border-inline: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Asientos sobre la escena: la persona y su nombre, sin tarjeta.
+   La selección y el foco sí se marcan, porque hay que verlos. */
+.player-card, .night-seat {
+  border-color: transparent;
+  border-radius: 10px;
+  background: transparent;
+}
+.player-card .card-name, .player-card .card-meta,
+.night-seat .night-name, .night-seat .night-home {
+  text-shadow: 0 1px 8px rgba(4, 6, 14, 0.55);
+}
+body[data-theme="day"] .player-card .card-name,
+body[data-theme="day"] .player-card .card-meta,
+body[data-theme="day"] .night-seat .night-name,
+body[data-theme="day"] .night-seat .night-home {
+  text-shadow: 0 1px 8px rgba(255, 251, 240, 0.7);
+}
+.card-selected, .card-my-suspect, .night-seat-selected {
+  border-color: var(--accent);
+  background: rgba(238, 194, 94, 0.14);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.card-spotlight, .card-hunter {
+  border-color: var(--danger);
+  background: rgba(224, 101, 90, 0.14);
+  box-shadow: inset 0 0 0 1.5px var(--danger);
+}
+.card-me, .night-seat-me { border-color: var(--line); }
+.end-role {
+  border: 0;
+  border-bottom: 1px solid rgba(245, 237, 217, 0.28);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Elecciones: superficies tocables sobrias, sin redondez de plantilla. */
+.place-card, .option-chip, .sleep-card {
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+.sleep-card {
+  border-inline: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.place-selected, .sleep-card.place-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+/* Mapa: el terreno es la escena y cada lugar es un edificio,
+   con su silueta, no una tarjeta flotante. */
+.valley-map {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+body[data-theme="day"] .valley-map { background: transparent; }
+.map-place {
+  width: min(32%, 150px);
+  min-height: clamp(72px, 12dvh, 94px);
+  padding: clamp(20px, 3.2dvh, 28px) 8px 8px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(180deg, #2b3658 0 24%, #101830 24% 100%);
+  color: #f5edd9;
+  box-shadow: none;
+  clip-path: polygon(50% 0, 100% 26%, 100% 100%, 0 100%, 0 26%);
+}
+body[data-theme="day"] .map-place {
+  background: linear-gradient(180deg, #7a4a2b 0 24%, #5f4c38 24% 100%);
+  color: #fff7ea;
+  border: 0;
+}
+.map-place .icon { color: #f7cd72; }
+.map-iglesia {
+  clip-path: polygon(38% 0, 62% 0, 62% 15%, 100% 38%, 100% 100%, 0 100%, 0 38%, 38% 15%);
+}
+.map-molino {
+  clip-path: polygon(27% 0, 73% 0, 89% 100%, 11% 100%);
+}
+.map-plaza {
+  clip-path: polygon(14% 10%, 86% 10%, 100% 34%, 92% 100%, 8% 100%, 0 34%);
+}
+.map-pozo {
+  clip-path: polygon(50% 0, 100% 30%, 92% 100%, 8% 100%, 0 30%);
+}
+.map-mercado {
+  background: linear-gradient(180deg, #8a4a34 0 24%, #101830 24% 100%);
+  clip-path: polygon(0 16%, 100% 16%, 92% 100%, 8% 100%);
+}
+body[data-theme="day"] .map-mercado {
+  background: linear-gradient(180deg, #a84a24 0 24%, #5f4c38 24% 100%);
+}
+.map-place.place-selected {
+  background: linear-gradient(180deg, #eec25e 0 24%, #26304f 24% 100%);
+  box-shadow: none;
+  filter: drop-shadow(0 0 7px rgba(238, 194, 94, 0.75));
+}
+body[data-theme="day"] .map-place.place-selected {
+  background: linear-gradient(180deg, #eec25e 0 24%, #5f4c38 24% 100%);
+}
+.map-place:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 7px rgba(238, 194, 94, 0.9));
+}
+@media (max-height: 700px) {
+  .map-place {
+    min-height: 58px;
+    padding-top: 15px;
+  }
+}
+
+/* Explicación inicial: líneas numeradas sobre la escena. */
+.intro-line {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 2px;
+}
+.intro-num {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+/* Edificios del mapa: mismo alto todos y texto dentro de la silueta. */
+.map-place {
+  height: clamp(94px, 13dvh, 110px);
+  min-height: 0;
+  overflow: hidden;
+}
+.map-place strong, .map-place small {
+  max-width: 92%;
+  overflow-wrap: break-word;
+}
+.map-molino { padding-inline: 19px; }
+.map-pozo { padding-inline: 15px; }
+@media (max-height: 700px) {
+  .map-place { height: 64px; }
+}
+
+/* ---------- v0.18.1: texto de partida legible sobre el valle ----------
+   Sin paneles ni píldoras: el texto que va directo sobre la escena
+   es crema y lleva un velo oscuro difuminado solo tras él, para
+   leerse igual con el cielo claro del día, sobre las colinas o si
+   el navegador oscurece el fondo. Lo que ya lleva superficie
+   propia (banner del sabotaje, botones, lugares del mapa, carta
+   de rol) no se toca. */
+body[data-screen="game"] {
+  --scene-ink: #fff6e3;
+  --scene-ink-soft: #f0deb9;
+  --scene-accent: #f7cd72;
+  --scene-danger: #ffa08f;
+  --scene-ok: #a9dfa4;
+  /* El velo se apaga dentro de la propia caja: sin bordes rectos
+     visibles sobre el cielo. El halo de la sombra cubre los
+     extremos de los nombres largos. */
+  --scene-veil: radial-gradient(ellipse 58% 62% at 50% 50%,
+    rgba(16, 12, 6, 0.58) 0%, rgba(16, 12, 6, 0.38) 55%,
+    rgba(16, 12, 6, 0) 82%);
+  --scene-veil-left: radial-gradient(ellipse 300px 62% at 130px 50%,
+    rgba(16, 12, 6, 0.58) 0%, rgba(16, 12, 6, 0.38) 55%,
+    rgba(16, 12, 6, 0) 82%);
+  --scene-shadow: 0 1px 2px rgba(10, 8, 4, 0.9),
+    0 0 7px rgba(10, 8, 4, 0.75), 0 0 16px rgba(10, 8, 4, 0.5);
+}
+
+/* Cabecera: tu rol, cuenta atrás, conexión y botones de icono. */
+body[data-screen="game"] .role-band {
+  color: var(--scene-ink);
+  text-shadow: var(--scene-shadow);
+}
+body[data-screen="game"] .role-chip {
+  color: var(--scene-ink);
+  background: var(--scene-veil);
+  padding: 6px 14px 6px 10px;
+}
+body[data-screen="game"] .role-chip .icon-role { color: var(--scene-accent); }
+body[data-screen="game"] .role-chip small {
+  color: var(--scene-ink-soft);
+  font-size: 0.84rem; font-weight: 700;
+}
+body[data-screen="game"] .band-timer {
+  background: var(--scene-veil);
+  padding: 2px 16px;
+}
+body[data-screen="game"] .band-timer .conn {
+  color: var(--scene-ink-soft);
+  font-size: 0.92rem; font-weight: 700;
+}
+body[data-screen="game"] .timer-low { color: var(--scene-danger); }
+body[data-screen="game"] .timer-hold { color: var(--scene-accent); }
+body[data-screen="game"] .head-btns .btn-ghost {
+  color: var(--scene-ink);
+  background: var(--scene-veil);
+  border-color: transparent;
+}
+body[data-screen="game"] .btn-host-paused { color: var(--scene-accent); }
+
+/* Instrucción de fase y texto de acción sobre la escena. */
+body[data-screen="game"] .instruction-zone {
+  color: var(--scene-ink);
+  text-shadow: var(--scene-shadow);
+  background: var(--scene-veil);
+  padding: 6px 18px 8px;
+}
+body[data-screen="game"] .instruction-zone p {
+  color: var(--scene-ink-soft);
+  font-size: 0.98rem; font-weight: 600;
+}
+body[data-screen="game"] .action-main,
+body[data-screen="game"] .action-waiting,
+body[data-screen="game"] .action-spectator,
+body[data-screen="game"] .action-narrator,
+body[data-screen="game"] .action-debate {
+  color: var(--scene-ink);
+  text-shadow: var(--scene-shadow);
+}
+body[data-screen="game"] .action-main p,
+body[data-screen="game"] .action-waiting p,
+body[data-screen="game"] .action-spectator p,
+body[data-screen="game"] .action-narrator p,
+body[data-screen="game"] .action-debate p {
+  background: var(--scene-veil);
+  padding: 6px 18px;
+  font-size: 1.02rem; font-weight: 600;
+}
+body[data-screen="game"] .action-note-line { color: var(--scene-ok); }
+body[data-screen="game"] .whisper-received { color: var(--scene-accent); }
+body[data-screen="game"] .tasks-done-banner { color: var(--scene-accent); }
+body[data-screen="game"] .waiting-static p { color: var(--scene-ink-soft); }
+
+/* Estado del tablero y de la noche, en texto claro. */
+body[data-screen="game"] .board-head,
+body[data-screen="game"] .night-head {
+  color: var(--scene-ink);
+  text-shadow: var(--scene-shadow);
+  background: var(--scene-veil-left);
+  padding: 4px 14px;
+}
+body[data-screen="game"] .board-chip { font-size: 0.88rem; }
+body[data-screen="game"] .board-sabotage { color: var(--scene-danger); }
+body[data-screen="game"] .board-paused { color: var(--scene-accent); }
+body[data-screen="game"] .tasks-progress {
+  color: var(--scene-ink);
+  text-shadow: var(--scene-shadow);
+  background: var(--scene-veil);
+  font-weight: 600;
+}
+body[data-screen="game"] .night-step { color: var(--scene-ink-soft); }
+body[data-screen="game"] .night-detail {
+  color: var(--scene-ink);
+  text-shadow: var(--scene-shadow);
+  background: var(--scene-veil-left);
+  padding: 8px 14px;
+}
+body[data-screen="game"] .sabotage-info,
+body[data-screen="game"] .seer-vision,
+body[data-screen="game"] .confirm-box,
+body[data-screen="game"] .paused-banner {
+  color: var(--scene-ink);
+  text-shadow: var(--scene-shadow);
+  background: var(--scene-veil-left);
+  padding: 10px 16px;
+}
+body[data-screen="game"] .evidence-decision,
+body[data-screen="game"] .spectator-roles span {
+  color: var(--scene-ink-soft);
+  text-shadow: var(--scene-shadow);
+  background: var(--scene-veil);
+  padding: 4px 12px;
+  font-weight: 700;
+}
+body[data-screen="game"] .mg-hint { color: var(--scene-ink-soft); }
+body[data-screen="game"] .mg-result,
+body[data-screen="game"] .ready-waiting .ready-count {
+  color: var(--scene-accent);
+}
+body[data-screen="game"] .mg-head,
+body[data-screen="game"] .ready-waiting {
+  color: var(--scene-ink);
+  text-shadow: var(--scene-shadow);
+}
+
+/* Asientos: nombre y lugar claros, más grandes y con velo tras el
+   texto. El nombre manda; el lugar ya no se pierde sobre el fondo. */
+body[data-screen="game"] .player-card .card-main {
+  background: var(--scene-veil);
+  padding: 5px 10px 6px;
+}
+body[data-screen="game"] .player-card .card-name,
+body[data-screen="game"] .night-seat .night-name {
+  color: var(--scene-ink);
+  font-size: 1.1rem;
+  text-shadow: var(--scene-shadow);
+}
+body[data-screen="game"] .player-card .card-meta,
+body[data-screen="game"] .night-seat .night-home {
+  color: var(--scene-ink-soft);
+  font-size: 0.86rem; font-weight: 700;
+  text-shadow: var(--scene-shadow);
+}
+body[data-screen="game"] .night-seat {
+  background: radial-gradient(ellipse 58% 30% at 50% 78%,
+    rgba(16, 12, 6, 0.58) 0%, rgba(16, 12, 6, 0.38) 55%,
+    rgba(16, 12, 6, 0) 82%);
+}
+body[data-screen="game"] .night-seat-selected {
+  background:
+    radial-gradient(ellipse 58% 30% at 50% 78%,
+      rgba(16, 12, 6, 0.52) 0%, rgba(16, 12, 6, 0.34) 55%,
+      rgba(16, 12, 6, 0) 82%),
+    rgba(238, 194, 94, 0.16);
+}
+body[data-screen="game"] .card-suspect-line,
+body[data-screen="game"] .card-mark-mine { color: var(--scene-accent); }
+body[data-screen="game"] .card-mark-line { color: var(--scene-ink-soft); }
+body[data-screen="game"] .card-accusing .card-mark-mine {
+  color: var(--scene-danger);
+}
+body[data-screen="game"] .card-badges {
+  background: var(--scene-veil);
+  padding: 2px 10px;
+}
+body[data-screen="game"] .card-ready { color: var(--scene-ok); }
+body[data-screen="game"] .card-accused { color: var(--scene-danger); }
+body[data-screen="game"] .card-off { color: var(--scene-ink-soft); }
+body[data-screen="game"] .card-shield { color: #a9c8f5; }
+
+/* Densidades del tablero lleno: el nombre no encoge y el lugar
+   se mantiene legible también con 13. */
+body[data-screen="game"] .board-grid[data-fit="compact"] .card-meta {
+  font-size: 0.8rem;
+}
+body[data-screen="game"] .board-grid[data-fit="tight"] .card-meta {
+  font-size: 0.76rem;
+}
+body[data-screen="game"] .board-grid[data-fit="mini"] .card-meta {
+  font-size: 0.72rem;
+}
+body[data-screen="game"] .board-grid[data-fit="compact"] .card-suspect-line {
+  font-size: 0.78rem;
+}
+body[data-screen="game"] .board-grid[data-fit="tight"] .card-suspect-line {
+  font-size: 0.72rem;
+}
+body[data-screen="game"] .board-grid[data-fit="mini"] .card-suspect-line {
+  font-size: 0.7rem;
+}
+body[data-screen="game"] .board-grid[data-fit="compact"] .card-mark-line {
+  font-size: 0.74rem;
+}
+body[data-screen="game"] .board-grid[data-fit="tight"] .card-mark-line {
+  font-size: 0.68rem;
+}
+body[data-screen="game"] .board-grid[data-fit="mini"] .card-mark-line {
+  font-size: 0.64rem;
+}
+
+@media (max-width: 560px) {
+  body[data-screen="game"] .role-chip { padding: 6px 10px 6px 6px; }
+  body[data-screen="game"] .role-chip small { font-size: 0.76rem; }
+  body[data-screen="game"] .band-timer .conn { font-size: 0.86rem; }
+}
+
+@media (max-width: 560px) {
+  /* La banda no se pisa: el velo no roba ancho a «Mantén para verlo». */
+  body[data-screen="game"] .role-chip { max-width: 44%; }
+  body[data-screen="game"] .band-timer {
+    min-width: 56px; padding-inline: 6px;
+  }
+}
+
+/* Tablero lleno: el velo no roba ancho al nombre ni al lugar. */
+body[data-screen="game"] .player-card .card-main { padding-inline: 1px; }
+body[data-screen="game"] .board-full .card-name { font-size: 1.05rem; }
+body[data-screen="game"] .board-grid.board-full .card-meta {
+  font-size: 0.74rem;
+}
+body[data-screen="game"] .night-seat .night-home { font-size: 0.78rem; }
+
+@media (max-width: 560px) {
+  body[data-screen="game"] .role-chip small { font-size: 0.7rem; }
+  body[data-screen="game"] .role-chip { gap: 5px; padding-inline: 4px 8px; }
+}
+/* Con 13 el lugar va sin icono: el nombre del lugar manda y
+   «Mercado · Tú» entra entero. */
+body[data-screen="game"] .board-grid.board-full .card-meta .icon-tiny {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  body[data-screen="game"] .role-chip small { font-size: 0.68rem; }
+  body[data-screen="game"] .role-chip .icon-role {
+    width: 22px; height: 22px;
+  }
+  body[data-screen="game"] .head-btns { gap: 4px; }
+}
