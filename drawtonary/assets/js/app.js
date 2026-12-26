@@ -11,8 +11,12 @@
    mensajes: los bots aciertan sin mostrar intentos (quien dibuja
    recibe un aviso para marcarlo) y dibujan trazos preparados, para
    jugar también en solitario: si dibuja un bot, acierta el primer
-   bot que lo diga. Al acabar la partida pasan todos los dibujos,
-   con su palabra y quién los dibujó, antes de la clasificación. */
+   bot que lo diga. Al acabar la partida pasan solos todos los
+   dibujos con marco dorado, la palabra en azul y el nombre de
+   quien los dibujó en negro, antes de la clasificación. Cada
+   acción suena: empezar la ronda, acertar, sumar puntos, botones,
+   herramientas y el pase final, con sonidos sintetizados. Arriba
+   no se enseña la dificultad ni los puntos de la palabra. */
 (function () {
   "use strict";
 
@@ -227,6 +231,19 @@
   var correctListSig = "";
   var soundOn = true;
   var audioCtx = null;
+  var audioMaster = null;
+  var noiseBuffer = null;
+  var lastStrokeSoundId = null;
+  var lastTickKey = "";
+  /* Último estado ya sonado, para que cada cambio de fase suene
+     una sola vez en cada dispositivo sin mandar mensajes extra. */
+  var soundPhase = null;
+  var soundTurnId = null;
+  var soundRound = null;
+  var soundAwaiting = false;
+  var soundConnectedHumans = null;
+  var soundPatternTurn = null;
+  var soundPatternLetters = 0;
   var guestTimers = [];
 
   /* Pase final: un dibujo por turno, guardado en cada dispositivo
@@ -236,8 +253,8 @@
   var galleryCaptureTimer = null;
   var galleryOpen = false;
   var galleryIndex = 0;
-  var galleryPlaying = false;
   var galleryTimer = null;
+  var galleryAutoIntro = false;
   var galleryShownAtPodium = false;
   var prevPhase = null;
 
@@ -266,27 +283,272 @@
     onAction: function (action) { sendDrawAction(action); }
   });
 
-  /* ---------- Sonidos ---------- */
-  function beep(freq, at, dur) {
-    if (!soundOn) return;
+  /* ---------- Sonidos ----------
+     Todo sintetizado con WebAudio, sin archivos: cada acción tiene
+     el suyo. El contexto se crea y se reanuda con el primer toque,
+     como pide iOS, y un compresor evita que las fanfarrias saturen. */
+  function ensureAudio() {
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+        audioMaster = audioCtx.createGain();
+        audioMaster.gain.value = 0.9;
+        if (audioCtx.createDynamicsCompressor) {
+          var comp = audioCtx.createDynamicsCompressor();
+          audioMaster.connect(comp);
+          comp.connect(audioCtx.destination);
+        } else {
+          audioMaster.connect(audioCtx.destination);
+        }
+      }
       if (audioCtx.state === "suspended") audioCtx.resume();
-      var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.frequency.value = freq;
-      osc.type = "sine";
-      gain.gain.setValueAtTime(0.12, audioCtx.currentTime + at);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + at + dur);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(audioCtx.currentTime + at);
-      osc.stop(audioCtx.currentTime + at + dur);
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, delay, dur, type, vol, glideTo) {
+    if (!soundOn) return;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      var t0 = ctx.currentTime + (delay || 0);
+      var osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      if (glideTo)
+        osc.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.14, t0 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain); gain.connect(audioMaster);
+      osc.start(t0); osc.stop(t0 + dur + 0.05);
     } catch (e) {}
   }
-  function playSound(kind) {
-    if (kind === "correct") { beep(660, 0, 0.14); beep(880, 0.12, 0.2); }
-    else if (kind === "turn") { beep(523, 0, 0.14); beep(784, 0.13, 0.18); }
-    else if (kind === "reveal") beep(440, 0, 0.22);
-    else if (kind === "join") beep(587, 0, 0.1);
+  function noise(delay, dur, vol, filterFreq, filterType, sweepTo) {
+    if (!soundOn) return;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      if (!noiseBuffer) {
+        noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        var data = noiseBuffer.getChannelData(0);
+        for (var i = 0; i < data.length; i++)
+          data[i] = Math.random() * 2 - 1;
+      }
+      var t0 = ctx.currentTime + (delay || 0);
+      var src = ctx.createBufferSource();
+      src.buffer = noiseBuffer;
+      src.loop = true;
+      var filter = ctx.createBiquadFilter();
+      filter.type = filterType || "bandpass";
+      filter.frequency.setValueAtTime(filterFreq || 1200, t0);
+      if (sweepTo)
+        filter.frequency.exponentialRampToValueAtTime(sweepTo, t0 + dur);
+      filter.Q.value = 0.9;
+      var gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(filter); filter.connect(gain); gain.connect(audioMaster);
+      src.start(t0); src.stop(t0 + dur + 0.05);
+    } catch (e) {}
+  }
+  function notes(list, delay, step, dur, type, vol) {
+    list.forEach(function (freq, i) {
+      tone(freq, (delay || 0) + i * step, dur, type, vol);
+    });
+  }
+  function playSound(kind, opts) {
+    if (!soundOn) return;
+    opts = opts || {};
+    var d = opts.delay || 0;
+    var step = opts.step || 0;
+    if (kind === "tap") {
+      tone(620, d, 0.07, "triangle", 0.1, 880);
+    } else if (kind === "pop" || kind === "select" || kind === "color") {
+      var base = 520 * Math.pow(1.059, Math.min(step, 12));
+      tone(base, d, 0.09, "sine", 0.14, base * 1.5);
+      tone(base * 2, d + 0.03, 0.07, "triangle", 0.05);
+    } else if (kind === "back" || kind === "leave") {
+      tone(660, d, 0.1, "triangle", 0.1, 440);
+      tone(440, d + 0.07, 0.12, "triangle", 0.08, 330);
+    } else if (kind === "error") {
+      tone(196, d, 0.16, "sawtooth", 0.07, 185);
+      tone(147, d + 0.13, 0.22, "sawtooth", 0.07, 139);
+    } else if (kind === "create") {
+      notes([523, 659, 784, 1047], d, 0.09, 0.22, "triangle", 0.13);
+      noise(d, 0.25, 0.03, 5000, "highpass");
+    } else if (kind === "joinRoom") {
+      noise(d, 0.35, 0.06, 500, "bandpass", 2400);
+      notes([659, 880], d + 0.16, 0.11, 0.2, "triangle", 0.12);
+    } else if (kind === "join") {
+      notes([784, 1047], d, 0.1, 0.18, "sine", 0.13);
+      tone(1568, d + 0.1, 0.16, "sine", 0.05);
+    } else if (kind === "copy") {
+      notes([988, 1319], d, 0.09, 0.16, "sine", 0.12);
+    } else if (kind === "start") {
+      /* Empieza la partida: redoble y fanfarria de concurso. */
+      noise(d, 0.3, 0.07, 1800, "bandpass", 3200);
+      notes([392, 523, 659, 784], d + 0.08, 0.11, 0.3, "triangle", 0.15);
+      [523, 659, 784, 1047].forEach(function (f) {
+        tone(f, d + 0.52, 0.55, "triangle", 0.1);
+      });
+      noise(d + 0.52, 0.4, 0.04, 6000, "highpass");
+    } else if (kind === "roundStart") {
+      notes([523, 659, 784, 1047, 1319], d, 0.09, 0.28, "triangle", 0.14);
+      noise(d, 0.35, 0.04, 5000, "highpass");
+    } else if (kind === "turn") {
+      notes([659, 880, 1175], d, 0.09, 0.22, "triangle", 0.14);
+      tone(1760, d + 0.27, 0.25, "sine", 0.06);
+    } else if (kind === "nextTurn") {
+      notes([523, 659], d, 0.1, 0.18, "triangle", 0.1);
+    } else if (kind === "drawStart") {
+      noise(d, 0.22, 0.05, 2600, "bandpass", 1400);
+      notes([587, 880], d + 0.05, 0.1, 0.2, "triangle", 0.12);
+    } else if (kind === "pencil") {
+      noise(d, 0.14, 0.025, 3200, "bandpass", 2100);
+    } else if (kind === "fill") {
+      noise(d, 0.3, 0.07, 700, "lowpass", 240);
+      tone(392, d, 0.22, "sine", 0.1, 196);
+      tone(784, d + 0.12, 0.14, "sine", 0.06, 1047);
+    } else if (kind === "undo") {
+      noise(d, 0.18, 0.05, 2400, "bandpass", 700);
+      tone(740, d, 0.14, "triangle", 0.08, 494);
+    } else if (kind === "clear") {
+      noise(d, 0.4, 0.09, 900, "bandpass", 3800);
+      tone(880, d + 0.18, 0.18, "triangle", 0.08, 1320);
+    } else if (kind === "botShout") {
+      notes([1047, 1047, 1319], d, 0.11, 0.16, "square", 0.045);
+      tone(1568, d + 0.33, 0.25, "sine", 0.1);
+    } else if (kind === "correctPress") {
+      tone(1319, d, 0.3, "sine", 0.15);
+      tone(1976, d, 0.22, "sine", 0.06);
+      noise(d, 0.2, 0.03, 6000, "highpass");
+    } else if (kind === "suspense") {
+      tone(880, d, 0.18, "triangle", 0.1, 1175);
+      tone(1175, d + 0.16, 0.22, "triangle", 0.09, 1568);
+    } else if (kind === "correct") {
+      /* ¡Acertó!: fanfarria grande para toda la sala. */
+      notes([523, 659, 784, 1047], d, 0.1, 0.34, "triangle", 0.16);
+      [659, 784, 1047, 1319].forEach(function (f) {
+        tone(f, d + 0.42, 0.6, "triangle", 0.11);
+      });
+      noise(d + 0.42, 0.5, 0.05, 6500, "highpass");
+      notes([1568, 2093], d + 0.55, 0.12, 0.3, "sine", 0.07);
+    } else if (kind === "points") {
+      /* Sumar puntos: cascada de moneditas. */
+      notes([1319, 1568, 1760, 2093, 2349, 2637], d, 0.07, 0.18,
+        "sine", 0.11);
+      tone(3136, d + 0.46, 0.3, "sine", 0.07);
+    } else if (kind === "timeout" || kind === "reveal") {
+      notes([392, 370, 349, 311], d, 0.17, 0.3, "triangle", 0.11);
+      noise(d, 0.3, 0.03, 900, "lowpass", 300);
+    } else if (kind === "hint") {
+      tone(1568, d, 0.16, "sine", 0.08, 2093);
+      tone(2349, d + 0.07, 0.14, "sine", 0.045);
+    } else if (kind === "tick") {
+      tone(880 + step * 110, d, 0.07, "square", 0.035);
+    } else if (kind === "podium") {
+      notes([523, 659, 784, 1047, 784, 1047, 1319], d, 0.12, 0.34,
+        "triangle", 0.15);
+      [523, 659, 784, 1047].forEach(function (f) {
+        tone(f, d + 0.88, 0.8, "triangle", 0.1);
+      });
+      noise(d + 0.88, 0.6, 0.05, 6500, "highpass");
+    } else if (kind === "gallery") {
+      noise(d, 0.28, 0.045, 700, "bandpass", 2600);
+      tone(784, d + 0.1, 0.16, "sine", 0.09, 1047);
+      tone(1568, d + 0.2, 0.14, "sine", 0.04);
+    } else if (kind === "classification") {
+      notes([784, 1047, 1319], d, 0.11, 0.32, "triangle", 0.13);
+      noise(d, 0.4, 0.04, 6000, "highpass");
+    }
+  }
+  function resetSoundBaseline() {
+    soundPhase = null;
+    soundTurnId = null;
+    soundRound = null;
+    soundAwaiting = false;
+    soundConnectedHumans = null;
+    soundPatternTurn = null;
+    soundPatternLetters = 0;
+    lastTickKey = "";
+  }
+  /* Suena según el cambio de estado que acaba de llegar, igual en
+     el anfitrión y en cada invitado: empezar ronda, dibujar,
+     acertar, sumar puntos, fin de partida y entradas/salidas. */
+  function noteStateSounds() {
+    if (!state) return;
+    var connectedHumans = state.players.filter(function (p) {
+      return !p.isBot && p.connected;
+    }).length;
+    var patternLetters = (state.pattern || []).filter(function (c) {
+      return c !== "_" && c !== " ";
+    }).length;
+    if (soundPhase === null) {
+      soundPhase = state.phase;
+      soundTurnId = state.turnId;
+      soundRound = state.round;
+      soundAwaiting = !!state.awaitingWinner;
+      soundConnectedHumans = connectedHumans;
+      soundPatternTurn = state.turnId;
+      soundPatternLetters = patternLetters;
+      return;
+    }
+    if (soundConnectedHumans !== null &&
+        connectedHumans > soundConnectedHumans &&
+        state.phase !== "podium")
+      playSound("join");
+    else if (soundConnectedHumans !== null &&
+             connectedHumans < soundConnectedHumans)
+      playSound("leave");
+    if (state.phase !== soundPhase) {
+      if (state.phase === "choosing") {
+        if (soundPhase === "lobby" || soundPhase === "podium") {
+          playSound("start");
+          if (state.drawerId === me.id)
+            playSound("turn", { delay: 0.85 });
+        } else if (state.round > soundRound) {
+          playSound("roundStart");
+          if (state.drawerId === me.id)
+            playSound("turn", { delay: 0.55 });
+        } else {
+          playSound(state.drawerId === me.id ? "turn" : "nextTurn");
+        }
+      } else if (state.phase === "drawing") {
+        playSound("drawStart");
+      } else if (state.phase === "reveal") {
+        if (state.winnerId) {
+          playSound("correct");
+          playSound("points", { delay: 0.62 });
+        } else {
+          playSound("timeout");
+        }
+      } else if (state.phase === "podium") {
+        playSound("podium");
+      }
+    } else if (state.phase === "choosing" &&
+               state.turnId !== soundTurnId) {
+      playSound(state.drawerId === me.id ? "turn" : "nextTurn");
+    }
+    if (!soundAwaiting && state.awaitingWinner &&
+        state.drawerId !== me.id)
+      playSound("suspense");
+    if (soundAwaiting && !state.awaitingWinner &&
+        state.phase === "drawing" && state.drawerId !== me.id)
+      playSound("back");
+    if (state.phase === "drawing" &&
+        soundPatternTurn === state.turnId &&
+        patternLetters > soundPatternLetters)
+      playSound("hint");
+    soundPhase = state.phase;
+    soundTurnId = state.turnId;
+    soundRound = state.round;
+    soundAwaiting = !!state.awaitingWinner;
+    soundConnectedHumans = connectedHumans;
+    soundPatternTurn = state.turnId;
+    soundPatternLetters = patternLetters;
   }
 
   /* ---------- Avisos ---------- */
@@ -325,6 +587,9 @@
       pendingRemainingMs: host.pending ? host.pending.remainingMs : 0,
       revealWord: state.phase === "reveal" || state.phase === "podium"
         ? state.revealWord : "",
+      revealBase: state.phase === "reveal" ? state.revealBase || 0 : 0,
+      revealTimeBonus: state.phase === "reveal"
+        ? state.revealTimeBonus || 0 : 0,
       turnId: host.turnId,
       timeLeft: host.pending ? host.pending.remainingMs / 1000
         : Math.max(0, (host.phaseEndsAt - Date.now()) / 1000),
@@ -368,9 +633,15 @@
               pattern: [], wordLength: 0, difficulty: null, basePoints: 0,
               winnerId: null, awaitingWinner: false, pendingPoints: 0,
               pendingBase: 0, pendingTimeBonus: 0, pendingRemainingMs: 0,
-              revealWord: "", phaseDuration: 0, turnId: 0 };
+              revealWord: "", revealBase: 0, revealTimeBonus: 0,
+              phaseDuration: 0, turnId: 0 };
     myPrivate = {};
     resetGallery();
+    resetSoundBaseline();
+    soundPhase = "lobby";
+    soundTurnId = 0;
+    soundRound = 1;
+    soundConnectedHumans = 1;
     prevPhase = null;
     board.reset();
     transport = net.createTransport({
@@ -469,6 +740,7 @@
 
   function startGame(firstDrawerId) {
     if (state.players.length < 2) {
+      playSound("error");
       toast("Hace falta al menos otra persona o un bot para empezar");
       return;
     }
@@ -515,6 +787,8 @@
     state.basePoints = 0;
     state.winnerId = null;
     state.revealWord = "";
+    state.revealBase = 0;
+    state.revealTimeBonus = 0;
     host.word = "";
     host.pending = null;
     host.correctShout = null;
@@ -532,9 +806,6 @@
     if (!d.isBot && d.id !== me.id && transport)
       transport.sendTo(d.id, { t: "choices", choices: host.choices,
           tiers: host.choiceTiers, turnId: host.turnId });
-    if (d.id === me.id) playSound("turn");
-    else if (!d.isBot && transport)
-      transport.sendTo(d.id, { t: "sound", kind: "turn" });
     broadcastState();
   }
 
@@ -610,17 +881,14 @@
         (!guesser.connected && !guesser.isBot)) return false;
     guesser.guessed = true;
     state.winnerId = guesser.id;
+    state.revealBase = score.base;
+    state.revealTimeBonus = score.timeBonus;
     guesser.score += score.points;
     guesser.delta += score.points;
     d.score += score.points;
     d.delta += score.points;
     host.pending = null;
     host.correctShout = null;
-    [guesser, d].forEach(function (p) {
-      if (p.id === me.id) playSound("correct");
-      else if (!p.isBot && transport)
-        transport.sendTo(p.id, { t: "sound", kind: "correct" });
-    });
     endTurn();
     return true;
   }
@@ -669,7 +937,6 @@
     state.revealWord = host.word;
     state.pattern = host.word.split("");
     host.phaseEndsAt = Date.now() + REVEAL_SECONDS * 1000;
-    playSound("reveal");
     broadcastState();
   }
 
@@ -719,7 +986,7 @@
     host.correctShout = { botId: bot.id, nextRepeatAt: Date.now() + 9000 };
     if (d && d.id === me.id) {
       correctAttention = true;
-      playSound("join");
+      playSound("botShout");
       toast(bot.name + " lo ha adivinado: pulsa «¡Acertó!»");
       render();
     } else if (d && transport) {
@@ -964,7 +1231,6 @@
                  score: 0, delta: 0,
                  isBot: false, connected: true, guessed: false };
       state.players.push(player);
-      playSound("join");
     }
     player.name = name;
     player.color = color;
@@ -1010,9 +1276,11 @@
               difficulty: null, basePoints: 0, winnerId: null,
               awaitingWinner: false, pendingPoints: 0, pendingBase: 0,
               pendingTimeBonus: 0, pendingRemainingMs: 0,
-              revealWord: "", phaseDuration: 0, turnId: 0 };
+              revealWord: "", revealBase: 0, revealTimeBonus: 0,
+              phaseDuration: 0, turnId: 0 };
     myPrivate = {};
     resetGallery();
+    resetSoundBaseline();
     prevPhase = null;
     board.reset();
     showScreen("lobby");
@@ -1062,6 +1330,7 @@
     if (msg.t === "reject") { leaveToHome(msg.reason || "No has podido entrar."); return; }
     if (msg.t === "welcome") {
       if (joinRoom.markWelcomed) joinRoom.markWelcomed();
+      resetSoundBaseline();
       applyState(msg.state);
       var welcomeGallery = sanitizeGallery(msg.gallery);
       if (welcomeGallery && welcomeGallery.length >= gallery.length)
@@ -1099,7 +1368,7 @@
     }
     if (msg.t === "botSaid") {
       correctAttention = true;
-      playSound("join");
+      playSound("botShout");
       toast(msg.name + " lo ha adivinado: pulsa «¡Acertó!»");
       render();
       return;
@@ -1161,6 +1430,11 @@
 
   /* ---------- Acciones del jugador local ---------- */
   function sendDrawAction(action) {
+    if (action.k === "f") playSound("fill");
+    else if (action.k === "s" && action.id !== lastStrokeSoundId) {
+      lastStrokeSoundId = action.id;
+      playSound("pencil");
+    }
     if (role === "host") {
       if (transport)
         transport.publishPublic({ t: "draw", from: me.id, action: action });
@@ -1170,6 +1444,7 @@
   }
   function requestUndo() {
     if (!state || state.drawerId !== me.id || state.phase !== "drawing") return;
+    playSound("undo");
     if (role === "host") {
       board.popLast();
       if (transport) transport.publishPublic({ t: "undo", from: me.id });
@@ -1177,6 +1452,7 @@
   }
   function requestClear() {
     if (!state || state.drawerId !== me.id || state.phase !== "drawing") return;
+    playSound("clear");
     if (role === "host") {
       var action = { k: "clear" };
       board.addAction(action);
@@ -1275,11 +1551,14 @@
     myPrivate = {};
     correctAttention = false;
     resetGallery();
+    resetSoundBaseline();
+    $("screen-game").classList.remove("gallery-mode");
     prevPhase = null;
     $("correct-modal").hidden = true;
     lastTurnId = -1;
     showScreen("home");
     if (message) {
+      playSound("error");
       var err = $("home-error");
       err.textContent = message;
       err.hidden = false;
@@ -1293,12 +1572,13 @@
     gallery = [];
     galleryCapturedTurn = -1;
     galleryOpen = false;
-    galleryPlaying = false;
     galleryIndex = 0;
     galleryShownAtPodium = false;
+    galleryAutoIntro = false;
     clearTimeout(galleryTimer); galleryTimer = null;
     clearTimeout(galleryCaptureTimer); galleryCaptureTimer = null;
-    $("gallery-bar").hidden = true;
+    $("gallery-caption").hidden = true;
+    $("screen-game").classList.remove("gallery-mode");
   }
 
   /* Al revelarse la palabra, cada dispositivo guarda el dibujo del
@@ -1417,19 +1697,22 @@
     }).filter(Boolean);
   }
 
+  /* El pase final pasa solo, dibujo a dibujo: no hay botones ni
+     gestos para adelantar o retroceder. Al terminar, clasificación. */
   function openGallery() {
     if (!gallery.length || !state || state.phase !== "podium") return;
     galleryOpen = true;
     galleryShownAtPodium = true;
     galleryIndex = 0;
-    galleryPlaying = true;
     showGalleryItem();
     render();
   }
   function closeGallery() {
+    if (!galleryOpen) return;
     galleryOpen = false;
-    galleryPlaying = false;
+    galleryAutoIntro = false;
     clearTimeout(galleryTimer); galleryTimer = null;
+    playSound("classification");
     if (state) render();
   }
   function showGalleryItem() {
@@ -1437,58 +1720,27 @@
     if (!item) return;
     board.setActions(item.actions);
     $("gallery-word").textContent = item.word;
-    $("gallery-meta").innerHTML =
-      avatarHtml({ name: item.drawerName, color: item.drawerColor,
-                   face: item.drawerFace }) +
-      "<span>Dibujado por " + escapeHtml(item.drawerName) +
-      " · Ronda " + escapeHtml(String(item.round)) +
-      (item.winnerName
-        ? " · lo adivinó " + escapeHtml(item.winnerName)
-        : " · nadie lo adivinó") + "</span>";
-    $("gallery-count").textContent =
-      (galleryIndex + 1) + " de " + gallery.length;
-    $("gallery-progress-fill").style.width =
-      ((galleryIndex + 1) / gallery.length * 100) + "%";
-    syncGalleryPlayBtn();
+    $("gallery-drawer").textContent = item.drawerName;
+    $("gallery-caption").hidden = false;
+    /* Cada dibujo entra con su saltito y su sonido. */
+    [$("canvas-wrap"), $("gallery-caption")].forEach(function (el) {
+      el.classList.remove("gallery-swap");
+      void el.offsetWidth;
+      el.classList.add("gallery-swap");
+    });
+    playSound("gallery",
+      galleryAutoIntro && galleryIndex === 0 ? { delay: 0.55 } : null);
+    galleryAutoIntro = false;
     scheduleGalleryAdvance();
   }
   function scheduleGalleryAdvance() {
     clearTimeout(galleryTimer); galleryTimer = null;
-    if (!galleryOpen || !galleryPlaying) return;
+    if (!galleryOpen) return;
     galleryTimer = setTimeout(function () {
       if (!galleryOpen) return;
       if (galleryIndex >= gallery.length - 1) closeGallery();
       else { galleryIndex++; showGalleryItem(); }
     }, GALLERY_SECONDS * 1000);
-  }
-  /* Al avanzar a mano, el pase se pausa para mirar con calma. */
-  function stepGallery(dir) {
-    if (!galleryOpen) return;
-    if (dir > 0 && galleryIndex >= gallery.length - 1) {
-      closeGallery();
-      return;
-    }
-    galleryPlaying = false;
-    galleryIndex = Math.max(0,
-      Math.min(gallery.length - 1, galleryIndex + dir));
-    showGalleryItem();
-  }
-  function toggleGalleryPlay() {
-    if (!galleryOpen) return;
-    if (galleryPlaying) galleryPlaying = false;
-    else {
-      if (galleryIndex >= gallery.length - 1) galleryIndex = 0;
-      galleryPlaying = true;
-    }
-    showGalleryItem();
-  }
-  function syncGalleryPlayBtn() {
-    var btn = $("gallery-play");
-    btn.querySelector(".icon-pause").hidden = !galleryPlaying;
-    btn.querySelector(".icon-play").hidden = galleryPlaying;
-    btn.setAttribute("aria-pressed", String(!galleryPlaying));
-    btn.setAttribute("aria-label", galleryPlaying
-      ? "Pausar el pase de dibujos" : "Reanudar el pase de dibujos");
   }
 
   /* ============================================================
@@ -1510,13 +1762,16 @@
 
   function render() {
     if (!state) return;
+    noteStateSounds();
     if (state.phase !== prevPhase) {
       if (state.phase === "podium") galleryShownAtPodium = false;
       if (prevPhase === "podium" && state.phase !== "podium") {
         /* Otra partida o de vuelta a la sala: se cierra el pase. */
         galleryOpen = false;
-        galleryPlaying = false;
+        galleryAutoIntro = false;
         clearTimeout(galleryTimer); galleryTimer = null;
+        $("gallery-caption").hidden = true;
+        $("screen-game").classList.remove("gallery-mode");
       }
       prevPhase = state.phase;
     }
@@ -1598,17 +1853,14 @@
         '<span class="p-score">' + p.score + "</span></li>";
     }).join("");
 
-    /* Palabra / huecos */
+    /* Palabra / huecos. Arriba no va la pista de dificultad ni
+       puntos: solo la palabra o sus huecos. */
     var wordEl = $("word-display"), hintEl = $("word-hint");
     if (state.phase === "drawing" || state.phase === "choosing") {
-      var diff = state.difficulty !== null && state.difficulty !== undefined
-        ? DIFFICULTIES[state.difficulty] : null;
       if (iDraw && myPrivate.word) {
         wordEl.textContent = myPrivate.word;
         wordEl.className = "word-display is-word";
-        hintEl.textContent = diff
-          ? diff.label + " · " + state.basePoints + " puntos"
-          : "Sin escribir letras";
+        hintEl.textContent = "";
       } else if (state.phase === "drawing") {
         wordEl.textContent = (state.pattern || []).map(function (c) {
           return c === " " ? " " : c;
@@ -1617,9 +1869,7 @@
         hintEl.textContent = state.awaitingWinner
           ? (d ? d.name : "Quien dibuja") +
             " está marcando quién ha acertado…"
-          : diff
-            ? diff.label + " · " + state.basePoints + " puntos"
-            : state.wordLength + " letras";
+          : "";
       } else {
         wordEl.textContent = iDraw ? "Tu turno" : "…";
         wordEl.className = "word-display";
@@ -1669,22 +1919,33 @@
       $("reveal-word").textContent = state.revealWord || "";
       var scorers = state.players.filter(function (p) { return p.delta > 0; })
         .sort(function (a, b) { return b.delta - a.delta; });
+      var breakdown = (state.revealBase || 0) + " de la palabra + " +
+        (state.revealTimeBonus || 0) + " de tiempo";
       $("reveal-scores").innerHTML = scorers.length
-        ? scorers.map(function (p) {
-            return "<li>" + avatarHtml(p) + '<span class="p-name">' +
-              escapeHtml(p.name) + '</span><span class="p-delta">+' +
+        ? scorers.map(function (p, i) {
+            return '<li style="animation-delay:' + (i * 0.14) + 's">' +
+              avatarHtml(p) +
+              '<span class="score-main"><span class="p-name">' +
+              escapeHtml(p.name) +
+              '</span><span class="score-breakdown">' + breakdown +
+              '</span></span><span class="p-delta">+' +
               p.delta + "</span></li>";
           }).join("")
         : '<li><span class="p-name">Nadie ha sumado en este turno</span></li>';
     }
 
     var showPodium = state.phase === "podium";
-    /* Al acabar, primero pasan todos los dibujos; la clasificación
-       espera detrás y se puede volver a ver el pase desde ella. */
-    if (showPodium && gallery.length && !galleryShownAtPodium && !galleryOpen)
+    /* Al acabar, primero pasan solos todos los dibujos; la
+       clasificación espera detrás y se puede volver a ver el pase
+       desde ella, también sin poder adelantarlo. */
+    if (showPodium && gallery.length && !galleryShownAtPodium && !galleryOpen) {
+      galleryAutoIntro = true;
       openGallery();
+    }
+    var galleryActive = showPodium && galleryOpen;
+    $("screen-game").classList.toggle("gallery-mode", galleryActive);
     $("overlay-podium").hidden = !showPodium || galleryOpen;
-    $("gallery-bar").hidden = !(showPodium && galleryOpen);
+    $("gallery-caption").hidden = !galleryActive;
     if (showPodium) {
       $("btn-gallery-open").hidden = !gallery.length;
       $("podium").innerHTML = sorted.map(function (p, i) {
@@ -1736,6 +1997,15 @@
     fill.style.width = (state.phase === "podium" ? 100
       : Math.min(100, left / total * 100)) + "%";
     fill.classList.toggle("urgent", urgent);
+    /* Cuenta atrás sonora en los últimos cinco segundos. */
+    if (!state.awaitingWinner && secs >= 1 && secs <= 5 &&
+        (state.phase === "drawing" || state.phase === "choosing")) {
+      var tickKey = state.turnId + ":" + state.phase + ":" + secs;
+      if (tickKey !== lastTickKey) {
+        lastTickKey = tickKey;
+        playSound("tick", { step: 5 - secs });
+      }
+    }
   }
   setInterval(updateTimer, 200);
 
@@ -1763,6 +2033,48 @@
     me.name = name || "Jugador";
     return me.name;
   }
+
+  /* El primer toque despierta el audio (iOS) y cada botón suena.
+     Los que ya disparan su propio sonido de fase o de acción se
+     saltan aquí para no sonar dos veces. */
+  document.addEventListener("pointerdown", function () {
+    if (soundOn) ensureAudio();
+  }, { passive: true });
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target.closest ? ev.target.closest("button") : null;
+    if (!btn || btn.disabled) return;
+    var id = btn.id;
+    var silent = ["btn-bots", "btn-join", "btn-copy-code", "btn-start",
+      "btn-again", "btn-gallery-open", "btn-sound",
+      "tool-undo", "tool-clear"];
+    if (silent.indexOf(id) >= 0) return;
+    if (btn.closest("#word-choices") || btn.closest("#correct-list"))
+      return;
+    if (id === "btn-create") playSound("create");
+    else if (id === "btn-correct") playSound("correctPress");
+    else if (id === "btn-bot-plus") playSound("pop");
+    else if (id === "btn-bot-minus" || id === "btn-leave-lobby" ||
+             id === "btn-leave-game" || id === "btn-to-lobby" ||
+             id === "btn-face-close" || id === "btn-help-close" ||
+             id === "btn-correct-cancel")
+      playSound("back");
+    else if (btn.closest("#face-picker"))
+      playSound("select", {
+        step: Array.prototype.indexOf.call(btn.parentNode.children, btn)
+      });
+    else if (btn.closest("#palette"))
+      playSound("color", {
+        step: Array.prototype.indexOf.call(btn.parentNode.children, btn)
+      });
+    else if (btn.closest(".sizes") || btn.closest(".segmented"))
+      playSound("select", {
+        step: Array.prototype.indexOf.call(btn.parentNode.children, btn)
+      });
+    else if (id === "tool-brush" || id === "tool-fill" ||
+             id === "tool-eraser" || id === "avatar-btn")
+      playSound("pop");
+    else playSound("tap");
+  });
 
   /* Cara loca del avatar */
   var picker = $("face-picker");
@@ -1799,7 +2111,7 @@
   $("avatar-btn").addEventListener("click", openFacePicker);
   $("btn-face-close").addEventListener("click", closeFacePicker);
   $("face-modal").addEventListener("click", function (ev) {
-    if (ev.target === $("face-modal")) closeFacePicker();
+    if (ev.target === $("face-modal")) { playSound("back"); closeFacePicker(); }
   });
   function updateAvatarPreview() {
     var preview = $("avatar-preview");
@@ -1822,11 +2134,13 @@
     readName();
     var code = net.normalizeCode($("code-input").value);
     if (!net.isValidCode(code)) {
+      playSound("error");
       var err = $("home-error");
       err.textContent = "Ese código no tiene el formato correcto: son 5 letras y números.";
       err.hidden = false;
       return;
     }
+    playSound("joinRoom");
     $("home-error").hidden = true;
     joinRoom(code);
   });
@@ -1836,7 +2150,7 @@
 
   $("btn-copy-code").addEventListener("click", function () {
     var text = net.formatCode(roomCode);
-    function done() { toast("Código copiado: " + text); }
+    function done() { playSound("copy"); toast("Código copiado: " + text); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () {
         fallbackCopy(text); done();
@@ -1883,23 +2197,6 @@
     startGame(null);
   });
   $("btn-gallery-open").addEventListener("click", openGallery);
-  $("btn-gallery-close").addEventListener("click", closeGallery);
-  $("gallery-prev").addEventListener("click", function () { stepGallery(-1); });
-  $("gallery-next").addEventListener("click", function () { stepGallery(1); });
-  $("gallery-play").addEventListener("click", toggleGalleryPlay);
-  /* Deslizar sobre el cuadro también pasa los dibujos. */
-  var galleryTouchX = null;
-  $("canvas").addEventListener("touchstart", function (ev) {
-    if (galleryOpen && ev.touches.length === 1)
-      galleryTouchX = ev.touches[0].clientX;
-  }, { passive: true });
-  $("canvas").addEventListener("touchend", function (ev) {
-    if (!galleryOpen || galleryTouchX === null) return;
-    var dx = ev.changedTouches[0].clientX - galleryTouchX;
-    galleryTouchX = null;
-    if (dx <= -40) stepGallery(1);
-    else if (dx >= 40) stepGallery(-1);
-  }, { passive: true });
   $("btn-again").addEventListener("click", function () {
     if (role === "host") startGame(null);
   });
@@ -1923,7 +2220,10 @@
   });
   $("btn-correct-cancel").addEventListener("click", cancelCorrectPicker);
   $("correct-modal").addEventListener("click", function (ev) {
-    if (ev.target === $("correct-modal")) cancelCorrectPicker();
+    if (ev.target === $("correct-modal")) {
+      playSound("back");
+      cancelCorrectPicker();
+    }
   });
 
   /* Herramientas de dibujo */
@@ -1972,6 +2272,7 @@
     $("btn-sound").setAttribute("aria-pressed", String(!soundOn));
     $("btn-sound").setAttribute("aria-label",
       soundOn ? "Silenciar sonidos" : "Activar sonidos");
+    if (soundOn) playSound("select");
   });
   function openHelp() { $("help-modal").hidden = false; }
   function closeHelp() { $("help-modal").hidden = true; }
@@ -1979,11 +2280,9 @@
   $("btn-help-game").addEventListener("click", openHelp);
   $("btn-help-close").addEventListener("click", closeHelp);
   $("help-modal").addEventListener("click", function (ev) {
-    if (ev.target === $("help-modal")) closeHelp();
+    if (ev.target === $("help-modal")) { playSound("back"); closeHelp(); }
   });
   document.addEventListener("keydown", function (ev) {
-    if (galleryOpen && ev.key === "ArrowRight") { stepGallery(1); return; }
-    if (galleryOpen && ev.key === "ArrowLeft") { stepGallery(-1); return; }
     if (ev.key !== "Escape") return;
     closeFacePicker();
     closeHelp();

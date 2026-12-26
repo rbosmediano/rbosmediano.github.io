@@ -14,9 +14,14 @@
 - `assets/js/app.js` — motor de partida (el anfitrión manda): se adivina
   en voz alta y solo quien dibuja marca «¡Acertó!» y elige el nombre;
   sin panel de mensajes: los bots aciertan sin mostrar intentos.
-  Al acabar la partida pasan todos los dibujos con su palabra y quién
-  los dibujó, antes de la clasificación. Avatar con caras locas en
-  SVG. Interfaz y sonidos.
+  Al acabar la partida pasan solos todos los dibujos con marco
+  dorado, la palabra en azul y el nombre de quien los dibujó en
+  negro, sin poder adelantarlos ni retrocederlos, antes de la
+  clasificación. En el acierto se ve el desglose de puntos (palabra
+  + tiempo) y arriba no se enseña la dificultad ni los puntos.
+  Avatar con caras locas en SVG. Interfaz y sonidos sintetizados
+  para cada acción: empezar ronda, acertar, sumar puntos, botones,
+  herramientas y pase final.
 
 Sin módulos ES: scripts clásicos cargados en orden bajo el espacio de nombres
 `window.Drawtonary`, porque el alojamiento no sirve módulos locales.

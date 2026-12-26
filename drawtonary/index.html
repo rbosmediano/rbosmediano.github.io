@@ -77,7 +77,7 @@
           <p id="home-error" class="error" role="alert" hidden></p>
 
           <button id="btn-help-home" class="link-btn" type="button">Cómo se juega</button>
-          <p class="version">v2.8.0</p>
+          <p class="version">v2.9.0</p>
         </div>
       </div>
     </main>
@@ -202,27 +202,14 @@
               <p id="podium-wait" class="muted-dark small" hidden>El anfitrión decide si se juega otra.</p>
             </div>
 
-            <div id="gallery-bar" class="gallery-bar" hidden>
-              <div class="gallery-caption">
-                <span id="gallery-word" class="gallery-word"></span>
-                <span id="gallery-meta" class="gallery-meta"></span>
-              </div>
-              <div class="gallery-controls">
-                <button id="gallery-prev" class="gallery-nav" type="button" aria-label="Dibujo anterior">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5L8 12l6.5 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-                <span id="gallery-count" class="gallery-count"></span>
-                <button id="gallery-next" class="gallery-nav" type="button" aria-label="Dibujo siguiente">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5L16 12l-6.5 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-                <button id="gallery-play" class="gallery-nav" type="button" aria-label="Pausar el pase de dibujos" aria-pressed="false">
-                  <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>
-                  <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-                </button>
-                <button id="btn-gallery-close" class="btn btn-accent btn-small" type="button">Clasificación</button>
-              </div>
-              <div class="gallery-progress" aria-hidden="true"><div id="gallery-progress-fill" class="gallery-progress-fill"></div></div>
-            </div>
+          </div>
+
+          <!-- Pase final: pasa solo, sin botones para adelantar ni
+               retroceder. Dibujo centrado con marco dorado, palabra
+               en azul y nombre de quien lo dibujó en negro. -->
+          <div id="gallery-caption" class="gallery-caption" hidden aria-live="polite">
+            <span id="gallery-word" class="gallery-word"></span>
+            <span id="gallery-drawer" class="gallery-drawer"></span>
           </div>
 
           <div id="action-bar" class="action-bar" hidden>
@@ -271,7 +258,7 @@
           <li>Quien acierta y quien dibuja ganan <strong>los puntos de la palabra, más un extra por el tiempo que quede</strong>.</li>
           <li>Con bots: si un bot lo adivina, quien dibuja recibe un aviso y lo marca con «¡Acertó!». Si dibuja un bot, acierta el primer bot que lo diga.</li>
           <li>Sala de hasta 13 personas con un código. Quien la crea deja la página abierta.</li>
-          <li>Al acabar la partida pasan <strong>todos los dibujos</strong>, con su palabra y quién los dibujó.</li>
+          <li>Al acabar la partida pasan solos <strong>todos los dibujos</strong>, uno a uno con su marco dorado, la palabra y quién los dibujó. Después sale la clasificación.</li>
         </ol>
         <button id="btn-help-close" class="btn btn-accent btn-big" type="button">Entendido</button>
       </div>
