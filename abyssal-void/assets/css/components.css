@@ -1109,3 +1109,164 @@ button.reward-line.void{width:100%;font-family:inherit}
 .achievement-bar i{display:block;height:100%;border-radius:99px;
   background:linear-gradient(90deg,#f59e0b,#fde68a)}
 .achievement-count{flex:0 0 auto;font-weight:800;color:#e2e8f0;font-size:14px;white-space:nowrap}
+
+/* ---------- v0.16.0: fuera el envoltorio genérico (ANTI UI SLOP) ----------
+   La identidad es el agujero negro: negro del Vacío, ámbar del disco
+   de acreción para la acción principal, cian para la Última Luz y
+   magenta/rojo para el peligro. Sin degradado azul→morado en botones
+   ni pestañas, sin cristal con blur, sin brillos de colores y sin
+   pastillas para todo: superficies planas y opacas, radios cortos y
+   el menú viviendo sobre la arena en vez de taparla con una tarjeta. */
+
+/* Botones planos; la acción principal es ámbar sólido, como el disco. */
+.btn{background:#141a3d;border-color:rgba(148,163,199,.38);border-radius:10px;
+  box-shadow:none}
+.btn:hover{filter:none;border-color:var(--cyan-soft)}
+.btn-primary{background:var(--amber);color:#241703;border-color:#fde68a;
+  box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.btn-primary:hover{border-color:#fff7ed;background:#fcd34d}
+.btn-danger{background:#be123c;border-color:#fda4af}
+.btn-ghost{background:transparent}
+.weekly-menu-btn{background:#2a1650;border-color:rgba(192,132,252,.75);
+  box-shadow:none;color:#f3e8ff}
+.endless-btn{background:#2a1650;box-shadow:none}
+.floating-back{border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.continue-summary{color:#5b3a05}
+.btn-ico{width:20px;height:20px;flex:0 0 auto;vertical-align:-4px}
+.mode-actions .mode-btn{display:inline-flex;align-items:center;
+  justify-content:center;gap:8px}
+
+/* Pestañas: activa marcada con ámbar, sin degradado ni forma de pastilla. */
+.pause-tab,.shop-tab,.skills-filter,.bestiary-tab{border-radius:10px;
+  background:var(--surface);border-color:rgba(148,163,199,.3)}
+.pause-tab.active,.shop-tab.active,.skills-filter.active,.bestiary-tab.active{
+  background:#1c2450;color:#fde68a;border-color:var(--amber)}
+#shopScreen .reset-tree-btn{border-radius:10px;background:var(--surface)}
+
+/* Menú sobre la escena: monedas y Errante como líneas quietas entre
+   dos reglas, no como cuatro pastillas compitiendo con Descender. */
+.menu-panel h1{text-shadow:0 2px 18px rgba(0,0,0,.65)}
+.menu-meta{gap:0 18px;border-top:1px solid rgba(148,163,199,.28);
+  border-bottom:1px solid rgba(148,163,199,.28);padding:2px 0}
+.menu-meta .meta-pill{background:transparent;border:none;border-radius:0;
+  padding:6px 2px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.menu-meta .second-light-pill{background:transparent;box-shadow:none}
+.menu-meta .second-light-pill.ready{color:#fff7ed;text-decoration:underline;
+  text-underline-offset:4px}
+.menu-grid .btn{display:flex;align-items:center;gap:10px;text-align:left;
+  justify-content:flex-start;padding-left:16px;padding-right:12px;
+  background:rgba(10,13,34,.9)}
+.menu-grid .btn .btn-ico{color:var(--cyan-soft)}
+.menu-grid .menu-wide-btn .btn-ico{color:var(--amber)}
+.menu-stats{text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.version-pill{background:transparent;border:none;border-radius:0;
+  text-decoration:underline;text-underline-offset:4px;min-height:36px;
+  text-shadow:0 1px 6px rgba(0,0,0,.8)}
+
+/* Contadores de moneda en cabeceras: chip plano y corto. */
+.meta-pill{border-radius:8px;background:var(--surface)}
+.void-pill{background:#241243}
+.wanderer-pill{background:#2a1c05}
+.second-light-pill{background:#2a1c05}
+.second-light-pill.ready{box-shadow:none;border-color:#fde68a}
+
+/* Barras de un solo color: vida, Nvl y jefe se leen por su color. */
+.hp-bar>div{background:#10b981}
+.hp-bar.low>div{background:#f43f5e}
+.xp-bar>div{background:var(--cyan)}
+#bossProgressFill{background:#8b5cf6;box-shadow:none}
+#bossProgress.is-mini #bossProgressFill{background:#f59e0b;box-shadow:none}
+#bossProgress.is-boss #bossProgressFill{background:#f43f5e}
+#bossProgress.phase-2 #bossProgressFill{background:#f59e0b}
+#bossProgress.phase-3 #bossProgressFill{background:#e11d48}
+#encounterTimelineFill{background:#8b5cf6}
+.encounter-role,#bossProgressTime{border-radius:6px}
+.mastery-bar i{background:var(--amber)}
+.achievement-bar i{background:var(--amber)}
+
+/* Filas y tarjetas: superficie plana, sin barra de acento a la
+   izquierda ni degradados; el estado lo marca el borde entero. */
+.world-card,.boss-row,.char-card,.relic-card,.diary-entry,.bestiary-card,
+.skill-card,.how-item,.shop-item,.sink-row,.achievement-card,
+.mastery-head,.mastery-mark,.mastery-tier,.changelog-entry,
+.pause-stat,.pause-build-square,.build-square,.end-stats div,
+.reward-line,.victory-next,.weekly-card,.shop-hero,.end-code,
+.build-code-viewer,.difficulty-option,.second-light-balance span{
+  background:var(--surface);border-radius:12px;box-shadow:none}
+.world-card{border-color:rgba(148,163,199,.3)}
+.world-card:not(.locked){border-color:var(--accent)}
+.boss-row.available,.char-card.selected,.relic-card.owned{box-shadow:none}
+.boss-row.final{background:#241118}
+.skill-card.is-fusion{background:#241a08}
+.skill-card.is-synergy{background:#221240}
+.weekly-card{background:#1d1238}
+.shop-hero{background:var(--surface)}
+.achievement-card.done{background:#241a08}
+.difficulty-option.diff-nightmare{background:#2a0e1a}
+.difficulty-option.diff-endless{background:#221240}
+.difficulty-option.cleared{box-shadow:none;border-color:rgba(52,211,153,.7)}
+#treeDetail{background:var(--surface);box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.tree-node.owned{background:#0a2e22}
+.tree-node{border-radius:12px}
+.tree-node.available{box-shadow:none;animation:none}
+.tree-node.selected{box-shadow:0 10px 26px rgba(0,0,0,.5)}
+
+/* Discos de icono planos en vez de esferas con degradado radial. */
+.card-icon,.skill-icon,.tree-detail-icon,.pause-detail-icon,
+.difficulty-icon,.difficulty-art,.sink-icon,.mastery-badge,.shop-icon{
+  background:var(--surface-2);box-shadow:none}
+.relic-icon,.second-light-modal-icon{background:#2a1c05;box-shadow:none}
+.relic-modal-icon{background:#3a2403;box-shadow:none}
+.relic-panel{box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.pause-detail-card{background:var(--panel);border-radius:14px}
+
+/* Cartas de nivel: el grado tiñe la carta entera, sin brillo de color. */
+.upgrade-card{background:#141a3d;border-radius:14px;
+  box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.upgrade-card.fusion-card{background:#241a08;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.upgrade-card.fusion-card .card-icon{box-shadow:none}
+.upgrade-card.grade-rare{background:#082f49;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.upgrade-card.grade-epic{background:#2e1065;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.upgrade-card.grade-golden{background:#451a03;box-shadow:0 14px 36px rgba(0,0,0,.55)}
+.upgrade-card.grade-rare .card-icon,.upgrade-card.grade-epic .card-icon,
+.upgrade-card.grade-golden .card-icon{box-shadow:none}
+.upgrade-card.synergy-card{box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.pause-build-square.is-synergy,.build-square.is-synergy{box-shadow:none}
+.pause-build-square.grade-rare,.build-square.grade-rare,
+.pause-build-square.grade-epic,.build-square.grade-epic,
+.pause-build-square.grade-golden,.build-square.grade-golden{box-shadow:none}
+
+/* Etiquetas con información real, sin forma de pastilla. */
+.rec-tag,.synergy-tag,.card-badge,.grade-tag,.weekly-mod,
+.weekly-milestone,.tree-branch-title{border-radius:6px}
+.grade-badge.grade-golden,.grade-tag.grade-golden{background:var(--amber)}
+
+/* HUD y controles táctiles planos. */
+#killCount{border-radius:10px;background:rgba(5,7,22,.88);
+  border-color:rgba(244,114,182,.45);text-shadow:none;gap:6px}
+#killCount .btn-ico{width:16px;height:16px;color:#f9a8d4}
+#pauseBtn{border-radius:10px;background:rgba(5,7,22,.88)}
+#pauseBtn .pause-bars{filter:none}
+.second-light-hud{background:#2a1c05;box-shadow:none}
+.second-light-hud .btn-ico{width:18px;height:18px;color:#fde68a}
+#joystick{background:rgba(5,7,22,.35)}
+#joyKnob{background:var(--cyan);box-shadow:none}
+#dashBtn{background:#9d174d;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#dashBtn .dash-icon{display:flex}
+#dashBtn .dash-icon .btn-ico{width:30px;height:30px}
+#dashCooldown{background:rgba(34,211,238,.55);box-shadow:none}
+#dashBtn.dashing{box-shadow:0 0 0 3px rgba(103,232,249,.45)}
+#dashBtn.ready{animation:none}
+#toast,#pickupToast{border-radius:12px;background:rgba(5,7,22,.94)}
+.currency-icon,.currency-icon.void,.end-fragments,.end-void{text-shadow:none}
+
+/* Velo localizado: el Errante animado pasa tras el menú sin tapar
+   las monedas; la escena sigue visible alrededor. */
+.menu-meta{background:rgba(4,6,20,.58);border-radius:10px;
+  padding-left:10px;padding-right:10px}
+.menu-meta .btn-ico{width:17px;height:17px;vertical-align:-3px}
+.mode-actions .mode-btn{font-size:16px}
+
+.lock-ico{width:15px;height:15px;vertical-align:-2px}
+.shop-char-lock .lock-ico{width:11px;height:11px}
+.relic-icon .lock-ico{width:24px;height:24px;color:var(--muted)}

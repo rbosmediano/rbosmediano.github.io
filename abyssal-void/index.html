@@ -27,8 +27,8 @@
         <div class="bar xp-bar" title="Recoge gemas para subir tu Nvl y elegir carta 1 de 3"><div id="xpFill"></div><span id="xpText">Nvl 1</span></div>
       </div>
       <div class="hud-right">
-        <div id="secondLightHud" class="second-light-hud hidden" title="Segunda Luz lista">☀</div>
-        <div id="killCount" title="Enemigos derrotados">☠ 0</div>
+        <div id="secondLightHud" class="second-light-hud hidden" title="Segunda Luz lista"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg></div>
+        <div id="killCount" title="Enemigos derrotados"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a8 8 0 0 0-8 8c0 2.9 1.6 5 4 6.2V20a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.8c2.4-1.2 4-3.3 4-6.2a8 8 0 0 0-8-8z"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M10 21v-3M14 21v-3"/></svg><span>0</span></div>
         <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pausa"><svg class="pause-bars" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="2" width="3.6" height="12" rx="1.2"></rect><rect x="9.4" y="2" width="3.6" height="12" rx="1.2"></rect></svg></button>
       </div>
     </div>
@@ -66,7 +66,7 @@
   <!-- Controles táctiles -->
   <div id="joystick" class="hidden"><div id="joyKnob"></div></div>
   <button id="dashBtn" class="hidden" type="button" aria-label="Esquivar">
-    <span class="dash-icon">≫</span>
+    <span class="dash-icon"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l7 7-7 7M12 5l7 7-7 7"/></svg></span>
     <span class="dash-label" id="dashLabel">ESQUIVA</span>
     <span id="dashCooldown"></span>
   </button>
@@ -78,25 +78,25 @@
       <div class="menu-meta">
         <button class="meta-pill shard-pill currency-btn" type="button" data-currency="shards" aria-label="Qué son las esquirlas">✧ <strong id="menuShards">0</strong> esquirlas</button>
         <button class="meta-pill void-pill currency-btn" type="button" data-currency="void" aria-label="Qué son los fragmentos del vacío">◆ <strong id="menuVoid">0</strong> fragmentos</button>
-        <button class="meta-pill wanderer-pill currency-btn" type="button" data-info="wanderer" aria-label="Qué es el Nivel del Errante">◉ <span id="menuWandererLabel">Errante Actual: <strong>Kael</strong> · Sin rama · Nvl <strong>1</strong></span></button>
-        <button id="secondLightBtn" class="meta-pill second-light-pill" type="button">☀ Segunda Luz · ✧ <strong>450</strong></button>
+        <button class="meta-pill wanderer-pill currency-btn" type="button" data-info="wanderer" aria-label="Qué es el Nivel del Errante"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-18 12 12)"/></svg> <span id="menuWandererLabel">Errante Actual: <strong>Kael</strong> · Sin rama · Nvl <strong>1</strong></span></button>
+        <button id="secondLightBtn" class="meta-pill second-light-pill" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg> Segunda Luz · ✧ <strong>450</strong></button>
       </div>
       <button id="continueBtn" class="btn btn-primary btn-big continue-btn hidden" type="button">
-        <span>▶ CONTINUAR RUN</span>
+        <span><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor" stroke="none"><path d="M8 5v14l11-7z"/></svg> CONTINUAR RUN</span>
         <span id="continueSummary" class="continue-summary"></span>
       </button>
       <div class="mode-actions" aria-label="Modos de juego">
-        <button id="playBtn" class="btn btn-primary btn-big mode-btn" type="button">▼ Descender</button>
-        <button id="weeklyBtn" class="btn btn-big mode-btn weekly-menu-btn" type="button">☾ Desafío semanal</button>
+        <button id="playBtn" class="btn btn-primary btn-big mode-btn" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>Descender</button>
+        <button id="weeklyBtn" class="btn btn-big mode-btn weekly-menu-btn" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor" stroke="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>Desafío semanal</button>
       </div>
       <div class="menu-grid">
-        <button id="charactersBtn" class="btn" type="button">◉ Errantes</button>
-        <button id="shopBtn" class="btn" type="button">✧ Mejoras</button>
-        <button id="howBtn" class="btn" type="button">? Cómo jugar</button>
-        <button id="bestiaryBtn" class="btn" type="button">☠ Bestiario</button>
-        <button id="diaryBtn" class="btn" type="button">☾ Diario del Vacío</button>
-        <button id="skillsBtn" class="btn" type="button">✦ Habilidades</button>
-        <button id="achievementsBtn" class="btn menu-wide-btn" type="button">★ Logros</button>
+        <button id="charactersBtn" class="btn" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-18 12 12)"/></svg>Errantes</button>
+        <button id="shopBtn" class="btn" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="19" r="2.6"/><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="6" r="2.6"/><path d="M12 16.4V12M12 12L7.4 8.2M12 12l4.6-3.8"/></svg>Mejoras</button>
+        <button id="howBtn" class="btn" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Cómo jugar</button>
+        <button id="bestiaryBtn" class="btn" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>Bestiario</button>
+        <button id="diaryBtn" class="btn" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4a2 2 0 0 1 2-2h12v18H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 1 2-2h12"/></svg>Diario del Vacío</button>
+        <button id="skillsBtn" class="btn" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>Habilidades</button>
+        <button id="achievementsBtn" class="btn menu-wide-btn" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L6.5 21l5.5-3 5.5 3-2-7.5"/></svg>Logros</button>
       </div>
       <p id="menuStats" class="menu-stats"></p>
       <button id="versionBtn" class="version-pill" type="button" aria-label="Ver las novedades del juego"><span id="versionLabel"></span> · Novedades</button>
@@ -265,7 +265,7 @@
       </div>
       <div id="worldsActions" class="panel-actions worlds-actions">
         <button id="worldsBackBtn" class="btn" type="button">← Volver</button>
-        <button id="startRunBtn" class="btn btn-primary" type="button">▶ Empezar Run</button>
+        <button id="startRunBtn" class="btn btn-primary" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor" stroke="none"><path d="M8 5v14l11-7z"/></svg> Empezar Run</button>
       </div>
     </div>
     <button id="worldDetailBackBtn" class="btn btn-primary floating-back hidden" type="button">← Todos los mundos</button>
@@ -276,14 +276,14 @@
     <div class="panel wide-panel weekly-panel">
       <div class="panel-head">
         <div>
-          <h2>☾ Desafío semanal</h2>
+          <h2><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor" stroke="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg> Desafío semanal</h2>
           <p>20 Ecos, modificadores de la semana e hitos ✧.</p>
         </div>
       </div>
       <div class="panel-scroll"><div id="weeklyDetails" class="weekly-card"></div></div>
       <div class="panel-actions weekly-actions">
         <button id="weeklyBackBtn" class="btn" type="button">← Volver</button>
-        <button id="startWeeklyBtn" class="btn btn-primary" type="button">☾ Empezar desafío</button>
+        <button id="startWeeklyBtn" class="btn btn-primary" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor" stroke="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg> Empezar desafío</button>
       </div>
     </div>
   </section>
@@ -407,7 +407,7 @@
   <section id="difficultyScreen" class="overlay overlay-dim hidden">
     <div class="panel difficulty-panel">
       <div class="difficulty-head">
-        <span class="difficulty-art" aria-hidden="true">▼</span>
+        <span class="difficulty-art" aria-hidden="true"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span>
         <div>
           <h2>Descender</h2>
           <p id="difficultySub">20 Guardianes en orden. Elige dificultad.</p>
@@ -449,8 +449,8 @@
         <div id="pauseStats" class="pause-stats-grid"></div>
       </div>
       <div class="pause-actions">
-        <button id="resumeBtn" class="btn btn-primary btn-big" type="button">▶ Seguir luchando</button>
-        <button id="retireBtn" class="btn" type="button">🏳 Huir</button>
+        <button id="resumeBtn" class="btn btn-primary btn-big" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor" stroke="none"><path d="M8 5v14l11-7z"/></svg> Seguir luchando</button>
+        <button id="retireBtn" class="btn" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg> Huir</button>
       </div>
     </div>
     <div id="pauseDetail" class="pause-detail hidden" role="dialog" aria-modal="true" aria-labelledby="pauseDetailTitle">
@@ -478,8 +478,8 @@
       <p class="level-note">Nvl de run: temporal. Nivel del Errante: permanente.</p>
       </div>
       <div class="victory-actions">
-        <button id="victoryContinueBtn" class="btn btn-primary btn-big" type="button">▼ Seguir descendiendo</button>
-        <button id="victoryExitBtn" class="btn" type="button">💾 Guardar progreso</button>
+        <button id="victoryContinueBtn" class="btn btn-primary btn-big" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg> Seguir descendiendo</button>
+        <button id="victoryExitBtn" class="btn" type="button">Guardar progreso</button>
       </div>
     </div>
   </section>
@@ -487,7 +487,7 @@
   <!-- Reliquia conseguida: anuncio antes de la pantalla de victoria -->
   <section id="relicScreen" class="overlay overlay-dim hidden">
     <div class="panel small-panel relic-panel" role="dialog" aria-modal="true" aria-labelledby="relicTitle" aria-describedby="relicDesc">
-      <p class="kicker gold">♛ ¡RELIQUIA CONSEGUIDA! ♛</p>
+      <p class="kicker gold">¡RELIQUIA CONSEGUIDA!</p>
       <div id="relicIcon" class="relic-modal-icon" aria-hidden="true">♛</div>
       <h2 id="relicTitle">Reliquia</h2>
       <p id="relicWorld" class="relic-world"></p>
@@ -520,8 +520,8 @@
       <p class="level-note">Nvl de run: temporal. Nivel del Errante: permanente.</p>
       </div>
       <div class="end-actions">
-        <button id="againBtn" class="btn btn-primary btn-big" type="button">▶ Volver a intentarlo</button>
-        <button id="endMenuBtn" class="btn" type="button">🏳 Huir</button>
+        <button id="againBtn" class="btn btn-primary btn-big" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor" stroke="none"><path d="M8 5v14l11-7z"/></svg> Volver a intentarlo</button>
+        <button id="endMenuBtn" class="btn" type="button"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg> Huir</button>
       </div>
     </div>
   </section>
@@ -539,7 +539,7 @@
   <!-- Segunda Luz: explicación y confirmación antes de cobrar -->
   <section id="secondLightScreen" class="overlay overlay-dim hidden">
     <div class="panel small-panel second-light-panel" role="dialog" aria-modal="true" aria-labelledby="secondLightTitle" aria-describedby="secondLightText secondLightStatus">
-      <div class="second-light-modal-icon" aria-hidden="true">☀</div>
+      <div class="second-light-modal-icon" aria-hidden="true"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg></div>
       <h2 id="secondLightTitle">Segunda Luz</h2>
       <p id="secondLightText">Revives una vez con media vida. Máx. 1. No en el semanal.</p>
       <div class="second-light-balance">

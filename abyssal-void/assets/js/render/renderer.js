@@ -4361,7 +4361,7 @@
         : type === 'wedge' ? '▶ CUÑA'
         : type === 'escort'
           ? ((core && (core.escortCount || 0) >= 3)
-            ? '🛡 ESCOLTA · protegido' : '🛡 ESCOLTA')
+            ? 'ESCOLTA · protegido' : 'ESCOLTA')
         : type === 'merge'
           ? '◉ FUSIÓN EN ' + Math.ceil(mergeTimer || 0) + 's'
         : '◉ FUSIONADO';

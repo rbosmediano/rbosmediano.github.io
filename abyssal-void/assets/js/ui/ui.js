@@ -7,6 +7,12 @@
   var U = AV.utils, P = AV.progress;
 
   function $(id) { return document.getElementById(id); }
+  /* Candado dibujado para lo bloqueado: sin emoji en la interfaz. */
+  var LOCK = '<svg class="btn-ico lock-ico" viewBox="0 0 24 24" aria-hidden="true" ' +
+    'focusable="false" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round">' +
+    '<rect x="5" y="11" width="14" height="9" rx="2"/>' +
+    '<path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   var screens = ['menuScreen', 'howScreen', 'bestiaryScreen', 'worldsScreen',
     'weeklyScreen', 'charactersScreen', 'skillsScreen', 'diaryScreen',
     'shopScreen', 'changelogScreen', 'levelScreen', 'pauseScreen',
@@ -301,16 +307,16 @@
       ['✚ ' + fmtNum(st.regen, 2) + '/s', 'Regeneración']
     ];
     if (st.shieldMax > 0 || st.shield > 0) {
-      stats.push(['🛡 ' + st.shield + ' / ' + st.shieldMax, 'Escudo']);
+      stats.push([st.shield + ' / ' + st.shieldMax, 'Escudo']);
     }
-    if (st.armor > 0) stats.push(['♜ −' + Math.round(st.armor * 100) + '%', 'Daño recibido']);
-    if (st.sproutMax > 0) stats.push(['❀ ' + st.sproutMax, 'Brotes espinosos']);
-    if (st.markPower > 0) stats.push(['☾ +' + Math.round(st.markPower * 100) + '%', 'Daño a marcados']);
-    if (st.pierce > 0) stats.push(['➤ ' + st.pierce, 'Perforación']);
-    stats.push([st.weekly ? '☾ No funciona aquí'
-      : st.secondLight ? '☀ Lista'
-      : st.secondLightUsed ? '☀ Usada' : '—', 'Segunda Luz']);
-    stats.push(['◎ ' + st.magnet, 'Imán de gemas']);
+    if (st.armor > 0) stats.push(['−' + Math.round(st.armor * 100) + '%', 'Daño recibido']);
+    if (st.sproutMax > 0) stats.push(['' + st.sproutMax, 'Brotes espinosos']);
+    if (st.markPower > 0) stats.push(['+' + Math.round(st.markPower * 100) + '%', 'Daño a marcados']);
+    if (st.pierce > 0) stats.push(['' + st.pierce, 'Perforación']);
+    stats.push([st.weekly ? 'No funciona aquí'
+      : st.secondLight ? 'Lista'
+      : st.secondLightUsed ? 'Usada' : '—', 'Segunda Luz']);
+    stats.push(['' + st.magnet, 'Imán de gemas']);
     stats.push(['Nvl ' + st.level + ' · ' + st.xpPct + '%', 'Siguiente carta']);
     stats.push([run.endless ? '∞ Infinito · ciclo ' + run.cycle : st.difficultyName,
       'Dificultad · Guardián ' + (st.bossesDefeatedInRun + 1) + '/20']);
@@ -1034,8 +1040,8 @@
       var price = P.secondLightPrice();
       var ready = (save.secondLight || 0) >= 1;
       secondBtn.innerHTML = ready
-        ? '☀ <strong>Segunda Luz lista</strong>'
-        : '☀ Segunda Luz · ✧ <strong>' + price + '</strong>';
+        ? '<svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg> <strong>Segunda Luz lista</strong>'
+        : '<svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg> Segunda Luz · ✧ <strong>' + price + '</strong>';
       secondBtn.classList.toggle('ready', ready);
       secondBtn.classList.toggle('unaffordable', !ready && save.shards < price);
       secondBtn.disabled = false;
@@ -1140,7 +1146,7 @@
         return '<i class="' + (P.isBossDefeated(save, b.id) ? 'on' : '') + '"></i>';
       }).join('');
       btn.innerHTML =
-        '<span class="world-main"><strong>' + (unlocked ? '' : '🔒 ') + world.name + '</strong>' +
+        '<span class="world-main"><strong>' + (unlocked ? '' : LOCK + ' ') + world.name + '</strong>' +
         '<span class="world-sub">' + world.subtitle + '</span>' +
         '<span class="world-desc">' + (unlocked ? world.desc
           : 'Derrota al Soberano anterior.') +
@@ -1185,7 +1191,7 @@
         (revealed ? '' : ' unrevealed');
       row.style.setProperty('--accent', revealed ? boss.color : '#64748b');
       var stateLabel = state === 'defeated' ? '✓ Derrotado'
-        : state === 'available' ? 'Sin derrotar' : '🔒 Bloqueado';
+        : state === 'available' ? 'Sin derrotar' : 'Bloqueado';
       var record = save.endlessRecords && save.endlessRecords[boss.id];
       var recordText = revealed && record && record.bestCycle > 0
         ? ' · ∞ récord: ciclo ' + record.bestCycle + ' · ' + U.formatTime(record.bestTime) : '';
@@ -1238,7 +1244,7 @@
         (state.id === 'hard' ? ' · esquirlas ×1,5'
           : state.id === 'nightmare' ? ' · esquirlas ×1,85' : '');
       var badge = state.cleared ? '✓ Completada'
-        : state.unlocked ? 'Disponible' : '🔒 ' + state.lockReason;
+        : state.unlocked ? 'Disponible' : state.lockReason;
       btn.innerHTML =
         '<span class="difficulty-icon">' + def.icon + '</span>' +
         '<span class="difficulty-main"><strong>' + def.name + '</strong>' +
@@ -1507,7 +1513,7 @@
       var worldOpen = P.isWorldUnlocked(save, wi);
       html += '<div class="relic-card' + (has ? ' owned' : ' locked') +
         '" style="--accent:' + (has ? world.palette.accent : '#475569') + '">' +
-        '<span class="relic-icon">' + (has ? relic.icon : '🔒') + '</span>' +
+        '<span class="relic-icon">' + (has ? relic.icon : LOCK) + '</span>' +
         '<span class="relic-info"><strong>' + (has ? relic.name : '???') + '</strong>' +
         '<span>' + (has ? relic.desc + ' Se aplica siempre a todos tus Errantes.'
           : worldOpen
@@ -1893,7 +1899,7 @@
         (owned
           ? '<span class="shop-char-level">◉' +
             P.wandererLevel(save, def.id) + '</span>'
-          : '<span class="shop-char-lock" aria-hidden="true">🔒</span>') +
+          : '<span class="shop-char-lock" aria-hidden="true">' + LOCK + '</span>') +
         '</span>' +
         '<span class="shop-char-name">' + def.name + '</span>';
       btn.setAttribute('aria-label', owned
@@ -1996,7 +2002,7 @@
       var title = document.createElement('div');
       title.className = 'tree-branch-title';
       title.textContent = branch.icon + ' ' + branch.name +
-        (chosen && chosen !== branch.id ? ' 🔒' : '');
+        (chosen && chosen !== branch.id ? ' · sellada' : '');
       col.appendChild(title);
       branch.nodes.forEach(function (node) {
         col.appendChild(nodeButton(node, branch.color));
@@ -2018,7 +2024,7 @@
     if (selState.state === 'owned') {
       stateLine = '<span class="tree-detail-state owned">✓ Ya es tuyo</span>';
     } else if (selState.state === 'locked') {
-      stateLine = '<span class="tree-detail-state locked">🔒 ' +
+      stateLine = '<span class="tree-detail-state locked">' + LOCK + ' ' +
         selState.reason + '</span>';
     } else if (save.shards < sel.cost) {
       stateLine = '<span class="tree-detail-state locked">Te faltan ✧ ' +
@@ -2199,7 +2205,8 @@
     document.querySelector('.hp-bar').classList.toggle('low', hpPct < 28);
     $('xpFill').style.width = Math.min(100, (run.xp / run.xpNext) * 100) + '%';
     $('xpText').textContent = 'Nvl ' + AV.engine.experienceLevel(run);
-    $('killCount').textContent = '☠ ' + run.kills;
+    var killNum = $('killCount').querySelector('span');
+    if (killNum) killNum.textContent = run.kills;
     var secondHud = $('secondLightHud');
     if (secondHud) {
       secondHud.classList.toggle('hidden', !run.secondLight);
@@ -2249,7 +2256,7 @@
         weekly, bossName, context,
         immune ? 'INMUNE · FASE ' + ['I', 'II', 'III'][phase - 1]
           : run.boss.shieldTimer > 0
-            ? '🛡 ESCUDO · ' + Math.ceil(bossHpPct) + '%'
+            ? 'ESCUDO · ' + Math.ceil(bossHpPct) + '%'
             : 'FASE ' + ['I', 'II', 'III'][phase - 1] + ' · ' +
               Math.ceil(bossHpPct) + '%',
         immune ? 'INMUNE' : Math.ceil(bossHpPct) + '%');
@@ -2380,26 +2387,26 @@
           : '') + '</button>');
     }
     if (result.weeklyMilestone) {
-      lines.push('<div class="reward-line unlock">☾ Hito: ' +
+      lines.push('<div class="reward-line unlock">Hito: ' +
         result.weeklyMilestone.guardians + ' Ecos · ✧ +' +
         result.weeklyMilestone.shards + '</div>');
     }
     if (result.relic) {
-      lines.push('<div class="reward-line relic">♛ Reliquia: <strong>' +
+      lines.push('<div class="reward-line relic">Reliquia: <strong>' +
         result.relic.name + '</strong><span>' + result.relic.desc + '</span></div>');
     }
     if (result.unlockedWorld) {
-      lines.push('<div class="reward-line unlock">▼ Nuevo mundo: <strong>' +
+      lines.push('<div class="reward-line unlock">Nuevo mundo: <strong>' +
         result.unlockedWorld.name + '</strong></div>');
     }
     if (result.completedAll && !result.runCompleted) {
-      lines.push('<div class="reward-line unlock">★ 5 mundos conquistados.</div>');
+      lines.push('<div class="reward-line unlock">5 mundos conquistados.</div>');
     }
     if (result.firstTime && result.difficulty === 'normal') {
-      lines.push('<div class="reward-line lore">☾ Nueva entrada del Diario</div>');
+      lines.push('<div class="reward-line lore">Nueva entrada del Diario</div>');
     }
     if (result.bestiaryNew) {
-      lines.push('<div class="reward-line lore">☠ ' +
+      lines.push('<div class="reward-line lore">' +
         (result.weeklyEco ? 'Nueva ficha de Eco en el Bestiario'
           : 'Nueva ficha del Bestiario') + '</div>');
     }
@@ -2424,10 +2431,10 @@
       !(result && result.continueSaved));
     var diffName = run.weekly ? 'Desafío semanal' : run.difficultyDef.name;
     $('victoryKicker').textContent = !next && result && result.runCompleted
-      ? '★ RUN ' + diffName.toUpperCase() + ' COMPLETADA ★'
+      ? 'RUN ' + diffName.toUpperCase() + ' COMPLETADA'
       : run.mode === 'weekly'
-        ? '☾ ECO DERROTADO · ' + diffName.toUpperCase() + ' ☾'
-        : run.bossDef.final ? '♛ SOBERANO DERROTADO · ' + diffName.toUpperCase() + ' ♛'
+        ? 'ECO DERROTADO · ' + diffName.toUpperCase()
+        : run.bossDef.final ? 'SOBERANO DERROTADO · ' + diffName.toUpperCase()
         : 'GUARDIÁN DERROTADO · ' + diffName.toUpperCase();
     $('victoryTitle').textContent = '¡' + run.bossDef.name + ' ha caído!';
     $('victoryText').textContent = next
@@ -2443,17 +2450,17 @@
     $('victoryNext').innerHTML = next
       ? '<span>Siguiente: <strong>' + (next.revealed ? next.boss.name : '???') +
         '</strong> · ' + next.world.name + ' · ' + diffName + '</span>' +
-        '<span>♥ <strong>' + hp + '</strong> · Nvl ' + AV.engine.experienceLevel(run) + ' · Errante ' + (result && result.wandererLevel ? result.wandererLevel : '—') + '</span>'
-      : '<span>♥ <strong>' + hp + '</strong> · Nvl ' + AV.engine.experienceLevel(run) + ' · Errante ' + (result && result.wandererLevel ? result.wandererLevel : '—') + '</span>';
+        '<span>Vida <strong>' + hp + '</strong> · Nvl ' + AV.engine.experienceLevel(run) + ' · Errante ' + (result && result.wandererLevel ? result.wandererLevel : '—') + '</span>'
+      : '<span>Vida <strong>' + hp + '</strong> · Nvl ' + AV.engine.experienceLevel(run) + ' · Errante ' + (result && result.wandererLevel ? result.wandererLevel : '—') + '</span>';
     $('victoryContinueBtn').classList.toggle('hidden', !next);
     if (next && run.mode === 'weekly') {
       /* Semanal: solo seguir descendiendo, sin Guardar progreso. */
-      $('victoryContinueBtn').textContent = '▼ Seguir descendiendo';
+      $('victoryContinueBtn').innerHTML = '<svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg> Seguir descendiendo';
       $('victoryExitBtn').classList.add('hidden');
     } else if (next) {
-      $('victoryContinueBtn').textContent = '▼ Seguir descendiendo';
+      $('victoryContinueBtn').innerHTML = '<svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg> Seguir descendiendo';
       $('victoryExitBtn').classList.remove('hidden');
-      $('victoryExitBtn').textContent = '💾 Guardar progreso';
+      $('victoryExitBtn').textContent = 'Guardar progreso';
       $('victoryExitBtn').className = 'btn';
     } else {
       $('victoryExitBtn').classList.remove('hidden');
@@ -2490,11 +2497,11 @@
     var weekly = summary.mode === 'weekly';
     var modeName = endless ? 'Infinito' : weekly
       ? 'Desafío semanal' : summary.difficultyName;
-    $('endKicker').textContent = endless ? '∞ FIN DEL MODO INFINITO ∞'
-      : weekly ? '☾ FIN DEL DESAFÍO SEMANAL ☾'
+    $('endKicker').textContent = endless ? 'FIN DEL MODO INFINITO'
+      : weekly ? 'FIN DEL DESAFÍO SEMANAL'
       : 'RESUMEN DE LA RUN · ' + modeName.toUpperCase();
     $('endTitle').textContent =
-      summary.cause === 'victory' ? '★ ¡Run completada! ★'
+      summary.cause === 'victory' ? '¡Run completada!'
       : summary.cause === 'flee' ? 'Has huido'
       : endless ? 'El ciclo te ha vencido' : 'Has caído';
     if (summary.cause === 'victory') {
@@ -2546,7 +2553,7 @@
             summary.mastery.next.name : '') + '</div>';
     }
     if (summary.secondLightRevived) {
-      unlocks += '<div class="reward-line unlock">☀ Segunda Luz usada.</div>';
+      unlocks += '<div class="reward-line unlock">Segunda Luz usada.</div>';
     }
     if (summary.cause === 'death' &&
         (summary.lostShards > 0 || summary.lostVoid > 0 || summary.lostRelic)) {
@@ -2612,9 +2619,9 @@
       codeEl.parentElement.classList.toggle('hidden', !lastBuildCode);
     }
     $('againBtn').textContent = endless
-      ? '∞ Reintentar modo infinito'
-      : weekly ? '☾ Desafío semanal otra vez'
-      : '▶ Descender de nuevo (' + summary.difficultyName + ')';
+      ? 'Reintentar modo infinito'
+      : weekly ? 'Desafío semanal otra vez'
+      : 'Descender de nuevo (' + summary.difficultyName + ')';
     $('endMenuBtn').textContent = 'Volver al menú';
   }
 

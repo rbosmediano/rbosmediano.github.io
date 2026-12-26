@@ -2,8 +2,11 @@
   color-scheme:dark;
   --bg:#04061a;
   --bg-2:#0a1030;
-  --panel:rgba(13,18,48,.88);
-  --panel-border:rgba(103,232,249,.28);
+  /* Paneles opacos y planos: nada de cristal con blur sobre la escena. */
+  --panel:#0b0f26;
+  --panel-border:rgba(148,163,199,.24);
+  --surface:#10142f;
+  --surface-2:#171d42;
   --ink:#eef6ff;
   --muted:#9fb4d8;
   --cyan:#22d3ee;
@@ -13,7 +16,7 @@
   --amber:#fbbf24;
   --green:#34d399;
   --red:#fb7185;
-  --radius:18px;
+  --radius:14px;
   /* Margen de pantalla fluido: nunca pegado al borde, sin desperdiciar
      en móvil pequeño ni estirar en escritorio. */
   --gutter:clamp(10px,3vw,20px);

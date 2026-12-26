@@ -1346,7 +1346,7 @@ test('v0.8.0 interfaz: Nvl, Habilidades, árbol y menú limpio', () => {
   assert.ok(html.includes('id="victorySaved"') &&
     html.includes('Guardado. Sigue o continúa luego.'));
   assert.ok(html.includes('id="shopCharacters"'));
-  assert.ok(html.includes('id="skillsBtn"') && html.includes('✦ Habilidades'));
+  assert.ok(html.includes('id="skillsBtn"') && html.includes('Habilidades</button>'));
   assert.ok(html.includes('id="skillsScreen"') && html.includes('id="skillsList"'));
   assert.ok(html.includes('data-skills-filter="fusions"'));
   /* Bestiario en tres submenús: Criaturas (al abrir), Ecos y Guardianes. */
@@ -1437,18 +1437,18 @@ test('v0.8.2 victoria: Guardar progreso conserva el checkpoint, sin Huir', () =>
   const main = fs.readFileSync(path.join(__dirname, '..', 'js', 'main.js'), 'utf8');
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   /* Interfaz: victoria Normal guarda; pausa y muerte conservan Huir. */
-  assert.ok(html.includes('id="victoryExitBtn"') && html.includes('💾 Guardar progreso'));
+  assert.ok(html.includes('id="victoryExitBtn"') && html.includes('>Guardar progreso</button>'));
   assert.ok(html.includes('Guardado. Sigue o continúa luego.'));
   assert.ok(!html.includes('victoryRetireBtn') && !ui.includes('victoryRetireBtn'));
-  assert.ok(html.includes('id="retireBtn" class="btn" type="button">🏳 Huir</button>'),
+  assert.ok(html.includes('id="retireBtn" class="btn" type="button">') && html.includes('</svg> Huir</button>'),
     'Huir se queda en pausa');
-  assert.ok(html.includes('id="endMenuBtn" class="btn" type="button">🏳 Huir</button>'),
+  assert.ok(html.includes('id="endMenuBtn" class="btn" type="button">') && html.includes('</svg> Huir</button>'),
     'Huir se queda en muerte');
   const victory = ui.slice(ui.indexOf('function showVictory'), ui.indexOf('function showEnd'));
-  assert.ok(victory.includes("$('victoryExitBtn').textContent = '💾 Guardar progreso';"));
+  assert.ok(victory.includes("$('victoryExitBtn').textContent = 'Guardar progreso';"));
   assert.ok(victory.includes("$('victoryExitBtn').textContent = 'Volver al menú';"),
     'último Guardián vuelve al menú');
-  assert.ok(!victory.includes('🏳 Huir'), 'la victoria ya no ofrece huir');
+  assert.ok(!victory.includes('Huir'), 'la victoria ya no ofrece huir');
   assert.ok(main.includes('onVictoryExit: exitVictory'));
   assert.ok(main.includes('onRetire: fleeWithLoot'), 'pausa sigue huyendo');
   const exitVictory = main.slice(main.indexOf('function exitVictory'),
@@ -2254,7 +2254,7 @@ test('v0.9.0 checkpoint antiguo, visuales de fusión y HUD limpio', () => {
     'Corona sustituye cuchillas por núcleos');
   assert.ok(renderer.includes('INMUNE') && !renderer.includes('SIN DAÑO') &&
     renderer.includes('summonedByBoss'), 'INMUNE e invocados se ven en pantalla');
-  assert.strictEqual(AV.CONFIG.version, '0.15.0');
+  assert.strictEqual(AV.CONFIG.version, '0.16.0');
   assert.ok(AV.CHANGELOG[0].items.length <= 3, 'Novedades breves');
 });
 
@@ -2342,7 +2342,7 @@ test('v0.9.0 interfaz: run completa, botones de capturas y pausa Build/Estadíst
   });
   /* Mundos: Volver + Empezar Run. Detalle: sin pie, solo Infinito. */
   assert.ok(html.includes('id="worldsActions"') && html.includes('id="startRunBtn"') &&
-    html.includes('▶ Empezar Run') && html.includes('▼ Descender'),
+    html.includes('Empezar Run') && html.includes('Descender</button>'),
     'Descender en el menú; Empezar Run dentro de Mundos');
   assert.ok(ui.includes("$('worldsActions').classList.add('hidden')"),
     'la lista de Guardianes oculta los botones inferiores');
@@ -2372,7 +2372,7 @@ test('v0.9.0 interfaz: run completa, botones de capturas y pausa Build/Estadíst
   assert.ok(AV.CONFIG.maxParticles <= 150 && AV.CONFIG.maxDamageNumbers <= 30,
     'menos partículas y números de daño');
   /* Novedades: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.15.0');
+  assert.strictEqual(AV.CONFIG.version, '0.16.0');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2671,7 +2671,7 @@ test('v0.10.0 Mejoras reorganizado, menú y pastillas breves', () => {
   assert.ok(html.includes('id="endBuild"') && html.includes('id="copyBuildCodeBtn"'));
   assert.ok(html.includes('assets/js/core/meta.js'), 'meta.js cargado');
   /* Novedades v0.12.0: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.15.0');
+  assert.strictEqual(AV.CONFIG.version, '0.16.0');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2964,10 +2964,10 @@ test('v0.11.0 interfaz: 7 Errantes, aura, Segunda Luz y textos', () => {
     html.indexOf('<!-- Desafío semanal'));
   const weeklyHtml = html.slice(html.indexOf('id="weeklyScreen"'),
     html.indexOf('id="charactersScreen"'));
-  assert.ok(html.includes('id="weeklyBtn"') && html.includes('▼ Descender'));
-  assert.ok(html.includes('id="playBtn"') && html.includes('▼ Descender') &&
-    html.includes('id="startRunBtn"') && html.includes('▶ Empezar Run') &&
-    worldsHtml.includes('Empezar Run') && !worldsHtml.includes('▼ Descender') &&
+  assert.ok(html.includes('id="weeklyBtn"') && html.includes('Descender</button>'));
+  assert.ok(html.includes('id="playBtn"') && html.includes('Descender</button>') &&
+    html.includes('id="startRunBtn"') && html.includes('Empezar Run') &&
+    worldsHtml.includes('Empezar Run') && !worldsHtml.includes('Descender') &&
     html.includes('20 Guardianes en orden con Empezar Run'),
     'Descender en el menú principal; Empezar Run dentro de Descender');
   assert.ok(html.includes('id="secondLightScreen"'));
@@ -2996,7 +2996,7 @@ test('v0.11.0 interfaz: 7 Errantes, aura, Segunda Luz y textos', () => {
     'sin frase de aspecto en Errantes');
   assert.ok(renderer.includes('drawSprout') && renderer.includes('drawAuraDetail'));
   assert.ok(renderer.includes("p.kind === 'arrow'") && renderer.includes("p.kind === 'thorn'"));
-  assert.strictEqual(AV.CHANGELOG[0].version, '0.15.0');
+  assert.strictEqual(AV.CHANGELOG[0].version, '0.16.0');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -3037,9 +3037,10 @@ test('v0.11.0 barra superior: línea de tiempo, roles e INMUNE', () => {
   /* La caja lleva su propio fondo y ancho seguro en móvil: la cuenta
      atrás no puede solaparse con ☠, Segunda Luz ni pausa. */
   assert.ok(layout.includes('#bossProgress{--encounter-pad:6px'));
-  assert.ok(layout.includes('backdrop-filter:blur(6px)'));
+  /* v0.16.0: fondo opaco propio, sin cristal con blur. */
+  assert.ok(!layout.includes('backdrop-filter'));
   assert.ok(responsive.includes('100% - var(--safe-left) - var(--safe-right) - 20px'));
-  assert.strictEqual(AV.CONFIG.version, '0.15.0');
+  assert.strictEqual(AV.CONFIG.version, '0.16.0');
 });
 
 
@@ -3470,8 +3471,10 @@ test('v0.12.3 aspecto de antes con scroll solo dentro de las ventanas', () => {
   const responsive = read('css/responsive.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.15.0');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 3, 'Novedades v0.15.0: tres líneas');
+  assert.strictEqual(AV.CONFIG.version, '0.16.0');
+  assert.strictEqual(AV.CHANGELOG[1].items.length, 3, 'Novedades v0.15.0: tres líneas');
+  assert.deepStrictEqual(AV.CHANGELOG[0].items, ['Mejoras de interfaz.'],
+    'Novedades v0.16.0: genérico, sin detalles menores');
   /* App fija al viewport visible: sin scroll de página ni recarga. */
   assert.ok(main.includes('visualViewport') && main.includes('--app-h'),
     'tamaño desde visualViewport');
@@ -3504,8 +3507,10 @@ test('v0.12.4 Mejoras: retratos en una fila y árbol visible al entrar', () => {
   const components = read('css/components.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.15.0');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 3, 'Novedades v0.15.0: tres líneas');
+  assert.strictEqual(AV.CONFIG.version, '0.16.0');
+  assert.strictEqual(AV.CHANGELOG[1].items.length, 3, 'Novedades v0.15.0: tres líneas');
+  assert.deepStrictEqual(AV.CHANGELOG[0].items, ['Mejoras de interfaz.'],
+    'Novedades v0.16.0: genérico, sin detalles menores');
   /* Cabecera compacta: monedas en fila y subtítulo corto de una línea. */
   assert.ok(html.includes('class="head-pills shop-coins"'));
   assert.ok(components.includes('#shopScreen .shop-coins{flex-direction:row'));
@@ -3536,8 +3541,10 @@ test('v0.12.5 Mejoras: tronco en serpiente y Reiniciar solo en Árbol', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const components = read('css/components.css');
   const ui = read('js/ui/ui.js');
-  assert.strictEqual(AV.CONFIG.version, '0.15.0');
-  assert.strictEqual(AV.CHANGELOG[0].items.length, 3, 'Novedades v0.15.0: tres líneas');
+  assert.strictEqual(AV.CONFIG.version, '0.16.0');
+  assert.strictEqual(AV.CHANGELOG[1].items.length, 3, 'Novedades v0.15.0: tres líneas');
+  assert.deepStrictEqual(AV.CHANGELOG[0].items, ['Mejoras de interfaz.'],
+    'Novedades v0.16.0: genérico, sin detalles menores');
   /* Serpiente visual 1-2-3 / 6-5-4 sin tocar datos, costes ni orden
      de compra: se pinta por índices y cada nodo lleva su paso. */
   assert.ok(ui.includes('[0, 1, 2, 5, 4, 3].forEach'),
@@ -3580,7 +3587,7 @@ test('v0.12.6 Aura del mismo tamaño y Novedades solo con lo relevante', () => {
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   const components = read('css/components.css');
   const responsive = read('css/responsive.css');
-  assert.strictEqual(AV.CONFIG.version, '0.15.0');
+  assert.strictEqual(AV.CONFIG.version, '0.16.0');
   /* Mejoras ocupa todo el alto en las tres pestañas: Aura no se
      encoge y cada sección desplaza dentro si hace falta. */
   assert.ok(components.includes('v0.12.6: Mejoras siempre del mismo tamaño'));
@@ -3627,7 +3634,7 @@ test('v0.12.7 Desafío semanal independiente de la run guardada', () => {
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   const main = read('js/main.js');
   const ui = read('js/ui/ui.js');
-  assert.strictEqual(AV.CONFIG.version, '0.15.0');
+  assert.strictEqual(AV.CONFIG.version, '0.16.0');
   assert.deepStrictEqual(
     AV.CHANGELOG.find((entry) => entry.version === '0.12.7').items, [
     'El Desafío semanal ya no sustituye tu run guardada.',
@@ -3935,7 +3942,7 @@ test('v0.14.0 16 Ecos Hundidos, ventana de reliquia y «Todos los mundos» debaj
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.15.0');
+  assert.strictEqual(AV.CONFIG.version, '0.16.0');
   assert.deepStrictEqual(
     AV.CHANGELOG.find((entry) => entry.version === '0.14.0').items, [
     '16 Ecos Hundidos, uno por cada Guardián.',
@@ -4142,8 +4149,8 @@ test('v0.15.0 La Forja Muerta, Logros, joystick, doble toque y cartas', () => {
   const input = read('js/ui/input.js');
   const renderer = read('js/render/renderer.js');
   const responsive = read('css/responsive.css');
-  assert.strictEqual(AV.CONFIG.version, '0.15.0');
-  assert.deepStrictEqual(AV.CHANGELOG[0].items, [
+  assert.strictEqual(AV.CONFIG.version, '0.16.0');
+  assert.deepStrictEqual(AV.CHANGELOG[1].items, [
     'Nuevo mundo: La Forja Muerta, antes del Corazón del Vacío.',
     'Nueva sección: Logros.',
     'Mejoras de jugabilidad.'

@@ -201,7 +201,7 @@
       syncMenuBackdrop();
       ui.renderCharacters(save, buyCharacter, selectCharacter);
       ui.renderMenu(save);
-      ui.toast('◉ ' + def.name + ' despierta. Nueva entrada del Diario ☾');
+      ui.toast(def.name + ' despierta. Nueva entrada del Diario');
       claimAchievements();
     } else {
       ui.toast('Te faltan ◆: derrota Guardianes o Ecos');
@@ -368,7 +368,7 @@
     if (AV.progress.buySecondLight(save)) {
       persist();
       closeSecondLight();
-      ui.toast('☀ Segunda Luz lista');
+      ui.toast('Segunda Luz lista');
     } else {
       /* Ya la tienes o no te llega: la ventana lo dice y no cobra. */
       ui.renderSecondLight(save);
@@ -423,7 +423,7 @@
     if (!AV.progress.canPlayRunDifficulty(save, difficulty)) {
       var locked = AV.progress.runDifficultyStates(save)
         .filter(function (st) { return st.id === difficulty; })[0];
-      ui.toast('🔒 ' + (locked && locked.lockReason ? locked.lockReason : 'Esa dificultad aún está sellada'));
+      ui.toast((locked && locked.lockReason ? locked.lockReason : 'Esa dificultad aún está sellada'));
       return;
     }
     if (save.continueRun && !options.confirmed) {
@@ -440,14 +440,14 @@
     var firstWorld = AV.WORLDS[0];
     beginRun({ worldId: firstWorld.id, bossId: firstWorld.bosses[0].id,
       mode: 'run', difficulty: difficulty, fullRunEligible: true });
-    ui.toast('▼ Run ' + run.difficultyDef.name + ': 20 Guardianes en orden');
+    ui.toast('Run ' + run.difficultyDef.name + ': 20 Guardianes en orden');
   }
 
   /* Infinito: única repetición de un Guardián suelto, solo si ya cayó.
      No toca el checkpoint ni desbloquea dificultades. */
   function startEndless(worldId, bossId) {
     if (!AV.progress.canPlayEndless(save, worldId, bossId)) {
-      ui.toast('🔒 El modo infinito se abre al derrotar a ese Guardián');
+      ui.toast('El modo infinito se abre al derrotar a ese Guardián');
       return;
     }
     beginRun({ worldId: worldId, bossId: bossId, mode: 'endless', difficulty: 'endless' });
@@ -557,9 +557,9 @@
           (run.bossesDefeatedInRun + 1) + '/20: ' +
           (run.bossRevealed ? run.bossDef.name : '???')) +
       ' · Nivel del Errante ' + AV.progress.wandererLevel(save, run.character.id) +
-      (run.weekly ? ' · ☀ Segunda Luz no funciona aquí'
-        : run.secondLight ? ' · ☀ Segunda Luz lista'
-        : run.secondLightUsed ? ' · ☀ Segunda Luz usada' : '') +
+      (run.weekly ? ' · Segunda Luz no funciona aquí'
+        : run.secondLight ? ' · Segunda Luz lista'
+        : run.secondLightUsed ? ' · Segunda Luz usada' : '') +
       ' · Botín: ✧ ' + run.lootShards + (run.lootVoid > 0 ? ' · ◆ ' + run.lootVoid : '');
     ui.renderPause(run, save);
     ui.show('pauseScreen');
@@ -610,7 +610,7 @@
     if (AV.engine.saveProgress(run, save)) {
       persist();
       goMenu();
-      ui.toast('💾 Guardado: sigue con «Continuar run»');
+      ui.toast('Guardado: sigue con «Continuar run»');
       return;
     }
     endRun('victory');

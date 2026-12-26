@@ -619,7 +619,7 @@
   var FORMATION_TYPES = ['circle', 'wedge', 'escort', 'merge'];
   var FORMATION_LABELS = {
     circle: '○ ¡RODEO!', wedge: '▶ ¡CUÑA!',
-    escort: '🛡 ¡ESCOLTA!', merge: '◉ ¡SE FUSIONAN!'
+    escort: '¡ESCOLTA!', merge: '◉ ¡SE FUSIONAN!'
   };
   function formationInterval(run) {
     var g = guardianScale(run);
@@ -1335,7 +1335,7 @@
       announce(run, '★ ECO DERROTADO ★', null,
         '+' + miniShards + ' ✧ · gemas' +
         (healed > 0.5 ? ' · ♥ +' + Math.round(healed) : '') +
-        (shieldGain > 0.5 ? ' · 🛡 +' + Math.round(shieldGain) : ''), 2.2);
+        (shieldGain > 0.5 ? ' · Escudo +' + Math.round(shieldGain) : ''), 2.2);
       run.hitstopTimer = Math.max(run.hitstopTimer || 0, 0.09);
       if (run.pendingMastery) run.pendingMastery.push('miniboss');
       run.events.push('minibosskill');
@@ -2289,7 +2289,7 @@
         bossArc(run, e, angle, 4 + phase, 0.7, 238, 0.92, 'shard-shot');
         if (phase >= 2 && e.shieldTimer <= 0) {
           e.shieldTimer = 2.2;
-          announce(run, '🛡 ¡ESCUDO DE ESPEJO!', null, 'Apenas recibe daño: sobrevive y espera', 1.3);
+          announce(run, '¡ESCUDO DE ESPEJO!', null, 'Apenas recibe daño: sobrevive y espera', 1.3);
           run.events.push('shield');
         }
         break;
@@ -2351,7 +2351,7 @@
       if (e.shieldCd <= 0 && e.shieldTimer <= 0) {
         e.shieldTimer = run.difficulty === 'nightmare' ? 3.4 : run.difficulty === 'hard' ? 3 : 2.5;
         e.shieldCd = 7.2 * (e.patternRate || 1);
-        announce(run, '🛡 ¡ESCUDO ACTIVADO!', null, 'Apenas recibe daño: sobrevive y espera', 1.4);
+        announce(run, '¡ESCUDO ACTIVADO!', null, 'Apenas recibe daño: sobrevive y espera', 1.4);
         run.events.push('shield');
       }
     }
