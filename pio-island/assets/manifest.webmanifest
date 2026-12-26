@@ -1,0 +1,21 @@
+{
+  "name": "Pio Island",
+  "short_name": "Pio Island",
+  "id": "../",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "prefer_related_applications": false,
+  "lang": "es",
+  "description": "La isla nevada de los pollitos: pasea, juega a minijuegos, pesca, decora tu nido y haz amigos.",
+  "background_color": "#8fd8f2",
+  "theme_color": "#1b6ac9",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
