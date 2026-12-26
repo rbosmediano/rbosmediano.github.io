@@ -15,7 +15,7 @@
 <title>Pio Island</title>
 <!-- Instalar como app: en el head, para guardar el aviso de
      instalacion en cuanto Chrome/Edge lo ofrece. -->
-<script src="assets/js/core/instalar-app.js?v=3.2.5"></script>
+<script src="assets/js/core/instalar-app.js?v=3.2.6"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Luckiest+Guy&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -23,16 +23,16 @@
 <script defer src="https://unpkg.com/phaser@3.60.0/dist/phaser.min.js" integrity="sha384-bcpiSslshEqIfUoxXWFNw7kqGDrRhwSYbr2IHOzGmD5dX3pDoM89ZGkqW9qFP0Ks" crossorigin="anonymous"></script>
 <!-- Estilos: el orden de estos <link> es la cascada del juego.
      No reordenar sin revisar (ver README.md). -->
-<link rel="stylesheet" href="assets/css/01-base.css?v=3.2.5">
-<link rel="stylesheet" href="assets/css/02-paneles-y-minijuegos.css?v=3.2.5">
-<link rel="stylesheet" href="assets/css/03-piomovil-y-nido.css?v=3.2.5">
-<link rel="stylesheet" href="assets/css/04-ventanas-y-catalogos.css?v=3.2.5">
-<link rel="stylesheet" href="assets/css/05-portada-y-apps.css?v=3.2.5">
-<link rel="stylesheet" href="assets/css/06-salas-y-juegos.css?v=3.2.5">
-<link rel="stylesheet" href="assets/css/07-ropa-y-salas.css?v=3.2.5">
-<link rel="stylesheet" href="assets/css/08-isla-y-agencia.css?v=3.2.5">
-<link rel="stylesheet" href="assets/css/09-mapa-y-niveles.css?v=3.2.5">
-<link rel="stylesheet" href="assets/css/10-editor-y-mantenimiento.css?v=3.2.5">
+<link rel="stylesheet" href="assets/css/01-base.css?v=3.2.6">
+<link rel="stylesheet" href="assets/css/02-paneles-y-minijuegos.css?v=3.2.6">
+<link rel="stylesheet" href="assets/css/03-piomovil-y-nido.css?v=3.2.6">
+<link rel="stylesheet" href="assets/css/04-ventanas-y-catalogos.css?v=3.2.6">
+<link rel="stylesheet" href="assets/css/05-portada-y-apps.css?v=3.2.6">
+<link rel="stylesheet" href="assets/css/06-salas-y-juegos.css?v=3.2.6">
+<link rel="stylesheet" href="assets/css/07-ropa-y-salas.css?v=3.2.6">
+<link rel="stylesheet" href="assets/css/08-isla-y-agencia.css?v=3.2.6">
+<link rel="stylesheet" href="assets/css/09-mapa-y-niveles.css?v=3.2.6">
+<link rel="stylesheet" href="assets/css/10-editor-y-mantenimiento.css?v=3.2.6">
 </head>
 <body>
 
@@ -336,11 +336,11 @@
         <button class="maint-btn blue" id="maintenanceEnterBtn" type="button" hidden>
           🛡️ Entrar igualmente (admin)</button>
       </div>
-      <p class="maint-version">Pio Island · v3.2.5</p>
+      <p class="maint-version">Pio Island · v3.2.6</p>
     </div>
   </div>
 </div>
-<script src="assets/js/core/mantenimiento.js?v=3.2.5"></script>
+<script src="assets/js/core/mantenimiento.js?v=3.2.6"></script>
 
 <div id="game" aria-hidden="true" inert>
   <div id="topbar">
@@ -1678,52 +1678,52 @@
 
 <!-- Codigo del juego: scripts clasicos en este orden exacto,
      compartiendo el ambito global (ver README.md). -->
-<script src="assets/js/core/compatibilidad.js?v=3.2.5"></script>
-<script src="assets/js/core/base.js?v=3.2.5"></script>
-<script src="assets/js/data/novedades.js?v=3.2.5"></script>
-<script src="assets/js/core/convivencia.js?v=3.2.5"></script>
-<script src="assets/js/data/catalogo-tienda.js?v=3.2.5"></script>
-<script src="assets/js/arte/pollito.js?v=3.2.5"></script>
-<script src="assets/js/arte/iconos-y-mascotas.js?v=3.2.5"></script>
+<script src="assets/js/core/compatibilidad.js?v=3.2.6"></script>
+<script src="assets/js/core/base.js?v=3.2.6"></script>
+<script src="assets/js/data/novedades.js?v=3.2.6"></script>
+<script src="assets/js/core/convivencia.js?v=3.2.6"></script>
+<script src="assets/js/data/catalogo-tienda.js?v=3.2.6"></script>
+<script src="assets/js/arte/pollito.js?v=3.2.6"></script>
+<script src="assets/js/arte/iconos-y-mascotas.js?v=3.2.6"></script>
 <!-- arte/muebles antes que arte/salas-*: las salas usan sus
      funciones de mueble al cargar -->
-<script src="assets/js/arte/muebles.js?v=3.2.5"></script>
-<script src="assets/js/arte/salas-plaza.js?v=3.2.5"></script>
-<script src="assets/js/arte/salas-parque.js?v=3.2.5"></script>
-<script src="assets/js/arte/salas-nido.js?v=3.2.5"></script>
-<script src="assets/js/arte/salas-playa.js?v=3.2.5"></script>
-<script src="assets/js/arte/navidad-en-casa.js?v=3.2.5"></script>
-<script src="assets/js/arte/profundidad-y-suelo.js?v=3.2.5"></script>
-<script src="assets/js/editor/editor-escenas.js?v=3.2.5"></script>
-<script src="assets/js/editor/editor-interacciones.js?v=3.2.5"></script>
-<script src="assets/js/editor/editor-panel.js?v=3.2.5"></script>
-<script src="assets/js/editor/exportar-importar.js?v=3.2.5"></script>
-<script src="assets/js/juego/estado.js?v=3.2.5"></script>
-<script src="assets/js/juego/isla-viva.js?v=3.2.5"></script>
-<script src="assets/js/juego/sellos-y-bestiario.js?v=3.2.5"></script>
-<script src="assets/js/juego/actores-y-bots.js?v=3.2.5"></script>
-<script src="assets/js/juego/agencia.js?v=3.2.5"></script>
-<script src="assets/js/juego/agencia-motor.js?v=3.2.5"></script>
-<script src="assets/js/juego/movimiento-y-acciones.js?v=3.2.5"></script>
-<script src="assets/js/juego/tienda-y-biblioteca.js?v=3.2.5"></script>
-<script src="assets/js/juego/sonido.js?v=3.2.5"></script>
-<script src="assets/js/juego/zonas-y-viajes.js?v=3.2.5"></script>
-<script src="assets/js/red/red-mqtt.js?v=3.2.5"></script>
-<script src="assets/js/juego/bucle-principal.js?v=3.2.5"></script>
-<script src="assets/js/minijuegos/clasicos-y-niveles.js?v=3.2.5"></script>
-<script src="assets/js/core/ajustes-y-admin.js?v=3.2.5"></script>
-<script src="assets/js/minijuegos/phaser-motor.js?v=3.2.5"></script>
-<script src="assets/js/minijuegos/phaser-casos.js?v=3.2.5"></script>
-<script src="assets/js/minijuegos/juegos-cafeteria-y-parque.js?v=3.2.5"></script>
-<script src="assets/js/minijuegos/juegos-discoteca-y-montana.js?v=3.2.5"></script>
-<script src="assets/js/minijuegos/juegos-circuito-y-faro.js?v=3.2.5"></script>
-<script src="assets/js/minijuegos/escondite.js?v=3.2.5"></script>
-<script src="assets/js/minijuegos/accesos-online.js?v=3.2.5"></script>
-<script src="assets/js/ui/perfil-y-tiendas.js?v=3.2.5"></script>
-<script src="assets/js/ui/entrada-y-piomovil.js?v=3.2.5"></script>
-<script src="assets/js/juego/bolas-de-nieve.js?v=3.2.5"></script>
-<script src="assets/js/ui/amigos-y-postales.js?v=3.2.5"></script>
-<script src="assets/js/ui/mascota-cuidados.js?v=3.2.5"></script>
-<script src="assets/js/ui/eventos-y-controles.js?v=3.2.5"></script>
+<script src="assets/js/arte/muebles.js?v=3.2.6"></script>
+<script src="assets/js/arte/salas-plaza.js?v=3.2.6"></script>
+<script src="assets/js/arte/salas-parque.js?v=3.2.6"></script>
+<script src="assets/js/arte/salas-nido.js?v=3.2.6"></script>
+<script src="assets/js/arte/salas-playa.js?v=3.2.6"></script>
+<script src="assets/js/arte/navidad-en-casa.js?v=3.2.6"></script>
+<script src="assets/js/arte/profundidad-y-suelo.js?v=3.2.6"></script>
+<script src="assets/js/editor/editor-escenas.js?v=3.2.6"></script>
+<script src="assets/js/editor/editor-interacciones.js?v=3.2.6"></script>
+<script src="assets/js/editor/editor-panel.js?v=3.2.6"></script>
+<script src="assets/js/editor/exportar-importar.js?v=3.2.6"></script>
+<script src="assets/js/juego/estado.js?v=3.2.6"></script>
+<script src="assets/js/juego/isla-viva.js?v=3.2.6"></script>
+<script src="assets/js/juego/sellos-y-bestiario.js?v=3.2.6"></script>
+<script src="assets/js/juego/actores-y-bots.js?v=3.2.6"></script>
+<script src="assets/js/juego/agencia.js?v=3.2.6"></script>
+<script src="assets/js/juego/agencia-motor.js?v=3.2.6"></script>
+<script src="assets/js/juego/movimiento-y-acciones.js?v=3.2.6"></script>
+<script src="assets/js/juego/tienda-y-biblioteca.js?v=3.2.6"></script>
+<script src="assets/js/juego/sonido.js?v=3.2.6"></script>
+<script src="assets/js/juego/zonas-y-viajes.js?v=3.2.6"></script>
+<script src="assets/js/red/red-mqtt.js?v=3.2.6"></script>
+<script src="assets/js/juego/bucle-principal.js?v=3.2.6"></script>
+<script src="assets/js/minijuegos/clasicos-y-niveles.js?v=3.2.6"></script>
+<script src="assets/js/core/ajustes-y-admin.js?v=3.2.6"></script>
+<script src="assets/js/minijuegos/phaser-motor.js?v=3.2.6"></script>
+<script src="assets/js/minijuegos/phaser-casos.js?v=3.2.6"></script>
+<script src="assets/js/minijuegos/juegos-cafeteria-y-parque.js?v=3.2.6"></script>
+<script src="assets/js/minijuegos/juegos-discoteca-y-montana.js?v=3.2.6"></script>
+<script src="assets/js/minijuegos/juegos-circuito-y-faro.js?v=3.2.6"></script>
+<script src="assets/js/minijuegos/escondite.js?v=3.2.6"></script>
+<script src="assets/js/minijuegos/accesos-online.js?v=3.2.6"></script>
+<script src="assets/js/ui/perfil-y-tiendas.js?v=3.2.6"></script>
+<script src="assets/js/ui/entrada-y-piomovil.js?v=3.2.6"></script>
+<script src="assets/js/juego/bolas-de-nieve.js?v=3.2.6"></script>
+<script src="assets/js/ui/amigos-y-postales.js?v=3.2.6"></script>
+<script src="assets/js/ui/mascota-cuidados.js?v=3.2.6"></script>
+<script src="assets/js/ui/eventos-y-controles.js?v=3.2.6"></script>
 </body>
 </html>

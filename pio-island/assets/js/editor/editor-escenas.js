@@ -621,6 +621,30 @@ function applySceneFurnitureEl(el, zoneId) {
     (baseY + (t ? t.dy * roomGeom.h : 0)) + "px) translate(-50%," +
     anchor + ")" + (t ? " rotate(" + t.rot + "deg) scale(" +
       ((t.flip ? -1 : 1) * t.s) + "," + t.s + ")" : "");
+  /* La capa sigue al mueble movido: si el editor lo sube
+     hacia el fondo, su profundidad baja con él, y si lo
+     baja hacia delante, sube. Sin esto, un banco movido
+     hacia el fondo conservaba la capa de su sitio viejo y
+     quedaba por delante del pollito sentado encima, tapado
+     por el respaldo; y al caminar se pasaba por el lado
+     equivocado. La capa de partida se guarda la primera vez
+     (de ella sale la fila original) para no ir derivando al
+     arrastrar. Alfombras y piezas de pared conservan su capa
+     plana, como siempre. */
+  if (anchor !== "-50%" &&
+      !el.classList.contains("flat-item")) {
+    if (!el.dataset.sceneBaseZ)
+      el.dataset.sceneBaseZ = el.style.zIndex || "";
+    var baseZ = Number(el.dataset.sceneBaseZ);
+    if (baseZ >= 9) {
+      var v0 = clamp((baseZ - 9) / 100, 0, 1);
+      var movedY = roomPoint(0.5, v0).y +
+        (t ? t.dy * roomGeom.h : 0);
+      var v1 = roomInverse(0, movedY).v;
+      el.style.zIndex =
+        String(9 + Math.round(clamp(v1, 0, 1) * 100));
+    }
+  }
 }
 function sceneEditorFloor(zoneId) {
   var d = sceneZoneData(zoneId);
