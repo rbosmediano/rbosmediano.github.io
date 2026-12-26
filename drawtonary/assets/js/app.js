@@ -231,7 +231,8 @@
   var deadline = 0;       /* fin de fase en reloj local */
   var correctAttention = false; /* un bot lo ha dicho: toca pulsar ¡Acertó! */
   var correctListSig = "";
-  var soundOn = true;
+  var sfxOn = true;    /* efectos de sonido */
+  var musicOn = true;  /* música de fondo, independiente */
   var audioCtx = null;
   var audioMaster = null;
   var audioSfx = null;       /* bus de efectos */
@@ -346,8 +347,9 @@
         audioCtx.onstatechange = function () {
           if (audioCtx.state === "running") {
             audioUnlocked = true;
-            if (soundOn) startMusic();
-          } else if (!document.hidden && soundOn && audioUnlocked) {
+            if (musicOn) startMusic();
+          } else if (!document.hidden && (sfxOn || musicOn) &&
+                     audioUnlocked) {
             /* Interrumpido por el sistema: se reintenta enseguida y,
                si no puede, el siguiente toque lo despierta. */
             setTimeout(function () {
@@ -393,14 +395,14 @@
         silentLoop = new Audio(silentWavUrl());
         silentLoop.loop = true;
       }
-      if (soundOn && silentLoop.paused) {
+      if ((sfxOn || musicOn) && silentLoop.paused) {
         var played = silentLoop.play();
         if (played && played.catch) played.catch(function () {});
       }
     } catch (e) {}
     if (ctx.state === "running") {
       audioUnlocked = true;
-      if (soundOn) startMusic();
+      if (musicOn) startMusic();
       return;
     }
     /* El empujón clásico de iOS: un buffer mudo dentro del gesto. */
@@ -416,7 +418,7 @@
       resumed.then(function () {
         if (ctx.state === "running") {
           audioUnlocked = true;
-          if (soundOn) startMusic();
+          if (musicOn) startMusic();
         }
       }, function () {});
   }
@@ -435,7 +437,7 @@
     return ctx;
   }
   function tone(freq, delay, dur, type, vol, glideTo) {
-    if (!soundOn) return;
+    if (!sfxOn) return;
     var ctx = audioReady();
     if (!ctx) return;
     try {
@@ -453,7 +455,7 @@
     } catch (e) {}
   }
   function noise(delay, dur, vol, filterFreq, filterType, sweepTo) {
-    if (!soundOn) return;
+    if (!sfxOn) return;
     var ctx = audioReady();
     if (!ctx) return;
     try {
@@ -609,7 +611,7 @@
     }
   }
   function musicTick() {
-    if (!soundOn || !audioCtx || audioCtx.state !== "running" || !musicMode)
+    if (!musicOn || !audioCtx || audioCtx.state !== "running" || !musicMode)
       return;
     if (musicNextAt < audioCtx.currentTime - 0.25)
       musicNextAt = audioCtx.currentTime + 0.05; /* vuelta de pestaña */
@@ -626,7 +628,7 @@
   }
   function setMusicMode(mode) {
     musicWanted = mode;
-    if (!soundOn || !audioCtx || audioCtx.state !== "running") return;
+    if (!musicOn || !audioCtx || audioCtx.state !== "running") return;
     if (musicMode === mode && musicTimer) return;
     var now = audioCtx.currentTime;
     var gain = audioMusicGain.gain;
@@ -679,7 +681,7 @@
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
       if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
-    } else if (soundOn && audioUnlocked) {
+    } else if ((sfxOn || musicOn) && audioUnlocked) {
       unlockAudio();
       refreshMusic();
     }
@@ -690,7 +692,7 @@
     });
   }
   function playSound(kind, opts) {
-    if (!soundOn) return;
+    if (!sfxOn) return;
     opts = opts || {};
     var d = opts.delay || 0;
     var step = opts.step || 0;
@@ -2581,7 +2583,7 @@
      fase o de acción se saltan aquí para no sonar dos veces. */
   ["pointerdown", "touchend", "keydown"].forEach(function (evName) {
     document.addEventListener(evName, function () {
-      if (soundOn) unlockAudio();
+      if (sfxOn || musicOn) unlockAudio();
     }, { passive: true });
   });
   document.addEventListener("click", function (ev) {
@@ -2589,7 +2591,8 @@
     if (!btn || btn.disabled) return;
     var id = btn.id;
     var silent = ["btn-bots", "btn-join", "btn-copy-code", "btn-start",
-      "btn-again", "btn-gallery-open", "btn-sound", "btn-sound-home",
+      "btn-again", "btn-gallery-open", "btn-music", "btn-music-home",
+      "btn-sound", "btn-sound-home",
       "tool-undo", "tool-clear"];
     if (silent.indexOf(id) >= 0) return;
     if (btn.closest("#word-choices") || btn.closest("#correct-list"))
@@ -2810,35 +2813,53 @@
   $("tool-undo").addEventListener("click", requestUndo);
   $("tool-clear").addEventListener("click", requestClear);
 
-  /* Sonido y ayuda: un solo interruptor para música y efectos,
-     en el inicio y en la partida. */
-  function syncSoundButtons() {
-    var label = soundOn ? "Silenciar música y sonidos"
-      : "Activar música y sonidos";
-    [$("btn-sound"), $("btn-sound-home")].forEach(function (btn) {
-      if (!btn) return;
-      btn.setAttribute("aria-pressed", String(!soundOn));
-      btn.setAttribute("aria-label", label);
-      btn.classList.toggle("sound-off", !soundOn);
+  /* Música y efectos, cada uno con su botón, en el inicio y en
+     la partida: se pueden silenciar por separado. */
+  function syncAudioButtons() {
+    [[[$("btn-music"), $("btn-music-home")], musicOn, "música"],
+     [[$("btn-sound"), $("btn-sound-home")], sfxOn, "sonidos"]
+    ].forEach(function (entry) {
+      var on = entry[1], what = entry[2];
+      entry[0].forEach(function (btn) {
+        if (!btn) return;
+        btn.setAttribute("aria-pressed", String(!on));
+        btn.setAttribute("aria-label",
+          (on ? "Silenciar " : "Activar ") + what);
+        btn.classList.toggle("sound-off", !on);
+      });
     });
-    $("sound-home-text").textContent = soundOn
-      ? "Música y sonidos" : "Silenciado";
+    $("music-home-text").textContent = musicOn ? "Música" : "Sin música";
+    $("sound-home-text").textContent = sfxOn ? "Sonidos" : "Sin sonidos";
   }
-  function toggleSound() {
-    soundOn = !soundOn;
-    syncSoundButtons();
-    if (soundOn) {
+  function pauseSilentLoopIfAllOff() {
+    if (!sfxOn && !musicOn && silentLoop) silentLoop.pause();
+  }
+  function toggleMusic() {
+    musicOn = !musicOn;
+    syncAudioButtons();
+    if (musicOn) {
       unlockAudio();
       refreshMusic();
-      playSound("select");
     } else {
       stopMusic();
-      if (silentLoop) silentLoop.pause();
+      pauseSilentLoopIfAllOff();
     }
   }
-  $("btn-sound").addEventListener("click", toggleSound);
-  $("btn-sound-home").addEventListener("click", toggleSound);
-  syncSoundButtons();
+  function toggleSfx() {
+    sfxOn = !sfxOn;
+    syncAudioButtons();
+    if (sfxOn) {
+      unlockAudio();
+      playSound("select");
+    } else {
+      pauseSilentLoopIfAllOff();
+    }
+  }
+  $("btn-music").addEventListener("click", toggleMusic);
+  $("btn-music-home").addEventListener("click", toggleMusic);
+  $("btn-sound").addEventListener("click", toggleSfx);
+  $("btn-sound-home").addEventListener("click", toggleSfx);
+  syncAudioButtons();
   function openHelp() { $("help-modal").hidden = false; }
   function closeHelp() { $("help-modal").hidden = true; }
   $("btn-help-home").addEventListener("click", openHelp);
