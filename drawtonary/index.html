@@ -35,14 +35,14 @@
             <span class="preview-timer">0:36</span>
             <svg viewBox="0 0 400 260">
               <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="338" cy="46" r="22" stroke="#f4a259" stroke-width="7"/>
-                <path d="M338 8v-2M338 86v-4M300 46h-4M376 46h4M311 19l-3-3M368 76l-3-3M365 19l3-3M314 73l-3 3" stroke="#f4a259" stroke-width="7"/>
-                <path d="M70 150 L160 78 L250 150" stroke="#d63a4e" stroke-width="9"/>
-                <path d="M92 138 V232 H228 V138" stroke="#22223a" stroke-width="8"/>
-                <path d="M140 232 V178 h42 v54" stroke="#3a86c8" stroke-width="8"/>
-                <rect x="104" y="156" width="26" height="26" stroke="#f7d154" stroke-width="7"/>
-                <path d="M286 232 v-52 M286 180 c-26 4-38-14-30-32 c6-14 24-18 30-6 c6-12 24-8 30 6 c8 18-4 36-30 32Z" stroke="#2e8b57" stroke-width="8"/>
-                <path d="M28 238 q30-14 60 0 t60 0 t60 0 t60 0 t60 0" stroke="#3a86c8" stroke-width="7"/>
+                <circle cx="338" cy="46" r="22" stroke="#f4a259" stroke-width="7" pathLength="100"/>
+                <path d="M338 8v-2M338 86v-4M300 46h-4M376 46h4M311 19l-3-3M368 76l-3-3M365 19l3-3M314 73l-3 3" stroke="#f4a259" stroke-width="7" pathLength="100"/>
+                <path d="M70 150 L160 78 L250 150" stroke="#d63a4e" stroke-width="9" pathLength="100"/>
+                <path d="M92 138 V232 H228 V138" stroke="#22223a" stroke-width="8" pathLength="100"/>
+                <path d="M140 232 V178 h42 v54" stroke="#3a86c8" stroke-width="8" pathLength="100"/>
+                <rect x="104" y="156" width="26" height="26" stroke="#f7d154" stroke-width="7" pathLength="100"/>
+                <path d="M286 232 v-52 M286 180 c-26 4-38-14-30-32 c6-14 24-18 30-6 c6-12 24-8 30 6 c8 18-4 36-30 32Z" stroke="#2e8b57" stroke-width="8" pathLength="100"/>
+                <path d="M28 238 q30-14 60 0 t60 0 t60 0 t60 0 t60 0" stroke="#3a86c8" stroke-width="7" pathLength="100"/>
               </g>
             </svg>
           </div>
@@ -52,7 +52,7 @@
           <label class="field-label" for="name-input">Tu nombre</label>
           <div class="name-row">
             <button id="avatar-btn" class="avatar-btn" type="button"
-                    aria-haspopup="dialog" aria-label="Elegir tu cara loca">
+                    aria-haspopup="dialog" aria-label="Elegir tu avatar">
               <span id="avatar-preview" class="avatar avatar-lg" aria-hidden="true"></span>
               <span class="avatar-edit" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L10 19H5v-5l9.5-9.5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
@@ -76,8 +76,15 @@
           </div>
           <p id="home-error" class="error" role="alert" hidden></p>
 
-          <button id="btn-help-home" class="link-btn" type="button">Cómo se juega</button>
-          <p class="version">v2.9.0</p>
+          <div class="home-foot">
+            <button id="btn-sound-home" class="sound-pill" type="button"
+                    aria-pressed="false" aria-label="Silenciar música y sonidos">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="sound-waves" d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span id="sound-home-text">Música y sonidos</span>
+            </button>
+            <button id="btn-help-home" class="link-btn" type="button">Cómo se juega</button>
+          </div>
+          <p class="version">v3.0.2</p>
         </div>
       </div>
     </main>
@@ -259,16 +266,17 @@
           <li>Con bots: si un bot lo adivina, quien dibuja recibe un aviso y lo marca con «¡Acertó!». Si dibuja un bot, acierta el primer bot que lo diga.</li>
           <li>Sala de hasta 13 personas con un código. Quien la crea deja la página abierta.</li>
           <li>Al acabar la partida pasan solos <strong>todos los dibujos</strong>, uno a uno con su marco dorado, la palabra y quién los dibujó. Después sale la clasificación.</li>
+          <li>Hay <strong>música mientras juegas</strong> y sonidos para cada acción. Con el botón del altavoz los silencias.</li>
         </ol>
         <button id="btn-help-close" class="btn btn-accent btn-big" type="button">Entendido</button>
       </div>
     </div>
 
-    <!-- ===== Cara loca del avatar ===== -->
+    <!-- ===== Elige tu avatar ===== -->
     <div id="face-modal" class="modal-backdrop" hidden>
       <div class="modal face-modal" role="dialog" aria-modal="true" aria-labelledby="face-title">
-        <h2 id="face-title">Elige tu cara loca</h2>
-        <div id="face-picker" class="face-picker" role="radiogroup" aria-label="Tu cara loca"></div>
+        <h2 id="face-title">Elige tu avatar</h2>
+        <div id="face-picker" class="face-picker" role="radiogroup" aria-label="Tu avatar"></div>
         <button id="btn-face-close" class="btn btn-ghost-dark btn-big" type="button">Cerrar</button>
       </div>
     </div>
@@ -285,6 +293,7 @@
     </div>
 
     <div id="toast" class="toast" role="status" hidden></div>
+    <canvas id="confetti" aria-hidden="true"></canvas>
 
     <script src="assets/js/network.js"></script>
     <script src="assets/js/words.js"></script>

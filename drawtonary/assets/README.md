@@ -19,9 +19,14 @@
   negro, sin poder adelantarlos ni retrocederlos, antes de la
   clasificación. En el acierto se ve el desglose de puntos (palabra
   + tiempo) y arriba no se enseña la dificultad ni los puntos.
-  Avatar con caras locas en SVG. Interfaz y sonidos sintetizados
+  Avatar elegible en SVG («Elige tu avatar»). Interfaz y sonidos sintetizados
   para cada acción: empezar ronda, acertar, sumar puntos, botones,
-  herramientas y pase final.
+  herramientas y pase final, con confeti y números que cuentan.
+  Música de fondo sintetizada que cambia según el momento (menú,
+  partida, tensión en los últimos segundos, pase final y
+  clasificación) y se agacha bajo las fanfarrias; el audio se
+  desbloquea en cada gesto y usa sesión de reproducción para que
+  suene en iPhone aunque esté el interruptor de silencio.
 
 Sin módulos ES: scripts clásicos cargados en orden bajo el espacio de nombres
 `window.Drawtonary`, porque el alojamiento no sirve módulos locales.
