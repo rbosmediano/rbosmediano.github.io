@@ -81,7 +81,9 @@ Sin módulos ES: scripts clásicos cargados en orden bajo el espacio de nombres
   velocidad 110 con frases de anunciador de juego de fiesta
   (turnos de los 6
   equipos, dado, categorías, fin de tiempo, aciertos, meta y
-  ganador), sin nombres ni puntos, que se leen en pantalla. Nada
+  ganador), sin nombres ni puntos, que se leen en pantalla. Las
+  categorías se anuncian solo con su nombre («¡Mímica!»), sin
+  explicar lo que toca hacer. Nada
   de voz del dispositivo: si un clip fallara, ese anuncio se salta
   en silencio. Solo habla el dispositivo del anfitrión, que
   precarga los clips al crear la sala; los invitados no bajan

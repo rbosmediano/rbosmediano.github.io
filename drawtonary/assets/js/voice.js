@@ -27,11 +27,13 @@
      y texto exacto que dice el clip. */
   var CLIPS = {
     "casilla-meta": { duration: 3.21, text: "¡Casilla de meta! Si acertáis, ¡ganáis la partida!" },
-    "categoria-imitacion": { duration: 3.50, text: "¡Casilla de imitación! ¡A imitar, sin decir el nombre!" },
-    "categoria-dibujo": { duration: 3.72, text: "¡Casilla de dibujo! ¡A dibujar, sin letras ni números!" },
-    "categoria-mimica": { duration: 3.29, text: "¡Casilla de mímica! Sin hablar, ¿eh? ¡Ni un sonidito!" },
-    "categoria-modulacion": { duration: 4.41, text: "¡Casilla de modulación! ¡A jugar con la voz: grave, aguda, cantando!" },
-    "categoria-sonido-rima": { duration: 4.41, text: "¡Casilla de sonido o rima! ¡Un ruido con la boca, o una palabra que rime!" },
+    /* Las categorías se anuncian solo con su nombre, sin explicar
+       lo que toca hacer: eso ya se lee en la tarjeta en pantalla. */
+    "categoria-imitacion": { duration: 1.03, text: "¡Imitación!" },
+    "categoria-dibujo": { duration: 0.85, text: "¡Dibujo!" },
+    "categoria-mimica": { duration: 0.78, text: "¡Mímica!" },
+    "categoria-modulacion": { duration: 1.14, text: "¡Modulación!" },
+    "categoria-sonido-rima": { duration: 1.69, text: "¡Sonido o rima!" },
     "correcto-amarillo": { duration: 3.65, text: "¡Correcto! ¡El equipo amarillo sigue tirando! ¡Esto no para!" },
     "correcto-azul": { duration: 3.76, text: "¡Correcto! ¡El equipo azul sigue tirando! ¡Esto no para!" },
     "correcto-morado": { duration: 3.94, text: "¡Correcto! ¡El equipo morado sigue tirando! ¡Esto no para!" },

@@ -1798,14 +1798,22 @@
       };
     });
   }
-  /* ¿Puede esta persona tocar los botones del equipo en juego?
-     Alguien de su equipo: quien dibuja o actúa, o un compañero si
-     quien actúa es un bot. Es un juego de honor, como gritarlo. */
+  /* ¿Puede esta persona empezar el turno o tirar el dado por el
+     equipo en juego? Cualquiera de su equipo. */
   function canActForTeam(playerId) {
     if (!isTeamMode()) return false;
     var p = playerById(playerId);
     return !!p && !p.isBot && p.team === state.activeTeam &&
       (p.connected || p.id === me.id);
+  }
+  /* «¡ACERTAMOS!» y pasar palabra solo los toca quien dibuja o
+     actúa en ese turno, no sus compañeros. Único respaldo: si
+     quien actúa es un bot, un compañero humano del equipo en
+     juego puede pulsar para que el turno no se atasque. */
+  function canPressTeamButtons(playerId) {
+    if (!canActForTeam(playerId)) return false;
+    var d = drawer();
+    return !!d && (d.isBot || d.id === playerId);
   }
 
   function nextTurn() {
@@ -1988,7 +1996,7 @@
   function teamWordDone(status, playerId, seq) {
     if (state.phase !== "drawing" || host.settings.mode !== "teams")
       return false;
-    if (playerId && !canActForTeam(playerId)) return false;
+    if (playerId && !canPressTeamButtons(playerId)) return false;
     if (typeof seq === "number" && seq !== host.wordSeq) return false;
     /* Candado anti doble toque: la palabra recién salida no se
        puede acertar ni pasar en el primer instante. */
@@ -2189,7 +2197,7 @@
   function sixtyDone(success, playerId, seq, reason) {
     if (state.phase !== "drawing" || host.settings.mode !== "sixty")
       return false;
-    if (playerId && !canActForTeam(playerId)) return false;
+    if (playerId && !canPressTeamButtons(playerId)) return false;
     if (typeof seq === "number" && seq !== host.wordSeq) return false;
     if (Date.now() - host.lastWordAt < 450) return false;
     stopBotDrawing();
@@ -2385,11 +2393,9 @@
     host.correctShout = { botId: bot.id, nextRepeatAt: Date.now() + 9000 };
     var button = host.settings.mode === "classic"
       ? "«¡Acertó!»" : "«¡ACERTAMOS!»";
-    /* El aviso llega a quien puede pulsar el botón: quien dibuja
-       en el clásico, todo el equipo en juego en los modos nuevos. */
-    var targets = isTeamMode()
-      ? playableMembers(state.activeTeam).filter(function (p) { return !p.isBot; })
-      : (d ? [d] : []);
+    /* El aviso llega solo a quien puede pulsar el botón: quien
+       dibuja o actúa, también en los modos por equipos. */
+    var targets = d ? [d] : [];
     targets.forEach(function (p) {
       if (p.id === me.id) {
         correctAttention = true;
@@ -4468,9 +4474,11 @@
       $("btn-team-correct").hidden = true;
       $("btn-pass").hidden = true;
     } else {
-      /* En equipos, quien puede tocar ¡ACERTAMOS! y Pasar es
-         cualquiera del equipo en juego. */
-      var canPress = drawing && iAmActiveTeam;
+      /* En equipos, ¡ACERTAMOS! y Pasar solo le salen a quien
+         dibuja o actúa; sus compañeros no los ven. Si quien actúa
+         es un bot, le salen a su equipo humano para no atascarse. */
+      var canPress = drawing &&
+        (iDraw || (d && d.isBot && iAmActiveTeam));
       $("action-bar").hidden = !canPress;
       $("btn-correct").hidden = true;
       var btnTeam = $("btn-team-correct");
