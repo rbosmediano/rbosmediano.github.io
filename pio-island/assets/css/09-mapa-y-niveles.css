@@ -1,0 +1,926 @@
+/* Pio Island · movil, jardin, recuerdos, niveles, Bestiario y Phaser
+   Orden de carga = orden de los <link> en index.html (la cascada
+   historica se conserva tal cual: no reordenar sin revisar). */
+  /* ---------- v2.24.0: adaptación móvil de raíz ----------
+     Sin recargar al deslizar hacia abajo: nada de pull-to-
+     refresh ni rebote en la pantalla del juego (el gesto lo
+     corta también el JS, salvo dentro de zonas con scroll).
+     El escenario no se toca con gestos del navegador y las
+     ventanas contienen su propio desplazamiento. */
+  html,body{overscroll-behavior:none}
+  #world,#stage{touch-action:none}
+  #entry,#topMenu,#help,#shop,.modal-wrap,#quickBackdrop{overscroll-behavior:contain}
+  /* PioMóvil: mismo tamaño siempre, como las ventanas de sus
+     apps; ni crece ni encoge al abrir una app ni al aparecer
+     o esconderse las barras del navegador (alto svh estable,
+     sin transición de tamaño). Su pantalla hace scroll
+     interno limpio si algo no cabe. */
+  .phone{transition:none}
+  .phone-screen{overscroll-behavior:contain;touch-action:pan-y}
+  /* Panel Social: todo lo que va bajo la cabecera vive en un
+     único scroll interno; ningún botón encoge ni solapa su
+     texto con el siguiente, en ningún tamaño. */
+  #quickBar{width:min(340px,calc(100vw - 28px))}
+  #quickScroll{
+    flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+    display:flex;flex-direction:column;padding-bottom:13px;
+  }
+  #quickScroll>*{flex:none}
+  #quickChips{flex:none;overflow:visible}
+  .quick-photo-btn{width:auto;margin:10px 13px 0;line-height:1.25}
+  .quick-photo-btn small{line-height:1.35;margin-top:2px}
+  #quickSnowBtn{line-height:1.25}
+  #quickSnowBtn small{line-height:1.35;margin-top:2px}
+  /* Barra superior en móvil vertical: todo cabe sin cortes,
+     también con el distintivo del PioMóvil y saldos largos */
+  @media (max-width:700px) and (orientation:portrait){
+    #topbar{gap:5px;padding:6px 7px}
+    #menuBtn{padding:6px 11px;font-size:15px}
+    #soundBtn{padding:6px 10px}
+    .pill{padding:3px 8px}
+    #status{min-width:0;flex:0 1 auto}
+    #statusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  }
+
+  /* ---------- Catálogos, jardín, recuerdos y modo foto ---------- */
+  .shop-item .thumb svg{width:90%;height:90%}
+  .mag-index.active{display:flex;flex-direction:column;justify-content:safe center}
+  .memory-photo{background:linear-gradient(#aee9fd 56%,#ffffff 56.5%);
+    border:3px solid #f2c14e;border-radius:14px;padding:8px 6px 6px;margin-bottom:8px}
+  .memory-photo-row{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px}
+  .memory-chick{flex:1 1 42px;max-width:62px;min-width:0;text-align:center}
+  .memory-chick svg{width:100%;height:auto;display:block}
+  .memory-chick small{display:block;font-size:10.5px;font-weight:800;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.photo-mode .exit-guide,body.photo-mode .entra-sign,
+  body.photo-mode .sign{display:none!important}
+  #photoExitBtn{min-height:40px;padding:5px 14px;font-size:13.5px;border-width:3px;opacity:.92}
+  @media (max-width:640px){
+    #memories{align-items:center}
+    #memories .modal-card{
+      height:auto;max-height:calc(var(--vvh,100dvh) - 24px)}
+    .mag-page .shop-section{font-size:16px;padding:5px 12px}
+    .mag-page .shop-item .thumb{width:clamp(54px,10dvh,84px);height:clamp(54px,10dvh,84px)}
+    .mag-page .shop-item .iname{font-size:15px;line-height:1.12}
+    .mag-page .shop-item .iblurb{font-size:11.5px;line-height:1.28}
+    .mag-page .shop-item .buy-btn{min-height:44px;font-size:14.5px}
+    .mag-page .shop-item.featured{align-items:start}
+    .mag-page .shop-item.featured .thumb{
+      height:min(19dvh,140px);width:min(19dvh,140px);align-self:center}
+    .mag-page .shop-item.featured .iname{font-size:clamp(19px,3.6dvh,26px);line-height:1.12}
+    .mag-page .shop-item.featured .iblurb{font-size:13px}
+  }
+
+  /* ---------- v2.29.0: mapa según el borrador, niveles y
+     Mi carrera, ¡Vuela, mascota! y juegos renovados ---------- */
+  /* Mapa: lugares como en el borrador de Robert, caminos entre
+     vecinos dibujados en el arte y pines encima */
+  .place-montana{left:12%;top:14%}.place-granja{left:30%;top:14%}
+  .place-bosque{left:12%;top:34%}
+  .place-parque{left:12%;top:54%}.place-tiovivo{left:30%;top:54%}
+  .place-plaza{left:48%;top:54%}.place-tiendas{left:66%;top:54%}
+  .place-playa{left:84%;top:54%}
+  .place-circuito{left:30%;top:74%}.place-pista{left:48%;top:74%}
+  .place-muelle{left:84%;top:74%}.place-faro{left:84%;top:90%}
+  .place-nido{left:66%;top:90%}
+  .place-faro .map-label,.place-pista .map-label,.place-bosque .map-label,
+  .place-parque .map-label{transform:translateX(10px)}
+  .place-granja .map-label,.place-tiendas .map-label,.place-nido .map-label,
+  .place-playa .map-label,.place-muelle .map-label{transform:none}
+  .in-phone .place-montana{left:16%;top:10%}.in-phone .place-granja{left:42%;top:10%}
+  .in-phone .place-bosque{left:16%;top:25%}
+  .in-phone .place-parque{left:16%;top:40%}.in-phone .place-tiovivo{left:42%;top:40%}
+  .in-phone .place-plaza{left:68%;top:40%}.in-phone .place-tiendas{left:90%;top:40%}
+  .in-phone .place-circuito{left:42%;top:55%}.in-phone .place-pista{left:68%;top:55%}
+  .in-phone .place-playa{left:90%;top:55%}
+  .in-phone .place-muelle{left:90%;top:70%}.in-phone .place-nido{left:42%;top:70%}
+  .in-phone .place-faro{left:90%;top:85%}
+  .in-phone .place-tiendas .map-label,.in-phone .place-playa .map-label,
+  .in-phone .place-muelle .map-label,.in-phone .place-faro .map-label{transform:translateX(-9px)}
+  .in-phone .place-montana .map-label,.in-phone .place-bosque .map-label,
+  .in-phone .place-parque .map-label{transform:translateX(9px)}
+  .in-phone .map-place{min-width:70px}
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .place-montana{left:12%;top:14%}.in-phone .place-granja{left:30%;top:14%}
+    .in-phone .place-bosque{left:12%;top:34%}
+    .in-phone .place-parque{left:12%;top:54%}.in-phone .place-tiovivo{left:30%;top:54%}
+    .in-phone .place-plaza{left:48%;top:54%}.in-phone .place-tiendas{left:66%;top:54%}
+    .in-phone .place-playa{left:84%;top:54%}
+    .in-phone .place-circuito{left:30%;top:74%}.in-phone .place-pista{left:48%;top:74%}
+    .in-phone .place-muelle{left:84%;top:74%}.in-phone .place-faro{left:84%;top:90%}
+    .in-phone .place-nido{left:66%;top:90%}
+    .in-phone .place-tiendas .map-label,.in-phone .place-playa .map-label,
+    .in-phone .place-muelle .map-label,.in-phone .place-faro .map-label{transform:none}
+  }
+  /* Señales de caminito arriba/abajo, centradas abajo */
+  .edge-label.edge-top{left:50%;transform:translateX(-50%);bottom:46px;z-index:56}
+  .edge-label.edge-bottom{left:50%;transform:translateX(-50%);bottom:7px;z-index:56}
+  /* Insignia de nivel: tan bonita como la de admin */
+  .level-badge{display:inline-flex;align-items:center;gap:6px;flex:none;align-self:center;
+    padding:5px 12px 5px 6px;border-radius:999px;white-space:nowrap;line-height:1;
+    background:linear-gradient(135deg,#7b2d8b,#c2187a 55%,#e6396b);
+    border:2.5px solid #ffd93b;color:#fff3d6;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:12px;letter-spacing:.08em;
+    box-shadow:0 3px 0 rgba(23,63,95,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+  .level-badge[hidden]{display:none!important}
+  .level-badge-star{display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:22px;height:22px;border-radius:50%;font-size:12px;
+    background:linear-gradient(#ffe98a,#ffb52e);border:2px solid #a86e04;
+    box-shadow:inset 0 1px 0 #fff}
+  #cardLevelBadge{padding:3px 10px 3px 4px;font-size:11px}
+  #cardLevelBadge .level-badge-star{width:19px;height:19px;font-size:11px}
+  @media (max-width:640px){#levelPin{align-self:flex-start}}
+  /* Botón Mi carrera junto a «Mi pollito» */
+  .career-head-btn{flex:none;padding:8px 16px;border:3px solid #a86e04;border-radius:999px;
+    background:linear-gradient(180deg,#ffe066,#ffc914);color:#173f5f;cursor:pointer;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:16px;
+    box-shadow:0 4px 0 rgba(23,63,95,.35)}
+  .career-head-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(23,63,95,.35)}
+  /* Ventana Mi carrera */
+  .career-hero{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#fff3d6,#ffe3f0);
+    border:3.5px solid #e8b93e;border-radius:22px;padding:14px 16px}
+  .career-level-big{flex:none;width:82px;height:82px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    background:linear-gradient(145deg,#c2187a,#7b2d8b);border:4px solid #ffd93b;color:#fff;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:21px;line-height:1.05;
+    box-shadow:0 5px 0 rgba(23,63,95,.35),inset 0 2px 0 rgba(255,255,255,.4)}
+  .career-hero-txt{flex:1;min-width:0}
+  .career-hero-txt b{font-family:"Fredoka",sans-serif;font-size:19px;color:#173f5f}
+  .career-hero-txt small{display:block;color:#3d5a76;font-weight:700;margin:2px 0 9px}
+  .career-bar{position:relative;height:22px;border-radius:999px;background:#e6eef7;
+    border:3px solid #9fd0f5;overflow:visible}
+  .career-bar-fill{height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#ffc914,#ff8fab,#c2187a);
+    transition:width .6s ease}
+  .career-bar-star{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);
+    font-size:24px;filter:drop-shadow(0 2px 2px rgba(23,63,95,.4));transition:left .6s ease}
+  .career-bar-scale{display:flex;justify-content:space-between;margin-top:5px;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:13px;color:#3d5a76}
+  .career-note{margin:12px 2px 4px;font-weight:700;color:#3d5a76}
+  .career-rewards{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+  .career-reward{display:flex;align-items:center;gap:12px;padding:9px 12px;
+    background:#fff;border:3px solid #d7e8f8;border-radius:18px}
+  .career-reward.ready{border-color:#e8b93e;background:linear-gradient(#fffbe8,#fff3d6);
+    box-shadow:0 4px 0 rgba(217,142,4,.4)}
+  .career-reward.locked{opacity:.62}
+  .career-reward-ico{flex:none;width:58px;height:58px;border-radius:16px;
+    background:linear-gradient(#eaf5ff,#dcefff);border:2.5px solid #bcd9f2;
+    display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
+  .career-reward-ico svg{width:52px;height:52px}
+  .career-reward-txt{flex:1;min-width:0}
+  .career-reward-txt b{display:block;font-family:"Fredoka",sans-serif;font-size:16.5px;color:#173f5f}
+  .career-reward-txt small{font-weight:800;color:#7a93ad}
+  .career-reward.ready .career-reward-txt small{color:#a86e04}
+  .career-claim-btn{flex:none;padding:10px 16px;border:3px solid #1e7a46;border-radius:999px;
+    background:linear-gradient(180deg,#5fd68a,#2e9e5b);color:#fff;cursor:pointer;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:15.5px;
+    box-shadow:0 4px 0 rgba(23,63,95,.35)}
+  .career-claim-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(23,63,95,.35)}
+  .career-claimed{flex:none;font-family:"Fredoka",sans-serif;font-weight:800;color:#2e9e5b}
+  /* Etiqueta «Niveles»: recompensas que se ganan subiendo de
+     nivel, morada y dorada como la insignia, distinta de la
+     rosa de temporada y la azul de tienda/de siempre */
+  .item-tag.career,.perm-tag.career,.career-tag{display:inline-block;
+    background:linear-gradient(135deg,#7b2d8b,#c2187a);color:#fff3d6;
+    border:2px solid #ffd93b;border-radius:999px;padding:2px 10px;
+    font-size:11px;font-weight:900;letter-spacing:.02em}
+  .career-tag{margin:3px 0 2px}
+  .shop-item.is-career{border-color:#7b2d8b;background:linear-gradient(#fdf3ff,#ffffff);
+    box-shadow:0 4px 0 rgba(123,45,139,.35)}
+  .shop-item.is-career .thumb{border-color:#e3b8ef}
+  .career-bar-xp{color:#a86e04}
+  .career-lock{flex:none;font-size:22px}
+  /* Ventana de subida de nivel */
+  #levelUp{z-index:140}
+  .levelup-card{text-align:center;padding:26px 22px 22px;max-width:420px}
+  .levelup-burst{font-size:44px;line-height:1.1}
+  .levelup-card h2{font-family:"Fredoka",sans-serif;font-size:34px;margin:8px 0 6px;color:#173f5f}
+  .levelup-card p{font-weight:700;color:#3d5a76;margin:0 0 16px}
+  .levelup-card .big-btn{display:block;width:100%;margin-top:10px}
+  .levelup-card .big-btn.ghost{background:#fff;color:#173f5f;border-color:#9fd0f5;box-shadow:0 4px 0 rgba(23,63,95,.25)}
+  /* ¡Vuela, mascota!: cielo, cañón, anillos y pajar */
+  .petfly-sky{position:relative;height:300px;border-radius:20px;overflow:hidden;
+    background:linear-gradient(180deg,#7ecbf7 0%,#bdeffd 55%,#eaf9ff 78%,#bfe8a8 78.2%,#8fd07a 100%);
+    border:3.5px solid #2b84d8}
+  .petfly-cloud{position:absolute;background:#fff;border-radius:999px;opacity:.92}
+  .petfly-cloud::before,.petfly-cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+  .petfly-cloud::before{width:55%;height:160%;left:12%;top:-85%}
+  .petfly-cloud::after{width:40%;height:120%;right:10%;top:-55%}
+  .petfly-ground{position:absolute;left:0;right:0;bottom:0;height:22%;
+    background:linear-gradient(180deg,#a5dd8f,#79c25f);border-top:4px solid #5da34a}
+  .petfly-hay{position:absolute;bottom:4%;width:74px;height:44px;transform:translateX(-50%);
+    background:radial-gradient(ellipse at 50% 85%,#f7d774,#e8b93e 65%,#c98d1e);
+    border:3px solid #a86e04;border-radius:50% 50% 12px 12px}
+  .petfly-hay::after{content:"🌾";position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;font-size:26px}
+  .petfly-cannon{position:absolute;left:4%;bottom:9%;width:86px;height:86px;z-index:3}
+  .petfly-cannon svg{width:100%;height:100%;overflow:visible}
+  .petfly-ring{position:absolute;width:52px;height:52px;transform:translate(-50%,-50%);z-index:2;
+    border:7px solid #ffc914;border-radius:50%;background:rgba(255,243,214,.25);
+    box-shadow:0 0 0 3px #a86e04,inset 0 0 0 3px rgba(168,110,4,.5),0 4px 8px rgba(23,63,95,.3)}
+  .petfly-ring.got{border-color:#5fd68a;box-shadow:0 0 0 3px #1e7a46,0 0 18px rgba(95,214,138,.9);
+    background:rgba(214,255,226,.4)}
+  .petfly-pet{position:absolute;width:64px;height:64px;transform:translate(-50%,-50%);z-index:4;
+    filter:drop-shadow(0 5px 5px rgba(23,63,95,.35))}
+  .petfly-pet svg{width:100%;height:100%}
+  .petfly-star{position:absolute;font-size:24px;transform:translate(-50%,-50%);z-index:2;
+    filter:drop-shadow(0 2px 3px rgba(23,63,95,.4))}
+  .petfly-star.got{opacity:.25}
+  .petfly-ring.golden{border-color:#ffdf6b;background:rgba(255,240,180,.45);
+    box-shadow:0 0 0 3px #b97a08,0 0 22px rgba(255,201,20,.95)}
+  .petfly-hay::before{content:"";position:absolute;left:50%;top:38%;width:26px;height:26px;
+    transform:translate(-50%,-50%);border:3px dashed #c2182f;border-radius:50%;
+    background:rgba(255,255,255,.35)}
+  .petfly-hud{position:absolute;left:10px;top:10px;z-index:5;display:flex;gap:6px;
+    flex-wrap:wrap;max-width:80%}
+  .petfly-hud span{background:rgba(255,255,255,.92);border:2.5px solid #2b84d8;color:#173f5f;
+    border-radius:999px;padding:2px 10px;font-weight:900;font-size:13px}
+  .petfly-dot{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;
+    border:2px solid #c2187a;transform:translate(-50%,-50%);z-index:1;opacity:.9}
+  .petfly-pop{position:absolute;z-index:6;transform:translate(-50%,-50%);pointer-events:none;
+    font-family:"Fredoka",sans-serif;font-weight:700;color:#b97a08;font-size:20px;
+    text-shadow:0 2px 0 #fff;animation:petflyPop .9s ease-out forwards}
+  @keyframes petflyPop{to{transform:translate(-50%,-170%);opacity:0}}
+  .petfly-trail{position:absolute;width:10px;height:10px;border-radius:50%;z-index:3;
+    pointer-events:none;background:radial-gradient(circle,#fff7cc,#ffd93b);
+    transform:translate(-50%,-50%);animation:petflyTrail .55s ease-out forwards}
+  @keyframes petflyTrail{to{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.petfly-pop,.petfly-trail{animation:none}}
+  .petfly-meters{display:flex;gap:12px;margin-top:12px}
+  .petfly-meter{flex:1;background:#fff;border:3px solid #d7e8f8;border-radius:16px;padding:8px 12px}
+  .petfly-meter b{font-family:"Fredoka",sans-serif;color:#173f5f;font-size:15px}
+  .petfly-meter-track{height:16px;border-radius:999px;background:#e6eef7;margin-top:5px;overflow:hidden}
+  .petfly-meter-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#5db2f0,#2b84d8)}
+  .petfly-meter.power .petfly-meter-fill{background:linear-gradient(90deg,#ffc914,#e63946)}
+  @media (max-width:560px){.petfly-sky{height:250px}.petfly-pet{width:54px;height:54px}}
+  /* Juegos renovados: cómo se juega, de un vistazo */
+  #minigame .modal-body{flex-direction:column}
+  .mg-how{flex:none;display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:9px 14px;
+    background:linear-gradient(#fff8e6,#fff3d6);border:3px solid #e8b93e;border-radius:16px;
+    font-weight:800;color:#6b4a08;font-size:15px}
+  .falling-corn.rainbow{filter:hue-rotate(140deg) saturate(2.2) drop-shadow(0 0 10px rgba(194,24,122,.8))}
+
+  #minigame[data-game="fish"] .modal-head{background:linear-gradient(90deg,#bdeffd,#eaf7ff)}
+  #minigame[data-game="race"] .modal-head{background:linear-gradient(90deg,#dff4ff,#fff)}
+  #minigame[data-game="catch"] .modal-head{background:linear-gradient(90deg,#fff3b0,#fff8e6)}
+  #minigame[data-game="memory"] .modal-head{background:linear-gradient(90deg,#ffe3f0,#fff)}
+  #minigame[data-game="dance"] .modal-head{background:linear-gradient(90deg,#e6dcff,#ffe3f0)}
+  #minigame[data-game="sled"] .modal-head{background:linear-gradient(90deg,#e8f8ff,#fff)}
+  #minigame[data-game="hide"] .modal-head{background:linear-gradient(90deg,#d9f2d9,#fff)}
+  #minigame[data-game="car"] .modal-head{background:linear-gradient(90deg,#ffd9d9,#fff3e6)}
+  #minigame[data-game="sky"] .modal-head{background:linear-gradient(90deg,#d9ccf5,#eaf0ff)}
+  #minigame[data-game="muffin"] .modal-head{background:linear-gradient(90deg,#ffe9c9,#fff)}
+  #minigame[data-game="petrace"] .modal-head{background:linear-gradient(90deg,#ffc2d6,#fff3b0)}
+
+  /* ---------- v2.29.0 (pulido): carteles en la sala y mapa ----------
+     Cada salida lleva su cartel dibujado en el escenario, así
+     que los botones marrones de guía ya no hacen falta. */
+  .edge-label{display:none!important}
+  /* Mapa: misma distribución, acabado de mapa de verdad —
+     marco con profundidad, pines con anillo y sombra de
+     contacto, etiquetas legibles y brújula discreta */
+  .island-map{border:4px solid #155aab;border-radius:28px;
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),
+      inset 0 -52px 64px rgba(13,71,133,.34),
+      inset 0 34px 46px rgba(255,255,255,.32),
+      0 10px 0 rgba(23,63,95,.28),0 22px 38px rgba(23,63,95,.3)}
+  .island-map::before{content:"";position:absolute;inset:7px;z-index:2;
+    pointer-events:none;border:2px dashed rgba(255,255,255,.5);border-radius:21px}
+  .map-place{z-index:4;min-width:64px}
+  .map-place:focus-visible{outline:3px solid #ffd93b;outline-offset:2px;border-radius:18px}
+  .map-pin{position:relative;border:3.5px solid #ffffff;
+    background:radial-gradient(circle at 34% 28%,#ffffff 0 34%,var(--place-soft,#eaf5ff) 72%);
+    box-shadow:0 0 0 3px var(--place,#2b84d8),0 7px 10px rgba(13,55,92,.42),
+      inset 0 3px 0 #fff,inset -5px -7px 0 rgba(23,63,95,.1)}
+  .map-pin::before{content:"";position:absolute;left:50%;bottom:-13px;
+    width:26px;height:8px;transform:translateX(-50%);border-radius:50%;
+    background:rgba(13,55,92,.32);filter:blur(1.5px);z-index:-1}
+  .map-label{margin-top:9px;background:rgba(255,255,255,.96);
+    border:2.5px solid var(--place,#2b84d8);color:#173f5f;
+    box-shadow:0 3px 0 rgba(13,55,92,.35),0 6px 12px rgba(13,55,92,.22);
+    letter-spacing:.01em}
+  .map-place.active .map-pin{border-color:#fff8e6;
+    box-shadow:0 0 0 3.5px #a86e04,0 0 0 9px rgba(255,217,59,.5),
+      0 8px 12px rgba(13,55,92,.45),inset 0 3px 0 #fff}
+  .map-place.active .map-label{border-color:#a86e04}
+  .map-here{margin-top:3px;box-shadow:0 3px 0 rgba(13,55,92,.35)}
+  .map-compass{z-index:5;background:rgba(255,255,255,.92);
+    border:3px solid #155aab;box-shadow:0 4px 0 rgba(13,55,92,.35),
+    inset 0 2px 0 #fff}
+  .in-phone .map-place{min-width:62px}
+  .in-phone .map-pin{width:44px;height:44px}
+  .in-phone .map-pin .ico{width:31px;height:31px}
+  .in-phone .map-label{font-size:11.5px;padding:1px 8px;margin-top:8px}
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .map-pin{width:40px;height:40px}
+    .in-phone .map-pin .ico{width:28px;height:28px}
+    .in-phone .map-label{font-size:11px;margin-top:7px}
+  }
+  .in-phone .place-pista .map-label{transform:translateX(-13px)!important;font-size:10.5px;padding:1px 7px}
+  .in-phone .place-playa .map-label{transform:translateX(7px)!important}
+  .in-phone .place-circuito .map-label{transform:translateX(-7px)!important}
+  /* ---------- v2.29.0 (orden): nidos apartados en el mapa,
+     app Postales y Salir dentro de Ajustes ---------- */
+  .place-nidos{--place:#7d54b8;--place-soft:#f1eafd;left:30%;top:90%}
+  .place-nido{left:12%;top:90%}
+  .place-nido .map-label,.place-nidos .map-label{transform:none}
+  .place-nidos .map-pin{font-size:25px}
+  .in-phone .place-nido{left:16%;top:85%}
+  .in-phone .place-nidos{left:42%;top:85%}
+  .in-phone .place-nido .map-label{transform:translateX(9px)}
+  .in-phone .place-nidos .map-label{transform:none}
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .place-nido{left:12%;top:90%}
+    .in-phone .place-nidos{left:30%;top:90%}
+    .in-phone .place-nido .map-label,.in-phone .place-nidos .map-label{transform:none}
+  }
+  .app-postcards{background:linear-gradient(150deg,#ff7aa2,#d6336c)}
+  .app-friends{background:linear-gradient(150deg,#ffc914,#f28c28)}
+  #postcardsApp .modal-card,#nestsApp .modal-card{max-width:680px;
+    border-color:var(--pink);box-shadow:0 20px 48px rgba(80,10,40,.4),0 6px 0 var(--pink-d)}
+  #postcardsApp .modal-head{background:linear-gradient(#ff7aa2,#e6396b);
+    border-bottom-color:var(--pink-d)}
+  #nestsApp .modal-card{border-color:#7d54b8;
+    box-shadow:0 20px 48px rgba(50,20,90,.4),0 6px 0 #5b3a8a}
+  #nestsApp .modal-head{background:linear-gradient(#a884e0,#7d54b8);
+    border-bottom-color:#5b3a8a}
+  #postcardsApp .modal-close{border-color:var(--pink-d)}
+  #nestsApp .modal-close{border-color:#5b3a8a}
+  #career .modal-back{width:auto;height:auto;min-height:44px;padding:6px 14px 6px 11px}
+  #career .modal-back .back-label{display:inline}
+  .exit-settings-btn{display:block;width:100%;margin:0 0 14px;
+    background:linear-gradient(180deg,#ff8a7a,#e63946);
+    border-color:#a41623;color:#fff}
+
+  /* ---------- v2.29.0 (peces y apps): Bestiario de 50 peces,
+     app Misiones, PioMóvil en dos páginas, aviso de XP y
+     fotos en cualquier lugar ---------- */
+  /* PioMóvil: dos páginas de apps, se pasa deslizando */
+  .app-pages{flex:1 1 auto;min-height:0;overflow:hidden;touch-action:pan-y}
+  .app-pages-track{display:flex;height:100%;
+    transition:transform .38s cubic-bezier(.25,.9,.3,1)}
+  .app-pages-track.dragging{transition:none}
+  .app-page{flex:0 0 100%;min-width:0;display:flex}
+  /* Las dos páginas comparten la misma rejilla de 3 filas: la
+     primera fila de la segunda página queda exactamente al
+     mismo nivel que la de la primera, sin desniveles al pasar */
+  .app-page .app-grid{flex:1;align-content:stretch;
+    grid-template-rows:repeat(3,minmax(min-content,1fr))}
+  .app-page .app-btn{align-self:start}
+  .app-dots{flex:none;display:flex;align-items:center;justify-content:center;
+    gap:4px;padding:2px 0 0}
+  .app-dot{width:34px;height:30px;padding:0;background:none;border:0;
+    box-shadow:none;display:flex;align-items:center;justify-content:center}
+  .app-dot i{display:block;width:9px;height:9px;border-radius:50%;
+    background:rgba(255,255,255,.45);border:2px solid rgba(255,255,255,.75);
+    transition:transform .2s ease,background .2s ease}
+  .app-dot.active i{background:#fff;transform:scale(1.35)}
+  .app-dot:focus-visible{outline:3px solid #ffd93b;outline-offset:-3px;
+    border-radius:12px}
+  #topMenu.app-open .app-pages,#topMenu.app-open .app-dots{display:none}
+  .app-missions{background:linear-gradient(150deg,#ffd93b,#f28c28)}
+  .app-bestiary{background:linear-gradient(150deg,#35b6f0,#14707a)}
+  #topMenu .app-btn.claimable .app-icon::after{
+    content:"🌽";position:absolute;top:-9px;right:-9px;width:27px;height:27px;
+    display:flex;align-items:center;justify-content:center;font-size:14px;
+    background:#e63946;border:2.5px solid #fff;border-radius:50%;
+    box-shadow:0 3px 7px rgba(120,10,30,.5);
+    animation:badgePulse 1.1s ease-in-out infinite alternate}
+  /* App Misiones: diaria y semanal, como antes en Sellos */
+  #missionsApp .modal-card{max-width:680px;border-color:#f2b705;
+    box-shadow:0 20px 48px rgba(120,80,0,.42),0 6px 0 #a86e04}
+  #missionsApp .modal-head{background:linear-gradient(#ffd93b,#ffb52e);
+    border-bottom-color:#a86e04}
+  #missionsApp .modal-head h2{color:#6b4a08}
+  #missionsApp .modal-close{border-color:#a86e04}
+  #missionsApp .mission-card{margin-top:14px}
+  #missionsApp .mission-card:first-of-type{margin-top:0}
+  /* App Bestiario de peces */
+  #bestiaryApp .modal-card{max-width:780px;border-color:#14707a;
+    box-shadow:0 20px 48px rgba(10,70,80,.42),0 6px 0 #0f4d57}
+  #bestiaryApp .modal-head{background:linear-gradient(#35b6c4,#14707a);
+    border-bottom-color:#0f4d57}
+  #bestiaryApp .modal-close{border-color:#0f4d57}
+  .bestiary-filters{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 2px}
+  .bestiary-filter{border:3px solid #bcd9f2;background:#fff;color:#173f5f;
+    border-radius:999px;min-height:42px;padding:6px 14px;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px;
+    cursor:pointer;box-shadow:0 3px 0 rgba(23,63,95,.2)}
+  .bestiary-filter.active{background:linear-gradient(#35b6c4,#14707a);
+    border-color:#0f4d57;color:#fff}
+  .bestiary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));
+    gap:10px;margin-top:12px;align-content:start}
+  .in-phone .bestiary-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .fish-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+  .fish-card .fish-art{flex:none;width:100%;max-width:106px;line-height:0}
+  .fish-card .fish-art svg{width:100%;height:auto;aspect-ratio:4/3;display:block}
+  .fish-card.locked{filter:none;opacity:1;background:#eef4f9}
+  .fish-card.locked .fish-art{filter:brightness(0);opacity:.22}
+  .fish-card.locked b{color:#7d99ad}
+  .fish-rarity{display:inline-block;margin-top:5px;padding:1px 9px;
+    border-radius:999px;border:2px solid;font-size:10.5px;font-weight:900;
+    line-height:1.5;white-space:nowrap}
+  .fish-rarity.comun{color:#155aab;border-color:#9fd0f5;background:#e3f1fd}
+  .fish-rarity.raro{color:#1f6e3a;border-color:#8fd8a8;background:#e2f7e8}
+  .fish-rarity.epico{color:#5b3a8a;border-color:#cdb2ee;background:#f1eafd}
+  .fish-rarity.legendario{color:#8a5a08;border-color:#f2c14e;background:#fff3d6}
+  .fish-rarity.boot-tag{color:#5d4226;border-color:#c9a876;background:#f7ead9}
+  .fish-card.rarity-legendario{border-color:#f2c14e;
+    background:linear-gradient(#fff8e6,#ffffff);
+    box-shadow:0 4px 0 rgba(217,142,4,.35)}
+  .fish-card.rarity-epico{border-color:#cdb2ee}
+  .fish-card.rarity-raro{border-color:#8fd8a8}
+  /* Aviso flotante de experiencia ganada, como el de sellos
+     pero pequeñito y sin tapar el juego */
+  #xpToast{position:fixed;left:50%;top:76px;z-index:255;pointer-events:none;
+    transform:translate(-50%,-14px) scale(.92);opacity:0;visibility:hidden;
+    display:flex;align-items:center;gap:9px;padding:7px 16px 7px 8px;
+    background:linear-gradient(#ffffff,#fdf2f8);border:3.5px solid #e6396b;
+    border-radius:999px;box-shadow:0 12px 28px rgba(90,10,50,.38),0 4px 0 #b01e4b;
+    transition:opacity .25s ease,transform .25s ease,visibility .25s}
+  #xpToast.show{opacity:1;transform:translate(-50%,0) scale(1);visibility:visible}
+  #xpToast .xp-star{width:34px;height:34px;flex:none;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+    background:linear-gradient(#ffe98a,#ffb52e);border:2.5px solid #a86e04;
+    box-shadow:inset 0 1px 0 #fff}
+  #xpToast .xp-text{font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:19px;line-height:1.1;color:#7b2d5b;white-space:nowrap}
+  #xpToast .xp-sub{font-size:11.5px;font-weight:900;color:var(--muted);
+    line-height:1.15;white-space:nowrap}
+  /* Fotos en cualquier lugar: el fondo recuerda el sitio y
+     una etiquetita dice dónde se hizo */
+  .memory-photo{position:relative;overflow:hidden}
+  .memory-place{position:absolute;top:6px;left:6px;z-index:2;
+    background:rgba(255,255,255,.92);border:2.5px solid #f2c14e;
+    border-radius:999px;padding:2px 10px;font-family:"Fredoka",sans-serif;
+    font-weight:800;font-size:12px;color:#8a5a08;max-width:calc(100% - 12px);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .memory-photo[data-zone="playa"]{background:linear-gradient(#7ccbf7 46%,#f7e3b0 46.5%)}
+  .memory-photo[data-zone="muelle"]{background:linear-gradient(#7ccbf7 46%,#c9a876 46.5%)}
+  .memory-photo[data-zone="faro"],.memory-photo[data-zone="faroInt"]{
+    background:linear-gradient(#5b7fa6 56%,#e8f4ff 56.5%)}
+  .memory-photo[data-zone="bosque"],.memory-photo[data-zone="montana"],
+  .memory-photo[data-zone="granja"],.memory-photo[data-zone="parque"],
+  .memory-photo[data-zone="jardin"]{background:linear-gradient(#aee9fd 52%,#cdeeda 52.5%)}
+  .memory-photo[data-zone="disco"]{background:linear-gradient(#3b2a6e 58%,#7d54b8 58.5%)}
+  .memory-photo[data-zone="cafe"],.memory-photo[data-zone="biblioteca"],
+  .memory-photo[data-zone="refugio"],.memory-photo[data-zone="nido"]{
+    background:linear-gradient(#f7ead9 56%,#e8cfa8 56.5%)}
+  .memory-photo[data-zone="agencia"]{background:linear-gradient(#274b63 56%,#8fb8d8 56.5%)}
+  .memory-photo[data-zone="pista"]{background:linear-gradient(#bdeffd 56%,#ffffff 56.5%)}
+  .memory-photo[data-zone="circuito"]{background:linear-gradient(#aee9fd 52%,#9fb3c4 52.5%)}
+  .memory-photo[data-zone="tiendas"],.memory-photo[data-zone="tienda"],
+  .memory-photo[data-zone="mascotasInt"]{background:linear-gradient(#ffd9e4 56%,#fff3d6 56.5%)}
+  @media (prefers-reduced-motion:reduce){
+    .app-pages-track{transition:none}
+    #xpToast{transition:none}
+    #topMenu .app-btn.claimable .app-icon::after{animation:none}
+  }
+  body.no-anim .app-pages-track{transition:none}
+
+  /* ---------- v2.29.0 (orden en casa): un solo recuerdo
+     colgado y Modo admin ordenado ---------- */
+  .memory-hang-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .memory-hang{border:3px solid #8a5a08;background:linear-gradient(#fff8e6,#ffe9bd);
+    color:#8a5a08;border-radius:999px;min-height:42px;padding:6px 14px;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14px;cursor:pointer;
+    box-shadow:0 3px 0 #8a5a08}
+  .memory-hang:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a08}
+  .memory-hang.hung{background:linear-gradient(#7ed957,#4caf2e);
+    border-color:#2c7a1e;color:#fff;box-shadow:0 3px 0 #2c7a1e;
+    text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .memory-card-hung{border-color:#7cc24a!important;
+    box-shadow:0 4px 0 rgba(76,175,46,.4)}
+  /* Modo admin: tarjeta oscura con escudo, estado en
+     pastilla y acciones uniformes en columna */
+  #adminBox{margin-top:22px;padding-top:14px;text-align:left}
+  #adminToggleBtn{display:flex;align-items:center;gap:9px;width:100%;
+    min-height:52px;padding:9px 16px;border:3px solid #274b63;border-radius:18px;
+    background:linear-gradient(135deg,#274b63,#173f5f);color:#fff;
+    font-family:"Fredoka",sans-serif;font-size:16.5px;font-weight:800;
+    box-shadow:0 4px 0 rgba(23,63,95,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+  #adminToggleBtn .admin-chevron{margin-left:auto;font-size:15px;
+    transition:transform .25s ease}
+  #adminToggleBtn[aria-expanded="true"]{background:linear-gradient(135deg,#274b63,#173f5f);
+    color:#fff;border-radius:18px 18px 0 0;box-shadow:none}
+  #adminToggleBtn[aria-expanded="true"] .admin-chevron{transform:rotate(180deg)}
+  #adminPanel{margin-top:0}
+  .admin-card{background:linear-gradient(180deg,#1d3d57,#142e44);
+    border:3px solid #274b63;border-top:0;border-radius:0 0 18px 18px;
+    padding:14px 14px 12px;box-shadow:0 6px 0 rgba(23,63,95,.35)}
+  #adminStatus{display:flex;align-items:center;gap:8px;margin:0 0 12px;
+    padding:8px 13px;border-radius:999px;font-size:13.5px;color:#cfe3f5;
+    background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.22)}
+  #adminStatus::before{content:"";flex:none;width:10px;height:10px;
+    border-radius:50%;background:#8aa5b8}
+  #adminStatus.on{color:#d8f7c8;border-color:rgba(126,217,87,.55);
+    background:rgba(76,175,46,.18)}
+  #adminStatus.on::before{background:#7ed957;
+    box-shadow:0 0 0 3px rgba(126,217,87,.3)}
+  #adminForm{justify-content:flex-start}
+  #adminForm label{color:#cfe3f5}
+  #adminCode{border-color:#5b7fa6;background:#fff}
+  #adminActivateBtn{border-color:#a86e04;
+    background:linear-gradient(#ffd93b,#ffb52e);color:#6b4a08;
+    box-shadow:0 3px 0 #a86e04}
+  .admin-actions{display:grid;gap:9px}
+  #adminBoatBtn,#adminLevelBtn{display:block;width:100%;margin:0;
+    min-height:52px;padding:11px 16px;border-radius:16px;text-align:left;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:16px;
+    cursor:pointer}
+  #adminBoatBtn{border:3px solid #0b6e7a;color:#fff;
+    background:linear-gradient(180deg,#35b6c4,#14707a);
+    box-shadow:0 4px 0 #0b4d57,inset 0 1px 0 rgba(255,255,255,.4)}
+  #adminLevelBtn{border:3px solid #a86e04;color:#6b4a08;
+    background:linear-gradient(180deg,#ffe066,#ffc914);
+    box-shadow:0 4px 0 #a86e04,inset 0 1px 0 rgba(255,255,255,.55)}
+  #adminBoatBtn:active,#adminLevelBtn:active{transform:translateY(2px);
+    box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  #adminBoatBtn:disabled{opacity:.55}
+  #adminOffBtn{display:block;width:100%;margin-top:12px;min-height:46px;
+    border:2.5px solid rgba(255,255,255,.35);background:transparent;
+    color:#ffd9e4;border-radius:14px;font-size:14.5px}
+  #adminOffBtn:active{transform:translateY(1px)}
+  #adminMsg{color:#ffe9a8;text-align:center}
+  #adminMsg.warn{color:#ffb3c1}
+  @media (prefers-reduced-motion:reduce){
+    #adminToggleBtn .admin-chevron{transition:none}
+  }
+
+  /* ============================================================
+     v3.1.0 · Phaser en minijuegos y casos de la Agencia
+     Los casos caben enteros en una pantalla (sin scroll en
+     móvil ni escritorio): barra superior, escena grande,
+     libreta de agente, mochila abajo y acertijo como hoja
+     sobre la escena. Los minijuegos ganan capa Phaser
+     (partículas, tweens y render de acción) sin tocar
+     reglas, premios ni online.
+     ============================================================ */
+  .phaser-layer{position:absolute;inset:0;z-index:2;pointer-events:none;
+    border-radius:inherit;overflow:hidden}
+  .phaser-layer canvas{display:block;width:100%!important;height:100%!important}
+  .phaser-layer.fx{z-index:9}
+  .phaser-chip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+    z-index:30;max-width:calc(100% - 20px);text-align:center;
+    background:rgba(13,21,38,.88);color:#ffe98a;border:2.5px solid #ffd93b;
+    border-radius:18px;padding:7px 14px;font-size:12.5px;font-weight:900;
+    line-height:1.3;pointer-events:none}
+  /* Escenas de acción: Phaser dibuja y el arte DOM se esconde
+     (sigue ahí como respaldo si Phaser no carga) */
+  #fishScene.phaser-on .sun,#fishScene.phaser-on .cloud,
+  #fishScene.phaser-on .reeds,#fishScene.phaser-on .dock,
+  #fishScene.phaser-on #fishChick,#fishScene.phaser-on #rod,
+  #fishScene.phaser-on #line,#fishScene.phaser-on #ripple,
+  #fishScene.phaser-on #bobber,
+  #fishScene.phaser-on .splash,
+  #raceTrack.phaser-on #lanes,#raceTrack.phaser-on #finishLine,
+  #raceTrack.phaser-on #countdown,
+  #catchScene.phaser-on .sun,#catchScene.phaser-on .cloud,
+  #catchScene.phaser-on #catchChick,#catchScene.phaser-on .falling-corn,
+  #catchScene.phaser-on .catch-pop,
+  #sledScene.phaser-on .slope-lines,#sledScene.phaser-on #sledChick,
+  #sledScene.phaser-on .sled-item{visibility:hidden}
+  #raceTrack{position:relative}
+  #danceScene{position:relative}
+  #memoryGrid{position:relative}
+  #muffinView{position:relative}
+  /* Pulido general de minijuegos */
+  #minigame .mg-status{background:linear-gradient(#ffffff,#eaf5ff);
+    border:3px solid #bcd9f2;border-radius:16px;padding:7px 12px;
+    box-shadow:0 3px 0 rgba(23,63,95,.14)}
+  #minigame .big-btn{position:relative;overflow:hidden}
+  #minigame .big-btn::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.5) 48%,transparent 62%);
+    transform:translateX(-130%);pointer-events:none}
+  #minigame .big-btn:not(:disabled):hover::after{transform:translateX(130%);
+    transition:transform .55s ease}
+  #fishScene,#catchScene,#sledScene,#raceTrack,#danceScene,#hideBoard{
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 10px 24px rgba(15,77,138,.28)}
+  .mem-card{transform-style:preserve-3d;will-change:transform}
+  .mem-card.up,.mem-card.done{animation:memFlip .38s cubic-bezier(.2,.9,.3,1.25)}
+  @keyframes memFlip{0%{transform:rotateY(88deg) scale(.92)}
+    60%{transform:rotateY(-10deg) scale(1.05)}100%{transform:rotateY(0) scale(1)}}
+  .mem-card.done{animation:memFlip .38s cubic-bezier(.2,.9,.3,1.25),
+    memGlow 1.6s ease-in-out .4s infinite alternate}
+  @keyframes memGlow{from{box-shadow:0 4px 0 var(--green-d),0 0 0 rgba(126,217,87,0)}
+    to{box-shadow:0 4px 0 var(--green-d),0 0 16px rgba(126,217,87,.75)}}
+  .muffin-btn{transition:transform .13s ease,box-shadow .13s ease}
+  .muffin-btn:hover{transform:translateY(-3px) rotate(-1deg)}
+  .muffin-btn:active{transform:translateY(2px) scale(.97)}
+  .hide-spot .hide-emoji{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}
+  .dance-pad-btn{transition:transform .08s ease,filter .08s ease}
+  body.no-anim .mem-card.up,body.no-anim .mem-card.done{animation:none}
+  @media (prefers-reduced-motion:reduce){
+    .mem-card.up,.mem-card.done{animation:none}
+    #minigame .big-btn::after{display:none}
+    .muffin-btn{transition:none}}
+  /* ---------- Casos: todo en la misma pantalla ---------- */
+  #agency.case-mode{padding:8px}
+  #agency.case-mode .modal-card{
+    width:min(1080px,calc(100vw - 16px));max-width:1080px;
+    height:min(calc(var(--vvh,100dvh)*0.96),900px);
+    max-height:min(calc(var(--vvh,100dvh)*0.96),900px);
+    display:flex;flex-direction:column;overflow:hidden}
+  #agency.case-mode .modal-head{flex:none;padding:8px 14px}
+  #agency.case-mode .modal-head h2{font-size:clamp(18px,3.4vw,25px)}
+  #agency.case-mode .modal-close{width:40px;height:40px}
+  #agency.case-mode .modal-body{flex:1 1 auto;min-height:0;overflow:hidden;
+    display:flex;padding:10px 12px 12px}
+  .case-layout{position:relative;flex:1 1 auto;min-height:0;width:100%;
+    display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:9px}
+  .case-topbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+    background:rgba(13,21,38,.55);border:2.5px solid rgba(127,212,242,.5);
+    border-radius:16px;padding:7px 10px}
+  .case-diff{display:flex;align-items:center;gap:7px;flex:none;
+    font-family:"Fredoka",sans-serif;font-weight:800;color:#ffe98a;font-size:14px}
+  .case-topbar .case-objective{flex:1 1 220px;min-width:0;margin:0;
+    background:none;border:0;padding:0;border-radius:0}
+  .case-topbar .case-exit{min-height:42px;padding:6px 16px}
+  .case-topbar .case-hint{min-height:42px}
+  .case-main{display:grid;grid-template-columns:minmax(0,1fr) 302px;
+    gap:10px;min-height:0}
+  .case-stage-wrap{position:relative;min-height:0;min-width:0}
+  .case-layout .case-scene{position:absolute;inset:0;margin:0;
+    aspect-ratio:auto;border-radius:20px}
+  .case-phaser{position:absolute;inset:0;z-index:1;pointer-events:none;
+    border-radius:inherit;overflow:hidden}
+  .case-phaser canvas{display:block;width:100%!important;height:100%!important}
+  .case-scene.phaser-on .case-deco{display:none}
+  .case-scene.phaser-on .case-hotspot-emo,
+  .case-scene.phaser-on .case-hotspot-label,
+  .case-scene.phaser-on .case-hotspot-check{opacity:0}
+  .case-scene .case-hotspot{z-index:3;width:clamp(70px,15%,118px);
+    height:clamp(70px,19%,118px);min-width:0;min-height:0;padding:0}
+  .case-scene .case-hotspot:focus-visible{outline:3.5px solid #ffd93b;
+    outline-offset:-3px;border-radius:20px;background:rgba(255,217,59,.14)}
+  .case-panel{display:flex;flex-direction:column;gap:9px;min-height:0;min-width:0}
+  .case-panel .case-narration{margin:0;flex:none;min-height:0;
+    font-size:15px;line-height:1.5;padding:12px 14px;
+    background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.06));
+    border-color:rgba(255,217,59,.45);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
+  .case-steps{flex:1 1 auto;min-height:0;overflow:hidden;
+    background:rgba(13,21,38,.5);border:2.5px solid rgba(127,212,242,.4);
+    border-radius:16px;padding:11px 13px}
+  .case-steps h3{margin:0 0 8px;font-family:"Fredoka",sans-serif;
+    font-size:15px;color:#bdeffd;letter-spacing:.02em}
+  .case-steps ol{margin:0;padding:0;list-style:none;display:flex;
+    flex-direction:column;gap:7px}
+  .case-steps li{display:flex;gap:8px;align-items:flex-start;
+    font-weight:800;font-size:13.5px;line-height:1.35;color:#8fb3d9}
+  .case-steps li i{flex:none;width:21px;height:21px;border-radius:50%;
+    border:2.5px solid rgba(127,212,242,.6);display:flex;align-items:center;
+    justify-content:center;font-style:normal;font-size:12px;color:#fff}
+  .case-steps li.done{color:#a5d98a}
+  .case-steps li.done i{background:#57b86e;border-color:#2c7a1e}
+  .case-steps li.now{color:#fff3b0}
+  .case-steps li.now i{border-color:#ffd93b;background:rgba(255,217,59,.25);
+    animation:caseStepPulse 1.3s ease-in-out infinite}
+  @keyframes caseStepPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  body.no-anim .case-steps li.now i{animation:none}
+  @media (prefers-reduced-motion:reduce){.case-steps li.now i{animation:none}}
+  .case-panel .case-using{margin:0}
+  .case-layout .case-inv{margin:0;padding:8px 11px;flex-wrap:wrap;
+    max-height:136px;overflow:hidden}
+  .case-layout .case-item{min-height:42px;padding:5px 13px}
+  /* Acertijo y victoria: hoja sobre todo el caso, sin scroll */
+  .case-overlay{position:absolute;inset:0;z-index:20;display:flex;
+    align-items:center;justify-content:center;padding:10px;
+    background:rgba(8,14,28,.52);border-radius:18px}
+  .case-overlay[hidden]{display:none}
+  .case-sheet{width:min(600px,100%);max-height:100%;overflow:hidden;
+    display:flex;flex-direction:column;
+    background:linear-gradient(#2b3f6e,#1a2947);
+    border:3.5px solid #ffd93b;border-radius:22px;padding:14px 16px;
+    box-shadow:0 22px 48px rgba(5,10,24,.6),inset 0 2px 0 rgba(255,255,255,.25);
+    animation:caseSheetIn .32s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes caseSheetIn{from{transform:translateY(22px) scale(.96);opacity:0}
+    to{transform:translateY(0) scale(1);opacity:1}}
+  body.no-anim .case-sheet{animation:none}
+  @media (prefers-reduced-motion:reduce){.case-sheet{animation:none}}
+  .case-sheet .case-puzzle{margin:0;background:none;border:0;padding:0}
+  .case-sheet .agency-q{margin-top:7px;font-size:17px}
+  .case-sheet .agency-opts{gap:8px;margin-top:10px}
+  .case-sheet .agency-opts button{min-height:46px;padding:8px 13px;font-size:15px}
+  .case-sheet .agency-seq{gap:9px;margin-top:10px}
+  .case-sheet .agency-seq button{width:60px;height:60px;font-size:31px;border-radius:17px}
+  .case-sheet .agency-progress{margin-top:10px}
+  .case-sheet .code-slots{margin-top:10px;gap:8px}
+  .case-sheet .code-slots .code-slot{width:50px;height:50px;font-size:27px}
+  .case-sheet .code-pad{gap:8px;margin-top:10px}
+  .case-sheet .code-pad button{min-height:50px;font-size:27px;border-radius:15px}
+  .case-sheet .case-order{gap:8px;margin-top:10px}
+  .case-sheet .case-order-item{min-width:78px;min-height:78px;padding:7px 6px}
+  .case-sheet .case-dials{gap:12px;margin-top:10px}
+  .case-sheet .case-switches{gap:8px;margin-top:10px}
+  .case-sheet .case-switch{min-width:82px;min-height:82px;padding:8px 6px}
+  .case-sheet .agency-msg{margin-top:8px;min-height:21px;font-size:14px}
+  .case-sheet .case-puzzle .big-btn{margin-top:10px;min-height:50px}
+  .case-sheet .case-victory{margin:0;background:none;border:0;padding:2px}
+  .case-sheet .case-victory-thumb{width:104px;height:82px}
+  .case-sheet .case-victory-btns{flex-direction:row;gap:9px}
+  .case-sheet .case-victory-btns .big-btn,
+  .case-sheet .case-victory-btns .agency-rewards-btn{flex:1 1 0;margin-top:8px;
+    min-height:50px;font-size:15.5px;padding:8px 10px}
+  @media (max-width:820px){
+    .case-main{grid-template-columns:minmax(0,1fr);
+      grid-template-rows:minmax(0,1fr) auto}
+    .case-steps{display:none}
+    .case-panel .case-narration{font-size:13.5px;line-height:1.42;
+      padding:9px 12px;max-height:24dvh;overflow:hidden}
+    .case-topbar{gap:7px;padding:6px 8px}
+    .case-diff{font-size:13px}
+    .case-topbar .case-objective{order:3;flex:1 1 100%}
+    .case-obj-text{font-size:14.5px}
+    .case-topbar .case-exit{margin-left:auto;min-height:40px;padding:5px 14px}
+    .case-topbar .case-hint{min-height:40px;padding:4px 12px}
+    .case-layout{gap:7px}
+    .case-layout .case-inv{padding:7px 9px;gap:6px}
+    .case-inv-title{font-size:13.5px}
+    .case-inv-empty{font-size:12.5px}
+    .case-layout .case-item{min-height:40px;font-size:13.5px;padding:4px 11px}
+    #agency.case-mode .modal-body{padding:8px 9px 10px}
+  }
+  @media (max-height:560px){
+    #agency.case-mode .modal-head{padding:5px 12px}
+    #agency.case-mode .modal-close{width:36px;height:36px}
+    .case-panel .case-narration{font-size:12.5px;line-height:1.35;
+      padding:7px 10px;max-height:21dvh}
+    .case-sheet{padding:10px 13px}
+    .case-sheet .agency-q{font-size:15px;margin-top:4px}
+    .case-sheet .agency-opts button{min-height:40px;font-size:14px;padding:6px 11px}
+    .case-sheet .agency-seq button{width:50px;height:50px;font-size:26px}
+    .case-sheet .code-slots .code-slot{width:42px;height:42px;font-size:23px}
+    .case-sheet .code-pad button{min-height:42px;font-size:23px}
+    .case-sheet .case-order-item{min-width:66px;min-height:66px}
+    .case-sheet .case-switch{min-width:70px;min-height:70px}
+    .case-sheet .case-victory-thumb{width:76px;height:60px}
+    .case-layout .case-inv{max-height:88px}
+  }
+
+  /* ============================================================
+     v3.1.0 · Minijuegos encajados: nada se mueve
+     La ventana tiene alto fijo y se reparte siempre igual:
+     cabecera, cómo se juega, ESCENA (todo el alto que sobra),
+     estado de alto fijo, botón y récord de una línea. El podio
+     y la sala de espera son una hoja sobre la escena, no un
+     bloque que empuja. Los botones que aparecen y desaparecen
+     reservan su sitio (visibility) o flotan sobre la escena.
+     ============================================================ */
+  #minigame{padding:8px}
+  #minigame .modal-card{display:flex;flex-direction:column;overflow:hidden;
+    height:min(calc(var(--vvh,100dvh)*0.96),920px);
+    max-height:min(calc(var(--vvh,100dvh)*0.96),920px)}
+  #minigame .modal-head{flex:none}
+  #minigame .modal-body{flex:1 1 auto;min-height:0;overflow:hidden;
+    display:flex;flex-direction:column;padding:10px 12px;
+    overscroll-behavior:contain;touch-action:manipulation}
+  #minigame .mg-how{flex:none;margin:0 0 8px;padding:7px 12px;
+    font-size:14px;line-height:1.32}
+  #minigame .modal-body>div{flex:1 1 auto;min-height:0;width:100%;
+    position:relative;justify-content:flex-start;gap:8px}
+  #minigame .modal-body>div>*:first-child{margin-top:0}
+  #minigame .mg-status{flex:none;height:clamp(56px,9dvh,74px);
+    min-height:0;margin:0;padding:5px 12px;overflow:hidden;
+    font-size:clamp(14px,2.05dvh,15.5px);line-height:1.28}
+  #minigame .big-btn{flex:none;min-height:54px;margin:0}
+  #minigame .mg-record{flex:none;height:19px;margin:0;line-height:19px;
+    overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  /* La escena llena el hueco: ni alturas dvh que desbordan ni
+     centrados con márgenes automáticos que tapan el texto */
+  #minigame #fishScene,#minigame #catchScene,#minigame #sledScene,
+  #minigame #raceTrack,#minigame #danceScene,#minigame #hideBoard,
+  #minigame #carScene,#minigame #skyScene,#minigame #petRaceTrack,
+  #minigame #memoryGrid{
+    flex:1 1 auto;min-height:0;height:auto;width:100%;
+    max-width:none;max-height:none;margin:0}
+  #minigame #skyScene{width:min(100%,460px);margin-inline:auto}
+  #minigame #memoryGrid{width:min(540px,100%);aspect-ratio:auto;
+    margin-inline:auto}
+  #minigame #danceScene{margin-inline:auto}
+  #minigame #hideBoard{min-height:0}
+  /* Carrera: carriles a repartir el alto de la pista */
+  #minigame #raceTrack{display:flex;flex-direction:column;
+    padding:10px 36px 10px 10px}
+  #minigame #lanes{flex:1 1 auto;min-height:0;display:flex;
+    flex-direction:column}
+  #minigame .lane{flex:1 1 0;height:auto;min-height:0}
+  #minigame .lane .runner{top:50%;transform:translateY(-50%);
+    width:clamp(44px,9dvh,64px)}
+  /* Escondite: jugadores en una sola fila fija */
+  #minigame #hidePlayers{flex:none;height:40px;margin:0;
+    flex-wrap:nowrap;overflow:hidden}
+  #minigame .hide-player{flex:1 1 0;min-width:0;padding:2px 8px 2px 3px;
+    font-size:12px;gap:4px}
+  #minigame .hide-player .hp-chick{width:26px;height:26px}
+  /* Muffins: pedido de alto fijo y rejilla que llena */
+  #minigame #muffinOrder{flex:none;height:clamp(148px,23dvh,188px);
+    margin:0;padding:10px 12px;overflow:hidden}
+  #minigame #muffinGrid{flex:1 1 auto;min-height:0;margin:0;
+    grid-template-rows:repeat(2,minmax(0,1fr))}
+  #minigame .muffin-btn{min-height:0}
+  /* ¡Vuela, mascota!: medidores compactos bajo el cielo */
+  #minigame .petfly-meters{flex:none;margin:0;gap:8px}
+  #minigame .petfly-meter{padding:6px 10px}
+  /* Podio y sala de espera: hoja sobre la escena (centrada en
+     la zona de juego, encima del pie fijo de estado/botón) */
+  #minigame .mg-lobby,#minigame #podium{
+    position:absolute;left:50%;top:calc(50% - 72px);z-index:45;margin:0;
+    transform:translate(-50%,-50%);width:min(92%,440px);
+    max-height:calc(100% - 170px);overflow:hidden;
+    box-shadow:0 18px 40px rgba(10,45,80,.45),0 5px 0 rgba(23,63,95,.35);
+    animation:mgSheetIn .3s cubic-bezier(.2,.9,.3,1.25)}
+  #minigame #hideLobby{top:calc(50% - 96px)}
+  @media (min-width:900px){
+    #minigame .mg-lobby,#minigame #podium{
+      left:31%;top:50%;max-height:calc(100% - 24px)}
+    #minigame #hideLobby{top:50%}
+  }
+  @keyframes mgSheetIn{
+    from{transform:translate(-50%,-42%) scale(.94);opacity:0}
+    to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+  body.no-anim #minigame .mg-lobby,body.no-anim #minigame #podium{
+    animation:none}
+  @media (prefers-reduced-motion:reduce){
+    #minigame .mg-lobby,#minigame #podium{animation:none}}
+  /* Botones que van y vienen: reservan su sitio, sin saltos */
+  #minigame .big-btn[style*="display: none"],
+  #minigame .big-btn[style*="display:none"]{
+    display:block!important;visibility:hidden}
+  #minigame #dancePad[style*="display: none"],
+  #minigame #dancePad[style*="display:none"]{
+    display:grid!important;visibility:hidden}
+  @media (min-width:680px){
+    #minigame .mg-alt-btn[style*="display: none"],
+    #minigame .mg-alt-btn[style*="display:none"]{
+      display:block!important;visibility:hidden}
+  }
+  /* En móvil, el botón alternativo flota sobre la escena:
+     siempre a mano y nunca empuja el resto */
+  @media (max-width:899px){
+    #minigame .mg-alt-btn{
+      position:absolute;right:10px;z-index:46;width:auto;
+      bottom:calc(clamp(56px,9dvh,74px) + 54px + 19px + 34px);
+      min-height:46px;margin:0;padding:8px 16px;border-radius:999px;
+      background:linear-gradient(#ffffff,#dcefff);
+      box-shadow:0 5px 0 rgba(23,63,95,.4),0 10px 22px rgba(10,45,80,.35)}
+    #minigame .mg-alt-btn[style*="display: none"],
+    #minigame .mg-alt-btn[style*="display:none"]{
+      display:block!important;visibility:hidden}
+    /* Baile: pad y botón comparten la misma fila reservada */
+    #minigame #danceView{display:grid;gap:8px;
+      grid-template-rows:minmax(0,1fr) auto 64px auto;
+      grid-template-areas:"scene" "status" "actions" "record"}
+    #minigame #danceScene{grid-area:scene}
+    #minigame #danceStatus{grid-area:status}
+    #minigame #dancePad{grid-area:actions;align-self:stretch;
+      max-width:none;margin:0}
+    #minigame #dancePad .dance-pad-btn{min-height:0;height:100%}
+    #minigame #danceBtn{grid-area:actions;align-self:stretch}
+    #minigame #danceRecord{grid-area:record}
+    #minigame #danceView .mg-alt-btn{
+      bottom:calc(clamp(56px,9dvh,74px) + 64px + 19px + 34px)}
+    #minigame #hideView .mg-alt-btn{
+      bottom:calc(clamp(56px,9dvh,74px) + 54px + 19px + 40px + 42px)}
+  }
+  /* Apaisado bajo: fuera instrucciones y récord, escena manda */
+  @media (orientation:landscape) and (max-height:560px){
+    #minigame .mg-how{display:none}
+    #minigame .mg-record{display:none}
+    #minigame .modal-body{padding:7px 10px}
+    #minigame .mg-status{height:46px;font-size:14px}
+    #minigame .big-btn{min-height:46px;font-size:16.5px}
+    #minigame #muffinOrder{height:118px}
+    #minigame #hidePlayers{height:34px}
+    @media (max-width:899px){
+      #minigame .mg-alt-btn{bottom:calc(46px + 46px + 26px)}
+      #minigame #danceView{grid-template-rows:minmax(0,1fr) auto 52px}
+      #minigame #danceView .mg-alt-btn{bottom:calc(46px + 52px + 26px)}
+    }
+  }
+  /* Lienzos nítidos: el backing va a DPR real y el CSS solo
+     marca el tamaño en pantalla, sin estirar píxeles */
+  .phaser-layer canvas,.case-phaser canvas{
+    width:100%!important;height:100%!important;display:block}
+  /* Nombre fijo de la partida: placa, no campo editable */
+  #profileName{display:flex;align-items:center;min-height:52px;
+    padding:8px 16px;border-radius:16px;
+    background:linear-gradient(#eaf5ff,#dcefff);
+    border:3px solid #bcd9f2;color:#173f5f;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:21px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .name-lock-note{margin-left:auto;align-self:center;flex:none;
+    font-size:12.5px;font-weight:900;color:#7a93ad;white-space:nowrap}
+  #nameInput.name-locked{background:linear-gradient(#eaf5ff,#dcefff);
+    border-color:#bcd9f2;color:#173f5f;font-weight:800;cursor:default}
+  /* Pez pescado: dibujo grande con su nombre, sobre Phaser */
+  #fishJump{width:112px;z-index:12;text-align:center;
+    left:calc(54% - 56px);bottom:35%}
+  #fishJump .fish-name{display:inline-block;margin-top:-6px;
+    background:rgba(255,255,255,.95);border:2.5px solid #2b84d8;
+    color:#155aab;border-radius:999px;padding:1px 11px;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:13px;
+    box-shadow:0 3px 0 rgba(23,63,95,.3);white-space:nowrap}
+  #fishScene.phaser-on #fishJump{visibility:visible}
+

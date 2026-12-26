@@ -1,0 +1,1205 @@
+/* Pio Island · admin, fluidez, volumen, minijuegos, mapa, Refugio y casos
+   Orden de carga = orden de los <link> en index.html (la cascada
+   historica se conserva tal cual: no reordenar sin revisar). */
+  /* ---------- v2.22.0: insignia ADMIN y Volver en Ajustes ----------
+     La misma insignia en «Mi pollito» y en tu tarjeta de
+     jugador cuando otro pollito la mira: pastilla índigo con
+     borde dorado y el escudo en su medallita, centrada en
+     vertical junto al nombre (antes la fila la estiraba y
+     quedaba una pastilla oscura descolgada junto a Guardar). */
+  .admin-badge{display:inline-flex;align-items:center;gap:6px;flex:none;align-self:center;
+    padding:5px 12px 5px 6px;border-radius:999px;white-space:nowrap;line-height:1;
+    background:linear-gradient(135deg,#4a3572,#274b8f 55%,#173f5f);
+    border:2.5px solid #ffd93b;color:#ffe98a;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:12px;letter-spacing:.14em;
+    box-shadow:0 3px 0 rgba(23,63,95,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+  .admin-badge[hidden]{display:none!important}
+  .admin-badge-shield{display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:22px;height:22px;border-radius:50%;letter-spacing:0;font-size:12px;
+    background:linear-gradient(#ffe98a,#ffb52e);border:2px solid #a86e04;
+    box-shadow:inset 0 1px 0 #fff}
+  /* En «Mi pollito», la fila del nombre centra todo en vertical */
+  #profileNameRow{align-items:center}
+  @media (max-width:640px){
+    /* En móvil la fila va en columna: la insignia no se estira */
+    #adminPin{align-self:flex-start}
+  }
+  /* En la tarjeta, junto al nombre y un pelín más compacta
+     para que la tarjeta siga cabiendo entera sin scroll */
+  .card-name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  #cardName{min-width:0}
+  #cardAdminBadge{padding:3px 10px 3px 4px;font-size:11px}
+  #cardAdminBadge .admin-badge-shield{width:19px;height:19px;font-size:11px}
+
+  /* ---------- v2.22.1: todos los botones de la tarjeta juntos ----------
+     Antes Saludar/Confeti/Silenciar iban arriba y Amigo/Postal/
+     Visitar abajo del todo, tras las estadísticas: tres filas de
+     botones y, con insignia ADMIN y textos largos, la ventana
+     recortaba la última fila. Ahora los seis viven en un solo
+     bloque (#cardActions) justo bajo el pollito, en dos filas de
+     tres (si algún botón se oculta —bot sin amigo ni postal, o
+     sin nido que visitar— los demás se reparten su hueco), y la
+     tarjeta se compacta según el alto de la pantalla para caber
+     entera sin scroll ni cortes en móvil y escritorio. */
+  #playerCard{padding:10px;
+    padding-bottom:max(10px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  #playerCard .modal-card{
+    width:min(520px,calc(100vw - 20px));max-width:520px;
+    max-height:calc(var(--vvh,100dvh) - 20px);
+    display:flex;flex-direction:column;overflow:hidden}
+  #playerCard .modal-head{padding:7px 13px;flex:none}
+  #playerCard .modal-head h2{font-size:20px}
+  #playerCard .modal-close{width:36px;height:36px}
+  /* Sin scroll en los tamaños normales; si una pantalla
+     diminuta no diera para todo, se puede desplazar en vez
+     de cortarse por abajo */
+  #playerCard .modal-body{padding:9px 12px 11px;overflow-y:auto;overflow-x:hidden;
+    scrollbar-width:none;min-height:0}
+  #playerCard .modal-body::-webkit-scrollbar{display:none}
+  #cardTop{padding:7px 12px;gap:10px;border-radius:18px}
+  #cardPreview{width:clamp(52px,10.5dvh,78px)}
+  #cardName{font-size:clamp(19px,3dvh,22px)}
+  #cardKind{font-size:12px;margin-top:1px}
+  #cardWearing,#cardPet{font-size:12px;margin-top:2px;line-height:1.28}
+  #cardMuteNote,#cardFriendNote{font-size:11.5px;margin-top:2px;line-height:1.28}
+  /* El bloque único de botones: dos filas de tres, todos juntos */
+  #cardActions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  #cardActions .big-btn{
+    flex:1 1 calc(33.333% - 5px);width:auto;min-width:0;
+    min-height:clamp(40px,6.2dvh,46px);padding:6px 4px;
+    font-size:clamp(12.5px,1.9dvh,14.5px);line-height:1.15;border-width:3px;
+    white-space:normal;overflow-wrap:break-word}
+  body.text-large #cardActions .big-btn{font-size:15px;min-height:48px}
+  #cardSocial{margin-top:1px}
+  #cardSocial .social-title{font-size:14px;margin-top:7px}
+  #cardSocial .social-stats{gap:5px;margin-top:5px}
+  #cardSocial .social-stat{padding:4px 9px;border-radius:12px;border-width:2.5px}
+  #cardSocial .social-stat small{font-size:10px;line-height:1.2}
+  #cardSocial .social-stat b{font-size:12.5px;line-height:1.2}
+  /* Pantallas bajas: todo un pelín más compacto, sin recortar */
+  @media (max-height:640px){
+    #cardPreview{width:clamp(46px,9dvh,60px)}
+    #cardTop{padding:6px 11px}
+    #cardName{font-size:18px}
+    #cardWearing,#cardPet{font-size:11.5px}
+    #cardActions .big-btn{min-height:38px;font-size:12.5px}
+    #cardSocial .social-title{font-size:13px;margin-top:6px}
+    #cardSocial .social-stat{padding:3px 8px}
+  }
+  /* Apaisado bajo: las estadísticas en cuatro columnas para
+     que la tarjeta siga cabiendo entera de un vistazo */
+  @media (max-height:520px){
+    #playerCard .modal-card{width:min(780px,calc(100vw - 20px));max-width:780px}
+    #playerCard .modal-head{padding:5px 12px}
+    #playerCard .modal-head h2{font-size:18px}
+    #playerCard .modal-close{width:32px;height:32px}
+    #playerCard .modal-body{padding:7px 11px 9px}
+    #cardPreview{width:44px}
+    #cardActions{margin-top:6px;gap:6px}
+    #cardActions .big-btn{min-height:36px}
+    #cardSocial .social-stats{grid-template-columns:repeat(4,1fr)}
+    #cardSocial .social-stat small{font-size:9.5px}
+    #cardSocial .social-stat b{font-size:11.5px;white-space:normal}
+    #cardTop{padding:5px 11px}
+    #cardSocial .social-title{margin-top:5px}
+    #cardSocial .social-stat{padding:2px 8px}
+    #playerCard .modal-body{padding-bottom:7px}
+  }
+  /* Móviles muy pequeños: pollito, textos y botones un pelín
+     menores para que quepa todo sin cortarse */
+  @media (max-width:340px){
+    #cardPreview{width:40px}
+    #cardTop{gap:8px;padding:6px 10px}
+    #cardName{font-size:17px}
+    #cardKind,#cardWearing,#cardPet{font-size:11px}
+    #cardMuteNote,#cardFriendNote{font-size:10.5px}
+    #cardActions .big-btn{min-height:36px;font-size:11.5px;padding:5px 3px}
+    #cardSocial .social-title{font-size:12.5px;margin-top:5px}
+    #cardSocial .social-stat{padding:3px 7px}
+    #cardSocial .social-stat small{font-size:9.5px}
+    #cardSocial .social-stat b{font-size:11px}
+  }
+
+  /* ---------- v2.22.1: pulido de fluidez y gráficos ----------
+     Misma versión, sin tocar guardados ni protocolo: giros que
+     se deslizan en vez de saltar, patitas animadas por CSS (sin
+     redibujar el pollito a cada paso), parpadeo y respiración
+     en reposo, ventanas que entran con un muelle suave y viñeta
+     de luz sobre la sala. Todo respeta el ajuste
+     de animaciones y «prefers-reduced-motion». */
+  /* Luz de la sala: viñeta suave y brillo arriba, sobre el
+     escenario y los pollitos pero bajo carteles y botones */
+  #stage::after{content:"";position:absolute;inset:0;z-index:46;pointer-events:none;
+    border-radius:inherit;
+    background:
+      linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,0) 26%),
+      radial-gradient(118% 92% at 50% 42%,rgba(23,63,95,0) 62%,rgba(23,63,95,.16) 100%)}
+  /* Fundido breve al cambiar de sala */
+  #zoneFade{position:absolute;inset:0;z-index:47;pointer-events:none;opacity:0;
+    background:radial-gradient(90% 80% at 50% 45%,rgba(255,255,255,.85),rgba(190,225,250,.55) 70%,rgba(140,195,240,.35))}
+  /* El giro lo suaviza el bucle (escala X amortiguada): fuera
+     la transición CSS, que perseguía cada fotograma con retraso */
+  .actor .flip{transition:none;will-change:transform}
+  .actor .chick{transition:transform .3s cubic-bezier(.2,1.35,.4,1)}
+  .actor .wing{transition:transform .28s ease}
+  .actor .shadow{width:78%;height:16px;
+    background:radial-gradient(ellipse,rgba(23,63,95,.34),rgba(23,63,95,.12) 55%,transparent 72%)}
+  .actor.walking .shadow{animation:shadowPulse .36s ease-in-out infinite}
+  @keyframes shadowPulse{0%,100%{transform:translateX(-50%) scaleX(1);opacity:1}
+    25%,75%{transform:translateX(-50%) scaleX(.88);opacity:.82}}
+  /* Andar: balanceo con dos botecitos por ciclo, como un
+     pingüino de verdad, y patitas que suben alternas por CSS */
+  @keyframes waddle{
+    0%{transform:rotate(-5deg) translateY(0) scaleY(.995)}
+    25%{transform:rotate(0deg) translateY(-3.4%) scaleY(1.012)}
+    50%{transform:rotate(5deg) translateY(0) scaleY(.995)}
+    75%{transform:rotate(0deg) translateY(-3.4%) scaleY(1.012)}
+    100%{transform:rotate(-5deg) translateY(0) scaleY(.995)}}
+  .actor.walking .foot-l{animation:footStep .36s ease-in-out infinite}
+  .actor.walking .foot-r{animation:footStep .36s ease-in-out -.18s infinite}
+  @keyframes footStep{0%,100%{transform:translateY(0) rotate(0deg)}
+    50%{transform:translateY(-6.5px) rotate(-5deg)}}
+  /* En reposo respira y parpadea, cada pollito a su ritmo */
+  .actor:not(.walking):not(.skating):not(.sitting):not(.dancing):not(.waving):not(.laughing):not(.snow-hit) .chick{
+    animation:idleBreathe 2.9s ease-in-out infinite;animation-delay:var(--idle-delay,0s)}
+  @keyframes idleBreathe{0%,100%{transform:translateY(0) scaleY(1)}
+    50%{transform:translateY(-1.1%) scaleY(1.014)}}
+  .actor .eye-l,.actor .eye-r,.actor .pupil-l,.actor .pupil-r,
+  #preview .eye-l,#preview .eye-r,#preview .pupil-l,#preview .pupil-r,
+  #profilePreview .eye-l,#profilePreview .eye-r,#profilePreview .pupil-l,#profilePreview .pupil-r,
+  #cardPreview .eye-l,#cardPreview .eye-r,#cardPreview .pupil-l,#cardPreview .pupil-r{
+    transform-box:fill-box;transform-origin:50% 50%;
+    animation:chickBlink 4.9s ease-in-out infinite;animation-delay:var(--idle-delay,0s)}
+  @keyframes chickBlink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.07)}97%{transform:scaleY(1)}}
+  /* Bailar, saludar y reír con rebote elástico */
+  @keyframes dance{
+    0%{transform:rotate(-10deg) translateY(0) scale(1.02,.97)}
+    25%{transform:rotate(0deg) translateY(-10%) scale(.98,1.035)}
+    50%{transform:rotate(10deg) translateY(0) scale(1.02,.97)}
+    75%{transform:rotate(0deg) translateY(-10%) scale(.98,1.035)}
+    100%{transform:rotate(-10deg) translateY(0) scale(1.02,.97)}}
+  .actor.waving .chick{animation:waveBob .42s ease-in-out 4}
+  @keyframes waveBob{0%,100%{transform:rotate(2.5deg) translateY(0)}
+    50%{transform:rotate(-2.5deg) translateY(-3.5%)}}
+  @keyframes laugh{0%,100%{transform:rotate(-4deg) translateY(0) scaleY(.99)}
+    50%{transform:rotate(4deg) translateY(-3.8%) scaleY(1.015)}}
+  @keyframes skateGlide{0%,100%{transform:rotate(-3.5deg) translateY(0)}
+    50%{transform:rotate(3.5deg) translateY(-2.8%)}}
+  /* Bocadillos con muelle al aparecer */
+  .actor .bubble,.pet-actor .pet-bubble{
+    transition:opacity .16s ease,transform .26s cubic-bezier(.2,1.55,.4,1)}
+  /* Mascotas: trote con botecito, patitas por CSS, búho que
+     aletea de verdad y pingüino que se balancea al deslizarse */
+  .pet-actor .pet-body{transition:transform .3s cubic-bezier(.2,1.35,.4,1)}
+  @keyframes petTrot{0%,100%{transform:rotate(-3deg) translateY(0)}
+    25%{transform:rotate(0deg) translateY(-4.6%)}
+    50%{transform:rotate(3deg) translateY(0)}
+    75%{transform:rotate(0deg) translateY(-4.6%)}}
+  .pet-actor.walking .paw-l{animation:pawStep .3s ease-in-out infinite}
+  .pet-actor.walking .paw-r{animation:pawStep .3s ease-in-out -.15s infinite}
+  .pet-actor .paw-l,.pet-actor .paw-r{transform-box:fill-box;transform-origin:50% 50%}
+  @keyframes pawStep{0%,100%{transform:translateY(0)}50%{transform:translateY(-4.5px)}}
+  .pet-actor .owl-wing-l,.pet-actor .owl-wing-r{transform-box:fill-box}
+  .pet-actor .owl-wing-l{transform-origin:88% 72%}
+  .pet-actor .owl-wing-r{transform-origin:12% 72%}
+  .pet-actor.flying.walking .owl-wing-l{animation:owlFlapL .46s ease-in-out infinite}
+  .pet-actor.flying.walking .owl-wing-r{animation:owlFlapR .46s ease-in-out infinite}
+  @keyframes owlFlapL{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-24deg)}}
+  @keyframes owlFlapR{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(24deg)}}
+  .pet-actor .penguin-tilt{transform-box:fill-box;transform-origin:50% 64%}
+  .pet-actor.sliding.walking .penguin-tilt{animation:penguinSlide .55s ease-in-out infinite}
+  @keyframes penguinSlide{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(7deg)}}
+  /* Ventanas: entran con un muelle suave y el fondo se funde
+     (las apps del PioMóvil conservan su entrada de siempre) */
+  .modal-wrap.show:not(.in-phone),#help.show,#shop.show{animation:backdropIn .24s ease}
+  @keyframes backdropIn{from{background-color:rgba(15,55,95,0)}}
+  .modal-wrap.show:not(.in-phone) .modal-card,
+  #help.show #helpCard,#shop.show #shopCard{
+    animation:modalIn .34s cubic-bezier(.2,1.35,.35,1)}
+  @keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.955)}
+    to{opacity:1;transform:none}}
+  /* Botones que responden suaves al tacto */
+  .big-btn,.action-btn,.zone-btn,.quick-chip,.app-btn,.modal-close,.setting-toggle,.sign{
+    transition:transform .13s ease,box-shadow .13s ease,filter .13s ease}
+  @media (hover:hover){
+    .big-btn:hover,.action-btn:hover,.quick-chip:hover,.app-btn:hover{filter:brightness(1.045)}
+  }
+  /* Carrera: los corredores se deslizan entre actualización y
+     actualización en vez de saltar veinte veces por segundo */
+  .lane .runner{transition:left .075s linear;will-change:left}
+  /* Agua con onditas elípticas, como en la superficie */
+  @keyframes pondRipple{0%{transform:scale(.5,.34);opacity:.9}
+    100%{transform:scale(1.45,1.02);opacity:0}}
+  @keyframes basinRipple{0%{transform:scale(.55,.4);opacity:.85}
+    100%{transform:scale(1.12,.86);opacity:0}}
+  @media (prefers-reduced-motion:reduce){
+    .actor .chick,.actor .wing,.pet-actor .pet-body{transition:none}
+    .actor:not(.walking):not(.sitting) .chick,
+    .actor .eye-l,.actor .eye-r,.actor .pupil-l,.actor .pupil-r,
+    .actor.walking .shadow,.actor.walking .foot-l,.actor.walking .foot-r,
+    .pet-actor.walking .paw-l,.pet-actor.walking .paw-r,
+    .pet-actor.flying.walking .owl-wing-l,.pet-actor.flying.walking .owl-wing-r,
+    .pet-actor.sliding.walking .penguin-tilt,
+    .modal-wrap.show:not(.in-phone) .modal-card{animation:none!important}
+  }
+  /* ---------- v2.23.0: volumen, sentarse de verdad, salas
+     con profundidad y minijuegos renovados ----------
+     Solo pintura y movimiento: reglas, premios, guardados y
+     protocolo quedan como estaban. Todo respeta el ajuste de
+     animaciones y «prefers-reduced-motion». */
+
+  /* Pollitos con cuerpo: pivote en las patitas, sombra en el
+     suelo más presente y brillo según la profundidad */
+  .actor .chick{transform-origin:50% 90%}
+  .actor .chick svg{position:relative;z-index:1}
+  .actor .shadow{width:82%;height:17px;
+    background:radial-gradient(ellipse,rgba(23,63,95,.38),rgba(23,63,95,.14) 55%,transparent 72%)}
+  .actor .flip{transform-origin:50% 92%}
+  /* Objetos, muebles y mascotas con el mismo volumen que el
+     pollito: luz y sombra dentro del dibujo (volGroup) y su
+     sombra posada en el suelo */
+  .furniture svg{filter:drop-shadow(0 5px 5px rgba(23,63,95,.26)) saturate(1.05)}
+  .furniture.game-sign svg{filter:drop-shadow(0 4px 4px rgba(23,63,95,.2))}
+  .pet-actor .pet-body svg,.pet-stage svg{filter:drop-shadow(0 5px 5px rgba(23,63,95,.28)) saturate(1.05)}
+  #scenery svg{filter:saturate(1.06) contrast(1.02)}
+  .actor .chick svg{filter:drop-shadow(0 3px 3px rgba(23,63,95,.18))}
+  #preview svg,#profilePreview svg,#cardPreview svg,#shopPreview svg,
+  .mag-art svg,.lobby-chip .chip-chick svg{
+    filter:drop-shadow(0 6px 8px rgba(23,63,95,.28))}
+  .shop-item .thumb svg{
+    filter:drop-shadow(0 3px 3px rgba(23,63,95,.22))}
+
+  /* Sentarse de verdad (v2.23.0, pulido): el cuerpo baja y
+     se apoya de verdad — barriga asentada y más ancha, sombra
+     de contacto bajo el cuerpo —, las piernitas salen hacia
+     delante y las patitas quedan estiradas hacia ti en el
+     suelo o colgando y balanceándose del asiento, nunca
+     pisando como de pie. Las aletas descansan a los lados,
+     sobre el asiento. Sentarse y levantarse van con el mismo
+     muelle (la clase .rising evita que la respiración en
+     reposo corte la transición al levantarse). */
+  .actor .sit-leg,.actor .sit-contact{opacity:0;transition:opacity .32s ease}
+  .actor.sitting .sit-leg,.actor.sitting .sit-contact{opacity:1}
+  .actor .foot{transform-box:fill-box;transform-origin:50% 50%;
+    transition:transform .45s cubic-bezier(.25,1.4,.4,1)}
+  .actor.sitting .chick{
+    transform:translateY(8.6%) scale(1.085,.815) rotate(-1deg);
+    transition-duration:.5s;transition-timing-function:cubic-bezier(.25,1.45,.4,1)}
+  .actor.seated-furniture .chick{
+    transform:translateY(calc(var(--seat-lift,0px) * -1 + 7.6%))
+      scale(1.085,.815) rotate(-1deg)}
+  .actor.rising .chick{animation:none!important;
+    transition-duration:.5s;transition-timing-function:cubic-bezier(.25,1.45,.4,1)}
+  .actor.sitting .shadow{transform:translateX(-50%) scale(.92,.8);opacity:.72}
+  .actor.seated-furniture .shadow{transform:translateX(-50%) scale(.66,.58);opacity:.4}
+  /* En el suelo: patitas estiradas hacia delante, plantas
+     hacia ti y deditos hacia fuera, a los lados de la barriga */
+  .actor.sitting:not(.seated-furniture) .foot-l{
+    transform:translate(-9px,4px) rotate(-27deg) scale(1.13,1.03)}
+  .actor.sitting:not(.seated-furniture) .foot-r{
+    transform:translate(9px,4px) rotate(27deg) scale(1.13,1.03)}
+  .actor.sitting:not(.seated-furniture) .sit-leg-l{transform:translate(-6px,2px) rotate(-7deg)}
+  .actor.sitting:not(.seated-furniture) .sit-leg-r{transform:translate(6px,2px) rotate(7deg)}
+  .sit-leg{transform-box:fill-box;transform-origin:50% 0%;
+    transition:opacity .32s ease,transform .45s cubic-bezier(.25,1.4,.4,1)}
+  /* En un asiento: patitas colgando por el borde, balanceo
+     despacito y desacompasado, sin tocar el suelo */
+  .actor.seated-furniture:not(.walking) .foot-l{animation:footDangleL 2.7s ease-in-out infinite}
+  .actor.seated-furniture:not(.walking) .foot-r{animation:footDangleR 2.7s ease-in-out -.9s infinite}
+  @keyframes footDangleL{
+    0%,100%{transform:translate(-6.5px,14px) rotate(-21deg) scale(1.09,1.02)}
+    50%{transform:translate(-8px,16px) rotate(-10deg) scale(1.09,1.02)}}
+  @keyframes footDangleR{
+    0%,100%{transform:translate(6.5px,14px) rotate(21deg) scale(1.09,1.02)}
+    50%{transform:translate(8px,16px) rotate(10deg) scale(1.09,1.02)}}
+  .actor.seated-furniture .sit-leg-l{transform:translate(-4px,7px) rotate(-5deg)}
+  .actor.seated-furniture .sit-leg-r{transform:translate(4px,7px) rotate(5deg)}
+  /* Aletas descansando a los lados, puntas sobre el asiento */
+  .actor.sitting:not(.waving):not(.dancing):not(.laughing):not(.drinking) .wing-l{
+    animation:wingRestL 3.4s ease-in-out infinite}
+  .actor.sitting:not(.waving):not(.dancing):not(.laughing):not(.drinking) .wing-arm-r{
+    animation:wingRestR 3.4s ease-in-out infinite}
+  @keyframes wingRestL{0%,100%{transform:rotate(19deg)}50%{transform:rotate(24deg)}}
+  @keyframes wingRestR{0%,100%{transform:rotate(-19deg)}50%{transform:rotate(-24deg)}}
+  .actor.sitting.drinking .wing-arm-r{animation:none;transform:rotate(-38deg)}
+
+  /* Salas: haces y destellos vivos de la capa de profundidad */
+  .depth-beam{animation:depthBeam 3.6s ease-in-out infinite alternate}
+  @keyframes depthBeam{from{opacity:.55}to{opacity:1}}
+  .depth-mote{animation:depthMote 5.2s ease-in-out infinite alternate}
+  @keyframes depthMote{from{opacity:.18}to{opacity:.6}}
+
+  /* ---------- Minijuegos: marco y celebración comunes ---------- */
+  #minigame .modal-card{
+    background:linear-gradient(#fdfdff,#eaf5ff 55%,#dcefff);
+    box-shadow:0 24px 54px rgba(10,50,90,.5),0 7px 0 rgba(21,90,171,.55),
+      inset 0 2px 0 #fff}
+  #minigame .modal-head{
+    background:linear-gradient(100deg,#2b84d8,#5db2f0 55%,#2a9d8f);
+    box-shadow:inset 0 -3px 0 rgba(15,77,138,.35),inset 0 2px 0 rgba(255,255,255,.5)}
+  #minigame .mg-status{
+    background:linear-gradient(#ffffff,#eef7ff);border:3px solid #bcd9f2;
+    border-radius:18px;padding:7px 14px;margin-top:11px;
+    box-shadow:0 4px 0 rgba(23,63,95,.14),inset 0 2px 0 #fff}
+  #minigame .mg-record{color:#5b7d94}
+  #minigame .big-btn{box-shadow:0 6px 0 #a86e04,inset 0 2px 0 rgba(255,255,255,.65),
+    0 10px 18px rgba(168,110,4,.28)}
+  #minigame .big-btn.blue{box-shadow:0 6px 0 var(--blue-d),
+    inset 0 2px 0 rgba(255,255,255,.55),0 10px 18px rgba(21,90,171,.3)}
+  #minigame .big-btn:active{transform:translateY(3px)}
+  #fishScene,#catchScene,#sledScene,#raceTrack,#danceScene,#hideBoard,#memoryGrid,.canvas-game-scene{
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.55),
+      inset 0 -14px 26px rgba(23,63,95,.14),0 10px 24px rgba(15,60,105,.28)}
+  /* Confeti de celebración al cobrar maíces en un minijuego */
+  .mg-confetti{position:fixed;z-index:420;pointer-events:none;
+    width:9px;height:14px;border-radius:3px;will-change:transform,opacity}
+  .mg-star-pop{position:fixed;z-index:421;pointer-events:none;font-size:26px;
+    line-height:1;will-change:transform,opacity;
+    filter:drop-shadow(0 3px 3px rgba(120,80,0,.4))}
+
+  /* Pesca: agua viva con reflejos y profundidad */
+  #fishScene{background:
+    radial-gradient(46% 30% at 82% 8%,rgba(255,240,180,.85),rgba(255,240,180,0) 70%),
+    linear-gradient(#7ccbf5 0 34%,#cdeffd 40%,#ffffff 43%,#dff3ff 52%,
+      #8fd0f2 53%,#4fa8e0 78%,#2b7fc4 100%)}
+  #fishScene::before{content:"";position:absolute;inset:52% 0 0;z-index:1;
+    pointer-events:none;opacity:.8;
+    background:
+      radial-gradient(ellipse 34px 6px at 18% 22%,rgba(255,255,255,.75),transparent 70%),
+      radial-gradient(ellipse 46px 7px at 46% 48%,rgba(255,255,255,.6),transparent 70%),
+      radial-gradient(ellipse 30px 5px at 72% 30%,rgba(255,255,255,.7),transparent 70%),
+      radial-gradient(ellipse 54px 8px at 84% 68%,rgba(255,255,255,.5),transparent 70%),
+      radial-gradient(ellipse 40px 6px at 30% 78%,rgba(255,255,255,.55),transparent 70%),
+      radial-gradient(ellipse 26px 5px at 60% 88%,rgba(255,255,255,.6),transparent 70%);
+    animation:waterShimmer 3.2s ease-in-out infinite alternate}
+  @keyframes waterShimmer{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
+  #fishScene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;
+    z-index:1;pointer-events:none;
+    background:linear-gradient(rgba(20,90,150,0),rgba(16,74,128,.34))}
+  #fishChick{filter:drop-shadow(0 5px 5px rgba(23,63,95,.3))}
+  #rod{background:linear-gradient(#a06a35,#6e4a22);height:7px}
+  #bobber{box-shadow:0 4px 8px rgba(23,63,95,.4),inset 0 2px 3px rgba(255,255,255,.8)}
+
+  /* Carrera: gradas con banderines y hielo con brillo */
+  #raceTrack{background:
+    radial-gradient(circle at 8% 12px,#ff8fab 0 4px,transparent 5px),
+    radial-gradient(circle at 22% 9px,#ffd93b 0 4px,transparent 5px),
+    radial-gradient(circle at 37% 13px,#5db2f0 0 4px,transparent 5px),
+    radial-gradient(circle at 52% 9px,#7ed957 0 4px,transparent 5px),
+    radial-gradient(circle at 67% 13px,#b388e6 0 4px,transparent 5px),
+    radial-gradient(circle at 82% 9px,#ff8fab 0 4px,transparent 5px),
+    linear-gradient(#bdeffd 0 30px,#eaf7ff 31px,#ffffff 44%,#dff3ff 100%)}
+  .lane{background:linear-gradient(rgba(255,255,255,.65),rgba(159,208,245,.28));
+    border-bottom:4px dashed rgba(95,178,240,.75)}
+  .lane .runner{filter:drop-shadow(0 4px 4px rgba(23,63,95,.3))}
+  #finishLine{box-shadow:0 0 14px rgba(255,217,59,.75)}
+  #countdown{animation:countPop .5s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes countPop{from{transform:scale(1.35);opacity:.4}to{transform:scale(1);opacity:1}}
+  #podium{background:linear-gradient(#fff8e6,#ffeec2);
+    box-shadow:inset 0 2px 0 #fff,0 8px 20px rgba(168,110,4,.25)}
+
+  /* Atrapa el maíz: atardecer en el maizal */
+  #catchScene{background:
+    radial-gradient(40% 32% at 14% 10%,rgba(255,224,150,.95),rgba(255,224,150,0) 70%),
+    linear-gradient(#8fd8f2 0 40%,#cdeffd 54%,#ffe9bd 58.5%,#b8e6a3 59%,
+      #7ed957 80%,#3f9e2c 100%)}
+  #catchScene::before{content:"🌽 🌽 🌽 🌽 🌽 🌽 🌽";position:absolute;z-index:1;
+    left:-2%;right:-2%;top:47%;text-align:center;white-space:nowrap;
+    font-size:clamp(30px,7dvh,52px);letter-spacing:.35em;opacity:.4;
+    filter:blur(.6px) saturate(.9);pointer-events:none}
+  #catchScene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;
+    z-index:1;pointer-events:none;opacity:.5;
+    background:repeating-linear-gradient(90deg,transparent 0 44px,
+      rgba(28,92,20,.35) 44px 49px);
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 55%);
+    mask-image:linear-gradient(180deg,transparent,#000 55%)}
+  #catchChickArt svg{filter:drop-shadow(0 5px 5px rgba(23,63,95,.3))}
+  .falling-corn{filter:drop-shadow(0 5px 5px rgba(23,63,95,.38))}
+
+  /* Memoria: cartas con relieve y pareja que celebra */
+  #memoryGrid{padding:12px;border-radius:24px;border:4px solid #b07a42;
+    background:
+      radial-gradient(60% 40% at 50% 0%,rgba(255,233,201,.9),rgba(255,233,201,0) 70%),
+      linear-gradient(#fff3d6,#ffe3ba 60%,#f7d9a8)}
+  .mem-card{background:
+    radial-gradient(circle at 50% 42%,rgba(255,255,255,.5) 0 16%,transparent 17%),
+    repeating-linear-gradient(45deg,#6db9f2 0 12px,#2b84d8 12px 24px);
+    box-shadow:0 5px 0 var(--blue-d),inset 0 0 0 4px rgba(255,255,255,.5),
+      inset 0 -10px 16px rgba(15,77,138,.35),0 8px 14px rgba(23,63,95,.22);
+    transition:transform .3s cubic-bezier(.2,1.4,.4,1),box-shadow .2s ease}
+  .mem-card:not(:disabled):hover{transform:translateY(-3px) rotate(-1deg)}
+  .mem-card.up,.mem-card.done{
+    background:radial-gradient(70% 55% at 50% 30%,#ffffff,#eaf5ff 75%)}
+  .mem-card.done{animation:memPop .5s cubic-bezier(.2,1.6,.4,1);
+    box-shadow:0 5px 0 var(--green-d),0 0 0 3px rgba(126,217,87,.55),
+      0 10px 18px rgba(44,122,30,.3)}
+  @keyframes memPop{0%{transform:scale(.9)}55%{transform:scale(1.09) rotate(2deg)}
+    100%{transform:scale(1)}}
+
+  /* Baile: focos de colores y pista que late */
+  #danceScene{position:relative;background:
+    radial-gradient(55% 40% at 18% 0%,rgba(255,93,143,.5),rgba(255,93,143,0) 70%),
+    radial-gradient(55% 40% at 82% 0%,rgba(93,178,240,.5),rgba(93,178,240,0) 70%),
+    radial-gradient(90% 90% at 50% 0%,#5b2ea6 0%,#341763 62%,#22104a 100%)}
+  #danceScene::before{content:"🪩";position:absolute;top:2px;left:50%;z-index:0;
+    transform:translateX(-50%);font-size:34px;line-height:1;opacity:.95;
+    filter:drop-shadow(0 0 12px rgba(255,184,230,.9));pointer-events:none;
+    animation:discoBall 2.6s ease-in-out infinite alternate}
+  @keyframes discoBall{from{transform:translateX(-50%) rotate(-7deg)}
+    to{transform:translateX(-50%) rotate(7deg)}}
+  .dance-top,#danceTrack,#danceProgress{position:relative;z-index:1}
+  .dance-chick{filter:drop-shadow(0 5px 6px rgba(0,0,0,.45))}
+  #danceTrack{background:
+    repeating-linear-gradient(0deg,transparent 0 44px,rgba(255,255,255,.07) 44px 46px),
+    linear-gradient(rgba(20,8,48,.5),rgba(20,8,48,.85))}
+  .dance-note{box-shadow:0 6px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.6),
+    0 0 14px rgba(255,255,255,.28)}
+  .dance-target{box-shadow:inset 0 2px 0 rgba(255,255,255,.4),
+    0 0 12px rgba(255,255,255,.22)}
+
+  /* Desciende: cumbres, niebla y copos */
+  #sledScene{background:
+    radial-gradient(38% 26% at 84% 6%,rgba(255,240,180,.9),rgba(255,240,180,0) 70%),
+    linear-gradient(#6db9f2 0 12%,#bdeffd 12% 26%,#eaf7ff 26% 34%,#ffffff 34%)}
+  #sledScene::before{content:"🏔️";position:absolute;z-index:1;left:2%;top:1%;
+    font-size:clamp(38px,9dvh,64px);line-height:1;opacity:.9;pointer-events:none;
+    filter:drop-shadow(0 4px 5px rgba(23,63,95,.3))}
+  #sledScene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;
+    z-index:2;pointer-events:none;
+    background:linear-gradient(rgba(255,255,255,0),rgba(220,240,255,.75))}
+  #sledChick{filter:drop-shadow(0 6px 6px rgba(23,63,95,.32))}
+  .sled-item{filter:drop-shadow(0 5px 4px rgba(23,63,95,.32))}
+
+  /* Escondite: luciérnagas y luna */
+  #hideBoard::after{background:
+    radial-gradient(circle at 18% 72%,rgba(255,240,160,.95) 0 2.5px,transparent 4px),
+    radial-gradient(circle at 38% 84%,rgba(255,240,160,.9) 0 2px,transparent 3.5px),
+    radial-gradient(circle at 63% 76%,rgba(255,240,160,.95) 0 2.5px,transparent 4px),
+    radial-gradient(circle at 82% 88%,rgba(255,240,160,.85) 0 2px,transparent 3.5px),
+    radial-gradient(ellipse,rgba(159,208,245,.5),rgba(159,208,245,0) 70%);
+    animation:fireflies 3.4s ease-in-out infinite alternate}
+  @keyframes fireflies{from{opacity:.55}to{opacity:1}}
+  .hide-spot .hide-emoji{filter:drop-shadow(0 6px 5px rgba(10,40,30,.45))}
+  .hide-spot.found{animation:memPop .55s cubic-bezier(.2,1.6,.4,1)}
+
+  /* Muffins: vitrina de cafetería con toldo */
+  #muffinView .muffin-order{position:relative;overflow:hidden;
+    background:linear-gradient(#fffaf0,#ffe9c9);
+    box-shadow:inset 0 2px 0 #fff,0 8px 20px rgba(138,90,43,.25)}
+  #muffinView .muffin-order::before{content:"";position:absolute;top:0;left:0;right:0;
+    height:15px;pointer-events:none;
+    background:repeating-linear-gradient(90deg,#e6396b 0 26px,#ffffff 26px 52px);
+    box-shadow:0 3px 6px rgba(138,20,60,.3)}
+  #muffinView .muffin-grid{padding:12px;border-radius:22px;
+    border:3.5px solid #e8b45a;
+    background:linear-gradient(#fff8e6,#ffedc9 65%,#f7dcae);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 10px 22px rgba(138,90,43,.24)}
+  #muffinView .muffin-btn{
+    background:radial-gradient(75% 60% at 50% 26%,#ffffff,#fff3d6 78%);
+    box-shadow:0 5px 0 rgba(138,90,43,.4),0 8px 14px rgba(138,90,43,.18);
+    transition:transform .16s cubic-bezier(.2,1.4,.4,1),box-shadow .16s ease}
+  #muffinView .muffin-btn:not(:disabled):hover{transform:translateY(-3px)}
+  #muffinView .muffin-btn .muffin-emo{filter:drop-shadow(0 4px 4px rgba(138,90,43,.35))}
+  .muffin-patience{box-shadow:inset 0 2px 4px rgba(138,90,43,.3)}
+
+  /* Carrera de mascotas: camino con público */
+  
+  
+  
+
+  /* Coches y galaxia: HUD con cristal y pedales con relieve */
+  .game-hud span{box-shadow:0 4px 10px rgba(23,63,95,.25),inset 0 1px 0 #fff;
+    backdrop-filter:blur(2px)}
+  .pedal-btn,.sky-move-btn{box-shadow:0 5px 0 var(--blue-d),
+    inset 0 2px 0 rgba(255,255,255,.7),0 10px 18px rgba(23,63,95,.3)}
+  .pedal-btn:active,.sky-move-btn:active{transform:translateY(3px)}
+  #carBrakeBtn{box-shadow:0 5px 0 #b01e4b,inset 0 2px 0 rgba(255,255,255,.7),
+    0 10px 18px rgba(176,30,75,.3)}
+  #carGasBtn{box-shadow:0 5px 0 #2c7a1e,inset 0 2px 0 rgba(255,255,255,.7),
+    0 10px 18px rgba(44,122,30,.3)}
+
+  @media (prefers-reduced-motion:reduce){
+    .actor.sitting .foot-l,.actor.sitting .foot-r,
+    .actor.sitting .wing-l,.actor.sitting .wing-arm-r,
+    .depth-beam,.depth-mote,#fishScene::before,#danceScene::before,
+    #hideBoard::after,.mem-card.done,.hide-spot.found,#countdown{
+      animation:none!important}
+    .mem-card,#muffinView .muffin-btn{transition:none}
+  }
+  body.no-anim .actor.sitting .foot-l,body.no-anim .actor.sitting .foot-r,
+  body.no-anim .actor.sitting .wing-l,body.no-anim .actor.sitting .wing-arm-r,
+  body.no-anim .depth-beam,body.no-anim .depth-mote,
+  body.no-anim #fishScene::before,body.no-anim #danceScene::before,
+  body.no-anim #hideBoard::after,body.no-anim .mem-card.done,
+  body.no-anim .hide-spot.found,body.no-anim #countdown{animation:none!important}
+
+  /* ---------- v2.24.0: isla isométrica, zapatos y
+     «Mi pollito» reordenado ---------- */
+  /* Mascota encima del pollito; Pies en su sitio anterior
+     (abajo a la derecha, junto a las patitas) */
+  .slot-pos-mascota{top:12px;bottom:auto;left:50%;right:auto;
+    transform:translateX(-50%)}
+  .slot-pos-mascota:active{transform:translateX(-50%) translateY(2px)}
+  .slot-pos-feet{bottom:12px;right:12px;top:auto;left:auto}
+  @media (max-width:640px){
+    .slot-pos-mascota{top:9px}
+    .slot-pos-feet{bottom:9px;right:9px}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .slot-pos-mascota{top:8px}
+    .slot-pos-feet{bottom:8px;right:8px}
+  }
+  /* Sombras posadas en el plano isométrico: sesgadas en la
+     diagonal del suelo, como la luz del pollito */
+  .actor .shadow{transform:translateX(-44%) skewX(-6deg)}
+  .actor.sitting .shadow{transform:translateX(-44%) skewX(-6deg) scale(.92,.8)}
+  .actor.seated-furniture .shadow{transform:translateX(-44%) skewX(-6deg) scale(.66,.58)}
+  @keyframes shadowPulse{
+    0%,100%{transform:translateX(-44%) skewX(-6deg) scaleX(1);opacity:1}
+    25%,75%{transform:translateX(-44%) skewX(-6deg) scaleX(.88);opacity:.82}}
+  .pet-actor .pet-shadow{transform:translateX(-44%) skewX(-6deg)}
+  .pet-actor.flying .pet-shadow{transform:translateX(-44%) skewX(-6deg) scale(.7)}
+  /* Muebles y carteles: sombra de contacto en rombo bajo su
+     base, para que se posen en la plataforma isométrica */
+  .furniture{isolation:isolate}
+  .furniture::before{content:"";position:absolute;z-index:-1;
+    left:6%;right:-4%;bottom:-5px;height:15px;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(23,63,95,.34),rgba(23,63,95,.12) 55%,transparent 72%);
+    transform:skewX(-8deg);pointer-events:none}
+  .furniture.wall-item::before,.furniture.flat-item::before{display:none}
+  /* Marcador de destino tumbado en el plano del suelo */
+  .dest-marker{transform:translate(-50%,-50%) skewX(-6deg)}
+  .foot-puff{transform:translate(-50%,-50%) skewX(-6deg)}
+  /* Interiores con el 3D del pollito: muebles y objetos con
+     sombra de contacto más posada y relieve más marcado que
+     fuera, como si la luz de la sala los modelara igual que
+     a El aletitas (luz arriba a la izquierda). */
+  #world.room-cafe .furniture svg,#world.room-disco .furniture svg,
+  #world.room-biblioteca .furniture svg,#world.room-tienda .furniture svg,
+  #world.room-mascotasInt .furniture svg,#world.room-faroInt .furniture svg,
+  #world.room-nido .furniture svg{
+    filter:drop-shadow(0 7px 6px rgba(23,63,95,.34)) saturate(1.07)}
+  #world.room-cafe .furniture::before,#world.room-disco .furniture::before,
+  #world.room-biblioteca .furniture::before,#world.room-tienda .furniture::before,
+  #world.room-mascotasInt .furniture::before,#world.room-faroInt .furniture::before,
+  #world.room-nido .furniture::before{
+    left:2%;right:-9%;bottom:-7px;height:19px;
+    background:radial-gradient(ellipse,rgba(23,63,95,.44),rgba(23,63,95,.16) 55%,transparent 74%)}
+  /* Lo colgado en la pared del nido también despega de ella */
+  .furniture.wall-item svg{filter:drop-shadow(4px 6px 5px rgba(23,63,95,.34)) saturate(1.05)}
+  .furniture.flat-item svg{filter:drop-shadow(0 4px 4px rgba(23,63,95,.26)) saturate(1.05)}
+
+  /* ---------- v2.24.0 pack Isla viva ---------- */
+  .actor .shadow{transform:translateX(var(--shadow-x,-44%)) skewX(var(--shadow-skew,-6deg))}
+  .actor.sitting .shadow{transform:translateX(var(--shadow-x,-44%)) skewX(var(--shadow-skew,-6deg)) scale(.92,.8)}
+  body.phase-dusk #nightTint{background:linear-gradient(rgba(255,140,66,.34),rgba(255,110,90,.2) 46%,rgba(120,60,120,.1) 70%,transparent)}
+  body.phase-dawn #nightTint{background:linear-gradient(rgba(255,190,120,.3),rgba(255,170,140,.16) 46%,transparent 72%)}
+  body.phase-evening #nightTint{background:linear-gradient(rgba(30,30,90,.42),rgba(20,30,80,.26) 50%,rgba(16,34,84,.08))}
+  .win-glass{transition:fill 1.2s}
+  body.phase-evening .win-glass,body.phase-night .win-glass{fill:#ffd98a;filter:drop-shadow(0 0 6px rgba(255,200,90,.9))}
+  .furniture[data-furn="furnLamp"]::after,.furniture[data-furn="furnLampTable"]::after{
+    content:"";position:absolute;left:50%;top:2%;width:150%;padding-top:150%;
+    transform:translate(-50%,-38%);border-radius:50%;pointer-events:none;opacity:0;
+    transition:opacity 1.2s;background:radial-gradient(circle,rgba(255,220,140,.75),rgba(255,200,100,.28) 45%,transparent 68%)}
+  body.phase-dusk .furniture[data-furn="furnLamp"]::after,
+  body.phase-evening .furniture[data-furn="furnLamp"]::after,
+  body.phase-night .furniture[data-furn="furnLamp"]::after,
+  body.phase-evening .furniture[data-furn="furnLampTable"]::after,
+  body.phase-night .furniture[data-furn="furnLampTable"]::after{opacity:1}
+  .footprint{position:absolute;width:13px;height:9px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse,rgba(120,165,210,.55),rgba(120,165,210,.12) 70%,transparent);
+    transform:translate(-50%,-50%) skewX(-8deg)}
+  /* Caminando por la orilla: onditas en vez de huellas, y la
+     sombra se vuelve un anillo de espuma bajo las patitas */
+  .wade-ripple{position:absolute;pointer-events:none;border-radius:50%;
+    border:2.5px solid rgba(255,255,255,.9);
+    box-shadow:0 0 0 2px rgba(125,212,242,.45) inset;
+    transform:translate(-50%,-50%)}
+  .actor.wading .shadow{width:98%;height:19px;
+    background:radial-gradient(ellipse,transparent 40%,rgba(255,255,255,.85) 58%,rgba(125,212,242,.35) 72%,transparent 80%)}
+  /* En alto (segunda planta y escaleras) la sombra se
+     recoge y se aclara: se nota el relieve bajo las patitas */
+  .actor .shadow{width:calc(82% - var(--elev,0)*13%);
+    opacity:calc(1 - var(--elev,0)*.2)}
+  .shore-foam{animation:shoreFoam 3.4s ease-in-out infinite alternate}
+  @keyframes shoreFoam{from{transform:translateX(-3px);opacity:.75}
+    to{transform:translateX(4px);opacity:1}}
+  body.no-anim .shore-foam{animation:none}
+  @media (prefers-reduced-motion:reduce){.shore-foam{animation:none}}
+  .reflect-shimmer{animation:reflectShimmer 3.2s ease-in-out infinite alternate}
+  @keyframes reflectShimmer{from{opacity:.25}to{opacity:.75}}
+  body.no-anim .reflect-shimmer{animation:none}
+  @media (prefers-reduced-motion:reduce){.reflect-shimmer{animation:none}}
+  .furniture.react-shake svg{animation:reactShake .6s ease}
+  .furniture.react-wave svg{animation:reactWave .9s ease;transform-origin:50% 90%}
+  .furniture.react-ring svg{animation:reactRing .9s ease;transform-origin:50% 12%}
+  @keyframes reactShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-2.4deg)}55%{transform:rotate(2deg)}80%{transform:rotate(-1deg)}}
+  @keyframes reactWave{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}60%{transform:rotate(3.4deg)}}
+  @keyframes reactRing{0%,100%{transform:rotate(0)}20%{transform:rotate(7deg)}45%{transform:rotate(-6deg)}70%{transform:rotate(4deg)}}
+  body.no-anim .furniture.react-shake svg,body.no-anim .furniture.react-wave svg,
+  body.no-anim .furniture.react-ring svg{animation:none}
+  @media (prefers-reduced-motion:reduce){.furniture.react-shake svg,.furniture.react-wave svg,.furniture.react-ring svg{animation:none}}
+  .quick-photo-btn{display:block;width:100%;margin-top:10px;border:3.5px solid #155aab;
+    background:linear-gradient(#7db9e8,#2b84d8);color:#fff;border-radius:18px;min-height:52px;
+    padding:8px 14px;font-family:"Fredoka",sans-serif;font-weight:800;font-size:16px;cursor:pointer;
+    box-shadow:0 4px 0 #155aab;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .quick-photo-btn small{display:block;font-size:12.5px;font-weight:700;opacity:.92}
+  .quick-photo-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #155aab}
+  #photoFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:80}
+  #photoCount{position:absolute;left:50%;top:16%;transform:translateX(-50%);z-index:81;
+    font-family:"Luckiest Guy","Fredoka",sans-serif;font-size:64px;color:#fff;pointer-events:none;
+    text-shadow:0 4px 0 rgba(23,63,95,.55),0 8px 22px rgba(23,63,95,.4);display:none}
+  #photoExitBtn{position:absolute;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:82;display:none;border:3.5px solid #155aab;background:linear-gradient(#fff,#dff2ff);
+    color:#155aab;border-radius:999px;min-height:48px;padding:8px 18px;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:15.5px;cursor:pointer;
+    box-shadow:0 4px 0 rgba(23,63,95,.4)}
+  body.photo-mode #photoExitBtn{display:block}
+  body.photo-mode #topbar,body.photo-mode #dock,body.photo-mode #quickBar,
+  body.photo-mode #quickBackdrop,body.photo-mode #zoneSign,body.photo-mode .edge-label,
+  body.photo-mode #snowBtn,body.photo-mode #decorateBtn,
+  body.photo-mode #gardenBtn,body.photo-mode #gardenBackBtn,body.photo-mode #gardenDecorateBtn,body.photo-mode #memoriesBtn,body.photo-mode .actor .nametag{display:none!important}
+  .nest-extra-btn{position:absolute;z-index:58;right:12px;border:3.5px solid #2c5a1e;
+    background:linear-gradient(#a5d98a,#57b86e);color:#fff;border-radius:999px;min-height:46px;
+    padding:8px 16px;font-family:"Fredoka",sans-serif;font-weight:800;font-size:15px;cursor:pointer;
+    box-shadow:0 4px 0 #2c5a1e;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .nest-extra-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #2c5a1e}
+  #gardenBtn{bottom:12px}
+  #memoriesBtn{bottom:66px;border-color:#8a5a08;background:linear-gradient(#ffd98a,#f2b63c);box-shadow:0 4px 0 #8a5a08}
+  @media (max-width:640px){.nest-extra-btn{right:9px;font-size:13.5px;min-height:42px;padding:6px 12px}
+    #gardenBtn{bottom:9px}#memoriesBtn{bottom:58px}}
+  .memory-item{background:linear-gradient(#fff8e6,#ffffff);border:3px solid #f2c14e;border-radius:18px;
+    padding:12px 14px;margin-top:10px}
+  .memory-item b{font-family:"Fredoka",sans-serif;color:#8a5a08;font-size:15.5px}
+  .memory-item span{display:block;font-weight:700;color:var(--text);margin-top:2px;line-height:1.45}
+  .memory-item small{font-weight:900;color:var(--muted)}
+  .memory-del-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .memory-del-row .memory-del-q{font-weight:900;color:#b01e4b;font-size:14px}
+  .memory-del{border:3px solid #b01e4b;background:linear-gradient(#fff,#ffe3ea);color:#b01e4b;
+    border-radius:999px;min-height:42px;padding:6px 14px;font-family:"Fredoka",sans-serif;
+    font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #b01e4b}
+  .memory-del:active{transform:translateY(2px);box-shadow:0 1px 0 #b01e4b}
+  .memory-del.yes{background:linear-gradient(#ff8fab,#e6396b);color:#fff}
+  .memory-del.no{border-color:#8a9bb0;color:#486581;box-shadow:0 3px 0 #8a9bb0}
+
+  /* ---------- Mapa rediseñado: isla en cono, pines legibles ---------- */
+  .island-map{border-radius:26px;box-shadow:inset 0 0 0 4px rgba(255,255,255,.65),
+    inset 0 -46px 60px rgba(21,90,171,.28),inset 0 30px 44px rgba(255,255,255,.35),
+    0 8px 0 rgba(23,63,95,.25)}
+  .island-map::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:26px;
+    background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 42%,rgba(23,63,95,.14) 88%)}
+  .map-pin{background:linear-gradient(145deg,#ffffff,var(--place-soft,#eaf5ff));
+    box-shadow:0 4px 0 rgba(23,63,95,.35),inset 0 3px 0 #fff,inset -4px -6px 0 rgba(23,63,95,.12)}
+  .map-label{background:rgba(255,255,255,.94);border:2.5px solid var(--place,#2b84d8);
+    color:#173f5f;font-weight:900;box-shadow:0 3px 0 rgba(23,63,95,.28)}
+  .place-playa{--place:#f28c28;--place-soft:#fff0dd;left:82%;top:54%}
+  .place-muelle{--place:#14707a;--place-soft:#ddf6f8;left:82%;top:71%}
+  .place-faro{left:8%;top:24%}.place-montana{left:23%;top:14%}
+  .place-granja{left:89%;top:20%}.place-parque{left:37%;top:33%}
+  .place-tiendas{left:64%;top:30%}.place-pista{left:14%;top:50%}
+  .place-plaza{left:50%;top:54%}.place-tiovivo{left:33%;top:62%}
+  .place-bosque{left:24%;top:78%}.place-circuito{left:54%;top:86%}
+  .place-nido{left:90%;top:85%}
+  .in-phone .place-playa{left:76%;top:53%}
+  .in-phone .place-muelle{left:76%;top:70%}
+  .in-phone .place-faro{left:14%;top:14%}.in-phone .place-montana{left:42%;top:9%}
+  .in-phone .place-granja{left:76%;top:14%}.in-phone .place-parque{left:48%;top:26%}
+  .in-phone .place-tiendas{left:82%;top:32%}.in-phone .place-pista{left:16%;top:31%}
+  .in-phone .place-plaza{left:52%;top:45%}.in-phone .place-tiovivo{left:30%;top:50%}
+  .in-phone .place-bosque{left:18%;top:62%}.in-phone .place-circuito{left:46%;top:82%}
+  .in-phone .place-nido{left:86%;top:85%}
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .place-playa{left:82%;top:50%}
+    .in-phone .place-muelle{left:82%;top:74%}
+    .in-phone .place-circuito{left:54%;top:86%}.in-phone .place-nido{left:90%;top:85%}
+    .in-phone .place-bosque{left:24%;top:78%}.in-phone .place-tiovivo{left:33%;top:62%}
+  }
+  #boatBtn,.scene-interact-extra{position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer}
+  #boatBtn:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+  /* Tienda del barco vintage: tablones, cuerda y cada objeto
+     con su dibujo grande para ver qué se vende */
+  #boatOffers .modal-card{background:linear-gradient(#fff6df,#fffdf4)}
+  .boat-offer{display:flex;align-items:center;gap:12px;
+    background:repeating-linear-gradient(0deg,#fff8e6 0 34px,#f7ead0 34px 36px);
+    border:3.5px solid #8a5a2b;border-radius:18px;padding:12px 14px;margin-top:10px;text-align:left;
+    box-shadow:0 4px 0 rgba(110,74,34,.35),inset 0 2px 0 #fff}
+  .boat-offer .offer-thumb{flex:none;width:76px;height:76px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#eaf7ff,#bdeffd 72%);
+    border:3.5px solid #8a5a2b;box-shadow:inset 0 -8px 0 rgba(43,132,216,.18);
+    display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .boat-offer .offer-thumb svg{width:88%;height:88%}
+  .boat-offer .offer-main{flex:1;min-width:0}
+  .boat-offer b{font-family:"Fredoka",sans-serif;font-size:17px;color:#6e4a22;display:block}
+  .boat-offer .offer-slot{display:inline-block;font-weight:900;font-size:12px;color:#14707a;
+    background:#ddf6f8;border:2px solid #7fd4f2;border-radius:999px;padding:1px 9px;margin:3px 0}
+  .boat-offer span{font-weight:800;color:var(--muted);font-size:13.5px;display:block}
+  .boat-offer .offer-price{color:#8a5a08;font-size:15px}
+  .boat-offer s{opacity:.65}
+  @media (max-width:520px){.boat-offer{flex-wrap:wrap}
+    .boat-offer .offer-thumb{width:64px;height:64px}
+    .boat-offer button{flex:1 1 100%}}
+  .boat-offer button{border:3px solid #2c5a1e;background:linear-gradient(#a5d98a,#57b86e);color:#fff;
+    border-radius:999px;min-height:46px;padding:7px 16px;font-family:"Fredoka",sans-serif;
+    font-weight:800;cursor:pointer;box-shadow:0 3px 0 #2c5a1e;white-space:nowrap}
+  .boat-offer button:disabled{opacity:.55;cursor:default}
+
+  /* ---------- v2.26.0: Refugio y Agencia Pío ---------- */
+  #refugioBtn,#refugioDoorBtn,#secretBtn,#agenciaDoorBtn,#missionTableBtn,#screensBtn,#vitrinaBtnA,#vitrinaBtnB{
+    position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer}
+  #refugioBtn:focus-visible,#refugioDoorBtn:focus-visible,#secretBtn:focus-visible,
+  #agenciaDoorBtn:focus-visible,#missionTableBtn:focus-visible,#screensBtn:focus-visible,
+  #vitrinaBtnA:focus-visible,#vitrinaBtnB:focus-visible{
+    outline:3px solid var(--yellow);outline-offset:-3px}
+  #world.room-refugio #stage{background:linear-gradient(#8a5a2b,#6e4a22 56%,#54370f)}
+  #world.room-agencia #stage{background:linear-gradient(#1d2b4a,#141f38 56%,#0d1526)}
+  /* El Refugio no sale en el mapa: solo se entra por la Montaña.
+     Plaquitas de los 4 dibujos del código de la Agencia: brillan
+     un pelín donde están escondidas, hasta que las encuentras. */
+  .code-glyph{position:absolute;z-index:58;width:56px;height:56px;
+    transform:translate(-50%,-94%);border-radius:16px;cursor:pointer;padding:0;
+    border:3.5px solid #a86e04;color:#6b4a08;
+    background:linear-gradient(#ffe9a8,#ffd93b);
+    box-shadow:0 4px 0 rgba(23,63,95,.4),0 0 0 6px rgba(255,217,59,.32);
+    font-size:29px;line-height:1;display:flex;align-items:center;justify-content:center;
+    animation:codeGlyphPulse 1.7s ease-in-out infinite}
+  .code-glyph .code-glyph-num{position:absolute;top:-9px;right:-9px;width:23px;height:23px;
+    border-radius:50%;background:#e63946;color:#fff;border:2.5px solid #fff;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:13px;
+    display:flex;align-items:center;justify-content:center}
+  /* Brilla sin moverse: una plaquita que se mueve es difícil de tocar */
+  @keyframes codeGlyphPulse{0%,100%{box-shadow:0 4px 0 rgba(23,63,95,.4),0 0 0 4px rgba(255,217,59,.25)}
+    50%{box-shadow:0 4px 0 rgba(23,63,95,.4),0 0 0 9px rgba(255,217,59,.45)}}
+  body.no-anim .code-glyph{animation:none}
+  @media (prefers-reduced-motion:reduce){.code-glyph{animation:none}}
+  .code-glyph:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  body.photo-mode .code-glyph{display:none!important}
+  /* El libro dorado brilla un pelín: la pista de la entrada */
+  .secret-book{animation:secretGlow 2.6s ease-in-out infinite}
+  @keyframes secretGlow{0%,100%{opacity:.55}50%{opacity:1}}
+  body.no-anim .secret-book{animation:none;opacity:.9}
+  @media (prefers-reduced-motion:reduce){.secret-book{animation:none;opacity:.9}}
+  /* Insignia de rango de agente, junto al nombre */
+  .agent-badge{display:inline-flex;align-items:center;gap:6px;flex:none;align-self:center;
+    padding:5px 12px 5px 6px;border-radius:999px;white-space:nowrap;line-height:1;
+    background:linear-gradient(135deg,#274b63,#173f5f 60%,#0d2a44);
+    border:2.5px solid #ffd93b;color:#ffe98a;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:12px;letter-spacing:.05em;
+    box-shadow:0 3px 0 rgba(23,63,95,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+  .agent-badge[hidden]{display:none!important}
+  .agent-badge .agent-badge-star{display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:22px;height:22px;border-radius:50%;letter-spacing:0;font-size:12px;
+    background:linear-gradient(#ffe98a,#ffb52e);border:2px solid #a86e04;
+    box-shadow:inset 0 1px 0 #fff}
+  #cardAgentBadge{padding:3px 10px 3px 4px;font-size:11px}
+  #cardAgentBadge .agent-badge-star{width:19px;height:19px;font-size:11px}
+  @media (max-width:640px){#agentPin{align-self:flex-start}}
+  /* Ventana de la Agencia: base secreta, azul noche y oro */
+  #agency .modal-card{background:linear-gradient(#22355c,#16233f);border-color:#ffd93b;
+    color:#eaf2ff;max-width:560px}
+  #agency .modal-head h2{color:#ffe98a}
+  #agency .modal-body{color:#eaf2ff}
+  .agency-hero{display:flex;gap:13px;align-items:center;background:rgba(255,255,255,.08);
+    border:3px solid rgba(255,217,59,.55);border-radius:18px;padding:12px 14px;text-align:left}
+  .agency-hero .agency-face{flex:none;width:74px;height:84px}
+  .agency-hero .agency-face svg{width:100%;height:100%}
+  .agency-hero b{font-family:"Fredoka",sans-serif;font-size:18px;color:#ffe98a;display:block;line-height:1.2}
+  .agency-hero span{font-weight:700;font-size:14.5px;line-height:1.4;display:block;margin-top:3px}
+  .agency-hero span b{display:inline;font-size:inherit;color:#ffe98a}
+  .agency-rank{display:flex;align-items:center;gap:10px;margin-top:12px;
+    background:rgba(13,21,38,.55);border:2.5px solid rgba(127,212,242,.5);
+    border-radius:16px;padding:10px 13px;text-align:left}
+  .agency-rank .agency-stars{font-size:19px;letter-spacing:2px;flex:none}
+  .agency-rank b{font-family:"Fredoka",sans-serif;color:#bdeffd;display:block;font-size:16px}
+  .agency-rank span{font-weight:700;font-size:13.5px;color:#c9d9f2;display:block;line-height:1.35}
+  .agency-mission{display:flex;gap:12px;align-items:center;text-align:left;margin-top:11px;
+    background:rgba(255,255,255,.09);border:3px solid rgba(189,239,255,.4);
+    border-radius:18px;padding:12px 14px}
+  .agency-mission.done{opacity:.72;border-color:rgba(126,217,87,.55)}
+  .agency-mission.active{border-color:#ffd93b;background:rgba(255,217,59,.13)}
+  .agency-mission .agency-emo{flex:none;width:58px;height:58px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:29px;
+    background:radial-gradient(circle at 35% 30%,#35507e,#1d2b4a);
+    border:3px solid rgba(255,217,59,.65)}
+  .agency-mission .agency-main{flex:1;min-width:0}
+  .agency-mission b{font-family:"Fredoka",sans-serif;font-size:17px;color:#fff;display:block;line-height:1.2}
+  .agency-mission span{font-weight:700;font-size:13.5px;color:#c9d9f2;display:block;line-height:1.4;margin-top:2px}
+  .agency-mission .agency-reward{color:#ffe98a;font-weight:900}
+  .agency-mission button{flex:none;border:3px solid #a86e04;border-radius:999px;min-height:46px;
+    padding:7px 15px;font-family:"Fredoka",sans-serif;font-weight:800;font-size:15px;cursor:pointer;
+    background:linear-gradient(#ffd93b,#ffb52e);color:#6b4a08;box-shadow:0 3px 0 #a86e04;white-space:nowrap}
+  .agency-mission button:disabled{opacity:.55;cursor:default}
+  @media (max-width:520px){.agency-mission{flex-wrap:wrap}
+    .agency-mission button{flex:1 1 100%}}
+  .agency-q{font-family:"Fredoka",sans-serif;font-size:19px;color:#fff;line-height:1.35;
+    text-align:left;margin:14px 2px 4px}
+  .agency-opts{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .agency-opts button{border:3px solid rgba(189,239,255,.55);border-radius:16px;min-height:54px;
+    padding:11px 15px;font-family:"Fredoka",sans-serif;font-weight:800;font-size:16.5px;cursor:pointer;
+    background:rgba(255,255,255,.1);color:#eaf2ff;text-align:left;line-height:1.3}
+  .agency-opts button:active{transform:translateY(2px)}
+  .agency-opts button.wrong{border-color:#e63946;background:rgba(230,57,70,.22)}
+  .agency-opts button.right{border-color:#7ed957;background:rgba(126,217,87,.25)}
+  .agency-seq{display:flex;gap:12px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .agency-seq button{width:72px;height:72px;border-radius:20px;font-size:36px;cursor:pointer;
+    border:3.5px solid rgba(189,239,255,.6);background:rgba(255,255,255,.12);
+    box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  .agency-seq button:active{transform:translateY(3px)}
+  .agency-progress{display:flex;gap:8px;justify-content:center;margin-top:14px}
+  .agency-progress i{width:16px;height:16px;border-radius:50%;border:3px solid #7fd4f2;
+    background:transparent}
+  .agency-progress i.on{background:#ffd93b;border-color:#a86e04}
+  .agency-msg{min-height:24px;margin-top:12px;font-weight:800;font-size:15px;
+    color:#ffe98a;text-align:center;line-height:1.4}
+  /* Vitrinas de premios: dos de cristal en la sala y, al
+     tocarlas, esta rejilla con el premio de cada caso */
+  .furniture.vitrina-case{filter:drop-shadow(0 6px 10px rgba(5,10,24,.45))}
+  .agency-rewards-btn{display:block;width:100%;margin-top:12px;min-height:50px;
+    border:3px solid #ffd93b;border-radius:999px;cursor:pointer;
+    background:linear-gradient(rgba(255,217,59,.24),rgba(255,181,46,.14));
+    color:#ffe98a;font-family:"Fredoka",sans-serif;font-weight:800;font-size:16.5px;
+    box-shadow:0 3px 0 rgba(168,110,4,.8),inset 0 1px 0 rgba(255,255,255,.35)}
+  .agency-rewards-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(168,110,4,.8)}
+  .reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
+  .reward-card{display:flex;flex-direction:column;align-items:center;gap:5px;
+    text-align:center;padding:13px 10px 12px;border-radius:18px;
+    background:rgba(255,255,255,.08);border:3px solid rgba(189,239,255,.38)}
+  .reward-card.done{border-color:#ffd93b;background:rgba(255,217,59,.14)}
+  .reward-card.active{border-color:#7fd4f2;background:rgba(127,212,242,.15)}
+  .reward-thumb{position:relative;width:108px;height:86px;flex:none;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;border-radius:16px;
+    background:radial-gradient(circle at 35% 26%,rgba(189,239,255,.5),rgba(29,43,74,.85) 74%);
+    border:3px solid rgba(127,212,242,.65);
+    box-shadow:inset 0 -10px 0 rgba(13,21,38,.35)}
+  .reward-card.done .reward-thumb{border-color:#ffd93b;
+    background:radial-gradient(circle at 35% 26%,#fff3b0,#8a6a1c 78%)}
+  .reward-thumb svg{width:94%;height:94%}
+  .reward-thumb.locked svg{filter:grayscale(.8);opacity:.72}
+  .reward-lock{position:absolute;right:5px;bottom:3px;font-size:21px;line-height:1;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+  .reward-badge{font-family:"Fredoka",sans-serif;font-weight:800;font-size:12.5px;
+    line-height:1.15;border-radius:999px;padding:3px 11px;white-space:nowrap;
+    background:rgba(13,21,38,.6);border:2px solid rgba(189,239,255,.5);color:#c9d9f2}
+  .reward-card.done .reward-badge{background:linear-gradient(#ffd93b,#ffb52e);
+    border-color:#a86e04;color:#6b4a08}
+  .reward-card.active .reward-badge{background:linear-gradient(#bdeffd,#7fd4f2);
+    border-color:#2b84d8;color:#173f5f}
+  .reward-card b{font-family:"Fredoka",sans-serif;font-size:16.5px;color:#fff;line-height:1.2}
+  .reward-card .reward-mission{font-weight:700;font-size:13px;color:#c9d9f2;line-height:1.35}
+  .reward-card .reward-maiz{font-weight:900;font-size:13.5px;color:#ffe98a}
+  .reward-card button{width:100%;margin-top:auto;min-height:44px;padding:7px 10px;
+    border:3px solid #a86e04;border-radius:999px;cursor:pointer;
+    background:linear-gradient(#ffd93b,#ffb52e);color:#6b4a08;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px;
+    box-shadow:0 3px 0 #a86e04}
+  .reward-card button:disabled{opacity:.55;cursor:default}
+  @media (max-width:400px){.reward-grid{gap:8px}
+    .reward-thumb{width:92px;height:76px}
+    .reward-card b{font-size:15px}}
+  /* Panel del código de dibujos: libretita, casillas y teclado */
+  .code-note{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .code-note .code-note-slot{width:62px;padding:7px 0 5px;border-radius:16px;text-align:center;
+    border:3px dashed rgba(127,212,242,.65);background:rgba(255,255,255,.07)}
+  .code-note .code-note-slot.found{border-style:solid;border-color:#ffd93b;
+    background:rgba(255,217,59,.16)}
+  .code-note .code-note-sym{display:block;font-size:29px;line-height:1.15}
+  .code-note .code-note-num{display:block;font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:12px;color:#bdeffd}
+  .code-slots{display:flex;gap:10px;justify-content:center;margin-top:16px}
+  .code-slots .code-slot{width:60px;height:60px;border-radius:16px;
+    border:3.5px solid rgba(189,239,255,.55);background:rgba(13,21,38,.55);
+    display:flex;align-items:center;justify-content:center;font-size:32px;color:#7fd4f2}
+  .code-slots .code-slot.filled{border-color:#ffd93b;background:rgba(255,217,59,.18)}
+  .code-slots.wrong{animation:codeShake .45s ease-in-out}
+  @keyframes codeShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}
+    75%{transform:translateX(7px)}}
+  body.no-anim .code-slots.wrong{animation:none}
+  @media (prefers-reduced-motion:reduce){.code-slots.wrong{animation:none}}
+  .code-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  .code-pad button{min-height:62px;border-radius:18px;font-size:33px;cursor:pointer;
+    border:3.5px solid rgba(189,239,255,.6);background:rgba(255,255,255,.12);
+    box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  .code-pad button:active{transform:translateY(3px)}
+  .code-pad button:focus-visible{outline:3px solid #ffd93b;outline-offset:2px}
+  .code-actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .code-actions button{border:3px solid rgba(189,239,255,.55);border-radius:999px;
+    min-height:46px;padding:7px 18px;font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:15px;cursor:pointer;background:rgba(255,255,255,.1);color:#eaf2ff}
+  .code-actions button:disabled{opacity:.45;cursor:default}
+  .agency-story{text-align:left;font-weight:700;font-size:15.5px;line-height:1.55;
+    background:rgba(255,255,255,.08);border:2.5px solid rgba(189,239,255,.35);
+    border-radius:16px;padding:13px 15px;margin-top:12px}
+  .agency-story b{color:#ffe98a}
+  #agency .big-btn{margin-top:14px}
+  /* ---------- v3.0.0: casos point & click (escape room) ----------
+     Escena tocable dentro de la ventana de la Agencia, con
+     objetivo, narración, mochila de pistas y panel de acertijo.
+     Salir descarta el progreso del caso (vive solo en memoria). */
+  #agency.case-mode .modal-card{max-width:800px}
+  .case-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .case-head-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;
+    gap:9px;flex-wrap:wrap}
+  .case-head-main b{font-family:"Fredoka",sans-serif;font-size:19px;color:#ffe98a;
+    line-height:1.2}
+  .case-stars{font-size:15px;letter-spacing:1px;white-space:nowrap}
+  .case-replay{font-size:12px;font-weight:900;color:#bdeffd;
+    border:2px solid rgba(127,212,242,.6);border-radius:999px;padding:2px 9px}
+  .case-exit{flex:none;border:3px solid #a86e04;border-radius:999px;min-height:44px;
+    padding:7px 16px;font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:15.5px;cursor:pointer;color:#6b4a08;
+    background:linear-gradient(#ffd93b,#ffb52e);box-shadow:0 3px 0 #a86e04}
+  .case-exit:active{transform:translateY(2px);box-shadow:0 1px 0 #a86e04}
+  .case-exit-confirm{flex:1 1 100%;display:flex;align-items:center;gap:9px;
+    flex-wrap:wrap;background:rgba(230,57,70,.18);
+    border:3px solid rgba(230,57,70,.65);border-radius:16px;padding:10px 13px}
+  .case-exit-confirm span{flex:1 1 auto;font-weight:900;font-size:15px;color:#fff}
+  .case-exit-confirm button{border:3px solid #a86e04;border-radius:999px;
+    min-height:44px;padding:7px 15px;font-family:"Fredoka",sans-serif;
+    font-weight:800;font-size:15px;cursor:pointer;color:#6b4a08;
+    background:linear-gradient(#ffd93b,#ffb52e);box-shadow:0 3px 0 #a86e04}
+  .case-objective{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin-top:11px;background:rgba(13,21,38,.55);
+    border:2.5px solid rgba(127,212,242,.5);border-radius:16px;padding:9px 13px}
+  .case-obj-text{flex:1 1 auto;min-width:0;font-weight:900;font-size:15.5px;
+    color:#eaf2ff;line-height:1.35}
+  .case-dots{display:flex;gap:5px;flex:none}
+  .case-dots i{width:13px;height:13px;border-radius:50%;
+    border:2.5px solid #7fd4f2;background:transparent}
+  .case-dots i.on{background:#ffd93b;border-color:#a86e04}
+  .case-hint{flex:none;border:2.5px solid rgba(255,217,59,.75);
+    border-radius:999px;min-height:40px;padding:5px 14px;cursor:pointer;
+    background:rgba(255,217,59,.16);color:#ffe98a;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px}
+  .case-scene{position:relative;margin-top:12px;border-radius:20px;
+    aspect-ratio:4/3;overflow:hidden;border:4px solid rgba(255,217,59,.65);
+    box-shadow:inset 0 -26px 0 rgba(13,21,38,.22),0 8px 20px rgba(5,10,24,.45)}
+  .case-scene.theme-farm{background:linear-gradient(#2b3a67 0 54%,#4a7a3a 54% 100%)}
+  .case-scene.theme-lighthouse{background:linear-gradient(#35507e 0 56%,#5b6b7d 56% 100%)}
+  .case-scene.theme-beach{background:linear-gradient(#8fd8f2 0 42%,#3aa7c9 42% 58%,#ffe3a3 58% 100%)}
+  .case-scene.theme-fair{background:linear-gradient(#7d54b8 0 52%,#3f6b35 52% 100%)}
+  .case-scene.theme-disco{background:
+    repeating-conic-gradient(rgba(255,255,255,.07) 0 25%,transparent 0 50%) 0 78%/64px 64px,
+    linear-gradient(#2a1a4a 0 62%,#1d1236 62% 100%)}
+  .case-scene.theme-mountain{background:linear-gradient(#22355c 0 50%,#eaf5ff 50% 100%)}
+  .case-scene.theme-library{background:linear-gradient(#8a5a2b 0 58%,#6e4a22 58% 100%)}
+  .case-scene.theme-plaza{background:linear-gradient(#8fd8f2 0 54%,#c9d9f2 54% 100%)}
+  .case-scene.theme-vault{background:linear-gradient(#22355c 0 58%,#141f38 58% 100%)}
+  .case-deco{position:absolute;transform:translate(-50%,-50%);line-height:1;
+    pointer-events:none;filter:drop-shadow(0 3px 3px rgba(13,21,38,.35))}
+  .case-hotspot{position:absolute;transform:translate(-50%,-50%);z-index:2;
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    background:none;border:0;padding:4px;cursor:pointer;min-width:56px;
+    min-height:56px;border-radius:18px}
+  .case-hotspot-emo{font-size:calc(var(--hs,56)*1px);line-height:1.08;
+    filter:drop-shadow(0 4px 4px rgba(13,21,38,.45));
+    transition:transform .15s ease}
+  .case-hotspot:hover .case-hotspot-emo,
+  .case-hotspot:focus-visible .case-hotspot-emo{transform:scale(1.1)}
+  .case-hotspot-label{font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:12.5px;line-height:1.15;color:#173f5f;background:rgba(255,255,255,.92);
+    border:2px solid rgba(23,63,95,.55);border-radius:999px;padding:2px 9px;
+    white-space:nowrap;box-shadow:0 2px 0 rgba(23,63,95,.35)}
+  .case-hotspot.ready .case-hotspot-emo{animation:caseReady 1.5s ease-in-out infinite}
+  @keyframes caseReady{0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-6px)}}
+  body.no-anim .case-hotspot.ready .case-hotspot-emo{animation:none}
+  @media (prefers-reduced-motion:reduce){
+    .case-hotspot.ready .case-hotspot-emo{animation:none}
+    .case-hotspot-emo{transition:none}}
+  .case-hotspot.ready .case-hotspot-label{background:linear-gradient(#ffe98a,#ffd93b);
+    border-color:#a86e04;color:#6b4a08}
+  .case-hotspot.done .case-hotspot-emo{filter:grayscale(.35) drop-shadow(0 3px 3px rgba(13,21,38,.4));opacity:.85}
+  .case-hotspot-check{position:absolute;top:0;right:2px;width:24px;height:24px;
+    border-radius:50%;background:#57b86e;color:#fff;border:2.5px solid #fff;
+    font-weight:900;font-size:14px;line-height:1;display:flex;
+    align-items:center;justify-content:center;
+    box-shadow:0 2px 5px rgba(13,21,38,.4)}
+  .case-hotspot-check.lock{background:rgba(13,21,38,.78);font-size:12px}
+  .case-hotspot:focus-visible{outline:3px solid #ffd93b;outline-offset:1px}
+  .case-narration{margin-top:12px;text-align:left;font-weight:700;
+    font-size:15.5px;line-height:1.55;color:#eaf2ff;min-height:52px;
+    background:rgba(255,255,255,.08);border:2.5px solid rgba(189,239,255,.35);
+    border-radius:16px;padding:12px 15px}
+  .case-narration b{color:#ffe98a}
+  .case-puzzle{margin-top:12px;background:rgba(13,21,38,.55);
+    border:3px solid rgba(255,217,59,.6);border-radius:18px;padding:13px 15px}
+  .case-puzzle-head{display:flex;align-items:center;gap:10px}
+  .case-puzzle-head b{flex:1 1 auto;font-family:"Fredoka",sans-serif;
+    font-size:18px;color:#ffe98a;line-height:1.2}
+  .case-puzzle-close{flex:none;border:2.5px solid rgba(189,239,255,.55);
+    border-radius:999px;min-height:40px;padding:5px 13px;cursor:pointer;
+    background:rgba(255,255,255,.1);color:#eaf2ff;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14px}
+  .case-puzzle .agency-q{margin-top:9px}
+  .case-puzzle .big-btn{margin-top:13px}
+  .case-code-pad{grid-template-columns:repeat(3,1fr);max-width:300px;
+    margin-left:auto;margin-right:auto}
+  .case-order{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+    margin-top:13px}
+  .case-order-item{position:relative;display:flex;flex-direction:column;
+    align-items:center;gap:2px;min-width:86px;min-height:86px;padding:9px 8px;
+    border-radius:18px;cursor:pointer;color:#eaf2ff;
+    border:3.5px solid rgba(189,239,255,.6);background:rgba(255,255,255,.12);
+    box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  .case-order-item small{font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:13px;line-height:1.2;text-align:center}
+  .case-order-item:active{transform:translateY(3px)}
+  .case-order-item.picked{border-color:#7ed957;background:rgba(126,217,87,.25)}
+  .case-order-item i{position:absolute;top:-9px;right:-9px;width:27px;height:27px;
+    border-radius:50%;background:#57b86e;color:#fff;border:2.5px solid #fff;
+    font-style:normal;font-weight:900;font-size:15px;display:flex;
+    align-items:center;justify-content:center}
+  .case-dials{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;
+    margin-top:13px}
+  .case-dial{text-align:center}
+  .case-dial>span{font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:14px;color:#bdeffd;display:block;margin-bottom:6px}
+  .case-dial-row{display:flex;align-items:center;gap:9px}
+  .case-dial-row button{width:52px;height:52px;border-radius:16px;cursor:pointer;
+    border:3.5px solid rgba(189,239,255,.6);background:rgba(255,255,255,.12);
+    color:#fff;font-size:27px;font-weight:900;line-height:1;
+    box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  .case-dial-row button:active{transform:translateY(3px)}
+  .case-dial-row b{min-width:58px;font-family:"Fredoka",sans-serif;
+    font-size:34px;color:#ffe98a;background:rgba(13,21,38,.6);
+    border:3px solid rgba(255,217,59,.6);border-radius:16px;padding:5px 8px}
+  .case-switches{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+    margin-top:13px}
+  .case-switch{display:flex;flex-direction:column;align-items:center;gap:3px;
+    min-width:92px;min-height:92px;padding:10px 8px;border-radius:18px;
+    cursor:pointer;color:#eaf2ff;border:3.5px solid rgba(189,239,255,.6);
+    background:rgba(255,255,255,.1);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  .case-switch span{font-size:38px;line-height:1.1}
+  .case-switch small{font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:13px;line-height:1.25;text-align:center}
+  .case-switch.on{border-color:#ffd93b;background:rgba(255,217,59,.22)}
+  .case-switch:active{transform:translateY(3px)}
+  .case-victory{margin-top:12px;display:flex;flex-direction:column;
+    align-items:center;gap:7px;text-align:center;
+    background:linear-gradient(rgba(255,217,59,.2),rgba(255,181,46,.1));
+    border:3px solid #ffd93b;border-radius:18px;padding:15px}
+  .case-victory-thumb{width:128px;height:100px;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;border-radius:16px;
+    background:radial-gradient(circle at 35% 26%,#fff3b0,#8a6a1c 78%);
+    border:3px solid #ffd93b}
+  .case-victory-thumb svg{width:94%;height:94%}
+  .case-victory b{font-family:"Fredoka",sans-serif;font-size:21px;color:#ffe98a}
+  .case-victory span{font-weight:700;font-size:15px;line-height:1.5;color:#eaf2ff}
+  .case-victory .case-victory-reward{font-weight:900;color:#ffe98a}
+  .case-victory .case-victory-hints{font-size:13.5px;color:#c9d9f2}
+  .case-victory-btns{width:100%;display:flex;flex-direction:column;gap:2px}
+  .case-inv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin-top:12px;background:rgba(13,21,38,.45);
+    border:2.5px dashed rgba(127,212,242,.5);border-radius:16px;padding:10px 12px}
+  .case-inv-title{font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:15px;color:#bdeffd;flex:none}
+  .case-inv-empty{font-weight:700;font-size:13.5px;color:#c9d9f2;line-height:1.4}
+  .case-item{border:3px solid rgba(189,239,255,.55);border-radius:999px;
+    min-height:44px;padding:6px 14px;cursor:pointer;
+    background:rgba(255,255,255,.12);color:#eaf2ff;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px}
+  .case-item small{font-size:11.5px;color:#bdeffd}
+  .case-item.clue{border-style:dashed}
+  .case-item.selected{border-color:#ffd93b;background:rgba(255,217,59,.28);
+    color:#fff3b0;box-shadow:0 0 0 3px rgba(255,217,59,.35)}
+  .case-using{margin:9px 2px 0;font-weight:800;font-size:14px;color:#ffe98a;
+    text-align:left;line-height:1.4}
+  @media (max-width:560px){
+    .case-scene{aspect-ratio:1/1}
+    .case-hotspot{min-width:50px;min-height:50px;padding:2px}
+    .case-hotspot-emo{font-size:calc(var(--hs,56)*.72px)}
+    .case-hotspot-label{font-size:11px;padding:1px 7px}
+    .case-deco{transform:translate(-50%,-50%) scale(.78)}
+    .case-head-main b{font-size:17px}
+    .case-order-item{min-width:76px;min-height:78px}
+    .case-switch{min-width:76px;min-height:84px}
+  }
+  /* Jardín como sala (v2.26.0): puerta trasera, bancales
+     tocables a un clic y decoración como dentro del nido:
+     barra de decorar, catálogo-revista e inventario propios,
+     solo de jardín. */
+  #gardenDoorBtn,#plotBtn0,#plotBtn1,#plotBtn2{
+    position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer}
+  #gardenDoorBtn:focus-visible,#plotBtn0:focus-visible,#plotBtn1:focus-visible,
+  #plotBtn2:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+  #world.room-jardin #stage{background:linear-gradient(#8fd8f2,#dff6ff 52%,#57b86e)}
+  /* Como dentro: «Decorar mi jardín» abajo en el centro y
+     «Volver dentro» a la izquierda, sin pila de botones */
+  #gardenBackBtn{bottom:12px;left:12px;right:auto}
+  #gardenDecorateBtn{bottom:12px;left:50%;right:auto;transform:translateX(-50%);
+    border-color:#6d4fa1;background:linear-gradient(#b388e6,#9b72cf);
+    box-shadow:0 4px 0 #6d4fa1;min-height:48px;padding:9px 20px;font-size:16.5px;white-space:nowrap}
+  #gardenDecorateBtn:active{transform:translateX(-50%) translateY(2px);box-shadow:0 2px 0 #6d4fa1}
+  @media (max-width:640px){
+    #gardenBackBtn{bottom:9px;left:9px}
+    #gardenDecorateBtn{bottom:9px;left:auto;right:9px;transform:none;
+      min-height:44px;padding:7px 14px;font-size:14.5px}
+    #gardenDecorateBtn:active{transform:translateY(2px)}}
+  body.photo-mode #gardenBackBtn,body.photo-mode #gardenDecorateBtn,
+  body.photo-mode #gardenDecorateBar{display:none!important}
+  /* Barra de decorar del jardín, gemela de la del nido */
+  #gardenDecorateBar{
+    position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:62;
+    display:none;align-items:center;gap:7px;flex-wrap:nowrap;justify-content:center;
+    width:max-content;max-width:calc(100% - 12px);padding:0;
+    background:none;border:0;box-shadow:none;pointer-events:none}
+  #gardenDecorateBar.show{display:flex}
+  #gardenDecorateHint{
+    position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);
+    width:max-content;max-width:min(92vw,560px);pointer-events:none;
+    font-weight:900;color:#2c5a1e;font-size:13px;text-align:center;line-height:1.3;
+    background:rgba(255,255,255,.94);border:2.5px solid #8fd07a;border-radius:999px;
+    padding:4px 14px;box-shadow:0 5px 14px rgba(44,90,30,.28)}
+  #gardenDecorateBar .decorate-action{border-color:#2c5a1e;
+    background:linear-gradient(#a5d98a,#57b86e);box-shadow:0 3px 0 #2c5a1e,0 7px 16px rgba(44,90,30,.35),inset 0 2px 0 rgba(255,255,255,.55)}
+  #gardenDecorateBar .decorate-action:active{box-shadow:0 1px 0 #2c5a1e}
+  #gardenDecorateBar .decorate-action.plain{background:linear-gradient(#ffffff,#eaf5ff);
+    color:var(--blue-d);border-color:var(--blue-d);box-shadow:0 3px 0 var(--blue-d)}
+  @media (max-width:640px){
+    #gardenDecorateBar{gap:5px}
+    #gardenDecorateBar .decorate-action{padding:6px 10px;font-size:13.5px;min-height:42px}}
+  /* Objetos de jardín: en modo decorar se tocan y se arrastran
+     igual que los muebles del nido (antes no recibían toques) */
+  body.garden-decorating .furniture.garden-item-el{pointer-events:auto;cursor:grab;touch-action:none}
+  body.garden-decorating .furniture.garden-item-el:active{cursor:grabbing}
+  .garden-item-el.selected{outline:3.5px dashed #ffd93b;outline-offset:2px;
+    border-radius:14px;filter:drop-shadow(0 0 7px rgba(255,217,59,.9))}
+  body.garden-decorating #stage{cursor:crosshair}
+  /* Catálogo e inventario solo de jardín, como los del nido */
+  #garden .modal-card,#gardenInventory .modal-card{max-width:880px;border-color:#2c5a1e;
+    box-shadow:0 20px 48px rgba(44,90,30,.45),0 6px 0 #2c5a1e}
+  #garden .modal-head,#gardenInventory .modal-head{
+    background:linear-gradient(#a5d98a,#57b86e);border-bottom-color:#2c5a1e}
+  #garden .modal-close,#gardenInventory .modal-close{border-color:#2c5a1e}
+  #garden .modal-card{height:min(calc(var(--vvh,100dvh)*0.94),880px);
+    max-height:min(calc(var(--vvh,100dvh)*0.94),880px)}
+  #garden .modal-body{overflow:hidden;display:flex;padding:12px 14px 12px}
+  #gardenMsg{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:30;
+    width:min(94%,580px);margin:0;pointer-events:none;
+    box-shadow:0 10px 24px rgba(23,63,95,.3)}
+  .shop-item .thumb.garden-thumb{background:linear-gradient(#cdeffd 58%,#8fd07a 58.5%);align-items:center}
+  .shop-item .thumb.garden-thumb svg{width:94%;height:94%}
+  .garden-tag{display:inline-block;margin-top:2px;background:#e9f9e4;color:#2c5a1e;
+    border:2px solid #7cc24a;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:900}
+  .mag-art .mag-garden{width:clamp(132px,25dvh,220px)}
+  .mag-art .mag-garden.small{width:clamp(74px,14dvh,112px)}
+  .mag-art .mag-garden svg{width:100%;height:auto;display:block}
+  @media (max-width:640px){
+    #garden .modal-card{height:100%;max-height:none}
+    #garden .modal-body{padding:9px 9px 10px}}
+  @media (max-height:560px){
+    #garden .modal-card{height:100%;max-height:none}
+    #garden .modal-body{padding:7px 10px 8px}}
+  /* Regar de verdad: regadera que se inclina y agua que cae
+     sobre el bancal, con salpicaduras y tierra mojada */
+  .water-fx{position:absolute;z-index:71;pointer-events:none;transform:translate(-50%,-100%)}
+  .water-fx svg{display:block;width:100%;height:auto;overflow:visible}
+  .water-fx .water-can{transform-box:fill-box;transform-origin:78% 88%}
+  .water-fx .water-drop{opacity:0}
+  .water-fx .water-splash{opacity:0;transform-box:fill-box;transform-origin:center}
+  body.no-anim .water-fx{display:none}
+  @media (prefers-reduced-motion:reduce){.water-fx{display:none}}
+  .plot-badge{animation:plotBadgeBob 1.15s ease-in-out infinite}
+  @keyframes plotBadgeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  body.no-anim .plot-badge{animation:none}
+  @media (prefers-reduced-motion:reduce){.plot-badge{animation:none}}
+

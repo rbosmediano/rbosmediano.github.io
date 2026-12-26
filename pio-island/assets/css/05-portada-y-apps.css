@@ -1,0 +1,1024 @@
+/* Pio Island · portada, apps del PioMovil, nido de lujo, discoteca y ventanas
+   Orden de carga = orden de los <link> en index.html (la cascada
+   historica se conserva tal cual: no reordenar sin revisar). */
+  /* ---------- v2.3.0: portada, ayuda con dibujos y
+     catálogos que caben sin scroll ---------- */
+
+  /* Portada: solo logo, pollitos y Entrar */
+  #entryCard{display:block;width:min(780px,100%)}
+  #entryCard:has(#setupStep:not([hidden])){width:min(560px,100%)}
+  #coverStep,#setupStep{position:relative}
+  #coverStep h1{font-size:clamp(52px,11vmin,86px);margin:0}
+  #coverStep .sub{font-size:clamp(15px,2.6vmin,19px);margin:4px auto 12px}
+  #coverChicks{
+    position:relative;overflow:hidden;height:clamp(205px,38dvh,315px);
+    border:4px solid var(--blue);border-radius:26px;
+    background:
+      radial-gradient(90% 52% at 8% 112%,#ffffff 62%,rgba(255,255,255,0) 63%),
+      radial-gradient(95% 58% at 94% 116%,#eaf5ff 62%,rgba(234,245,255,0) 63%),
+      linear-gradient(#6ec3f5 0%,#aee9fd 52%,#e8f7ff 68%,#ffffff 68.5%,#eaf5ff 100%);
+    box-shadow:inset 0 3px 0 #fff,0 8px 20px rgba(23,63,95,.2);
+  }
+  #coverChicks::before,#coverChicks::after{
+    content:"❄";position:absolute;color:#fff;font-size:22px;opacity:.95;
+    text-shadow:34px 26px 0 #fff,120px -8px 0 #fff,210px 34px 0 #fff,320px 4px 0 #fff,430px 30px 0 #fff;
+  }
+  #coverChicks::before{top:14px;left:22px}
+  #coverChicks::after{top:52px;left:64px;font-size:16px;opacity:.75}
+  .cover-chick{position:absolute;transform:translateX(-50%);animation:coverBob 2.4s ease-in-out infinite}
+  .cover-chick svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 8px 7px rgba(23,63,95,.25))}
+  .cover-pet{position:absolute;transform:translateX(-50%);animation:coverBob 2s ease-in-out infinite}
+  .cover-pet svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 6px 6px rgba(23,63,95,.22))}
+  @keyframes coverBob{0%,100%{transform:translateX(-50%) translateY(0) rotate(-2deg)}50%{transform:translateX(-50%) translateY(-9px) rotate(2deg)}}
+  .cover-say{
+    position:absolute;left:50%;bottom:96%;transform:translateX(-50%) rotate(-3deg);white-space:nowrap;
+    background:#fff;border:3px solid var(--blue-d);color:var(--blue-d);border-radius:999px;
+    padding:3px 11px;font-family:"Fredoka",sans-serif;font-weight:800;font-size:13px;
+    box-shadow:0 3px 0 rgba(23,63,95,.25);
+  }
+  #coverEnterBtn{
+    margin-top:16px;width:min(520px,100%);border:4px solid var(--green-d);
+    background:linear-gradient(#8ae065,#4caf2e);color:#fff;
+    font-family:"Luckiest Guy","Fredoka",sans-serif;font-weight:800;font-synthesis:none;letter-spacing:.02em;
+    font-size:clamp(23px,5.4vw,32px);border-radius:999px;padding:16px 20px 13px;min-height:68px;
+    box-shadow:0 6px 0 var(--green-d),0 14px 24px rgba(44,122,30,.35),inset 0 3px 0 rgba(255,255,255,.6);
+    text-shadow:0 2px 3px rgba(0,0,0,.3);
+  }
+  #coverEnterBtn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--green-d)}
+  #coverEnterBtn .ico{width:34px;height:34px;vertical-align:-7px}
+  /* Crear tu pollito (después de la portada) */
+  #backToCoverBtn{
+    position:absolute;top:-34px;left:0;border:2.5px solid #9fd0f5;background:linear-gradient(#ffffff,#eaf5ff);
+    color:var(--blue-d);border-radius:999px;font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:13px;padding:4px 13px;min-height:32px;box-shadow:0 2px 0 #9fd0f5;
+  }
+  #setupTitle{
+    font-family:"Luckiest Guy","Fredoka",sans-serif;font-weight:800;font-synthesis:none;letter-spacing:.02em;
+    color:var(--blue-d);font-size:clamp(30px,7vw,40px);margin:0;line-height:1.05;outline:none;
+  }
+  #setupStep #preview{width:clamp(118px,24dvh,168px)}
+  @media (max-width:640px){
+    #coverChicks{height:clamp(200px,36dvh,285px);border-width:3.5px;border-radius:22px}
+    #coverEnterBtn{min-height:62px;margin-top:13px}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    #entryCard{width:min(920px,98vw);padding:14px 20px}
+    #entryCard:has(#setupStep:not([hidden])){width:min(860px,98vw)}
+    #coverStep{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:6px 22px;align-items:center}
+    #coverStep h1{grid-column:1;font-size:clamp(40px,11vh,58px)}
+    #coverStep .sub{grid-column:1;margin:0}
+    #coverChicks{grid-column:2;grid-row:1/4;height:min(72dvh,330px)}
+    #coverEnterBtn{grid-column:1;margin-top:8px;min-height:58px;font-size:24px}
+    #setupStep{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);column-gap:24px;align-items:center}
+    #setupStep #backToCoverBtn{top:-6px}
+    #setupTitle{grid-column:1/-1;font-size:30px}
+    #setupStep #preview{grid-column:1;grid-row:2/12;width:min(205px,42vh)}
+    #setupStep>*:nth-child(n+4){grid-column:2}
+    #setupStep .field-label{margin-top:6px}
+    #setupStep #enterBtn{margin-top:9px;min-height:52px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .cover-chick,.cover-pet{animation:none}
+  }
+  /* Personaje permanente: si ya hay partida, al entrar solo se
+     ve tu pollito tal cual quedó y el botón de jugar. Nombre y
+     color se eligen solo la primera vez, al crearlo. */
+  #setupStep.returning .creation-only{display:none !important}
+  #setupStep.returning #preview{width:clamp(196px,56vw,272px);margin:12px auto 6px}
+  #setupStep.returning #enterBtn{margin-top:16px}
+  @media (orientation:landscape) and (max-height:560px){
+    #setupStep.returning{display:block;text-align:center}
+    #setupStep.returning #preview{width:min(218px,44vh);margin:4px auto 2px}
+    #setupStep.returning #enterBtn{width:min(520px,100%);margin-top:10px}
+  }
+
+  /* Cómo jugar: dibujos grandes y frases cortas */
+  #helpCard{max-width:700px}
+  .help-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+  .help-card{
+    display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;
+    background:#fff;border:3px solid #d9ecfb;border-radius:20px;padding:13px 10px 12px;
+    box-shadow:0 4px 0 rgba(23,63,95,.12);
+  }
+  .help-card b{font-family:"Fredoka",sans-serif;font-weight:800;color:var(--blue-d);font-size:16.5px;line-height:1.15}
+  .help-card span:last-child{font-size:13px;font-weight:700;color:var(--muted);line-height:1.35}
+  .help-art{
+    width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    border:3.5px solid #fff;box-shadow:0 4px 10px rgba(23,63,95,.2);margin-bottom:4px;
+  }
+  .help-art svg{width:46px;height:46px;display:block}
+  .art-blue{background:linear-gradient(#aee9fd,#5db2f0)}
+  .art-pink{background:linear-gradient(#ffd9e4,#ff8fab)}
+  .art-green{background:linear-gradient(#d9f2e2,#7ed957)}
+  .art-yellow{background:linear-gradient(#fff3b0,#ffd93b)}
+  .art-orange{background:linear-gradient(#ffe3ba,#ffb347)}
+  .art-purple{background:linear-gradient(#eadcff,#b388e6)}
+  .help-note{
+    margin:12px 0 0;background:#eaf5ff;border:3px solid #bcd9f2;border-radius:16px;
+    padding:10px 14px;text-align:center;font-size:14px!important;font-weight:800;color:var(--blue-d)!important;
+  }
+  .help-safe{background:#fff8e6;border-color:#f2c14e;color:#7a4d00!important}
+  @media (max-width:640px){
+    .help-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .help-card{padding:11px 8px 10px;border-radius:18px}
+    .help-art{width:56px;height:56px}
+    .help-art svg{width:41px;height:41px}
+    .help-card b{font-size:15.5px}
+    .help-card span:last-child{font-size:12.5px}
+  }
+
+  /* Tiendas sin scroll: la revista ocupa todo el alto útil y
+     cada página se reparte ese alto; nada se desplaza. */
+  #shopCard,#petShop .modal-card,#nestShop .modal-card{
+    height:min(calc(var(--vvh,100dvh)*0.94),880px);max-height:min(calc(var(--vvh,100dvh)*0.94),880px);
+  }
+  #shopBody,#petShop .modal-body,#nestShop .modal-body{
+    overflow:hidden;display:flex;padding:12px 14px 12px;
+  }
+  .mag{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;position:relative}
+  .mag #shopGrid,.mag .pet-grid,.mag .nest-grid{
+    flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0;
+  }
+  .mag-cover.active{
+    flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;overflow:hidden;padding:14px 20px 12px;
+  }
+  .mag-page.active{
+    flex:1 1 auto;min-height:0;overflow:hidden;
+    grid-template-rows:minmax(0,1.12fr) minmax(0,1fr);align-content:stretch;
+  }
+  .mag-page.has-head{grid-template-rows:auto minmax(0,1.12fr) minmax(0,1fr)}
+  .mag-nav{position:static;flex:none;margin-top:9px;padding:0 2px;background:none}
+  .mag-arrow{min-height:48px}
+  /* Aviso de compra como cartelito sobre la página: no empuja */
+  #shopMsg,#petShopMsg,#nestShopMsg{
+    position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:30;
+    width:min(94%,580px);margin:0;pointer-events:none;
+    box-shadow:0 10px 24px rgba(23,63,95,.3);
+  }
+  /* Portadas compactas que caben de un vistazo */
+  .mag-title{font-size:clamp(34px,7.2dvh,56px);margin:6px 0 0}
+  .mag-sub{font-size:clamp(15px,2.6dvh,20px);margin:1px 0 4px}
+  .mag-art{margin:2px auto 2px}
+  
+  .mag-cover #shopPreview{width:clamp(96px,19dvh,158px)}
+  .mag-art .mag-pet{width:clamp(82px,16dvh,132px)}
+  .mag-art .mag-furn{width:clamp(132px,25dvh,220px)}
+  .mag-art .mag-furn.small{width:clamp(74px,14dvh,112px)}
+  .mag-sticker{width:clamp(72px,13dvh,98px);height:clamp(72px,13dvh,98px);font-size:14px}
+  .mag-cover .panel-hint{font-size:13.5px;line-height:1.42;margin-top:7px}
+  .mag-cover-foot{margin-top:8px}
+  #shopPreviewInfo{text-align:center}
+  #shopPreviewInfo .who{font-size:19px}
+  #shopWearing{margin-bottom:5px}
+  #shopPreviewInfo .wardrobe-btn{min-height:40px;margin-bottom:0}
+  .mag-cover .pet-current{margin-top:9px;padding:8px 12px}
+  .mag-paint{
+    display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;width:min(620px,100%);
+    margin-top:10px;padding:9px 15px 11px;
+  }
+  .mag-paint .slot-title{font-size:16.5px;margin:2px 0 4px}
+  .mag-paint .swatch-row{margin:0;flex-wrap:nowrap;gap:7px}
+  .mag-paint .paint-swatch{width:clamp(34px,6dvh,44px);height:clamp(34px,6dvh,44px);flex:none}
+  /* Páginas: destacado arriba, dos artículos debajo, todo dentro */
+  .mag-page .shop-section{font-size:clamp(17px,3.4dvh,24px);padding:6px 14px}
+  .mag-page .shop-section small{font-size:12px}
+  .mag-page .shop-item{min-height:0;overflow:hidden;padding:11px 12px 10px;justify-content:flex-start}
+  .mag-page .shop-item .thumb{
+    width:clamp(66px,14.5dvh,124px);height:clamp(66px,14.5dvh,124px);flex:none;
+  }
+  .mag-page .shop-item .thumb svg{width:92%;height:92%}
+  .mag-page .shop-item .thumb .tint-wrap{line-height:0;width:94%;height:94%;display:flex;align-items:center;justify-content:center}
+  .mag-page .shop-item .thumb .tint-wrap svg{width:100%;height:100%}
+  .mag-page .shop-item .iname{font-size:clamp(15.5px,2.7dvh,19px);margin-top:6px}
+  .mag-page .shop-item .iblurb{font-size:12.5px;line-height:1.32;margin:2px 0 5px;flex:none}
+  .mag-page .shop-item .season-tag{margin-top:2px}
+  .mag-page .shop-item .buy-btn{margin-top:auto;min-height:46px;flex:none}
+  .mag-page .shop-item.featured{
+    grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:center;
+    padding:13px 18px;column-gap:20px;
+  }
+  .mag-page .shop-item.featured .thumb{
+    width:min(205px,100%);height:min(30dvh,205px);aspect-ratio:auto;justify-self:center;
+  }
+  .mag-page .shop-item.featured .iname{font-size:clamp(21px,4.2dvh,30px);margin-top:0}
+  .mag-page .shop-item.featured .iblurb{font-size:14px}
+  .mag-page .shop-item.featured .buy-btn{margin-top:8px}
+  .mag-page .pet-name-wrap{margin-top:4px}
+  .mag-page .pet-name-label{margin:0 2px 3px}
+  .mag-page .pet-name-row{margin:0}
+  .mag-page .pet-name-input{min-height:44px}
+  .mag-filler{min-height:0;padding:14px}
+  .mag-fin{
+    font-family:"Luckiest Guy","Fredoka",sans-serif;font-weight:800;font-synthesis:none;
+    font-size:clamp(30px,6dvh,44px);letter-spacing:.03em;line-height:1;color:var(--mag-d,#b01e4b);
+  }
+  @media (max-width:640px){
+    #shopCard,#petShop .modal-card,#nestShop .modal-card{height:100%;max-height:none}
+    #shopBody,#petShop .modal-body,#nestShop .modal-body{padding:9px 9px 10px}
+    .mag-cover.active{padding:12px 12px 10px}
+    .mag-page{gap:9px}
+    .mag-page .shop-item{padding:9px 8px 9px}
+    .mag-page .shop-item .thumb{width:clamp(60px,12.5dvh,104px);height:clamp(60px,12.5dvh,104px)}
+    .mag-page .shop-item.featured{padding:11px 12px;column-gap:12px}
+    .mag-page .shop-item.featured .thumb{height:min(25dvh,168px)}
+    .mag-paint{gap:4px 10px;padding:8px 11px 10px}
+    .mag-paint-note{font-size:11.5px;padding:6px 8px;margin-top:7px}
+    .mag-paint .swatch-row{gap:5px}
+    .mag-paint .paint-swatch{width:clamp(30px,5.4dvh,40px);height:clamp(30px,5.4dvh,40px)}
+    .mag-cover .pet-current{flex-direction:row;align-items:center}
+    .mag-cover .pet-current .wardrobe-btn{width:auto;min-height:42px}
+  }
+  @media (max-width:430px){
+    .mag-paint{grid-template-columns:1fr}
+    .mag-paint .paint-group{display:flex;align-items:center;gap:10px}
+    .mag-paint .slot-title{flex:1;margin:0;font-size:15px}
+    .mag-page .shop-item .iblurb{font-size:12px}
+  }
+  /* Móvil apaisado y pantallas bajas: todo más bajito, sin scroll */
+  @media (max-height:560px){
+    #shopCard,#petShop .modal-card,#nestShop .modal-card{height:100%;max-height:none}
+    #shopBody,#petShop .modal-body,#nestShop .modal-body{padding:7px 10px 8px}
+    .mag-cover.active{padding:8px 14px}
+    .mag-kicker{font-size:12px;padding:2px 12px}
+    .mag-title{font-size:clamp(28px,8dvh,40px)}
+    .mag-sub{font-size:14px}
+    
+    .mag-cover #shopPreview{width:clamp(58px,17dvh,92px)}
+    .mag-art .mag-pet{width:clamp(52px,15dvh,82px)}
+    .mag-art .mag-furn{width:clamp(92px,24dvh,140px)}
+    .mag-art .mag-furn.small{width:clamp(52px,14dvh,76px)}
+    .mag-sticker{width:62px;height:62px;font-size:11.5px;padding:5px}
+    .mag-cover .panel-hint{font-size:12px;line-height:1.35;margin-top:4px}
+    .mag-paint-note{font-size:11px;line-height:1.3;padding:5px 8px;margin-top:6px}
+    .mag-cover-foot{display:none}
+    #shopPreviewInfo .who{font-size:16px}
+    #shopWearing{font-size:12px;margin:0 0 3px}
+    #shopPreviewInfo .wardrobe-btn{min-height:36px;padding:4px 11px;font-size:13px}
+    .mag-cover .pet-current{margin-top:5px;padding:5px 10px;font-size:13px}
+    .mag-cover .pet-current .wardrobe-btn{min-height:38px}
+    .mag-paint{margin-top:6px;padding:6px 12px 8px}
+    .mag-paint .paint-swatch{width:32px;height:32px}
+    .mag-page{gap:8px}
+    .mag-page .shop-section{font-size:16px;padding:4px 12px}
+    .mag-page .shop-section small{display:inline;margin-left:8px;font-size:11.5px}
+    .mag-page .shop-item{padding:7px 9px}
+    .mag-page .shop-item .thumb{width:52px;height:52px}
+    .mag-page .shop-item .iname{font-size:14.5px;margin-top:3px}
+    .mag-page .shop-item .iblurb{display:none}
+    .mag-page .shop-item .season-tag{display:none}
+    .mag-page .shop-item .buy-btn{min-height:40px;font-size:14px;padding:6px}
+    .mag-page .shop-item.featured{padding:8px 14px}
+    .mag-page .shop-item.featured .thumb{height:min(30dvh,118px)}
+    .mag-page .shop-item.featured .iname{font-size:20px}
+    .mag-page .shop-item.featured .iblurb{display:block;font-size:12.5px}
+    .mag-page .pet-name-label{display:none}
+    .mag-page .pet-name-input{min-height:40px}
+    .mag-nav{margin-top:6px}
+    .mag-arrow{min-height:42px;padding:6px 14px;font-size:14.5px}
+    .mag-dots{display:none}
+    .mag-filler .mag-filler-emo{font-size:30px}
+  }
+
+  /* Mapa de Pio Island: en vez del menú de viajar */
+  
+  #islandMap .modal-card{max-width:880px;height:min(calc(var(--vvh,100dvh)*0.94),780px);max-height:min(calc(var(--vvh,100dvh)*0.94),780px)}
+  #islandMap .map-body{overflow:hidden;display:flex;flex-direction:column;padding:12px 14px 12px}
+  .island-map{
+    position:relative;flex:1 1 auto;min-height:300px;overflow:hidden;
+    border:4px solid var(--blue-d);border-radius:24px;background:#6ec3f5;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 8px 20px rgba(23,63,95,.22);
+  }
+  .map-art{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .map-place{
+    position:absolute;transform:translate(-50%,-50%);z-index:3;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    background:transparent;border:0;padding:4px;min-width:92px;cursor:pointer;
+  }
+  .map-pin{
+    width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(#ffffff,#eaf5ff);border:4px solid var(--blue-d);
+    box-shadow:0 5px 0 rgba(23,63,95,.35),inset 0 3px 0 #fff;
+    transition:transform .15s ease;
+  }
+  .map-pin .ico{width:42px;height:42px}
+  .map-place:hover .map-pin,.map-place:focus-visible .map-pin{transform:scale(1.1) rotate(-3deg)}
+  .map-place:active .map-pin{transform:scale(.96)}
+  .map-label{
+    background:#fff;border:3px solid var(--blue-d);color:var(--blue-d);border-radius:999px;
+    padding:2px 12px;font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px;line-height:1.2;
+    box-shadow:0 3px 0 rgba(23,63,95,.3);white-space:nowrap;
+  }
+  .map-here{
+    display:none;background:linear-gradient(#ffd93b,#ffb52e);border:2.5px solid #a86e04;color:#6b4a08;
+    border-radius:999px;padding:1px 10px;font-size:11.5px;font-weight:900;transform:rotate(-3deg);
+  }
+  .map-place.active .map-pin{border-color:#a86e04;background:linear-gradient(#fff3b0,#ffd93b);transform:scale(1.12)}
+  .map-place.active .map-label{background:linear-gradient(#ffd93b,#ffb52e);border-color:#a86e04;color:#6b4a08}
+  .map-place.active .map-here{display:block}
+  .place-pista{left:16%;top:24%}
+  .place-parque{left:18%;top:62%}
+  .place-plaza{left:46%;top:50%}
+  .place-tiendas{left:70%;top:34%}
+  .place-cafe{left:86%;top:60%}
+  .place-nido{left:70%;top:82%}
+  
+  .mag-art .mag-chick{width:clamp(96px,19dvh,158px)}
+  @media (max-width:640px){
+    #islandMap .modal-card{height:100%;max-height:none}
+    #islandMap .map-body{padding:9px 9px 10px}
+    .island-map{min-height:0;border-width:3.5px;border-radius:20px}
+    .map-place{min-width:76px;padding:2px}
+    .map-pin{width:52px;height:52px;border-width:3.5px}
+    .map-pin .ico{width:36px;height:36px}
+    .map-label{font-size:12.5px;padding:2px 9px;border-width:2.5px}
+    .place-cafe{left:84%}
+    .place-tiendas{left:68%}
+    .place-nido{left:68%}
+  }
+  @media (max-height:560px){
+    #islandMap .modal-card{height:100%;max-height:none}
+    .map-pin{width:46px;height:46px}
+    .map-pin .ico{width:32px;height:32px}
+    .map-label{font-size:12px}
+    
+  }
+
+  /* Ajustes tras probar en móvil: nada se corta en las revistas */
+  .mag-page.active{grid-template-rows:minmax(0,1fr) minmax(0,1.08fr)}
+  .mag-page.has-head{grid-template-rows:auto minmax(0,1fr) minmax(0,1.08fr)}
+  .mag-page .shop-section{font-size:clamp(16px,min(3dvh,5.4vw),23px);padding:5px 13px;line-height:1.15}
+  .mag-page .shop-section small{font-size:11.5px;line-height:1.25}
+  .mag-page .shop-item .thumb{width:clamp(60px,12.5dvh,112px);height:clamp(60px,12.5dvh,112px)}
+  .mag-page .shop-item .buy-btn{min-height:44px}
+  .mag-page .shop-item.featured{align-content:center;row-gap:3px}
+  .mag-page .shop-item.featured .thumb{
+    grid-column:1;grid-row:1/8;width:min(190px,100%,27dvh);height:auto;aspect-ratio:1/1;
+  }
+  .mag-page .shop-item.featured .iname,
+  .mag-page .shop-item.featured .iblurb,
+  .mag-page .shop-item.featured .season-tag,
+  .mag-page .shop-item.featured .pet-name-wrap,
+  .mag-page .shop-item.featured .buy-btn{grid-column:2;justify-self:stretch}
+  .mag-page .shop-item.featured .season-tag{justify-self:start}
+  .mag-page .shop-item.featured .iname{font-size:clamp(20px,min(4dvh,7vw),30px)}
+  .mag-title{font-size:clamp(32px,min(7dvh,11.5vw),54px)}
+  .mag-art{width:100%;max-width:100%}
+  .mag-art>*{min-width:0;flex-shrink:1}
+  .mag-art .mag-furn{width:clamp(112px,23dvh,205px)}
+  .mag-art .mag-furn.small{width:clamp(64px,13dvh,106px)}
+  .mag-sticker{right:clamp(0px,3vw,36px);top:0}
+  .map-art-portrait{display:none}
+  @media (max-aspect-ratio:1/1){
+    .map-art{display:none}
+    .map-art-portrait{display:block}
+  }
+  @media (max-width:640px){
+    .mag-page .shop-item .thumb{width:clamp(54px,10.5dvh,92px);height:clamp(54px,10.5dvh,92px)}
+    .mag-page .shop-item .iname{font-size:15px;margin-top:4px}
+    .mag-page .shop-item .iblurb{font-size:11.5px;line-height:1.28}
+    .mag-page .pet-name-label{font-size:11.5px}
+    .mag-paint .paint-swatch{width:34px;height:34px}
+    .mag-paint .slot-title{font-size:14.5px}
+    #helpCard .modal-head h2{font-size:clamp(19px,5.6vw,24px)}
+    #helpBody{padding:11px 11px 13px}
+    .help-grid{gap:8px}
+    .help-card{padding:9px 7px 8px}
+    .help-art{width:50px;height:50px;margin-bottom:2px}
+    .help-art svg{width:37px;height:37px}
+    .help-card b{font-size:14.5px}
+    .help-card span:last-child{font-size:11.5px;line-height:1.3}
+    .help-note{margin-top:9px;padding:8px 11px;font-size:12.5px!important}
+    #closeHelp{min-height:50px;margin-top:10px}
+  }
+
+  /* Precio del destacado sobre su foto, no sobre el título */
+  .mag-page .shop-item.featured .iprice{right:auto;left:12px}
+  .mag-title{font-size:clamp(30px,min(7dvh,10.5vw),54px)}
+  @media (max-width:640px){
+    .help-art{width:44px;height:44px}
+    .help-art svg{width:33px;height:33px}
+    .help-card{padding:7px 6px}
+    .help-card b{font-size:14px}
+    .help-card span:last-child{font-size:11px;line-height:1.25}
+    .help-note{padding:7px 10px}
+    #closeHelp{min-height:48px}
+  }
+  /* Apaisado bajo: artículos en horizontal para que quepan */
+  @media (max-height:560px){
+    .mag-page .shop-item{
+      display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:9px;
+      align-content:center;text-align:left;
+    }
+    .mag-page .shop-item .thumb{grid-column:1;grid-row:1/8;width:52px;height:52px}
+    .mag-page .shop-item .iname,.mag-page .shop-item .iblurb,
+    .mag-page .shop-item .pet-name-wrap,.mag-page .shop-item .buy-btn{
+      grid-column:2;justify-self:stretch;margin-top:2px;
+    }
+    .mag-page .shop-item .iblurb{display:block;font-size:11.5px;line-height:1.25}
+    #petMag .mag-page .shop-item:not(.featured) .iblurb{display:none}
+    .mag-page .shop-item .buy-btn{margin-top:5px;min-height:38px}
+    .mag-page .pet-name-input{min-height:36px}
+    .mag-page .shop-item.featured{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+    .mag-page .shop-item.featured .thumb{width:min(96px,100%,24dvh);height:auto}
+    .mag-page .shop-item.featured .iname{font-size:19px}
+  }
+
+  /* Escritorio: las tarjetas inferiores en horizontal (foto a
+     la izquierda, nombre, descripción, campo y botón a la
+     derecha) y el destacado escalado al alto real de la
+     página. Así todo entra completo, sin recortes por arriba
+     ni por abajo, también en ventanas bajas. */
+  @media (min-width:641px) and (min-height:561px){
+    .mag-page{padding:14px 16px;gap:10px}
+    .mag-page .shop-section{padding:5px 14px;font-size:clamp(17px,2.6dvh,23px)}
+    .mag-page .shop-section small{display:inline;margin-left:8px}
+    .mag-page .shop-item.featured{padding:12px 18px}
+    .mag-page .shop-item.featured .thumb{width:min(190px,100%,21dvh)}
+    .mag-page .shop-item.featured .iname{font-size:clamp(21px,3.6dvh,30px);line-height:1.08}
+    .mag-page .shop-item:not(.featured){
+      display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:2px;
+      align-content:center;text-align:left;padding:12px 14px;
+    }
+    .mag-page .shop-item:not(.featured) .thumb{
+      grid-column:1;grid-row:1/8;align-self:center;
+      width:clamp(88px,13dvh,112px);height:clamp(88px,13dvh,112px);
+    }
+    .mag-page .shop-item:not(.featured) .iname,
+    .mag-page .shop-item:not(.featured) .iblurb,
+    .mag-page .shop-item:not(.featured) .season-tag,
+    .mag-page .shop-item:not(.featured) .pet-name-wrap,
+    .mag-page .shop-item:not(.featured) .buy-btn{grid-column:2;justify-self:stretch}
+    .mag-page .shop-item:not(.featured) .season-tag{justify-self:start}
+    .mag-page .shop-item:not(.featured) .iname{
+      margin-top:0;padding-right:62px;font-size:clamp(16px,2.4dvh,19px);line-height:1.12;
+    }
+    .mag-page .shop-item:not(.featured) .iblurb{margin:1px 0 3px}
+    .mag-page .shop-item:not(.featured) .pet-name-wrap{margin-top:2px}
+    .mag-page .shop-item:not(.featured) .buy-btn{margin-top:6px}
+  }
+  /* Ventana de escritorio baja: cabecera, navegación y
+     tarjetas un punto más compactas para que quepa todo */
+  @media (min-width:641px) and (min-height:561px) and (max-height:900px){
+    #shopHead,#petShop .modal-head,#nestShop .modal-head{padding:8px 14px}
+    #shopBody,#petShop .modal-body,#nestShop .modal-body{padding:8px 12px}
+    .mag-nav{margin-top:7px}
+    .mag-arrow{min-height:44px;padding:7px 16px}
+    .mag-page .shop-section{font-size:17px;padding:4px 13px}
+    .mag-page .shop-item.featured{padding:10px 16px}
+    .mag-page .shop-item.featured .thumb{width:min(170px,100%,20dvh)}
+    .mag-page .shop-item.featured .iname{font-size:clamp(20px,3.4dvh,27px)}
+    .mag-page .shop-item.featured .iblurb{font-size:13px}
+    .mag-page .shop-item .buy-btn{min-height:40px}
+    .mag-page .pet-name-input{min-height:38px}
+    .mag-page .shop-item:not(.featured){padding:10px 13px}
+    .mag-page .shop-item:not(.featured) .thumb{
+      width:clamp(80px,12dvh,100px);height:clamp(80px,12dvh,100px);
+    }
+  }
+  /* Escritorio muy bajo: un escalón más de compacto */
+  @media (min-width:641px) and (min-height:561px) and (max-height:680px){
+    .mag-page{padding:10px 13px;gap:8px}
+    .mag-page .shop-item.featured .iname{font-size:21px}
+    .mag-page .shop-item.featured .iblurb{font-size:12.5px}
+    .mag-page .shop-item .buy-btn{min-height:36px;font-size:14px}
+    .mag-page .pet-name-input{min-height:35px}
+    .mag-page .pet-name-label{font-size:11px;margin-bottom:1px}
+    .mag-page .shop-item:not(.featured) .thumb{width:76px;height:76px}
+    .mag-page .shop-item:not(.featured) .iname{font-size:15px}
+    .mag-page .shop-item:not(.featured) .iblurb{font-size:11.5px}
+  }
+
+  /* ---------- v2.5.0: apps dentro del PioMóvil, sin fila de
+     viajes en móvil y mapa más bonito ---------- */
+
+  /* En móvil ya no hay lista de botones bajo la burbuja de chat:
+     se viaja con el Mapa del PioMóvil y los letreros de la sala.
+     El panel de controles reparte su alto entre chat y acciones. */
+  
+  @media (max-width:700px) and (orientation:portrait){
+    #dock{
+      grid-template-areas:"chat chat" "left right";
+      grid-template-rows:auto auto;align-content:center;gap:12px;
+    }
+    #dock .action-btn{min-height:80px}
+  }
+  @media (max-width:400px) and (orientation:portrait){
+    #dock .action-btn{min-height:74px}
+  }
+
+  /* Nueve apps en tres columnas: ni Mi pollito ni las tiendas
+     viven ya en el teléfono */
+  .app-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px;align-content:space-evenly}
+  .app-icon{width:72px;height:72px}
+  @media (max-height:640px){
+    .app-grid{gap:13px 8px}
+    .app-icon{width:56px;height:56px}
+  }
+
+  /* La app abierta vive dentro de la pantalla del teléfono:
+     el marco, el notch, la hora y la barrita de inicio siguen
+     visibles. El teléfono ya tiene ese tamaño en la pantalla
+     de inicio, así que no cambia de tamaño al abrir la app */
+  .phone{transition:width .32s ease,height .32s ease}
+  .phone.app-open{
+    width:min(484px,calc(100vw - 20px));
+    height:min(804px,calc(100dvh - 20px));height:min(804px,calc(100svh - 20px));
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .phone,.phone.app-open{width:min(576px,calc(100vw - 20px));height:calc(100dvh - 16px);height:calc(100svh - 16px)}
+  }
+  #topMenu.app-open .phone-screen{padding:12px 12px 8px;overflow:hidden}
+  #topMenu.app-open .phone-widget,#topMenu.app-open .app-grid{display:none}
+  #phoneAppSlot{display:none}
+  #topMenu.app-open #phoneAppSlot{
+    display:flex;flex:1 1 auto;min-height:0;margin-top:10px;
+  }
+  .in-phone{
+    position:relative!important;inset:auto!important;z-index:auto!important;
+    flex:1 1 auto;min-height:0;width:100%;
+    background:transparent!important;padding:0!important;
+    align-items:stretch!important;justify-content:stretch!important;
+    animation:phoneAppIn .26s ease;
+  }
+  @keyframes phoneAppIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+  .in-phone .modal-card,#help.in-phone #helpCard{
+    width:100%!important;max-width:none!important;
+    height:100%!important;max-height:none!important;
+    border-width:4px;border-radius:30px;
+    box-shadow:0 12px 26px rgba(10,45,80,.38),inset 0 2px 0 rgba(255,255,255,.6);
+  }
+  .in-phone .modal-head{padding:9px 11px;gap:7px}
+  .in-phone .modal-head h2{
+    font-size:clamp(17px,4.6vw,20px);line-height:1.08;
+    /* Mejor en dos líneas que cortado con «…» («Sellos y m…») */
+    white-space:normal;overflow:visible;text-overflow:clip;
+  }
+  .in-phone .modal-back{padding:6px 12px 6px 10px;font-size:14.5px}
+  .in-phone .modal-body{padding:12px 12px 16px}
+  .in-phone .modal-balance{padding:4px 9px;font-size:14.5px}
+  .in-phone .game-cards{gap:9px}
+  .in-phone .game-card{padding:11px 9px 10px}
+  .in-phone .game-card .big-btn{min-height:50px;padding:10px 8px;font-size:17px}
+  .in-phone .game-card .g-record{padding:3px 10px;margin-bottom:8px}
+  .in-phone .game-card .g-emo .ico{width:48px;height:48px}
+  .in-phone .game-card h3{font-size:17.5px}
+  .in-phone .game-card p{font-size:12.5px}
+  .in-phone .help-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .in-phone #stampGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .in-phone .stamp-card{padding:12px 8px 10px}
+  .in-phone .stamp-medal{width:62px;height:62px}
+  .in-phone .stamp-medal .ico{width:42px;height:42px}
+  .in-phone .stamp-name{font-size:14.5px}
+  .in-phone .stamp-hint{font-size:11.5px}
+  .in-phone .news-hero .news-chick{width:58px}
+  .in-phone .friend-row{flex-wrap:wrap}
+  .in-phone #fishScene{height:clamp(228px,36dvh,318px)}
+  .in-phone #catchScene{height:clamp(258px,40dvh,360px)}
+  @media (prefers-reduced-motion:reduce){
+    .phone{transition:none}
+    .in-phone{animation:none}
+  }
+  body.no-anim .phone{transition:none}
+  body.no-anim .in-phone{animation:none}
+
+  /* Mapa más bonito: cada sitio con su color, chincheta con
+     punta, etiqueta a juego y brújula; el sitio donde estás
+     late en dorado */
+  .island-map{
+    background:
+      radial-gradient(circle at 88% 6%,rgba(255,243,176,.9) 0 26px,rgba(255,243,176,0) 58px),
+      linear-gradient(#6ec3f5,#2b84d8);
+  }
+  .map-compass{
+    position:absolute;top:10px;right:10px;z-index:4;width:52px;height:52px;
+    border-radius:50%;background:rgba(255,255,255,.92);
+    border:3.5px solid var(--blue-d);box-shadow:0 4px 0 rgba(23,63,95,.3);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:var(--blue-d);pointer-events:none;line-height:1;
+  }
+  .map-compass span{font-family:"Fredoka",sans-serif;font-weight:800;font-size:14px}
+  .map-compass i{font-style:normal;font-size:15px;color:#e63946;transform:rotate(-90deg);margin-top:1px}
+  .map-place{--place:#2b84d8;--place-soft:#eaf5ff}
+  .place-pista{--place:#2b84d8;--place-soft:#dff2ff}
+  .place-parque{--place:#2e8b57;--place-soft:#e2f5e7}
+  .place-plaza{--place:#e07b1f;--place-soft:#fff0dd}
+  .place-tiendas{--place:#e6396b;--place-soft:#ffe3ec}
+  .place-cafe{--place:#8a5a2b;--place-soft:#f7ead9}
+  .place-nido{--place:#7d54b8;--place-soft:#f1eafd}
+  .map-pin{
+    position:relative;border-color:var(--place);
+    background:linear-gradient(#ffffff,var(--place-soft));
+    box-shadow:0 5px 0 rgba(23,63,95,.32),inset 0 3px 0 #fff;
+  }
+  .map-pin::after{
+    content:"";position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);
+    border:7px solid transparent;border-top:10px solid var(--place);border-bottom:0;
+    filter:drop-shadow(0 2px 1px rgba(23,63,95,.3));
+  }
+  .map-label{border-color:var(--place);color:var(--place);margin-top:7px}
+  .map-place.active .map-pin{
+    border-color:#a86e04;background:linear-gradient(#fff8d6,#ffd93b);
+    animation:mapHere 1.15s ease-in-out infinite alternate;
+  }
+  .map-place.active .map-pin::after{border-top-color:#a86e04}
+  .map-place.active .map-label{
+    background:linear-gradient(#ffd93b,#ffb52e);border-color:#a86e04;color:#6b4a08;
+  }
+  @keyframes mapHere{from{transform:scale(1.08) translateY(0)}to{transform:scale(1.16) translateY(-4px)}}
+  .place-cafe{top:57%}
+  .place-nido{top:78%}
+  /* Las etiquetas de los bordes se meten hacia dentro para que
+     nunca se corten, también dentro del PioMóvil */
+  .place-pista .map-label,.place-parque .map-label{transform:translateX(13px)}
+  .place-cafe .map-label{transform:translateX(-15px)}
+  .place-tiendas .map-label,.place-nido .map-label{transform:translateX(-5px)}
+  .in-phone .map-body{padding:9px 9px 10px}
+  .in-phone .island-map{min-height:0;border-radius:22px}
+  .in-phone .map-place{min-width:78px;padding:2px}
+  .in-phone .map-pin{width:54px;height:54px;border-width:3.5px}
+  .in-phone .map-pin .ico{width:37px;height:37px}
+  .in-phone .map-label{font-size:12.5px;padding:2px 9px;border-width:2.5px}
+  .in-phone .map-compass{width:44px;height:44px;top:8px;right:8px}
+  
+  /* Dentro del teléfono el mapa es vertical, también en
+     escritorio: el arte apaisado se estrecharía */
+  .in-phone .map-art{display:none}
+  .in-phone .map-art-portrait{display:block}
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .map-art{display:block}
+    .in-phone .map-art-portrait{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .map-place.active .map-pin{animation:none}
+  }
+  body.no-anim .map-place.active .map-pin{animation:none}
+
+  /* ---------- v2.8.0: estilos de lujo del nido ---------- */
+  .paint-group.styles{grid-column:1/-1}
+  
+  .nest-style-card{
+    background:#fff;border:3px solid #d9c8f5;border-radius:16px;padding:7px;min-width:0;
+    display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:center;
+  }
+  .nest-style-card.sel{border-color:#9b72cf;box-shadow:0 0 0 3px #e2d4fb}
+  .nest-style-card.denied{animation:shopShake .4s ease}
+  
+  
+  
+  .nest-style-card .buy-btn{min-height:42px;font-size:13.5px;padding:7px 4px;margin-top:2px}
+  /* Portadas de revista sin solapes ni cortes: ningún hijo
+     encoge (el arte no se monta sobre el título), el arte va
+     acotado en alto y, si la ventana es muy baja, la portada
+     se desplaza en vez de cortarse. */
+  .mag-cover.active{justify-content:safe center;overflow-y:auto;overflow-x:hidden}
+  .mag-cover.active>*{flex:none;max-width:100%}
+  .mag-cover .mag-kicker{margin-top:2px}
+  .mag-cover .mag-art{width:100%;min-height:0}
+  .mag-cover .mag-art svg{overflow:hidden}
+  #nestCover .mag-sub{max-width:88%;margin-left:auto;margin-right:auto}
+  #nestCover .mag-art{margin-top:6px;align-items:flex-end}
+  #nestCover .mag-art .mag-furn{width:clamp(104px,19dvh,168px)}
+  #nestCover .mag-art .mag-furn.small{width:clamp(58px,10.5dvh,92px)}
+  #nestCover .mag-sticker{width:64px;height:64px;font-size:11.5px;top:-4px;left:2px;right:auto;padding:6px}
+  @media (max-height:640px){
+    #nestCover .mag-title{font-size:clamp(30px,6.4dvh,44px)}
+    #nestCover .mag-art .mag-furn{width:clamp(88px,15dvh,132px)}
+    #nestCover .mag-art .mag-furn.small{width:clamp(50px,8.5dvh,74px)}
+    #nestCover .mag-paint{margin-top:7px;padding:7px 12px 9px}
+  }
+  /* Página de estilos e inventario del nido */
+  .mag-page .shop-item .thumb.nest-style-thumb{
+    display:flex;align-items:center;justify-content:center;font-size:52px;line-height:1;
+  }
+  .mag-page .shop-item.featured .thumb.nest-style-thumb{font-size:76px}
+  .shop-item .buy-btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.35)}
+  #nestInventoryGrid .mag-filler{grid-column:1/-1}
+  #nestInventory .modal-card{max-width:880px}
+  @media (max-width:640px){
+    .decorate-action{padding:6px 10px;font-size:13.5px;min-height:42px}
+  }
+  @media (max-width:430px){
+    /* Cabecera de app en el telefono: el titulo cabe entero */
+    .in-phone .modal-head{gap:5px;padding:8px}
+    .in-phone .modal-head h2{font-size:18.5px}
+    .in-phone .modal-head h2 .ico{width:22px;height:22px}
+    .in-phone .modal-balance{font-size:13.5px;padding:3px 8px}
+  }
+  @media (max-width:430px){
+    .mag-paint .paint-group.styles{display:block}
+    
+    
+    
+  }
+  @media (max-height:560px){
+    
+    
+    .nest-style-card .buy-btn{min-height:38px}
+  }
+
+  /* ---------- v2.9.0: discoteca, juegos online y barra móvil ---------- */
+  #world.room-disco #stage{background:linear-gradient(#2a1454,#3b1d6e 55%,#1d0f3d)}
+  #cafeBtn,#discoBtn,#danceSignBtn{position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer}
+  #cafeBtn:focus-visible,#discoBtn:focus-visible,#danceSignBtn:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+  /* Letreros de juego más pequeños e integrados: brillo suave,
+     sin tapar el escenario ni a los pollitos */
+  .furniture.game-sign svg{animation:gameSignGlowSoft 2.2s ease-in-out infinite alternate}
+  @keyframes gameSignGlowSoft{
+    from{filter:drop-shadow(0 2px 2px rgba(23,63,95,.25))}
+    to{filter:drop-shadow(0 0 6px rgba(255,181,46,.75)) drop-shadow(0 2px 2px rgba(23,63,95,.25))}
+  }
+  @media (prefers-reduced-motion:reduce){.furniture.game-sign svg{animation:none}}
+  body.no-anim .furniture.game-sign svg{animation:none}
+  /* Neón de la discoteca y bola de espejos */
+  .neon-sign{animation:neonPulse 1.6s ease-in-out infinite alternate}
+  @keyframes neonPulse{from{opacity:.82}to{opacity:1}}
+  .disco-ball{transform-box:fill-box;transform-origin:50% 0;animation:discoSway 3.2s ease-in-out infinite alternate}
+  @keyframes discoSway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+  .disco-beam{animation:beamSweep 2.8s ease-in-out infinite alternate}
+  @keyframes beamSweep{from{opacity:.12}to{opacity:.3}}
+  @media (prefers-reduced-motion:reduce){.neon-sign,.disco-ball,.disco-beam{animation:none}}
+  body.no-anim .neon-sign,body.no-anim .disco-ball,body.no-anim .disco-beam{animation:none}
+  /* Chincheta de la discoteca en el mapa */
+  .place-disco{--place:#7d54b8;--place-soft:#f1eafd;left:57%;top:71%}
+  .place-nido{left:82%;top:84%}
+  .in-phone .place-disco{left:43%;top:70%}
+  .in-phone .place-nido{left:74%;top:86%}
+  .in-phone .place-cafe{left:84%;top:55%}
+  .place-disco .map-label{transform:translateX(-4px)}
+  /* Sala de espera de los juegos online */
+  .mg-lobby{
+    max-width:560px;margin:10px auto 0;background:linear-gradient(#ffffff,#eaf5ff);
+    border:3.5px solid #bcd9f2;border-radius:20px;padding:12px 14px;text-align:center;
+  }
+  .mg-lobby .lobby-title{font-family:"Fredoka",sans-serif;font-weight:800;font-size:17px;color:var(--blue-d)}
+  .mg-lobby .lobby-players{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:9px 0 4px;min-height:34px}
+  .lobby-chip{
+    display:inline-flex;align-items:center;gap:6px;background:#fff;border:2.5px solid #bcd9f2;
+    border-radius:999px;padding:3px 12px 3px 5px;font-weight:900;font-size:14px;color:var(--ink);
+  }
+  .lobby-chip .chip-chick{width:26px;height:26px;display:inline-flex}
+  .lobby-chip .chip-chick svg{width:100%;height:100%}
+  .lobby-chip.me{border-color:#a86e04;background:linear-gradient(#fff8d6,#ffedb0)}
+  .lobby-chip.waiting{border-style:dashed;color:var(--muted);padding-left:12px}
+  .mg-lobby .lobby-note{font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.45;margin:6px 0 0}
+  .mg-alt-btn{
+    display:block;width:100%;max-width:560px;margin:10px auto 0;min-height:52px;
+    border:3.5px solid var(--blue-d);background:linear-gradient(#ffffff,#dcefff);color:var(--blue-d);
+    border-radius:999px;padding:10px;font-family:"Fredoka",sans-serif;font-weight:800;font-size:17.5px;
+    box-shadow:0 4px 0 var(--blue-d),inset 0 2px 0 #fff;touch-action:manipulation;
+  }
+  .mg-alt-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--blue-d)}
+  .big-btn:disabled,.mg-alt-btn:disabled{opacity:.55;cursor:default;transform:none}
+  .online-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2fae4e;border:2px solid rgba(23,63,95,.3);vertical-align:-1px;margin-right:5px}
+  .online-dot.off{background:#c0392b}
+  /* Memoria 1 contra 1: turno del rival, tablero en espera */
+  #memoryGrid.rival-turn .mem-card{cursor:default}
+  #memoryGrid.rival-turn{filter:saturate(.82)}
+  .mem-card.mine-done{border-color:#a86e04;background:linear-gradient(#fff8d6,#ffedb0);box-shadow:0 4px 0 #a86e04}
+  .mem-card.rival-done{border-color:#7d54b8;background:linear-gradient(#f4ecff,#e2d4fb);box-shadow:0 4px 0 #7d54b8}
+  /* Acciones dentro del panel Social (móvil) */
+  #quickActions{display:none}
+  body.mobile-dock #quickActions{
+    display:block;flex:none;padding:11px 13px 3px;
+  }
+  #quickActions .quick-actions-title{
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14px;color:var(--blue-d);
+    margin:0 2px 7px;
+  }
+  #quickActions .quick-actions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #quickActions .dock-actions{display:contents}
+  #quickActions .action-btn{min-height:62px;font-size:12.5px;border-radius:15px}
+  #quickActions .action-btn .emo .ico{width:25px;height:25px}
+  /* Móvil: la barra de abajo es solo Social + caja de chat + Decir,
+     con Decir pegado a la caja. Saludar, bailar y demás viven en
+     el panel Social. El escenario aprovecha el alto que sobra. */
+  @media (max-width:700px) and (orientation:portrait){
+    #world{flex:1 1 auto;height:auto;min-height:0}
+    #dock{
+      flex:none;display:block;width:100%;max-width:none;margin:0;
+      padding:9px 10px calc(9px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    }
+    #dock .dock-actions{display:none}
+    #chatbar{
+      grid-area:auto;width:100%;display:grid;gap:7px;
+      grid-template-columns:auto minmax(0,1fr) auto;
+      grid-template-areas:"social input send";align-items:stretch;
+    }
+    #dock #chatInput{grid-area:input;min-height:50px;padding:9px 15px}
+    #dock #quickBtn{grid-area:social;min-height:50px;padding:7px 13px;font-size:15px}
+    #dock #sendBtn{grid-area:send;min-height:50px;padding:7px 17px;font-size:16px}
+  }
+  @media (max-width:400px) and (orientation:portrait){
+    #dock #quickBtn{padding:7px 9px;font-size:14px}
+    #dock #sendBtn{padding:7px 13px}
+    #dock #chatInput{padding:9px 12px}
+  }
+  @media (orientation:landscape) and (max-height:560px) and (pointer:coarse){
+    #dock{display:block;padding:7px 10px calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #dock .dock-actions{display:none}
+    #chatbar{display:flex;width:min(680px,100%);margin:0 auto;gap:7px}
+    #chatInput{flex:1;min-width:0}
+  }
+
+  #memoryView.lobby-open #memoryGrid{
+    width:min(420px,100%,calc(var(--vvh,100dvh) - var(--bottom-padding,0px) - 500px));
+    min-width:170px;
+  }
+  #memoryView.lobby-open #memoryStatus{min-height:40px}
+
+  /* ---------- v2.10.0: ventanas que caben sin scroll y
+     concurso de baile en la Discoteca ----------
+     Cada minijuego reparte el alto útil de su ventana: la
+     escena o el tablero encoge según el alto disponible y
+     estado, sala de espera, botones y récord quedan siempre
+     a la vista, en ventana baja de escritorio, móvil y
+     apaisado. Nada de scroll para jugar. */
+  #minigame .modal-card{height:min(calc(var(--vvh,100dvh)*0.94),780px);max-height:min(calc(var(--vvh,100dvh)*0.94),780px)}
+  #minigame .modal-body{overflow:hidden;padding:11px 14px 12px;display:flex}
+  #minigame .modal-body>div{
+    flex:1 1 auto;min-height:0;width:100%;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  #minigame .modal-body>div>*:first-child{margin-top:auto}
+  #minigame .mg-record{margin-bottom:auto}
+  #minigame .mg-status{
+    flex:none;min-height:44px;padding:3px 6px;
+    font-size:clamp(15.5px,2.7dvh,19.5px);line-height:1.22;
+  }
+  #minigame .big-btn{min-height:52px;padding:10px;font-size:19px;flex:none}
+  #minigame .mg-alt-btn{min-height:47px;margin-top:8px;padding:8px;font-size:16.5px;flex:none}
+  #minigame .mg-record{flex:none;margin-top:7px;font-size:12.5px;line-height:1.35}
+  #runBtn,#danceBtn{margin-top:8px!important}
+  .mg-lobby{flex:none;margin-top:6px;padding:9px 13px 10px}
+  .mg-lobby .lobby-title{font-size:16px}
+  .mg-lobby .lobby-players{margin:6px 0 2px;min-height:31px}
+  .lobby-chip{font-size:13.5px;padding:2px 11px 2px 4px}
+  .lobby-chip .chip-chick{width:24px;height:24px}
+  .mg-lobby .lobby-note{font-size:12.5px;line-height:1.38;margin-top:4px}
+  /* Carrera: carriles según el alto; podio compacto */
+  #raceTrack{flex:none;width:100%;padding:9px 34px 9px 7px}
+  .lane{height:clamp(36px,7.8dvh,62px)}
+  .lane .runner{width:clamp(32px,6.8dvh,54px)}
+  #podium{flex:none;margin-top:8px;padding:9px 15px 10px}
+  #podium h3{font-size:19px;margin-bottom:3px}
+  #podium li{padding:2.5px 2px;font-size:14.5px}
+  #podium .medal{font-size:18px}
+  /* Memoria: el tablero ocupa el alto que sobra, sin pasarse */
+  #memoryGrid{
+    flex:1 1 auto;min-height:84px;max-height:500px;
+    width:min(500px,100%);align-self:center;
+    grid-template-rows:repeat(3,minmax(0,1fr));
+    gap:clamp(6px,1.6dvh,11px);
+  }
+  #memoryView.lobby-open #memoryGrid{width:min(500px,100%);min-width:0}
+  #memoryView.lobby-open #memoryStatus{min-height:44px}
+  .mem-card{aspect-ratio:auto;height:100%;min-height:0;border-radius:15px}
+  /* Pesca y Atrapa el maíz: escena según el alto */
+  #fishScene{flex:none;width:100%;height:clamp(198px,40dvh,322px)}
+  #catchScene{flex:none;width:100%;height:clamp(232px,44dvh,368px)}
+  #catchStatus{min-height:52px}
+  /* App Juegos: tarjetas más compactas, la quinta a lo ancho */
+  .game-cards{gap:10px}
+  .game-card{padding:13px 12px}
+  .game-card .g-emo .ico{width:50px;height:50px}
+  .game-card h3{font-size:19px;margin:5px 0 3px}
+  .game-card p{font-size:13px;margin-bottom:7px}
+  .game-card .g-record{margin-bottom:8px}
+  .game-card .big-btn{min-height:50px;font-size:17.5px;padding:9px 8px}
+  .game-cards .game-card:last-child{grid-column:1/-1}
+  .game-cards .game-card:last-child p{max-width:56ch}
+  @media (min-width:900px){
+    .game-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .game-cards .game-card:last-child{grid-column:auto}
+  }
+  .in-phone .game-card{padding:10px 9px}
+  .in-phone .game-card .g-emo .ico{width:42px;height:42px}
+  .in-phone .game-card h3{font-size:16.5px}
+  .in-phone .game-card p{font-size:12px}
+  .in-phone .game-card .big-btn{min-height:46px;font-size:16px}
+
+  /* Portadas de catálogo enteras, sin scroll ni cortes:
+     todo se dimensiona con el alto de la ventana */
+  .mag-cover.active{overflow:hidden;justify-content:center;padding:10px 18px 9px}
+  .mag-cover .mag-kicker{font-size:12.5px;padding:2px 13px;margin-top:0}
+  .mag-title{font-size:clamp(30px,6.2dvh,52px);margin-top:4px}
+  .mag-sub{font-size:clamp(14px,2.4dvh,19px);margin:0 0 2px}
+  .mag-art{margin:1px auto}
+  
+  .mag-cover #shopPreview{width:clamp(80px,15.5dvh,148px)}
+  .mag-art .mag-pet{width:clamp(66px,13dvh,124px)}
+  .mag-art .mag-furn{width:clamp(108px,20dvh,196px)}
+  .mag-art .mag-furn.small{width:clamp(60px,11dvh,100px)}
+  #nestCover .mag-art .mag-furn{width:clamp(92px,16dvh,156px)}
+  #nestCover .mag-art .mag-furn.small{width:clamp(52px,9dvh,84px)}
+  .mag-sticker{width:clamp(60px,11dvh,94px);height:clamp(60px,11dvh,94px);font-size:13px}
+  #shopPreviewInfo .who{font-size:17.5px;line-height:1.15}
+  #shopWearing{font-size:12.5px;margin:1px 0 4px}
+  #shopPreviewInfo .wardrobe-btn{min-height:38px;padding:5px 14px;font-size:14px}
+  .mag-cover .panel-hint{
+    font-size:clamp(12px,1.95dvh,13.5px);line-height:1.36;
+    margin-top:6px;max-width:60ch;
+  }
+  .mag-cover-foot{margin-top:6px;font-size:13px}
+  .mag-cover .pet-current{margin-top:7px;padding:6px 12px;font-size:13.5px}
+  .mag-paint{margin-top:8px;padding:7px 14px 9px}
+  .mag-paint .slot-title{font-size:15.5px}
+  .mag-paint .paint-swatch{width:clamp(30px,5.2dvh,42px);height:clamp(30px,5.2dvh,42px)}
+  .mag-nav{margin-top:7px}
+  .mag-arrow{min-height:45px}
+  @media (max-height:700px){
+    #podium{padding:7px 13px 8px}
+    #podium h3{font-size:17px}
+    #podium li{font-size:13.5px;padding:1.5px 2px}
+    .mag-cover-foot{display:none}
+    #shopPreviewInfo .who{font-size:16px}
+    .mag-cover .panel-hint{font-size:12px}
+  }
+  @media (max-width:640px){
+    .mag-cover.active{padding:9px 11px 8px}
+    .mag-cover .panel-hint{font-size:12px}
+    #minigame .modal-body{padding:9px 10px 10px}
+    #minigame .mg-status{font-size:15.5px;min-height:42px}
+    #catchStatus{min-height:50px}
+  }
+
+  /* Ventana ancha y baja (escritorio bajo): tablero o pista a
+     la izquierda y estado, espera y botones a la derecha,
+     todo a la vista y bien repartido */
+  @media (min-width:680px) and (max-height:850px){
+    #memoryView,#raceView,#danceView{
+      display:grid;column-gap:16px;align-content:center;
+      grid-template-columns:minmax(0,1.08fr) minmax(262px,.92fr);
+    }
+    #memoryView{grid-template-areas:"board status" "board lobby" "board btn" "board alt" "board record"}
+    #memoryGrid{grid-area:board;height:100%;max-height:560px;width:100%}
+    #memoryStatus{grid-area:status}
+    #memoryLobby{grid-area:lobby}
+    #memoryBtn{grid-area:btn;margin-top:8px}
+    #memorySoloBtn{grid-area:alt}
+    #memoryRecord{grid-area:record}
+    #raceView{grid-template-areas:"track status" "track lobby" "track podium" "track run" "track alt" "track record"}
+    #raceTrack{grid-area:track;align-self:center;margin-top:0}
+    #raceStatus{grid-area:status}
+    #raceLobby{grid-area:lobby}
+    #podium{grid-area:podium}
+    #runBtn{grid-area:run}
+    #raceBotBtn{grid-area:alt}
+    #raceRecord{grid-area:record}
+    #raceView .lane{height:clamp(50px,10.5dvh,66px)}
+    #raceView .lane .runner{width:clamp(44px,9dvh,56px)}
+    #danceView{grid-template-areas:"scene status" "scene lobby" "scene pad" "scene btn" "scene alt" "scene record"}
+    #danceScene{grid-area:scene;height:100%;max-height:560px;margin-top:0}
+    #danceStatus{grid-area:status}
+    #danceLobby{grid-area:lobby}
+    #dancePad{grid-area:pad}
+    #danceBtn{grid-area:btn}
+    #danceBotBtn{grid-area:alt}
+    #danceRecord{grid-area:record}
+  }
+  /* Apaisado con poca altura: todo un escalón más compacto */
+  @media (max-height:560px){
+    #minigame .modal-head{padding:6px 12px}
+    #minigame .modal-head h2{font-size:19px}
+    #minigame .modal-close{width:40px;height:40px}
+    #minigame .modal-body{padding:7px 12px 8px}
+    #minigame .mg-status{min-height:34px;font-size:15px;padding:2px 4px}
+    #catchStatus{min-height:36px}
+    #minigame .big-btn{min-height:44px;font-size:17px;padding:7px}
+    #minigame .mg-alt-btn{min-height:41px;font-size:15px;margin-top:6px}
+    #minigame .mg-record{font-size:11.5px;margin-top:4px}
+    .mg-lobby{padding:6px 11px 7px;margin-top:4px}
+    .mg-lobby .lobby-title{font-size:14.5px}
+    .mg-lobby .lobby-players{margin:4px 0 1px;min-height:27px}
+    .mg-lobby .lobby-note{font-size:11.5px;line-height:1.3;margin-top:2px}
+    .lane{height:40px}
+    .lane .runner{width:36px}
+    #raceView .lane{height:clamp(42px,11dvh,54px)}
+    #podium{padding:7px 13px}
+    #podium h3{font-size:16.5px}
+    #podium li{font-size:13px;padding:1.5px 2px}
+    #memoryGrid{
+      grid-template-columns:repeat(6,1fr);
+      grid-template-rows:repeat(2,minmax(0,1fr));
+      min-height:92px;
+    }
+    #fishScene{height:clamp(178px,52dvh,250px)}
+    #catchScene{height:clamp(196px,56dvh,280px)}
+    .mag-title{font-size:clamp(25px,7.5dvh,36px)}
+    .mag-cover #shopPreview{width:clamp(56px,17dvh,84px)}
+    
+    .mag-cover .panel-hint{font-size:11.5px;line-height:1.3}
+    #shopPreviewInfo .who{font-size:15px}
+    #shopWearing{display:none}
+    #shopPreviewInfo .wardrobe-btn{min-height:34px}
+    .mag-sticker{width:54px;height:54px;font-size:10.5px}
+  }
+  @media (min-width:680px) and (max-height:560px){
+    /* En dos columnas el tablero vuelve a 4×3: sobra alto */
+    #memoryGrid{
+      grid-template-columns:repeat(4,1fr);
+      grid-template-rows:repeat(3,minmax(0,1fr));
+    }
+  }
+

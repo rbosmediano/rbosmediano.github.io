@@ -1,0 +1,1033 @@
+/* Pio Island · baile, salas nuevas, trineo, escondite, mapa y memoria
+   Orden de carga = orden de los <link> en index.html (la cascada
+   historica se conserva tal cual: no reordenar sin revisar). */
+  /* ---------- Concurso de baile (Discoteca) ----------
+     Flechas de colores que caen por cuatro carriles: pulsa
+     ← ↑ ↓ → (o toca los botones) cuando cada flecha llegue
+     a su casilla. Puntos, combos y rival en directo. */
+  #danceScene{
+    flex:1 1 auto;min-height:0;max-height:520px;width:100%;
+    max-width:560px;margin-inline:auto;
+    display:flex;flex-direction:column;
+    border-radius:22px;overflow:hidden;border:4px solid #7d54b8;
+    background:
+      radial-gradient(80% 55% at 50% 0%,rgba(255,93,143,.4),rgba(255,93,143,0) 70%),
+      radial-gradient(90% 90% at 50% 0%,#5b2ea6 0%,#341763 62%,#22104a 100%);
+    padding:9px 12px 10px;color:#fff;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 8px 20px rgba(40,16,90,.35);
+  }
+  .dance-top{
+    flex:none;display:flex;align-items:flex-start;justify-content:space-between;
+    gap:8px;min-height:74px;
+  }
+  .dance-side{width:104px;max-width:31%;text-align:center}
+  .dance-chick{width:52px;margin:0 auto;transition:transform .16s ease}
+  .dance-chick svg{width:100%;height:auto;display:block;overflow:visible}
+  .dance-side.bounce .dance-chick{animation:danceBounce .34s ease}
+  .dance-side.stumble .dance-chick{animation:danceStumble .4s ease}
+  .dance-side.tilt-left .dance-chick{transform:rotate(-13deg) translateX(-5px)}
+  .dance-side.tilt-right .dance-chick{transform:rotate(13deg) translateX(5px)}
+  .dance-side.tilt-up .dance-chick{transform:translateY(-7px) scale(1.06)}
+  .dance-side.tilt-down .dance-chick{transform:translateY(4px) scale(.94)}
+  @keyframes danceBounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-11px) rotate(-4deg)}}
+  @keyframes danceStumble{0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg)}65%{transform:rotate(9deg)}}
+  .dance-name{
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:12.5px;line-height:1.15;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-shadow:0 2px 3px rgba(0,0,0,.5);
+  }
+  .dance-score{
+    display:inline-block;margin-top:2px;background:rgba(255,255,255,.94);
+    border:2.5px solid #ffd93b;border-radius:999px;padding:0 11px;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:15px;color:#6b4a08;
+    min-width:58px;
+  }
+  .dance-side.rival .dance-score{border-color:#b388e6;color:#4a2a7a}
+  .dance-center{flex:1;min-width:0;text-align:center;padding-top:2px}
+  #danceCombo{
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:19px;line-height:1.15;
+    color:#ffd93b;text-shadow:0 2px 0 rgba(0,0,0,.45);min-height:23px;
+  }
+  #danceJudge{
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:16.5px;line-height:1.15;
+    color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.55);min-height:20px;
+  }
+  #danceJudge.pop{animation:danceJudgePop .32s ease}
+  @keyframes danceJudgePop{0%{transform:scale(.7)}55%{transform:scale(1.22)}100%{transform:scale(1)}}
+  #danceTrack{
+    position:relative;flex:1 1 auto;min-height:0;margin-top:4px;
+    border-radius:16px;overflow:hidden;
+    background:linear-gradient(rgba(20,8,48,.55),rgba(20,8,48,.82));
+    border:3px solid rgba(179,136,230,.65);
+  }
+  .dance-lane{
+    position:absolute;top:0;bottom:0;width:25%;
+    border-right:2px dashed rgba(255,255,255,.18);
+  }
+  .dance-lane:last-of-type{border-right:0}
+  .dance-lane[data-lane="0"]{left:0}
+  .dance-lane[data-lane="1"]{left:25%}
+  .dance-lane[data-lane="2"]{left:50%}
+  .dance-lane[data-lane="3"]{left:75%}
+  .dance-target{
+    position:absolute;left:50%;bottom:9px;transform:translateX(-50%) scale(var(--beat-scale,1));
+    width:50px;height:50px;border-radius:15px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:27px;font-weight:900;line-height:1;color:#fff;
+    border:3.5px solid rgba(255,255,255,.85);
+    background:rgba(255,255,255,.14);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.35);
+    transition:background .12s ease,transform .12s ease;
+  }
+  .dance-lane[data-lane="0"] .dance-target{border-color:#ff8fab;color:#ffd9e4}
+  .dance-lane[data-lane="1"] .dance-target{border-color:#7db9e8;color:#dcefff}
+  .dance-lane[data-lane="2"] .dance-target{border-color:#a5d98a;color:#e9f9e4}
+  .dance-lane[data-lane="3"] .dance-target{border-color:#ffb52e;color:#fff3d6}
+  .dance-target.hit{background:#ffd93b;color:#6b4a08;transform:translateX(-50%) scale(1.16)}
+  .dance-target.miss{background:rgba(230,57,70,.75);color:#fff}
+  .dance-target.press{background:rgba(255,255,255,.45);color:#fff}
+  .dance-note{
+    position:absolute;z-index:3;width:50px;height:50px;border-radius:15px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:27px;font-weight:900;line-height:1;color:#fff;
+    border:3.5px solid rgba(0,0,0,.28);
+    transform:translate(-50%,-50%);pointer-events:none;
+    box-shadow:0 5px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.55);
+    text-shadow:0 2px 2px rgba(0,0,0,.3);will-change:top;
+  }
+  .dance-note.lane-0{background:linear-gradient(#ff8fab,#e6396b)}
+  .dance-note.lane-1{background:linear-gradient(#5db2f0,#2b84d8)}
+  .dance-note.lane-2{background:linear-gradient(#7ed957,#4caf2e)}
+  .dance-note.lane-3{background:linear-gradient(#ffb52e,#f28c28)}
+  .dance-note.judged{opacity:0;transition:opacity .14s ease}
+  #danceCountdown{
+    position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:64px;color:#fff;text-align:center;
+    text-shadow:3px 0 0 #7d54b8,-3px 0 0 #7d54b8,0 3px 0 #7d54b8,0 -3px 0 #7d54b8,0 8px 0 rgba(34,16,74,.6);
+    background:rgba(52,23,99,.35);padding:8px;
+  }
+  #danceCountdown.show{display:flex}
+  #danceProgress{
+    flex:none;height:11px;margin-top:8px;border-radius:999px;overflow:hidden;
+    background:rgba(255,255,255,.22);border:2.5px solid rgba(255,255,255,.5);
+  }
+  #danceProgressFill{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#ff5d8f,#ffd93b,#7ed957);
+    transition:width .25s ease;
+  }
+  #dancePad{
+    flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:9px;max-width:560px;width:100%;margin:9px auto 0;
+  }
+  .dance-pad-btn{
+    min-height:62px;border-radius:18px;padding:6px 2px;
+    font-size:30px;font-weight:900;line-height:1;color:#fff;
+    border:3.5px solid rgba(0,0,0,.3);touch-action:manipulation;
+    box-shadow:0 5px 0 rgba(23,63,95,.45),inset 0 2px 0 rgba(255,255,255,.55);
+    text-shadow:0 2px 2px rgba(0,0,0,.3);
+    user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+  .dance-pad-btn small{
+    display:block;font-family:"Fredoka",sans-serif;font-weight:800;
+    font-size:11px;margin-top:2px;letter-spacing:.02em;
+  }
+  .dance-pad-btn[data-dir="0"]{background:linear-gradient(#ff8fab,#e6396b)}
+  .dance-pad-btn[data-dir="1"]{background:linear-gradient(#5db2f0,#2b84d8)}
+  .dance-pad-btn[data-dir="2"]{background:linear-gradient(#7ed957,#4caf2e)}
+  .dance-pad-btn[data-dir="3"]{background:linear-gradient(#ffb52e,#f28c28)}
+  .dance-pad-btn.press,.dance-pad-btn:active{
+    transform:translateY(3px);box-shadow:0 2px 0 rgba(23,63,95,.45);
+    filter:brightness(1.18);
+  }
+  .dance-pad-btn:focus-visible{outline:3px solid #ffd93b;outline-offset:2px}
+  @media (max-width:640px){
+    #danceScene{padding:8px 9px 9px}
+    .dance-top{min-height:68px}
+    .dance-chick{width:46px}
+    .dance-target,.dance-note{width:44px;height:44px;font-size:24px;border-radius:13px}
+    .dance-pad-btn{min-height:58px;font-size:27px}
+    #danceCountdown{font-size:52px}
+  }
+  @media (max-height:560px){
+    #danceScene{min-height:0;padding:6px 10px 7px}
+    .dance-top{min-height:52px}
+    .dance-chick{width:36px}
+    .dance-name{font-size:11px}
+    .dance-score{font-size:13px;min-width:48px;padding:0 8px}
+    #danceCombo{font-size:16px;min-height:19px}
+    #danceJudge{font-size:14px;min-height:17px}
+    #danceTrack{margin-top:2px}
+    .dance-target,.dance-note{width:38px;height:38px;font-size:21px;border-radius:11px}
+    .dance-target{bottom:6px}
+    #danceProgress{height:8px;margin-top:5px}
+    #dancePad{gap:7px;margin-top:6px}
+    .dance-pad-btn{min-height:48px;font-size:24px;border-radius:14px}
+    .dance-pad-btn small{display:none}
+    #danceCountdown{font-size:42px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .dance-side.bounce .dance-chick,.dance-side.stumble .dance-chick,
+    #danceJudge.pop{animation:none}
+    .dance-chick{transition:none}
+  }
+  body.no-anim .dance-side.bounce .dance-chick,
+  body.no-anim .dance-side.stumble .dance-chick,
+  body.no-anim #danceJudge.pop{animation:none}
+
+  /* ---------- v2.11.0: sin scroll, sitios nuevos, trineo y escondite ---------- */
+  @media (min-width:680px) and (max-height:850px){
+    #minigame #memoryView,#minigame #raceView,#minigame #danceView,
+    #minigame #sledView,#minigame #hideView{
+      display:grid;grid-template-columns:minmax(0,1.25fr) minmax(262px,.9fr);
+      column-gap:16px;align-content:center;
+    }
+    #minigame #sledScene{grid-row:1/6;align-self:center;height:min(100%,460px)}
+    #minigame #hideBoard{grid-row:1/7;align-self:center}
+    #minigame #memoryGrid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-height:560px){
+    #minigame .mg-status{min-height:34px;font-size:14.5px;padding:5px 10px}
+    #minigame .mg-lobby{padding:7px 10px}
+    #minigame .lobby-title{font-size:15px}
+    #minigame .lobby-note{font-size:12.5px;line-height:1.3}
+    #minigame .big-btn{min-height:44px;font-size:16.5px}
+    #minigame .mg-alt-btn{min-height:40px;font-size:15px}
+    #minigame .mg-record{font-size:12.5px}
+  }
+  .dance-side{flex:1.15 1 0;min-width:0}
+  .dance-name{font-size:clamp(12px,1.9dvh,15px)}
+  .mag-cover.active{justify-content:center;gap:2px}
+  .mag-cover .panel-hint,#shopHint{margin-top:6px}
+
+  #games .modal-body{overflow:hidden;display:flex;flex-direction:column;padding:10px 14px}
+  #games .panel-hint{flex:none;margin:0 0 8px;font-size:13.5px;line-height:1.35}
+  .game-cards{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr;gap:7px;align-content:center}
+  .game-card{
+    display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:10px;
+    align-items:center;text-align:left;padding:7px 10px;border-radius:16px;
+  }
+  .game-card .g-emo{grid-row:1/4;width:52px;height:52px;margin:0}
+  .game-card .g-emo .ico{width:40px;height:40px}
+  .game-card h3{font-size:16.5px;margin:0;line-height:1.15}
+  .game-card p{font-size:12.5px;line-height:1.32;margin:1px 0}
+  .game-card .g-record{font-size:11.5px;margin:0}
+  .game-card .big-btn{grid-row:1/4;grid-column:3;min-height:46px;padding:6px 14px;font-size:14.5px;white-space:nowrap}
+  #games .mg-record{flex:none;margin:8px 0 0;font-size:12.5px}
+  @media (min-width:760px){
+    .game-cards{grid-template-columns:1fr 1fr}
+    .game-card:last-child{grid-column:1/-1}
+  }
+  @media (max-width:480px){
+    .game-card{grid-template-columns:42px minmax(0,1fr) auto;padding:5px 8px;column-gap:8px}
+    .game-card .g-emo{width:42px;height:42px}
+    .game-card .g-emo .ico{width:33px;height:33px}
+    .game-card h3{font-size:14.5px}
+    .game-card p{font-size:11.5px}
+    .game-card .big-btn{min-height:42px;padding:5px 10px;font-size:13px}
+    #games .panel-hint{font-size:12.5px}
+  }
+  @media (max-height:560px){
+    .game-cards{grid-template-columns:1fr 1fr;gap:5px}
+    .game-card{padding:4px 8px}
+    .game-card .g-emo{width:38px;height:38px}
+    .game-card .g-emo .ico{width:30px;height:30px}
+    .game-card h3{font-size:14px}
+    .game-card p{font-size:11px;line-height:1.25}
+    .game-card .big-btn{min-height:38px;font-size:12.5px;padding:4px 10px}
+    #games .panel-hint{font-size:12px;margin-bottom:5px}
+    #games .mg-record{display:none}
+  }
+
+  .place-faro{--place:#e63946;--place-soft:#ffe3e6;left:9%;top:26%}
+  .place-montana{--place:#5b7fa6;--place-soft:#e3edf7;left:24%;top:15%}
+  .place-pista{left:15%;top:47%}
+  .place-bosque{--place:#1f6e4a;--place-soft:#dcf2e4;left:30%;top:66%}
+  .place-parque{left:38%;top:36%}
+  .place-plaza{left:50%;top:58%}
+  .place-tiendas{left:66%;top:34%}
+  .place-cafe{left:82%;top:52%}
+  .place-granja{--place:#b95d08;--place-soft:#ffedd9;left:90%;top:24%}
+  .place-disco{left:63%;top:79%}
+  .place-nido{left:82%;top:80%}
+  .place-faro .map-label,.place-pista .map-label,.place-bosque .map-label{transform:translateX(14px)}
+  .place-granja .map-label,.place-cafe .map-label{transform:translateX(-16px)}
+  .in-phone .map-pin{width:46px;height:46px}
+  .in-phone .map-pin .ico{width:32px;height:32px}
+  .in-phone .map-label{font-size:11.5px;padding:1px 8px}
+  .in-phone .place-faro{left:14%;top:16%}
+  .in-phone .place-montana{left:42%;top:10%}
+  .in-phone .place-granja{left:76%;top:16%}
+  .in-phone .place-pista{left:16%;top:33%}
+  .in-phone .place-parque{left:48%;top:28%}
+  .in-phone .place-tiendas{left:82%;top:34%}
+  .in-phone .place-bosque{left:20%;top:52%}
+  .in-phone .place-plaza{left:52%;top:47%}
+  .in-phone .place-cafe{left:84%;top:53%}
+  .in-phone .place-disco{left:34%;top:70%}
+  .in-phone .place-nido{left:70%;top:72%}
+  /* Cartel de salida lateral: plantado junto al borde, en una
+     capa visible para que farolas y muebles no lo tapen */
+  .exit-sign{position:absolute;top:43%;z-index:58;pointer-events:none;
+    font-family:"Fredoka",sans-serif;font-weight:700;font-size:13px;
+    letter-spacing:.06em;color:#fff;white-space:nowrap;
+    padding:5px 12px;border:3px solid #fff;border-radius:999px;
+    box-shadow:0 4px 0 rgba(23,45,66,.35),inset 0 2px 0 rgba(255,255,255,.35);
+    text-shadow:0 1px 2px rgba(23,45,66,.45)}
+  .exit-sign::after{content:"";position:absolute;left:50%;top:100%;
+    width:7px;height:34px;transform:translateX(-50%);
+    background:linear-gradient(#a06a35,#8a5a2b);border:2px solid rgba(23,45,66,.55);
+    border-top:0;border-radius:0 0 4px 4px;z-index:-1}
+  .exit-sign.left{left:7px}.exit-sign.right{right:7px}
+  body.photo-mode .exit-sign{display:none!important}
+  /* Mi pollito: cabecera bien encajada e insignias juntas.
+     Escritorio: una fila alineada a la misma altura. iPhone:
+     título y cerrar arriba, Mi carrera y saldo debajo, cada
+     uno a media fila, sin partir «Mi pollito». */
+  #profile .modal-head{align-items:center;gap:10px;padding:11px 14px}
+  #profile .modal-head h2{flex:0 1 auto;white-space:nowrap;overflow:visible;
+    text-overflow:clip;line-height:1.05}
+  #profile .career-head-btn{margin-left:auto;min-height:44px;
+    display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+  #profile .modal-balance{margin-left:0;min-height:44px;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px}
+  #profile .modal-close{width:44px;height:44px;flex:none}
+  .in-phone #profile .modal-head{flex-wrap:wrap;row-gap:8px;column-gap:8px;
+    padding:10px 12px}
+  .in-phone #profile .modal-head h2{order:1;flex:1 1 auto;min-width:0;
+    font-size:21px;white-space:nowrap}
+  .in-phone #profile .modal-close{order:2;margin-left:auto}
+  /* flex-basis a media fila: con 0, «Mi carrera» cabía en la
+     primera fila y la ✕ quedaba en medio, no en su esquina */
+  .in-phone #profile .career-head-btn{order:3;flex:1 0 calc(50% - 4px);margin-left:0;
+    padding:8px 10px;font-size:15.5px}
+  .in-phone #profile .modal-balance{order:4;flex:1 0 calc(50% - 4px);padding:6px 10px;
+    font-size:15.5px}
+  @media (max-width:640px){
+    #profile .modal-head{flex-wrap:wrap;row-gap:8px;column-gap:8px;padding:10px 12px}
+    #profile .modal-head h2{order:1;flex:1 1 auto;min-width:0;font-size:21px}
+    #profile .modal-close{order:2}
+    #profile .career-head-btn{order:3;flex:1 0 calc(50% - 4px);margin-left:0;padding:8px 10px;font-size:15.5px}
+    #profile .modal-balance{order:4;flex:1 0 calc(50% - 4px);padding:6px 10px;font-size:15.5px}
+  }
+  /* Nombre a todo el ancho; debajo, Nv. + ADMIN (+ agente)
+     pegadas en una fila y Guardar alineado a la derecha
+     (en iPhone, Guardar a todo el ancho bajo las insignias) */
+  #profileNameRow{display:flex;flex-direction:row;flex-wrap:wrap;
+    align-items:center;gap:8px}
+  #profileName{flex:1 1 100%;width:100%;min-width:0}
+  #levelPin,#adminPin,#agentPin{align-self:center;min-height:36px;
+    padding:4px 12px 4px 5px}
+  #saveNameBtn{margin-left:auto;min-height:40px;padding:7px 18px}
+  @media (max-width:640px){
+    #profileNameRow{flex-direction:row;flex-wrap:wrap;gap:8px}
+    #saveNameBtn{flex:1 1 100%;width:100%;margin-left:0;min-height:46px}
+  }
+  .in-phone #profileNameRow{flex-direction:row;flex-wrap:wrap;gap:8px}
+  .in-phone #saveNameBtn{flex:1 1 100%;width:100%;margin-left:0;min-height:46px}
+  /* Mi carrera y su ayuda: cerrar en su sitio, como las demás */
+  #career .modal-head,#careerHelp .modal-head{align-items:center;gap:10px;
+    padding:11px 14px}
+  #career .modal-head h2,#careerHelp .modal-head h2{flex:1 1 auto;min-width:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.05}
+  #career .modal-close,#careerHelp .modal-close{width:44px;height:44px;
+    flex:none;margin-left:auto}
+  .career-help-btn{display:inline-flex;align-items:center;gap:7px;margin-top:10px;
+    min-height:44px;padding:8px 16px;border:3px solid #2b84d8;border-radius:999px;
+    background:linear-gradient(#ffffff,#dcefff);color:#155aab;cursor:pointer;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:15.5px;
+    box-shadow:0 3px 0 rgba(23,63,95,.3)}
+  .career-help-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(23,63,95,.3)}
+  #careerHelp{z-index:145}
+  .career-help-card{max-width:480px}
+  .career-help-list{list-style:none;margin:2px 0 14px;padding:0;
+    display:flex;flex-direction:column;gap:11px}
+  .career-help-list li{display:flex;gap:11px;align-items:flex-start;
+    background:#fff;border:3px solid #d7e8f8;border-radius:16px;padding:10px 12px}
+  .career-help-list li>span{flex:none;font-size:24px;line-height:1.25}
+  .career-help-list p{margin:0;font-weight:700;color:#3d5a76;line-height:1.45}
+  .career-help-list b{color:#173f5f}
+  .career-help-card .big-btn{display:block;width:100%}
+  .in-phone .place-pista .map-label{transform:translateX(-18px);font-size:11px}
+  .in-phone .place-playa .map-label{transform:translateX(5px)}
+  .in-phone .place-montana .map-label{transform:translateX(4px)}
+  .in-phone .place-granja .map-label{transform:translateX(2px)}
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .map-pin{width:40px;height:40px}
+    .in-phone .map-pin .ico{width:28px;height:28px}
+    .in-phone .map-label{font-size:10.5px}
+    .in-phone .place-faro{left:8%;top:28%}
+    .in-phone .place-montana{left:23%;top:16%}
+    .in-phone .place-pista{left:14%;top:52%}
+    .in-phone .place-bosque{left:29%;top:74%}
+    .in-phone .place-parque{left:38%;top:34%}
+    .in-phone .place-plaza{left:50%;top:60%}
+    .in-phone .place-tiendas{left:66%;top:32%}
+    .in-phone .place-cafe{left:82%;top:54%}
+    .in-phone .place-granja{left:91%;top:24%}
+    .in-phone .place-disco{left:63%;top:82%}
+    .in-phone .place-nido{left:83%;top:83%}
+  }
+
+  #sledSignBtn,#hideSignBtn,#faroDoorBtn{position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer}
+  #sledSignBtn:focus-visible,#hideSignBtn:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+  .lighthouse-beam{animation:beamSweep 7s ease-in-out infinite alternate}
+  @keyframes beamSweep{from{opacity:.3}to{opacity:.7}}
+  body.no-anim .lighthouse-beam{animation:none}
+
+  #sledScene{
+    position:relative;overflow:hidden;border-radius:20px;flex:1 1 auto;min-height:0;
+    height:clamp(210px,42dvh,380px);
+    background:linear-gradient(#bdeffd 0 16%,#eaf7ff 16% 30%,#ffffff 30%);
+    border:4px solid var(--blue-d);touch-action:none;cursor:pointer;
+  }
+  #sledScene .slope-lines{position:absolute;inset:30% 0 0;
+    background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(95,178,240,.28) 46px 50px)}
+  #sledHud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;z-index:5;pointer-events:none}
+  #sledHearts{font-size:19px;letter-spacing:2px;text-shadow:0 2px 0 rgba(23,63,95,.25)}
+  #sledCorns{font-family:"Fredoka",sans-serif;font-weight:800;color:var(--blue-d);
+    background:rgba(255,255,255,.88);border:2.5px solid var(--blue-d);border-radius:999px;padding:1px 11px;font-size:14.5px}
+  #sledProgress{position:absolute;left:12px;right:12px;bottom:9px;height:11px;border-radius:99px;
+    background:rgba(23,63,95,.18);border:2px solid rgba(23,63,95,.35);overflow:hidden;z-index:5}
+  #sledProgressFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#5db2f0,#2b84d8);border-radius:99px}
+  #sledChick{position:absolute;bottom:26px;left:50%;width:clamp(64px,13dvh,96px);z-index:4;
+    transform:translateX(-50%);pointer-events:none;text-align:center}
+  #sledChick .sled-art{width:112%;margin:-16% 0 0 -6%}
+  #sledChick.crash{animation:sledCrash .45s ease}
+  @keyframes sledCrash{0%,100%{margin-left:0}25%{margin-left:-9px}60%{margin-left:9px}}
+  .sled-item{position:absolute;z-index:3;font-size:clamp(30px,6.4dvh,46px);line-height:1;
+    transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 3px 2px rgba(23,63,95,.3))}
+  .sled-move-btn{
+    position:absolute;bottom:44px;z-index:6;width:56px;height:56px;border-radius:50%;
+    border:3.5px solid var(--blue-d);background:rgba(255,255,255,.92);color:var(--blue-d);
+    font-size:27px;font-weight:900;cursor:pointer;touch-action:none;
+  }
+  #sledLeftBtn{left:10px}#sledRightBtn{right:10px}
+  .sled-move-btn:active{background:var(--yellow)}
+
+  #hideBoard{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1 1 auto;min-height:0;
+    align-content:center;padding:12px;border-radius:20px;
+    background:linear-gradient(#dff2e4,#bfe6cc);border:4px solid #1f6e4a;
+  }
+  .hide-spot{
+    position:relative;border:3.5px solid #1f6e4a;border-radius:16px;cursor:pointer;
+    background:linear-gradient(#ffffff,#e9f7ee);min-height:clamp(64px,15dvh,118px);
+    font-size:clamp(34px,8dvh,56px);line-height:1;padding:6px 2px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  }
+  .hide-spot small{font-size:11.5px;font-weight:900;color:#1f6e4a;font-family:"Fredoka",sans-serif}
+  .hide-spot:hover{border-color:#ffb52e}
+  .hide-spot:disabled{cursor:default;opacity:.92}
+  .hide-spot.checked{background:linear-gradient(#f2f2f2,#e2e2e2);border-color:#9aa7b1}
+  .hide-spot.checked small{color:#7a8794}
+  .hide-spot.found{background:linear-gradient(#fff3b0,#ffd93b);border-color:#a86e04}
+  .hide-spot.mine{outline:4px solid #ff5d8f;outline-offset:-4px}
+  .hide-spot .hide-chick{width:52%;max-width:64px}
+  
+  
+  @media (max-height:560px){
+    #hideBoard{gap:5px;padding:8px}
+    .hide-spot{min-height:52px;font-size:30px;border-radius:12px}
+    .hide-spot small{display:none}
+    .sled-move-btn{width:46px;height:46px;font-size:22px;bottom:34px}
+  }
+
+  /* ---------- v2.11.0 ajustes tras capturas ---------- */
+  @media (min-width:680px) and (max-height:850px){
+    #minigame #memoryView>*:first-child,#minigame #raceView>*:first-child,
+    #minigame #danceView>*:first-child,#minigame #sledView>*:first-child,
+    #minigame #hideView>*:first-child{margin-top:0}
+    #minigame #raceTrack,#minigame #danceScene,#minigame #memoryGrid{
+      grid-row:1/7;align-self:center;width:100%}
+    #minigame #sledScene{height:clamp(280px,54dvh,460px)}
+    #minigame .mg-record{margin-bottom:0}
+  }
+  .hide-spot:disabled{opacity:1;color:inherit}
+  .hide-spot.checked{opacity:.55}
+  /* Hub: botón corto y sin píldora de récord, 7 tarjetas a la vista */
+  .game-card .g-record{display:none}
+  .game-card{grid-template-rows:auto auto}
+  .game-card .g-emo{grid-row:1/3}
+  .game-card .big-btn{grid-row:1/3;min-width:86px}
+  .game-card h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:480px){
+    #games .mg-record{display:none}
+    #games .panel-hint{font-size:12px}
+    .game-card p{font-size:11px;line-height:1.28}
+  }
+  @media (max-height:560px){
+    
+    #islandMap .map-body{padding:6px 10px}
+    .place-faro{left:7%;top:34%}
+    .place-montana{left:25%;top:14%}
+  }
+  .in-phone .place-faro{left:13%;top:19%}
+  .in-phone .place-montana{left:44%;top:11%}
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .place-faro{left:7%;top:34%}
+    .in-phone .place-montana{left:25%;top:14%}
+  }
+
+  .game-card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  @media (max-width:480px){
+    .game-cards{gap:5px}
+    .game-card{grid-template-columns:38px minmax(0,1fr) 64px;padding:4px 7px;column-gap:7px}
+    .game-card .g-emo{width:38px;height:38px}
+    .game-card .g-emo .ico{width:30px;height:30px}
+    .game-card h3{font-size:13.5px}
+    .game-card p{font-size:10.5px;line-height:1.25}
+    .game-card .big-btn{min-width:0;min-height:40px;padding:4px 6px;font-size:12.5px}
+    #games .panel-hint{font-size:11.5px;margin-bottom:5px}
+    #games .modal-body{padding:8px 10px}
+  }
+
+  @media (min-width:680px) and (max-height:850px){
+    #minigame #raceTrack{min-height:clamp(150px,42dvh,340px);
+      display:flex;flex-direction:column;justify-content:center}
+    #minigame #lanes{width:100%}
+  }
+
+  .mag-cover #shopPreviewInfo{flex:none}
+  .mag-cover.active{overflow:hidden}
+
+  
+  
+
+  @media (max-height:560px){
+    #minigame #raceTrack{min-height:118px}
+    #raceTrack .lane{height:44px}
+  }
+
+  @media (max-height:560px){
+    #minigame .mg-status{font-size:13.5px;line-height:1.25}
+    #minigame .lobby{padding:7px 9px}
+    #minigame .lobby-title{font-size:14px;margin-bottom:4px}
+    
+    #minigame .lobby-note{font-size:12px;line-height:1.3;margin-top:4px}
+    
+    #minigame .mg-alt-btn{min-height:38px;font-size:14px}
+    #minigame .mg-record{font-size:12.5px}
+  }
+
+  @media (max-height:560px){
+    #minigame .mg-lobby{padding:7px 9px}
+    #minigame .mg-lobby .lobby-players{flex-wrap:nowrap;gap:5px;margin:5px 0 2px;min-height:0}
+    #minigame .lobby-chip{font-size:12px;padding:2px 8px;white-space:nowrap}
+    #minigame .lobby-chip .chip-chick{display:none}
+    #minigame .mg-lobby .lobby-title{font-size:14px}
+    #minigame .mg-lobby .lobby-note{font-size:11.5px;line-height:1.3;margin-top:3px}
+  }
+
+  @media (max-height:560px){
+    #minigame .mg-lobby{min-width:0;overflow:hidden}
+    #minigame .lobby-chip{min-width:0;overflow:hidden;text-overflow:ellipsis}
+    #minigame .mg-lobby .lobby-note{overflow-wrap:break-word}
+  }
+
+  @media (min-width:680px) and (max-height:560px){
+    #minigame #memoryView,#minigame #raceView,#minigame #danceView,
+    #minigame #sledView,#minigame #hideView{
+      grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    }
+    #minigame #raceView>*,#minigame #memoryView>*,#minigame #danceView>*,
+    #minigame #sledView>*,#minigame #hideView>*{min-width:0}
+  }
+
+  /* ---------- v2.11.1: app Juegos en una sola columna ----------
+     Esta ventana sí puede tener scroll: los 7 juegos van en una
+     columna con título, descripción y récord completos, y el
+     cuerpo desplaza con una barra fina si no caben. Antes, en
+     escritorio pasaba a dos columnas dentro del PioMóvil estrecho
+     y los títulos se cortaban a la inicial. Los minijuegos y sus
+     salas de espera siguen sin scroll, como hasta ahora. */
+  #games .modal-card{display:flex;flex-direction:column;overflow:hidden}
+  #games .modal-head{flex:none}
+  #games .modal-body{
+    flex:1 1 auto;min-height:0;
+    overflow-y:auto;overflow-x:hidden;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;scrollbar-color:#9cc8ee transparent;
+    padding:12px 14px 14px;
+  }
+  #games .modal-body::-webkit-scrollbar{width:6px}
+  #games .modal-body::-webkit-scrollbar-thumb{background:#9cc8ee;border-radius:99px}
+  #games .modal-body::-webkit-scrollbar-track{background:transparent}
+  #games .panel-hint{font-size:13.5px;margin:0 0 10px}
+  #games .game-cards{
+    flex:none;min-height:0;align-content:start;
+    grid-template-columns:minmax(0,1fr);gap:9px;
+  }
+  #games .game-card{
+    grid-template-columns:56px minmax(0,1fr) auto;
+    grid-template-rows:auto auto auto;
+    column-gap:11px;row-gap:2px;
+    padding:11px 12px;border-radius:18px;
+  }
+  #games .game-card:last-child{grid-column:auto}
+  #games .game-card .g-emo{
+    grid-row:1/4;width:56px;height:56px;align-self:center;
+    display:grid;place-items:center;
+  }
+  #games .game-card .g-emo .ico{width:46px;height:46px}
+  #games .game-card h3{
+    font-size:18.5px;line-height:1.15;margin:0;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:break-word;
+  }
+  #games .game-card p{
+    display:block;-webkit-line-clamp:unset;overflow:visible;
+    font-size:13px;line-height:1.38;margin:1px 0 3px;
+  }
+  #games .game-card .g-record{
+    display:inline-block;justify-self:start;
+    font-size:12px;padding:3px 11px;margin:0;
+    white-space:normal;overflow-wrap:break-word;
+  }
+  #games .game-card .big-btn{
+    grid-row:1/4;grid-column:3;align-self:center;
+    width:auto;min-width:92px;min-height:50px;
+    padding:8px 14px;font-size:16px;
+  }
+  #games .mg-record{display:block;margin:10px 0 0;font-size:12.5px}
+  @media (max-width:480px){
+    #games .modal-body{padding:10px 10px 12px}
+    #games .panel-hint{font-size:12.5px;margin-bottom:8px}
+    #games .game-cards{gap:8px}
+    #games .game-card{grid-template-columns:46px minmax(0,1fr) auto;column-gap:9px;padding:9px 10px}
+    #games .game-card .g-emo{width:46px;height:46px}
+    #games .game-card .g-emo .ico{width:38px;height:38px}
+    #games .game-card h3{font-size:17px}
+    #games .game-card p{font-size:12.5px}
+    #games .game-card .g-record{font-size:11.5px;padding:2px 9px}
+    #games .game-card .big-btn{min-width:76px;min-height:46px;padding:7px 10px;font-size:15px}
+  }
+
+  /* ---------- v2.12.0: escritorio grande, mapa con aire,
+     escondite para 4, nidos con estrellita, faro entrable
+     y teclado móvil sin encoger la escena ---------- */
+  :root{--keyboard-inset:0px;--keyboard-shift:0px}
+  #faroDoorBtn{
+    position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer;
+  }
+  #faroDoorBtn:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+  #world.room-faroInt #stage{background:linear-gradient(#f7e3c2,#e8c99a 56%,#8a5a2b)}
+  /* Postal del nido visitado: abajo a la derecha, discreta,
+     sin tapar el centro de la sala ni a los pollitos */
+  #nestPostBtn{
+    left:auto;right:12px;bottom:12px;transform:none;
+    padding:7px 14px;min-height:42px;font-size:14.5px;
+    max-width:min(46%,340px);white-space:normal;line-height:1.12;text-align:center;
+  }
+  #nestPostBtn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--pink-d)}
+  #nestPostBtn.own-unread{bottom:60px}
+  #nestRateBox{
+    position:absolute;right:12px;bottom:60px;z-index:60;
+    display:flex;align-items:center;gap:2px;
+    background:rgba(255,255,255,.94);border:3px solid #f2c14e;border-radius:999px;
+    padding:4px 8px 4px 12px;box-shadow:0 4px 0 rgba(168,110,4,.45);
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:13.5px;color:#7a5a10;
+  }
+  #nestRateBox[hidden]{display:none}
+  .nest-rate-star{
+    width:32px;height:32px;padding:0;border:0;background:transparent;cursor:pointer;
+    font-size:24px;line-height:1;color:#c8d8e4;
+    text-shadow:0 1px 0 #fff,0 2px 3px rgba(23,63,95,.25);
+  }
+  .nest-rate-star.on{color:#ffb52e}
+  .nest-rate-star:active{transform:scale(1.18)}
+  @media (max-width:700px) and (orientation:portrait){
+    #nestPostBtn{right:9px;bottom:9px;max-width:calc(100% - 126px);font-size:13.5px;padding:6px 11px;min-height:40px}
+    #nestPostBtn.own-unread{bottom:55px}
+    #nestRateBox{right:9px;bottom:55px;padding:3px 6px 3px 10px;font-size:12.5px}
+    .nest-rate-star{width:29px;height:29px;font-size:22px}
+  }
+
+  /* Lista pequeña de nidos conectados (app Amigos) */
+  .nest-list-note{font-size:12.5px;font-weight:800;color:var(--muted);line-height:1.4;margin:2px 0 9px}
+  .nest-row{
+    display:flex;gap:10px;align-items:center;background:#fff;border:3px solid #f2c9d8;
+    border-radius:18px;padding:8px 10px;margin-bottom:8px;
+  }
+  .nest-row .friend-thumb{width:52px;height:52px}
+  .nest-row .friend-thumb svg{width:46px}
+  .nest-meta{font-size:12px;font-weight:900;color:var(--muted);line-height:1.35;margin-top:1px}
+  .nest-stars{display:flex;align-items:center;gap:0;margin-top:2px}
+  .nest-stars .nest-rate-star{width:29px;height:29px;font-size:22px}
+  
+  .nest-row .friend-btns .wardrobe-btn{min-height:42px}
+  @media (max-width:480px){
+    .nest-row{gap:8px;padding:7px 8px}
+    .nest-row .friend-thumb{width:44px;height:44px}
+    .nest-row .friend-thumb svg{width:39px}
+    .nest-row .friend-name{font-size:16px}
+    .nest-stars .nest-rate-star{width:27px;height:27px;font-size:20px}
+  }
+
+  /* Mapa con aire: chinchetas separadas, etiquetas cortas y
+     «Estás aquí» como insignia sobre la chincheta, sin empujar
+     ni tapar a los sitios vecinos */
+  .map-compass{top:auto;right:auto;left:10px;bottom:10px}
+  .map-place{min-width:78px;padding:2px}
+  .map-pin{width:56px;height:56px}
+  .map-pin .ico{width:38px;height:38px}
+  .map-label{font-size:13px;padding:1px 10px;margin-top:8px}
+  .map-here{
+    position:absolute;top:-9px;right:-8px;z-index:2;
+    padding:1px 8px;font-size:10.5px;white-space:nowrap;
+    box-shadow:0 2px 0 rgba(168,110,4,.45);
+  }
+  .place-faro{left:10%;top:24%}
+  .place-montana{left:27%;top:14%}
+  .place-granja{left:88%;top:18%}
+  .place-pista{left:14%;top:48%}
+  .place-parque{left:40%;top:34%}
+  .place-tiendas{left:64%;top:30%}
+  .place-bosque{left:28%;top:72%}
+  .place-plaza{left:50%;top:56%}
+  .place-cafe{left:84%;top:50%}
+  .place-disco{left:62%;top:82%}
+  .place-nido{left:84%;top:80%}
+  .place-faro .map-label,.place-pista .map-label,.place-bosque .map-label{transform:translateX(9px)}
+  .place-granja .map-label,.place-cafe .map-label,.place-nido .map-label{transform:translateX(-9px)}
+  .place-tiendas .map-label,.place-disco .map-label{transform:none}
+  .in-phone .map-place{min-width:66px}
+  .in-phone .map-pin{width:46px;height:46px;border-width:3.5px}
+  .in-phone .map-pin .ico{width:32px;height:32px}
+  .in-phone .map-label{font-size:11.5px;padding:1px 8px;margin-top:7px}
+  .in-phone .map-compass{width:40px;height:40px;top:auto;right:auto;left:8px;bottom:8px}
+  .in-phone .place-faro{left:16%;top:14%}
+  .in-phone .place-montana{left:46%;top:9%}
+  .in-phone .place-granja{left:80%;top:14%}
+  .in-phone .place-pista{left:17%;top:31%}
+  .in-phone .place-parque{left:47%;top:27%}
+  .in-phone .place-tiendas{left:80%;top:32%}
+  .in-phone .place-bosque{left:18%;top:50%}
+  .in-phone .place-plaza{left:49%;top:46%}
+  .in-phone .place-cafe{left:82%;top:51%}
+  .in-phone .place-disco{left:31%;top:69%}
+  .in-phone .place-nido{left:72%;top:71%}
+  @media (max-aspect-ratio:1/1){
+    .place-faro{left:16%;top:14%}
+    .place-montana{left:46%;top:9%}
+    .place-granja{left:80%;top:14%}
+    .place-pista{left:17%;top:31%}
+    .place-parque{left:47%;top:27%}
+    .place-tiendas{left:80%;top:32%}
+    .place-bosque{left:18%;top:50%}
+    .place-plaza{left:49%;top:46%}
+    .place-cafe{left:82%;top:51%}
+    .place-disco{left:31%;top:69%}
+    .place-nido{left:72%;top:71%}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .place-faro{left:10%;top:24%}
+    .in-phone .place-montana{left:27%;top:14%}
+    .in-phone .place-granja{left:88%;top:18%}
+    .in-phone .place-pista{left:14%;top:48%}
+    .in-phone .place-parque{left:40%;top:34%}
+    .in-phone .place-tiendas{left:64%;top:30%}
+    .in-phone .place-bosque{left:28%;top:72%}
+    .in-phone .place-plaza{left:50%;top:56%}
+    .in-phone .place-cafe{left:84%;top:50%}
+    .in-phone .place-disco{left:62%;top:82%}
+    .in-phone .place-nido{left:84%;top:80%}
+    .in-phone .map-pin{width:42px;height:42px}
+    .in-phone .map-pin .ico{width:29px;height:29px}
+    .in-phone .map-label{font-size:11px}
+  }
+
+  /* Escondite: claro del bosque con escondites de verdad,
+     no una rejilla de tarjetas */
+  #hidePlayers{display:flex;flex-wrap:wrap;gap:6px;flex:none;margin-top:8px}
+  .hide-player{
+    flex:1 1 118px;min-width:0;display:flex;align-items:center;gap:6px;
+    background:linear-gradient(#ffffff,#eaf5ff);border:3px solid #bcd9f2;border-radius:999px;
+    padding:3px 10px 3px 4px;font-weight:900;font-size:13px;color:var(--ink);
+  }
+  .hide-player.seeker{border-color:#a86e04;background:linear-gradient(#fff8d6,#ffedb0)}
+  .hide-player.found{opacity:.72}
+  .hide-player .hp-chick{width:30px;height:30px;flex:none;display:inline-flex}
+  .hide-player .hp-chick svg{width:100%;height:100%}
+  .hide-player .hp-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hide-player .hp-role{flex:none}
+  .hide-player .hp-score{margin-left:auto;flex:none;color:var(--blue-d)}
+  #hideBoard{
+    display:block;position:relative;flex:1 1 auto;min-height:230px;height:auto;
+    padding:0;overflow:hidden;border-radius:22px;border:4px solid #1f6e4a;
+    background:
+      radial-gradient(circle at 86% 10%,#fff8d6 0 24px,rgba(255,248,214,.55) 38px,rgba(255,248,214,0) 62px),
+      radial-gradient(circle at 12% 16%,rgba(255,255,255,.95) 0 2px,transparent 3px),
+      radial-gradient(circle at 34% 9%,rgba(255,255,255,.9) 0 1.8px,transparent 2.8px),
+      radial-gradient(circle at 58% 15%,rgba(255,255,255,.9) 0 2px,transparent 3px),
+      radial-gradient(circle at 72% 7%,rgba(255,255,255,.85) 0 1.6px,transparent 2.6px),
+      linear-gradient(#274b8f 0%,#5db2f0 34%,#bdeffd 52%,#ffffff 53%,#dff3ff 72%,#ffffff 100%);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.65),0 8px 20px rgba(15,70,45,.28);
+  }
+  #hideBoard::before{
+    content:"🌲 🌲 🌲 🌲 🌲 🌲 🌲";position:absolute;left:-2%;right:-2%;top:35%;
+    font-size:clamp(42px,9dvh,76px);line-height:1;text-align:center;
+    letter-spacing:.18em;white-space:nowrap;opacity:.34;
+    filter:blur(1px) saturate(.85);pointer-events:none;
+  }
+  #hideBoard::after{
+    content:"";position:absolute;left:8%;right:8%;bottom:4%;height:17%;
+    border-radius:50%;background:radial-gradient(ellipse,rgba(159,208,245,.5),rgba(159,208,245,0) 70%);
+    pointer-events:none;
+  }
+  .hide-spot{
+    position:absolute;z-index:2;transform:translate(-50%,-50%);
+    width:clamp(68px,19%,112px);min-height:0;padding:2px;
+    background:transparent;border:0;border-radius:18px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    font-size:inherit;line-height:1;color:inherit;
+  }
+  .hide-spot .hide-emoji{
+    font-size:clamp(40px,9.5dvh,68px);line-height:1.02;
+    filter:drop-shadow(0 5px 4px rgba(23,63,95,.35));
+    transition:transform .15s ease;
+  }
+  .hide-spot small{
+    font-size:11.5px;font-weight:900;color:#14532d;font-family:"Fredoka",sans-serif;
+    background:rgba(255,255,255,.92);border:2.5px solid #7cc24a;border-radius:999px;
+    padding:1px 9px;box-shadow:0 2px 0 rgba(31,110,74,.4);white-space:nowrap;
+  }
+  .hide-spot:not(:disabled):hover .hide-emoji,
+  .hide-spot:not(:disabled):focus-visible .hide-emoji{transform:scale(1.13) rotate(-3deg)}
+  .hide-spot:disabled{cursor:default;opacity:1}
+  .hide-spot.checked{opacity:.5;filter:grayscale(.75)}
+  .hide-spot.checked::after{
+    content:"✕";position:absolute;top:2px;right:8px;z-index:3;
+    width:24px;height:24px;border-radius:50%;background:#e63946;color:#fff;
+    border:2.5px solid #fff;font-size:14px;font-weight:900;line-height:20px;text-align:center;
+    box-shadow:0 2px 5px rgba(23,63,95,.4);
+  }
+  .hide-spot.mine .hide-emoji{outline:4px dashed #ff5d8f;outline-offset:2px;border-radius:50%}
+  .hide-spot.mine small{border-color:#ff5d8f;color:#8f1440}
+  .hide-spot.found{background:radial-gradient(circle,rgba(255,217,59,.85),rgba(255,217,59,0) 72%)}
+  .hide-spot.found small{background:linear-gradient(#fff3b0,#ffd93b);border-color:#a86e04;color:#6b4a08}
+  .hide-found-chicks{display:flex;justify-content:center;align-items:flex-end;min-height:34px}
+  .hide-found-chicks .hide-chick{width:clamp(32px,7dvh,50px);max-width:50px;margin:0 -5px}
+  .hide-found-chicks .hide-chick svg{width:100%;height:auto;display:block;overflow:visible}
+  @media (max-width:640px){
+    #hideBoard{min-height:210px}
+    .hide-spot{width:clamp(58px,20%,88px)}
+    .hide-spot .hide-emoji{font-size:clamp(34px,8.5dvh,54px)}
+    .hide-spot small{font-size:10.5px;padding:0 7px}
+    .hide-player{flex-basis:calc(50% - 3px);font-size:12px;padding-right:8px}
+    .hide-player .hp-chick{width:26px;height:26px}
+  }
+  @media (max-height:560px){
+    #hideBoard{min-height:150px}
+    .hide-spot .hide-emoji{font-size:clamp(30px,11dvh,48px)}
+    .hide-spot small{display:block;font-size:10px;padding:0 6px}
+    #hidePlayers{margin-top:5px}
+    .hide-player{padding-top:1px;padding-bottom:1px}
+    .hide-player .hp-chick{width:24px;height:24px}
+  }
+
+  /* Teclado móvil: la escena conserva su tamaño y solo la
+     barra de chat sube por encima del teclado */
+  #dock{transition:transform .18s ease}
+  body.keyboard-open #dock{
+    transform:translateY(calc(-1 * var(--keyboard-shift,0px)));
+    position:relative;z-index:90;
+  }
+  body.keyboard-open #quickBar,
+  body.keyboard-open #stampToast{
+    transform:translateY(calc(-1 * var(--keyboard-shift,0px)));
+  }
+  @media (prefers-reduced-motion:reduce){#dock{transition:none}}
+  body.no-anim #dock{transition:none}
+
+  /* Petición de amistad: aviso claro con aceptar/rechazar,
+     sin bloquear el juego; también queda en la app Amigos */
+  #friendRequestToast{
+    position:fixed;right:14px;z-index:270;
+    bottom:calc(138px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(384px,calc(100vw - 28px));
+    display:none;gap:12px;padding:13px;
+    background:linear-gradient(#ffffff,#fff0f5);border:4px solid var(--pink);border-radius:24px;
+    box-shadow:0 18px 42px rgba(80,10,40,.42),0 5px 0 var(--pink-d);
+  }
+  #friendRequestToast.show{display:flex}
+  #friendRequestToast .fr-thumb{
+    width:64px;height:64px;flex:none;border-radius:50%;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;background:#ffe3ec;border:3px solid #f2a7c0;
+  }
+  #friendRequestToast .fr-thumb svg{width:56px;height:auto;display:block;overflow:visible}
+  #friendRequestToast .fr-main{flex:1;min-width:0}
+  #friendRequestToast .fr-title{font-family:"Fredoka",sans-serif;font-weight:800;color:var(--ink);font-size:18.5px;line-height:1.15}
+  #friendRequestToast .fr-sub{font-size:13px;font-weight:800;color:var(--muted);line-height:1.35;margin:3px 0 9px}
+  #friendRequestToast .fr-btns{display:flex;gap:7px;flex-wrap:wrap}
+  #friendRequestToast button{
+    border:3px solid var(--pink-d);border-radius:999px;padding:7px 13px;min-height:42px;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px;cursor:pointer;
+    background:#fff;color:var(--pink-d);
+  }
+  #friendRequestToast #friendAcceptBtn{background:linear-gradient(#ff8fab,#e6396b);color:#fff;box-shadow:0 3px 0 var(--pink-d)}
+  #friendRequestToast #friendLaterBtn{border-color:#bcd9f2;color:var(--blue-d)}
+  body.keyboard-open #friendRequestToast{transform:translateY(calc(-1 * var(--keyboard-shift,0px)))}
+  .friend-request-row{border-color:#f2a7c0;background:linear-gradient(#ffffff,#fff0f5)}
+  .friend-request-row .friend-btns{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:190px}
+  #cardFriendNote{font-size:13px;font-weight:900;color:#8f1440;line-height:1.35;margin:3px 0 0}
+  @media (max-width:560px){
+    #friendRequestToast{right:10px;left:10px;width:auto;bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #friendRequestToast .fr-thumb{width:54px;height:54px}
+    #friendRequestToast .fr-thumb svg{width:47px}
+    .friend-request-row .friend-btns{max-width:150px}
+  }
+
+  /* Escritorio: ventanas grandes y contenido que llena el
+     alto y el ancho, sin huecos vacíos arriba y abajo.
+     El PioMóvil y sus apps conservan su tamaño de teléfono. */
+  @media (min-width:900px) and (min-height:620px){
+    #help,#shop,.modal-wrap{padding:18px}
+    .modal-card{max-width:980px}
+    #shopCard,#petShop .modal-card,#nestShop .modal-card,
+    #profile .modal-card,#stamps .modal-card,#nestInventory .modal-card,
+    #islandMap .modal-card{max-width:1120px}
+    #shopCard,#petShop .modal-card,#nestShop .modal-card,
+    #islandMap .modal-card{height:min(calc(var(--vvh,100dvh)*0.94),920px);max-height:min(calc(var(--vvh,100dvh)*0.94),920px)}
+    #friends .modal-card{max-width:920px}
+    #helpCard,#news .modal-card{max-width:820px}
+    #playerCard .modal-card{max-width:660px}
+    #postcard .modal-card,#petCare .modal-card{max-width:640px}
+    .modal-body,#shopBody{padding:18px 20px 20px}
+    .in-phone .modal-card,#help.in-phone #helpCard{max-width:none}
+    .in-phone .modal-body{padding:12px 12px 16px}
+
+    #minigame .modal-card{
+      width:min(1180px,calc(100vw - 36px));max-width:1180px;
+      height:min(calc(var(--vvh,100dvh)*0.94),920px);max-height:min(calc(var(--vvh,100dvh)*0.94),920px);
+    }
+    #minigame .modal-body{padding:16px 18px 18px}
+    #minigame .modal-body>div{height:100%;justify-content:stretch}
+    #minigame .modal-body>div>*:first-child{margin-top:0}
+    #minigame .mg-record{margin-bottom:0}
+    #minigame .mg-status{font-size:20px;min-height:48px}
+    #minigame .big-btn{min-height:56px;font-size:20px}
+    #minigame .mg-alt-btn{min-height:50px;font-size:17px}
+    #minigame .mg-lobby{max-width:none;width:100%}
+    #minigame .big-btn,#minigame .mg-alt-btn{max-width:none;width:100%}
+
+    /* Pesca, maíz y trineo: escena a todo lo ancho y
+       controles en una barra inferior aprovechada */
+    #minigame #fishView,#minigame #catchView,#minigame #sledView{
+      display:grid;column-gap:18px;row-gap:10px;align-content:stretch;
+      grid-template-columns:minmax(0,1fr) minmax(300px,380px);
+      grid-template-areas:"scene scene" "status btn" "record record";
+      grid-template-rows:minmax(0,1fr) auto auto;
+    }
+    #fishScene{grid-area:scene}
+    #catchScene{grid-area:scene}
+    #sledScene{grid-area:scene}
+    #fishStatus,#catchStatus,#sledStatus{
+      grid-area:status;text-align:left;justify-content:flex-start;min-height:0;
+    }
+    #fishBtn,#catchBtn,#sledBtn{grid-area:btn;align-self:center}
+    #fishRecord,#catchRecord,#sledRecord{grid-area:record;text-align:left;margin-top:0}
+    #fishScene,#catchScene,#sledScene{
+      width:100%;max-width:none;height:100%;min-height:0;flex:none;margin:0;
+    }
+    #fishScene::before{
+      content:"🌲 🌲 🌲 🌲 🌲 🌲 🌲 🌲";position:absolute;left:0;right:0;top:37%;
+      font-size:64px;line-height:1;text-align:center;letter-spacing:.35em;
+      white-space:nowrap;opacity:.28;filter:blur(1px) saturate(.85);pointer-events:none;
+    }
+    #fishScene .sun{width:72px;height:72px;top:18px;right:26px}
+    #fishScene .cloud{width:118px;height:58px;left:24%}
+    #fishScene .reeds{width:82px;height:96px;right:22px}
+    #fishScene .dock{width:24%;bottom:88px;height:22px}
+    #fishChick{left:11%;bottom:102px;width:132px}
+    #rod{left:calc(11% + 86px);bottom:188px;width:210px}
+    #line{left:calc(11% + 282px);bottom:126px}
+    #bobber{left:calc(11% + 272px);bottom:114px;width:24px;height:24px}
+    #ripple{left:calc(11% + 284px);bottom:106px}
+    #fishJump{left:calc(11% + 238px);bottom:114px;width:96px}
+    #catchChick{width:118px}
+    #catchBasket{width:82px}
+    .catch-move-btn{width:60px;height:60px;font-size:29px}
+    #sledChick{width:124px}
+    .sled-item{font-size:54px}
+    .sled-move-btn{width:64px;height:64px;font-size:31px}
+
+    /* Carrera, Memoria, Baile y Escondite: juego a la
+       izquierda a todo el alto y mandos a la derecha */
+    #minigame #memoryView,#minigame #raceView,
+    #minigame #danceView,#minigame #hideView{
+      display:grid;column-gap:20px;row-gap:10px;align-content:stretch;
+      grid-template-columns:minmax(0,1.45fr) minmax(320px,.85fr);
+    }
+    #minigame #memoryView{
+      grid-template-areas:"board status" "board lobby" "board btn" "board alt" "board record";
+      grid-template-rows:1fr auto auto auto auto;
+    }
+    #minigame #raceView{
+      grid-template-areas:"track status" "track lobby" "track podium" "track run" "track alt" "track record";
+      grid-template-rows:1fr auto auto auto auto auto;
+    }
+    #minigame #danceView{
+      grid-template-areas:"scene status" "scene lobby" "scene pad" "scene btn" "scene alt" "scene record";
+      grid-template-rows:1fr auto auto auto auto auto;
+    }
+    #minigame #hideView{
+      grid-template-areas:"board players" "board status" "board lobby" "board btn" "board alt" "board record";
+      grid-template-rows:auto 1fr auto auto auto auto;
+    }
+    #memoryStatus,#raceStatus,#danceStatus,#hideStatus{align-self:center}
+    #minigame .mg-lobby{align-self:stretch}
+    #minigame #memoryGrid,#minigame #raceTrack,
+    #minigame #danceScene,#minigame #hideBoard{
+      grid-row:1/-1;align-self:stretch;width:100%;height:100%;max-height:none;margin:0;
+    }
+    #memoryGrid{max-width:none;gap:14px}
+    .mem-card .mem-face{font-size:46px}
+    #raceTrack{display:flex;flex-direction:column;justify-content:stretch;padding:16px 44px 16px 12px}
+    #lanes{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+    #raceView .lane{
+      flex:1 1 0;height:auto;min-height:74px;
+      background:
+        radial-gradient(circle at 18% 72%,rgba(159,208,245,.5) 0 5px,transparent 6px),
+        radial-gradient(circle at 46% 30%,rgba(159,208,245,.45) 0 4px,transparent 5px),
+        radial-gradient(circle at 74% 68%,rgba(159,208,245,.5) 0 5px,transparent 6px),
+        linear-gradient(90deg,rgba(189,239,255,.55),rgba(255,255,255,.15));
+    }
+    #raceView .lane:nth-child(even){background-color:rgba(234,245,255,.75)}
+    #raceView .lane .runner{width:clamp(72px,12dvh,104px);top:50%;transform:translateY(-50%)}
+    #raceView .lane .runner-name{font-size:13px;top:-8px}
+    #podium{margin-top:0}
+    #danceScene{max-width:none}
+    .dance-top{min-height:96px}
+    .dance-chick{width:68px}
+    .dance-name{font-size:15px}
+    .dance-score{font-size:18px;min-width:70px}
+    .dance-target,.dance-note{width:60px;height:60px;font-size:33px;border-radius:17px}
+    #dancePad{grid-area:pad;max-width:none;width:100%;margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .dance-pad-btn{min-height:clamp(76px,13dvh,118px);font-size:34px}
+    #hidePlayers{grid-area:players;margin-top:0}
+    .hide-player{flex-basis:calc(50% - 3px)}
+    #hideStatus{grid-area:status}
+    #hideLobby{grid-area:lobby}
+    #hideBtn{grid-area:btn}
+    #hideBotBtn{grid-area:alt}
+    #hideRecord{grid-area:record}
+    #memoryRecord,#raceRecord,#danceRecord,#hideRecord{
+      align-self:end;text-align:left;
+    }
+    #memoryStatus,#raceStatus,#danceStatus,#hideStatus{
+      text-align:left;justify-content:flex-start;
+    }
+  }
+  /* Escritorio bajo: la misma idea, un punto más compacta */
+  @media (min-width:900px) and (min-height:620px) and (max-height:760px){
+    #minigame .modal-body{padding:12px 14px 14px}
+    #minigame .mg-status{font-size:17.5px;min-height:40px}
+    #minigame .big-btn{min-height:50px;font-size:18px}
+    #minigame .mg-alt-btn{min-height:45px;font-size:16px}
+    .dance-top{min-height:76px}
+    .dance-chick{width:54px}
+    .dance-pad-btn{min-height:54px}
+    #raceView .lane{min-height:58px}
+  }
+

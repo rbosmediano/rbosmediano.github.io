@@ -1,0 +1,539 @@
+/* Pio Island · paneles, minijuegos, sellos y mision del dia
+   Orden de carga = orden de los <link> en index.html (la cascada
+   historica se conserva tal cual: no reordenar sin revisar). */
+  /* ---------- Paneles: ayuda, tienda, perfil y minijuegos ---------- */
+  #help,#shop,.modal-wrap{position:fixed;inset:0;z-index:120;background:rgba(15,55,95,.55);display:none;align-items:center;justify-content:center;padding:12px}
+  #help{z-index:110;padding:16px}
+  .modal-wrap{z-index:125}
+  #help.show,#shop.show,.modal-wrap.show{display:flex}
+  #helpCard,#shopCard,.modal-card{
+    background:linear-gradient(#ffffff,#eef7ff);border:5px solid var(--blue);border-radius:28px;
+    max-width:640px;width:100%;max-height:calc(var(--vvh,100dvh)*0.94);overflow-y:auto;
+    box-shadow:0 20px 48px rgba(10,45,80,.45),0 6px 0 var(--blue-d);
+  }
+  #shopCard{max-width:720px;border-color:var(--pink);box-shadow:0 20px 48px rgba(80,10,40,.4),0 6px 0 var(--pink-d)}
+  #helpCard{max-width:500px;padding:20px 24px;max-height:calc(var(--vvh,100dvh)*0.88)}
+  #helpCard h2{font-family:"Fredoka",sans-serif;color:var(--blue-d);margin:0 0 8px;font-size:26px}
+  #helpCard p,#helpCard li{font-size:14.5px;line-height:1.55;color:var(--text);font-weight:600}
+  #helpCard ul{padding-left:20px;margin:6px 0}
+  #closeHelp{
+    margin-top:12px;width:100%;border:3.5px solid var(--green-d);background:linear-gradient(#7ed957,#4caf2e);color:#fff;
+    border-radius:999px;padding:12px;font-family:"Fredoka",sans-serif;font-weight:800;font-size:19px;min-height:54px;
+    box-shadow:0 4px 0 var(--green-d),inset 0 2px 0 rgba(255,255,255,.55);text-shadow:0 1px 2px rgba(0,0,0,.25);
+  }
+  #shopHead,.modal-head{
+    position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;
+    background:linear-gradient(#2b84d8,#1b6ac9);border-bottom:4px solid var(--blue-d);padding:11px 15px;
+  }
+  #shopHead{background:linear-gradient(#ff7aa2,#e6396b);border-bottom-color:var(--pink-d);flex-wrap:wrap}
+  #shopHead h2,.modal-head h2{
+    font-family:"Fredoka",sans-serif;color:#fff;margin:0;font-size:clamp(20px,5.6vw,26px);line-height:1;
+    min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 3px rgba(0,0,0,.3);
+  }
+  #shopBalance,.modal-balance{
+    margin-left:auto;background:#fff;border:3px solid var(--yellow-d);border-radius:999px;padding:5px 15px;
+    font-weight:900;font-size:17px;color:#6b4a08;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.22);
+  }
+  #closeShop,.modal-close{
+    border:3px solid var(--blue-d);background:linear-gradient(#ff8a8a,#e63946);color:#fff;border-radius:50%;
+    width:42px;height:42px;font-size:18px;font-weight:900;line-height:1;flex:none;
+    box-shadow:0 3px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.5);
+  }
+  #closeShop{border-color:var(--pink-d)}
+  /* Botón «← Volver» de las apps del PioMóvil: a la izquierda del
+     título, regresa a la pantalla de apps sin salir a la sala.
+     En móvil se queda solo la flecha, en círculo como la ✕, para
+     que la cabecera no se apriete ni crezca de alto. */
+  .modal-back{
+    border:3px solid var(--blue-d);background:linear-gradient(#ffffff,#dcefff);color:var(--blue-d);
+    border-radius:999px;min-height:42px;padding:6px 15px 6px 12px;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:15.5px;line-height:1;white-space:nowrap;
+    box-shadow:0 3px 0 rgba(0,0,0,.3),inset 0 2px 0 #fff;
+  }
+  .modal-back:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+  .modal-back:focus-visible{outline:3px solid #ffd93b;outline-offset:2px}
+  @media (max-width:640px){
+    .modal-back{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:19px}
+    .modal-back .back-label{display:none}
+  }
+  .modal-body,#shopBody{padding:15px}
+  #profileTop{
+    display:flex;gap:14px;align-items:center;background:linear-gradient(#eaf5ff,#ffffff);
+    border:3.5px solid #9fd0f5;border-radius:22px;padding:12px 15px;
+  }
+  #shopPreview{position:relative;width:108px;flex:none}
+  #profilePreview{position:relative;width:136px;flex:none}
+  #shopPreview svg,#profilePreview svg{width:100%;height:auto;display:block;overflow:visible}
+  #shopPreview.pop svg,#profilePreview.pop svg{animation:shopPop .55s ease}
+  @keyframes shopPop{0%{transform:scale(1)}35%{transform:scale(1.14) rotate(-3deg)}65%{transform:scale(1.05) rotate(2deg)}100%{transform:scale(1)}}
+  .shop-burst{position:absolute;left:50%;top:18%;font-size:20px;pointer-events:none;z-index:3}
+  #shopPreviewInfo,#profileInfo{min-width:0;flex:1}
+  #shopPreviewInfo .who{font-family:"Fredoka",sans-serif;font-weight:700;font-size:20px;color:var(--blue-d);line-height:1.15}
+  #shopWearing{font-size:13.5px;font-weight:800;color:var(--muted);margin:2px 0 8px;line-height:1.4}
+  .wardrobe-btn{
+    border:3px solid #9fd0f5;background:linear-gradient(#ffffff,#eaf5ff);border-radius:999px;padding:7px 14px;min-height:42px;
+    font-family:"Fredoka",sans-serif;font-weight:700;color:var(--blue-d);font-size:14.5px;margin:0 6px 6px 0;
+    box-shadow:0 3px 0 #9fd0f5;
+  }
+  .wardrobe-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #9fd0f5}
+  .wardrobe-btn:disabled{opacity:.45;cursor:default}
+  #shopHint{font-size:13px;font-weight:700;color:var(--muted);margin:11px 2px 0;line-height:1.45}
+  #shopMsg,#profileMsg{
+    display:none;margin-top:11px;background:#e9f9e4;border:3px solid #7cc24a;color:#2c5a1e;border-radius:16px;
+    padding:10px 14px;font-weight:900;font-size:14.5px;text-align:center;
+  }
+  #shopMsg.show,#profileMsg.show{display:block}
+  #shopMsg.warn{background:#fff0e0;border-color:#f0a202;color:#7a4d00}
+  #shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px;margin-top:15px}
+  .profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px}
+  .shop-item{
+    background:#fff;border:3.5px solid #bcd9f2;border-radius:20px;padding:11px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;box-shadow:0 4px 0 rgba(23,63,95,.14);
+  }
+  .shop-item.equipped{border-color:#2fae4e;background:#f2fbf0}
+  .shop-item .thumb{
+    width:92px;height:92px;border-radius:50%;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;
+    background:linear-gradient(#aee9fd 60%,#ffffff 60.5%);border:3px solid #bcd9f2;align-items:center;
+  }
+  .shop-item .thumb svg{width:82px;height:auto;display:block;overflow:visible}
+  /* Plumas: cada tarjeta enseña el pollito entero con ese
+     color y la ropa puesta, para probarlo de un vistazo */
+  .shop-item .thumb.chick-thumb{width:104px;height:104px;border-radius:26px}
+  .shop-item .thumb.chick-thumb svg{width:76px}
+  .shop-item .iname{font-family:"Fredoka",sans-serif;font-weight:700;color:var(--ink);font-size:16.5px;line-height:1.15;margin-top:8px}
+  .shop-item .iblurb{font-size:12px;font-weight:700;color:var(--muted);line-height:1.3;margin:2px 0 6px;flex:1}
+  .shop-item .iprice{font-weight:900;color:#b97a08;font-size:15.5px;margin-bottom:8px}
+  .buy-btn{
+    width:100%;border:3px solid #a86e04;background:linear-gradient(#ffd93b,#ffb52e);color:#6b4a08;border-radius:999px;padding:9px 6px;
+    min-height:45px;font-family:"Fredoka",sans-serif;font-weight:700;font-size:15.5px;line-height:1.15;
+    box-shadow:0 3px 0 #a86e04,inset 0 2px 0 rgba(255,255,255,.65);
+  }
+  .buy-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a86e04}
+  .buy-btn.owned{border-color:var(--green-d);background:linear-gradient(#7ed957,#4caf2e);color:#fff;box-shadow:0 3px 0 var(--green-d)}
+  .buy-btn.equipped{border-color:#2fae4e;background:#e9f9e4;color:#2c5a1e;cursor:default;box-shadow:none}
+  .buy-btn.cant{border-color:#c8d8e4;background:#eef4f9;color:#8aa5b8;box-shadow:none}
+  .shop-item.denied{animation:shopShake .4s ease}
+  @keyframes shopShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+
+  /* Perfil: tarjeta de jugador */
+  #profile .modal-card{border-color:#f28c28;box-shadow:0 20px 48px rgba(80,45,5,.4),0 6px 0 #b95d08}
+  #profile .modal-head{background:linear-gradient(#ffa94d,#f28c28);border-bottom-color:#b95d08}
+  #profileNameRow{display:flex;gap:6px;flex-wrap:wrap}
+  #profileName{
+    flex:1;min-width:110px;border:3.5px solid #9fd0f5;border-radius:14px;padding:8px 13px;font-size:16px;
+    font-weight:800;color:#173f5f;background:#fff;min-height:46px;
+  }
+  #saveNameBtn{
+    border:3px solid #a86e04;background:linear-gradient(#ffd93b,#ffb52e);color:#6b4a08;border-radius:14px;padding:8px 16px;min-height:46px;
+    font-family:"Fredoka",sans-serif;font-weight:700;font-size:15.5px;box-shadow:0 3px 0 #a86e04;
+  }
+  
+  
+  
+  
+  
+  .slot-title{font-family:"Fredoka",sans-serif;font-weight:700;color:var(--blue-d);font-size:20px;margin:19px 0 2px}
+  .slot-note{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 9px}
+  .item-tag{font-size:11px;font-weight:900;border-radius:999px;padding:2px 10px;margin-top:5px;background:#eaf5ff;color:var(--blue-d);border:2px solid #bcd9f2}
+  .item-tag.shop{background:#ffe3ec;color:#8f1440;border-color:#f2a7c0}
+  #profile .buy-btn.equipped{cursor:pointer}
+
+  /* Tarjeta de jugador (tocar a otro pollito) */
+  #playerCard .modal-card{max-width:470px;border-color:#2b84d8}
+  #cardTop{display:flex;gap:15px;align-items:center;background:linear-gradient(#eaf5ff,#ffffff);
+    border:3.5px solid #9fd0f5;border-radius:22px;padding:13px 16px}
+  #cardPreview{width:128px;flex:none}
+  #cardPreview svg{width:100%;height:auto;display:block;overflow:visible}
+  #cardName{font-family:"Fredoka",sans-serif;font-weight:800;font-size:27px;color:var(--blue-d);line-height:1.1;overflow-wrap:break-word}
+  #cardKind{font-size:13.5px;font-weight:900;color:var(--muted);margin:3px 0 0}
+  #cardWearing{font-size:14px;font-weight:800;color:var(--text);margin:7px 0 0;line-height:1.45}
+  
+  #cardMuteNote{font-size:13.5px;font-weight:800;color:var(--muted);margin:7px 0 0;line-height:1.45}
+  #cardMuteNote:empty{display:none}
+  #playerCard .modal-close{margin-left:auto}
+  @media (max-width:420px){#cardPreview{width:102px}#cardName{font-size:23px}}
+
+  /* ---------- Minijuegos ---------- */
+  .game-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .game-card{background:#fff;border:3.5px solid #bcd9f2;border-radius:22px;padding:17px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;box-shadow:0 4px 0 rgba(23,63,95,.14)}
+  .game-card .g-emo{line-height:1}
+  .game-card .g-emo .ico{width:62px;height:62px}
+  .game-card h3{font-family:"Fredoka",sans-serif;color:var(--ink);margin:7px 0 4px;font-size:21px;line-height:1.15}
+  .game-card p{font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.45;margin:0 0 9px;flex:1}
+  .game-card .g-record{font-size:13px;font-weight:900;color:var(--blue-d);background:#eaf5ff;border:2.5px solid #bcd9f2;border-radius:999px;padding:4px 13px;margin-bottom:11px}
+  .big-btn{
+    width:100%;border:3.5px solid #a86e04;background:linear-gradient(#ffd93b,#ffb52e);color:#6b4a08;border-radius:999px;
+    padding:13px 10px;min-height:58px;font-family:"Fredoka",sans-serif;font-weight:800;font-size:20px;line-height:1.15;
+    box-shadow:0 5px 0 #a86e04,inset 0 2px 0 rgba(255,255,255,.65);touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  }
+  .big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a86e04}
+  .big-btn.blue{border-color:var(--blue-d);background:linear-gradient(#5db2f0,#2b84d8);color:#fff;box-shadow:0 5px 0 var(--blue-d),inset 0 2px 0 rgba(255,255,255,.55);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .big-btn.mute{border-color:#8a2b3d;background:linear-gradient(#ff8fab,#e6396b);color:#fff;box-shadow:0 5px 0 #8a2b3d,inset 0 2px 0 rgba(255,255,255,.55);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .big-btn.mute:active{box-shadow:0 2px 0 #8a2b3d}
+  .big-btn.mute.on{border-color:var(--green-d);background:linear-gradient(#7ed957,#4caf2e);box-shadow:0 5px 0 var(--green-d),inset 0 2px 0 rgba(255,255,255,.55)}
+  .big-btn.mute.on:active{box-shadow:0 2px 0 var(--green-d)}
+  .big-btn.bite{border-color:var(--green-d);background:linear-gradient(#7ed957,#4caf2e);color:#fff;box-shadow:0 5px 0 var(--green-d);animation:bitePulse .28s ease-in-out infinite alternate}
+  @keyframes bitePulse{from{transform:scale(1)}to{transform:scale(1.045)}}
+  .mg-status{font-family:"Fredoka",sans-serif;font-weight:700;font-size:20.5px;color:var(--ink);text-align:center;min-height:56px;display:flex;align-items:center;justify-content:center;line-height:1.25;padding:4px 6px}
+  .mg-record{text-align:center;font-size:13.5px;font-weight:900;color:var(--muted);margin:11px 0 0;line-height:1.5}
+  /* Pesca en el estanque helado */
+  #fishScene{
+    position:relative;height:clamp(242px,40vh,330px);max-width:580px;margin:0 auto;border-radius:22px;overflow:hidden;border:4px solid var(--blue);
+    background:linear-gradient(#8fd8f2 0 40%,#ffffff 40.5%,#dff3ff 52%,#9fd8f2 52.5%,#5fb6e6 100%);
+    cursor:pointer;touch-action:manipulation;
+  }
+  #fishScene .sun{position:absolute;top:12px;right:18px;width:54px;height:54px}
+  #fishScene .cloud{position:absolute;top:14px;left:120px;width:84px;height:42px;opacity:.96}
+  #fishScene .reeds{position:absolute;bottom:24px;right:10px;width:60px;height:70px}
+  #fishScene .dock{position:absolute;left:0;bottom:64px;width:118px;height:17px;background:repeating-linear-gradient(90deg,#b07a42 0 22px,#8a5a2b 22px 26px);border:3px solid #6e4a22;border-left:0;border-radius:0 9px 9px 0;box-shadow:0 4px 0 rgba(78,50,16,.35)}
+  #fishScene .dock::after{content:"";position:absolute;left:14px;top:17px;width:13px;height:56px;background:#7a4d1e;border-radius:0 0 6px 6px}
+  #fishChick{position:absolute;left:8px;bottom:76px;width:100px;z-index:3}
+  #fishChick svg{width:100%;height:auto;display:block;overflow:visible}
+  #rod{position:absolute;left:72px;bottom:142px;width:152px;height:6px;background:#7a4d1e;border-radius:99px;transform-origin:0 50%;transform:rotate(-16deg);z-index:2;box-shadow:0 2px 3px rgba(0,0,0,.25)}
+  #line{position:absolute;left:216px;bottom:112px;width:2.5px;height:0;background:rgba(255,255,255,.95);z-index:2;transition:height .45s ease;border-radius:2px}
+  #bobber{
+    position:absolute;left:207px;bottom:102px;width:20px;height:20px;z-index:3;opacity:0;transform:translateY(-34px);
+    border:3px solid var(--ink);border-radius:50%;background:linear-gradient(#e63946 0 50%,#ffffff 50% 100%);
+    box-shadow:0 3px 6px rgba(23,63,95,.35);
+  }
+  #bobber.in{opacity:1;transform:translateY(0);transition:all .45s ease;animation:bobFloat 1.6s ease-in-out infinite}
+  #bobber.biting{animation:bobBite .16s ease-in-out infinite alternate}
+  @keyframes bobFloat{0%,100%{margin-bottom:0}50%{margin-bottom:5px}}
+  @keyframes bobBite{from{margin-bottom:-7px}to{margin-bottom:3px}}
+  #fishJump{position:absolute;left:182px;bottom:102px;width:74px;z-index:4;opacity:0;pointer-events:none}
+  #fishJump svg{width:100%;height:auto;aspect-ratio:4/3;display:block;overflow:visible}
+  .splash{position:absolute;z-index:4;font-size:20px;pointer-events:none;transform:translate(-50%,-50%)}
+  .ripple{position:absolute;left:217px;bottom:94px;width:14px;height:7px;border:3px solid rgba(255,255,255,.9);border-radius:50%;transform:translateX(-50%);opacity:0;pointer-events:none}
+  .ripple.go{animation:rippleGo 1.1s ease-out infinite}
+  @keyframes rippleGo{0%{width:14px;opacity:.9}100%{width:78px;height:17px;opacity:0}}
+  /* Carrera sobre la nieve */
+  #raceTrack{
+    background:linear-gradient(#ffffff,#dff3ff);border:4px solid var(--blue);border-radius:22px;
+    padding:12px 36px 12px 8px;position:relative;overflow:hidden;
+  }
+  .lane{position:relative;height:66px;border-bottom:4px dashed #9fd0f5}
+  .lane:last-child{border-bottom:0}
+  .lane .runner{position:absolute;top:2px;left:0;width:56px;transform:translateX(0);will-change:left}
+  .lane .runner svg{width:100%;height:auto;display:block;overflow:visible}
+  .lane .runner-name{
+    position:absolute;top:-3px;left:0;white-space:nowrap;z-index:2;
+    background:rgba(23,63,95,.75);color:#fff;font-size:11.5px;font-weight:900;border-radius:999px;padding:1px 9px;
+  }
+  .lane.me-lane .runner-name{background:var(--blue)}
+  .lane .runner.tapping svg{animation:runBob .18s ease-in-out}
+  @keyframes runBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-6deg)}}
+  #finishLine{position:absolute;top:0;bottom:0;right:27px;width:17px;background:repeating-conic-gradient(#274b63 0 25%,#fff 0 50%) 0 0/17px 17px;border-left:3px solid var(--ink);border-right:3px solid var(--ink)}
+  #countdown{
+    position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:100px;color:#fff;
+    text-shadow:3px 0 0 var(--blue-d),-3px 0 0 var(--blue-d),0 3px 0 var(--blue-d),0 -3px 0 var(--blue-d),0 8px 0 rgba(15,77,138,.55);
+    background:rgba(43,132,216,.28);
+  }
+  #countdown.show{display:flex}
+  #podium{display:none;margin-top:13px;background:linear-gradient(#fff8e6,#ffffff);border:3.5px solid var(--yellow);border-radius:22px;padding:13px 17px}
+  #podium.show{display:block}
+  #podium h3{font-family:"Fredoka",sans-serif;color:#8a5a08;margin:0 0 6px;text-align:center;font-size:22px}
+  #podium ol{margin:0;padding-left:8px;list-style:none}
+  #podium li{display:flex;gap:8px;align-items:center;font-weight:900;color:var(--text);padding:4px 2px;font-size:15.5px}
+  #podium li.me-row{color:var(--blue-d)}
+  #podium .medal{font-size:21px;width:30px;text-align:center;flex:none}
+  #podium .prize{margin-left:auto;color:#b97a08;white-space:nowrap}
+  /* Atrapa el maíz: lluvia de maíces en el Parque */
+  #catchScene{
+    position:relative;height:clamp(280px,44vh,380px);max-width:580px;margin:0 auto;
+    border-radius:22px;overflow:hidden;border:4px solid var(--blue);touch-action:none;
+    cursor:ew-resize;user-select:none;-webkit-user-select:none;
+    background:linear-gradient(#8fd8f2 0 58%,#b8e6a3 58.5%,#7ed957 78%,#4caf2e 100%);
+  }
+  #catchScene:focus-visible{outline:3px solid #ffd93b;outline-offset:2px}
+  #catchScene .sun{position:absolute;top:12px;left:18px;width:52px;height:52px}
+  #catchScene .cloud{position:absolute;top:16px;right:26px;width:84px;height:42px;opacity:.95}
+  #catchChick{position:absolute;left:0;bottom:8px;width:92px;z-index:3;pointer-events:none;will-change:transform}
+  #catchChick::before{content:"";position:absolute;left:50%;bottom:-4px;width:96px;height:20px;
+    transform:translateX(-50%);border-radius:50%;background:rgba(23,63,95,.22);z-index:0}
+  #catchChickArt{position:relative;z-index:1;transition:transform .12s ease}
+  #catchChickArt.face-left{transform:scaleX(-1)}
+  #catchChick.moving #catchChickArt{animation:catchWaddle .28s ease-in-out infinite}
+  #catchChick.moving #catchChickArt.face-left{animation:catchWaddleLeft .28s ease-in-out infinite}
+  @keyframes catchWaddle{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-4px)}}
+  @keyframes catchWaddleLeft{0%,100%{transform:scaleX(-1) rotate(-5deg) translateY(0)}50%{transform:scaleX(-1) rotate(5deg) translateY(-4px)}}
+  #catchChickArt svg{width:100%;height:auto;display:block;overflow:visible}
+  #catchBasket{position:absolute;left:50%;bottom:-3px;width:64px;z-index:2;transform:translateX(-50%)}
+  #catchBasket svg{width:100%;height:auto;display:block;overflow:visible}
+  .catch-move-btn{
+    position:absolute;bottom:12px;z-index:7;width:52px;height:52px;border-radius:50%;
+    border:3.5px solid var(--blue-d);background:rgba(255,255,255,.92);color:var(--blue-d);
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:25px;line-height:1;
+    box-shadow:0 4px 0 var(--blue-d),inset 0 2px 0 #fff;touch-action:none;
+  }
+  .catch-move-btn:active,.catch-move-btn.on{background:linear-gradient(#ffd93b,#ffb52e);color:#6b4a08;transform:translateY(2px);box-shadow:0 2px 0 var(--blue-d)}
+  #catchLeftBtn{left:12px}
+  #catchRightBtn{right:12px}
+  @media (prefers-reduced-motion:reduce){
+    #catchChick.moving #catchChickArt,#catchChick.moving #catchChickArt.face-left{animation:none}
+  }
+  #catchTimer{
+    position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;
+    width:min(300px,52%);height:17px;border:3px solid var(--blue-d);border-radius:999px;
+    background:rgba(255,255,255,.85);overflow:hidden;
+  }
+  #catchTimerFill{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(#ffd93b,#f5a623)}
+  .falling-corn{
+    position:absolute;left:0;top:0;z-index:4;width:58px;height:58px;padding:0;
+    display:grid;place-items:center;pointer-events:none;
+    background:none;border:0;box-shadow:none;font-size:42px;line-height:1;
+    filter:drop-shadow(0 4px 4px rgba(23,63,95,.35));will-change:transform;
+  }
+  .falling-corn.golden{font-size:50px;filter:drop-shadow(0 0 9px rgba(255,201,20,.95)) saturate(1.5)}
+  .catch-pop{
+    position:absolute;z-index:6;pointer-events:none;font-family:"Fredoka",sans-serif;
+    font-weight:800;font-size:21px;color:#8a5a08;text-shadow:0 2px 0 #fff,0 0 8px #fff;
+    transform:translate(-50%,-50%);
+  }
+  /* Memoria de la isla: parejas en la Cafetería */
+  #memoryGrid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:11px;
+    max-width:520px;margin:0 auto;
+  }
+  .mem-card{
+    aspect-ratio:3/4;border-radius:18px;padding:0;position:relative;
+    border:3.5px solid var(--blue-d);cursor:pointer;touch-action:manipulation;
+    background:repeating-linear-gradient(45deg,#5db2f0 0 12px,#2b84d8 12px 24px);
+    box-shadow:0 4px 0 var(--blue-d),inset 0 0 0 4px rgba(255,255,255,.45);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .16s ease;
+  }
+  .mem-card .mem-face{font-size:34px;line-height:1;filter:drop-shadow(0 2px 2px rgba(10,50,90,.4))}
+  .mem-card.up,.mem-card.done{background:linear-gradient(#ffffff,#eaf5ff);transform:rotateY(0)}
+  .mem-card.up .ico,.mem-card.done .ico{width:56%;height:auto;max-height:72%}
+  .mem-card.done{border-color:var(--green-d);background:linear-gradient(#f4fbee,#dff5cf);box-shadow:0 4px 0 var(--green-d);cursor:default}
+  .mem-card:active{transform:scale(.94)}
+  .mem-card:focus-visible{outline:3px solid #ffd93b;outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){
+    .mem-card{transition:none}
+  }
+  /* Memoria que cabe entera, sin scroll: el tablero se dimensiona
+     con el alto de la pantalla (en 4×3 con cartas 3/4 el tablero
+     es casi cuadrado, así que su ancho manda en su alto) dejando
+     sitio a cabecera, estado, botón y récord; el cuerpo de la
+     ventana deja de desplazar mientras se juega a la memoria.
+     En horizontal bajo pasa a 6×2 con cartas apaisadas. */
+  #minigame.memory-open .modal-body{overflow:hidden}
+  #memoryView{
+    display:flex;flex-direction:column;justify-content:center;
+    height:100%;min-height:0;
+  }
+  #memoryGrid{
+    gap:clamp(7px,2.5vw,11px);
+    width:min(520px,100%,calc(var(--vvh,100dvh) - var(--bottom-padding,0px) - 288px));
+  }
+  .mem-card .mem-face{font-size:clamp(24px,9vw,34px)}
+  #memoryStatus{min-height:50px;font-size:clamp(17px,4.6vw,20.5px)}
+  #memoryBtn{display:block;max-width:560px;margin-inline:auto;min-height:54px}
+  #memoryRecord{margin-top:8px}
+  @media (orientation:landscape) and (max-height:560px){
+    #memoryGrid{
+      grid-template-columns:repeat(6,1fr);gap:9px;
+      width:min(660px,100%,calc(400dvh - 880px));
+    }
+    .mem-card{aspect-ratio:4/3;border-radius:14px}
+    .mem-card .mem-face{font-size:26px}
+    #memoryStatus{min-height:36px;font-size:17px;padding:2px 6px}
+    #memoryBtn{min-height:48px;padding:8px 10px;font-size:18px}
+    #memoryRecord{margin-top:5px;font-size:12.5px}
+  }
+
+  /* ---------- Sellos y misión del día ---------- */
+  
+  
+  /* Indicador discreto: recompensa de la misión lista para reclamar */
+  #menuBadge{
+    display:none;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 4px;
+    background:#e63946;border:2.5px solid #fff;border-radius:999px;font-size:12px;line-height:1;
+    box-shadow:0 2px 5px rgba(120,10,30,.45);
+  }
+  #menuBadge.show{display:inline-flex;animation:badgePulse 1.1s ease-in-out infinite alternate}
+  @keyframes badgePulse{from{transform:scale(1)}to{transform:scale(1.14)}}
+  #stamps .modal-card{max-width:780px;border-color:#9b72cf;box-shadow:0 20px 48px rgba(70,40,120,.45),0 6px 0 #6d4fa1}
+  #stamps .modal-head{background:linear-gradient(#b388e6,#9b72cf);border-bottom-color:#6d4fa1}
+  #stamps .modal-close{border-color:#6d4fa1}
+  .mission-card{
+    background:linear-gradient(#fff8e6,#ffffff);border:3.5px solid var(--yellow);border-radius:22px;
+    padding:15px 17px;box-shadow:0 4px 0 rgba(168,110,4,.22);
+  }
+  .mission-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .mission-top .m-ico{width:44px;height:44px;flex:none}
+  .mission-top h3{font-family:"Fredoka",sans-serif;color:#8a5a08;margin:0;font-size:22px;line-height:1.1}
+  .mission-date{font-size:12.5px;font-weight:900;color:var(--muted)}
+  .mission-reward{
+    margin-left:auto;background:#fff;border:3px solid var(--yellow-d);border-radius:999px;
+    padding:4px 13px;font-weight:900;color:#6b4a08;white-space:nowrap;box-shadow:0 3px 0 rgba(168,110,4,.3);
+  }
+  .mission-text{font-size:16.5px;font-weight:800;color:var(--text);margin:9px 0 4px;line-height:1.4}
+  .progress-track{
+    height:20px;background:#e3eef7;border:3px solid #bcd9f2;border-radius:999px;overflow:hidden;margin:8px 0 6px;
+  }
+  .progress-fill{
+    height:100%;width:0;border-radius:999px;background:linear-gradient(#7ed957,#4caf2e);
+    transition:width .55s ease;
+  }
+  .mission-card .progress-fill{background:linear-gradient(#ffd93b,#f5a623)}
+  .progress-label{font-size:13.5px;font-weight:900;color:var(--muted);margin:0}
+  #claimMissionBtn{margin-top:12px}
+  #claimMissionBtn:disabled{
+    border-color:#c8d8e4;background:#eef4f9;color:#8aa5b8;box-shadow:none;cursor:default;text-shadow:none;
+  }
+  #claimMissionBtn.claimed{
+    border-color:var(--green-d);background:linear-gradient(#7ed957,#4caf2e);color:#fff;
+    box-shadow:0 5px 0 var(--green-d);text-shadow:0 1px 2px rgba(0,0,0,.25);
+  }
+  .album-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 4px}
+  .album-head h3{font-family:"Fredoka",sans-serif;color:var(--ink);margin:0;font-size:23px;line-height:1.1}
+  .album-count{
+    margin-left:auto;background:#f1eafd;border:3px solid #cdb2ee;border-radius:999px;padding:4px 14px;
+    font-weight:900;color:#5b3d8a;white-space:nowrap;
+  }
+  .album-note{font-size:13.5px;font-weight:700;color:var(--muted);margin:2px 0 0;line-height:1.45}
+  #stampGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px;margin-top:13px}
+  .stamp-card{
+    background:#fff;border:3.5px solid #bcd9f2;border-radius:20px;padding:14px 11px 12px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;box-shadow:0 4px 0 rgba(23,63,95,.14);
+  }
+  .stamp-card.earned{border-color:#7cc24a;background:linear-gradient(#f4fbee,#ffffff)}
+  .stamp-medal{
+    position:relative;width:76px;height:76px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    border:4px dashed var(--stamp,#2b84d8);background:#eaf5ff;
+    box-shadow:inset 0 0 0 4px #fff,0 3px 7px rgba(23,63,95,.18);
+  }
+  .stamp-medal .ico{width:50px;height:50px}
+  .stamp-card.locked .stamp-medal{filter:grayscale(1);opacity:.55;border-color:#a9c2d4;background:#edf2f6}
+  .stamp-check{
+    position:absolute;right:-5px;bottom:-3px;width:27px;height:27px;border-radius:50%;
+    background:#4caf2e;border:3px solid #fff;color:#fff;font-size:14px;font-weight:900;line-height:21px;
+    box-shadow:0 2px 5px rgba(44,122,30,.45);
+  }
+  .stamp-name{font-family:"Fredoka",sans-serif;font-weight:700;color:var(--ink);font-size:16.5px;line-height:1.15;margin-top:9px}
+  .stamp-card.locked .stamp-name{color:#7d99ad}
+  .stamp-hint{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.35;margin:3px 0 8px;flex:1}
+  .stamp-status{
+    font-size:11.5px;font-weight:900;border-radius:999px;padding:3px 11px;
+    background:#eef4f9;color:#7d99ad;border:2px solid #d7e4ef;white-space:nowrap;
+  }
+  .stamp-card.earned .stamp-status{background:#e9f9e4;color:#2c5a1e;border-color:#a5d98a}
+  /* Aviso festivo al conseguir un sello: no bloquea el juego */
+  #stampToast{
+    position:fixed;right:14px;z-index:260;pointer-events:none;
+    bottom:calc(138px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(352px,calc(100vw - 28px));
+    display:flex;align-items:center;gap:12px;padding:12px 15px 12px 12px;
+    background:linear-gradient(#ffffff,#eaf5ff);border:4px solid var(--yellow);border-radius:22px;
+    box-shadow:0 16px 38px rgba(10,45,80,.42),0 5px 0 #a86e04;
+    opacity:0;transform:translateY(18px) scale(.96);visibility:hidden;
+    transition:opacity .3s ease,transform .3s ease,visibility .3s;
+  }
+  #stampToast.show{opacity:1;transform:none;visibility:visible}
+  #stampToast .toast-medal{
+    width:58px;height:58px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    border:3.5px dashed var(--yellow-d);background:#fff8e6;box-shadow:inset 0 0 0 3px #fff;
+  }
+  #stampToast .toast-medal .ico{width:40px;height:40px}
+  #stampToast .toast-title{font-family:"Fredoka",sans-serif;font-weight:800;color:var(--ink);font-size:18.5px;line-height:1.15}
+  #stampToast .toast-sub{font-size:13px;font-weight:800;color:var(--muted);line-height:1.35;margin-top:2px}
+  /* Maíces que vuelan hasta el saldo al ganarlos */
+  .fly-corn{
+    position:fixed;z-index:400;pointer-events:none;font-size:27px;line-height:1;
+    transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px rgba(120,80,0,.4));
+  }
+  .balance-pop{animation:balancePop .45s ease}
+  @keyframes balancePop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+  @media (max-width:560px){
+    #stampGrid{grid-template-columns:repeat(2,1fr);gap:9px}
+    .stamp-medal{width:66px;height:66px}
+    .stamp-medal .ico{width:44px;height:44px}
+    .mission-top h3{font-size:20px}
+    .mission-reward{margin-left:0}
+    #stampToast{right:10px;bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #stampToast{transition:none}
+    #menuBadge.show{animation:none}
+    .progress-fill{transition:none}
+  }
+
+  body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none!important;transition:none!important}
+  @media (max-width:560px){
+    .zone-btn{padding:5px 8px;font-size:12.5px;min-height:36px}
+    
+    
+    #topbar{gap:5px;padding:5px 6px}
+    #status{font-size:11.5px}
+    .pill{font-size:13px;padding:3px 9px}
+    .sign{font-size:13px;padding:7px 11px}
+    #zoneSign{font-size:14.5px}
+    #shopPreview{width:86px}
+    #profilePreview{width:106px}
+    #shopGrid,.profile-grid{grid-template-columns:repeat(2,1fr)}
+    .game-cards{grid-template-columns:1fr 1fr;gap:9px}
+    .game-card{padding:12px 9px}
+    .game-card h3{font-size:17px}
+    .game-card p{font-size:12px}
+    .game-card .g-emo .ico{width:46px;height:46px}
+    .game-card .big-btn{font-size:16px;min-height:50px;padding:9px 6px}
+    .lane{height:60px}
+    .lane .runner{width:50px}
+    .action-btn{font-size:11.5px}
+  }
+  @media (min-width:900px){
+    #actions{max-width:880px;margin:0 auto;width:100%;border-radius:20px 20px 0 0}
+    #chatbar,#quickBar{max-width:880px;margin:0 auto;width:100%}
+    #quickBar{border-radius:20px 20px 0 0}
+    .action-btn{min-height:56px;font-size:14px}
+    #shopCard{max-width:880px}
+    .modal-card{max-width:780px}
+    #playerCard .modal-card{max-width:500px}
+    #shopGrid,.profile-grid{grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}
+    .modal-body,#shopBody{padding:20px}
+  }
+  /* Menú en dos columnas en página web de escritorio */
+  @media (min-width:900px) and (min-height:600px){
+    #entryCard{
+      width:min(940px,95vw);display:grid;grid-template-columns:.92fr 1.08fr;
+      column-gap:clamp(22px,4vw,44px);align-items:center;
+      padding:clamp(22px,4vh,36px) clamp(26px,4vw,44px);
+    }
+    #entryCard h1{grid-column:1;grid-row:1;font-size:clamp(52px,5.8vw,70px);margin:0 0 6px}
+    #entryCard .sub{grid-column:1;grid-row:2;font-size:16.5px;max-width:34ch}
+    #preview{grid-column:1;grid-row:3/9;width:min(252px,34vh);margin:6px auto 0}
+    #entryCard>:nth-child(4){grid-column:2;grid-row:1;margin-top:0}
+    #entryCard>:nth-child(5){grid-column:2;grid-row:2}
+    #entryCard>:nth-child(6){grid-column:2;grid-row:3}
+    #entryCard>:nth-child(7){grid-column:2;grid-row:4}
+    #entryCard>:nth-child(8){grid-column:2;grid-row:5}
+    #entryCard>:nth-child(9){grid-column:2;grid-row:6}
+    #entryCard>:nth-child(10){grid-column:2;grid-row:7}
+    #entryCard>:nth-child(11){grid-column:2;grid-row:8;margin-top:16px}
+    #entryCard>:nth-child(12){grid-column:2;grid-row:9;margin-top:8px}
+    .field-label{font-size:18px}
+    .swatch{width:54px;height:54px}
+  }
+  /* Ventana pequeña / apaisado con poca altura: barras compactas,
+     la sala conserva el máximo espacio posible */
+  @media (max-height:600px){
+    #topbar{padding:4px 8px;gap:5px}
+    .zone-btn{min-height:34px;padding:4px 10px;font-size:13.5px}
+    .pill{min-height:30px;font-size:12.5px;padding:2px 9px}
+    #status{order:0;width:auto}
+    .action-btn{min-height:44px;font-size:11.5px}
+    .action-btn .emo .ico{width:22px;height:22px}
+    #chatInput,#sendBtn,#quickBtn{min-height:44px}
+    .sign{min-height:40px}
+    #zoneSign{font-size:14px;padding:2px 14px}
+  }
+  @media (max-width:560px){
+    #quickBtn{padding:8px 12px;font-size:14.5px}
+    #sendBtn{padding:8px 16px}
+    .quick-chip{font-size:15px;padding:7px 12px;min-height:44px}
+  }
+

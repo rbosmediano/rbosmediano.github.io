@@ -1,0 +1,488 @@
+/* Pio Island · editor de escenas, pantalla de mantenimiento y bateria
+   Orden de carga = orden de los <link> en index.html (la cascada
+   historica se conserva tal cual: no reordenar sin revisar). */
+  /* ============================================================
+     v3.2.0 · Editor de escenas, sentarse con patitas y pulido
+     Sentarse como en Pío World: cuerpo erguido y SIN aplastar
+     (fuera el scale que deformaba), plantas lisas hacia delante
+     —sin dedos— que se balancean, en el suelo y en muebles,
+     para ti, los bots y los demás jugadores. El editor retoque
+     suelo, cielo, fondo y objetos de cada sala solo en este
+     dispositivo: no toca reglas, guardados ni multijugador.
+     ============================================================ */
+  /* --- Sentarse sin deformar --- */
+  .actor .sit-sole{opacity:0;transform-box:fill-box;transform-origin:50% 18%;
+    transform:translateY(-7px) scale(.62);
+    transition:opacity .34s ease,transform .48s cubic-bezier(.25,1.45,.4,1)}
+  .actor.sitting .chick{transform:translateY(3.4%) rotate(-.6deg);
+    transition-duration:.5s;transition-timing-function:cubic-bezier(.25,1.45,.4,1)}
+  .actor.seated-furniture .chick{
+    transform:translateY(calc(var(--seat-lift,0px) * -1 + 3.2%)) rotate(-.6deg)}
+  /* Respiración sentado: solo sube y baja un pelín, sin escala.
+     El retraso deja que la transición de sentarse mande primero. */
+  .actor.sitting:not(.seated-furniture):not(.dancing):not(.waving):not(.laughing) .chick{
+    animation:seatedBreathe 3.6s ease-in-out .5s infinite}
+  .actor.seated-furniture:not(.dancing):not(.waving):not(.laughing) .chick{
+    animation:seatedBreatheSeat 3.6s ease-in-out .5s infinite}
+  @keyframes seatedBreathe{0%,100%{transform:translateY(3.4%) rotate(-.6deg)}
+    50%{transform:translateY(2.5%) rotate(.4deg)}}
+  @keyframes seatedBreatheSeat{
+    0%,100%{transform:translateY(calc(var(--seat-lift,0px) * -1 + 3.2%)) rotate(-.6deg)}
+    50%{transform:translateY(calc(var(--seat-lift,0px) * -1 + 2.3%)) rotate(.4deg)}}
+  /* De frente salen las plantas y se recogen las patitas de pie */
+  .actor.sitting .chick svg.has-soles .foot,
+  .actor.sitting .chick svg.has-soles .sit-leg{opacity:0;animation:none}
+  .actor .foot{transition:transform .45s cubic-bezier(.25,1.4,.4,1),opacity .3s ease}
+  .actor.sitting .sit-sole{opacity:1;transform:translateY(0) scale(1)}
+  .actor.sitting:not(.seated-furniture) .sit-sole-l{
+    animation:soleSwingL 3.1s ease-in-out .45s infinite}
+  .actor.sitting:not(.seated-furniture) .sit-sole-r{
+    animation:soleSwingR 3.1s ease-in-out .45s infinite}
+  @keyframes soleSwingL{0%,100%{transform:translate(-1px,0) rotate(-5deg)}
+    50%{transform:translate(1px,-2.5px) rotate(3deg)}}
+  @keyframes soleSwingR{0%,100%{transform:translate(1px,-2.5px) rotate(5deg)}
+    50%{transform:translate(-1px,0) rotate(-3deg)}}
+  /* En un mueble las plantas cuelgan del borde y se mecen */
+  .actor.seated-furniture .sit-sole-l{animation:soleDangleL 2.7s ease-in-out .4s infinite}
+  .actor.seated-furniture .sit-sole-r{animation:soleDangleR 2.7s ease-in-out -.9s infinite}
+  @keyframes soleDangleL{0%,100%{transform:translate(-2px,9px) rotate(-9deg)}
+    50%{transform:translate(1px,12px) rotate(4deg)}}
+  @keyframes soleDangleR{0%,100%{transform:translate(-1px,12px) rotate(-4deg)}
+    50%{transform:translate(2px,9px) rotate(9deg)}}
+  .actor.sitting .shadow{transform:translateX(var(--shadow-x,-44%))
+    skewX(var(--shadow-skew,-6deg)) scale(1.02,.86);opacity:.8}
+  .actor.seated-furniture .shadow{transform:translateX(var(--shadow-x,-44%))
+    skewX(var(--shadow-skew,-6deg)) scale(.7,.6);opacity:.42}
+  /* --- Pollito con más vida: mechón y aletas en reposo --- */
+  .crown-feathers{transform-box:fill-box;transform-origin:50% 96%}
+  .actor .crown-feathers,#preview .crown-feathers,#profilePreview .crown-feathers,
+  #cardPreview .crown-feathers{animation:crownSway 3.4s ease-in-out infinite;
+    animation-delay:var(--idle-delay,0s)}
+  .actor.walking .crown-feathers{animation:crownBounce .36s ease-in-out infinite}
+  @keyframes crownSway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}
+  @keyframes crownBounce{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-1.5px)}}
+  .actor:not(.walking):not(.skating):not(.sitting):not(.dancing):not(.waving):not(.laughing) .wing-l{
+    animation:idleWingL 3.4s ease-in-out infinite;animation-delay:var(--idle-delay,0s)}
+  .actor:not(.walking):not(.skating):not(.sitting):not(.dancing):not(.waving):not(.laughing) .wing-arm-r{
+    animation:idleWingR 3.4s ease-in-out infinite;animation-delay:var(--idle-delay,0s)}
+  @keyframes idleWingL{0%,100%{transform:rotate(2deg)}50%{transform:rotate(7deg)}}
+  @keyframes idleWingR{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(-7deg)}}
+  /* --- Sala viva: nubes que derivan, sol y banderines --- */
+  .scene-cloud{animation:cloudDrift 26s ease-in-out infinite alternate}
+  .scene-cloud:nth-of-type(2){animation-duration:34s}
+  @keyframes cloudDrift{from{transform:translateX(-9px)}to{transform:translateX(13px)}}
+  .sun-rays{transform-box:fill-box;transform-origin:50% 50%;
+    animation:sunRays 46s linear infinite}
+  @keyframes sunRays{to{transform:rotate(360deg)}}
+  .scene-bunting{transform-box:fill-box;transform-origin:50% 0;
+    animation:buntingSway 4.6s ease-in-out infinite alternate}
+  @keyframes buntingSway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+  /* --- Cielo del editor: ambiente sobre la sala, bajo pollitos --- */
+  #sceneSkyFx{position:absolute;inset:0;z-index:44;pointer-events:none;
+    opacity:0;transition:opacity .7s ease;border-radius:inherit}
+  #sceneSkyFx.on{opacity:1}
+  #sceneSkyFx[data-sky="amanecer"]{background:
+    radial-gradient(72% 46% at 50% 30%,rgba(255,214,150,.5),rgba(255,214,150,0) 70%),
+    linear-gradient(rgba(255,150,130,.34),rgba(255,190,150,.16) 42%,rgba(255,230,200,0) 68%)}
+  #sceneSkyFx[data-sky="atardecer"]{background:
+    radial-gradient(76% 50% at 50% 34%,rgba(255,170,80,.46),rgba(255,170,80,0) 72%),
+    linear-gradient(rgba(255,110,80,.4),rgba(200,80,140,.22) 46%,rgba(90,50,140,.1) 78%,rgba(60,40,110,0))}
+  #sceneSkyFx[data-sky="noche"]{background:
+    radial-gradient(2px 2px at 12% 10%,#fff 60%,transparent 61%),
+    radial-gradient(1.6px 1.6px at 26% 20%,#ffeeb8 60%,transparent 61%),
+    radial-gradient(2.2px 2.2px at 41% 8%,#fff 60%,transparent 61%),
+    radial-gradient(1.6px 1.6px at 57% 17%,#cfe8ff 60%,transparent 61%),
+    radial-gradient(2px 2px at 71% 9%,#fff 60%,transparent 61%),
+    radial-gradient(1.6px 1.6px at 84% 19%,#ffeeb8 60%,transparent 61%),
+    radial-gradient(1.8px 1.8px at 93% 7%,#fff 60%,transparent 61%),
+    radial-gradient(1.5px 1.5px at 34% 27%,#fff 60%,transparent 61%),
+    radial-gradient(1.5px 1.5px at 66% 28%,#cfe8ff 60%,transparent 61%),
+    linear-gradient(rgba(16,24,74,.52),rgba(24,34,96,.34) 44%,rgba(30,40,110,.12) 76%,rgba(30,40,110,0))}
+  #sceneSkyFx[data-sky="aurora"]{background:
+    radial-gradient(90% 34% at 30% 8%,rgba(80,255,190,.4),rgba(80,255,190,0) 70%),
+    radial-gradient(80% 30% at 74% 14%,rgba(120,140,255,.42),rgba(120,140,255,0) 72%),
+    linear-gradient(rgba(14,30,80,.42),rgba(20,60,110,.2) 48%,rgba(20,60,110,0) 78%)}
+  #sceneSkyFx[data-sky="tormenta"]{background:
+    radial-gradient(80% 40% at 50% 0,rgba(70,86,110,.5),rgba(70,86,110,0) 72%),
+    linear-gradient(rgba(84,102,128,.42),rgba(100,120,146,.2) 48%,rgba(100,120,146,0) 76%)}
+  /* --- Objetos del editor en la sala --- */
+  .scene-obj{position:absolute;left:0;top:0;pointer-events:none;
+    will-change:transform;isolation:isolate}
+  .scene-obj svg{display:block;width:100%;height:auto;overflow:visible;
+    filter:drop-shadow(0 5px 5px rgba(23,63,95,.26)) saturate(1.05)}
+  .scene-obj::before{content:"";position:absolute;z-index:-1;
+    left:6%;right:-4%;bottom:-5px;height:15px;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(23,63,95,.34),rgba(23,63,95,.12) 55%,transparent 72%);
+    transform:skewX(-8deg);pointer-events:none}
+  body.scene-editing .scene-obj,
+  body.scene-editing .furniture[data-scene-furn]{pointer-events:auto;
+    cursor:grab;touch-action:none}
+  body.scene-editing .scene-obj:active,
+  body.scene-editing .furniture[data-scene-furn]:active{cursor:grabbing}
+  body.scene-editing #scenery [data-scene-layer],
+  body.scene-editing #scenery [data-scene-building],
+  body.scene-editing #scenery [data-scene-sign],
+  body.scene-editing #scenery .scene-piece{cursor:grab}
+  body.scene-editing #scenery .scene-piece:active{cursor:grabbing}
+  /* Carteles de destino (laterales HTML, inferiores y de puerta
+     dibujados, nombre de la sala): en juego no se tocan, pero
+     editando se agarran y se arrastran como cualquier pieza.
+     Sin esto, pointer-events:none los hacía invisibles al dedo. */
+  body.scene-editing #stage{touch-action:none}
+  body.scene-editing #zoneSign,body.scene-editing .exit-sign,
+  body.scene-editing #scenery .entra-sign,
+  body.scene-editing #scenery .exit-guide,
+  body.scene-editing #scenery [data-scene-sign]{
+    pointer-events:auto;cursor:grab;touch-action:none}
+  body.scene-editing #zoneSign:active,body.scene-editing .exit-sign:active,
+  body.scene-editing #scenery [data-scene-sign]:active{cursor:grabbing}
+  /* Marcadores de respawn: solo se ven editando con admin */
+  .scene-respawn-marker{position:absolute;z-index:91;pointer-events:none;
+    transform:translate(-50%,-100%);display:flex;flex-direction:column;
+    align-items:center;gap:1px;font-family:"Fredoka",sans-serif}
+  .scene-respawn-marker b{padding:2px 9px;border-radius:999px;
+    background:#1f6e4a;color:#fff;border:2.5px solid #fff;
+    font-size:11.5px;font-weight:900;line-height:1.3;white-space:nowrap;
+    box-shadow:0 3px 0 rgba(23,45,66,.4)}
+  .scene-respawn-marker i{width:16px;height:16px;border-radius:50%;
+    background:#ffd93b;border:3px solid #1f6e4a;
+    box-shadow:0 2px 0 rgba(23,45,66,.35)}
+  .scene-respawn-marker.selected b{background:#e6396b}
+  .scene-respawn-marker.selected i{border-color:#e6396b;background:#fff}
+  body.scene-editing .scene-respawn-marker{pointer-events:auto;cursor:grab;
+    touch-action:none}
+  .scene-ed-sel .scene-ed-sign-text{flex:1 1 100%;display:flex;gap:7px;
+    align-items:center;font-weight:900;font-size:13.5px;color:#52708c}
+  .scene-ed-sel .scene-ed-sign-text input{flex:1;min-width:0;min-height:40px;
+    border:3px solid #bcd9f2;border-radius:12px;background:#fff;
+    color:#173f5f;font:inherit;font-weight:800;font-size:14.5px;
+    padding:4px 10px}
+  .scene-obj{transform-origin:50% 100%}
+  .scene-obj.flat-obj::before{display:none}
+  .scene-obj.flat-obj svg{filter:drop-shadow(0 3px 3px rgba(23,63,95,.22))}
+  .scene-obj.selected::after{content:"";position:absolute;inset:-6px -4px -2px;
+    border:3px dashed #ff5d8f;border-radius:18px;pointer-events:none;
+    background:rgba(255,93,143,.08)}
+  .furniture.scene-selected{outline:3px dashed #ff5d8f;outline-offset:3px;
+    border-radius:16px}
+  #sceneSelectionBox{position:absolute;z-index:92;display:none;
+    pointer-events:none;border:3px dashed #ff5d8f;border-radius:16px;
+    background:rgba(255,93,143,.07);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+  #sceneSelectionBox.show{display:block}
+  #sceneSelectionLabel{position:absolute;left:4px;top:4px;max-width:calc(100% - 8px);
+    padding:2px 9px;border-radius:999px;background:#e6396b;color:#fff;
+    font-family:"Fredoka",sans-serif;font-size:12.5px;font-weight:900;
+    line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    box-shadow:0 2px 0 rgba(23,63,95,.35)}
+  #sceneEditorBtn[hidden],#sceneEditorSettingsRow[hidden]{display:none!important}
+  /* --- Panel del editor: hoja inferior, sala visible --- */
+  .app-editor{background:linear-gradient(145deg,#ff8fab,#e6396b)}
+  /* En modo edición la barra Social y la caja de chat se ocultan
+     y el editor baja a ocupar su sitio; al salir vuelven. Se usa
+     visibility (no display) para que la sala no cambie de tamaño
+     ni se mueva mientras editas. */
+  body.scene-editing #dock,body.scene-editing #quickBar,
+  body.scene-editing #quickBackdrop{visibility:hidden;pointer-events:none}
+  body.scene-editing .actor .bubble,body.scene-editing .pet-bubble{
+    opacity:0!important}
+  #sceneEditor{position:fixed;left:50%;z-index:118;width:min(640px,calc(100vw - 14px));
+    bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%);display:none;height:fit-content;
+    background:linear-gradient(#ffffff,#eaf5ff 70%,#dcefff);
+    border:3.5px solid #155aab;border-radius:24px;
+    box-shadow:0 22px 48px rgba(10,45,80,.45),0 6px 0 rgba(21,90,171,.55);
+    /* Sin --bottom-padding en el relleno: va en el desplazamiento
+       inferior; sumarlo dentro dejaba un hueco vacío en el panel.
+       Alto justo al contenido. */
+    padding:10px 12px;
+    max-height:min(58dvh,600px);flex-direction:column;
+    font-family:"Fredoka",sans-serif;color:#173f5f}
+  #sceneEditor.show{display:flex;animation:sceneEdIn .34s cubic-bezier(.2,1.1,.35,1)}
+  @keyframes sceneEdIn{from{transform:translate(-50%,46px);opacity:.4}
+    to{transform:translate(-50%,0);opacity:1}}
+  .scene-ed-peek{flex:none;width:42px;height:42px;border:3px solid #bcd9f2;
+    border-radius:50%;background:linear-gradient(#ffffff,#eaf5ff);cursor:pointer;
+    font-size:17px;box-shadow:0 3px 0 #bcd9f2}
+  .scene-ed-peek[aria-pressed="true"]{background:linear-gradient(#ffd93b,#ffb52e);
+    border-color:#a86e04;box-shadow:0 3px 0 #a86e04}
+  #sceneEditor.peek .scene-ed-body,#sceneEditor.peek .scene-ed-note,
+  #sceneEditor.peek .scene-ed-tabs,#sceneEditor.peek .scene-ed-msg,
+  #sceneEditor.peek .scene-ed-io{display:none}
+  body.photo-mode #sceneEditor{display:none!important}
+  .scene-ed-head{display:flex;align-items:center;gap:8px;flex:none}
+  .scene-ed-head h2{margin:0;font-size:20px;line-height:1.1;flex:1;min-width:0}
+  .scene-ed-head select{max-width:46%;min-height:42px;border:3px solid #bcd9f2;
+    border-radius:14px;background:#fff;color:#173f5f;font:inherit;
+    font-weight:800;font-size:14.5px;padding:4px 8px}
+  .scene-ed-close{flex:none;width:42px;height:42px;border-radius:50%;cursor:pointer;
+    border:3px solid #a31f30;background:linear-gradient(#ff8fab,#e63946);
+    color:#fff;font-size:18px;font-weight:900;box-shadow:0 3px 0 #a31f30}
+  .scene-ed-close:active{transform:translateY(2px);box-shadow:0 1px 0 #a31f30}
+  .scene-ed-note{margin:6px 2px 0;font-size:13px;font-weight:700;color:#52708c;flex:none}
+  .scene-ed-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:6px;margin:9px 0 8px;flex:none}
+  .scene-ed-tab{min-width:0;min-height:44px;border:3px solid #bcd9f2;border-radius:14px;
+    background:linear-gradient(#ffffff,#eaf5ff);color:#155aab;cursor:pointer;
+    font:inherit;font-weight:900;font-size:15px;box-shadow:0 3px 0 #bcd9f2;padding:4px 2px}
+  .scene-ed-tab[aria-selected="true"]{background:linear-gradient(#ffd93b,#ffb52e);
+    border-color:#a86e04;color:#6b4a08;box-shadow:0 3px 0 #a86e04}
+  /* Con una pieza elegida el panel crece lo justo para que sus
+     controles quepan enteros, sin cortes ni hueco debajo. */
+  #sceneEditor.has-sel{max-height:min(78dvh,680px)}
+  .scene-ed-body{overflow-y:auto;overscroll-behavior:contain;min-height:0;
+    flex:1 1 auto;padding:2px 2px 4px;scrollbar-width:thin;
+    scroll-padding-top:6px;scroll-snap-type:y proximity}
+  .scene-ed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+  .scene-ed-opt{display:flex;flex-direction:column;align-items:center;gap:5px;
+    min-height:76px;padding:8px 5px 7px;border:3px solid #bcd9f2;border-radius:16px;
+    background:#fff;color:#173f5f;cursor:pointer;font:inherit;
+    font-weight:900;font-size:13.5px;line-height:1.15;box-shadow:0 3px 0 #bcd9f2}
+  .scene-ed-opt:active{transform:translateY(2px);box-shadow:0 1px 0 #bcd9f2}
+  .scene-ed-opt.sel{border-color:#e6396b;background:linear-gradient(#fff0f5,#ffe3ec);
+    box-shadow:0 3px 0 #c2185b}
+  .scene-ed-swatch{width:100%;height:30px;border-radius:10px;flex:none;
+    border:2.5px solid rgba(23,63,95,.35)}
+  .scene-ed-emo{font-size:27px;line-height:1.1}
+  .scene-ed-thumb{width:52px;height:44px;display:flex;align-items:flex-end;justify-content:center}
+  .scene-ed-thumb svg{max-width:52px;max-height:44px;width:auto;height:auto;display:block}
+  .scene-ed-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:10px}
+  .scene-ed-btn{min-height:44px;border:3px solid #155aab;border-radius:999px;
+    background:linear-gradient(#7db9e8,#2b84d8);color:#fff;cursor:pointer;
+    font:inherit;font-weight:900;font-size:14.5px;padding:5px 15px;
+    box-shadow:0 4px 0 #155aab}
+  .scene-ed-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #155aab}
+  .scene-ed-btn.plain{background:linear-gradient(#ffffff,#eaf5ff);color:#155aab;
+    border-color:#bcd9f2;box-shadow:0 4px 0 #bcd9f2}
+  .scene-ed-btn.danger{background:linear-gradient(#ff8fab,#e63946);
+    border-color:#a31f30;box-shadow:0 4px 0 #a31f30}
+  .scene-ed-btn:disabled{opacity:.45;cursor:default}
+  .scene-ed-sel{display:flex;flex-wrap:wrap;gap:7px;align-items:center;
+    margin-top:10px;padding:9px 10px;border:3px dashed #ff8fab;border-radius:16px;
+    background:#fff7fa}
+  .scene-ed-sel:first-child{margin-top:2px}
+  .scene-ed-sel b{font-size:14.5px;flex:1 1 auto;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .scene-ed-sel label{display:flex;flex:1 1 150px;min-width:0;align-items:center;gap:7px;
+    font-weight:900;font-size:13.5px;color:#52708c}
+  .scene-ed-sel input[type="range"]{flex:1;min-width:0;width:auto;
+    accent-color:#e6396b;height:32px}
+  .scene-ed-list-toggle{width:100%}
+  .scene-ed-section{margin:12px 2px 7px;font-size:15px;line-height:1.2;
+    scroll-margin-top:6px;scroll-snap-align:start}
+  .scene-ed-section:first-child{margin-top:2px}
+  .scene-ed-help{margin:2px 2px 9px;font-size:13.5px;font-weight:800;
+    line-height:1.35;color:#52708c}
+  .scene-ed-chip-grid{display:flex;flex-wrap:wrap;gap:7px}
+  .scene-ed-chip{min-height:40px;border:3px solid #bcd9f2;border-radius:999px;
+    background:#fff;color:#155aab;cursor:pointer;font:inherit;font-weight:900;
+    font-size:13.5px;padding:4px 12px;box-shadow:0 3px 0 #bcd9f2}
+  .scene-ed-chip:active{transform:translateY(2px);box-shadow:0 1px 0 #bcd9f2}
+  .scene-ed-chip.sel{border-color:#e6396b;background:linear-gradient(#fff0f5,#ffe3ec);
+    color:#a4133c;box-shadow:0 3px 0 #c2185b}
+  .scene-ed-nudge{display:inline-flex;gap:5px;align-items:center}
+  .scene-ed-nudge .scene-ed-btn{min-width:44px;padding:5px 9px}
+  .scene-ed-msg{margin:8px 2px 0;font-size:13.5px;font-weight:800;color:#52708c}
+  #sceneEdMsg:empty{display:none}
+  /* Exportar/importar escena: siempre visible bajo las pestañas,
+     para pasar el JSON por chat desde el iPhone sin buscarlo */
+  .scene-ed-io{flex:none;margin-top:8px;padding-top:8px;
+    border-top:2px dashed #bcd9f2}
+  .scene-ed-io-help{margin:0 2px 7px;font-size:12.5px;font-weight:800;
+    line-height:1.35;color:#52708c}
+  .scene-ed-io-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .scene-ed-io-row .scene-ed-btn{width:100%}
+  .scene-ed-io-confirm{margin-top:8px;padding:9px 10px;border:3px dashed #ff8fab;
+    border-radius:16px;background:#fff7fa}
+  .scene-ed-io-confirm[hidden]{display:none!important}
+  .scene-ed-io-confirm p{margin:0 0 8px;font-size:13px;font-weight:800;
+    line-height:1.35;color:#173f5f}
+  @media (max-width:700px){
+    #sceneEditor{left:6px;right:6px;width:auto;transform:none;
+      bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      max-height:min(56dvh,480px);border-radius:20px;
+      padding:8px 10px}
+    #sceneEditor.has-sel{max-height:min(80dvh,
+      calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 84px))}
+    @keyframes sceneEdIn{from{transform:translateY(36px);opacity:.4}
+      to{transform:translateY(0);opacity:1}}
+    .scene-ed-head{gap:6px}
+    .scene-ed-head h2{font-size:16.5px;white-space:nowrap;flex:none}
+    .scene-ed-head select{flex:1 1 auto;max-width:none;min-width:0;
+      min-height:38px;font-size:13.5px;border-radius:12px;padding:3px 6px}
+    .scene-ed-peek,.scene-ed-close{width:38px;height:38px;font-size:15px}
+    .scene-ed-note{margin-top:4px;font-size:12.5px;line-height:1.3}
+    .scene-ed-tabs{gap:5px;margin:7px 0 6px}
+    .scene-ed-tab{font-size:12px;min-height:40px;padding:3px 1px;border-radius:12px}
+    .scene-ed-help{font-size:12.5px;margin-bottom:7px}
+    .scene-ed-section{font-size:14px;margin:10px 2px 6px}
+    .scene-ed-chip{min-height:38px;font-size:13px;padding:3px 11px}
+    .scene-ed-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px}
+    .scene-ed-opt{min-height:64px;font-size:12.5px}
+    .scene-ed-btn{min-height:40px;font-size:13.5px;padding:4px 12px}
+    .scene-ed-sel{margin-top:8px;padding:8px;gap:6px}
+    .scene-ed-sel:first-child{margin-top:2px}
+    .scene-ed-sel label{flex:1 1 42%;font-size:12.5px;gap:5px}
+    .scene-ed-nudge .scene-ed-btn{min-width:40px;padding:4px 7px}
+    .scene-ed-msg{font-size:12.5px;margin-top:6px}
+  }
+  @media (max-width:700px) and (orientation:landscape){
+    #sceneEditor{max-height:min(62dvh,330px)}
+    #sceneEditor.has-sel{max-height:min(90dvh,
+      calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 56px))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .actor.sitting .chick,.actor .sit-sole,.actor .crown-feathers,
+    .scene-cloud,.sun-rays,.scene-bunting{animation:none!important}
+    #sceneEditor{animation:none}
+  }
+  body.no-anim .scene-cloud,body.no-anim .sun-rays,
+  body.no-anim .scene-bunting{animation:none!important}
+
+  /* ============================================================
+     v3.2.0 · Pantalla «En mantenimiento» y batería
+     Muse, el pollito de la Plaza, con su cartel tapa la isla
+     cuando el
+     interruptor del código está activado (y en vista previa
+     admin). Detrás, la sala y la entrada quedan en pausa:
+     ni animaciones CSS ni redibujos gastando batería.
+     ============================================================ */
+  #maintenanceScreen{position:fixed;inset:0;z-index:500;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;display:flex;align-items:center;
+    justify-content:center;
+    padding:max(14px,env(safe-area-inset-top,0px))
+      max(12px,env(safe-area-inset-right,0px))
+      max(18px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))
+      max(12px,env(safe-area-inset-left,0px));
+    background:
+      radial-gradient(circle at 12% 16%,rgba(255,255,255,.95) 0 3px,transparent 4px),
+      radial-gradient(circle at 88% 26%,rgba(255,255,255,.9) 0 3px,transparent 4px),
+      radial-gradient(circle at 70% 8%,rgba(255,255,255,.85) 0 2.5px,transparent 3.5px),
+      radial-gradient(circle at 30% 6%,rgba(255,255,255,.85) 0 2.5px,transparent 3.5px),
+      radial-gradient(130% 46% at 6% 114%,#ffffff 58%,rgba(255,255,255,0) 59%),
+      radial-gradient(120% 42% at 96% 116%,#eaf5ff 58%,rgba(234,245,255,0) 59%),
+      linear-gradient(#4db2ef 0%,#8fd8f2 40%,#cdeffd 58%,#ffffff 58.4%,#eaf5ff 100%)}
+  #maintenanceScreen[hidden]{display:none!important}
+  .maint-card{position:relative;width:min(520px,100%);margin:auto 0;
+    background:linear-gradient(#ffffff,#eaf5ff);
+    border:5px solid var(--blue);border-radius:clamp(24px,5vmin,34px);
+    box-shadow:0 20px 46px rgba(15,77,138,.35),0 6px 0 var(--blue-d),
+      inset 0 3px 0 #fff;
+    padding:clamp(16px,4vmin,26px) clamp(16px,4.5vmin,28px)
+      clamp(18px,4vmin,26px);text-align:center;
+    animation:maintCardIn .45s cubic-bezier(.2,1.25,.35,1)}
+  @keyframes maintCardIn{from{transform:translateY(26px) scale(.96);opacity:0}
+    to{transform:translateY(0) scale(1);opacity:1}}
+  .maint-pill{display:inline-block;padding:4px 14px;border-radius:999px;
+    background:linear-gradient(#ffd93b,#ffb52e);border:3px solid #a86e04;
+    color:#6b4a08;font-family:"Fredoka",sans-serif;font-weight:700;
+    font-size:14.5px;box-shadow:0 3px 0 #a86e04}
+  .maint-art{width:min(380px,92%);margin:6px auto 0}
+  .maint-art svg{width:100%;height:auto;display:block;overflow:hidden}
+  .maint-muse{animation:maintBob 2.6s ease-in-out infinite}
+  @keyframes maintBob{0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-6px)}}
+  .maint-sign{animation:maintSway 3.4s ease-in-out infinite;
+    transform-box:fill-box;transform-origin:12% 88%}
+  @keyframes maintSway{0%,100%{transform:rotate(-1.6deg)}
+    50%{transform:rotate(1.8deg)}}
+  .maint-wing-wave{animation:maintWave 1.15s ease-in-out infinite;
+    transform-box:fill-box;transform-origin:88% 6%}
+  @keyframes maintWave{0%,100%{transform:rotate(0deg)}
+    50%{transform:rotate(-17deg)}}
+  .maint-eyes{animation:maintBlink 4.6s ease-in-out infinite;
+    transform-box:fill-box;transform-origin:50% 50%}
+  @keyframes maintBlink{0%,92%,100%{transform:scaleY(1)}
+    95%{transform:scaleY(.08)}}
+  .maint-snow{animation:maintSnow 3.8s linear infinite}
+  .maint-snow.s2{animation-duration:5.2s;animation-delay:-1.7s}
+  .maint-snow.s3{animation-duration:4.4s;animation-delay:-2.9s}
+  @keyframes maintSnow{0%{transform:translateY(-14px);opacity:0}
+    18%{opacity:.95}82%{opacity:.95}
+    100%{transform:translateY(46px);opacity:0}}
+  .maint-cone-light{animation:maintCone 1.3s ease-in-out infinite alternate}
+  @keyframes maintCone{from{opacity:.25}to{opacity:1}}
+  .maint-card h2{font-family:"Luckiest Guy","Fredoka",sans-serif;
+    font-weight:800;font-synthesis:none;color:var(--blue-d);
+    font-size:clamp(34px,9vmin,52px);line-height:1.05;margin:2px 0 6px;
+    filter:drop-shadow(0 3px 0 rgba(255,217,59,.9))}
+  .maint-card p{margin:0 auto;max-width:38ch;font-weight:800;
+    color:var(--muted);font-size:clamp(14.5px,3.8vw,16.5px);line-height:1.5}
+  #maintenanceMsg{margin-top:10px;padding:9px 14px;border-radius:16px;
+    background:#fff7e0;border:3px dashed #e8a90c;color:#6b4a08}
+  #maintenanceMsg[hidden]{display:none!important}
+  .maint-actions{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;
+    margin-top:16px}
+  .maint-btn{min-height:52px;padding:10px 22px;border-radius:999px;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:17px;
+    border:4px solid var(--green-d);color:#fff;cursor:pointer;
+    background:linear-gradient(#8ae065,#4caf2e);
+    box-shadow:0 5px 0 var(--green-d),inset 0 2px 0 rgba(255,255,255,.55);
+    text-shadow:0 2px 3px rgba(0,0,0,.25)}
+  .maint-btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green-d)}
+  .maint-btn.blue{border-color:var(--blue-d);
+    background:linear-gradient(#5db2f0,#2b84d8);
+    box-shadow:0 5px 0 var(--blue-d),inset 0 2px 0 rgba(255,255,255,.55)}
+  .maint-btn.blue:active{box-shadow:0 2px 0 var(--blue-d)}
+  .maint-btn[hidden]{display:none!important}
+  .maint-preview-bar,.maint-admin-bar{margin:0 auto 12px;padding:8px 14px;
+    border-radius:999px;font-family:"Fredoka",sans-serif;font-weight:700;
+    font-size:14px;line-height:1.35}
+  .maint-preview-bar{background:#fff0f5;border:3px dashed #e6396b;color:#a4133c}
+  .maint-admin-bar{background:linear-gradient(135deg,#274b63,#173f5f);
+    border:3px solid #5b7fa6;color:#d8f7c8}
+  .maint-preview-bar[hidden],.maint-admin-bar[hidden]{display:none!important}
+  .maint-card p.maint-version{margin-top:20px;font-size:12.5px;
+    font-weight:900;color:#8aa5b8}
+  /* Botón de vista previa en la tarjeta admin */
+  #adminMaintenanceBtn{display:block;width:100%;margin:0;min-height:48px;
+    padding:11px 14px;border:3px solid #0b6e7a;border-radius:16px;
+    background:linear-gradient(180deg,#7fe3f2,#1fa8bd);color:#07333b;
+    font-family:Fredoka,sans-serif;font-weight:700;font-size:16px;
+    box-shadow:0 4px 0 rgba(7,51,59,.45);cursor:pointer}
+  #adminMaintenanceBtn:active{transform:translateY(2px);
+    box-shadow:0 2px 0 rgba(7,51,59,.45)}
+  #adminMaintenanceBtn[hidden],#adminMaintenanceNote[hidden]{
+    display:none!important}
+  .admin-maint-note{margin:2px 2px 0;font-size:12.5px;font-weight:800;
+    line-height:1.4;color:#cfe3f5;text-align:center}
+  @media (orientation:landscape) and (max-height:560px){
+    .maint-card{width:min(760px,97vw);display:grid;
+      grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+      column-gap:20px;align-items:center;text-align:left}
+    .maint-preview-bar,.maint-admin-bar{grid-column:1/3}
+    .maint-art{width:100%}
+    .maint-actions{justify-content:flex-start}
+    .maint-card p{margin:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .maint-card,.maint-muse,.maint-sign,.maint-wing-wave,
+    .maint-eyes,.maint-snow,.maint-cone-light{animation:none!important}
+  }
+
+  /* --- Batería: pausas y efectos caros --- */
+  /* Con una ventana abierta, la sala de detrás no se anima:
+     el aspecto es el mismo y el móvil descansa. El editor de
+     escenas no entra aquí: editando la sala se ve viva. */
+  body.perf-pause-room #world *,
+  body.perf-pause-room #world *::before,
+  body.perf-pause-room #world *::after{
+    animation-play-state:paused!important}
+  body.maintenance-on #game *,
+  body.maintenance-on #game *::before,
+  body.maintenance-on #game *::after,
+  body.maintenance-on #entry *,
+  body.maintenance-on #entry *::before,
+  body.maintenance-on #entry *::after{
+    animation-play-state:paused!important}
+  @media (pointer:coarse){
+    /* Cristal esmerilado y brillos que repintan sin parar:
+       mismo aspecto, sin el coste por fotograma en el móvil */
+    .phone-widget,.game-hud span{
+      backdrop-filter:none;-webkit-backdrop-filter:none}
+    #aurora i{filter:blur(9px)}
+    .furniture.game-sign svg{animation:none;
+      filter:drop-shadow(0 0 7px rgba(255,181,46,.75))
+        drop-shadow(0 3px 3px rgba(23,63,95,.28))}
+    .furniture,.mem-card{will-change:auto}
+    .scene-obj svg{filter:drop-shadow(0 4px 4px rgba(23,63,95,.24))}
+  }

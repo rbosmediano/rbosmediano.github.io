@@ -1,0 +1,1043 @@
+/* Pio Island · ropa a medida, manos, cuentos, salas entrables y cuidados
+   Orden de carga = orden de los <link> en index.html (la cascada
+   historica se conserva tal cual: no reordenar sin revisar). */
+  /* ---------- v2.12.1: trineo y memoria bien encajados,
+     silenciar en su hueco y teclado que no se cierra ----------
+     Trineo: una regla antigua (dos id) ganaba a la de
+     escritorio y la escena quedaba con alto fijo y filas
+     fantasma, con huecos arriba y abajo. Memoria: el tablero
+     se estiraba a todo el alto y las cartas salían deformes.
+     Ahora la escena llena su fila y el tablero conserva su
+     proporción cuadrada en móvil, ventana media y escritorio. */
+  /* Tarjeta de jugador: los botones se reparten de dos en dos
+     sin huecos; «Silenciar» ocupa el hueco junto a «Enviar
+     postal» y «Visitar su nido» cierra a todo lo ancho. Si
+     algún botón se oculta (bot, otra zona…), el que quede
+     solo en su fila se estira y no deja agujeros. */
+  
+  
+  
+  /* Teclado: sin transición que pelee con el desplazamiento
+     que hace iOS al abrirlo (eso cerraba el teclado) */
+  body.keyboard-open #dock{transition:none}
+  /* Estrellitas: voto bloqueado y recuento (media · votos) */
+  .nest-rate-star:disabled{cursor:default;opacity:1}
+  .nest-tally{
+    font-size:12px;font-weight:900;color:#8a5a08;white-space:nowrap;
+    margin-left:4px;
+  }
+  #nestRateBox{max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:flex-end}
+  #nestRateLabel{white-space:normal;text-align:right}
+
+  /* Memoria en móvil: tablero cuadrado según el ancho y el
+     alto que dejan estado, sala de espera y botones */
+  #minigame #memoryGrid{
+    flex:none;height:auto;aspect-ratio:1/1;align-self:center;
+    width:min(520px,100%,calc(94dvh - 262px));
+    max-height:none;margin-inline:auto;
+  }
+  #minigame #memoryView.lobby-open #memoryGrid{
+    width:min(500px,100%,calc(94dvh - 438px));
+    min-width:0;
+  }
+  #minigame #memoryView>*:first-child{margin-top:auto}
+  /* Trineo en móvil: la escena llena todo el alto que sobra */
+  #minigame #sledScene{
+    flex:1 1 0;height:auto;min-height:200px;width:100%;
+  }
+  @media (orientation:landscape) and (max-height:560px) and (max-width:679px){
+    /* Memoria apaisada baja: 6×2 apaisado, sin deformar */
+    #minigame #memoryGrid{
+      aspect-ratio:13/5;
+      width:min(660px,100%,calc((94dvh - 168px) * 2.6));
+    }
+    #minigame #memoryView.lobby-open #memoryGrid{
+      width:min(660px,100%,calc((94dvh - 322px) * 2.6));
+    }
+    #minigame #sledScene{min-height:0}
+  }
+  /* Ventana media y escritorio: Memoria con tablero a la
+     izquierda y mandos a la derecha a cualquier alto (antes
+     las zonas de la rejilla solo existían hasta 850px de alto
+     y en pantallas altas se colocaban solas), y Trineo con la
+     escena a todo lo ancho como Pesca y Atrapa el maíz. */
+  @media (min-width:680px){
+    #minigame #memoryView{
+      display:grid;column-gap:18px;row-gap:10px;align-content:stretch;
+      grid-template-columns:minmax(0,1.08fr) minmax(262px,.92fr);
+      grid-template-areas:"board status" "board lobby" "board btn" "board alt" "board record";
+      grid-template-rows:auto auto auto auto minmax(0,1fr);
+    }
+    #minigame #memoryView #memoryGrid,
+    #minigame #memoryView.lobby-open #memoryGrid{
+      grid-area:board;grid-row:1/-1;align-self:center;justify-self:center;
+      width:min(100%,calc(94dvh - 168px));height:auto;margin:0;
+    }
+    #memoryStatus{grid-area:status;align-self:center}
+    #memoryLobby{grid-area:lobby}
+    #memoryBtn{grid-area:btn;margin-top:0}
+    #memorySoloBtn{grid-area:alt}
+    #memoryRecord{grid-area:record;align-self:end;text-align:left}
+    #minigame #memoryView .mg-lobby,
+    #minigame #memoryView .big-btn,
+    #minigame #memoryView .mg-alt-btn{width:100%;max-width:none}
+    #minigame #sledView{
+      display:grid;column-gap:18px;row-gap:10px;align-content:stretch;
+      grid-template-columns:minmax(0,1fr) minmax(250px,360px);
+      grid-template-areas:"scene scene" "status btn" "record record";
+      grid-template-rows:minmax(0,1fr) auto auto;
+    }
+    #minigame #sledScene{
+      grid-area:scene;grid-row:1;align-self:stretch;
+      width:100%;height:100%;min-height:0;margin:0;
+    }
+    #sledStatus{grid-area:status;text-align:left;justify-content:flex-start;min-height:0}
+    #sledBtn{grid-area:btn;align-self:center;width:100%}
+    #sledRecord{grid-area:record;text-align:left;margin-top:0}
+  }
+  @media (min-width:900px) and (min-height:620px){
+    #minigame #memoryView{
+      grid-template-columns:minmax(0,1.45fr) minmax(320px,.85fr);
+      column-gap:20px;
+    }
+    #minigame #memoryView #memoryGrid,
+    #minigame #memoryView.lobby-open #memoryGrid{
+      width:min(100%,calc(94dvh - 150px));
+    }
+    #minigame #sledView{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}
+    #sledChick{width:clamp(96px,15dvh,140px)}
+    .sled-item{font-size:clamp(40px,7dvh,58px)}
+  }
+
+  /* Mapa esparcido: los 11 lugares repartidos por toda la
+     isla, aprovechando bordes y fondo del dibujo, con aire
+     entre chinchetas y etiquetas en móvil y escritorio. */
+  .place-faro{left:8%;top:22%}
+  .place-montana{left:26%;top:12%}
+  .place-granja{left:90%;top:16%}
+  .place-pista{left:11%;top:50%}
+  .place-parque{left:38%;top:32%}
+  .place-tiendas{left:66%;top:26%}
+  .place-bosque{left:24%;top:78%}
+  .place-plaza{left:50%;top:58%}
+  .place-cafe{left:88%;top:52%}
+  .place-disco{left:60%;top:86%}
+  .place-nido{left:86%;top:84%}
+  .place-faro .map-label,.place-pista .map-label,
+  .place-bosque .map-label{transform:translateX(10px)}
+  .place-granja .map-label,.place-cafe .map-label,
+  .place-nido .map-label{transform:translateX(-10px)}
+  .place-tiendas .map-label{transform:translateX(-6px)}
+  .in-phone .place-faro{left:15%;top:12%}
+  .in-phone .place-montana{left:48%;top:9%}
+  .in-phone .place-granja{left:83%;top:13%}
+  .in-phone .place-pista{left:15%;top:31%}
+  .in-phone .place-parque{left:48%;top:27%}
+  .in-phone .place-tiendas{left:82%;top:32%}
+  .in-phone .place-bosque{left:15%;top:52%}
+  .in-phone .place-plaza{left:48%;top:48%}
+  .in-phone .place-cafe{left:83%;top:53%}
+  .in-phone .place-disco{left:25%;top:80%}
+  .in-phone .place-nido{left:73%;top:82%}
+  .in-phone .place-tiendas .map-label{transform:translateX(-16px)}
+  .in-phone .place-granja .map-label,
+  .in-phone .place-cafe .map-label{transform:translateX(-8px)}
+  .in-phone .place-faro .map-label,.in-phone .place-pista .map-label,
+  .in-phone .place-bosque .map-label{transform:translateX(8px)}
+  @media (max-aspect-ratio:1/1){
+    .place-faro{left:15%;top:12%}
+    .place-montana{left:48%;top:9%}
+    .place-granja{left:83%;top:13%}
+    .place-pista{left:15%;top:31%}
+    .place-parque{left:48%;top:27%}
+    .place-tiendas{left:82%;top:32%}
+    .place-bosque{left:15%;top:52%}
+    .place-plaza{left:48%;top:48%}
+    .place-cafe{left:83%;top:53%}
+    .place-disco{left:25%;top:80%}
+    .place-nido{left:73%;top:82%}
+    .place-tiendas .map-label{transform:translateX(-16px)}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .place-faro{left:8%;top:22%}
+    .in-phone .place-montana{left:26%;top:12%}
+    .in-phone .place-granja{left:90%;top:16%}
+    .in-phone .place-pista{left:11%;top:50%}
+    .in-phone .place-parque{left:38%;top:32%}
+    .in-phone .place-tiendas{left:66%;top:26%}
+    .in-phone .place-bosque{left:24%;top:78%}
+    .in-phone .place-plaza{left:50%;top:58%}
+    .in-phone .place-cafe{left:88%;top:52%}
+    .in-phone .place-disco{left:60%;top:86%}
+    .in-phone .place-nido{left:86%;top:84%}
+    .in-phone .place-tiendas .map-label{transform:translateX(-6px)}
+  }
+
+  /* ---------- v2.14.0: ropa a medida, Manos, votos pequeños
+     arriba a la derecha y la Biblioteca ---------- */
+  /* Lo que llevas en la aleta se mueve con ella al saludar,
+     bailar, caminar, reír y sentarse: el giro nace en el
+     agarre (102,104 del dibujo del pollito). */
+  /* El objeto va dentro del grupo del brazo y gira con la
+     aleta; solo tiene un balanceo secundario pequeño sobre el
+     punto de agarre, sin despegarse de la manita */
+  .hand-item{transform-box:view-box;transform-origin:104px 97px}
+  .actor.walking .hand-item{animation:handSway .36s ease-in-out infinite}
+  @keyframes handSway{0%,100%{transform:rotate(2.5deg)}50%{transform:rotate(-2.5deg)}}
+  .actor.dancing .hand-item{animation:handDance .45s ease-in-out infinite}
+  @keyframes handDance{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-3deg)}}
+  body.no-anim .hand-item{animation:none!important}
+  @media (prefers-reduced-motion:reduce){.hand-item{animation:none!important}}
+  /* Vestidor con 8 partes: cuatro botones a cada lado */
+  .slot-pos-head{top:12px;left:12px}
+  .slot-pos-eyes{top:102px;left:12px}
+  .slot-pos-body{top:192px;left:12px}
+  .slot-pos-plumas{bottom:12px;left:12px}
+  .slot-pos-neck{top:12px;right:12px}
+  .slot-pos-hands{top:102px;right:12px}
+  .slot-pos-back{top:192px;right:12px}
+  .slot-pos-mascota{bottom:12px;right:12px}
+  @media (max-width:640px){
+    .slot-pos-head,.slot-pos-neck{top:9px}
+    .slot-pos-eyes,.slot-pos-hands{top:94px}
+    .slot-pos-body,.slot-pos-back{top:179px}
+    .slot-pos-head,.slot-pos-eyes,.slot-pos-body,.slot-pos-plumas{left:9px}
+    .slot-pos-neck,.slot-pos-hands,.slot-pos-back,.slot-pos-mascota{right:9px}
+    .slot-pos-plumas,.slot-pos-mascota{bottom:9px}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .slot-pos-head,.slot-pos-neck{top:8px}
+    .slot-pos-eyes,.slot-pos-hands{top:86px}
+    .slot-pos-body,.slot-pos-back{top:164px}
+    .slot-pos-plumas,.slot-pos-mascota{bottom:8px}
+  }
+  /* Votos del nido visitado: cajita pequeña arriba a la
+     derecha, solo puntuación y número de votos, con las
+     estrellitas discretas debajo para votar una vez. */
+  #nestRateBox{
+    top:10px;right:10px;bottom:auto;left:auto;z-index:60;
+    flex-direction:column;align-items:flex-end;gap:0;
+    padding:5px 8px 4px;border-radius:16px;border-width:2.5px;
+    font-size:12.5px;line-height:1.15;max-width:calc(100% - 20px);
+  }
+  #nestRateLabel{white-space:nowrap;text-align:right}
+  #nestRateStars{display:flex;align-items:center}
+  #nestRateBox .nest-rate-star{width:25px;height:25px;font-size:18px}
+  @media (max-width:700px) and (orientation:portrait){
+    #nestRateBox{top:8px;right:8px;padding:4px 7px 3px;font-size:11.5px}
+    #nestRateBox .nest-rate-star{width:23px;height:23px;font-size:16.5px}
+  }
+  /* Biblioteca: edificio entrable, puerta de salida y atril
+     de cuentos, como el resto de edificios y carteles */
+  #bibliotecaBtn,#bibliotecaDoorBtn,#bookStandBtn,#cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn{
+    position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer;
+  }
+  #bibliotecaBtn:focus-visible,#bibliotecaDoorBtn:focus-visible,#bookStandBtn:focus-visible{
+    outline:3px solid var(--yellow);outline-offset:-3px;
+  }
+  #world.room-biblioteca #stage{background:linear-gradient(#f3e2c7,#e8cfa3 56%,#8a5a2b)}
+  .place-biblioteca{--place:#8a5a2b;--place-soft:#f7ead2;left:36%;top:56%}
+  .place-biblioteca .map-label{transform:translateX(-6px)}
+  .in-phone .place-biblioteca{left:48%;top:67%}
+  .in-phone .place-biblioteca .map-label{transform:none}
+  @media (max-aspect-ratio:1/1){
+    .place-biblioteca{left:48%;top:67%}
+    .place-biblioteca .map-label{transform:none}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .place-biblioteca{left:36%;top:56%}
+    .in-phone .place-biblioteca .map-label{transform:translateX(-6px)}
+  }
+  /* Libro de cuentos de la Biblioteca */
+  #libraryBook .modal-card{max-width:640px;border-color:#8a5a2b;box-shadow:0 20px 48px rgba(80,45,5,.45),0 6px 0 #6e4a22}
+  #libraryBook .modal-head{background:linear-gradient(#b07a42,#8a5a2b);border-bottom-color:#6e4a22}
+  .book-shelf{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:13px}
+  .book-spine{
+    flex:1 1 118px;min-height:52px;border:3px solid var(--blue-d);border-radius:13px;
+    padding:7px 9px;font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px;
+    line-height:1.15;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer;
+    box-shadow:0 3px 0 rgba(0,0,0,.3),inset 4px 0 0 rgba(255,255,255,.35);
+  }
+  .book-spine.sel{outline:3.5px solid #ffd93b;outline-offset:1px}
+  .book-page{
+    background:linear-gradient(#fffaf0,#fff3d6);border:3.5px solid #d9b96a;border-radius:18px;
+    padding:17px 19px 15px;box-shadow:inset 0 0 0 4px #fffdf6,0 4px 0 rgba(138,90,43,.35);
+  }
+  .book-page h3{margin:0 0 4px;font-family:"Fredoka",sans-serif;font-size:23px;color:#6e4a22;line-height:1.15}
+  .book-author{margin:0 0 11px;font-size:13px;font-weight:900;color:#a07a3f}
+  .book-page p{margin:0 0 10px;font-size:16.5px;font-weight:700;line-height:1.55;color:#4a3319}
+  .book-page p:last-child{margin-bottom:2px}
+  .book-nav{display:flex;gap:10px;margin-top:14px}
+  .book-nav .big-btn{flex:1;min-height:48px}
+  @media (max-width:560px){
+    .book-spine{flex-basis:calc(50% - 4px);font-size:13.5px;min-height:48px}
+    .book-page{padding:14px 15px 12px}
+    .book-page h3{font-size:20px}
+    .book-page p{font-size:15.5px}
+  }
+
+  /* ---------- v2.15.0: cuentos iguales, mapa pequeño,
+     asientos, cafetería y dos minijuegos nuevos ---------- */
+  #libraryBook .modal-card{height:min(calc(var(--vvh,100dvh)*0.92),760px);display:flex;flex-direction:column}
+  #libraryBook .modal-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .book-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:58px;gap:8px;flex:none}
+  .book-spine{width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center}
+  .book-page{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+  .book-page h3{min-height:2.3em;display:flex;align-items:flex-end}
+  .book-author{min-height:1.35em}
+  .book-nav{flex:none}
+  @media (max-width:560px){
+    #libraryBook .modal-card{height:min(calc(var(--vvh,100dvh)*0.94),760px)}
+    .book-shelf{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:50px}
+    .book-page h3{min-height:2.3em}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    #libraryBook .modal-card{height:min(96dvh,760px)}
+    .book-shelf{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:44px}
+    .book-spine{font-size:12.5px;padding:5px 7px}
+    .book-page{padding:12px 16px 10px}
+    .book-page h3{font-size:20px;min-height:1.2em}
+    .book-nav .big-btn{min-height:42px}
+  }
+  /* Mapa: chinchetas más pequeñas y sitio para Carreras */
+  .map-place{min-width:58px}
+  .map-pin{width:42px;height:42px;border-width:3px}
+  .map-pin .ico{width:29px;height:29px}
+  .map-label{font-size:11.5px;padding:1px 7px;margin-top:6px}
+  .map-place.active .map-pin{transform:scale(1.1)}
+  .place-circuito{--place:#e63946;--place-soft:#ffe3e6;left:74%;top:66%}
+  .place-circuito .map-label{transform:translateX(-8px)}
+  .in-phone .map-place{min-width:52px}
+  .in-phone .map-pin{width:36px;height:36px;border-width:3px}
+  .in-phone .map-pin .ico{width:25px;height:25px}
+  .in-phone .map-label{font-size:10.5px;padding:1px 6px;margin-top:5px}
+  .in-phone .place-circuito{left:50%;top:85%}
+  .in-phone .place-disco{left:22%;top:79%}
+  .in-phone .place-nido{left:77%;top:80%}
+  .in-phone .place-circuito .map-label{transform:none}
+  @media (max-aspect-ratio:1/1){
+    .place-circuito{left:50%;top:84%}
+    .place-circuito .map-label{transform:none}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .place-circuito{left:74%;top:66%}
+    .in-phone .place-circuito .map-label{transform:translateX(-8px)}
+    .in-phone .map-pin{width:34px;height:34px}
+    .in-phone .map-pin .ico{width:24px;height:24px}
+    .in-phone .map-label{font-size:10px}
+  }
+  /* Sentado sobre un mueble y tomando algo en la cafetería */
+  .actor.sitting .chick{transform:translateY(4%) scaleY(.92)}
+  .actor.seated-furniture .chick{transform:translateY(calc(-1 * var(--seat-lift,0px))) scaleY(.92)}
+  .actor .drink-item{
+    position:absolute;left:68%;top:48%;z-index:4;pointer-events:none;
+    font-size:calc(var(--chick-w,64px) * .42);line-height:1;opacity:0;
+    transform:translate(-50%,-50%) rotate(8deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));
+  }
+  .actor.drinking .drink-item{opacity:1;animation:drinkSip .72s ease-in-out infinite alternate}
+  .actor.drinking .wing-arm-r{transform:rotate(-38deg)}
+  @keyframes drinkSip{
+    from{transform:translate(-50%,-42%) rotate(10deg)}
+    to{transform:translate(-62%,-68%) rotate(-16deg)}
+  }
+  @media (prefers-reduced-motion:reduce){.actor.drinking .drink-item{animation:none}}
+  body.no-anim .actor.drinking .drink-item{animation:none}
+  #cafeMenuBtn,#cafeCounterBtn,#carSignBtn,#skySignBtn{
+    position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer;
+  }
+  #cafeMenuBtn:focus-visible,#cafeCounterBtn:focus-visible,#carSignBtn:focus-visible,#skySignBtn:focus-visible{
+    outline:3px solid var(--yellow);outline-offset:-3px;
+  }
+  #world.room-circuito #stage{background:linear-gradient(#4db2ef,#cdeffd 58%,#d9edfb)}
+  #cafeMenu .modal-card{height:auto;max-height:92dvh;max-width:560px;border-color:#1f6e4a;box-shadow:0 20px 48px rgba(10,70,40,.42),0 6px 0 #14532d}
+  #cafeMenu .modal-head{background:linear-gradient(#35a065,#1f6e4a);border-bottom-color:#14532d}
+  .cafe-menu-intro{margin:0 0 12px;text-align:center;font-weight:900;color:#40566a}
+  .cafe-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cafe-item{
+    min-height:118px;border:3px solid #b07a42;border-radius:18px;padding:12px 10px;
+    background:linear-gradient(#fffaf0,#ffe9c9);color:#4a3319;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    box-shadow:0 4px 0 rgba(138,90,43,.45);font-family:"Fredoka",sans-serif;
+  }
+  .cafe-item:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(138,90,43,.45)}
+  .cafe-item:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.35)}
+  .cafe-item .cafe-emo{font-size:38px;line-height:1}
+  .cafe-item b{font-size:17px;line-height:1.1}
+  .cafe-item small{font-family:"Nunito",sans-serif;font-weight:800;color:#7a5a35;line-height:1.2}
+  .cafe-price{background:#ffd93b;border:2px solid #a86e04;color:#6b4a08;border-radius:999px;padding:1px 10px;font-weight:800}
+  .cafe-menu-msg{min-height:24px;margin:12px 0 0;text-align:center;font-weight:900;color:#b01e4b}
+  @media (max-width:430px){.cafe-menu-grid{grid-template-columns:1fr 1fr;gap:8px}.cafe-item{min-height:108px;padding:9px 6px}.cafe-item .cafe-emo{font-size:32px}.cafe-item b{font-size:15px}}
+  /* Coche de montaña y saltos a la galaxia: canvas sin scroll */
+  #minigame.car-open .modal-body,#minigame.sky-open .modal-body{overflow:hidden}
+  .canvas-game-scene{
+    position:relative;overflow:hidden;border:4px solid var(--blue-d);border-radius:20px;
+    background:#8fd8f2;box-shadow:inset 0 0 0 3px rgba(255,255,255,.45),0 5px 0 rgba(21,90,171,.35);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .canvas-game-scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #carScene{height:clamp(235px,43dvh,370px)}
+  #skyScene{height:clamp(315px,55dvh,475px);width:min(100%,430px);margin:0 auto}
+  .game-hud{
+    position:absolute;top:8px;left:8px;right:8px;z-index:3;display:flex;gap:7px;
+    align-items:center;justify-content:space-between;pointer-events:none;
+    font-family:"Fredoka",sans-serif;font-weight:800;color:#173f5f;
+  }
+  .game-hud span{background:rgba(255,255,255,.88);border:2.5px solid rgba(23,63,95,.55);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .fuel-track{flex:1;min-width:70px;height:18px;background:rgba(255,255,255,.82);border:2.5px solid rgba(23,63,95,.6);border-radius:999px;overflow:hidden}
+  .fuel-fill{height:100%;width:100%;background:linear-gradient(90deg,#e63946,#ffb52e 45%,#4caf2e);transition:width .12s linear}
+  .pedal-btn,.sky-move-btn{
+    position:absolute;bottom:12px;z-index:4;border:3.5px solid var(--blue-d);border-radius:18px;
+    background:linear-gradient(#ffffff,#dcefff);color:var(--blue-d);cursor:pointer;
+    font-family:"Fredoka",sans-serif;font-weight:800;box-shadow:0 4px 0 var(--blue-d);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .pedal-btn{width:104px;height:62px;font-size:17px}
+  .pedal-btn small,.sky-move-btn small{display:block;font-size:11px;line-height:1}
+  #carBrakeBtn{left:12px;background:linear-gradient(#ffe3e6,#ffb3bd);border-color:#b01e4b;color:#7d1230;box-shadow:0 4px 0 #b01e4b}
+  #carGasBtn{right:12px;background:linear-gradient(#dff6cf,#a8e063);border-color:#2c7a1e;color:#1d5212;box-shadow:0 4px 0 #2c7a1e}
+  .pedal-btn.pressed,.sky-move-btn.pressed{transform:translateY(3px);filter:brightness(.94)}
+  .sky-move-btn{width:76px;height:58px;font-size:28px}
+  #skyLeftBtn{left:12px}#skyRightBtn{right:12px}
+  @media (max-width:560px){
+    #carScene{height:clamp(225px,42dvh,340px)}
+    #skyScene{height:clamp(300px,53dvh,440px)}
+    .pedal-btn{width:92px;height:58px}.sky-move-btn{width:68px;height:54px}
+    .game-hud{font-size:13px}.game-hud span{padding:1px 7px}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    #carScene{height:205px}#skyScene{height:238px;width:min(100%,360px)}
+    .pedal-btn{height:50px;width:92px}.sky-move-btn{height:48px;width:64px}
+    #carView .mg-record,#skyView .mg-record{display:none}
+  }
+
+  /* ---------- v2.16.0: salas entrables claras, tiendas por
+     dentro, accesorios de mascota y coches/saltos a pantalla
+     completa ---------- */
+  .entra-sign{pointer-events:none;filter:drop-shadow(0 2px 3px rgba(23,63,95,.35))}
+  .entra-sign .entra-pill{animation:entraGlow 1.8s ease-in-out infinite}
+  @keyframes entraGlow{
+    0%,100%{opacity:.88}
+    50%{opacity:1}
+  }
+  body.no-anim .entra-sign .entra-pill{animation:none}
+  @media (prefers-reduced-motion:reduce){
+    .entra-sign .entra-pill{animation:none}
+  }
+  #shopCatalogBtn,#petCatalogBtn,#petAccCatalogBtn,
+  #tiendaDoorBtn,#mascotasDoorBtn,#discoDoorBtn{
+    position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer;
+  }
+  #shopCatalogBtn:focus-visible,#petCatalogBtn:focus-visible,
+  #petAccCatalogBtn:focus-visible,#tiendaDoorBtn:focus-visible,
+  #mascotasDoorBtn:focus-visible,#discoDoorBtn:focus-visible,
+  #__none:focus-visible{
+    outline:3px solid var(--yellow);outline-offset:-3px;
+  }
+  #world.room-tienda #stage{background:linear-gradient(#ffe3ec,#ffd9e4 56%,#b07a42)}
+  #world.room-mascotasInt #stage{background:linear-gradient(#d9f6f8,#bdeffd 56%,#8a5a2b)}
+  /* Coches y Saltos llenan su ventana, sin huecos blancos:
+     la escena crece con el alto útil y los mandos quedan abajo */
+  #minigame.car-open #carView,#minigame.sky-open #skyView{
+    display:flex!important;flex-direction:column;justify-content:stretch;
+    height:100%;min-height:0;width:100%;
+  }
+  #minigame.car-open #carView>*:first-child,
+  #minigame.sky-open #skyView>*:first-child{margin-top:0}
+  #minigame.car-open #carRecord,#minigame.sky-open #skyRecord{margin-bottom:0}
+  #carScene,#skyScene{
+    flex:1 1 0;min-height:0;height:auto;width:100%;max-width:none;margin:0;
+  }
+  #carJumpBtn{
+    left:50%;transform:translateX(-50%);
+    background:linear-gradient(#fff3b0,#ffd93b);border-color:#a86e04;
+    color:#6b4a08;box-shadow:0 4px 0 #a86e04;
+  }
+  #carJumpBtn.pressed{transform:translateX(-50%) translateY(3px)}
+  @media (max-width:560px){
+    .pedal-btn{width:min(29vw,92px)}
+    #carJumpBtn{width:min(31vw,98px)}
+  }
+  /* Escritorio ancho: como Carrera, escena a la izquierda a
+     todo el alto y estado/botón/récord a la derecha. Dentro
+     del PioMóvil se queda en una columna que llena la pantalla. */
+  @media (min-width:900px) and (min-height:620px){
+    #minigame.car-open:not(.in-phone) #carView,
+    #minigame.sky-open:not(.in-phone) #skyView{
+      display:grid!important;column-gap:18px;row-gap:10px;align-content:stretch;
+      grid-template-columns:minmax(0,1.5fr) minmax(300px,.85fr);
+      grid-template-areas:"scene status" "scene btn" "scene record";
+      grid-template-rows:1fr auto auto;
+    }
+    #minigame.car-open:not(.in-phone) #carScene,
+    #minigame.sky-open:not(.in-phone) #skyScene{
+      grid-area:scene;height:100%;min-height:0;
+    }
+    #carStatus,#skyStatus{grid-area:status;align-self:center;text-align:left;justify-content:flex-start}
+    #carBtn,#skyBtn{grid-area:btn}
+    #carRecord,#skyRecord{grid-area:record;text-align:left;align-self:end}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    #carScene,#skyScene{height:auto;width:100%}
+    #carView .mg-record,#skyView .mg-record{display:none}
+  }
+  /* Catálogo de accesorios para mascotas */
+  #petAccShop .modal-card{max-width:860px;border-color:#14707a;box-shadow:0 20px 48px rgba(10,70,80,.42),0 6px 0 #0f4d57}
+  #petAccShop .modal-head{background:linear-gradient(#35b6c4,#14707a);border-bottom-color:#0f4d57}
+  .pet-acc-intro{margin:0 0 10px;text-align:center;font-weight:900;color:#40566a}
+  .pet-acc-picker{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}
+  .pet-acc-pick{
+    border:3px solid #9fd8e8;border-radius:999px;background:#fff;color:#173f5f;
+    padding:6px 13px;font-family:"Fredoka",sans-serif;font-weight:800;cursor:pointer;
+    box-shadow:0 3px 0 rgba(20,112,122,.35);
+  }
+  .pet-acc-pick.sel{border-color:#14707a;background:#d9f6f8}
+  .pet-acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px}
+  @media (max-width:640px){.pet-acc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+  /* ---------- v2.17.0: cuidados con las manos, misión semanal, álbum de
+     peces, muffins, carrera de mascotas, postales,
+     ajustes y accesibilidad ---------- */
+  .pet-stage-wrap{position:relative;width:190px;margin:2px auto 0}
+  .pet-stage-wrap .pet-stage{width:100%;margin:0}
+  .pet-fx{position:absolute;inset:-8px 0 auto;height:120px;pointer-events:none;overflow:visible}
+  .pet-fx span{position:absolute;font-size:24px;line-height:1;animation:petFxFloat 1.5s ease-out forwards}
+  @keyframes petFxFloat{0%{transform:translateY(18px) scale(.7);opacity:0}25%{opacity:1}100%{transform:translateY(-42px) scale(1.15);opacity:0}}
+  .pet-mood{text-align:center;font-weight:900;color:#40566a;margin:8px 0 0;font-size:15px}
+  .pet-needs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 2px}
+  .pet-need{background:#fff;border:3px solid #f2d7ae;border-radius:16px;padding:8px 10px}
+  .pet-need-top{display:flex;justify-content:space-between;gap:8px;font-weight:900;color:#173f5f;font-size:13.5px}
+  .pet-need-bar{height:12px;border-radius:999px;background:#e8eef4;overflow:hidden;margin-top:6px;border:2px solid rgba(23,63,95,.14)}
+  .pet-need-fill{display:block;height:100%;border-radius:999px;transition:width .45s ease}
+  .pet-need.low{border-color:#f2a7a7;background:#fff7f7}
+  .pet-food-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+  .pet-food-btn{border:3px solid #e8b45a;background:linear-gradient(#fff8e6,#ffe9bd);color:#6b4a08;border-radius:16px;min-height:58px;padding:7px 4px;font-family:"Fredoka",sans-serif;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #c98d2e}
+  .pet-food-btn small{display:block;font-size:11px;font-weight:900;opacity:.85}
+  .pet-food-btn:disabled,.care-grid .big-btn:disabled{opacity:.5;cursor:default}
+  .pet-stage.care-shower svg{animation:petShower .9s ease}
+  .pet-stage.care-eat svg{animation:petEat .9s ease}
+  .pet-stage.care-play svg{animation:petJump .8s ease}
+  .pet-stage.care-sleep svg{transform:scaleY(.88) translateY(5%)}
+  @keyframes petShower{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) translateY(-4%)}55%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}
+  @keyframes petEat{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(4%) scale(1.04,.94)}65%{transform:translateY(-3%) scale(.98,1.03)}}
+  .weekly-card{margin-top:14px;border-color:#9b72cf;background:linear-gradient(#f7f1ff,#fff)}
+  .weekly-card .progress-fill{background:linear-gradient(#b388e6,#7d54b8)}
+  
+  .fish-card{background:#fff;border:3px solid #bcd9f2;border-radius:17px;padding:10px 6px;text-align:center}
+  .fish-card.locked{filter:grayscale(.85);opacity:.62}
+  
+  .fish-card b{display:block;color:#173f5f;font-size:13px;line-height:1.2;margin-top:3px}
+  .fish-card small{display:block;color:var(--muted);font-weight:900;font-size:11.5px;line-height:1.35;margin-top:3px}
+  
+  
+  
+  
+  .muffin-order{background:linear-gradient(#fff8e6,#ffe9bd);border:3.5px solid #e8b45a;border-radius:20px;padding:13px;text-align:center;margin-top:4px}
+  .muffin-order .muffin-customer{font-size:42px;line-height:1}
+  .muffin-order b{display:block;font-size:19px;color:#6b4a08;margin-top:4px}
+  .muffin-order small{font-weight:900;color:#8a6a2a}
+  .muffin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+  .muffin-btn{min-height:82px;border:3.5px solid #d9a05b;background:#fff;border-radius:19px;color:#173f5f;font-family:"Fredoka",sans-serif;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 4px 0 rgba(138,90,43,.35);padding:8px}
+  .muffin-btn .muffin-emo{display:block;font-size:36px;line-height:1.1}
+  .muffin-btn:disabled{opacity:.55;cursor:default}
+  .muffin-btn.wrong{animation:sledCrash .4s ease;border-color:#e63946}
+  
+  
+  
+  
+  
+  
+  
+  .settings-box{margin-top:22px;padding-top:14px;border-top:2px dashed #c8d8e4}
+  .settings-box h3{font-family:"Fredoka",sans-serif;color:var(--blue-d);margin:0 0 4px;font-size:21px}
+  .settings-note{font-size:13.5px;font-weight:800;color:var(--muted);line-height:1.5;margin:0 0 10px}
+  .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:3px solid #d9ecfb;border-radius:16px;padding:10px 12px;margin-top:8px;text-align:left}
+  .setting-row b{color:#173f5f}
+  .setting-row small{display:block;color:var(--muted);font-weight:800;line-height:1.35;margin-top:2px}
+  .setting-toggle{flex:none;border:3px solid #9fd0f5;background:#eaf5ff;color:#155aab;border-radius:999px;min-height:44px;padding:7px 14px;font-family:"Fredoka",sans-serif;font-weight:800;cursor:pointer}
+  .setting-toggle[aria-pressed="true"]{background:linear-gradient(#7ed957,#4caf2e);border-color:#2c7a1e;color:#fff}
+  /* Instalar como app (v3.2.0): botón verde en Ajustes */
+  #installAppBtn{background:linear-gradient(#7ed957,#4caf2e);border-color:#2c7a1e;color:#fff;box-shadow:0 3px 0 #2c7a1e}
+  #installAppBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #2c7a1e}
+  #installAppBtn[disabled]{background:#eaf5ff;border-color:#9fd0f5;color:#155aab;box-shadow:none;opacity:.8;cursor:default}
+  #installAppMsg:empty{display:none}
+  .backup-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+  .backup-msg{font-size:13px;font-weight:900;color:var(--muted);margin:9px 0 0;min-height:18px;text-align:center}
+  .backup-msg.warn{color:#b03a2e}
+  body.text-large{font-size:18px}
+  body.text-large .modal-body,body.text-large .panel-hint,body.text-large .help-card span,
+  body.text-large .news-item-text,body.text-large .mission-text,body.text-large .album-note,
+  body.text-large .friend-status,body.text-large .settings-note{font-size:17px;line-height:1.55}
+  body.text-large .big-btn,body.text-large .wardrobe-btn,body.text-large .setting-toggle,body.text-large .muffin-btn{font-size:18px;min-height:54px}
+  body.text-large .mg-status,body.text-large .mg-record,body.text-large .progress-label,
+  body.text-large .pet-mood,body.text-large .pet-hearts{font-size:17px}
+  body.text-large .game-card p,body.text-large .shop-item .iblurb{font-size:15px;line-height:1.5}
+  body.text-large #chatInput{font-size:18px}
+  @media (max-width:560px){
+    .pet-stage-wrap{width:158px}
+    .pet-needs{grid-template-columns:1fr 1fr;gap:7px}
+    
+    .backup-row{grid-template-columns:1fr}
+    
+  }
+  @media (prefers-reduced-motion:reduce){
+    .pet-fx span,.pet-stage.care-shower svg,.pet-stage.care-eat svg,.muffin-btn.wrong{animation:none!important}
+    .pet-need-fill{transition:none}
+  }
+  body.no-anim .pet-fx span,body.no-anim .pet-stage.care-shower svg,
+  body.no-anim .pet-stage.care-eat svg,body.no-anim .muffin-btn.wrong{animation:none!important}
+  body.no-anim .pet-need-fill{transition:none}
+
+  /* ---------- v2.18.0: caminar, catálogos, tiovivo, descenso ---------- */
+  #signLeft,#signRight{display:none!important}
+  #cafeDoorBtn,#carouselBtn,#carouselSignBtn{position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer}
+  #cafeDoorBtn:focus-visible,#carouselBtn:focus-visible,#carouselSignBtn:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+  .edge-label{position:absolute;bottom:7px;z-index:56;pointer-events:none;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:15px;color:#fff8e6;
+    background:linear-gradient(#b07a42,#7a4a21);border:3px solid #fff3d6;border-radius:999px;
+    padding:6px 14px;box-shadow:0 4px 0 rgba(23,63,95,.4),0 6px 14px rgba(23,63,95,.3);
+    max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-shadow:0 1px 2px rgba(60,35,10,.55)}
+  .edge-label.left{left:8px}.edge-label.right{right:8px}
+  /* Temporada vs permanente, de un vistazo */
+  .shop-item.is-season{border-color:#d98e04;background:linear-gradient(#fff8e6,#fff3d6);box-shadow:0 4px 0 rgba(217,142,4,.45)}
+  .shop-item.is-permanent{border-color:#7db9e8;background:linear-gradient(#f2f9ff,#ffffff)}
+  .shop-item.is-season .thumb{border-color:#f2c14e;background:linear-gradient(#ffe9bd 60%,#fff8e6 60.5%)}
+  .perm-tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:900;margin-top:5px}
+  .perm-tag{background:#e3f1fd;color:#17507e;border:2px solid #7db9e8}
+  
+  
+  
+  .buy-btn:disabled{cursor:default;opacity:.85}
+  .shop-section.section-season{background:linear-gradient(90deg,#fff3d6,#ffe9bd);border:2.5px solid #f2c14e;border-radius:14px;padding:7px 12px;color:#8a5a08}
+  .shop-section.section-regular,.shop-section.section-body{background:linear-gradient(90deg,#e3f1fd,#eef7ff);border:2.5px solid #7db9e8;border-radius:14px;padding:7px 12px}
+  /* Botones de catálogo grandes y sin cortes en móvil */
+  .buy-btn{min-height:52px;white-space:normal;overflow-wrap:break-word}
+  .mag-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+  .mag-arrow{min-height:54px;width:100%}
+  .mag-page-label{min-width:0;overflow-wrap:break-word}
+  @media (max-width:640px){
+    .buy-btn{min-height:54px;font-size:15.5px;padding:11px 8px}
+    .mag-arrow{min-height:54px;padding:10px 6px;font-size:14.5px;white-space:nowrap;line-height:1.1}
+    .season-tag,.perm-tag{font-size:11px;padding:2px 8px;max-width:100%;overflow-wrap:break-word}
+    .edge-label{font-size:13.5px;padding:5px 11px}
+  }
+  /* Tiovivo: caballitos que botan; más alegres al montar */
+  .carousel-horse{transform-box:fill-box;transform-origin:center;animation:horseBob 1.6s ease-in-out infinite}
+  @keyframes horseBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .furniture.carousel-furn.riding .carousel-horse{animation-duration:.8s}
+  body.no-anim .carousel-horse{animation:none}
+  @media (prefers-reduced-motion:reduce){.carousel-horse{animation:none}}
+  /* Pin del Tiovivo en el mapa, entre Parque y Plaza */
+  .place-tiovivo{left:32%;top:56%;--place:#e6396b;--place-soft:#ffe3ec}
+  @media (orientation:portrait){.place-tiovivo{left:43%;top:47%}}
+  .in-phone .place-tiovivo{left:33%;top:37%}
+  @media (orientation:portrait){.in-phone .place-tiovivo{left:27%;top:40%}}
+  /* Desciende: pollito arriba, objetos dibujados subiendo */
+  #sledScene{background:linear-gradient(#8fd8f7 0 14%,#dff4ff 14% 30%,#ffffff 30%)}
+  #sledScene .slope-lines{inset:12% 0 0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='72'%3E%3Crect x='44' width='4' height='72' fill='%235fb2f0' fill-opacity='.34'/%3E%3Crect x='20' width='4' height='26' rx='2' fill='%235fb2f0' fill-opacity='.5'/%3E%3C/svg%3E");
+    background-size:48px 72px;
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%);
+    mask-image:linear-gradient(180deg,transparent,#000 12%);
+    animation:slopeDown .5s linear infinite}
+  @keyframes slopeDown{from{background-position:0 0}to{background-position:0 72px}}
+  body.no-anim #sledScene .slope-lines{animation:none}
+  @media (prefers-reduced-motion:reduce){#sledScene .slope-lines{animation:none}}
+  #sledChick{bottom:auto;top:34px}
+  .sled-item{width:clamp(46px,9dvh,68px);font-size:0}
+  .sled-item svg{width:100%;height:auto;display:block;overflow:visible}
+  .sled-move-btn{bottom:auto;top:44%}
+  #sledProgress{bottom:9px}
+  @media (max-width:640px){
+    #sledChick{top:30px;width:clamp(58px,11dvh,84px)}
+    .sled-item{width:clamp(42px,8dvh,60px)}
+  }
+
+  /* ---------- v2.18.0: carrera y cuidados con las manos ---------- */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  @keyframes petRun{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-7px) rotate(3deg)}}
+  @keyframes dustPuff{from{transform:translateX(6px) scale(.7);opacity:.95}to{transform:translateX(-8px) scale(1.25);opacity:0}}
+  
+  
+  
+  /* Manos: herramientas, esponja/comida/mano/pelota y espuma */
+  .care-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 8px}
+  .care-tool{border:3px solid #f2c9d8;background:#fff;color:#173f5f;border-radius:16px;min-height:56px;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    box-shadow:0 3px 0 rgba(23,63,95,.18)}
+  .care-tool span{font-size:23px;line-height:1.1}
+  .care-tool.sel{border-color:#e6396b;background:linear-gradient(#ffe3ec,#fff0f5);box-shadow:0 3px 0 #b01e4b}
+  .care-tool:disabled{opacity:.5;cursor:default}
+  .pet-food-btn.sel{border-color:#e6396b;background:linear-gradient(#ffe3ec,#fff0f5)}
+  .pet-stage{touch-action:none;cursor:pointer}
+  .care-hand{position:absolute;z-index:5;display:none;font-size:42px;line-height:1;pointer-events:none;
+    filter:drop-shadow(0 4px 3px rgba(23,63,95,.35))}
+  .care-foam{position:absolute;inset:0;z-index:4;pointer-events:none;transition:opacity .8s ease}
+  .care-foam i{position:absolute;border-radius:50%;transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 32% 30%,#ffffff 0 34%,rgba(190,235,255,.75) 62%,rgba(120,200,245,.55));
+    border:2px solid rgba(255,255,255,.95);box-shadow:inset 0 -3px 6px rgba(95,178,240,.45)}
+  .care-foam.rinse{opacity:0}
+  .care-pop{position:absolute;z-index:6;font-size:22px;line-height:1;pointer-events:none;
+    transform:translate(-50%,-50%);animation:petFxFloat 1.15s ease-out forwards}
+  @media (max-width:560px){.care-hand{font-size:38px}.care-tool{font-size:13.5px;min-height:54px}}
+
+  /* ---------- v2.18.0: app Ajustes ---------- */
+  #settingsApp .modal-card{max-width:560px;border-color:#7d99ad;box-shadow:0 20px 48px rgba(23,63,95,.4),0 6px 0 #5b7d94}
+  #settingsApp .modal-head{background:linear-gradient(#a9bfce,#7d99ad);border-bottom-color:#5b7d94}
+  #settingsApp .settings-box{margin-top:0;padding-top:0;border-top:0}
+
+  /* ---------- Servir muffins: barra con clientes 🧁 ---------- */
+  .muffin-order{position:relative;overflow:hidden;
+    background:linear-gradient(#fff8e6,#ffe9bd 72%,#f7d9a0)}
+  .muffin-hud{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:9px}
+  .muffin-chip{background:#fff;border:2.5px solid #e8b45a;border-radius:999px;
+    padding:2px 12px;font-weight:900;font-size:14px;color:#6b4a08}
+  .muffin-chip.combo-hot{background:linear-gradient(#ffd93b,#ffb52e);border-color:#a86e04}
+  .muffin-timebar{height:12px;border-radius:999px;background:rgba(138,90,43,.22);
+    border:2px solid rgba(138,90,43,.4);overflow:hidden;margin-bottom:10px}
+  .muffin-timebar i{display:block;height:100%;border-radius:999px;
+    background:linear-gradient(90deg,#7ed957,#2fae4e);transition:width .12s linear}
+  .muffin-timebar.low i{background:linear-gradient(90deg,#ffb52e,#e63946)}
+  .muffin-customer-row{display:flex;align-items:center;gap:12px;text-align:left}
+  .muffin-face{flex:none;width:74px;height:74px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ffffff,#ffe9bd);
+    border:3.5px solid #e8b45a;display:flex;align-items:center;justify-content:center;
+    font-size:44px;line-height:1;box-shadow:0 4px 0 rgba(138,90,43,.35)}
+  .muffin-order.happy .muffin-face{animation:muffinHappy .55s ease}
+  .muffin-order.angry .muffin-face{animation:sledCrash .45s ease}
+  @keyframes muffinHappy{0%,100%{transform:translateY(0) scale(1)}
+    35%{transform:translateY(-9px) scale(1.08) rotate(-4deg)}
+    65%{transform:translateY(2px) scale(.97) rotate(3deg)}}
+  .muffin-bubble{flex:1;min-width:0;background:#fff;border:3px solid #d9a05b;
+    border-radius:18px;padding:8px 12px;position:relative}
+  .muffin-bubble::before{content:"";position:absolute;left:-11px;top:50%;
+    transform:translateY(-50%) rotate(45deg);width:16px;height:16px;background:#fff;
+    border-left:3px solid #d9a05b;border-bottom:3px solid #d9a05b}
+  .muffin-bubble b{display:block;font-size:18px;color:#6b4a08;line-height:1.25}
+  .muffin-bubble small{font-weight:900;color:#8a6a2a}
+  .muffin-want{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+  .muffin-want span{background:#fff8e6;border:2.5px solid #e8b45a;border-radius:999px;
+    padding:1px 10px;font-weight:900;font-size:15px;color:#6b4a08}
+  .muffin-want span.done{background:#e9f9e4;border-color:#7ed957;color:#2c5a1e;
+    text-decoration:line-through}
+  .muffin-patience{height:10px;border-radius:999px;background:rgba(138,90,43,.2);
+    overflow:hidden;margin-top:9px}
+  .muffin-patience i{display:block;height:100%;border-radius:999px;
+    background:linear-gradient(90deg,#ffd93b,#ffb52e);transition:width .12s linear}
+  .muffin-patience.low i{background:linear-gradient(90deg,#ff8fab,#e63946)}
+  .muffin-queue{display:flex;gap:7px;align-items:center;margin-top:9px;
+    font-weight:900;color:#8a6a2a;font-size:13px}
+  .muffin-queue .q-face{width:38px;height:38px;border-radius:50%;background:#fff;
+    border:2.5px solid #e8b45a;display:flex;align-items:center;justify-content:center;
+    font-size:22px}
+  .muffin-pop{position:absolute;right:14px;top:8px;font-family:"Fredoka",sans-serif;
+    font-weight:800;font-size:21px;color:#2c7a1e;pointer-events:none;
+    animation:muffinPop .9s ease-out forwards;text-shadow:0 2px 0 #fff}
+  @keyframes muffinPop{0%{transform:translateY(8px) scale(.7);opacity:0}
+    25%{opacity:1}100%{transform:translateY(-26px) scale(1.15);opacity:0}}
+  .muffin-btn{position:relative}
+  .muffin-btn .muffin-emo{font-size:40px}
+  .muffin-btn small{display:block;font-size:12px;font-weight:900;opacity:.75;margin-top:2px}
+  .muffin-btn[data-muffin="maiz"]{background:linear-gradient(#fff8e6,#ffe9a8);border-color:#d98e04}
+  .muffin-btn[data-muffin="fresa"]{background:linear-gradient(#fff0f5,#ffd9e4);border-color:#e6396b}
+  .muffin-btn[data-muffin="choco"]{background:linear-gradient(#fdf3e3,#ecd3ae);border-color:#8a5a2b}
+  .muffin-btn[data-muffin="nieve"]{background:linear-gradient(#f2f9ff,#d6f2ff);border-color:#5db2f0}
+  .muffin-btn.served{animation:muffinHappy .5s ease;border-color:#2fae4e}
+  body.no-anim .muffin-order.happy .muffin-face,body.no-anim .muffin-btn.served,
+  body.no-anim .muffin-pop{animation:none!important}
+  @media (prefers-reduced-motion:reduce){
+    .muffin-order.happy .muffin-face,.muffin-btn.served,.muffin-pop{animation:none!important}
+  }
+  @media (max-width:560px){
+    .muffin-face{width:62px;height:62px;font-size:37px}
+    .muffin-bubble b{font-size:16.5px}
+    .muffin-btn{min-height:88px}
+  }
+
+  /* ---------- v2.19.0 ---------- */
+  #importConfirmRow[hidden]{display:none!important}
+  .social-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .social-stat{background:linear-gradient(#fff8e6,#ffffff);border:3px solid #f2d7ae;border-radius:16px;padding:8px 10px;min-width:0}
+  .social-stat b{display:block;color:#173f5f;font-size:15px;line-height:1.2;overflow-wrap:break-word}
+  .social-stat small{display:block;color:var(--muted);font-weight:900;font-size:11.5px;line-height:1.3;margin-top:2px}
+  .social-title{font-family:"Fredoka",sans-serif;color:#b95d08;font-size:17px;margin:12px 0 0}
+  #cardSocial{margin-top:10px}
+  
+  .nest-tier-tag{display:inline-block;border-radius:999px;padding:2px 11px;font-size:11.5px;font-weight:900;margin-top:5px;letter-spacing:.04em}
+  .nest-tier-tag.luxury{background:linear-gradient(#ffd93b,#ffb52e);color:#6b4a08;border:2px solid #a86e04}
+  .nest-tier-tag.special{background:#e9f9e4;color:#2c5a1e;border:2px solid #7ed957}
+  .nest-tier-tag.classic{background:#e3f1fd;color:#17507e;border:2px solid #7db9e8}
+  #nestDoorBtn,#cottonBtn{position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer}
+  #nestDoorBtn:focus-visible,#cottonBtn:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+  .care-ball{width:52px;height:52px;display:block;filter:drop-shadow(0 5px 4px rgba(23,63,95,.35))}
+  .care-hand .care-ball{width:52px;height:52px}
+  .cotton-candy-el{position:absolute;z-index:90;width:64px;pointer-events:none;transform:translate(-50%,-100%)}
+  .cotton-candy-el svg{width:100%;height:auto;display:block;overflow:visible}
+  .actor.carousel-riding .chick{animation:carouselBob .8s ease-in-out infinite}
+  @keyframes carouselBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7%) rotate(2deg)}}
+  body.no-anim .actor.carousel-riding .chick{animation:none}
+  @media (prefers-reduced-motion:reduce){.actor.carousel-riding .chick{animation:none}}
+  /* Servir muffins y ventanas: nada cortado en escritorio ni móvil */
+  #minigame .modal-card{width:min(1180px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:min(calc(var(--vvh,100dvh)*0.94),920px)}
+  #muffinView{min-height:0;overflow:hidden}
+  #muffinView .muffin-order{flex:none}
+  #muffinView .muffin-grid{flex:1 1 auto;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}
+  #muffinView .muffin-btn{min-height:0;height:100%}
+  #muffinView .mg-status,#muffinView .big-btn,#muffinView .mg-record{flex:none}
+  @media (max-width:640px){
+    #minigame .modal-card{width:100%;max-width:none}
+    #muffinView .muffin-btn{min-height:0}
+    .social-stats{grid-template-columns:1fr 1fr}
+  }
+  /* Mapa sin Cafetería: Tiendas recoge su sitio */
+  .place-cafe{display:none!important}
+
+  /* Mapa reajustado sin Cafetería: Tiendas ocupa el hueco */
+  .place-tiendas{left:74%;top:38%}
+  .place-nido{left:82%;top:78%}
+  .place-disco{left:58%;top:84%}
+  .in-phone .place-tiendas{left:78%;top:41%}
+  .in-phone .place-nido{left:74%;top:76%}
+  @media (max-aspect-ratio:1/1){
+    .place-tiendas{left:78%;top:41%}
+    .place-nido{left:74%;top:76%}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .in-phone .place-tiendas{left:74%;top:38%}
+    .in-phone .place-nido{left:82%;top:78%}
+    .in-phone .place-disco{left:58%;top:84%}
+  }
+  .care-tool .care-ball{width:34px;height:34px;margin:0 auto}
+  .rider-horse svg{width:100%;height:auto;display:block;overflow:visible}
+
+  /* ---------- v2.20.0 ---------- */
+  /* Tarjeta de jugador compacta: cabe de un vistazo y las
+     acciones rápidas viven junto al pollito, no al final */
+  #playerCard .modal-card{width:min(520px,calc(100vw - 20px));max-width:520px}
+  #playerCard .modal-body{padding:12px 14px 14px}
+  #cardTop{padding:10px 14px;gap:12px;border-radius:20px}
+  #cardPreview{width:96px}
+  #cardName{font-size:24px}
+  #cardKind{font-size:12.5px;margin-top:2px}
+  #cardWearing,#cardPet{font-size:13px;margin-top:4px;line-height:1.35}
+  #cardPet:empty{display:none}
+  
+  
+  
+  #cardSocial{margin-top:4px}
+  #cardSocial .social-title{font-size:15.5px;margin-top:10px}
+  #cardSocial .social-stats{gap:7px;margin-top:7px}
+  #cardSocial .social-stat{padding:6px 10px;border-radius:14px;border-width:2.5px}
+  #cardSocial .social-stat b{font-size:14px}
+  #cardSocial .social-stat small{font-size:11px}
+  
+  
+  @media (max-width:420px){
+    #cardPreview{width:82px}
+    #cardName{font-size:21px}
+    
+    #cardSocial .social-stat b{font-size:13px}
+  }
+  /* Pin ADMIN en tu perfil, solo en tu dispositivo */
+  #adminPin{display:inline-block;flex:0 0 auto;margin:0;padding:2px 9px;border-radius:999px;
+    background:linear-gradient(#3b2a6e,#274b8f);color:#ffd93b;border:2px solid #ffd93b;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:11px;letter-spacing:.12em;white-space:nowrap}
+  #adminPin[hidden]{display:none!important}
+  /* Admin sin textos repetidos ni formulario fantasma */
+  #adminForm[hidden],#adminOffBtn[hidden],#adminBoatBtn[hidden],#adminLevelBtn[hidden]{display:none!important}
+  #adminMsg:empty{display:none}
+  /* Índice del catálogo tras la portada */
+  .mag-index{display:none}
+  .mag-index.active{display:block;animation:magIn .38s ease}
+  .mag-index h3{font-family:"Fredoka",sans-serif;color:var(--blue-d);font-size:22px;margin:2px 0 4px;text-align:center}
+  .mag-index p{text-align:center;font-size:13px;font-weight:800;color:var(--muted);margin:0 0 12px}
+  .mag-index-group{font-family:"Fredoka",sans-serif;font-weight:800;font-size:16px;margin:12px 2px 7px}
+  .mag-index-group.season{color:#8f1440}
+  .mag-index-group.perm{color:var(--blue-d)}
+  .mag-index-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mag-index-btn{display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer;
+    border:3px solid #bcd9f2;background:linear-gradient(#ffffff,#eaf5ff);color:var(--ink);
+    border-radius:16px;padding:10px 12px;min-height:52px;
+    font-family:"Fredoka",sans-serif;font-weight:700;font-size:15.5px;line-height:1.15}
+  .mag-index-btn small{margin-left:auto;font-family:"Nunito",sans-serif;font-weight:900;
+    font-size:12px;color:var(--muted);white-space:nowrap}
+  .mag-index-btn.season{border-color:#f2a7c0;background:linear-gradient(#ffffff,#ffe3ec)}
+  .mag-index-btn:active{transform:translateY(2px)}
+  @media (max-width:480px){.mag-index-grid{grid-template-columns:1fr 1fr;gap:7px}
+    .mag-index-btn{font-size:14px;padding:9px 10px;min-height:48px}}
+  /* Secciones del catálogo: temporada y de siempre, separadas */
+  .shop-section.is-season-head{background:linear-gradient(#ffe3ec,#fff0f5);border-color:#f2a7c0;color:#8f1440}
+  /* Tiovivo: al montar, los caballitos giran de verdad (JS) */
+  .furniture.carousel-furn.riding .carousel-horse{animation:none}
+  /* Nidos DE LUJO vivos */
+  #luxuryBtnA,#luxuryBtnB{position:absolute;z-index:57;background:transparent;border:0;padding:0;cursor:pointer}
+  #luxuryBtnA:focus-visible,#luxuryBtnB:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+  
+  
+  
+  @keyframes luxSwim{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+  
+  
+  @keyframes luxBubble{0%{transform:translateY(0);opacity:0}25%{opacity:.9}100%{transform:translateY(-46px);opacity:0}}
+  
+  
+  @keyframes luxJet{from{transform:scaleY(.82);opacity:.75}to{transform:scaleY(1.08);opacity:1}}
+  
+  @keyframes luxOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  
+  @keyframes luxGlow{from{opacity:.45}to{opacity:.95}}
+  
+  
+  @keyframes luxNote{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-9px);opacity:1}}
+  
+  
+
+  /* ---------- v2.21.0 ---------- */
+  /* App Eventos del PioMóvil (sustituye a Mi mascota) */
+  .app-events{background:linear-gradient(150deg,#7d54b8,#274b8f)}
+  #eventsApp .modal-card{border-color:#7d54b8}
+  #eventsApp .modal-head{background:linear-gradient(#9b72cf,#6d4fa1);border-bottom-color:#4a3572}
+  .events-now{background:linear-gradient(#274b8f,#173f5f);color:#fff;border:3.5px solid #ffd93b;
+    border-radius:20px;padding:12px 15px;font-weight:900;font-size:15px;line-height:1.45;text-align:center}
+  .events-list{display:grid;gap:9px;margin-top:12px}
+  .event-row{display:flex;gap:12px;align-items:center;background:linear-gradient(#ffffff,#eef7ff);
+    border:3px solid #cdbcf0;border-radius:18px;padding:10px 13px;min-width:0}
+  .event-row .ev-ico{font-size:30px;line-height:1;flex:none;width:44px;text-align:center}
+  .event-row .ev-main{min-width:0;flex:1}
+  .event-row b{display:block;font-family:"Fredoka",sans-serif;font-size:17px;color:var(--ink);line-height:1.15}
+  .event-row span{display:block;font-size:13px;font-weight:800;color:var(--muted);line-height:1.35;margin-top:2px}
+  .event-row .ev-when{flex:none;text-align:center;background:#fff3d9;border:2.5px solid #f2d492;color:#8a5a08;
+    border-radius:14px;padding:6px 10px;font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px;line-height:1.2}
+  .event-row .ev-when small{display:block;font-family:"Nunito",sans-serif;font-size:10.5px;font-weight:900;color:#a87b2a;margin-top:1px}
+  .event-row.live{border-color:#7cc24a;background:linear-gradient(#f2fbf0,#ffffff)}
+  .event-row.live .ev-when{background:#e9f9e4;border-color:#7cc24a;color:#2c5a1e}
+  .events-note2{text-align:center;font-size:12.5px;font-weight:800;color:var(--muted);margin:12px 4px 0;line-height:1.45}
+  @media (max-width:420px){.event-row{gap:9px;padding:9px 10px}.event-row .ev-ico{font-size:25px;width:34px}
+    .event-row b{font-size:15.5px}.event-row .ev-when{padding:5px 8px;font-size:13.5px}}
+  /* Tarjeta de jugador: tres botones iguales en su fila y todo
+     cabe sin scroll. La causa del destrozo: «Silenciar» heredaba
+     width:100% de .big-btn con flex-basis auto y aplastaba a
+     Saludar y Confeti contra la izquierda. */
+  #playerCard .modal-card{width:min(520px,calc(100vw - 16px));max-width:520px;overflow:hidden}
+  #playerCard .modal-head{padding:8px 13px}
+  #playerCard .modal-head h2{font-size:21px}
+  #playerCard .modal-close{width:38px;height:38px}
+  #playerCard .modal-body{padding:10px 13px 12px;overflow:hidden}
+  #cardTop{padding:8px 13px;gap:11px}
+  #cardPreview{width:80px}
+  #cardName{font-size:22px}
+  #cardKind{font-size:12px}
+  #cardWearing,#cardPet{font-size:12.5px;margin-top:3px;line-height:1.3}
+  #cardMuteNote,#cardFriendNote{font-size:12px;margin-top:3px;line-height:1.3}
+  #cardMuteNote:empty,#cardFriendNote:empty{display:none}
+  
+  
+  
+  #cardSocial{margin-top:2px}
+  #cardSocial .social-title{font-size:14.5px;margin-top:8px}
+  #cardSocial .social-stats{grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  #cardSocial .social-stat{padding:5px 10px;border-radius:13px}
+  #cardSocial .social-stat small{font-size:10.5px;line-height:1.25}
+  #cardSocial .social-stat b{font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  
+  
+  
+  
+  @media (max-width:420px){
+    #cardPreview{width:68px}
+    #cardName{font-size:20px}
+    
+    
+    #cardSocial .social-stat b{font-size:12px}
+  }
+  @media (max-height:620px){
+    #cardPreview{width:58px}
+    #cardTop{padding:6px 11px}
+    #cardWearing,#cardPet{font-size:11.5px}
+    #cardSocial .social-stat{padding:4px 9px}
+    
+  }
+
+  /* Tiovivo: el giro lo pone JS en una sola elipse cerrada */
+  .carousel-horse{animation:none!important;transform-box:view-box;transform-origin:0 0}
+  /* Catálogo de ropa: índice que cabe, sin solapar Anterior/Siguiente */
+  .mag-index.active{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+    padding:2px 2px 6px;scrollbar-width:thin}
+  .mag-index h3{font-size:clamp(19px,3.4dvh,24px);margin:0}
+  .mag-index p{margin:2px 0 8px;font-size:12.5px}
+  .mag-index-group{margin:10px 2px 6px;font-size:15.5px}
+  .mag-index-grid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}
+  .mag-index-btn{min-height:clamp(46px,7dvh,56px);min-width:0}
+  .mag-index-btn.season{grid-column:1/-1;border-color:#b01e4b;color:#fff;
+    background:linear-gradient(#ff7aa2,#e6396b);box-shadow:0 4px 0 #b01e4b;
+    font-size:17px;justify-content:center;text-align:center}
+  .mag-index-btn.season small{color:#ffe3ec;margin-left:10px}
+  .mag-index-btn.perm{border-color:#5db2f0;background:linear-gradient(#ffffff,#dcefff);color:var(--blue-d)}
+  .mag-index-btn.perm small{color:#2b84d8}
+  .mag-nav{grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);gap:8px}
+  .mag-page-label{min-width:0;max-width:190px}
+  .mag-dots{flex-wrap:wrap;max-width:190px;margin-inline:auto;gap:4px}
+  .mag-dots i{width:8px;height:8px;flex:none}
+  /* Temporada rosa fuerte, de siempre azul: de un vistazo */
+  .shop-item.is-season{border-color:#e6396b;background:linear-gradient(#fff0f5,#ffe3ec);
+    box-shadow:0 4px 0 rgba(176,30,75,.45)}
+  .shop-item.is-season .thumb{border-color:#ff8fab;background:linear-gradient(#ffd9e4 60%,#fff0f5 60.5%)}
+  .shop-item.is-permanent{border-color:#2b84d8;background:linear-gradient(#eef7ff,#ffffff);
+    box-shadow:0 4px 0 rgba(21,90,171,.35)}
+  .shop-item.is-permanent .thumb{border-color:#7db9e8}
+  .season-tag{background:#e6396b;color:#fff;border-color:#b01e4b}
+  .perm-tag{background:#2b84d8;color:#fff;border-color:#155aab}
+  .shop-section.is-season-head{background:linear-gradient(90deg,#ff7aa2,#e6396b);
+    border:3px solid #b01e4b;color:#fff}
+  .shop-section.is-season-head small{color:#ffe3ec}
+  .shop-section:not(.is-season-head){background:linear-gradient(90deg,#dcefff,#eef7ff);
+    border:3px solid #5db2f0;border-radius:14px;padding:7px 12px}
+  @media (max-width:480px){
+    .mag-index-grid{grid-template-columns:1fr 1fr;gap:7px}
+    .mag-index-btn{font-size:13.5px;padding:8px 9px;min-height:46px}
+    .mag-index-btn.season{font-size:15.5px}
+    .mag-page-label{max-width:118px;font-size:12.5px}
+    .mag-dots{max-width:118px}
+  }
+  @media (max-height:560px){
+    .mag-index h3{font-size:18px}
+    .mag-index p{display:none}
+    .mag-index-group{margin:7px 2px 5px;font-size:14px}
+    .mag-index-btn{min-height:42px;padding:6px 10px}
+    .mag-dots{display:none}
+  }
+  .in-phone .event-row{padding:8px 10px;gap:9px}
+  .in-phone .event-row .ev-ico{font-size:24px;width:32px}
+  .in-phone .event-row b{font-size:15px}
+  .in-phone .event-row span{font-size:12px}
+  .in-phone .events-now{font-size:13.5px;padding:10px 12px}
+  /* Botones de muffins: icono, nombre y tecla enteros dentro */
+  #muffinView{overflow-y:auto}
+  #muffinView .muffin-grid{grid-template-rows:repeat(2,minmax(88px,1fr))}
+  #muffinView .muffin-btn{display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:1px;overflow:hidden;padding:6px 8px;line-height:1.15}
+  #muffinView .muffin-btn .muffin-emo{font-size:clamp(24px,4.6dvh,36px);line-height:1.05}
+  #muffinView .muffin-btn .muffin-name{display:block;font-size:clamp(14px,2.5dvh,17px);
+    line-height:1.15;max-width:100%}
+  #muffinView .muffin-btn small{font-size:11.5px;line-height:1.15;margin-top:0}
+  @media (max-width:640px){
+    #muffinView .muffin-grid{grid-template-rows:repeat(2,minmax(84px,1fr));gap:8px}
+    #muffinView .muffin-btn .muffin-name{font-size:14.5px}
+  }
+
