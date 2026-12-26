@@ -1,10 +1,14 @@
 /* Drawtonary — partida para hasta 13 personas, como el Pictionary de
    toda la vida: no hay chat, se adivina en voz alta y los que
    adivinan no tienen botón. Cuando alguien acierta, quien dibuja
-   pulsa «¡Acertó!» y elige su nombre; ambos ganan los puntos de la
-   palabra según su dificultad (fácil 10, media 20, difícil 30; el
-   doble desde la segunda ronda, hasta 60 la difícil) más un extra
-   según el tiempo que quede, y el turno termina. El
+   pulsa «¡Acertó!» y elige su nombre; quien acierta gana los
+   puntos de la palabra según su dificultad (fácil 10, media 20,
+   difícil 30; el doble desde la segunda ronda) más un bonus de
+   tiempo de 1 a 9 según lo que quedaba, y quien dibuja gana solo
+   los puntos de la palabra. Así quien adivina siempre suma más
+   que quien dibuja en ese turno y el empate es casi imposible;
+   si aun así igualan, desempata quien más palabras haya
+   adivinado y más rápido. El turno termina al acertar. El
    anfitrión manda y reparte los puntos; los invitados se conectan
    con un código por el relevo cifrado de network.js y la palabra
    solo viaja al dispositivo de quien dibuja. No hay panel de
@@ -18,7 +22,9 @@
    herramientas y el pase final, con sonidos sintetizados, y hay
    música de fondo que cambia según el momento: menú, partida,
    tensión en los últimos segundos, pase final y clasificación.
-   Arriba no se enseña la dificultad ni los puntos de la palabra. */
+   Arriba no se enseña la dificultad ni los puntos de la palabra,
+   ni hay pistas de letras: quien adivina solo ve el dibujo y
+   quién está dibujando. */
 (function () {
   "use strict";
 
@@ -193,14 +199,21 @@
     "Paleta", "Borrón"];
   /* Al elegir palabra: una fácil, una media y una difícil, de menos a
      más puntos: 10, 20 y 30. Desde la segunda ronda valen el doble
-     (20, 40 y 60) y ahí se quedan. Al acertar se suma además un
-     extra por el tiempo que quede, en la misma escala. */
+     (20, 40 y 60) y ahí se quedan. Quien acierta suma además un
+     bonus de tiempo de 1 a 9 según lo que quedaba, y quien dibuja
+     gana solo los puntos de la palabra: con dos personas ya no
+     suman lo mismo en cada turno, que era lo que empataba siempre.
+     La rapidez exacta se guarda aparte para desempatar. */
   var DIFFICULTIES = [
     { label: "Fácil", points: 10 },
     { label: "Media", points: 20 },
     { label: "Difícil", points: 30 }
   ];
-  var TIME_BONUS_MAX = 10;
+  var TIME_BONUS_MAX = 9;
+  function timeBonusForFrac(frac) {
+    var f = Math.max(0, Math.min(1, frac || 0));
+    return 1 + Math.round((TIME_BONUS_MAX - 1) * f);
+  }
   function roundMultiplier(round) {
     return Math.min(Math.max(round || 1, 1), 2);
   }
@@ -219,6 +232,19 @@
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
+  }
+  /* Puntos con punto de miles: 4.837. */
+  function fmtPoints(n) {
+    return String(Math.round(n || 0))
+      .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+  /* Clasificación: puntos, y si igualan, quien más palabras haya
+     adivinado y más rápido lo haya hecho (más bonus acumulado). */
+  function comparePlayers(a, b) {
+    return b.score - a.score ||
+      (b.hits || 0) - (a.hits || 0) ||
+      (b.speed || 0) - (a.speed || 0) ||
+      a.name.localeCompare(b.name);
   }
   /* ---------- Estado ---------- */
   var me = { id: "p-" + net.randomId(10), token: net.randomId(16),
@@ -256,8 +282,6 @@
   var soundRound = null;
   var soundAwaiting = false;
   var soundConnectedHumans = null;
-  var soundPatternTurn = null;
-  var soundPatternLetters = 0;
   var guestTimers = [];
 
   /* Pase final: un dibujo por turno, guardado en cada dispositivo
@@ -281,7 +305,6 @@
       order: [], turnIdx: -1, turnId: 0,
       word: "", choices: [], choiceTiers: [], usedWords: {},
       phaseEndsAt: 0, chooseAt: 0, drawerGoneSince: 0,
-      hintPositions: [], hintsShown: 0,
       pending: null,      /* acierto pulsado: puntos y tiempo en pausa */
       correctShout: null, /* un bot lo ha dicho y espera que lo marquen */
       botGuess: {}, botDrawTimer: null, botSeq: 0,
@@ -776,9 +799,6 @@
     } else if (kind === "timeout" || kind === "reveal") {
       notes([392, 370, 349, 311], d, 0.17, 0.3, "triangle", 0.11);
       noise(d, 0.3, 0.03, 900, "lowpass", 300);
-    } else if (kind === "hint") {
-      tone(1568, d, 0.16, "sine", 0.08, 2093);
-      tone(2349, d + 0.07, 0.14, "sine", 0.045);
     } else if (kind === "tick") {
       tone(880 + step * 110, d, 0.07, "square", 0.035);
     } else if (kind === "podium") {
@@ -803,8 +823,6 @@
     soundRound = null;
     soundAwaiting = false;
     soundConnectedHumans = null;
-    soundPatternTurn = null;
-    soundPatternLetters = 0;
     lastTickKey = "";
   }
   /* Suena según el cambio de estado que acaba de llegar, igual en
@@ -815,17 +833,12 @@
     var connectedHumans = state.players.filter(function (p) {
       return !p.isBot && p.connected;
     }).length;
-    var patternLetters = (state.pattern || []).filter(function (c) {
-      return c !== "_" && c !== " ";
-    }).length;
     if (soundPhase === null) {
       soundPhase = state.phase;
       soundTurnId = state.turnId;
       soundRound = state.round;
       soundAwaiting = !!state.awaitingWinner;
       soundConnectedHumans = connectedHumans;
-      soundPatternTurn = state.turnId;
-      soundPatternLetters = patternLetters;
       return;
     }
     if (soundConnectedHumans !== null &&
@@ -875,17 +888,11 @@
     if (soundAwaiting && !state.awaitingWinner &&
         state.phase === "drawing" && state.drawerId !== me.id)
       playSound("back");
-    if (state.phase === "drawing" &&
-        soundPatternTurn === state.turnId &&
-        patternLetters > soundPatternLetters)
-      playSound("hint");
     soundPhase = state.phase;
     soundTurnId = state.turnId;
     soundRound = state.round;
     soundAwaiting = !!state.awaitingWinner;
     soundConnectedHumans = connectedHumans;
-    soundPatternTurn = state.turnId;
-    soundPatternLetters = patternLetters;
   }
 
   /* ---------- Avisos ---------- */
@@ -969,14 +976,14 @@
     var target = Number(el.getAttribute("data-count")) || 0;
     var prefix = el.getAttribute("data-prefix") || "";
     if (reducedMotion || !target) {
-      el.textContent = prefix + target;
+      el.textContent = prefix + fmtPoints(target);
       return;
     }
     var start = performance.now(), dur = 700;
     function frame(now) {
       var p = Math.min(1, (now - start) / dur);
       var eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = prefix + Math.round(target * eased);
+      el.textContent = prefix + fmtPoints(target * eased);
       if (p < 1) requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -988,7 +995,7 @@
       phase: state.phase,
       players: state.players.map(function (p) {
         return { id: p.id, name: p.name, color: p.color, face: p.face,
-                 score: p.score,
+                 score: p.score, hits: p.hits || 0, speed: p.speed || 0,
                  delta: p.delta, isBot: !!p.isBot, connected: p.connected,
                  guessed: !!p.guessed };
       }),
@@ -996,13 +1003,14 @@
       round: state.round,
       rounds: host.settings.rounds,
       duration: host.settings.duration,
-      pattern: state.pattern,
-      wordLength: state.wordLength,
+      pattern: [],
+      wordLength: 0,
       difficulty: state.difficulty,
       basePoints: state.basePoints,
       winnerId: state.winnerId,
       awaitingWinner: !!host.pending,
       pendingPoints: host.pending ? host.pending.points : 0,
+      pendingDrawerPoints: host.pending ? host.pending.drawerPoints : 0,
       pendingBase: host.pending ? host.pending.base : 0,
       pendingTimeBonus: host.pending ? host.pending.timeBonus : 0,
       pendingRemainingMs: host.pending ? host.pending.remainingMs : 0,
@@ -1024,6 +1032,7 @@
     state.duration = host.settings.duration;
     state.awaitingWinner = !!host.pending;
     state.pendingPoints = host.pending ? host.pending.points : 0;
+    state.pendingDrawerPoints = host.pending ? host.pending.drawerPoints : 0;
     state.pendingBase = host.pending ? host.pending.base : 0;
     state.pendingTimeBonus = host.pending ? host.pending.timeBonus : 0;
     state.pendingRemainingMs = host.pending ? host.pending.remainingMs : 0;
@@ -1048,11 +1057,13 @@
     host = freshHost();
     roomCode = net.makeCode();
     state = { phase: "lobby", players: [{ id: me.id, name: me.name,
-              color: me.color, face: me.face, score: 0, delta: 0, isBot: false,
+              color: me.color, face: me.face, score: 0, delta: 0,
+              hits: 0, speed: 0, isBot: false,
               connected: true, guessed: false }],
               drawerId: null, round: 1, rounds: 2, duration: 70,
               pattern: [], wordLength: 0, difficulty: null, basePoints: 0,
               winnerId: null, awaitingWinner: false, pendingPoints: 0,
+              pendingDrawerPoints: 0,
               pendingBase: 0, pendingTimeBonus: 0, pendingRemainingMs: 0,
               revealWord: "", revealBase: 0, revealTimeBonus: 0,
               phaseDuration: 0, turnId: 0 };
@@ -1114,7 +1125,8 @@
     if (face >= FACES.length) face = state.players.length % FACES.length;
     var bot = { id: "bot-" + net.randomId(8), name: name,
       color: FACES[face].bg, face: face,
-      score: 0, delta: 0, isBot: true, connected: true, guessed: false,
+      score: 0, delta: 0, hits: 0, speed: 0, isBot: true,
+      connected: true, guessed: false,
       skill: rand(0.35, 0.85) };
     state.players.push(bot);
     return true;
@@ -1165,7 +1177,9 @@
       toast("Hace falta al menos otra persona o un bot para empezar");
       return;
     }
-    state.players.forEach(function (p) { p.score = 0; p.delta = 0; p.guessed = false; });
+    state.players.forEach(function (p) {
+      p.score = 0; p.delta = 0; p.hits = 0; p.speed = 0; p.guessed = false;
+    });
     resetGallery();
     host.usedWords = {};
     state.round = 1;
@@ -1247,14 +1261,10 @@
     state.phase = "drawing";
     state.phaseDuration = host.settings.duration;
     host.phaseEndsAt = Date.now() + host.settings.duration * 1000;
-    state.wordLength = word.replace(/ /g, "").length;
-    state.pattern = word.split("").map(function (c) { return c === " " ? " " : "_"; });
-    /* Pistas: letras que se revelan con el tiempo. */
-    var letterIdx = [];
-    word.split("").forEach(function (c, i) { if (c !== " ") letterIdx.push(i); });
-    var hintCount = letterIdx.length >= 9 ? 3 : letterIdx.length >= 5 ? 2 : 0;
-    host.hintPositions = shuffle(letterIdx).slice(0, hintCount);
-    host.hintsShown = 0;
+    /* Sin pistas de letras: ni huecos ni letras que se revelen.
+       Quien adivina solo ve el dibujo. */
+    state.wordLength = 0;
+    state.pattern = [];
     var d = drawer();
     myPrivate = d.id === me.id ? { word: word } : {};
     if (!d.isBot && d.id !== me.id && transport)
@@ -1281,15 +1291,17 @@
     if (state.phase === "drawing" && !eligibleGuessers().length) endTurn();
   }
 
-  /* Puntos del acierto: los de la dificultad de la palabra más un
-     extra por el tiempo que quede. Los ganan quien acierta y quien
-     dibuja, a partes iguales. */
+  /* Puntos del acierto: quien acierta gana los de la dificultad de
+     la palabra más un bonus de tiempo de 1 a 9 según lo que
+     quedaba; quien dibuja gana solo los de la palabra, así que
+     quien adivina siempre suma más en ese turno. La fracción de
+     tiempo exacta va en speed para desempatar si igualan. */
   function scoreForTimeLeft(timeLeft) {
     var base = state.basePoints || DIFFICULTIES[0].points;
     var frac = Math.max(0, Math.min(1, timeLeft / host.settings.duration));
-    var timeBonus = Math.round(
-      TIME_BONUS_MAX * roundMultiplier(state.round) * frac);
-    return { base: base, timeBonus: timeBonus, points: base + timeBonus };
+    var timeBonus = timeBonusForFrac(frac);
+    return { base: base, timeBonus: timeBonus, speed: frac,
+             guesserPoints: base + timeBonus, drawerPoints: base };
   }
   function scoreNow() {
     return scoreForTimeLeft(Math.max(0, (host.phaseEndsAt - Date.now()) / 1000));
@@ -1304,10 +1316,13 @@
     state.winnerId = guesser.id;
     state.revealBase = score.base;
     state.revealTimeBonus = score.timeBonus;
-    guesser.score += score.points;
-    guesser.delta += score.points;
-    d.score += score.points;
-    d.delta += score.points;
+    guesser.score += score.guesserPoints;
+    guesser.delta += score.guesserPoints;
+    guesser.hits = (guesser.hits || 0) + 1;
+    guesser.speed = (guesser.speed || 0) +
+      (typeof score.speed === "number" ? score.speed : score.timeBonus);
+    d.score += score.drawerPoints;
+    d.delta += score.drawerPoints;
     host.pending = null;
     host.correctShout = null;
     endTurn();
@@ -1324,8 +1339,10 @@
     var remainingMs = host.phaseEndsAt - Date.now();
     if (remainingMs <= 0) return false;
     var score = scoreForTimeLeft(remainingMs / 1000);
-    host.pending = { points: score.points, base: score.base,
-                     timeBonus: score.timeBonus, remainingMs: remainingMs };
+    host.pending = { points: score.guesserPoints,
+                     drawerPoints: score.drawerPoints, base: score.base,
+                     timeBonus: score.timeBonus, speed: score.speed,
+                     remainingMs: remainingMs };
     broadcastState();
     return true;
   }
@@ -1338,8 +1355,11 @@
   function confirmCorrect(playerId, guesserId) {
     if (state.phase !== "drawing" || state.drawerId !== playerId ||
         !host.pending) return false;
-    var score = { points: host.pending.points, base: host.pending.base,
-                  timeBonus: host.pending.timeBonus };
+    var score = { guesserPoints: host.pending.points,
+                  drawerPoints: host.pending.drawerPoints,
+                  base: host.pending.base,
+                  timeBonus: host.pending.timeBonus,
+                  speed: host.pending.speed };
     if (awardCorrect(guesserId, score)) return true;
     /* Esa persona ya no está: sigue en pausa para elegir otra. */
     broadcastState();
@@ -1356,7 +1376,7 @@
     state.phase = "reveal";
     state.phaseDuration = REVEAL_SECONDS;
     state.revealWord = host.word;
-    state.pattern = host.word.split("");
+    state.pattern = [];
     host.phaseEndsAt = Date.now() + REVEAL_SECONDS * 1000;
     broadcastState();
   }
@@ -1427,9 +1447,8 @@
       var bg = host.botGuess[bot.id];
       if (!bg || now < bg.nextAt) return;
       bg.nextAt = now + rand(6000, 12000) - (bot.skill || 0.5) * 2500;
-      var p = (bot.skill || 0.5) * (0.06 + 0.55 * frac * frac) * tierFactor;
+      var p = (bot.skill || 0.5) * (0.06 + 0.62 * frac * frac) * tierFactor;
       if (elapsed < 12) p *= 0.2;
-      if (host.hintsShown > 0) p += 0.07 * host.hintsShown;
       if (Math.random() < p) botGuessed(bot);
     });
   }
@@ -1562,16 +1581,6 @@
         if (shouter && shouter.isBot) botGuessed(shouter);
         else host.correctShout = null;
       }
-      /* Pistas */
-      var frac = 1 - Math.max(0, host.phaseEndsAt - now) / (host.settings.duration * 1000);
-      var thresholds = [0.42, 0.65, 0.82];
-      while (host.hintsShown < host.hintPositions.length &&
-             frac >= thresholds[host.hintsShown]) {
-        var pos = host.hintPositions[host.hintsShown];
-        state.pattern[pos] = host.word[pos];
-        host.hintsShown++;
-        broadcastState();
-      }
       botGuessTick(now);
       if (now >= host.phaseEndsAt) endTurn();
     } else if (state.phase === "reveal") {
@@ -1649,7 +1658,7 @@
         return;
       }
       player = { id: fromId, name: name, color: color, face: face,
-                 score: 0, delta: 0,
+                 score: 0, delta: 0, hits: 0, speed: 0,
                  isBot: false, connected: true, guessed: false };
       state.players.push(player);
     }
@@ -1695,7 +1704,8 @@
     state = { phase: "lobby", players: [], drawerId: null, round: 1,
               rounds: 2, duration: 70, pattern: [], wordLength: 0,
               difficulty: null, basePoints: 0, winnerId: null,
-              awaitingWinner: false, pendingPoints: 0, pendingBase: 0,
+              awaitingWinner: false, pendingPoints: 0,
+              pendingDrawerPoints: 0, pendingBase: 0,
               pendingTimeBonus: 0, pendingRemainingMs: 0,
               revealWord: "", revealBase: 0, revealTimeBonus: 0,
               phaseDuration: 0, turnId: 0 };
@@ -1903,18 +1913,24 @@
   function renderCorrectPicker() {
     if ($("correct-modal").hidden || !state) return;
     var points = state.pendingPoints;
-    if (!points) {
+    var drawerPoints = state.pendingDrawerPoints;
+    var breakdown;
+    if (points) {
+      breakdown = fmtPoints(state.pendingBase) + " de la palabra + " +
+        fmtPoints(state.pendingTimeBonus) + " por el tiempo que quedaba";
+    } else {
       var left = Math.max(0, (deadline - Date.now()) / 1000);
       var frac = Math.max(0, Math.min(1, left / (state.duration || 70)));
-      points = (state.basePoints || DIFFICULTIES[0].points) +
-        Math.round(TIME_BONUS_MAX * roundMultiplier(state.round) * frac);
+      var base = state.basePoints || DIFFICULTIES[0].points;
+      var bonus = timeBonusForFrac(frac);
+      points = base + bonus;
+      drawerPoints = base;
+      breakdown = fmtPoints(base) + " de la palabra + " +
+        fmtPoints(bonus) + " por el tiempo que quedaba";
     }
-    var breakdown = state.pendingPoints
-      ? state.pendingBase + " de la palabra + " + state.pendingTimeBonus +
-        " por el tiempo que quedaba"
-      : "según la dificultad de la palabra y el tiempo que quedaba";
-    $("correct-points").textContent = points + " puntos para quien lo ha " +
-      "adivinado y " + points + " para ti (" + breakdown + "). " +
+    $("correct-points").textContent = fmtPoints(points) +
+      " puntos para quien lo ha adivinado (" + breakdown + ") y " +
+      fmtPoints(drawerPoints) + " para ti por dibujarla. " +
       "El tiempo está en pausa mientras eliges.";
     var guessers = state.players.filter(function (p) {
       return p.id !== state.drawerId && (p.connected || p.isBot) && !p.guessed;
@@ -2279,11 +2295,10 @@
 
     /* Jugadores ordenados por puntos; al cambiar el orden, cada
        fila se desliza a su nuevo sitio en vez de saltar. */
-    var sorted = state.players.slice().sort(function (a, b) {
-      return b.score - a.score || a.name.localeCompare(b.name);
-    });
+    var sorted = state.players.slice().sort(comparePlayers);
     var pSig = state.phase + "|" + state.drawerId + "|" + sorted.map(function (p) {
-      return [p.id, p.name, p.face, p.score, p.delta, p.guessed ? 1 : 0,
+      return [p.id, p.name, p.face, p.score, p.delta, p.hits || 0,
+              p.speed || 0, p.guessed ? 1 : 0,
               p.connected ? 1 : 0, p.isBot ? 1 : 0].join(":");
     }).join(",");
     if (pSig !== playersSig) {
@@ -2303,12 +2318,12 @@
           : p.guessed ? '<span class="p-badge ok">✓</span>'
           : p.isBot ? '<span class="p-badge bot">Bot</span>' : "";
         var delta = state.phase === "reveal" && p.delta > 0
-          ? '<span class="p-delta">+' + p.delta + "</span>" : "";
+          ? '<span class="p-delta">+' + fmtPoints(p.delta) + "</span>" : "";
         return '<li class="' + cls + '" data-pid="' + escapeHtml(p.id) +
           '"><span class="rank">' + (i + 1) + "</span>" +
           avatarHtml(p) + '<span class="p-name">' + escapeHtml(p.name) +
           (p.id === me.id ? " (tú)" : "") + "</span>" + badge + delta +
-          '<span class="p-score">' + p.score + "</span></li>";
+          '<span class="p-score">' + fmtPoints(p.score) + "</span></li>";
       }).join("");
       if (!reducedMotion && !$("screen-game").hidden) {
         Array.prototype.forEach.call(list.children, function (li) {
@@ -2327,8 +2342,9 @@
       }
     }
 
-    /* Palabra / huecos. Arriba no va la pista de dificultad ni
-       puntos: solo la palabra o sus huecos. */
+    /* Arriba no va la pista de dificultad ni puntos, ni pistas de
+       letras: quien dibuja ve su palabra y quien adivina solo ve
+       quién está dibujando. */
     var wordEl = $("word-display"), hintEl = $("word-hint");
     if (state.phase === "drawing" || state.phase === "choosing") {
       if (iDraw && myPrivate.word) {
@@ -2336,9 +2352,8 @@
         wordEl.className = "word-display is-word";
         hintEl.textContent = "";
       } else if (state.phase === "drawing") {
-        wordEl.textContent = (state.pattern || []).map(function (c) {
-          return c === " " ? " " : c;
-        }).join(" ");
+        wordEl.textContent = iDraw ? "Tu turno"
+          : d ? "Dibuja " + d.name : "¡Adivínalo!";
         wordEl.className = "word-display";
         hintEl.textContent = state.awaitingWinner
           ? (d ? d.name : "Quien dibuja") +
@@ -2383,7 +2398,7 @@
             '" style="animation-delay:' + (i * 0.09) + 's">' +
             '<span class="choice-meta"><span>' + dInfo.label + "</span>" +
             '<span class="choice-points">' +
-            dInfo.points * roundMultiplier(state.round) +
+            fmtPoints(dInfo.points * roundMultiplier(state.round)) +
             " puntos</span></span>" +
             '<span class="choice-word">' + escapeHtml(w) + "</span></button>";
         }).join("");
@@ -2411,10 +2426,13 @@
         $("reveal-word").textContent = state.revealWord || "";
         var scorers = state.players.filter(function (p) { return p.delta > 0; })
           .sort(function (a, b) { return b.delta - a.delta; });
-        var breakdown = (state.revealBase || 0) + " de la palabra + " +
-          (state.revealTimeBonus || 0) + " de tiempo";
         $("reveal-scores").innerHTML = scorers.length
           ? scorers.map(function (p, i) {
+              var breakdown = p.id === state.winnerId
+                ? fmtPoints(state.revealBase) + " de la palabra + " +
+                  fmtPoints(state.revealTimeBonus) + " de tiempo"
+                : fmtPoints(state.revealBase) +
+                  " de la palabra por dibujarla";
               return '<li style="animation-delay:' + (i * 0.14) + 's">' +
                 avatarHtml(p) +
                 '<span class="score-main"><span class="p-name">' +
@@ -2444,7 +2462,8 @@
     if (showPodium) {
       $("btn-gallery-open").hidden = !gallery.length;
       var podSig = sorted.map(function (p) {
-        return p.id + ":" + p.score;
+        return p.id + ":" + p.score + ":" + (p.hits || 0) + ":" +
+          (p.speed || 0);
       }).join(",");
       if (podSig !== podiumSig) {
         podiumSig = podSig;

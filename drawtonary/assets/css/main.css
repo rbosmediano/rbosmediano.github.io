@@ -732,7 +732,7 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
 .reveal-scores .score-main .p-name { flex: none; }
 .score-breakdown {
   font-size: 0.82rem; font-weight: 800; color: var(--muted-dark);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  line-height: 1.25; overflow-wrap: anywhere;
 }
 .reveal-scores .p-delta { font-size: 1.15rem; }
 .reveal-scores .p-delta, .podium .p-delta { color: #0d7a3e; font-weight: 900; }
