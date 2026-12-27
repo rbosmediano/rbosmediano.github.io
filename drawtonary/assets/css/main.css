@@ -1929,3 +1929,15 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
    anillo. La ronda va en la línea bajo la palabra, siempre. */
 .round-tag { color: var(--yellow); font-weight: 900; }
 .game-bar { margin-bottom: 6px; }
+
+/* ¡ACERTAMOS! y Pasar palabra: grandes, separados y sin pisarse,
+   también en pantallas estrechas. */
+.action-bar { gap: 12px; }
+.btn-correct, .btn-pass { min-height: 54px; white-space: nowrap; }
+@media (max-width: 560px) {
+  .btn-correct { font-size: 1.12rem; padding: 9px 10px; }
+  .btn-pass { font-size: 0.95rem; padding: 9px 12px; }
+}
+@media (max-width: 1023px) and (max-height: 520px) {
+  .btn-correct, .btn-pass { min-height: 46px; }
+}
