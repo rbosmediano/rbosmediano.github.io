@@ -489,18 +489,10 @@
         : " Identidad sellada");
     } else if (showRole) {
       meta = icon(p.role, "icon-tiny") + " " + esc(config.ROLES[p.role].name);
-    } else if (isMe && view.phase === "reveal") {
-      /* Tu casa se dice una sola vez: en tu carta de abajo. */
-      meta = "";
-    } else if (p.home) {
-      var home = components.placeMeta(p.home);
-      meta = icon(home ? home.icon : "casa", "icon-tiny") + " " +
-        esc(home ? home.name : p.home);
-    } else if (p.zone) {
-      var zone = components.zoneMeta(p.zone);
-      meta = icon(zone ? zone.icon : "casa", "icon-tiny") + " " +
-        esc(zone ? zone.name : p.zone);
     }
+    /* Sin casa ni lugar bajo el nombre: dónde vive o estuvo cada
+       uno de noche es secreto. En el tablero solo nombre, avatar
+       y estado público (sellado, rol revelado, Tú/Narrador). */
     if (isMe) meta += (meta ? " · " : "") + "Tú";
     else if (p.id === view.hostId)
       meta += (meta ? " · " : "") + "Narrador";
@@ -1211,7 +1203,6 @@
         ? '<div class="night-grid' +
           (players.length >= 13 ? " night-full" : "") + '">' +
           players.map(function (p, i) {
-            var home = p.home ? components.placeMeta(p.home) : null;
             var invalid = view.me.role === "protector" &&
               ((priv.protectorLeft != null && priv.protectorLeft <= 0) ||
                p.id === priv.protectorLastPerson);
@@ -1229,10 +1220,7 @@
                 esc(p.name.slice(0, 1).toUpperCase()) +
               "</span>" +
               '<span class="night-name">' + esc(p.name) +
-                (view.me && p.id === view.me.id ? " (tú)" : "") + "</span>" +
-              '<span class="night-home">' +
-                (home ? icon(home.icon, "icon-tiny") + " " +
-                  esc(home.name) : "") +
+                (view.me && p.id === view.me.id ? " (tú)" : "") +
               "</span></button>";
           }).join("") + "</div>"
         : view.me.alive && view.me.role === "lobo"
@@ -2162,7 +2150,7 @@
     var intro = view.phase === "resultado"
       ? "Cuando hayas leído tu pista, toca Listo."
       : view.phase === "dawn"
-        ? "Todos han despertado. Cuando lo hayáis leído, toca Listo."
+        ? "Cuando lo hayáis leído, toca Listo."
         : "Tiempo acabado: ya no puedes hacer nada más.";
     return '<div class="action-main gate-panel">' + dawnExtra +
       "<p>" + intro + "</p>" +

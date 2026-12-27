@@ -3201,8 +3201,12 @@
         id: p.id, name: p.name, isBot: p.isBot, alive: p.alive,
         connected: p.connected,
         role: roleVisibleFor(p) ? p.role : null,
-        zone: valle(state) ? null : p.zone,
-        home: valle(state) ? p.home : null,
+        /* La casa de cada uno es secreta: solo viaja la tuya, en
+           tu propia tarjeta. Ni el tablero de día ni la rejilla
+           de noche dicen dónde vive o estuvo nadie más, y el
+           narrador que solo narra tampoco la recibe. */
+        zone: !valle(state) && p.id === viewerId ? p.zone : null,
+        home: valle(state) && p.id === viewerId ? p.home : null,
         sealed: !!p.sealed,
         silenced: !!p.silenced,
         /* Cuántas personas sospechan de esta tarjeta, en claro. */

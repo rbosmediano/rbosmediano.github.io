@@ -1,4 +1,4 @@
-# Wolf Valley — El juego del lobo · v0.18.1
+# Wolf Valley — El juego del lobo · v0.18.2
 
 Jugar: https://rbosmediano.github.io/wolf-valley/
 

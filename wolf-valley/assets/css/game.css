@@ -3937,3 +3937,321 @@ body[data-screen="game"] .board-grid.board-full .card-meta .icon-tiny {
   }
   body[data-screen="game"] .head-btns { gap: 4px; }
 }
+
+/* ---------- v0.18.2: superficies claras, sin velos ----------
+   La v0.18.1 ponía un velo radial oscuro tras cada texto sobre la
+   escena: en pantallas anchas se convertía en óvalos gigantes bajo
+   nombres, título y barra superior. Fuera. Cada zona lleva su
+   superficie según el tema (de día crema con tinta oscura, de
+   noche azul oscuro con tinta crema) y sombras pequeñas y suaves.
+   La escena sigue viéndose alrededor: cielo, sol o luna y pueblo. */
+body[data-screen="game"] .role-band,
+body[data-screen="game"] .board-zone,
+body[data-screen="game"] .night-zone,
+body[data-screen="game"] .action-main,
+body[data-screen="game"] .action-waiting,
+body[data-screen="game"] .action-spectator,
+body[data-screen="game"] .action-narrator,
+body[data-screen="game"] .action-debate,
+body[data-screen="game"] .minigame {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 18px rgba(30, 22, 10, 0.16);
+  color: var(--ink);
+  text-shadow: none;
+}
+body[data-theme="night"][data-screen="game"] .role-band,
+body[data-theme="night"][data-screen="game"] .board-zone,
+body[data-theme="night"][data-screen="game"] .night-zone,
+body[data-theme="night"][data-screen="game"] .action-main,
+body[data-theme="night"][data-screen="game"] .action-waiting,
+body[data-theme="night"][data-screen="game"] .action-spectator,
+body[data-theme="night"][data-screen="game"] .action-narrator,
+body[data-theme="night"][data-screen="game"] .action-debate,
+body[data-theme="night"][data-screen="game"] .minigame {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+body[data-screen="game"] .board-zone,
+body[data-screen="game"] .night-zone { padding: 10px; }
+body[data-screen="game"] .action-main,
+body[data-screen="game"] .action-waiting,
+body[data-screen="game"] .action-spectator,
+body[data-screen="game"] .action-narrator,
+body[data-screen="game"] .action-debate { padding: 12px 14px; }
+body[data-screen="game"] .role-band { padding: 6px 8px; }
+
+/* Barra superior: chip y botones con superficie propia. */
+body[data-screen="game"] .role-chip {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  text-shadow: none;
+}
+body[data-screen="game"] .role-chip .icon-role { color: var(--accent); }
+body[data-screen="game"] .role-chip small {
+  color: var(--ink-soft); font-weight: 700;
+}
+body[data-screen="game"] .band-timer {
+  background: transparent; padding: 0; color: var(--ink);
+}
+body[data-screen="game"] .band-timer .conn {
+  color: var(--ink-soft); font-weight: 700;
+}
+body[data-screen="game"] .timer-low { color: var(--danger); }
+body[data-screen="game"] .timer-hold { color: var(--accent); }
+body[data-screen="game"] .head-btns .btn-ghost {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+body[data-screen="game"] .btn-host-paused { color: var(--accent); }
+
+/* Título de fase sobre el cielo: tinta del tema, sin mancha. De
+   día oscuro sobre el amanecer; de noche crema sobre el azul. */
+body[data-screen="game"] .instruction-zone {
+  background: transparent;
+  color: var(--ink);
+  text-shadow: none;
+  padding: 2px 8px 0;
+}
+body[data-screen="game"] .instruction-zone p {
+  color: var(--ink-soft); font-weight: 600;
+}
+body[data-theme="night"][data-screen="game"] .instruction-zone {
+  text-shadow: 0 1px 3px rgba(4, 6, 14, 0.55);
+}
+
+/* Texto de acción y estado, sobre su panel. */
+body[data-screen="game"] .action-main p,
+body[data-screen="game"] .action-waiting p,
+body[data-screen="game"] .action-spectator p,
+body[data-screen="game"] .action-narrator p,
+body[data-screen="game"] .action-debate p {
+  background: transparent; padding: 0;
+  color: var(--ink); text-shadow: none; font-weight: 600;
+}
+body[data-screen="game"] .action-note-line { color: var(--ok); }
+body[data-screen="game"] .whisper-received { color: var(--accent); }
+body[data-screen="game"] .tasks-done-banner { color: var(--accent); }
+body[data-screen="game"] .waiting-static p { color: var(--ink-soft); }
+body[data-screen="game"] .board-head,
+body[data-screen="game"] .night-head {
+  background: transparent; padding: 0;
+  color: var(--ink); text-shadow: none;
+}
+body[data-screen="game"] .board-chip {
+  padding: 3px 9px; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--panel-2);
+  color: var(--ink); font-size: 0.82rem;
+}
+body[data-screen="game"] .board-sabotage { color: var(--danger); }
+body[data-screen="game"] .board-paused { color: var(--accent); }
+body[data-screen="game"] .tasks-progress,
+body[data-screen="game"] .night-detail,
+body[data-screen="game"] .sabotage-info,
+body[data-screen="game"] .seer-vision,
+body[data-screen="game"] .confirm-box,
+body[data-screen="game"] .paused-banner {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  text-shadow: none;
+}
+body[data-screen="game"] .tasks-progress { padding: 8px 12px; }
+body[data-screen="game"] .night-detail { padding: 8px 12px; }
+body[data-screen="game"] .night-step { color: var(--ink-soft); }
+body[data-screen="game"] .evidence-decision,
+body[data-screen="game"] .spectator-roles span {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  color: var(--ink-soft);
+  text-shadow: none; font-weight: 700;
+}
+body[data-screen="game"] .mg-hint { color: var(--ink-soft); }
+body[data-screen="game"] .mg-result,
+body[data-screen="game"] .ready-waiting .ready-count { color: var(--accent); }
+body[data-screen="game"] .mg-head,
+body[data-screen="game"] .ready-waiting {
+  color: var(--ink); text-shadow: none;
+}
+
+/* Tarjetas de jugador: claras y uniformes, nombre grande y
+   centrado. De día crema sobre crema con borde; de noche azul. */
+body[data-screen="game"] .player-card,
+body[data-screen="game"] .night-seat {
+  background: var(--panel-2);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(30, 22, 10, 0.1);
+}
+body[data-theme="night"][data-screen="game"] .player-card,
+body[data-theme="night"][data-screen="game"] .night-seat {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+body[data-screen="game"] .player-card .card-main {
+  background: transparent; padding: 0;
+}
+body[data-screen="game"] .player-card .card-name,
+body[data-screen="game"] .night-seat .night-name {
+  color: var(--ink);
+  font-size: 1.12rem;
+  text-shadow: none;
+}
+body[data-screen="game"] .player-card .card-meta,
+body[data-screen="game"] .night-seat .night-home {
+  color: var(--ink-soft);
+  font-size: 0.82rem; font-weight: 700;
+  text-shadow: none;
+}
+body[data-screen="game"] .card-selected,
+body[data-screen="game"] .card-my-suspect,
+body[data-screen="game"] .night-seat-selected {
+  border-color: var(--accent);
+  background: var(--panel-2);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+body[data-screen="game"] .card-spotlight,
+body[data-screen="game"] .card-hunter {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+body[data-screen="game"] .card-me,
+body[data-screen="game"] .night-seat-me { border-style: dashed; }
+body[data-screen="game"] .card-dead { opacity: 0.72; }
+body[data-screen="game"] .card-suspect-line,
+body[data-screen="game"] .card-mark-mine { color: var(--accent); }
+body[data-screen="game"] .card-mark-line { color: var(--ink-soft); }
+body[data-screen="game"] .card-accusing .card-mark-mine {
+  color: var(--danger);
+}
+body[data-screen="game"] .card-badges {
+  background: transparent; padding: 0;
+}
+body[data-screen="game"] .card-badge {
+  min-width: 21px; padding: 0 5px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--panel);
+}
+body[data-screen="game"] .card-votes {
+  background: var(--danger); color: var(--danger-ink); border: 0;
+}
+body[data-screen="game"] .card-wolf {
+  background: var(--role-lobo); color: #fff; border: 0;
+}
+body[data-screen="game"] .card-suspect {
+  background: var(--accent); color: var(--accent-ink); border: 0;
+}
+body[data-screen="game"] .card-ready { color: var(--ok); }
+body[data-screen="game"] .card-accused { color: var(--danger); }
+body[data-screen="game"] .card-off { color: var(--ink-soft); }
+body[data-screen="game"] .card-shield { color: var(--role-protector); }
+
+/* Densidades con 13: nombre legible, sin encoger a lo loco. */
+body[data-screen="game"] .board-full .card-name { font-size: 1.02rem; }
+body[data-screen="game"] .board-grid.board-full .card-meta {
+  font-size: 0.76rem;
+}
+body[data-screen="game"] .board-grid[data-fit="compact"] .card-meta,
+body[data-screen="game"] .board-grid[data-fit="tight"] .card-meta,
+body[data-screen="game"] .board-grid[data-fit="mini"] .card-meta {
+  font-size: 0.76rem;
+}
+
+/* Elecciones tocables hermanas: superficie y tinta del tema. */
+body[data-screen="game"] .place-card,
+body[data-screen="game"] .option-chip,
+body[data-screen="game"] .investigation-card,
+body[data-screen="game"] .victim-card {
+  background: var(--panel-2);
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+}
+body[data-screen="game"] .place-card small,
+body[data-screen="game"] .investigation-card small,
+body[data-screen="game"] .victim-card small { color: var(--ink-soft); }
+body[data-screen="game"] .place-selected,
+body[data-screen="game"] .option-active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+body[data-screen="game"] .option-active {
+  background: var(--accent); color: var(--accent-ink);
+}
+body[data-screen="game"] .sleep-card {
+  background: var(--panel-2);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+}
+body[data-screen="game"] .intro-line {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--ink);
+}
+body[data-screen="game"] .end-role {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+}
+body[data-screen="game"] .end-role-main small { color: var(--ink-soft); }
+
+/* Últimas palabras: tarjetas crema con título oscuro y grande,
+   descripción legible e icono visible, sobre el fondo oscuro.
+   La elegida se distingue por borde grueso, tinte y sombra. */
+body[data-screen="game"] .death-overlay .power-card {
+  background: #fff6e3;
+  border: 2px solid rgba(122, 90, 50, 0.45);
+  border-radius: 14px;
+  color: #2f2b24;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+body[data-screen="game"] .death-overlay .power-card .icon { color: #a84a24; }
+body[data-screen="game"] .death-overlay .power-card strong {
+  color: #2f2b24;
+  font-size: clamp(1.05rem, 2.6dvh, 1.2rem);
+  font-weight: 800;
+}
+body[data-screen="game"] .death-overlay .power-card small {
+  color: #57493a;
+  font-size: clamp(0.8rem, 2.1dvh, 0.9rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+body[data-screen="game"] .death-overlay .power-card.place-selected {
+  background: #f6dfae;
+  border-color: #a84a24;
+  box-shadow: inset 0 0 0 2px #a84a24, 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+body[data-screen="game"] .death-overlay .power-card.place-selected .icon { color: #8a3a1a; }
+body[data-screen="game"] .death-overlay .death-targets .night-seat {
+  background: #fff6e3;
+  border: 2px solid rgba(122, 90, 50, 0.45);
+  color: #2f2b24;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+body[data-screen="game"] .death-overlay .death-targets .night-name {
+  color: #2f2b24; text-shadow: none;
+}
+body[data-screen="game"] .death-overlay .death-targets .night-seat-selected {
+  background: #f6dfae;
+  border-color: #a84a24;
+  box-shadow: inset 0 0 0 2px #a84a24, 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 560px) {
+  body[data-screen="game"] .board-zone,
+  body[data-screen="game"] .night-zone { padding: 8px; }
+  body[data-screen="game"] .player-card .card-name { font-size: 1.02rem; }
+  body[data-screen="game"] .board-full .card-name { font-size: 0.95rem; }
+  body[data-screen="game"] .death-overlay .power-card strong { font-size: 1rem; }
+  body[data-screen="game"] .death-overlay .power-card small { font-size: 0.78rem; }
+}
