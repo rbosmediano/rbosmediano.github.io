@@ -1887,6 +1887,19 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
   max-width: 64px; overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Intento de un bot: misma burbuja que las reacciones, con la
+   palabra que ha dicho. Se lee de un vistazo y se va. */
+.attempt-bubble { border-radius: 16px; padding-right: 11px; }
+.attempt-name {
+  font-size: 0.72rem; font-weight: 900; line-height: 1.1;
+  color: rgba(34, 34, 58, 0.62);
+  max-width: 58px; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.attempt-word {
+  font-size: 0.86rem; font-weight: 800; line-height: 1.1;
+  overflow-wrap: anywhere;
+}
 @keyframes reaction-float {
   0% { transform: translateY(14px) scale(0.7); opacity: 0; }
   14% { transform: translateY(0) scale(1.06); opacity: 1; }
@@ -1923,6 +1936,8 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
   .reaction-bubble .reaction-avatar,
   .reaction-icon { width: 21px; height: 21px; }
   .reaction-name { max-width: 52px; font-size: 0.68rem; }
+  .attempt-name { max-width: 46px; font-size: 0.68rem; }
+  .attempt-word { font-size: 0.8rem; }
 }
 
 /* Un solo contador de tiempo: el circular con su número y su

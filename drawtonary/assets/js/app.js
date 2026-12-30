@@ -1,6 +1,7 @@
 /* Drawtonary — partida para hasta 13 personas, como el Pictionary de
-   toda la vida: no hay chat, se adivina en voz alta y los que
-   adivinan no tienen botón. Cuando alguien acierta, quien dibuja
+   toda la vida: no hay chat, entre personas se adivina en voz
+   alta y los que adivinan no tienen botón. Cuando alguien
+   acierta, quien dibuja
    pulsa «¡Acertó!» y elige su nombre; quien acierta gana los
    puntos de la palabra según su dificultad (fácil 10, media 20,
    difícil 30; el doble desde la segunda ronda) más un bonus de
@@ -12,10 +13,16 @@
    anfitrión manda y reparte los puntos; los invitados se conectan
    con un código por el relevo cifrado de network.js y la palabra
    solo viaja al dispositivo de quien dibuja. No hay panel de
-   mensajes: los bots aciertan sin mostrar intentos (quien dibuja
-   recibe un aviso para marcarlo) y dibujan trazos preparados, para
-   jugar también en solitario: si dibuja un bot, acierta el primer
-   bot que lo diga. Al acabar la partida pasan solos todos los
+   mensajes: los bots dibujan trazos preparados y, en el clásico,
+   se les ve intentar adivinar con burbujas pequeñas por el borde
+   (su nombre y la palabra que han dicho), a un ritmo seguible;
+   si un bot acierta cuando dibuja una persona, quien dibuja
+   recibe un aviso para marcarlo, y si dibuja un bot, las
+   personas que adivinan tienen el botón «¡Lo he adivinado!» y
+   compiten en la misma carrera que los bots, con la misma
+   puntuación: así en solitario también se juegan los turnos que
+   dibujan los bots. Entre personas nada de esto aparece. Al
+   acabar la partida pasan solos todos los
    dibujos con marco dorado, la palabra en azul y el nombre de
    quien los dibujó en negro, antes de la clasificación. Cada
    acción suena: empezar la ronda, acertar, sumar puntos, botones,
@@ -473,6 +480,8 @@
       pending: null,      /* acierto pulsado: puntos y tiempo en pausa */
       correctShout: null, /* un bot lo ha dicho y espera que lo marquen */
       botGuess: {}, botDrawTimer: null, botSeq: 0,
+      lastBotAttemptAt: 0, /* ritmo de las burbujas de intento */
+      attemptedWords: {},  /* palabras ya dichas por bots este turno */
       wordSeq: 0, lastWordAt: 0, turnWords: [], teamOrder: [],
       diceValue: 0, challengeSuccess: null, botResolveAt: 0,
       readyAt: 0, reactionAt: {},
@@ -1898,6 +1907,7 @@
       transport.sendTo(d.id, { t: "yourWord", word: word, turnId: host.turnId });
     /* Los bots se preparan para adivinar. */
     host.botGuess = {};
+    host.attemptedWords = {};
     state.players.forEach(function (p) {
       if (p.isBot && p.id !== state.drawerId) {
         host.botGuess[p.id] = {
@@ -2328,6 +2338,23 @@
     return false;
   }
 
+  /* «¡Lo he adivinado!»: solo en el clásico y solo cuando dibuja
+     un bot, porque un bot no puede marcar el acierto de nadie.
+     La persona compite en la misma carrera que los bots: el
+     anfitrión concede el turno a quien lo reclame primero, con
+     los puntos y el bonus de tiempo de ese instante. Si dibuja
+     una persona, esto no vale nunca: se adivina en voz alta y
+     marca quien dibuja con «¡Acertó!». */
+  function claimGuess(playerId) {
+    if (host.settings.mode !== "classic") return false;
+    if (state.phase !== "drawing" || host.pending) return false;
+    var d = drawer(), p = playerById(playerId);
+    if (!d || !d.isBot || !p || p.isBot || p.id === d.id ||
+        p.guessed || !p.connected) return false;
+    if (Date.now() >= host.phaseEndsAt) return false;
+    return awardCorrect(p.id, scoreNow());
+  }
+
   function endTurn() {
     if (host.settings.mode !== "classic") return;
     if (state.phase !== "drawing") return;
@@ -2384,9 +2411,10 @@
     broadcastState();
   }
 
-  /* Un bot ha adivinado: no se muestran intentos. Si dibuja una
-     persona, recibe un aviso y lo marca con «¡Acertó!»; si dibuja
-     un bot, el acierto vale al momento. */
+  /* Un bot ha adivinado. Si dibuja una persona, recibe un aviso
+     y lo marca con «¡Acertó!»; si dibuja un bot, el acierto vale
+     al momento, igual que el «¡Lo he adivinado!» de una persona:
+     gana quien lo diga primero. */
   function botGuessed(bot) {
     var d = drawer();
     if (d && d.isBot) {
@@ -2414,6 +2442,43 @@
   }
 
   /* ---------- Bots ---------- */
+
+  /* Intento visible de un bot en el clásico: una burbuja pequeña
+     por el borde, como las reacciones, con su nombre y la palabra
+     que ha dicho. La palabra es un intento de verdad, o sea,
+     equivocada: nunca la del turno ni una ya dicha, y de la
+     misma dificultad para que suene a lo que se está dibujando.
+     Sale como mucho una cada poco, para que el ritmo de los
+     rivales se pueda seguir sin inundar la pantalla. */
+  var BOT_ATTEMPT_GAP_MS = 2600;
+  function pickBotAttemptWord() {
+    var d = drawer();
+    var pool = d && d.isBot ? words.drawable : words.list;
+    var actual = words.normalize(host.word);
+    var tier = state.difficulty || 0;
+    var candidates = pool.filter(function (w) {
+      var n = words.normalize(w);
+      return n !== actual && !host.attemptedWords[n] &&
+        words.difficulty(w) === tier &&
+        (actual.length < 3 || n.indexOf(actual) < 0);
+    });
+    if (!candidates.length) return null;
+    var word = candidates[Math.floor(Math.random() * candidates.length)];
+    host.attemptedWords[words.normalize(word)] = true;
+    return word;
+  }
+  function maybeBotAttempt(bot, now, elapsed) {
+    if (host.settings.mode !== "classic") return;
+    if (elapsed < 5) return; /* el dibujo apenas ha empezado */
+    if (now - host.lastBotAttemptAt < BOT_ATTEMPT_GAP_MS) return;
+    var word = pickBotAttemptWord();
+    if (!word) return;
+    host.lastBotAttemptAt = now;
+    showBotAttempt(bot, word);
+    if (transport)
+      transport.publishPublic({ t: "botAttempt", from: bot.id, word: word });
+  }
+
   function botGuessTick(now) {
     if (state.phase !== "drawing" || host.pending || host.correctShout) return;
     if (host.settings.mode === "sixty" && state.category !== "dibujo" &&
@@ -2433,6 +2498,7 @@
       var p = (bot.skill || 0.5) * (0.06 + 0.62 * frac * frac) * tierFactor;
       if (elapsed < 12) p *= 0.2;
       if (Math.random() < p) botGuessed(bot);
+      else maybeBotAttempt(bot, now, elapsed);
     });
   }
 
@@ -2630,6 +2696,7 @@
         transport.sendTo(fromId, { t: "correctRejected" });
     }
     else if (msg.t === "awardCorrect") confirmCorrect(fromId, msg.playerId);
+    else if (msg.t === "iGuessed") claimGuess(fromId);
     else if (msg.t === "cancelCorrect") cancelCorrect(fromId);
     else if (msg.t === "choose") chooseWord(fromId, msg.index | 0);
     else if (msg.t === "teamCorrect")
@@ -2905,6 +2972,14 @@
       if (msg.from !== me.id) showReaction(playerById(msg.from), msg.kind);
       return;
     }
+    if (msg.t === "botAttempt") {
+      var attempter = playerById(msg.from);
+      if (attempter && attempter.isBot && state &&
+          state.mode === "classic" && state.phase === "drawing" &&
+          typeof msg.word === "string")
+        showBotAttempt(attempter, msg.word.slice(0, 40));
+      return;
+    }
     if (msg.t === "sound") { playSound(msg.kind); return; }
     if (msg.t === "hostBye") { leaveToHome("El anfitrión ha cerrado la sala."); }
   }
@@ -3007,6 +3082,17 @@
     openCorrectPicker();
     if (role === "host") pressCorrect(me.id);
     else if (transport) transport.sendToHost({ t: "correctPressed" });
+    render();
+  }
+  /* «¡Lo he adivinado!»: solo sale en el clásico cuando dibuja
+     un bot. El anfitrión decide quién lo ha dicho primero. */
+  function pressGuessedButton() {
+    if (!state || state.mode !== "classic" ||
+        state.phase !== "drawing" || state.drawerId === me.id) return;
+    var d = drawer();
+    if (!d || !d.isBot) return;
+    if (role === "host") claimGuess(me.id);
+    else if (transport) transport.sendToHost({ t: "iGuessed" });
     render();
   }
   function openCorrectPicker() {
@@ -3165,6 +3251,27 @@
       '<span class="reaction-icon">' + reaction.svg + "</span>" +
       '<span class="reaction-name">' +
       escapeHtml(String(player.name || "").slice(0, 10)) + "</span>";
+    layer.appendChild(bubble);
+    setTimeout(function () {
+      if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+    }, reducedMotion ? 1600 : 2700);
+  }
+  /* Burbuja de intento de un bot: avatar, nombre y la palabra que
+     ha dicho, por el mismo borde que las reacciones. */
+  function showBotAttempt(player, word) {
+    if (!player || !word || galleryOpen) return;
+    var layer = $("reaction-layer");
+    if (!layer || $("screen-game").hidden) return;
+    while (layer.children.length >= 5)
+      layer.removeChild(layer.firstChild);
+    var bubble = document.createElement("div");
+    bubble.className = "reaction-bubble attempt-bubble";
+    bubble.style.setProperty("--drift",
+      (Math.random() * 14 - 7).toFixed(0) + "px");
+    bubble.innerHTML = avatarHtml(player, "reaction-avatar") +
+      '<span class="attempt-name">' +
+      escapeHtml(String(player.name || "").slice(0, 10)) + "</span>" +
+      '<span class="attempt-word">¿' + escapeHtml(word) + "?</span>";
     layer.appendChild(bubble);
     setTimeout(function () {
       if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
@@ -4475,14 +4582,20 @@
     $("canvas").classList.toggle("can-draw", canDrawNow && !state.awaitingWinner);
     var drawing = state.phase === "drawing";
     if (!teamMode) {
-      /* Sin barra inferior para los que adivinan: lo dicen en voz alta
-         y ese espacio lo gana el cuadro. Solo quien dibuja tiene la
-         barra, con su botón «¡Acertó!». */
-      $("action-bar").hidden = !(drawing && iDraw);
+      /* Sin barra inferior para los que adivinan entre personas:
+         lo dicen en voz alta y ese espacio lo gana el cuadro.
+         Solo quien dibuja tiene la barra, con su «¡Acertó!». La
+         única excepción: si dibuja un bot, quien adivina tiene
+         «¡Lo he adivinado!» y compite con los demás bots. */
+      var iGuessVsBot = drawing && !iDraw && !!(d && d.isBot);
+      $("action-bar").hidden = !(drawing && (iDraw || iGuessVsBot));
       var btnCorrect = $("btn-correct");
       btnCorrect.hidden = !(drawing && iDraw);
       btnCorrect.disabled = !!state.awaitingWinner;
       btnCorrect.classList.toggle("attention", correctAttention && drawing && iDraw);
+      var btnGuessed = $("btn-guessed");
+      btnGuessed.hidden = !iGuessVsBot;
+      btnGuessed.disabled = !!state.awaitingWinner;
       $("btn-team-correct").hidden = true;
       $("btn-pass").hidden = true;
     } else {
@@ -4493,6 +4606,7 @@
         (iDraw || (d && d.isBot && iAmActiveTeam));
       $("action-bar").hidden = !canPress;
       $("btn-correct").hidden = true;
+      $("btn-guessed").hidden = true;
       var btnTeam = $("btn-team-correct");
       btnTeam.hidden = !canPress;
       btnTeam.classList.toggle("attention", correctAttention && canPress);
@@ -4631,7 +4745,8 @@
     if (btn.closest("#word-choices") || btn.closest("#correct-list"))
       return;
     if (id === "btn-create") playSound("create");
-    else if (id === "btn-correct") playSound("correctPress");
+    else if (id === "btn-correct" || id === "btn-guessed")
+      playSound("correctPress");
     else if (id === "btn-pass") playSound("pass");
     else if (btn.closest("#team-board")) playSound("select", {
       step: Number(btn.getAttribute("data-move-team") || 0) });
@@ -4852,8 +4967,10 @@
     if (btn) pickWord(Number(btn.getAttribute("data-index")));
   });
 
-  /* Acierto en voz alta: solo quien dibuja tiene botón */
+  /* Acierto en voz alta: solo quien dibuja tiene botón, salvo
+     quien adivina cuando dibuja un bot */
   $("btn-correct").addEventListener("click", pressCorrectButton);
+  $("btn-guessed").addEventListener("click", pressGuessedButton);
   $("btn-team-correct").addEventListener("click", pressTeamCorrect);
   $("btn-pass").addEventListener("click", pressPass);
   REACTIONS.forEach(function (reaction) {
