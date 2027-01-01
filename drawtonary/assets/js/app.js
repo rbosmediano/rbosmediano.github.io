@@ -49,7 +49,15 @@
    a la meta y acertar la prueba final; el tablero es una mesa 3D
    en serpiente, más larga cuantas más parejas jueguen (29
    casillas con 2 parejas, hasta 53 con 6), y el peón de cada
-   pareja salta casilla a casilla tras tirar el dado. Nada tiene
+   casilla tras tirar el dado. Y «Teléfono roto»: todos a la
+   vez, cada uno escribe una frase, el siguiente la dibuja, el
+   siguiente escribe qué cree que es, alternando hasta completar
+   la cadena; cada quien solo ve el paso que le toca (viaja
+   cifrado a su dispositivo, como la palabra) y al final se
+   revela cada álbum paso a paso, con quién hizo cada paso, sin
+   puntos ni ganador. Quien no entrega a tiempo deja un paso
+   automático gracioso y la cadena sigue; los bots escriben y
+   dibujan a su manera. Nada tiene
    scroll salvo la tarjeta de la sala con sus opciones y la
    ayuda. El anfitrión reparte a la gente
    entre equipos desde la sala y puede poner el tiempo a su
@@ -258,7 +266,8 @@
   var MODES = {
     classic: { label: "Clásico", duration: 70 },
     teams: { label: "Por equipos", duration: 60 },
-    sixty: { label: "60 segundos", duration: 60 }
+    sixty: { label: "60 segundos", duration: 60 },
+    telefono: { label: "Teléfono roto", duration: 70 }
   };
   /* Rojo, Azul, Verde y Amarillo son los cuatro equipos; Morado y
      Naranja solo entran en «60 segundos», donde las parejas pueden
@@ -450,6 +459,7 @@
   var soundConnectedHumans = null;
   var soundActiveTeam = null;
   var soundWordSeq = null;
+  var soundChainKey = "";
   var lastFlashSeq = -1;
   var guestTimers = [];
   var lastReactionSentAt = 0; /* freno para no inundar de reacciones */
@@ -466,6 +476,28 @@
   var galleryAutoIntro = false;
   var galleryShownAtPodium = false;
   var prevPhase = null;
+
+  /* Teléfono roto, en este dispositivo: paso ya entregado, tarea
+     recibida y dibujo de la revelación ya pintado. La cadena
+     entera solo la conoce el anfitrión hasta la revelación. */
+  var chainDoneStep = -1;
+  var chainAutoSentStep = -1;
+  var chainInputStep = -1;
+  var chainTaskReqAt = 0;
+  var chainRevealDrawKey = "";
+  var pendingChainTask = null; /* paso que llegó antes que su estado */
+  var pendingChainRevealDraw = null;
+  function resetChainLocal() {
+    chainDoneStep = -1;
+    chainAutoSentStep = -1;
+    chainInputStep = -1;
+    chainTaskReqAt = 0;
+    chainRevealDrawKey = "";
+    pendingChainTask = null;
+    pendingChainRevealDraw = null;
+    var input = $("chain-input");
+    if (input) input.value = "";
+  }
 
   /* Solo anfitrión */
   var host = null;
@@ -485,13 +517,19 @@
       wordSeq: 0, lastWordAt: 0, turnWords: [], teamOrder: [],
       diceValue: 0, challengeSuccess: null, botResolveAt: 0,
       readyAt: 0, reactionAt: {},
-      heartbeatTimer: null, tickTimer: null, lastStateSent: 0
+      heartbeatTimer: null, tickTimer: null, lastStateSent: 0,
+      chain: null /* Teléfono roto: álbumes y pasos, solo anfitrión */
     };
   }
 
   var board = window.Drawtonary.drawing.create($("canvas"), {
     canDraw: function () {
-      return state && state.phase === "drawing" && state.drawerId === me.id &&
+      if (!state) return false;
+      if (state.mode === "telefono")
+        return state.phase === "chainDraw" && myPrivate.chain &&
+          myPrivate.chain.step === state.chainStep &&
+          chainDoneStep !== state.chainStep;
+      return state.phase === "drawing" && state.drawerId === me.id &&
         !state.awaitingWinner &&
         (state.mode !== "sixty" || state.category === "dibujo");
     },
@@ -1031,7 +1069,9 @@
     if (!$("screen-home").hidden || !state) return "menu";
     if (state.phase === "lobby") return "menu";
     if (state.phase === "podium") return galleryOpen ? "gallery" : "podium";
-    if ((state.phase === "drawing" || state.phase === "choosing") &&
+    if (state.phase === "chainReveal") return "gallery";
+    if ((state.phase === "drawing" || state.phase === "choosing" ||
+         state.phase === "chainWrite" || state.phase === "chainDraw") &&
         !state.awaitingWinner) {
       var left = Math.max(0, (deadline - Date.now()) / 1000);
       if (left <= 10.5 && left > 0) return "tense";
@@ -1193,6 +1233,7 @@
     soundConnectedHumans = null;
     soundActiveTeam = null;
     soundWordSeq = null;
+    soundChainKey = "";
     lastTickKey = "";
   }
   /* El presentador grabado solo habla en el dispositivo del
@@ -1207,6 +1248,13 @@
   /* Suena según el cambio de estado que acaba de llegar, igual en
      el anfitrión y en cada invitado: empezar ronda, dibujar,
      acertar, sumar puntos, fin de partida y entradas/salidas. */
+  function chainSoundKey() {
+    if (!state || state.mode !== "telefono") return "";
+    if (state.phase === "chainReveal" && state.chainReveal)
+      return "reveal:" + state.chainReveal.album + ":" +
+        state.chainReveal.step + ":" + (state.chainFinished ? 1 : 0);
+    return state.phase + ":" + state.chainStep;
+  }
   function noteStateSounds() {
     if (!state) return;
     var connectedHumans = state.players.filter(function (p) {
@@ -1220,6 +1268,7 @@
       soundConnectedHumans = connectedHumans;
       soundActiveTeam = state.activeTeam;
       soundWordSeq = state.wordSeq;
+      soundChainKey = chainSoundKey();
       return;
     }
     if (soundConnectedHumans !== null &&
@@ -1241,6 +1290,29 @@
       } else if (state.lastResult.status === "pass" &&
                  Date.now() - passSoundAt > 1500) {
         playSound("pass");
+      }
+    }
+    if (state.mode === "telefono" &&
+        chainSoundKey() !== soundChainKey && soundChainKey) {
+      if (state.phase === "chainWrite" || state.phase === "chainDraw") {
+        if (soundPhase === "lobby" || soundPhase === "chainReveal") {
+          duckMusic();
+          playSound("start");
+        } else playSound(state.phase === "chainDraw" ? "drawStart" : "nextTurn");
+      } else if (state.phase === "chainReveal") {
+        if (state.chainFinished) {
+          duckMusic();
+          playSound("podium");
+          confettiBurst(150);
+        } else if (soundPhase !== "chainReveal") {
+          duckMusic();
+          playSound("correct");
+          confettiBurst(80);
+        } else {
+          playSound("gallery");
+          if (state.chainReveal && state.chainReveal.step === 0)
+            confettiBurst(35);
+        }
       }
     }
     if (state.phase !== soundPhase) {
@@ -1326,6 +1398,7 @@
     soundConnectedHumans = connectedHumans;
     soundActiveTeam = state.activeTeam;
     soundWordSeq = state.wordSeq;
+    soundChainKey = chainSoundKey();
   }
   function myTeam() {
     var mePlayer = state && playerById(me.id);
@@ -1473,7 +1546,7 @@
         return { id: p.id, name: p.name, color: p.color, face: p.face,
                  score: p.score, hits: p.hits || 0, speed: p.speed || 0,
                  delta: p.delta, isBot: !!p.isBot, connected: p.connected,
-                 guessed: !!p.guessed,
+                 guessed: !!p.guessed, done: !!p.done,
                  team: typeof p.team === "number" ? p.team : -1 };
       }),
       drawerId: state.drawerId,
@@ -1497,6 +1570,11 @@
       revealTimeBonus: state.phase === "reveal"
         ? state.revealTimeBonus || 0 : 0,
       turnId: host.turnId,
+      chainStep: state.chainStep || 0,
+      chainSteps: state.chainSteps || 0,
+      chainOrder: state.chainOrder || [],
+      chainReveal: state.chainReveal || null,
+      chainFinished: !!state.chainFinished,
       timeLeft: host.pending ? host.pending.remainingMs / 1000
         : Math.max(0, (host.phaseEndsAt - Date.now()) / 1000),
       phaseDuration: state.phaseDuration
@@ -1543,6 +1621,8 @@
              pendingDrawerPoints: 0, pendingBase: 0,
              pendingTimeBonus: 0, pendingRemainingMs: 0,
              revealWord: "", revealBase: 0, revealTimeBonus: 0,
+             chainStep: 0, chainSteps: 0, chainOrder: [],
+             chainReveal: null, chainFinished: false,
              phaseDuration: 0, turnId: 0 };
   }
 
@@ -1592,6 +1672,11 @@
   /* ¿Se puede empezar? Devuelve "" o el motivo en cristiano. */
   function startProblem() {
     var mode = host.settings.mode;
+    if (mode === "telefono")
+      return state.players.filter(function (p) {
+          return p.connected || p.isBot;
+        }).length < 2
+        ? "Añade bots o espera a alguien más" : "";
     if (mode === "classic")
       return state.players.length < 2
         ? "Añade bots o espera a alguien más" : "";
@@ -1619,6 +1704,7 @@
               connected: true, guessed: false }];
     myPrivate = {};
     resetGallery();
+    resetChainLocal();
     resetSoundBaseline();
     soundPhase = "lobby";
     soundTurnId = 0;
@@ -1786,6 +1872,7 @@
     }
     state.players.forEach(function (p) {
       p.score = 0; p.delta = 0; p.hits = 0; p.speed = 0; p.guessed = false;
+      p.done = false;
     });
     resetGallery();
     host.usedWords = {};
@@ -1812,6 +1899,8 @@
       }
       host.turnIdx = -1;
       nextTurn();
+    } else if (host.settings.mode === "telefono") {
+      startChainGame();
     } else {
       /* Los equipos juegan en orden de colores, ronda a ronda en
          el modo equipos y sin fin en 60 segundos hasta la meta. */
@@ -2303,6 +2392,596 @@
     }
   }
 
+  /* ============================================================
+     MODO TELÉFONO ROTO
+     Todos a la vez: cada persona tiene un álbum y en cada paso
+     trabaja en el de otra. Paso par: escribir (el primero, una
+     frase inventada; los demás, qué creen que es el dibujo que
+     les ha tocado). Paso impar: dibujar la frase que les ha
+     tocado. Cada quien solo recibe su paso, cifrado a su
+     dispositivo; la cadena entera solo la conoce el anfitrión
+     hasta la revelación, donde cada álbum pasa paso a paso con
+     quién hizo cada uno. Sin puntos ni ganador. Quien no
+     entrega a tiempo deja un paso automático gracioso y la
+     cadena sigue; los bots escriben y dibujan a su manera.
+     ============================================================ */
+  var CHAIN_PHRASES = [
+    "Un pingüino con sombrero de copa en la playa",
+    "Una abuela haciendo surf con su gato",
+    "Un robot enamorado de una tostadora",
+    "Un elefante intentando esconderse tras un árbol",
+    "Una tortuga ganando una carrera de coches",
+    "Un pirata buscando tesoro en la bañera",
+    "Una gallina conduciendo un autobús",
+    "Un astronauta plantando flores en la luna",
+    "Un dragón soplando las velas de su cumpleaños",
+    "Una sirena tocando la guitarra bajo el mar",
+    "Un mono comiendo espaguetis con palillos",
+    "Un fantasma asustado de su propia sombra",
+    "Una vaca volando con una capa de superhéroe",
+    "Un pulpo tocando la batería con ocho baquetas",
+    "Una bruja repartiendo pizzas en su escoba",
+    "Un cocodrilo cepillándose los dientes",
+    "Un canguro con la bolsa llena de helados",
+    "Una jirafa jugando al escondite",
+    "Un oso pescando con una red de mariposas",
+    "Una rana cantando ópera bajo la lluvia",
+    "Un caballero luchando contra un molino de viento",
+    "Una princesa reparando un cohete",
+    "Un vampiro desayunando zumo de naranja",
+    "Un zombi haciendo yoga al amanecer",
+    "Una araña tejiendo una bufanda gigante",
+    "Un tiburón con gafas de sol en la piscina",
+    "Una mariposa llevando una maleta enorme",
+    "Un caracol llegando tarde a su boda",
+    "Una hormiga cargando una sandía entera",
+    "Un búho leyendo el periódico al revés",
+    "Un zorro vendiendo paraguas en el desierto",
+    "Una ballena cantando en la ducha",
+    "Un conejo sacando un mago de la chistera",
+    "Una oveja contando personas para dormirse",
+    "Un pato con botas de agua saltando en charcos",
+    "Un león peinándose la melena en el espejo",
+    "Una cebra pintándose las rayas de colores",
+    "Un hipopótamo bailando ballet",
+    "Una ardilla guardando bellotas en un banco",
+    "Un murciélago durmiendo en una hamaca",
+    "Un flamenco a una pata esperando el autobús",
+    "Una medusa con paraguas en una tormenta",
+    "Un koala abrazado a un semáforo",
+    "Un panda comiendo bambú con cuchillo y tenedor",
+    "Una cabra escalando una montaña de libros",
+    "Un cerdo bañándose en chocolate",
+    "Una serpiente atándose los cordones",
+    "Un gorila jugando al ajedrez contra un ratón"
+  ];
+  var CHAIN_AUTO_GUESSES = [
+    "No tengo ni idea, pero seguro que es arte",
+    "Algo con patas, creo",
+    "Claramente, un misterio con sombrero",
+    "Un animal muy contento, sea lo que sea",
+    "Esto es un retrato de mi primo, fijo",
+    "Una cosa redonda con intenciones",
+    "El artista estaba cansado, se nota",
+    "Un monstruo simpático buscando un abrazo",
+    "Algo que se mueve rápido, eso seguro",
+    "Una obra maestra, no pienso discutirlo"
+  ];
+  var CHAIN_BOT_MODIFIERS = [
+    "con sombrero", "en apuros", "muy contento", "perdido en la playa",
+    "con mucha prisa", "buscando un tesoro", "bajo la lluvia",
+    "de vacaciones", "con gafas de sol", "haciendo ejercicio",
+    "en una fiesta", "muy dormido"
+  ];
+  function chainKindForStep(step) { return step % 2 ? "draw" : "write"; }
+  function chainWriteSeconds() {
+    return Math.max(20, Math.min(60,
+      Math.round(effectiveDuration() * 0.6)));
+  }
+  function chainAlbumFor(playerId, step) {
+    var order = host.chain.order, n = order.length;
+    var idx = order.indexOf(playerId);
+    if (idx < 0) return -1;
+    return ((idx - step) % n + n) % n;
+  }
+  function chainAuthorFor(album, step) {
+    var order = host.chain.order;
+    return order[(album + step) % order.length];
+  }
+  function pickChainPhrase() {
+    var pool = shuffle(CHAIN_PHRASES);
+    for (var i = 0; i < pool.length; i++) {
+      var key = words.normalize(pool[i]);
+      if (!host.chain.usedPhrases[key]) {
+        host.chain.usedPhrases[key] = true;
+        return pool[i];
+      }
+    }
+    return pool[0];
+  }
+  function pickChainPhraseLocal() {
+    var current = $("chain-input") ? $("chain-input").value.trim() : "";
+    var pool = shuffle(CHAIN_PHRASES);
+    for (var i = 0; i < pool.length; i++)
+      if (pool[i] !== current) return pool[i];
+    return pool[0];
+  }
+  /* Dibujo compacto que quepa en un mensaje del relevo. */
+  function compactFit(actions, limit) {
+    var steps = [4, 8, 14, 22, 34, 52, 80, 120];
+    var out = [];
+    for (var i = 0; i < steps.length; i++) {
+      out = compactActions(actions || [], steps[i]);
+      if (JSON.stringify(out).length <= limit) return out;
+    }
+    return out;
+  }
+  function chainStroke(color, width, pts) {
+    return { k: "s", c: color, w: width, pts: pts };
+  }
+  function circlePts(cx, cy, r, from, to) {
+    var pts = [], steps = 28;
+    for (var i = 0; i <= steps; i++) {
+      var a = from + (to - from) * i / steps;
+      pts.push([Math.round(cx + r * Math.cos(a)),
+                Math.round(cy + r * Math.sin(a))]);
+    }
+    return pts;
+  }
+  /* Garabato automático: lo que deja quien no llega a tiempo. */
+  function chainScribble() {
+    var colors = shuffle(PALETTE.slice(3));
+    var actions = [];
+    var spiral = [];
+    for (var i = 0; i <= 60; i++) {
+      var a = i / 60 * Math.PI * 5, r = 20 + i * 3.4;
+      spiral.push([Math.round(500 + r * Math.cos(a)),
+                   Math.round(470 + r * Math.sin(a))]);
+    }
+    actions.push(chainStroke(colors[0], 13, spiral));
+    var sun = circlePts(820, 180, 62, 0, Math.PI * 2);
+    actions.push(chainStroke("#f4a259", 12, sun));
+    for (var j = 0; j < 8; j++) {
+      var ang = j * Math.PI / 4;
+      actions.push(chainStroke("#f4a259", 10, [
+        [Math.round(820 + 82 * Math.cos(ang)),
+         Math.round(180 + 82 * Math.sin(ang))],
+        [Math.round(820 + 122 * Math.cos(ang)),
+         Math.round(180 + 122 * Math.sin(ang))]]));
+    }
+    var zig = [];
+    for (var k = 0; k <= 10; k++)
+      zig.push([120 + k * 76, k % 2 ? 820 : 740]);
+    actions.push(chainStroke(colors[1], 12, zig));
+    actions.push(chainStroke(colors[2], 11,
+      circlePts(210, 240, 78, 0, Math.PI * 2)));
+    actions.push(chainStroke("#22223a", 12, [[182, 218], [184, 220]]));
+    actions.push(chainStroke("#22223a", 12, [[238, 218], [240, 220]]));
+    actions.push(chainStroke("#22223a", 10,
+      circlePts(210, 252, 42, Math.PI * 0.15, Math.PI * 0.85)));
+    return actions;
+  }
+  function chainDoodle() {
+    var kind = Math.floor(Math.random() * 3);
+    if (kind === 0)
+      return [chainStroke("#e56b9f", 11, [
+        [862, 872], [812, 812], [806, 762], [842, 736], [862, 764],
+        [882, 736], [918, 762], [912, 812], [862, 872]])];
+    if (kind === 1) {
+      var pts = [];
+      for (var i = 0; i <= 10; i++) {
+        var r = i % 2 ? 30 : 68, a = -Math.PI / 2 + i * Math.PI / 5;
+        pts.push([Math.round(858 + r * Math.cos(a)),
+                  Math.round(828 + r * Math.sin(a))]);
+      }
+      return [chainStroke("#f7d154", 11, pts)];
+    }
+    return [chainStroke("#3a86c8", 11,
+      circlePts(858, 828, 58, 0, Math.PI * 2)),
+      chainStroke("#3a86c8", 10, [[858, 770], [858, 716]]),
+      chainStroke("#3a86c8", 10, [[812, 752], [782, 712]]),
+      chainStroke("#3a86c8", 10, [[904, 752], [934, 712]])];
+  }
+  function autoChainEntry(step) {
+    if (chainKindForStep(step) === "write")
+      return { kind: "text", auto: true,
+               text: step === 0 ? pickChainPhrase()
+                 : CHAIN_AUTO_GUESSES[
+                     Math.floor(Math.random() * CHAIN_AUTO_GUESSES.length)] };
+    return { kind: "draw", auto: true, actions: chainScribble() };
+  }
+  /* Qué dibuja un bot ante una frase: busca en ella algo que
+     sepa trazar; si no lo hay, dibuja otra cosa con convicción. */
+  function botChainDrawing(phrase) {
+    var norm = " " + words.normalize(phrase || "") + " ";
+    var drawable = words.drawable.slice().sort(function (a, b) {
+      return b.length - a.length;
+    });
+    var found = null;
+    for (var i = 0; i < drawable.length; i++) {
+      if (norm.indexOf(" " + words.normalize(drawable[i]) + " ") >= 0 ||
+          norm.indexOf(" " + words.normalize(drawable[i]) + "s ") >= 0) {
+        found = drawable[i];
+        break;
+      }
+    }
+    var word = found || drawable[Math.floor(Math.random() * drawable.length)];
+    var recipe = words.recipe(word) || [];
+    var actions = recipe.map(function (s) {
+      return chainStroke(s[0], s[1], s[2].map(function (pt) {
+        return [pt[0], pt[1] + 125];
+      }));
+    });
+    return compactFit(actions.concat(chainDoodle()), 120000);
+  }
+  /* Qué escribe un bot ante un dibujo: a veces se acerca a la
+     frase que lo provocó y a veces se va por las ramas. */
+  function botChainGuess(phrase) {
+    var norm = " " + words.normalize(phrase || "") + " ";
+    var drawable = words.drawable;
+    var found = null;
+    var sorted = drawable.slice().sort(function (a, b) {
+      return b.length - a.length;
+    });
+    for (var i = 0; i < sorted.length; i++) {
+      if (norm.indexOf(" " + words.normalize(sorted[i]) + " ") >= 0) {
+        found = sorted[i];
+        break;
+      }
+    }
+    var modifier = CHAIN_BOT_MODIFIERS[
+      Math.floor(Math.random() * CHAIN_BOT_MODIFIERS.length)];
+    var r = Math.random();
+    var text;
+    if (found && r < 0.45)
+      text = "Un " + found + " " + modifier;
+    else if (r < 0.8)
+      text = "Claramente, un " +
+        drawable[Math.floor(Math.random() * drawable.length)] +
+        " " + modifier;
+    else
+      text = CHAIN_AUTO_GUESSES[
+        Math.floor(Math.random() * CHAIN_AUTO_GUESSES.length)];
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+  function startChainGame() {
+    var order = shuffle(state.players
+      .filter(function (p) { return p.connected || p.isBot; })
+      .map(function (p) { return p.id; }));
+    host.chain = {
+      order: order,
+      steps: Math.min(order.length, 9),
+      step: 0,
+      albums: order.map(function (id) {
+        return { ownerId: id, steps: [] };
+      }),
+      submissions: {},
+      usedPhrases: {},
+      botTimers: [],
+      revealAlbum: 0,
+      revealStep: 0,
+      finished: false,
+      stepStartedAt: 0
+    };
+    state.chainOrder = order.slice();
+    state.chainSteps = host.chain.steps;
+    state.chainReveal = null;
+    state.chainFinished = false;
+    resetChainLocal();
+    setupChainStep();
+  }
+  function clearChainBotTimers() {
+    if (!host || !host.chain) return;
+    host.chain.botTimers.forEach(clearTimeout);
+    host.chain.botTimers = [];
+  }
+  function chainTaskFor(playerId) {
+    var chain = host.chain, step = chain.step;
+    var album = chainAlbumFor(playerId, step);
+    if (album < 0) return null;
+    var kind = chainKindForStep(step);
+    var task = { step: step, kind: kind };
+    if (step > 0) {
+      var prev = chain.albums[album].steps[step - 1];
+      if (kind === "draw") task.promptText = prev ? prev.text || "" : "";
+      else task.promptActions = prev ? prev.actions || [] : [];
+    }
+    return task;
+  }
+  function sendChainTaskTo(playerId) {
+    if (!host || !host.chain || state.mode !== "telefono") return;
+    if (state.phase !== "chainWrite" && state.phase !== "chainDraw")
+      return;
+    var task = chainTaskFor(playerId);
+    if (!task) return;
+    if (playerId === me.id) applyChainTask(task);
+    else if (transport) transport.sendTo(playerId,
+      { t: "chainTask", task: task });
+  }
+  function setupChainStep() {
+    var chain = host.chain, step = chain.step;
+    clearChainBotTimers();
+    chain.submissions = {};
+    chain.stepStartedAt = Date.now();
+    state.players.forEach(function (p) { p.done = false; });
+    state.drawerId = null;
+    state.winnerId = null;
+    state.revealWord = "";
+    state.chainStep = step;
+    state.chainSteps = chain.steps;
+    state.chainOrder = chain.order.slice();
+    state.chainReveal = null;
+    state.chainFinished = false;
+    state.phase = chainKindForStep(step) === "write"
+      ? "chainWrite" : "chainDraw";
+    state.phaseDuration = chainKindForStep(step) === "write"
+      ? chainWriteSeconds() : effectiveDuration();
+    host.phaseEndsAt = Date.now() + state.phaseDuration * 1000;
+    host.turnId++;
+    host.pending = null;
+    host.correctShout = null;
+    correctAttention = false;
+    myPrivate = {};
+    board.reset();
+    broadcastState();
+    /* Primero el estado y luego cada paso a su dispositivo:
+       así nadie pinta el lienzo del paso anterior. */
+    chain.order.forEach(function (id) {
+      var p = playerById(id);
+      if (p && !p.isBot) sendChainTaskTo(id);
+    });
+    scheduleChainBots();
+  }
+  function scheduleChainBots() {
+    var chain = host.chain, step = chain.step;
+    var kind = chainKindForStep(step);
+    chain.order.forEach(function (id) {
+      var p = playerById(id);
+      if (!p || !p.isBot) return;
+      var span = state.phaseDuration * 1000;
+      var delay = kind === "write"
+        ? Math.min(rand(3500, 9000), span * 0.6)
+        : Math.min(rand(7000, 16000), span * 0.6);
+      var timer = setTimeout(function () {
+        if (!host || host.chain !== chain || chain.step !== step) return;
+        if (state.phase !== "chainWrite" && state.phase !== "chainDraw")
+          return;
+        if (chain.submissions[id]) return;
+        var album = chainAlbumFor(id, step);
+        var entry;
+        if (kind === "write") {
+          if (step === 0)
+            entry = { kind: "text", auto: false, text: pickChainPhrase() };
+          else {
+            var before = chain.albums[album].steps[step - 2];
+            entry = { kind: "text", auto: false,
+                      text: botChainGuess(before ? before.text : "") };
+          }
+        } else {
+          var prev = chain.albums[album].steps[step - 1];
+          entry = { kind: "draw", auto: false,
+                    actions: botChainDrawing(prev ? prev.text : "") };
+        }
+        chainAcceptEntry(id, entry);
+      }, delay);
+      chain.botTimers.push(timer);
+    });
+  }
+  function chainAcceptEntry(playerId, entry) {
+    var chain = host.chain;
+    if (!chain || chain.submissions[playerId]) return false;
+    entry.authorId = playerId;
+    chain.submissions[playerId] = entry;
+    var p = playerById(playerId);
+    if (p) p.done = true;
+    broadcastState();
+    if (chain.order.every(function (id) {
+          return !!chain.submissions[id];
+        }))
+      advanceChainStep();
+    return true;
+  }
+  /* Entrega de una persona: se valida como cualquier dato que
+     llega de otro dispositivo. Sin texto o sin dibujo, paso
+     automático gracioso. */
+  function chainSubmit(playerId, payload) {
+    if (!host || !host.chain || state.mode !== "telefono") return false;
+    if (state.phase !== "chainWrite" && state.phase !== "chainDraw")
+      return false;
+    if (!payload || payload.step !== host.chain.step) return false;
+    if (host.chain.order.indexOf(playerId) < 0) return false;
+    var step = host.chain.step, entry;
+    if (chainKindForStep(step) === "write") {
+      var text = String(payload.text || "").replace(/\s+/g, " ")
+        .trim().slice(0, 90);
+      entry = text
+        ? { kind: "text", auto: false, text: text }
+        : autoChainEntry(step);
+    } else {
+      var clean = sanitizeGallery([{ actions: payload.actions }]);
+      var actions = clean && clean.length
+        ? compactFit(clean[0].actions, 120000) : [];
+      entry = actions.length
+        ? { kind: "draw", auto: false, actions: actions }
+        : autoChainEntry(step);
+    }
+    return chainAcceptEntry(playerId, entry);
+  }
+  function advanceChainStep() {
+    var chain = host.chain, step = chain.step;
+    clearChainBotTimers();
+    chain.albums.forEach(function (album, a) {
+      var authorId = chainAuthorFor(a, step);
+      var entry = chain.submissions[authorId] || autoChainEntry(step);
+      entry.authorId = authorId;
+      album.steps[step] = entry;
+    });
+    chain.step++;
+    if (chain.step >= chain.steps) startChainReveal();
+    else setupChainStep();
+  }
+  /* Nadie bloquea la cadena: al acabarse el tiempo (con un
+     margen para que llegue lo que cada quien tenía entre
+     manos) o si solo faltan desconectados, se avanza. */
+  function maybeAdvanceChain(now) {
+    var chain = host.chain;
+    if (!chain) return;
+    var missing = chain.order.filter(function (id) {
+      return !chain.submissions[id];
+    });
+    if (!missing.length) { advanceChainStep(); return; }
+    if (now >= host.phaseEndsAt + 2500) { advanceChainStep(); return; }
+    if (now - chain.stepStartedAt > 8000 && missing.every(function (id) {
+          var p = playerById(id);
+          return p && !p.isBot && !p.connected &&
+            now - (host.lastSeen[id] || 0) > 8000;
+        }))
+      advanceChainStep();
+  }
+  function startChainReveal() {
+    var chain = host.chain;
+    clearChainBotTimers();
+    chain.revealAlbum = 0;
+    chain.revealStep = 0;
+    chain.finished = false;
+    state.phase = "chainReveal";
+    showChainRevealItem();
+  }
+  function showChainRevealItem() {
+    var chain = host.chain;
+    var album = chain.albums[chain.revealAlbum];
+    var entry = album.steps[chain.revealStep];
+    var owner = playerById(album.ownerId);
+    var author = playerById(entry.authorId);
+    state.chainStep = chain.steps;
+    state.chainReveal = {
+      album: chain.revealAlbum,
+      step: chain.revealStep,
+      totalAlbums: chain.albums.length,
+      totalSteps: chain.steps,
+      ownerId: album.ownerId,
+      ownerName: owner ? owner.name : "—",
+      ownerFace: owner ? owner.face : 0,
+      authorId: entry.authorId,
+      authorName: author ? author.name : "—",
+      authorFace: author ? author.face : 0,
+      kind: entry.kind,
+      text: entry.kind === "text" ? entry.text : "",
+      auto: !!entry.auto
+    };
+    state.chainFinished = !!chain.finished;
+    state.phaseDuration = chain.finished ? 0
+      : chain.albums.length > 8
+      ? entry.kind === "text" ? 2.6 : 3.2
+      : entry.kind === "text" ? 3.2 : 4;
+    host.phaseEndsAt = chain.finished ? 0
+      : Date.now() + state.phaseDuration * 1000;
+    host.turnId++;
+    myPrivate = {};
+    broadcastState();
+    if (entry.kind === "draw") {
+      board.setActions(entry.actions || []);
+      chainRevealDrawKey = chain.revealAlbum + ":" + chain.revealStep;
+      if (transport) transport.publishPublic({
+        t: "chainRevealDraw",
+        album: chain.revealAlbum,
+        step: chain.revealStep,
+        actions: entry.actions || []
+      });
+    } else {
+      board.reset();
+      chainRevealDrawKey = "";
+    }
+    render();
+  }
+  function nextChainReveal(skipAlbum) {
+    var chain = host && host.chain;
+    if (!chain || state.phase !== "chainReveal" || chain.finished)
+      return;
+    if (skipAlbum || chain.revealStep >= chain.steps - 1) {
+      chain.revealAlbum++;
+      chain.revealStep = 0;
+    } else chain.revealStep++;
+    if (chain.revealAlbum >= chain.albums.length) {
+      chain.finished = true;
+      chain.revealAlbum = chain.albums.length - 1;
+      chain.revealStep = chain.steps - 1;
+    }
+    showChainRevealItem();
+  }
+  function resendChainRevealTo(playerId) {
+    var chain = host && host.chain;
+    if (!chain || state.phase !== "chainReveal" || !transport) return;
+    var entry = chain.albums[chain.revealAlbum].steps[chain.revealStep];
+    if (entry.kind !== "draw") return;
+    transport.sendTo(playerId, {
+      t: "chainRevealDraw",
+      album: chain.revealAlbum,
+      step: chain.revealStep,
+      actions: entry.actions || []
+    });
+  }
+  /* Tu paso, en tu dispositivo: la frase que dibujas o el
+     dibujo que describes. Nada más de la cadena. */
+  function applyChainTask(task) {
+    if (!task || !state) return;
+    if (state.mode !== "telefono" || task.step !== state.chainStep) {
+      /* El relevo no garantiza orden: si el paso llega antes
+         que su estado, se guarda y se aplica al llegar. */
+      pendingChainTask = task;
+      return;
+    }
+    myPrivate = { chain: task };
+    if (task.kind === "write" && task.promptActions)
+      board.setActions(task.promptActions);
+    else board.reset();
+    if (chainInputStep !== task.step) {
+      chainInputStep = task.step;
+      $("chain-input").value = "";
+    }
+    render();
+  }
+  function pressChainDone(auto) {
+    if (!state || state.mode !== "telefono") return;
+    if (state.phase !== "chainWrite" && state.phase !== "chainDraw")
+      return;
+    var step = state.chainStep;
+    if (chainDoneStep === step) return;
+    if ((state.chainOrder || []).indexOf(me.id) < 0) return;
+    var task = myPrivate.chain;
+    if (!task || task.step !== step) return;
+    var payload = { step: step };
+    if (task.kind === "write") {
+      var text = $("chain-input").value.replace(/\s+/g, " ")
+        .trim().slice(0, 90);
+      if (!text && !auto) {
+        /* Sin frase, te toca una del banco: la ves y la puedes
+           retocar antes de entregarla. */
+        $("chain-input").value = pickChainPhraseLocal();
+        playSound("pop");
+        toast("Te ha tocado una frase del banco: revísala y pulsa «¡Listo!»");
+        return;
+      }
+      payload.text = text;
+    } else {
+      payload.actions = compactFit(board.getActions(), 120000);
+      if (!payload.actions.length && !auto) {
+        playSound("error");
+        toast("Dibuja algo primero, aunque sea un garabato");
+        return;
+      }
+    }
+    chainDoneStep = step;
+    pressFeedback(task.kind === "write"
+      ? $("btn-chain-done-write") : $("btn-chain-done"));
+    playSound("teamCorrect");
+    if (role === "host") chainSubmit(me.id, payload);
+    else if (transport) transport.sendToHost(
+      { t: "chainSubmit", step: payload.step,
+        text: payload.text, actions: payload.actions });
+    render();
+  }
+
   function eligibleGuessers() {
     return state.players.filter(function (p) {
       return p.id !== state.drawerId && (p.connected || p.isBot);
@@ -2442,6 +3121,16 @@
 
   function backToLobby() {
     stopBotDrawing();
+    clearChainBotTimers();
+    if (host) host.chain = null;
+    state.chainStep = 0;
+    state.chainSteps = 0;
+    state.chainOrder = [];
+    state.chainReveal = null;
+    state.chainFinished = false;
+    resetChainLocal();
+    myPrivate = {};
+    board.reset();
     host.pending = null;
     host.correctShout = null;
     state.phase = "lobby";
@@ -2658,7 +3347,14 @@
       checkNoGuessers();
     }
 
-    if (state.phase === "ready") {
+    if (state.mode === "telefono" &&
+        (state.phase === "chainWrite" || state.phase === "chainDraw")) {
+      maybeAdvanceChain(now);
+    } else if (state.mode === "telefono" &&
+               state.phase === "chainReveal") {
+      if (host.chain && !host.chain.finished && now >= host.phaseEndsAt)
+        nextChainReveal(false);
+    } else if (state.phase === "ready") {
       /* Si actúa un bot, arranca solo tras la presentación. */
       var rd = drawer();
       if (rd && rd.isBot && now - host.readyAt > 2100) {
@@ -2774,6 +3470,11 @@
       else if (host.settings.mode === "sixty") startSixtyChallenge(fromId);
     }
     else if (msg.t === "rollDice") rollDice(fromId);
+    else if (msg.t === "chainSubmit")
+      chainSubmit(fromId, { step: msg.step, text: msg.text,
+                            actions: msg.actions });
+    else if (msg.t === "chainNeedTask") sendChainTaskTo(fromId);
+    else if (msg.t === "chainNeedReveal") resendChainRevealTo(fromId);
     else if (msg.t === "reaction") {
       /* Solo quien espera, y con freno: una cada poco, sin inundar. */
       var nowR = Date.now();
@@ -2830,6 +3531,30 @@
       player.id = fromId;
       host.order = host.order.map(function (id) { return id === oldId ? fromId : id; });
       if (state.drawerId === oldId) state.drawerId = fromId;
+      if (host.chain) {
+        host.chain.order = host.chain.order.map(function (id) {
+          return id === oldId ? fromId : id;
+        });
+        state.chainOrder = host.chain.order.slice();
+        host.chain.albums.forEach(function (album) {
+          if (album.ownerId === oldId) album.ownerId = fromId;
+          album.steps.forEach(function (entry) {
+            if (entry && entry.authorId === oldId)
+              entry.authorId = fromId;
+          });
+        });
+        if (host.chain.submissions[oldId]) {
+          host.chain.submissions[fromId] = host.chain.submissions[oldId];
+          host.chain.submissions[fromId].authorId = fromId;
+          delete host.chain.submissions[oldId];
+        }
+        if (state.chainReveal) {
+          if (state.chainReveal.ownerId === oldId)
+            state.chainReveal.ownerId = fromId;
+          if (state.chainReveal.authorId === oldId)
+            state.chainReveal.authorId = fromId;
+        }
+      }
       if (host.botGuess[oldId]) { host.botGuess[fromId] = host.botGuess[oldId]; delete host.botGuess[oldId]; }
     }
     if (!player) {
@@ -2866,7 +3591,10 @@
     if (transport) {
       transport.sendTo(fromId, {
         t: "welcome", code: roomCode, state: publicState(),
-        actions: state.phase === "lobby" ? [] : actions,
+        /* En Teléfono roto el lienzo del anfitrión es su paso
+           privado: nunca viaja en la bienvenida. */
+        actions: state.phase === "lobby" ||
+          state.mode === "telefono" ? [] : actions,
         gallery: state.phase === "podium" ? compactGallery() : null
       });
       if (state.drawerId === fromId && state.phase === "choosing")
@@ -2874,6 +3602,10 @@
           tiers: host.choiceTiers, turnId: host.turnId });
       if (state.drawerId === fromId && state.phase === "drawing")
         transport.sendTo(fromId, { t: "yourWord", word: host.word, turnId: host.turnId });
+      if (state.mode === "telefono") {
+        sendChainTaskTo(fromId);
+        resendChainRevealTo(fromId);
+      }
     }
     broadcastState();
   }
@@ -2887,6 +3619,7 @@
     state = blankState();
     myPrivate = {};
     resetGallery();
+    resetChainLocal();
     resetSoundBaseline();
     prevPhase = null;
     board.reset();
@@ -3024,6 +3757,21 @@
       return;
     }
     if (msg.t === "yourWord") { myPrivate = { word: msg.word }; render(); return; }
+    if (msg.t === "chainTask") { applyChainTask(msg.task); return; }
+    if (msg.t === "chainRevealDraw") {
+      var clean = sanitizeGallery([{ actions: msg.actions }]);
+      var draw = { album: msg.album, step: msg.step,
+                   actions: clean && clean.length ? clean[0].actions : [] };
+      if (state && state.mode === "telefono" &&
+          state.phase === "chainReveal" && state.chainReveal &&
+          msg.album === state.chainReveal.album &&
+          msg.step === state.chainReveal.step) {
+        board.setActions(draw.actions);
+        chainRevealDrawKey = msg.album + ":" + msg.step;
+        render();
+      } else pendingChainRevealDraw = draw;
+      return;
+    }
     if (msg.t === "reaction") {
       if (msg.from !== me.id) showReaction(playerById(msg.from), msg.kind);
       return;
@@ -3048,13 +3796,24 @@
     if (next.phase === "choosing" && state &&
         (state.phase === "podium" || state.phase === "lobby"))
       resetGallery();
+    /* Partida nueva de Teléfono roto: fuera lo de la anterior. */
+    if (next.mode === "telefono" && next.phase === "chainWrite" &&
+        next.chainStep === 0 && state &&
+        (state.phase === "lobby" || state.phase === "chainReveal" ||
+         state.phase === "podium")) {
+      resetGallery();
+      resetChainLocal();
+      myPrivate = {};
+    }
     var prevWordSeq = state ? state.wordSeq : null;
     state = next;
     deadline = Date.now() + (next.timeLeft || 0) * 1000;
     if (next.turnId !== undefined && next.turnId !== lastTurnId) {
       if (lastTurnId !== -1 &&
           (next.phase === "choosing" || next.phase === "ready" ||
-           next.phase === "roll" || next.phase === "moving")) board.reset();
+           next.phase === "roll" || next.phase === "moving" ||
+           next.phase === "chainWrite" ||
+           next.phase === "chainDraw")) board.reset();
       lastTurnId = next.turnId;
       correctAttention = false;
       if (state.drawerId !== me.id) myPrivate = {};
@@ -3070,6 +3829,22 @@
     }
     if (wasLobby && next.phase !== "lobby") showScreen("game");
     if (!wasLobby && next.phase === "lobby") showScreen("lobby");
+    if (pendingChainTask && next.mode === "telefono" &&
+        pendingChainTask.step === next.chainStep &&
+        (next.phase === "chainWrite" || next.phase === "chainDraw")) {
+      var task = pendingChainTask;
+      pendingChainTask = null;
+      applyChainTask(task);
+    }
+    if (pendingChainRevealDraw && next.mode === "telefono" &&
+        next.phase === "chainReveal" && next.chainReveal &&
+        pendingChainRevealDraw.album === next.chainReveal.album &&
+        pendingChainRevealDraw.step === next.chainReveal.step) {
+      board.setActions(pendingChainRevealDraw.actions);
+      chainRevealDrawKey = pendingChainRevealDraw.album + ":" +
+        pendingChainRevealDraw.step;
+      pendingChainRevealDraw = null;
+    }
   }
 
   function onTransportStatus(status) {
@@ -3099,6 +3874,9 @@
       lastStrokeSoundId = action.id;
       playSound("pencil");
     }
+    /* En Teléfono roto tu dibujo es privado hasta la revelación:
+       no sale de tu dispositivo hasta que entregas el paso. */
+    if (state && state.mode === "telefono") return;
     if (role === "host") {
       if (transport)
         transport.publishPublic({ t: "draw", from: me.id, action: action,
@@ -3109,6 +3887,15 @@
     }
   }
   function requestUndo() {
+    if (state && state.mode === "telefono") {
+      if (state.phase === "chainDraw" && myPrivate.chain &&
+          myPrivate.chain.step === state.chainStep &&
+          chainDoneStep !== state.chainStep) {
+        playSound("undo");
+        board.popLast();
+      }
+      return;
+    }
     if (!state || state.drawerId !== me.id || state.phase !== "drawing") return;
     playSound("undo");
     if (role === "host") {
@@ -3118,6 +3905,15 @@
     } else if (transport) transport.sendToHost({ t: "undo" });
   }
   function requestClear() {
+    if (state && state.mode === "telefono") {
+      if (state.phase === "chainDraw" && myPrivate.chain &&
+          myPrivate.chain.step === state.chainStep &&
+          chainDoneStep !== state.chainStep) {
+        playSound("clear");
+        board.clearAll();
+      }
+      return;
+    }
     if (!state || state.drawerId !== me.id || state.phase !== "drawing") return;
     playSound("clear");
     if (role === "host") {
@@ -3277,6 +4073,10 @@
   function playerCanReact(p) {
     if (!state || !p || p.isBot) return false;
     if (state.phase === "lobby") return false;
+    /* Teléfono roto: quien ya entregó su paso puede reaccionar
+       mientras espera, y en la revelación todo el mundo. */
+    if (state.mode === "telefono")
+      return state.phase === "chainReveal" || !!p.done;
     if (state.phase === "reveal" || state.phase === "podium") return true;
     if ((state.mode || "classic") === "classic")
       return p.id !== state.drawerId;
@@ -3364,7 +4164,9 @@
       clearInterval(host.heartbeatTimer);
       clearInterval(host.tickTimer);
       stopBotDrawing();
+      clearChainBotTimers();
     }
+    resetChainLocal();
     guestTimers.forEach(clearInterval);
     guestTimers = [];
     if (transport) transport.close();
@@ -3635,7 +4437,7 @@
   function renderLobby() {
     var players = state.players;
     var mode = state.mode || "classic";
-    var teamMode = mode !== "classic";
+    var teamMode = mode === "teams" || mode === "sixty";
     $("seats-count").textContent = "(" + players.length + "/" + MAX_PLAYERS + ")";
     $("seats").hidden = teamMode;
     $("team-board").hidden = !teamMode;
@@ -3746,7 +4548,8 @@
         }
         markSegmented(optTeams, host.settings.teamCount);
       }
-      $("setting-rounds").hidden = mode === "sixty";
+      $("setting-rounds").hidden = mode === "sixty" || mode === "telefono";
+      $("setting-words").hidden = mode === "telefono";
       /* En 60 segundos no hay ajuste de tiempo que valga. */
       $("setting-time").hidden = mode === "sixty";
       markSegmented($("opt-rounds"), host.settings.rounds);
@@ -3762,7 +4565,9 @@
         [45, 70, 100].indexOf(host.settings.duration) < 0);
       $("btn-balance").hidden = !teamMode;
       $("settings-hint").textContent =
-        mode === "teams"
+        mode === "telefono"
+          ? "Todos a la vez: cada uno escribe una frase, el siguiente la dibuja y el siguiente escribe qué cree que es, hasta completar la cadena. Al final se ven los álbumes. Sin puntos. Añade bots si sois pocos: la cadena se deforma mejor con más gente. Mantén esta página abierta: tu dispositivo hace de anfitrión."
+          : mode === "teams"
           ? "Cada equipo necesita al menos 2 personas. Mueve a la gente tocando los colores junto a su nombre, añade bots o equilibra de golpe. Tu dispositivo anuncia los turnos por voz: déjalo con volumen."
           : mode === "sixty"
           ? "Parejas de 2 (si sois impares, una pareja de 3 también vale). Mueve a la gente tocando los colores junto a su nombre. Con " + state.teamCount + " parejas el tablero tiene " + boardLength() + " casillas hasta la meta: cuantas más parejas, más largo. Cada prueba dura 60 segundos, ni uno más ni uno menos. Tu dispositivo anuncia el dado y las casillas por voz: déjalo con volumen."
@@ -3776,7 +4581,11 @@
     }
     var rounds = state.rounds || 2, duration = state.duration || 70;
     $("lobby-settings-summary").textContent =
-      mode === "teams"
+      mode === "telefono"
+        ? "Modo Teléfono roto · frase, dibujo, frase, dibujo… · " +
+          duration + " segundos por dibujo y menos para escribir · " +
+          "sin puntos: al final, los álbumes."
+        : mode === "teams"
         ? "Modo por equipos · " + state.teamCount + " equipos · " +
           rounds + (rounds === 1 ? " ronda" : " rondas") + " · " +
           duration + " segundos por equipo, a adivinar tantas palabras como podáis."
@@ -4112,18 +4921,161 @@
     flashTimer = setTimeout(function () { el.hidden = true; }, 1400);
   }
 
+
+  /* Teléfono roto en pantalla: la frase que dibujas, la caja
+     para escribir, la espera tras entregar y la barra de la
+     revelación. Fuera de este modo, todo esto se esconde. */
+  function renderChain() {
+    var prompt = $("chain-prompt"), writeBar = $("chain-write-bar"),
+        revealBar = $("chain-reveal-bar"), wait = $("chain-wait"),
+        textOverlay = $("overlay-chain-text");
+    if (!state || state.mode !== "telefono") {
+      prompt.hidden = true;
+      writeBar.hidden = true;
+      revealBar.hidden = true;
+      wait.hidden = true;
+      textOverlay.hidden = true;
+      return;
+    }
+    var phase = state.phase, step = state.chainStep || 0;
+    var inChain = (state.chainOrder || []).indexOf(me.id) >= 0;
+    var task = myPrivate.chain && myPrivate.chain.step === step
+      ? myPrivate.chain : null;
+    var mePlayer = playerById(me.id);
+    var done = chainDoneStep === step ||
+      !!(mePlayer && mePlayer.done && phase !== "chainReveal");
+    prompt.hidden = !(phase === "chainDraw" && task && task.promptText);
+    if (!prompt.hidden)
+      $("chain-prompt-text").textContent = task.promptText;
+    writeBar.hidden = !(phase === "chainWrite" && inChain && task);
+    if (!writeBar.hidden) {
+      $("chain-write-label").textContent = step === 0
+        ? "Tu frase inicial" : "¿Qué es esto?";
+      var input = $("chain-input");
+      input.placeholder = step === 0
+        ? "Una frase divertida y dibujable…"
+        : "Escribe qué crees que es el dibujo…";
+      input.disabled = done;
+      $("btn-chain-random").hidden = step !== 0 || done;
+      $("btn-chain-done-write").disabled = done;
+      if (chainInputStep !== step) {
+        chainInputStep = step;
+        input.value = "";
+      }
+    }
+    var showText = false;
+    var script = textOverlay.querySelector(".overlay-script");
+    if (phase === "chainWrite" && step === 0 && inChain && !done) {
+      showText = true;
+      script.textContent = "¡a inventar!";
+      $("chain-text-phrase").textContent =
+        "Inventa una frase divertida";
+      $("chain-text-author").textContent =
+        "Otra persona tendrá que dibujarla sin que nadie más la vea.";
+    } else if (phase === "chainReveal" && state.chainReveal &&
+               state.chainReveal.kind === "text") {
+      showText = true;
+      script.textContent = state.chainReveal.step === 0
+        ? "todo empezó con…" : "y entonces…";
+      $("chain-text-phrase").textContent = state.chainReveal.text;
+      $("chain-text-author").textContent =
+        "— " + state.chainReveal.authorName +
+        (state.chainReveal.auto ? " (paso automático)" : "");
+    }
+    textOverlay.hidden = !showText;
+    if (phase === "chainWrite" && step === 0)
+      $("canvas").hidden = true;
+    var waitText = "";
+    if (phase === "chainWrite" || phase === "chainDraw") {
+      if (!inChain)
+        waitText = "La cadena ya empezó: miras esta partida";
+      else if (!task)
+        waitText = "Recibiendo tu paso…";
+      else if (done)
+        waitText = "¡Listo! Esperando a los demás…";
+    }
+    wait.hidden = !waitText;
+    wait.textContent = waitText;
+    revealBar.hidden = phase !== "chainReveal";
+    if (!revealBar.hidden && state.chainReveal) {
+      var r = state.chainReveal;
+      var sig = r.album + ":" + r.step + ":" + r.authorId + ":" +
+        r.ownerId + ":" + r.kind + ":" +
+        (state.chainFinished ? 1 : 0) + ":" + role;
+      if (renderChain.captionSig !== sig) {
+        renderChain.captionSig = sig;
+        var author = playerById(r.authorId) ||
+          { name: r.authorName, face: r.authorFace };
+        var main = state.chainFinished
+          ? "Fin de los álbumes: ¡a reírse!"
+          : r.kind === "text"
+          ? r.authorName + " escribió"
+          : "Dibujo de " + r.authorName;
+        $("chain-reveal-caption").innerHTML = avatarHtml(author) +
+          '<span class="chain-caption-main">' + escapeHtml(main) +
+          '<span class="chain-caption-sub">Álbum de ' +
+          escapeHtml(r.ownerName) + " · paso " + (r.step + 1) +
+          " de " + r.totalSteps +
+          (r.auto ? " · paso automático" : "") + "</span></span>";
+      }
+      var isHost = role === "host";
+      $("btn-chain-next").hidden = !isHost || state.chainFinished;
+      $("btn-chain-skip").hidden = !isHost || state.chainFinished;
+      $("btn-chain-again").hidden = !isHost || !state.chainFinished;
+      $("btn-chain-lobby").hidden = !isHost || !state.chainFinished;
+      $("chain-reveal-wait").hidden = isHost || !state.chainFinished;
+    }
+  }
+
   function renderGame() {
     if (state.phase === "lobby") return;
+    $("screen-game").classList.toggle("chain-mode",
+      state.mode === "telefono");
     var d = drawer();
     var iDraw = state.drawerId === me.id;
     var mode = state.mode || "classic";
-    var teamMode = mode !== "classic";
+    var teamMode = mode === "teams" || mode === "sixty";
     var activeInfo = teamInfo(state.activeTeam);
     var iAmActiveTeam = teamMode && myTeam() === state.activeTeam;
 
     /* Panel lateral: personas en el clásico, equipos en los demás. */
     var sorted = state.players.slice().sort(comparePlayers);
-    if (!teamMode) {
+    if (mode === "telefono") {
+      var orderIds = state.chainOrder || [];
+      var ordered = orderIds.map(playerById).filter(Boolean).concat(
+        state.players.filter(function (p) {
+          return orderIds.indexOf(p.id) < 0;
+        }));
+      var authorId = state.phase === "chainReveal" && state.chainReveal
+        ? state.chainReveal.authorId : null;
+      var cSig2 = state.phase + "|" + state.chainStep + "|" + authorId +
+        "|" + ordered.map(function (p) {
+          return [p.id, p.name, p.face, p.done ? 1 : 0,
+                  p.connected ? 1 : 0, p.isBot ? 1 : 0].join(":");
+        }).join(",");
+      if (cSig2 !== playersSig) {
+        playersSig = cSig2;
+        $("players").innerHTML = ordered.map(function (p, i) {
+          var inChain = orderIds.indexOf(p.id) >= 0;
+          var cls = "player";
+          if (p.id === authorId) cls += " chain-author";
+          else if (p.done && state.phase !== "chainReveal")
+            cls += " chain-done";
+          if (!p.connected && !p.isBot) cls += " offline";
+          var badge = !inChain
+            ? '<span class="p-badge bot">mira</span>'
+            : p.id === authorId
+            ? '<span class="p-badge draw" title="Este paso es suyo">✎</span>'
+            : p.done && state.phase !== "chainReveal"
+            ? '<span class="p-badge ok">✓</span>'
+            : p.isBot ? '<span class="p-badge bot">Bot</span>' : "";
+          return '<li class="' + cls + '" data-pid="' + escapeHtml(p.id) +
+            '"><span class="rank">' + (i + 1) + "</span>" +
+            avatarHtml(p) + '<span class="p-name">' + escapeHtml(p.name) +
+            (p.id === me.id ? " (tú)" : "") + "</span>" + badge + "</li>";
+        }).join("");
+      }
+    } else if (!teamMode) {
       var pSig = state.phase + "|" + state.drawerId + "|" + sorted.map(function (p) {
         return [p.id, p.name, p.face, p.score, p.delta, p.hits || 0,
                 p.speed || 0, p.guessed ? 1 : 0,
@@ -4210,11 +5162,36 @@
       }
     }
     document.querySelector(".panel-title").textContent =
-      mode === "sixty" ? "Parejas" : teamMode ? "Equipos" : "Clasificación";
+      mode === "sixty" ? "Parejas" : teamMode ? "Equipos"
+      : mode === "telefono" ? "Teléfono roto" : "Clasificación";
 
     /* Arriba: la palabra solo para quien dibuja o actúa. */
     var wordEl = $("word-display"), hintEl = $("word-hint");
-    if (state.phase === "drawing" || state.phase === "choosing") {
+    if (mode === "telefono") {
+      var doneCount = (state.chainOrder || []).filter(function (id) {
+        var p = playerById(id);
+        return p && p.done;
+      }).length;
+      var chainTotal = (state.chainOrder || []).length;
+      if (state.phase === "chainWrite") {
+        wordEl.textContent = state.chainStep === 0
+          ? "Inventa una frase" : "¿Qué es esto?";
+        hintEl.textContent = doneCount + " de " + chainTotal + " listos";
+      } else if (state.phase === "chainDraw") {
+        wordEl.textContent = "¡A dibujar!";
+        hintEl.textContent = doneCount + " de " + chainTotal + " listos";
+      } else if (state.phase === "chainReveal" && state.chainReveal) {
+        wordEl.textContent = state.chainFinished
+          ? "¡Fin de los álbumes!"
+          : "Álbum de " + state.chainReveal.ownerName;
+        hintEl.textContent = "paso " + (state.chainReveal.step + 1) +
+          " de " + state.chainReveal.totalSteps;
+      } else {
+        wordEl.textContent = "Teléfono roto";
+        hintEl.textContent = "";
+      }
+      wordEl.className = "word-display";
+    } else if (state.phase === "drawing" || state.phase === "choosing") {
       if (mode === "sixty" && state.phase === "drawing" &&
           state.category && state.category !== "dibujo") {
         /* Sin lienzo: arriba solo la categoría para todo el mundo.
@@ -4292,7 +5269,13 @@
        clásico y por equipos, y la vuelta de parejas en 60
        segundos (sin total: se juega hasta la meta). Va primero
        para que nunca se pierda si la línea se corta. */
-    var roundText = mode === "sixty"
+    var roundText = mode === "telefono"
+      ? state.phase === "chainReveal" && state.chainReveal
+        ? "Álbum " + (state.chainReveal.album + 1) + " de " +
+          state.chainReveal.totalAlbums
+        : "Paso " + Math.min((state.chainStep || 0) + 1,
+            state.chainSteps || 1) + " de " + (state.chainSteps || 1)
+      : mode === "sixty"
       ? "Vuelta " + (state.round || 1)
       : "Ronda " + Math.min(state.round, state.rounds) +
         " de " + state.rounds;
@@ -4462,6 +5445,7 @@
     }
 
     showWordFlash();
+    renderChain();
 
     var showReveal = state.phase === "reveal";
     $("overlay-reveal").hidden = !showReveal;
@@ -4650,12 +5634,27 @@
     } else podiumSig = "";
 
     /* Herramientas y botones de acierto */
-    var canDrawNow = state.phase === "drawing" && iDraw &&
-      (mode !== "sixty" || state.category === "dibujo");
+    var chainTaskNow = myPrivate.chain &&
+      myPrivate.chain.step === state.chainStep ? myPrivate.chain : null;
+    var chainDoneNow = chainDoneStep === state.chainStep ||
+      !!(playerById(me.id) && playerById(me.id).done);
+    var canDrawNow = mode === "telefono"
+      ? state.phase === "chainDraw" && !!chainTaskNow && !chainDoneNow
+      : state.phase === "drawing" && iDraw &&
+        (mode !== "sixty" || state.category === "dibujo");
     $("toolbar").hidden = !canDrawNow;
     $("canvas").classList.toggle("can-draw", canDrawNow && !state.awaitingWinner);
     var drawing = state.phase === "drawing";
-    if (!teamMode) {
+    if (mode === "telefono") {
+      var showChainDone = state.phase === "chainDraw" &&
+        !!chainTaskNow && !chainDoneNow;
+      $("action-bar").hidden = !showChainDone;
+      $("btn-correct").hidden = true;
+      $("btn-guessed").hidden = true;
+      $("btn-team-correct").hidden = true;
+      $("btn-pass").hidden = true;
+      $("btn-chain-done").hidden = !showChainDone;
+    } else if (!teamMode) {
       /* Sin barra inferior para los que adivinan entre personas:
          lo dicen en voz alta y ese espacio lo gana el cuadro.
          Solo quien dibuja tiene la barra, con su «¡Acertó!». La
@@ -4672,6 +5671,7 @@
       btnGuessed.disabled = !!state.awaitingWinner;
       $("btn-team-correct").hidden = true;
       $("btn-pass").hidden = true;
+      $("btn-chain-done").hidden = true;
     } else {
       /* ¡ACERTAMOS! y pasar solo le salen a quien dibuja o actúa.
          Sus compañeros no los ven. Si quien actúa es un bot, le
@@ -4688,6 +5688,7 @@
       btnPass.hidden = !canPress;
       btnPass.textContent = mode === "teams"
         ? "Pasar palabra" : "No sale… pasar";
+      $("btn-chain-done").hidden = true;
     }
     /* Fila de reacciones: solo para quien espera (y para todo el
        mundo al revelar y en el podio, menos durante el pase de
@@ -4716,16 +5717,18 @@
       : Math.max(0, (deadline - Date.now()) / 1000);
     var timerEl = $("timer");
     var secs = Math.ceil(left);
-    var text = state.phase === "podium" ? "–"
+    var text = state.phase === "podium" || state.chainFinished ? "–"
       : Math.floor(secs / 60) + ":" + ("0" + (secs % 60)).slice(-2);
     if (text !== lastTimerText) {
       lastTimerText = text;
       timerEl.textContent = text;
     }
     var urgent = left <= 10 && left > 0 &&
-      (state.phase === "drawing" || state.phase === "choosing");
+      (state.phase === "drawing" || state.phase === "choosing" ||
+       state.phase === "chainWrite" || state.phase === "chainDraw");
     var total = state.phaseDuration || state.duration || 1;
-    var frac = state.phase === "podium" || waitingPhase ? 1
+    var frac = state.phase === "podium" || state.chainFinished ||
+        waitingPhase ? 1
       : Math.max(0, Math.min(1, left / total));
     timerEl.style.setProperty("--frac", frac.toFixed(4));
     if (urgent !== lastUrgent) {
@@ -4735,7 +5738,8 @@
     }
     /* Cuenta atrás sonora en los últimos cinco segundos. */
     if (!state.awaitingWinner && secs >= 1 && secs <= 5 &&
-        (state.phase === "drawing" || state.phase === "choosing")) {
+        (state.phase === "drawing" || state.phase === "choosing" ||
+         state.phase === "chainWrite" || state.phase === "chainDraw")) {
       var tickKey = state.turnId + ":" + state.phase + ":" + secs;
       if (tickKey !== lastTickKey) {
         lastTickKey = tickKey;
@@ -4743,8 +5747,38 @@
       }
     }
   }
+  /* Teléfono roto: al acabarse el tiempo entregas lo que
+     tengas entre manos, y si tu paso o el dibujo de la
+     revelación no ha llegado, se pide otra vez. */
+  function chainAutoCheck() {
+    if (!state || state.mode !== "telefono") return;
+    var now = Date.now();
+    if (state.phase === "chainWrite" || state.phase === "chainDraw") {
+      var task = myPrivate.chain &&
+        myPrivate.chain.step === state.chainStep;
+      if (task && chainDoneStep !== state.chainStep && deadline &&
+          now >= deadline - 150 &&
+          chainAutoSentStep !== state.chainStep) {
+        chainAutoSentStep = state.chainStep;
+        pressChainDone(true);
+      }
+      if (role === "guest" && !task && now - chainTaskReqAt > 3000) {
+        chainTaskReqAt = now;
+        if (transport) transport.sendToHost({ t: "chainNeedTask" });
+      }
+    } else if (state.phase === "chainReveal" && role === "guest" &&
+               state.chainReveal &&
+               state.chainReveal.kind === "draw") {
+      var key = state.chainReveal.album + ":" + state.chainReveal.step;
+      if (chainRevealDrawKey !== key && now - chainTaskReqAt > 3000) {
+        chainTaskReqAt = now;
+        if (transport) transport.sendToHost({ t: "chainNeedReveal" });
+      }
+    }
+  }
   (function timerLoop() {
     updateTimer();
+    chainAutoCheck();
     requestAnimationFrame(timerLoop);
   })();
 
@@ -4814,6 +5848,7 @@
       "btn-again", "btn-gallery-open", "btn-music", "btn-music-home",
       "btn-sound", "btn-sound-home", "btn-voice", "btn-voice-home",
       "btn-ready", "btn-roll", "btn-team-correct",
+      "btn-chain-done", "btn-chain-done-write", "btn-chain-again",
       "tool-undo", "tool-clear"];
     if (silent.indexOf(id) >= 0) return;
     if (btn.closest("#word-choices") || btn.closest("#correct-list"))
@@ -4974,7 +6009,7 @@
       host.settings.teamCount = Math.max(2, Math.min(6,
         Math.ceil(Math.max(state.players.length, 4) / 2)));
     state.teams = freshTeams(host.settings.teamCount);
-    if (mode !== "classic") balanceTeams();
+    if (mode === "teams" || mode === "sixty") balanceTeams();
     if (!host.settings.durationTouched && mode !== "sixty")
       host.settings.duration = MODES[mode].duration;
     seatsSig = "";
@@ -5058,6 +6093,34 @@
       sendReaction(reaction.kind, btn);
     });
     $("reactions-row").appendChild(btn);
+  });
+  $("btn-chain-done").addEventListener("click", function () {
+    pressChainDone(false);
+  });
+  $("btn-chain-done-write").addEventListener("click", function () {
+    pressChainDone(false);
+  });
+  $("btn-chain-random").addEventListener("click", function () {
+    $("chain-input").value = pickChainPhraseLocal();
+    $("chain-input").focus();
+  });
+  $("chain-input").addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" && !ev.shiftKey) {
+      ev.preventDefault();
+      pressChainDone(false);
+    }
+  });
+  $("btn-chain-next").addEventListener("click", function () {
+    if (role === "host") nextChainReveal(false);
+  });
+  $("btn-chain-skip").addEventListener("click", function () {
+    if (role === "host") nextChainReveal(true);
+  });
+  $("btn-chain-again").addEventListener("click", function () {
+    if (role === "host") startGame(null);
+  });
+  $("btn-chain-lobby").addEventListener("click", function () {
+    if (role === "host") backToLobby();
   });
   $("btn-ready").addEventListener("click", function () {
     playSound("drawStart");

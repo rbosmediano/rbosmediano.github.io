@@ -95,7 +95,7 @@
             </div>
             <button id="btn-help-home" class="link-btn" type="button">Cómo se juega</button>
           </div>
-          <p class="version">v4.8.0</p>
+          <p class="version">v4.9.0</p>
         </div>
       </div>
     </main>
@@ -139,6 +139,10 @@
                 <span class="mode-name">60 segundos</span>
                 <span class="mode-desc">Parejas y un tablero: imitación, dibujo, mímica, modulación y sonido/rima. Si acertáis, seguís tirando.</span>
               </button>
+              <button type="button" data-value="telefono">
+                <span class="mode-name">Teléfono roto</span>
+                <span class="mode-desc">Escribes una frase, el siguiente la dibuja, el siguiente escribe qué cree que es… Al final se ven los álbumes. Sin puntos: a reírse.</span>
+              </button>
             </div>
           </div>
           <div class="setting" id="setting-teams" hidden>
@@ -177,7 +181,7 @@
               <button id="btn-bot-plus" type="button" aria-label="Añadir un bot">+</button>
             </div>
           </div>
-          <div class="setting setting-wide">
+          <div class="setting setting-wide" id="setting-words">
             <label class="setting-label" for="custom-words">Palabras propias (opcional)</label>
             <textarea id="custom-words" rows="2" maxlength="600"
               placeholder="Separadas por comas: abuela, Santander, tortilla…"></textarea>
@@ -222,6 +226,12 @@
         </aside>
 
         <section class="stage">
+          <!-- Teléfono roto: la frase que te toca dibujar, solo en
+               tu pantalla. -->
+          <div id="chain-prompt" class="chain-prompt" hidden>
+            <span class="chain-prompt-label">Dibuja esto</span>
+            <span id="chain-prompt-text" class="chain-prompt-text"></span>
+          </div>
           <div id="canvas-wrap" class="canvas-wrap">
             <canvas id="canvas" aria-label="Lienzo de dibujo"></canvas>
 
@@ -271,6 +281,15 @@
             </div>
 
 
+            <!-- Teléfono roto, revelación: la frase del álbum en
+                 grande, con quién la escribió. -->
+            <div id="overlay-chain-text" class="overlay overlay-chain" hidden>
+              <p class="overlay-script" aria-hidden="true">y entonces…</p>
+              <p id="chain-text-phrase" class="chain-text-phrase"></p>
+              <p id="chain-text-author" class="chain-text-author"></p>
+            </div>
+            <p id="chain-wait" class="chain-wait" role="status" hidden></p>
+
             <!-- Reacciones de quien espera e intentos de los bots:
                  burbujas pequeñas que suben por el borde y se van,
                  sin tapar el centro. -->
@@ -311,6 +330,31 @@
             <span id="gallery-drawer" class="gallery-drawer"></span>
           </div>
 
+          <!-- Teléfono roto: escribir tu frase o qué crees que es
+               el dibujo que te ha tocado. -->
+          <div id="chain-write-bar" class="chain-write-bar" hidden>
+            <label id="chain-write-label" class="chain-write-label" for="chain-input">Tu frase</label>
+            <textarea id="chain-input" rows="2" maxlength="90"
+              placeholder="Una frase divertida y dibujable…"></textarea>
+            <div class="chain-write-actions">
+              <button id="btn-chain-random" class="btn btn-ghost" type="button">Frase al azar</button>
+              <button id="btn-chain-done-write" class="btn btn-correct" type="button">✓ ¡Listo!</button>
+            </div>
+          </div>
+
+          <!-- Teléfono roto, revelación: quién hizo este paso y,
+               solo para el anfitrión, el ritmo de los álbumes. -->
+          <div id="chain-reveal-bar" class="chain-reveal-bar" hidden>
+            <div id="chain-reveal-caption" class="chain-reveal-caption" aria-live="polite"></div>
+            <div class="chain-reveal-actions">
+              <button id="btn-chain-skip" class="btn btn-ghost btn-small" type="button" hidden>Saltar álbum</button>
+              <button id="btn-chain-next" class="btn btn-accent btn-small" type="button" hidden>Siguiente</button>
+              <button id="btn-chain-again" class="btn btn-accent btn-small" type="button" hidden>Otra partida</button>
+              <button id="btn-chain-lobby" class="btn btn-ghost btn-small" type="button" hidden>Volver a la sala</button>
+            </div>
+            <p id="chain-reveal-wait" class="chain-reveal-wait" hidden>El anfitrión decide si se juega otra.</p>
+          </div>
+
           <div id="reactions-bar" class="reactions-bar" hidden>
             <span class="reactions-label" aria-hidden="true">Reacciona</span>
             <div id="reactions-row" class="reactions-row" role="group" aria-label="Enviar una reacción"></div>
@@ -321,6 +365,7 @@
             <button id="btn-guessed" class="btn btn-correct" type="button" hidden>✓ ¡Lo he adivinado!</button>
             <button id="btn-team-correct" class="btn btn-correct" type="button" hidden>✓ ¡ACERTAMOS!</button>
             <button id="btn-pass" class="btn btn-pass" type="button" hidden>No sale… pasar</button>
+            <button id="btn-chain-done" class="btn btn-correct" type="button" hidden>✓ ¡Listo!</button>
           </div>
 
           <div id="toolbar" class="toolbar" hidden>
@@ -385,6 +430,14 @@
           <li>En las categorías sin dibujo no hay lienzo: la <strong>palabra sale en grande solo en la pantalla de quien actúa</strong>. Su pareja y las demás parejas ven la categoría, el turno y el tiempo, sin la palabra; y cuando toca dibujar, todas las parejas ven el dibujo en directo; la palabra solo la ve quien dibuja.</li>
           <li>Si tu pareja lo adivina, quien actúa toca <strong>«¡ACERTAMOS!»</strong> —solo le salen los botones a quien actúa, no a su pareja; si actúa un bot, los toca su compañero— y <strong>seguís tirando</strong> y avanzando. Si se acaba el tiempo o quien actúa pasa, el turno pasa a la siguiente pareja. Gana quien llegue a la <strong>meta</strong> y acierte su prueba final. El tablero es <strong>más largo cuantas más parejas</strong> jueguen: 29 casillas con 2 parejas y 6 más por cada pareja extra, hasta 53 con 6.</li>
           <li>En este modo el tiempo <strong>no se puede cambiar</strong>: por algo se llama 60 segundos. El tiempo a tu gusto sigue existiendo en el modo clásico y por equipos. El <strong>presentador grabado</strong> anuncia el dado, las casillas y el ganador desde el dispositivo del anfitrión.</li>
+        </ol>
+        <h3 class="help-subtitle">Modo Teléfono roto</h3>
+        <ol class="help-list">
+          <li><strong>Todos a la vez.</strong> Cada persona escribe una frase inicial. Si no se te ocurre ninguna, toca «Frase al azar» y te toca una del banco.</li>
+          <li>Tu frase pasa a otra persona, que la <strong>dibuja sin que nadie más la vea</strong>. Luego el dibujo pasa a la siguiente, que <strong>escribe qué cree que es</strong>, y así se alterna escribir y dibujar hasta completar la cadena. Cada quien solo ve el paso que le toca.</li>
+          <li>Cada paso tiene su tiempo: menos para escribir, más para dibujar. Cuando termines, toca <strong>«¡Listo!»</strong>; el paso avanza cuando todo el mundo ha terminado o se acaba el tiempo. Si no llegas, tu paso se rellena solo con algo gracioso y la cadena sigue.</li>
+          <li>Al final se revela <strong>cada álbum paso a paso</strong>: frase, dibujo, frase, dibujo, con quién hizo cada paso, para ver cómo se fue deformando. Podéis reaccionar mientras pasa. <strong>Sin puntos ni ganador.</strong></li>
+          <li>Con bots también funciona: escriben y dibujan a su manera, y la cadena se deforma igual de bien.</li>
         </ol>
         <button id="btn-help-close" class="btn btn-accent btn-big" type="button">Entendido</button>
       </div>

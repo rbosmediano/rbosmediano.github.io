@@ -63,6 +63,22 @@ Sin módulos ES: scripts clásicos cargados en orden bajo el espacio de nombres
   segundos fijos, sin ajuste de tiempo posible en este modo; si
   aciertan siguen tirando y si no, pasa la siguiente pareja.
   Gana quien llega a la meta y acierta su prueba final.
+- **Teléfono roto** (v4.9.0): todos a la vez. Cada persona
+  escribe una frase inicial (o le toca una del banco), el
+  siguiente la dibuja, el siguiente escribe qué cree que es el
+  dibujo, alternando escribir y dibujar hasta completar la
+  cadena (tantos pasos como gente, hasta 9). Cada quien solo
+  recibe su paso, cifrado a su dispositivo; el dibujo no sale
+  de su pantalla hasta que lo entrega con «¡Listo!». El paso
+  avanza cuando todo el mundo ha entregado o se acaba el
+  tiempo (menos para escribir que para dibujar; el ajuste de
+  tiempo de la sala manda en el dibujo), y quien no llega deja
+  un paso automático gracioso. Los bots escriben frases del
+  banco, dibujan lo que saben trazar de la frase que les toca
+  y describen los dibujos deformándolos. Al final se revela
+  cada álbum paso a paso —frase, dibujo, frase, dibujo— con
+  quién hizo cada paso y reacciones; el anfitrión puede
+  adelantar o saltar álbumes. Sin puntos ni ganador.
 - Sin scroll en ninguna parte: cada pantalla cabe entera en el
   alto del dispositivo y el contenido se aprieta según el alto.
   Solo desplazan por dentro las zonas que lo necesitan: la
