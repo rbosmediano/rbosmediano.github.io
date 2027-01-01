@@ -4,7 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
-<meta name="description" content="Portfolio de Robert Bosmediano, desarrollador backend junior especializado en Python, FastAPI y SQL, con experiencia en datos e ingeniería de datos. Santander · Remoto en España." />
+<meta name="description" content="Portfolio de Robert Bosmediano, desarrollador backend junior con experiencia como becario en backend Python y datos (FastAPI y SQL). Santander · Remoto en España." />
+<link rel="canonical" href="https://rbosmediano.github.io/" />
+<meta property="og:type" content="profile" />
+<meta property="og:title" content="Robert Bosmediano — Desarrollador backend junior" />
+<meta property="og:description" content="Experiencia como becario en backend Python y datos. Seis aplicaciones publicadas y proyectos en GitHub." />
+<meta property="og:url" content="https://rbosmediano.github.io/" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230e7c86'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3ERB%3C/text%3E%3C/svg%3E" />
 <title>Robert Bosmediano — Desarrollador backend junior | Python, FastAPI y SQL</title>
 <style>
@@ -43,21 +48,25 @@
   ::selection{background:var(--pf-accent);color:var(--pf-accent-ink)}
   a{color:var(--pf-accent)}
   a:focus-visible{outline:3px solid var(--pf-accent);outline-offset:3px}
+  [id]{scroll-margin-top:76px}
+  .skip{position:absolute;left:16px;top:-64px;z-index:30;background:var(--pf-accent);color:var(--pf-accent-ink);font-weight:700;text-decoration:none;padding:12px 16px;border-radius:0 0 8px 8px;min-height:44px;display:inline-flex;align-items:center}
+  .skip:focus{top:0}
   .wrap{max-width:1060px;margin:0 auto;padding:0 24px}
   .mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
 
   /* ---------- Nav ---------- */
   .nav{position:sticky;top:0;z-index:20;background:var(--pf-bg)!important;color:var(--pf-ink)!important;border-bottom:1px solid var(--pf-line)}
   .nav-inner{display:flex;align-items:center;gap:16px;min-height:56px}
-  .brand{text-decoration:none;color:var(--pf-ink);font-weight:700;letter-spacing:-.01em;padding:8px 0;white-space:nowrap}
+  .brand{text-decoration:none;color:var(--pf-ink);font-weight:700;letter-spacing:-.01em;padding:8px 0;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
   .nav-links{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
-  .nav-links a{color:var(--pf-ink-2);text-decoration:none;font-size:.93rem;font-weight:700;padding:8px 12px;min-height:40px;display:inline-flex;align-items:center}
+  .nav-links a{color:var(--pf-ink-2);text-decoration:none;font-size:.93rem;font-weight:700;padding:8px 12px;min-height:44px;display:inline-flex;align-items:center}
   .nav-links a:hover{color:var(--pf-accent);text-decoration:underline;text-underline-offset:4px}
   @media (max-width:640px){
-    .brand{display:none}
-    .nav-links{margin-left:0;flex-wrap:nowrap}
-    .nav-links a{padding:8px;font-size:.88rem;white-space:nowrap}
-    .nav-links a:nth-child(3),.nav-links a:nth-child(4){display:none}
+    [id]{scroll-margin-top:148px}
+    .nav-inner{flex-wrap:wrap;gap:0 12px;padding-top:4px;padding-bottom:4px}
+    .brand{font-size:.98rem}
+    .nav-links{margin-left:0;flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start;gap:0 2px}
+    .nav-links a{padding:8px 7px;font-size:.88rem;white-space:nowrap}
   }
 
   /* ---------- Hero ---------- */
@@ -204,11 +213,12 @@
   footer{border-top:1px solid var(--pf-line);padding:24px 0 32px;color:var(--pf-muted)!important;font-size:.9rem;background:var(--pf-bg)!important}
   .foot-inner{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
   .foot-links{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
-  .foot-inner a{color:var(--pf-ink-2);font-weight:700;text-decoration:none;padding:8px 2px;min-height:36px;display:inline-flex;align-items:center}
+  .foot-inner a{color:var(--pf-ink-2);font-weight:700;text-decoration:none;padding:8px 6px;min-height:44px;display:inline-flex;align-items:center}
   .foot-inner a:hover{color:var(--pf-accent);text-decoration:underline;text-underline-offset:4px}
 </style>
 </head>
 <body>
+<a class="skip" href="#inicio">Saltar al contenido</a>
 
 <header class="nav">
   <div class="wrap nav-inner">
@@ -223,7 +233,7 @@
   </div>
 </header>
 
-<main id="inicio">
+<main id="inicio" tabindex="-1">
 
   <!-- ============ HERO ============ -->
   <div class="hero">
@@ -232,7 +242,7 @@
         <p class="avail"><span class="dot" aria-hidden="true"></span>Disponible para puestos junior de desarrollo</p>
         <h1>Robert Bosmediano</h1>
         <p class="role">Desarrollador backend junior | Python, FastAPI y SQL</p>
-        <p class="sub">Datos e ingeniería de datos</p>
+        <p class="sub">Experiencia como becario en backend Python y datos en FMIT &amp; Launch4 (2023–2024).</p>
         <p class="where">Remoto en España · Híbrido o presencial en Santander</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="#proyectos">Ver proyectos
@@ -250,15 +260,15 @@
       </div>
 
       <div class="pipeline">
-        <h2>Mi trabajo en FMIT &amp; Launch4</h2>
+        <h2>Mi trabajo como becario en FMIT &amp; Launch4</h2>
         <p class="pipe-sub">2023–2024 · De datos en Excel y CSV a una base de datos consultable en la web</p>
         <ol class="pipe-steps">
-          <li class="pipe-step"><div><h3>Datos en bruto</h3><p>Grandes volúmenes de baterías en Excel / CSV</p></div></li>
+          <li class="pipe-step"><div><h3>Datos en bruto</h3><p>Datos de baterías para reciclaje o reutilización, en Excel / CSV</p></div></li>
           <li class="pipe-step"><div><h3>Backend Python</h3><p>FastAPI, Dagster y Streamlit · integración con Kafka, Cassandra y Redis</p></div></li>
           <li class="pipe-step"><div><h3>Base de datos organizada</h3><p>Búsqueda, ordenación y filtrado por cualquier campo</p></div></li>
           <li class="pipe-step"><div><h3>Servicio web</h3><p>Visualización de los datos en el navegador</p></div></li>
         </ol>
-        <p class="pipe-foot">Desplegado con <strong>Docker, Kubernetes y CI/CD</strong>.</p>
+        <p class="pipe-foot">En el proyecto también se usaron <strong>Docker, Kubernetes y CI/CD</strong>.</p>
       </div>
     </div>
   </div>
@@ -267,18 +277,17 @@
   <section id="sobre-mi">
     <div class="wrap">
       <div class="sec-head">
-        <h2>Backend con Python y trabajo con datos</h2>
+        <h2>Experiencia como becario en backend Python y datos</h2>
       </div>
       <div class="about-grid">
         <div class="about-text">
-          <p>Soy <strong>desarrollador de software junior especializado en backend con Python</strong>. Tengo experiencia en proyectos reales con <strong>FastAPI, Dagster y Streamlit</strong> e integración de datos con <strong>Airbyte, Kafka, Cassandra y Redis</strong>, con contacto puntual con Vue&nbsp;3 en frontend.</p>
-          <p>También tengo conocimientos de <strong>Docker, Kubernetes, CI/CD con GitLab y ArgoCD, y AWS</strong>. Actualmente me estoy formando en SQL e ingeniería de datos con DataCamp, camino de la certificación <strong>SQL Associate Data Engineer</strong>.</p>
-          <p>Desde 2024 compagino esa formación y la búsqueda de empleo en desarrollo con trabajo en hostelería, y sigo construyendo y publicando proyectos propios en la web.</p>
+          <p>Soy <strong>desarrollador de software junior</strong>. Mi experiencia profesional en desarrollo fue como <strong>becario en FMIT &amp; Launch4</strong> (septiembre de 2023 a julio de 2024), trabajando en backend Python y datos con <strong>FastAPI, Dagster y Streamlit</strong> e integración de datos con Airbyte, Kafka, Cassandra y Redis, con contacto puntual con Vue&nbsp;3 en frontend.</p>
+          <p>En ese proyecto también trabajé con Docker, Kubernetes, CI/CD con GitLab y ArgoCD, y AWS. Hasta el 11 de enero de 2027 sigo en DataCamp preparando la certificación <strong>SQL Associate Data Engineer</strong>, que todavía no he obtenido.</p>
+          <p>Desde 2024 trabajo en hostelería mientras busco un puesto junior de desarrollo y sigo construyendo y publicando proyectos propios en la web.</p>
         </div>
         <dl class="facts">
           <div class="fact"><dt>Santander, Cantabria</dt><dd>Remoto en España · híbrido o presencial en Santander</dd></div>
           <div class="fact"><dt>Perfil junior</dt><dd>Backend Python, APIs REST y datos; interés en IA aplicada</dd></div>
-          <div class="fact"><dt>Formación en curso</dt><dd>SQL e ingeniería de datos con DataCamp</dd></div>
           <div class="fact"><dt>Castellano y catalán nativos</dt><dd>Inglés Cambridge B2</dd></div>
         </dl>
       </div>
@@ -289,14 +298,14 @@
   <section id="proyectos" class="alt">
     <div class="wrap">
       <div class="sec-head">
-        <h2>Aplicaciones en vivo y proyectos en GitHub</h2>
-        <p class="sec-lead">Dos etapas, contadas tal cual: aplicaciones recientes publicadas y en uso, y proyectos anteriores de aprendizaje guardados en GitHub.</p>
+        <h2>Aplicaciones publicadas y proyectos en GitHub</h2>
+        <p class="sec-lead">Dos etapas, contadas tal cual: seis aplicaciones publicadas y dos proyectos anteriores de aprendizaje guardados en GitHub.</p>
       </div>
 
       <div class="project-group">
         <div class="group-head">
           <h3>Aplicaciones publicadas</h3>
-          <p>Seis aplicaciones jugables desde el navegador, en el móvil y en el ordenador. Proyectos personales desarrollados con ayuda de Muse IA, a partir de mis ideas, pruebas en dispositivos reales y correcciones iterativas.</p>
+          <p>Seis aplicaciones publicadas para usar desde el navegador, en el móvil y en el ordenador: cinco juegos y una app de sorteo. Proyectos personales desarrollados con Muse IA, a partir de mis ideas, pruebas en dispositivos reales y correcciones iterativas.</p>
         </div>
         <div class="cards">
           <article class="card">
@@ -304,7 +313,7 @@
             <div class="card-body">
               <h4>Drawtonary!</h4>
               <p class="card-desc">Dibujar y adivinar en voz alta para hasta 13 personas, pensado para jugar en persona: quien dibuja elige una de tres palabras, los demás dicen su respuesta en voz alta y solo quien dibuja confirma quién ha acertado. Al terminar, galería automática con los dibujos de la partida.</p>
-              <p class="shows"><b>Demuestra:</b> estado compartido en tiempo real, información privada por jugador (la palabra solo llega al dispositivo de quien dibuja) y diseño responsive.</p>
+              <p class="shows">Estado compartido en tiempo real, información privada por jugador (la palabra solo llega al dispositivo de quien dibuja) y diseño responsive.</p>
               <div class="card-actions"><a class="btn-soft" href="https://rbosmediano.github.io/drawtonary/" target="_blank" rel="noopener noreferrer">Abrir Drawtonary! <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
             </div>
           </article>
@@ -313,7 +322,7 @@
             <div class="card-body">
               <h4>Abyssal Void</h4>
               <p class="card-desc">Roguelite de supervivencia en arena para móvil y navegador: desciende por 5 mundos y 20 Guardianes con 7 Errantes jugables, mejoras permanentes, fusiones de habilidades y un desafío semanal.</p>
-              <p class="shows"><b>Demuestra:</b> sistemas de progresión, lógica de juego, guardado en el dispositivo y diseño responsive.</p>
+              <p class="shows">Sistemas de progresión, lógica de juego, guardado en el dispositivo y diseño responsive.</p>
               <div class="card-actions"><a class="btn-soft" href="https://rbosmediano.github.io/abyssal-void/" target="_blank" rel="noopener noreferrer">Abrir Abyssal Void <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
             </div>
           </article>
@@ -322,7 +331,7 @@
             <div class="card-body">
               <h4>Wolf Valley</h4>
               <p class="card-desc">El juego del lobo para jugar en la mesa, cada uno con su dispositivo: hasta 13 jugadores y un anfitrión que puede jugar en secreto o limitarse a narrar. Roles secretos (Lobo, Vidente, Bruja, Cazador, Protector, Aldeano y Cupido), salas privadas con código, bots que completan los huecos y un narrador con voz que anuncia solo lo público desde el móvil del anfitrión.</p>
-              <p class="shows"><b>Demuestra:</b> estado compartido en tiempo real, información privada por jugador y diseño responsive.</p>
+              <p class="shows">Estado compartido en tiempo real, información privada por jugador y diseño responsive.</p>
               <div class="card-actions"><a class="btn-soft" href="https://rbosmediano.github.io/wolf-valley/" target="_blank" rel="noopener noreferrer">Abrir Wolf Valley <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
             </div>
           </article>
@@ -330,8 +339,8 @@
             <div class="card-banner" aria-hidden="true"><svg viewBox="0 0 520 150" preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="520" height="150" fill="#bfe3ef"/><circle cx="448" cy="36" r="23" fill="#ffd166"/><ellipse cx="105" cy="40" rx="42" ry="15" fill="#ffffff"/><ellipse cx="140" cy="32" rx="30" ry="13" fill="#ffffff"/><ellipse cx="385" cy="58" rx="36" ry="12" fill="#ffffff" opacity=".9"/><ellipse cx="105" cy="168" rx="230" ry="58" fill="#8fd0a8"/><ellipse cx="430" cy="172" rx="250" ry="62" fill="#6fbf8f"/><ellipse cx="260" cy="112" rx="43" ry="36" fill="#ffd94d"/><ellipse cx="222" cy="110" rx="13" ry="20" fill="#f2c230" transform="rotate(18 222 110)"/><ellipse cx="298" cy="110" rx="13" ry="20" fill="#f2c230" transform="rotate(-18 298 110)"/><circle cx="260" cy="74" r="31" fill="#ffd94d"/><path d="M252 46 q-4 -14 -14 -16 M262 44 q2 -15 12 -18 M270 47 q8 -12 18 -12" fill="none" stroke="#f08c1e" stroke-width="4" stroke-linecap="round"/><circle cx="248" cy="72" r="4" fill="#13222e"/><circle cx="272" cy="72" r="4" fill="#13222e"/><polygon points="250,82 270,82 260,94" fill="#f08c1e"/><circle cx="236" cy="84" r="6" fill="#f2a0a0" opacity=".75"/><circle cx="284" cy="84" r="6" fill="#f2a0a0" opacity=".75"/></svg></div>
             <div class="card-body">
               <h4>Pio Island</h4>
-              <p class="card-desc">Mundo multijugador en el navegador con pollitos despeinados: plaza compartida para pasear y chatear, niveles, tienda, mascotas, nido decorable, Bestiario, Agencia Pío, Refugio y minijuegos.</p>
-              <p class="shows"><b>Demuestra:</b> presencia en tiempo real, chat y persistencia en el dispositivo.</p>
+              <p class="card-desc">Mundo multijugador en el navegador con pollitos despeinados: plaza compartida para pasear y chatear, niveles, tienda, mascotas, nido decorable, Bestiario, Agencia Pío, Refugio y minijuegos. Actualmente está en mantenimiento.</p>
+              <p class="shows">Presencia en tiempo real, chat y persistencia en el dispositivo.</p>
               <div class="card-actions"><a class="btn-soft" href="https://rbosmediano.github.io/pio-island/" target="_blank" rel="noopener noreferrer">Abrir Pio Island <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
             </div>
           </article>
@@ -340,7 +349,7 @@
             <div class="card-body">
               <h4>Duelo de propiedades</h4>
               <p class="card-desc">Juego de cartas de barrios y propiedades para 2 a 5 jugadores: completa tres barrios antes que nadie, cobra alquileres y roba propiedades. Salas públicas y privadas con código, bots que completan los huecos y partidas en tiempo real entre dispositivos.</p>
-              <p class="shows"><b>Demuestra:</b> lógica de juego, estado compartido en tiempo real y diseño responsive.</p>
+              <p class="shows">Lógica de juego, estado compartido en tiempo real y diseño responsive.</p>
               <div class="card-actions"><a class="btn-soft" href="https://rbosmediano.github.io/duelo-de-propiedades/" target="_blank" rel="noopener noreferrer">Abrir Duelo de propiedades <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
             </div>
           </article>
@@ -349,7 +358,7 @@
             <div class="card-body">
               <h4>Amigo invisible</h4>
               <p class="card-desc">App de sorteo con enlaces individuales secretos: cada participante ve solo a quién regala y su lista de deseos; excluye autoasignación y parejas, y ningún nombre se repite.</p>
-              <p class="shows"><b>Demuestra:</b> privacidad por diseño y enlaces autocontenidos sin servidor.</p>
+              <p class="shows">Enlaces individuales sin servidor: cada participante ve solo su asignación.</p>
               <div class="card-actions"><a class="btn-soft" href="https://rbosmediano.github.io/amigo-invisible/" target="_blank" rel="noopener noreferrer">Abrir Amigo invisible <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
             </div>
           </article>
@@ -369,7 +378,7 @@
             </div>
             <div>
               <p class="old-desc">Buscador de Pokémon por nombre o número de Pokédex que consume la PokéAPI con JavaScript (<span class="mono">fetch</span>) y muestra ilustración oficial, tipos y peso.</p>
-              <p class="old-shows"><b>Demuestra:</b> consumo de una API REST y pintado dinámico de los datos recibidos.</p>
+              <p class="old-shows">Consumo de una API REST y pintado dinámico de los datos recibidos.</p>
               <div class="old-links"><a href="https://rbosmediano.github.io/poke_guide/" target="_blank" rel="noopener noreferrer">Ver página <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a href="https://github.com/rbosmediano/poke_guide" target="_blank" rel="noopener noreferrer">Código en GitHub <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
             </div>
           </article>
@@ -380,7 +389,7 @@
             </div>
             <div>
               <p class="old-desc">Práctica de maquetación de una calculadora de figuras geométricas (cuadrado, triángulo y círculo), con campos para área, perímetro y diámetro.</p>
-              <p class="old-shows"><b>Demuestra:</b> estructura HTML y estilos CSS para formularios e interfaz.</p>
+              <p class="old-shows">Estructura HTML y estilos CSS para formularios e interfaz.</p>
               <div class="old-links"><a href="https://rbosmediano.github.io/figuras_geo/" target="_blank" rel="noopener noreferrer">Ver página <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a href="https://github.com/rbosmediano/figuras_geo" target="_blank" rel="noopener noreferrer">Código en GitHub <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
             </div>
           </article>
@@ -401,10 +410,10 @@
             <h3>Desarrollador de software (becario) · <span class="org">FMIT &amp; Launch4</span></h3>
             <span class="dates">Septiembre 2023 – Julio 2024</span>
           </div>
-          <p><strong>Proyecto en Launch4:</strong> conversión de grandes volúmenes de datos de baterías para reciclaje o reutilización, recibidos en Excel/CSV, en una base de datos bien organizada y consultable, con búsqueda, ordenación y filtrado por cualquier campo, presentada visualmente en un servicio web con Vue en el frontend.</p>
+          <p><strong>Proyecto en Launch4:</strong> conversión de datos de baterías para reciclaje o reutilización, recibidos en Excel/CSV, en una base de datos organizada y consultable, con búsqueda, ordenación y filtrado por cualquier campo, presentada visualmente en un servicio web con Vue en el frontend.</p>
           <ul>
             <li>Backend en Python con FastAPI, Dagster y Streamlit; apoyo puntual en frontend con Vue&nbsp;3, HTML y CSS.</li>
-            <li>Data engineering e integración con Airbyte, Kafka, Cassandra, Redis y S3.</li>
+            <li>Integración de datos con Airbyte, Kafka, Cassandra, Redis y S3.</li>
             <li>Despliegues y automatización con Docker, Kubernetes, pipelines CI/CD de GitLab y ArgoCD.</li>
           </ul>
         </article>
@@ -420,7 +429,7 @@
             <h3>Experiencia reciente · <span class="org">Hostelería</span></h3>
             <span class="dates">Desde 2024</span>
           </div>
-          <p>Cocinero en hostelería desde 2024 (Taquería La Santa, Foster's Hollywood y Bar La Frontera), compaginado con formación continua en SQL, datos e IA. Una etapa que me ha aportado responsabilidad, trabajo en equipo y trato con clientes.</p>
+          <p>Cocinero en hostelería desde 2024 (Taquería La Santa, Foster's Hollywood y Bar La Frontera). Una etapa que me ha aportado responsabilidad, trabajo en equipo y trato con clientes.</p>
         </article>
       </div>
     </div>
@@ -430,20 +439,20 @@
   <section id="habilidades" class="alt">
     <div class="wrap">
       <div class="sec-head">
-        <h2>Stack técnico</h2>
-        <p class="sec-lead">Con los niveles reales: lo que he usado en proyectos profesionales primero, y lo que es básico o de estudios, indicado como tal.</p>
+        <h2>Habilidades</h2>
+        <p class="sec-lead">Con los niveles reales. En negrita, lo que más he usado; «becario», lo que usé durante mis prácticas en FMIT &amp; Launch4; y entre paréntesis, lo básico, ocasional o de estudios.</p>
       </div>
       <div class="skill-row">
-        <div><h3>Backend</h3><p class="note">Mi especialidad: servicios y APIs en Python.</p></div>
+        <div><h3>Backend</h3><p class="note">Servicios y APIs en Python, mi foco principal.</p></div>
         <p class="skill-list"><b>Python</b> · <b>FastAPI</b> · APIs REST · Streamlit · Java <span class="lvl">(nivel de estudios)</span></p>
       </div>
       <div class="skill-row">
-        <div><h3>Datos</h3><p class="note">Integración y pipelines de datos en proyecto real.</p></div>
-        <p class="skill-list"><b>SQL</b> · MySQL · Dagster · Airbyte · Kafka · Cassandra · Redis</p>
+        <div><h3>Datos</h3><p class="note">Integración y pipelines de datos durante mis prácticas en Launch4.</p></div>
+        <p class="skill-list">SQL <span class="lvl">(en curso en DataCamp)</span> · MySQL · Dagster · Airbyte · Kafka <span class="lvl">(becario)</span> · Cassandra <span class="lvl">(becario)</span> · Redis <span class="lvl">(becario)</span></p>
       </div>
       <div class="skill-row">
         <div><h3>DevOps y cloud</h3><p class="note">Despliegues y automatización en FMIT &amp; Launch4.</p></div>
-        <p class="skill-list"><b>Docker</b> · Kubernetes <span class="lvl">(básico)</span> · <b>Git</b> · CI/CD con GitLab · ArgoCD · AWS · S3</p>
+        <p class="skill-list"><b>Docker</b> · Kubernetes <span class="lvl">(básico)</span> · <b>Git</b> · CI/CD con GitLab · ArgoCD <span class="lvl">(becario)</span> · AWS <span class="lvl">(becario)</span> · S3 <span class="lvl">(becario)</span></p>
       </div>
       <div class="skill-row">
         <div><h3>Frontend y otros</h3><p class="note">Apoyo puntual en frontend; mi foco es el backend.</p></div>
@@ -469,13 +478,12 @@
         <div class="edu-col">
           <h3>Formación continua</h3>
           <ul>
-            <li><b>DataCamp, en curso:</b> certificación SQL Associate Data Engineer y curso «Combinación de datos en SQL».</li>
+            <li><b>DataCamp, en curso hasta el 11 de enero de 2027:</b> preparación de la certificación SQL Associate Data Engineer, aún no obtenida, y curso «Combinación de datos en SQL».</li>
             <li><b>DataCamp, completados:</b> SQL intermedio · Introducción a SQL · Entendiendo la ingeniería de datos · Introducción a Python para desarrolladores.</li>
             <li><b>Dagster Essentials</b> — Dagster University (abril 2024).</li>
           </ul>
         </div>
       </div>
-      <p class="langs"><b>Idiomas:</b> castellano nativo · catalán nativo · inglés Cambridge B2</p>
     </div>
   </section>
 
@@ -483,7 +491,7 @@
   <section id="contacto" class="alt contact">
     <div class="wrap">
       <h2>¿Buscas un perfil junior de backend Python o datos?</h2>
-      <p>Estoy disponible para puestos junior de backend con Python y datos, en remoto en España o híbrido/presencial en Santander. Puedes contactarme por GitHub o LinkedIn.</p>
+      <p>Puedes contactarme por GitHub o LinkedIn para puestos junior de backend con Python y datos, en remoto en España o híbrido/presencial en Santander.</p>
       <div class="cta-row">
         <a class="social-btn" href="https://github.com/rbosmediano" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
@@ -501,7 +509,7 @@
 
 <footer>
   <div class="wrap foot-inner">
-    <span>© 2026 Robert Bosmediano</span>
+    <span>© 2027 Robert Bosmediano</span>
     <span class="foot-links">
       <a href="#proyectos">Proyectos</a>
       <a href="#inicio">Volver arriba</a>
