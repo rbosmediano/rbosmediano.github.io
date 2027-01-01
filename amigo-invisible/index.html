@@ -195,6 +195,8 @@
         color: var(--ink);
         padding: 12px 14px;
         min-height: 48px;
+        /* 16px keeps iOS from zooming when a field takes focus. */
+        font-size: 16px;
       }
       input[type="text"]::placeholder, textarea::placeholder { color: var(--muted); }
       textarea { min-height: 110px; resize: vertical; }
@@ -342,7 +344,7 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        min-height: 38px;
+        min-height: 44px;
         padding: 6px 14px;
         margin: 3px 4px 3px 0;
         border-radius: 999px;
@@ -488,19 +490,32 @@
         font-weight: 800;
         color: var(--ok);
       }
+      /* The full link is never printed on the card: anyone glancing at the
+         organizer's screen would hold that person's assignment. Copy and
+         share still hand over the real link, and if copying is blocked the
+         manual-copy box shows it for that one person. */
       .link-frag {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 0.78rem;
-        line-height: 1.45;
+        margin: 0;
         color: var(--muted);
-        background: transparent;
-        border: 0;
+        font-size: 0.94rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .draw-reason {
+        color: var(--red-dark);
+        font-weight: 800;
+        margin: 10px 0 0;
+      }
+      @media (prefers-color-scheme: dark) { .draw-reason { color: #f0a3ab; } }
+      .visually-hidden {
+        position: absolute;
+        width: 1px; height: 1px;
+        margin: -1px;
         padding: 0;
-        word-break: break-all;
-        min-height: 0;
-        resize: none;
-        -webkit-user-select: text;
-        user-select: text;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
       }
       .link-actions { display: flex; flex-wrap: wrap; gap: 8px; }
       .link-actions .btn { flex: 1 1 auto; }
@@ -626,11 +641,6 @@
         z-index: 1;
       }
       .budget-reminder strong { font-size: 1.22rem; white-space: nowrap; }
-      .budget-note {
-        margin: 0 0 16px;
-        font-weight: 700;
-      }
-      .budget-note strong { white-space: nowrap; }
       .saved-note {
         border-bottom: 1px solid var(--line);
         padding-bottom: 12px;
@@ -708,6 +718,24 @@
         text-align: center;
       }
       .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      .toast.has-action {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-radius: 20px;
+        text-align: left;
+      }
+      .toast button {
+        border: 0;
+        background: transparent;
+        color: var(--gold);
+        font-weight: 900;
+        padding: 6px 4px;
+        min-height: 44px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
       @media (prefers-reduced-motion: reduce) {
         .toast { transition: none; }
       }
@@ -773,7 +801,12 @@
         padding: 14px 18px;
         margin: 14px 0 20px;
         font-weight: 700;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
       }
+      .list-hidden-note span { flex: 1 1 220px; }
 
       /* Manual-copy fallback: shown when automatic copying is blocked
          (common in in-app browsers / iOS), with the full text selectable. */
@@ -800,7 +833,8 @@
       .manual-copy-box p { color: var(--muted); margin: 0 0 14px; }
       .manual-copy-box textarea {
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 0.85rem;
+        /* 16px: iOS zooms into smaller fields on focus. */
+        font-size: 16px;
         min-height: 120px;
         -webkit-user-select: text;
         user-select: text;
@@ -830,7 +864,7 @@
           <h1 id="hero-title">¿A quién te toca <span class="accent">regalar</span> este año?</h1>
           <p id="hero-text">
             Añade a los participantes, haz el sorteo y envía a cada amigo su enlace
-            secreto. Nadie se toca a sí mismo ni a su pareja.
+            individual.
           </p>
         </div>
         <!-- Lightweight inline illustration: no image file to download or
@@ -909,8 +943,10 @@
             <p class="saved-status" id="saved-status">Guardado automático en este dispositivo</p>
             <p class="saved-detail">
               Todo queda en este navegador: al volver seguirá aquí, sin volver a
-              sortear. Si cambias de móvil, descarga una copia de los enlaces.
-              Para borrarlo, «Borrar todo y empezar de cero» al final.
+              sortear. Queda guardado en claro en este dispositivo, así que quien
+              lo use y abra esta página puede verlo. Si cambias de móvil, descarga
+              la copia completa. Para borrarlo, «Borrar todo y empezar de cero»
+              al final.
             </p>
           </div>
           <h2 class="step-label"><span class="step-num">1</span> Participantes</h2>
@@ -972,21 +1008,25 @@
           <div class="draw-zone">
             <h2 class="step-label"><span class="step-num">4</span> Sorteo</h2>
             <p class="hint">
-              Se crea un enlace secreto para cada participante. Tú no verás a
-              quién le toca a cada uno.
+              Se crea un enlace individual para cada participante. El código va
+              ofuscado, no cifrado: quien tenga un enlace puede abrir esa
+              asignación, y el enlace no caduca ni se puede revocar. La lista de
+              asignaciones no se muestra aquí, pero si abres el enlace de otra
+              persona verás la suya.
             </p>
-            <p class="budget-note">Presupuesto del regalo: <strong>50&nbsp;€</strong>, recordado en la tarjeta de cada amigo.</p>
             <div class="wish-update hidden" id="wish-update" role="alert">
               <p>⚠ Los enlaces de este sorteo no incluyen las listas de deseos que
               hay escritas arriba, así que al revelar la tarjeta no saldrían.
               Actualiza los enlaces para meterlas: <strong>se mantiene quién
               regala a quién</strong>, solo se añaden los deseos. Después reenvía
-              a cada amigo su enlace nuevo.</p>
+              a cada amigo su enlace nuevo; el anterior seguirá abriendo la
+              misma asignación, pero sin deseos.</p>
               <button class="btn btn-green" type="button" id="wish-update-btn">Actualizar los enlaces con los deseos</button>
             </div>
-            <button class="btn btn-primary btn-draw" type="button" id="draw-btn" disabled>
+            <button class="btn btn-primary btn-draw" type="button" id="draw-btn" disabled aria-describedby="draw-reason">
               Sortear y crear los enlaces
             </button>
+            <p class="draw-reason" id="draw-reason"></p>
             <p class="error hidden" id="draw-error" role="alert"></p>
             <ul class="rules">
               <li>Nadie se toca a sí mismo</li>
@@ -1011,31 +1051,32 @@
             <button class="btn btn-green hidden" type="button" id="wish-update-btn-2">Actualizar los enlaces con los deseos (sin cambiar quién regala a quién)</button>
           </div>
 
+          <div class="list-hidden-note hidden" id="list-hidden-note">
+            <span>La lista está oculta: no se ven los participantes, las parejas,
+            las listas de deseos ni las tarjetas de enlaces.</span>
+            <button class="btn btn-green btn-small" type="button" id="toggle-list-btn-2" aria-pressed="true">Mostrar la lista</button>
+          </div>
           <div class="howto">
             <p>Cómo enviar cada enlace</p>
             <p class="hint" id="link-base-note" style="margin:8px 0 0"></p>
             <ol>
               <li>Pulsa «Copiar enlace individual» (o «Compartir enlace») en la fila de cada amigo y envíaselo solo a esa persona, por WhatsApp o donde quieras. Si el móvil bloquea la copia, se abrirá una caja para copiarlo a mano.</li>
               <li>«Copiar mensaje listo» copia la presentación con su enlace, lista para pegar.</li>
-              <li>No abras el enlace de otra persona: verías su asignación. Tus datos quedan guardados en este dispositivo aunque se cierre esta vista.</li>
+              <li>No abras el enlace de otra persona: verías su asignación. Quien tenga un enlace puede abrirlo, y no caduca ni se puede revocar. Tus datos quedan guardados en claro en este dispositivo aunque se cierre esta vista.</li>
             </ol>
           </div>
 
-          <p class="list-hidden-note hidden" id="list-hidden-note">
-            La lista está oculta: no se ven los participantes, las parejas, las
-            listas de deseos ni las tarjetas de enlaces. Pulsa «Mostrar la lista»
-            cuando quieras volver a verla.
-          </p>
           <ul class="link-list" id="link-list"></ul>
 
           <div class="results-actions">
             <button class="btn btn-ghost" type="button" id="toggle-list-btn" aria-pressed="false">Ocultar la lista</button>
-            <button class="btn btn-ghost" type="button" id="download-btn">Descargar copia de los enlaces</button>
+            <button class="btn btn-ghost" type="button" id="download-btn">Descargar copia completa (participantes, parejas, deseos y enlaces)</button>
             <button class="btn btn-reset" type="button" id="reset-btn">Reiniciar y volver a sortear</button>
           </div>
           <p class="backup-note">
-            El sorteo queda guardado en este dispositivo. Descarga una copia si
-            vas a cambiar de móvil o borrar los datos del sitio.
+            El sorteo queda guardado en claro en este dispositivo. La copia
+            completa incluye participantes, parejas, listas de deseos y los
+            enlaces de todas las personas: guárdala en un sitio privado.
           </p>
 
           <div class="confirm-box hidden" id="reset-confirm">
@@ -1044,8 +1085,9 @@
               de nuevo desde cero, conservando los participantes, las parejas y las
               listas de deseos, con enlaces individuales nuevos para cada
               participante. Los enlaces
-              anteriores dejarán de ser los válidos: avisa a tus amigos de que usen
-              solo los nuevos.
+              anteriores no caducan ni se pueden revocar: seguirán abriendo la
+              asignación antigua de quien los tenga. Avisa a tus amigos de que
+              usen solo los nuevos e ignoren los anteriores.
             </p>
             <div class="row">
               <button class="btn btn-reset" type="button" id="reset-yes">Sí, reiniciar y volver a sortear</button>
@@ -1056,7 +1098,7 @@
 
         <div class="panel hidden" id="clear-panel">
           <h2 class="step-label">Empezar de cero</h2>
-          <p class="hint">Borra de este dispositivo participantes, parejas, deseos y enlaces, para un sorteo distinto. Los enlaces ya enviados seguirán funcionando.</p>
+          <p class="hint">Borra de este dispositivo participantes, parejas, deseos y enlaces, para un sorteo distinto. Los enlaces ya enviados seguirán funcionando: no caducan ni se pueden revocar.</p>
           <button class="btn btn-ghost" type="button" id="clear-btn">Borrar todo y empezar de cero</button>
           <div class="confirm-box hidden" id="clear-confirm">
             <p>Se borrarán de este dispositivo los participantes, las parejas, las listas de deseos y cualquier sorteo y enlaces guardados. ¿Seguro?</p>
@@ -1072,7 +1114,7 @@
       <section id="view-reveal" class="hidden" role="tabpanel" aria-labelledby="tab-reveal">
         <div class="reveal-wrap">
           <div class="panel" id="code-entry">
-            <h2 class="step-label">Tu código secreto</h2>
+            <h2 class="step-label">Tu código</h2>
             <p class="hint">
               Pega tu código, tu enlace o el mensaje entero que te han enviado:
               la app encuentra tu código dentro del texto.
@@ -1095,6 +1137,7 @@
               </svg>
             </div>
             <p class="hello" id="sealed-hello"></p>
+            <p class="visually-hidden" id="reveal-announcer" role="status" aria-live="polite"></p>
             <div id="sealed-closed">
               <h2>Tu amigo invisible está aquí dentro</h2>
               <p class="sub">Ábrelo cuando nadie esté mirando… y guarda el secreto hasta el día del intercambio.</p>
@@ -1103,19 +1146,18 @@
             </div>
             <div id="sealed-open" class="hidden">
               <h2 style="margin-bottom:2px">Te toca regalar a…</h2>
-              <p class="big-name" id="revealed-name"></p>
+              <p class="big-name" id="revealed-name" tabindex="-1"></p>
               <p class="budget-reminder">Presupuesto del regalo: <strong>50&nbsp;€</strong></p>
               <div class="wishlist hidden" id="wishlist-box">
                 <h3>Su lista de deseos</h3>
                 <p class="wishlist-note" id="wishlist-note"></p>
                 <ul id="wishlist-items"></ul>
               </div>
-              <p class="sub" style="margin-bottom:20px">¡A pensar en el regalo perfecto!</p>
               <button class="btn btn-save-image" type="button" id="save-image-btn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
-                Guardar como imagen
+                <span id="save-image-label">Guardar como imagen</span>
               </button>
-              <p class="save-image-note">La imagen muestra a quién te toca regalar: guárdala solo para ti y no la compartas en grupo.</p>
+              <p class="save-image-note" id="save-image-note">La imagen muestra a quién te toca regalar: guárdala solo para ti y no la compartas en grupo.</p>
               <button class="btn btn-hide" type="button" id="hide-btn">Ocultar</button>
             </div>
             <p class="draw-ref" id="draw-ref"></p>
@@ -1125,7 +1167,7 @@
     </main>
 
     <footer id="page-footer">
-      Envía cada enlace solo a su persona; no los compartas en grupo.
+      Quien tenga un enlace puede abrirlo: envía cada uno solo a su persona.
     </footer>
 
     <div class="manual-copy hidden" id="manual-copy" role="dialog" aria-modal="true" aria-labelledby="manual-copy-title">
@@ -1174,16 +1216,33 @@
         var toastEl = $("toast");
         var toastTimer = null;
 
-        function toast(msg) {
-          toastEl.textContent = msg;
-          toastEl.classList.add("show");
+        function toast(msg, actionLabel, actionFn) {
           clearTimeout(toastTimer);
-          toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+          toastEl.innerHTML = "";
+          var text = document.createElement("span");
+          text.textContent = msg;
+          toastEl.appendChild(text);
+          toastEl.classList.toggle("has-action", !!actionLabel);
+          if (actionLabel && actionFn) {
+            var actionBtn = document.createElement("button");
+            actionBtn.type = "button";
+            actionBtn.textContent = actionLabel;
+            actionBtn.addEventListener("click", function () {
+              hideToast();
+              actionFn();
+            });
+            toastEl.appendChild(actionBtn);
+          }
+          toastEl.classList.add("show");
+          // An undo offer stays long enough to reach it; a plain notice
+          // gets out of the way sooner.
+          toastTimer = setTimeout(hideToast, actionLabel ? 7000 : 2600);
         }
         function hideToast() {
           clearTimeout(toastTimer);
           toastEl.textContent = "";
           toastEl.classList.remove("show");
+          toastEl.classList.remove("has-action");
         }
         // Smooth scrolling, unless the person asked their device for less motion.
         function scrollToEl(el, block) {
@@ -1236,7 +1295,7 @@
           var status = $("saved-status");
           if (status) {
             status.textContent = "⚠ No se ha podido guardar en este dispositivo: " +
-              "al cerrar podría perderse el sorteo. Descarga una copia de los enlaces.";
+              "al cerrar podría perderse el sorteo. Descarga la copia completa.";
           }
         }
         function warnStorageConflict() {
@@ -1473,7 +1532,9 @@
 
         /* ================= Participants ================= */
         function normalize(name) {
-          return name.trim().replace(/\s+/g, " ");
+          // NFC first: «José» typed with a combining accent must be the same
+          // name as the precomposed one in couples, wishlists and links.
+          return String(name).normalize("NFC").trim().replace(/\s+/g, " ");
         }
         function showNamesError(msg) {
           if (msg) {
@@ -1544,7 +1605,10 @@
           }
           showNamesError(messages.join(" "));
           renderParticipants();
-          return added;
+          // Callers clear their field only on a clean add: with invalid,
+          // duplicated or lookalike names the typed text stays put so it
+          // can be fixed instead of retyped from memory.
+          return { added: added, clean: messages.length === 0 };
         }
         // Lookup maps for couples/wishlists matching, rebuilt whenever the
         // participant list changes so parsing stays fast with many names.
@@ -1576,8 +1640,24 @@
             remove.textContent = "✕";
             remove.setAttribute("aria-label", "Quitar a " + name);
             remove.addEventListener("click", function () {
+              // One tap removes, but never irreversibly: the notice offers
+              // undo and puts the name back in its original place.
+              var removedName = participants[i];
+              var removedAt = i;
               participants.splice(i, 1);
               renderParticipants();
+              toast("Has quitado a " + removedName + ".", "Deshacer", function () {
+                if (participants.some(function (p) {
+                  return p.toLowerCase() === removedName.toLowerCase();
+                })) return;
+                participants.splice(Math.min(removedAt, participants.length), 0, removedName);
+                renderParticipants();
+                var chip = chipsEl.children[Math.min(removedAt, participants.length - 1)];
+                var btn = chip ? chip.querySelector("button") : null;
+                if (btn) btn.focus();
+              });
+              var undoBtn = toastEl.querySelector("button");
+              if (undoBtn) undoBtn.focus();
             });
             li.appendChild(initial);
             li.appendChild(label);
@@ -1592,19 +1672,22 @@
 
         $("add-form").addEventListener("submit", function (e) {
           e.preventDefault();
-          if (addNames([nameInput.value]) > 0) nameInput.value = "";
+          if (addNames([nameInput.value]).clean) nameInput.value = "";
           nameInput.focus();
         });
         $("bulk-add").addEventListener("click", function () {
           var lines = $("bulk-input").value.split(/[\n,;]+/);
-          if (addNames(lines) > 0) $("bulk-input").value = "";
+          // Keep the pasted list when anything was rejected or flagged:
+          // clearing it would throw away the names that still need fixing.
+          if (addNames(lines).clean) $("bulk-input").value = "";
         });
 
         /* ================= Couples =================
            One couple per line: "Nombre + Nombre" (hyphen or comma also work).
            Anyone not listed simply has no partner exclusion. */
         function foldName(name) {
-          return name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          return String(name).normalize("NFC").toLowerCase()
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         }
         function findParticipant(name) {
           var exact = participantExact[name.toLowerCase()];
@@ -2009,6 +2092,25 @@
           }
           drawBtn.disabled = participants.length < 3 || errors.length > 0 ||
             wishParsed.errors.length > 0;
+          // The reason sits right under the disabled button, not only in
+          // the count line far above it.
+          var drawReason = $("draw-reason");
+          if (drawReason) {
+            drawReason.textContent = !drawBtn.disabled ? ""
+              : participants.length < 3
+                ? "Faltan " + (3 - participants.length) + " participante" +
+                  (3 - participants.length === 1 ? "" : "s") +
+                  " para poder sortear (mínimo 3)."
+                : parsed.errors.length
+                  ? "Revisa las parejas para poder sortear."
+                  : wishParsed.errors.length
+                    ? "Revisa las listas de deseos para poder sortear."
+                    : impossible
+                      ? "Con 3 participantes y una pareja no hay sorteo válido: " +
+                        "añade una persona más o revisa las parejas."
+                      : "";
+            drawReason.classList.toggle("hidden", !drawReason.textContent);
+          }
           // Re-drawing is blocked the same way (e.g. a wishlist over the
           // 600-character max): runDraw double-checks regardless, and the
           // «Actualizar los enlaces con los deseos» buttons stay hidden
@@ -2151,7 +2253,7 @@
           renderResults();
           resultsPanel.classList.remove("hidden");
           validateCouplesUI();
-          saveState();
+          setListHidden(true);
           toast("Enlaces actualizados con los deseos. Reenvía a cada amigo el suyo.");
           scrollToEl(resultsPanel, "start");
         }
@@ -2625,31 +2727,41 @@
           try { candidates.push(decodeURIComponent(raw)); } catch (e) { /* keep raw */ }
           candidates.push(raw.replace(/\s+/g, ""));
           var firstMatch = null;
+          // Bounded work: pasted text is a message, not a haystack, and a
+          // crafted wall of fake codes must not freeze the phone.
+          var attempts = 0;
           for (var i = 0; i < candidates.length; i++) {
-            var match = candidates[i].match(
-              /AI2\.[A-Za-z0-9_-]+|AI1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[0-9a-fA-F]{4}/);
-            if (!match) continue;
-            if (!firstMatch) firstMatch = match[0];
-            try {
-              decodeToken(match[0]);
-              return match[0];
-            } catch (e) { /* try trimming / next candidate */ }
-            // Only the whitespace-stripped candidate can have glued extra
-            // words onto the token; a bounded token that fails is simply
-            // truncated or damaged and must stay an error.
-            if (i === 2 && match[0].indexOf("AI2.") === 0) {
-              for (var end = match[0].length - 1; end > 12; end--) {
-                var trimmed = match[0].slice(0, end);
-                try {
-                  decodeToken(trimmed);
-                  return trimmed;
-                } catch (e) { /* keep trimming */ }
+            // Every match is tried, not just the first: a damaged or quoted
+            // code earlier in the text must not hide the real one after it.
+            var pattern = /AI2\.[A-Za-z0-9_-]+|AI1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[0-9a-fA-F]{4}/g;
+            var match;
+            var seen = 0;
+            while ((match = pattern.exec(candidates[i])) !== null && seen < 50) {
+              seen++;
+              var token = match[0];
+              if (!firstMatch) firstMatch = token;
+              if (++attempts > 400) return firstMatch;
+              try {
+                decodeToken(token);
+                return token;
+              } catch (e) { /* try trimming / next match */ }
+              // Only the whitespace-stripped candidate can have glued extra
+              // words onto the token; a bounded token that fails is simply
+              // truncated or damaged and must stay an error.
+              if (i === candidates.length - 1 && token.indexOf("AI2.") === 0) {
+                for (var end = token.length - 1; end > 12; end--) {
+                  if (++attempts > 400) return firstMatch;
+                  var trimmed = token.slice(0, end);
+                  try {
+                    decodeToken(trimmed);
+                    return trimmed;
+                  } catch (e) { /* keep trimming */ }
+                }
               }
             }
           }
           return firstMatch;
         }
-
         /* ================= Draw ================= */
         // Returns true when a new draw (with new links) was generated. On any
         // problem it explains why and leaves the previous draw untouched, so
@@ -2736,6 +2848,9 @@
           resultsPanel.classList.remove("hidden");
           $("reset-confirm").classList.add("hidden");
           renderParticipants();
+          // Hidden by default once links exist: names, couples, wishes and
+          // link cards stay off screen until «Mostrar la lista» is tapped.
+          setListHidden(true);
           return true;
         }
 
@@ -2804,13 +2919,13 @@
         }
 
         function messageFor(link) {
-          return "¡Hola, " + link.name + "! Ya está hecho el sorteo del amigo invisible " +
+          return "Hola, " + link.name + ". Ya está hecho el sorteo del amigo invisible " +
             "(sorteo " + draw.id + ").\n\n" +
             "Toca tu enlace individual para descubrir a quién te toca regalar:\n\n" +
             individualLink(link) + "\n\n" +
             "Presupuesto del regalo: 50 €.\n\n" +
-            "Este enlace es solo para ti: verás únicamente a quién te toca " +
-            "regalar y su lista de deseos. ¡Guarda el secreto!";
+            "Al abrirlo verás a quién te toca regalar y su lista de deseos. " +
+            "No lo compartas: quien tenga el enlace puede abrirlo, y no caduca.";
         }
 
         /* Copying, honestly. The old version tried the async Clipboard API
@@ -2865,7 +2980,7 @@
           var box = $("manual-copy");
           var input = $("manual-copy-input");
           if (!box || !input) {
-            toast("No se ha podido copiar. Mantén pulsado el enlace de la tarjeta para copiarlo a mano.");
+            toast("No se ha podido copiar. Prueba «Copiar mensaje listo» o «Copiar código».");
             return;
           }
           $("manual-copy-title").textContent = "Copia " + what + " a mano";
@@ -2946,12 +3061,12 @@
           var baseNote = $("link-base-note");
           if (baseNote) {
             baseNote.textContent = currentPageBase()
-              ? "Cada enlace abre directamente la tarjeta privada de su dueño, sin pegar códigos."
+              ? "Cada enlace abre directamente la tarjeta de su dueño, sin pegar códigos."
               : "Estás dentro de Muse: su enlace compartido no pasa el código, así que tu amigo tendrá que pegarlo en «Abrir mi código». Para enlaces directos, genera el sorteo desde la página independiente.";
           }
           var sentCount = draw.links.filter(function (l) { return l.sent; }).length;
           sentProgress.textContent = sentCount === draw.links.length
-            ? "Todos los enlaces están marcados como enviados. ¡A esperar el intercambio!"
+            ? "Todos los enlaces están marcados como enviados."
             : "Enviados: " + sentCount + " de " + draw.links.length + ". Envía a cada persona solo el suyo.";
 
           linkList.innerHTML = "";
@@ -2976,22 +3091,16 @@
               top.appendChild(tag);
             }
 
-            // Readonly field with the full link: tapping selects it all, so it
-            // can always be copied by hand (long-press → Copiar) even if every
-            // automatic copy method is blocked.
-            var frag = document.createElement("textarea");
+            // Masked, never the full link: whoever can read this screen
+            // could open that assignment. Copy/share below still hand over
+            // the real link, and a blocked copy opens the manual-copy box
+            // with it for this one person.
+            var frag = document.createElement("p");
             frag.className = "link-frag";
-            frag.readOnly = true;
-            frag.rows = 2;
-            frag.value = individualLink(link);
-            frag.title = "Enlace individual de " + link.name + " (toca para seleccionarlo entero)";
+            frag.textContent = "Enlace oculto ············";
             frag.setAttribute("aria-label",
-              "Enlace individual de " + link.name + ". Toca para seleccionarlo entero y copiarlo a mano.");
-            frag.addEventListener("click", function () {
-              frag.focus();
-              frag.select();
-              try { frag.setSelectionRange(0, frag.value.length); } catch (e) { /* ignore */ }
-            });
+              "Enlace individual de " + link.name + ", oculto en pantalla. " +
+              "Usa «Copiar enlace individual» o «Compartir enlace».");
 
             var actions = document.createElement("div");
             actions.className = "link-actions";
@@ -3016,9 +3125,9 @@
               shareLink.addEventListener("click", function () {
                 navigator.share({
                   title: "Tu amigo invisible",
-                  text: "¡Hola, " + link.name + "! Toca tu enlace individual para " +
+                  text: "Hola, " + link.name + ". Toca tu enlace individual para " +
                     "descubrir a quién te toca regalar. Presupuesto del regalo: 50 €. " +
-                    "Es solo para ti: guarda el secreto.",
+                    "No lo compartas: quien lo tenga puede abrirlo.",
                   url: individualLink(link)
                 }).then(function () {
                   toast("Enlace de " + link.name + " compartido.");
@@ -3090,7 +3199,7 @@
             toast("No se ha podido sortear: revisa el aviso.");
             return;
           }
-          toast("¡Sorteo hecho! Enlaces individuales creados.");
+          toast("Sorteo hecho. Enlaces individuales creados.");
           scrollToEl(resultsPanel, "start");
         });
 
@@ -3156,42 +3265,62 @@
         function setListHidden(hidden) {
           listHidden = hidden;
           viewOrganize.classList.toggle("list-hidden", hidden);
-          var btn = $("toggle-list-btn");
-          btn.textContent = hidden ? "Mostrar la lista" : "Ocultar la lista";
-          btn.setAttribute("aria-pressed", hidden ? "true" : "false");
+          ["toggle-list-btn", "toggle-list-btn-2"].forEach(function (id) {
+            var btn = $(id);
+            if (!btn) return;
+            btn.textContent = hidden ? "Mostrar la lista" : "Ocultar la lista";
+            btn.setAttribute("aria-pressed", hidden ? "true" : "false");
+          });
           $("list-hidden-note").classList.toggle("hidden", !hidden);
           saveState();
         }
         $("toggle-list-btn").addEventListener("click", function () {
           setListHidden(!listHidden);
         });
+        $("toggle-list-btn-2").addEventListener("click", function () {
+          setListHidden(!listHidden);
+        });
 
-        /* Download backup */
+        /* Download backup: the complete copy — participants, couples,
+           wishlists and every link — labelled as such on the button, in
+           the note under it and at the top of the file itself. */
         $("download-btn").addEventListener("click", function () {
           if (!draw) return;
           var lines = [
             "Amigo invisible — sorteo " + draw.id + " (" + formatWhen(draw.when) + ")",
             "",
+            "Copia completa: incluye los participantes, las parejas, las listas",
+            "de deseos y los enlaces de todas las personas. Guárdala en un sitio",
+            "privado: quien tenga un enlace puede abrir esa asignación, y los",
+            "enlaces no caducan ni se pueden revocar.",
+            "",
             "Envía a cada persona solo su enlace individual completo: al tocarlo verá",
             "directamente a quién le toca regalar, sin copiar ni pegar códigos.",
             "",
-            "Presupuesto del regalo: 50 € (cada amigo lo verá en su tarjeta privada).",
-            ""
+            "Participantes:"
           ];
+          draw.links.forEach(function (link) { lines.push("  " + link.name); });
+          lines.push("");
+          lines.push("Parejas excluidas (nadie regala a su pareja):");
           if (draw.couples && draw.couples.length) {
-            lines.push("Parejas excluidas (nadie regala a su pareja):");
             draw.couples.forEach(function (couple) {
               lines.push("  " + couple[0] + " + " + couple[1]);
             });
-            lines.push("");
+          } else {
+            lines.push("  Ninguna.");
           }
+          lines.push("");
+          lines.push("Listas de deseos (cada enlace solo lleva la de su destinatario):");
           if (draw.wishlistEntries && draw.wishlistEntries.length) {
-            lines.push("Listas de deseos (cada enlace solo lleva la de su destinatario):");
             draw.wishlistEntries.forEach(function (entry) {
               lines.push("  " + entry.name + ": " + entry.wish);
             });
-            lines.push("");
+          } else {
+            lines.push("  Ninguna.");
           }
+          lines.push("");
+          lines.push("Enlaces individuales:");
+          lines.push("");
           draw.links.forEach(function (link) {
             lines.push(link.name);
             lines.push("  Enlace individual: " + individualLink(link));
@@ -3207,7 +3336,7 @@
           a.click();
           document.body.removeChild(a);
           setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-          toast("Copia descargada.");
+          toast("Copia completa descargada.");
         });
 
         /* ================= Reveal ================= */
@@ -3240,8 +3369,8 @@
           hideToast();
           $("hero-title").textContent = "Tu amigo invisible te espera";
           $("hero-text").textContent =
-            "Este enlace es solo para ti. Guarda el secreto hasta el " +
-            "día del intercambio.";
+            "No compartas este enlace: quien lo tenga puede abrir tu " +
+            "asignación.";
           participants = [];
           draw = null;
           nameInput.value = "";
@@ -3369,10 +3498,20 @@
           $("sealed-closed").classList.add("hidden");
           $("sealed-open").classList.remove("hidden");
           confetti();
+          // Focus and announcement land on the name itself, so keyboard
+          // and screen-reader users are not left on a vanished button.
+          var announcer = $("reveal-announcer");
+          if (announcer && currentReveal) {
+            announcer.textContent = "Te toca regalar a " + currentReveal.to + ".";
+          }
+          $("revealed-name").focus();
         });
         $("hide-btn").addEventListener("click", function () {
           $("sealed-open").classList.add("hidden");
           $("sealed-closed").classList.remove("hidden");
+          var announcer = $("reveal-announcer");
+          if (announcer) announcer.textContent = "Asignación oculta.";
+          $("reveal-btn").focus();
         });
 
         /* ================= Save the revealed card as an image =================
@@ -3624,6 +3763,23 @@
           setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
           toast("Imagen descargada. Guárdala solo para ti.");
         }
+        // Where the image leaves through the share sheet (iPhone above
+        // all), the button says so instead of promising a direct save.
+        function canShareImageFile() {
+          try {
+            if (!navigator.share || !navigator.canShare) return false;
+            var probe = new File([""], "amigo-invisible.png", { type: "image/png" });
+            return navigator.canShare({ files: [probe] });
+          } catch (e) {
+            return false;
+          }
+        }
+        if (canShareImageFile()) {
+          $("save-image-label").textContent = "Compartir imagen";
+          $("save-image-note").textContent =
+            "Se abre Compartir: elige «Guardar imagen» para quedártela en Fotos. " +
+            "La imagen muestra a quién te toca regalar, así que no la compartas en grupo.";
+        }
         $("save-image-btn").addEventListener("click", function () {
           if (!currentReveal || $("sealed-open").classList.contains("hidden")) return;
           var btn = $("save-image-btn");
@@ -3739,7 +3895,10 @@
           renderResults();
           resultsPanel.classList.remove("hidden");
         }
-        if (listHidden) setListHidden(true);
+        // With a draw on this device the list starts hidden on every open;
+        // without one the setup must stay visible, because the show/hide
+        // toggle only exists in the results panel.
+        setListHidden(!!draw);
         checkUrlToken();
       })();
     </script>
