@@ -308,7 +308,7 @@
     dibujo: { label: "Dibujo", color: "#e83e1f",
       text: "A dibujar en el lienzo, sin letras ni números.",
       voice: "categoria-dibujo", icon: catIcon("D", "#e83e1f") },
-    mimica: { label: "Mímica", color: "#e8a812",
+    mimica: { label: "Mímica", color: "#f2b705",
       text: "Actúa sin hablar ni hacer sonidos. Solo gestos.",
       voice: "categoria-mimica", icon: catIcon("M", "#f2b705", true) },
     modulacion: { label: "Modulación", color: "#2470d8",
@@ -3076,6 +3076,18 @@
     }
   }
   /* «¡Acertó!»: abre el selector de nombres y pausa el reloj. */
+  /* Feedback en el dedo: el botón responde al instante, sin
+     esperar a que el anfitrión confirme el acierto o la pasada. */
+  function pressFeedback(el) {
+    if (el) {
+      el.classList.remove("btn-pressed");
+      void el.offsetWidth;
+      el.classList.add("btn-pressed");
+    }
+    if (navigator.vibrate) {
+      try { navigator.vibrate(12); } catch (e) { /* sin vibración */ }
+    }
+  }
   function pressCorrectButton() {
     if (!state || state.phase !== "drawing" || state.drawerId !== me.id) return;
     correctAttention = false;
@@ -3091,6 +3103,7 @@
         state.phase !== "drawing" || state.drawerId === me.id) return;
     var d = drawer();
     if (!d || !d.isBot) return;
+    pressFeedback($("btn-guessed"));
     if (role === "host") claimGuess(me.id);
     else if (transport) transport.sendToHost({ t: "iGuessed" });
     render();
@@ -3166,6 +3179,7 @@
   function pressTeamCorrect() {
     if (!state || state.phase !== "drawing") return;
     correctAttention = false;
+    pressFeedback($("btn-team-correct"));
     if (role === "host") {
       if (state.mode === "teams") teamWordDone("hit", me.id, state.wordSeq);
       else if (state.mode === "sixty") sixtyDone(true, me.id, state.wordSeq);
@@ -3181,6 +3195,7 @@
         (state.mode !== "teams" && state.mode !== "sixty"))
       return;
     correctAttention = false;
+    pressFeedback($("btn-pass"));
     passSoundAt = Date.now();
     if (role === "host") {
       if (state.mode === "teams")
@@ -3216,11 +3231,12 @@
     return playerCanReact(playerById(me.id) ||
       { id: me.id, team: myTeam(), isBot: false });
   }
-  function sendReaction(kind) {
+  function sendReaction(kind, btn) {
     if (!reactionByKind(kind) || !iCanReact() || galleryOpen) return;
     var now = Date.now();
     if (now - lastReactionSentAt < 650) return;
     lastReactionSentAt = now;
+    pressFeedback(btn);
     playSound("pop");
     if (role === "host") {
       showReaction(playerById(me.id), kind);
@@ -4981,7 +4997,7 @@
     btn.title = reaction.label;
     btn.innerHTML = reaction.svg;
     btn.addEventListener("click", function () {
-      sendReaction(reaction.kind);
+      sendReaction(reaction.kind, btn);
     });
     $("reactions-row").appendChild(btn);
   });

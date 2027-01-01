@@ -32,7 +32,6 @@
           <h1 class="logo" aria-label="Drawtonary!"><span class="logo-line" aria-hidden="true"><span class="ltr" style="--i:0;--r:-3deg">D</span><span class="ltr" style="--i:1;--r:2deg">r</span><span class="ltr" style="--i:2;--r:-2deg">a</span><span class="ltr" style="--i:3;--r:3deg">w</span></span><span class="logo-line" aria-hidden="true"><span class="ltr" style="--i:4;--r:2deg">t</span><span class="ltr" style="--i:5;--r:-3deg">o</span><span class="ltr" style="--i:6;--r:2deg">n</span><span class="ltr" style="--i:7;--r:-2deg">a</span><span class="ltr" style="--i:8;--r:3deg">r</span><span class="ltr" style="--i:9;--r:-2deg">y</span><span class="ltr logo-excl" style="--i:10;--r:4deg">!</span></span></h1>
           <p class="logo-script" aria-hidden="true">¡a dibujar!</p>
           <div class="preview-board" aria-hidden="true">
-            <span class="preview-timer">0:36</span>
             <svg viewBox="0 0 400 260">
               <g fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="338" cy="46" r="22" stroke="#f4a259" stroke-width="7" pathLength="100"/>
@@ -55,7 +54,7 @@
                     aria-haspopup="dialog" aria-label="Elegir tu avatar">
               <span id="avatar-preview" class="avatar avatar-lg" aria-hidden="true"></span>
               <span class="avatar-edit" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L10 19H5v-5l9.5-9.5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L10 19H5v-5l9.5-9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
               </span>
             </button>
             <input id="name-input" type="text" maxlength="16" autocomplete="off"
@@ -66,7 +65,7 @@
             <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
             Crear una sala
           </button>
-          <button id="btn-bots" class="btn btn-primary btn-big" type="button">Jugar ya contra bots</button>
+          <button id="btn-bots" class="btn btn-primary btn-big" type="button">Jugar contra bots</button>
 
           <div class="join-row">
             <input id="code-input" type="text" maxlength="9" autocomplete="off"
@@ -80,23 +79,23 @@
             <div class="audio-pills">
               <button id="btn-music-home" class="sound-pill" type="button"
                       aria-pressed="false" aria-label="Silenciar música">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.8" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.8" fill="currentColor"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.8" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.8" fill="currentColor"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 <span id="music-home-text">Música</span>
               </button>
               <button id="btn-voice-home" class="sound-pill" type="button"
                       aria-pressed="false" aria-label="Silenciar la voz del presentador">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 <span id="voice-home-text">Voz</span>
               </button>
               <button id="btn-sound-home" class="sound-pill" type="button"
                       aria-pressed="false" aria-label="Silenciar sonidos">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="sound-waves" d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="sound-waves" d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 <span id="sound-home-text">Sonidos</span>
               </button>
             </div>
             <button id="btn-help-home" class="link-btn" type="button">Cómo se juega</button>
           </div>
-          <p class="version">v4.6.0</p>
+          <p class="version">v4.7.0</p>
         </div>
       </div>
     </main>
@@ -130,15 +129,15 @@
             <div class="mode-picker" id="opt-mode" role="radiogroup" aria-label="Modo de juego">
               <button type="button" data-value="classic">
                 <span class="mode-name">Clásico</span>
-                <span class="mode-desc">Cada uno dibuja por turnos y los demás adivinan en voz alta.</span>
+                <span class="mode-desc">Por turnos: uno dibuja y los demás adivinan en voz alta.</span>
               </button>
               <button type="button" data-value="teams">
                 <span class="mode-name">Por equipos</span>
-                <span class="mode-desc">Rojo, Azul, Verde y Amarillo: tantas palabras como podáis antes de que acabe el tiempo.</span>
+                <span class="mode-desc">Rojo, Azul, Verde y Amarillo. Tantas palabras como podáis antes de que acabe el tiempo.</span>
               </button>
               <button type="button" data-value="sixty">
                 <span class="mode-name">60 segundos</span>
-                <span class="mode-desc">Parejas, un dado y un tablero en 3D, más largo cuantas más parejas: imitación, dibujo, mímica, modulación y sonido/rima. Si acertáis, seguís tirando.</span>
+                <span class="mode-desc">Parejas y un tablero: imitación, dibujo, mímica, modulación y sonido/rima. Si acertáis, seguís tirando.</span>
               </button>
             </div>
           </div>
@@ -183,7 +182,7 @@
             <textarea id="custom-words" rows="2" maxlength="600"
               placeholder="Separadas por comas: abuela, Santander, tortilla…"></textarea>
           </div>
-          <p class="muted small" id="settings-hint">En cada ronda dibuja todo el mundo una vez. Con 13 personas, 1 ronda ya son 13 dibujos. Mantén esta página abierta mientras dure la partida: tu dispositivo hace de anfitrión y es el que anuncia los turnos por voz.</p>
+          <p class="muted small" id="settings-hint">En cada ronda dibuja todo el mundo una vez. Mantén esta página abierta: tu dispositivo hace de anfitrión y anuncia los turnos por voz.</p>
           <button id="btn-balance" class="btn btn-ghost btn-small" type="button" hidden>Equilibrar equipos</button>
           <button id="btn-start" class="btn btn-accent btn-big" type="button">Empezar partida</button>
         </div>
@@ -201,13 +200,13 @@
         </div>
         <span id="timer" class="timer" aria-label="Tiempo restante">1:10</span>
         <button id="btn-music" class="icon-btn" type="button" aria-label="Silenciar música" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.8" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.8" fill="currentColor"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.8" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.8" fill="currentColor"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
         <button id="btn-sound" class="icon-btn" type="button" aria-label="Silenciar sonidos" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="sound-waves" d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="sound-waves" d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
         <button id="btn-voice" class="icon-btn" type="button" aria-label="Silenciar la voz del presentador" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="audio-slash" d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
         <button id="btn-help-game" class="icon-btn" type="button" aria-label="Cómo se juega">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.2A2.6 2.6 0 1 1 12 12.4V14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.3" fill="currentColor"/></svg>
