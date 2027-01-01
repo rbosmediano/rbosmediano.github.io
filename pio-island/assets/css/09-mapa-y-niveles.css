@@ -194,7 +194,8 @@
   /* Ventana de subida de nivel */
   #levelUp{z-index:140}
   .levelup-card{text-align:center;padding:26px 22px 22px;max-width:420px}
-  .levelup-burst{font-size:44px;line-height:1.1}
+  .levelup-burst{line-height:1.1}
+  .levelup-burst .ico{width:52px;height:52px}
   .levelup-card h2{font-family:"Fredoka",sans-serif;font-size:34px;margin:8px 0 6px;color:#173f5f}
   .levelup-card p{font-weight:700;color:#3d5a76;margin:0 0 16px}
   .levelup-card .big-btn{display:block;width:100%;margin-top:10px}

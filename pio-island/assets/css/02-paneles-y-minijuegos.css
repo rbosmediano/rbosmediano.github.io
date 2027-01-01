@@ -36,7 +36,7 @@
   }
   #closeShop,.modal-close{
     border:3px solid var(--blue-d);background:linear-gradient(#ff8a8a,#e63946);color:#fff;border-radius:50%;
-    width:42px;height:42px;font-size:18px;font-weight:900;line-height:1;flex:none;
+    width:44px;height:44px;font-size:18px;font-weight:900;line-height:1;flex:none;
     box-shadow:0 3px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.5);
   }
   #closeShop{border-color:var(--pink-d)}
@@ -46,7 +46,7 @@
      que la cabecera no se apriete ni crezca de alto. */
   .modal-back{
     border:3px solid var(--blue-d);background:linear-gradient(#ffffff,#dcefff);color:var(--blue-d);
-    border-radius:999px;min-height:42px;padding:6px 15px 6px 12px;flex:none;
+    border-radius:999px;min-height:44px;padding:6px 15px 6px 12px;flex:none;
     display:inline-flex;align-items:center;justify-content:center;gap:5px;
     font-family:"Fredoka",sans-serif;font-weight:800;font-size:15.5px;line-height:1;white-space:nowrap;
     box-shadow:0 3px 0 rgba(0,0,0,.3),inset 0 2px 0 #fff;
@@ -112,7 +112,7 @@
   .buy-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a86e04}
   .buy-btn.owned{border-color:var(--green-d);background:linear-gradient(#7ed957,#4caf2e);color:#fff;box-shadow:0 3px 0 var(--green-d)}
   .buy-btn.equipped{border-color:#2fae4e;background:#e9f9e4;color:#2c5a1e;cursor:default;box-shadow:none}
-  .buy-btn.cant{border-color:#c8d8e4;background:#eef4f9;color:#8aa5b8;box-shadow:none}
+  .buy-btn.cant{border-color:#c8d8e4;background:#eef4f9;color:#46667d;box-shadow:none}
   .shop-item.denied{animation:shopShake .4s ease}
   @keyframes shopShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
 
@@ -354,6 +354,7 @@
     box-shadow:0 2px 5px rgba(120,10,30,.45);
   }
   #menuBadge.show{display:inline-flex;animation:badgePulse 1.1s ease-in-out infinite alternate}
+  #menuBadge .ico{width:16px;height:16px}
   @keyframes badgePulse{from{transform:scale(1)}to{transform:scale(1.14)}}
   #stamps .modal-card{max-width:780px;border-color:#9b72cf;box-shadow:0 20px 48px rgba(70,40,120,.45),0 6px 0 #6d4fa1}
   #stamps .modal-head{background:linear-gradient(#b388e6,#9b72cf);border-bottom-color:#6d4fa1}
@@ -382,7 +383,7 @@
   .progress-label{font-size:13.5px;font-weight:900;color:var(--muted);margin:0}
   #claimMissionBtn{margin-top:12px}
   #claimMissionBtn:disabled{
-    border-color:#c8d8e4;background:#eef4f9;color:#8aa5b8;box-shadow:none;cursor:default;text-shadow:none;
+    border-color:#c8d8e4;background:#eef4f9;color:#46667d;box-shadow:none;cursor:default;text-shadow:none;
   }
   #claimMissionBtn.claimed{
     border-color:var(--green-d);background:linear-gradient(#7ed957,#4caf2e);color:#fff;
@@ -415,11 +416,11 @@
     box-shadow:0 2px 5px rgba(44,122,30,.45);
   }
   .stamp-name{font-family:"Fredoka",sans-serif;font-weight:700;color:var(--ink);font-size:16.5px;line-height:1.15;margin-top:9px}
-  .stamp-card.locked .stamp-name{color:#7d99ad}
+  .stamp-card.locked .stamp-name{color:#46667d}
   .stamp-hint{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.35;margin:3px 0 8px;flex:1}
   .stamp-status{
     font-size:11.5px;font-weight:900;border-radius:999px;padding:3px 11px;
-    background:#eef4f9;color:#7d99ad;border:2px solid #d7e4ef;white-space:nowrap;
+    background:#eef4f9;color:#46667d;border:2px solid #d7e4ef;white-space:nowrap;
   }
   .stamp-card.earned .stamp-status{background:#e9f9e4;color:#2c5a1e;border-color:#a5d98a}
   /* Aviso festivo al conseguir un sello: no bloquea el juego */
@@ -464,7 +465,7 @@
 
   body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none!important;transition:none!important}
   @media (max-width:560px){
-    .zone-btn{padding:5px 8px;font-size:12.5px;min-height:36px}
+    .zone-btn{padding:5px 8px;font-size:12.5px;min-height:44px}
     
     
     #topbar{gap:5px;padding:5px 6px}

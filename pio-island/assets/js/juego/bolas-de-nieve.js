@@ -44,7 +44,7 @@ function setSnowballMode(on, announce) {
     b.setAttribute("aria-pressed", String(snowballMode));
   });
   var sb = $("#snowBtn");
-  if (sb) sb.textContent = snowballMode ? "☃️ ¡A lanzar!" : "☃️ Bolas";
+  if (sb) sb.innerHTML = icoSpan("snowball") + (snowballMode ? " ¡A lanzar!" : " Bolas");
   if (announce && entered) {
     if (snowballMode)
       showBubble(me, "☃️ Toca cualquier sitio para lanzar ahí. Te quedas quieto hasta desactivar «¡A lanzar!»", 3800);

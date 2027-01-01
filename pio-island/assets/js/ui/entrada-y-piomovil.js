@@ -109,6 +109,23 @@ applyAccessibility();
 function applyAnimSetting() {
   document.body.classList.toggle("no-anim", !animationsOn);
 }
+/* Si el sistema activa «reducir movimiento» con el juego
+   abierto, se respeta al momento; volver a encender las
+   animaciones queda en manos del interruptor de Ajustes. */
+if (window.matchMedia) {
+  var reducedMotionMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var onReducedMotion = function (e) {
+    if (e.matches && animationsOn) {
+      animationsOn = false;
+      applyAnimSetting();
+      if (typeof renderSettings === "function") renderSettings();
+    }
+  };
+  if (reducedMotionMQ.addEventListener)
+    reducedMotionMQ.addEventListener("change", onReducedMotion);
+  else if (reducedMotionMQ.addListener)
+    reducedMotionMQ.addListener(onReducedMotion);
+}
 
 /* ---------- PioMóvil: apps dentro del teléfono ----------
    El botón «📱 PioMóvil» abre el teléfono con sus apps. Al
@@ -493,6 +510,16 @@ $("#enterBtn").addEventListener("click", function () {
   renderFriendRequestToast();
   connectNet();
   setTimeout(function () { showBubble(me, "¡Hola a todos! 🐣", 3000); }, 500);
+  /* Primera sesión: la guía de siempre se abre sola una vez,
+     para que el objetivo quede claro sin sistemas nuevos.
+     Quien ya jugaba y nunca la abrió la ve también una vez. */
+  if (!store.get("helpSeen", false)) {
+    store.set("helpSeen", true);
+    setTimeout(function () {
+      if (entered && typeof openHelpPanel === "function" &&
+          !topMenuOpen()) openHelpPanel();
+    }, 900);
+  }
   /* Saludo de un bot cercano */
   setTimeout(function () {
     var near = Object.keys(actors).map(function (id) { return actors[id]; })

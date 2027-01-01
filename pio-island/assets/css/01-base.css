@@ -13,7 +13,7 @@
     --yellow:#ffb52e; --yellow-d:#d98e04;
     --green:#4caf2e; --green-d:#2c7a1e;
     --pink:#e6396b; --pink-d:#b01e4b;
-    --paper:#ffffff; --soft:#eaf5ff; --text:#274b63; --muted:#5b7d94;
+    --paper:#ffffff; --soft:#eaf5ff; --text:#274b63; --muted:#46667d;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   /* Nada de selección de texto en el juego: al mantener o arrastrar
@@ -59,7 +59,7 @@
   }
   .zone-btn{
     border:3px solid var(--blue-d);background:linear-gradient(#ffffff,#dcefff);border-radius:999px;
-    padding:6px 13px;min-height:38px;font-family:"Fredoka",sans-serif;font-weight:700;font-size:15.5px;
+    padding:6px 13px;min-height:44px;font-family:"Fredoka",sans-serif;font-weight:700;font-size:15.5px;
     color:var(--blue-d);box-shadow:0 3px 0 var(--blue-d),inset 0 2px 0 #fff;white-space:nowrap;
   }
   .zone-btn:active{
@@ -383,3 +383,15 @@
     #preview{width:196px}
   }
 
+
+  /* Movimiento reducido del sistema: se respeta en toda la
+     interfaz, no solo en las piezas que ya lo miraban. El
+     interruptor de Ajustes (body.no-anim) hace lo mismo. */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms!important;
+      animation-iteration-count:1!important;
+      transition-duration:.01ms!important;
+      scroll-behavior:auto!important;
+    }
+  }

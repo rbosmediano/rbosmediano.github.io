@@ -1025,26 +1025,26 @@ function renderPlayerCard() {
   var friendNote = $("#cardFriendNote");
   friendBtn.disabled = false;
   if (friend) {
-    friendBtn.textContent = "⭐ Amigo ✓ · Quitar";
+    friendBtn.textContent = "Amigo ✓ · Quitar";
     friendNote.textContent = "Sois amigos: estáis en la lista de los dos.";
   } else if (inReq) {
-    friendBtn.textContent = "⭐ Aceptar amistad";
+    friendBtn.textContent = "Aceptar amistad";
     friendNote.textContent = a.name + " te ha enviado una petición. Si aceptas, estaréis en la lista de los dos; también puedes rechazarla en la app Amigos.";
   } else if (outReq && outReq.accepted) {
-    friendBtn.textContent = "⭐ Añadir ahora";
+    friendBtn.textContent = "Añadir ahora";
     friendNote.textContent = a.name + " aceptó tu petición. Haz sitio en tu lista si hace falta y añádele.";
   } else if (outReq) {
     friendBtn.textContent = "⏳ Petición enviada · Cancelar";
     friendNote.textContent = "Petición pendiente: seréis amigos cuando " + a.name + " la acepte.";
   } else if (cooldown) {
-    friendBtn.textContent = "⭐ Espera para pedir amistad";
+    friendBtn.textContent = "Espera para pedir amistad";
     friendBtn.disabled = true;
     friendNote.textContent = a.name + " rechazó tu petición hace poco; podrás volver a pedírsela dentro de un rato.";
   } else if (a.kind === "remote" && !versionAtLeast(a.version, 2, 12)) {
-    friendBtn.textContent = "⭐ Añadir amigo";
+    friendBtn.textContent = "Añadir amigo";
     friendNote.textContent = a.name + " tiene una versión antigua que aún no entiende las peticiones de amistad.";
   } else {
-    friendBtn.textContent = "⭐ Enviar petición de amistad";
+    friendBtn.textContent = "Enviar petición de amistad";
     friendNote.textContent = a.kind === "bot" ? "" :
       "Solo seréis amigos si " + a.name + " acepta tu petición.";
   }

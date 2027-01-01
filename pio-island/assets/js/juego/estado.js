@@ -434,6 +434,13 @@ function clampNestPos(item, u, v) {
     return { u: clamp(u, 0.08, 0.92), v: clamp(v, 0.06, 0.9) };
   return { u: clamp(u, 0.06, 0.94), v: clamp(v, 0.16, 0.98) };
 }
+/* Techo de muebles colocados que viaja en la presencia. El
+   catálogo completo (base + temporadas) ronda sesenta piezas;
+   128 deja margen de sobra para crecer sin que un nido muy
+   decorado deje de caber en el mensaje y su pollito se vuelva
+   invisible para los demás. Lo usa también la validación del
+   relevo (red-mqtt.js). */
+var MAX_NEST_PLACED = 128;
 /* Decoración válida (la tuya guardada o la que llega de un visita-
    do): solo muebles del catálogo, uno de cada, posiciones acotadas */
 function normalizeNestData(raw) {
@@ -446,7 +453,7 @@ function normalizeNestData(raw) {
   out.style = nestStyle(raw.style).id;
   if (Array.isArray(raw.placed)) {
     var seen = {};
-    raw.placed.slice(0, 64).forEach(function (pl) {
+    raw.placed.slice(0, MAX_NEST_PLACED).forEach(function (pl) {
       if (!pl || !nestItem(pl.id) || seen[pl.id]) return;
       seen[pl.id] = true;
       var pos = clampNestPos(nestItem(pl.id),
@@ -528,7 +535,7 @@ saveNest(); /* partida saneada */
 /* Lo que otros ven de tu nido en presencia */
 function nestPresenceData() {
   var data = { wall: nestState.wall, floor: nestState.floor, style: nestState.style,
-    placed: nestState.placed.map(function (pl) {
+    placed: nestState.placed.slice(0, MAX_NEST_PLACED).map(function (pl) {
       return { id: pl.id, u: +pl.u.toFixed(3), v: +pl.v.toFixed(3) };
     }) };
   /* El recuerdo colgado viaja con tu nido: las visitas lo

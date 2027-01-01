@@ -6,7 +6,7 @@
 function renderSettings() {
   var privacyBtn = $("#nestPrivacyBtn");
   if (!privacyBtn) return;
-  privacyBtn.textContent = nestPrivate ? "🔒 Privado" : "🌍 Público";
+  privacyBtn.textContent = nestPrivate ? "Privado" : "Público";
   privacyBtn.setAttribute("aria-pressed", String(nestPrivate));
   $("#nestPrivacyNote").textContent = nestPrivate
     ? "Privado: solo tus amigos pueden entrar en tu nido."
@@ -69,7 +69,7 @@ function renderInstallApp() {
   } else if (window.__pioInstallPrompt) {
     note.textContent = "Tu navegador puede instalarla ahora: icono " +
       "de pollito en tu PC y ventana propia, sin barras del navegador.";
-    btn.textContent = "⬇️ Instalar";
+    btn.textContent = "Instalar";
   } else if (p.isIOS) {
     note.textContent = "En iPhone y iPad no hay botón de instalar: " +
       "toca Compartir ⬆️ y luego «Añadir a pantalla de inicio».";
@@ -81,7 +81,7 @@ function renderInstallApp() {
   } else if (p.isChromium) {
     note.textContent = "En PC con Chrome o Edge se instala como app. " +
       "Si el botón no abre el instalador, usa el menú ⋮ → «Instalar Pio Island».";
-    btn.textContent = "⬇️ Instalar";
+    btn.textContent = "Instalar";
   } else {
     note.textContent = "Este navegador no permite instalar desde la " +
       "página. Abre Pio Island en Chrome o Edge en tu PC para instalarla.";
@@ -627,14 +627,14 @@ function renderAdminBox(message, warn) {
     var docked = boatActive();
     boatBtn.disabled = docked;
     boatBtn.textContent = docked
-      ? "⛵ El barco ya está en el Muelle"
-      : "⛵ Llamar al barco al Muelle";
+      ? "El barco ya está en el Muelle"
+      : "Llamar al barco al Muelle";
   }
   if (levelBtn) {
     levelBtn.hidden = !adminMode;
     levelBtn.textContent = myLevel() >= CAREER_MAX_LEVEL
-      ? "⭐ Nivel máximo (50)"
-      : "⭐ Subir de nivel +1 (ahora Nv. " + myLevel() + ")";
+      ? "Nivel máximo (50)"
+      : "Subir de nivel +1 (ahora Nv. " + myLevel() + ")";
   }
   var maintBtn = $("#adminMaintenanceBtn"),
       maintNote = $("#adminMaintenanceNote");

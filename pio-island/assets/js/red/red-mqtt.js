@@ -9,7 +9,7 @@ var BROKERS = [
   "wss://test.mosquitto.org:8081/mqtt"
 ];
 var TOPIC = PIO_TOPIC;
-/* Canal heredado de la version anterior: se escucha y se
+/* Canal heredado de la versión anterior: se escucha y se
    publica tambien ahi para seguir viendo a quien aun no ha
    actualizado (y que te vea). Cada mensaje lleva su numero
    de secuencia, asi que la copia que llega por el otro canal
@@ -138,7 +138,15 @@ function signMessage(obj) {
     return obj;
   }).catch(function () { return obj; });
 }
-function netSend(obj) {
+/* lightNew: en el latido de presencia, el canal nuevo recibe
+   una copia ligera (sin nido, mascotas de casa ni perfil, que
+   es lo que pesa) y el heredado la completa de siempre, para
+   que quien no ha actualizado siga viéndolo todo. Mismo seq:
+   quien escucha los dos canales descarta la segunda copia.
+   Cada copia va firmada por separado, porque su contenido
+   difiere; el receptor nuevo conserva lo que ya tenía cuando
+   llega la ligera (ver applyPresence). */
+function netSend(obj, lightNew) {
   if (!mqttClient || !netOnline) return Promise.resolve(false);
   var client = mqttClient;
   obj.id = myId;
@@ -147,13 +155,22 @@ function netSend(obj) {
   obj.seq = ++sendSeq;
   return Promise.resolve(identityPromise).then(function () {
     if (obj.t === "presence" && identity) obj.pub = identity.pub;
-    return signMessage(obj);
-  }).then(function (signed) {
+    if (!lightNew) return signMessage(obj).then(function (signed) {
+      return [signed, signed];
+    });
+    var light = {};
+    Object.keys(obj).forEach(function (k) { light[k] = obj[k]; });
+    delete light.nest;
+    delete light.homePets;
+    delete light.profile;
+    light.light = true;
+    return Promise.all([signMessage(light), signMessage(obj)]);
+  }).then(function (variants) {
     /* El mismo mensaje, cifrado para cada canal: el nuevo y el
-       heredado de la version anterior */
+       heredado de la versión anterior */
     return Promise.all([
-      encryptPayload(signed, TOPIC),
-      encryptPayload(signed, LEGACY_TOPIC)
+      encryptPayload(variants[0], TOPIC),
+      encryptPayload(variants[1], LEGACY_TOPIC)
     ]);
   }).then(function (payloads) {
     /* Aunque estés saliendo (netOnline ya en false), si el cliente
@@ -170,7 +187,7 @@ function sendBye() {
   byeSent = true;
   netSend({ t: "bye" });
 }
-function netSendPresence() {
+function netSendPresence(lightNew) {
   netSend({
     t: "presence", name: me.name, color: me.color,
     /* Conjunto equipado por ranuras (nuevo) + accesorio principal
@@ -214,7 +231,7 @@ function netSendPresence() {
        en tu tarjeta. Las versiones antiguas lo ignoran. */
     level: myLevel(),
     nestHost: (me.zone === "nido" || me.zone === "jardin") ? (nestHostId || myId) : null
-  });
+  }, lightNew === true);
 }
 var lastPosSent = 0;
 function netSendPos(now) {
@@ -449,9 +466,14 @@ function applyPresence(a, msg) {
      Si su nido es privado, la presencia trae la lista vacía a
      propósito: las de verdad solo llegan con la llave. */
   var nowPrivate = msg.nestPrivate === true;
-  a.homePets = nowPrivate ? []
-    : normalizeHomePets(msg.homePets, newPet ? newPet.id : null);
-  a.social = sanitizeSocial(msg.profile);
+  /* Presencia ligera del latido: no trae nido, mascotas de casa
+     ni perfil; se conserva lo que ya se tenia de la completa
+     anterior en vez de borrarlo cada dos latidos. */
+  var light = msg.light === true;
+  if (!light || nowPrivate)
+    a.homePets = nowPrivate ? []
+      : normalizeHomePets(msg.homePets, newPet ? newPet.id : null);
+  if (!light) a.social = sanitizeSocial(msg.profile);
   /* Insignia ADMIN: solo cuenta el booleano true, como el
      resto de campos opcionales; cualquier otra cosa (o no
      venir, en versiones antiguas) es no llevarla. Si la
@@ -492,10 +514,10 @@ function applyPresence(a, msg) {
           "Solo pueden quedarse sus amigos: vuelves a la Plaza central.");
       }
     }
-  } else {
+  } else if (!light) {
     if (wasPrivate) clearGrantedNest(a); /* manda ya la pública */
     a.nest = msg.nest ? normalizeNestData(msg.nest) : null;
-  }
+  } /* ligera y público: el nido conocido se queda como estaba */
   var nestChanged = beforeNest !==
     JSON.stringify(hostNestData(a)) + "|" +
     JSON.stringify(hostHomePets(a));
@@ -542,7 +564,8 @@ function validNestPayload(nest) {
         (typeof nest[keys[i]] !== "string" || nest[keys[i]].length > 24))
       return false;
   if (nest.placed !== undefined) {
-    if (!Array.isArray(nest.placed) || nest.placed.length > 64) return false;
+    if (!Array.isArray(nest.placed) ||
+        nest.placed.length > MAX_NEST_PLACED) return false;
     for (var j = 0; j < nest.placed.length; j++) {
       var pl = nest.placed[j];
       if (!pl || typeof pl !== "object" || Array.isArray(pl) ||
@@ -552,6 +575,45 @@ function validNestPayload(nest) {
           (pl.v !== undefined &&
             (typeof pl.v !== "number" || !isFinite(pl.v)))) return false;
     }
+  }
+  /* Jardín y recuerdo colgado también acotados: sin esto, el
+     techo de bytes del mensaje sería la única defensa y un
+     nido legítimo muy decorado caería entero. */
+  if (nest.garden !== undefined && nest.garden !== null) {
+    var g = nest.garden;
+    if (typeof g !== "object" || Array.isArray(g)) return false;
+    if (g.placed !== undefined &&
+        (!Array.isArray(g.placed) || g.placed.length > 24 ||
+         !g.placed.every(function (pl) {
+           return pl && typeof pl === "object" &&
+             typeof pl.id === "string" && pl.id.length <= 40 &&
+             (pl.u === undefined ||
+               (typeof pl.u === "number" && isFinite(pl.u))) &&
+             (pl.v === undefined ||
+               (typeof pl.v === "number" && isFinite(pl.v)));
+         }))) return false;
+    if (g.plots !== undefined &&
+        (!Array.isArray(g.plots) || g.plots.length > 3 ||
+         !g.plots.every(function (pl) {
+           return pl === null || (pl && typeof pl === "object" &&
+             typeof pl.plantedAt === "number" && isFinite(pl.plantedAt) &&
+             (pl.wateredAt === undefined ||
+               (typeof pl.wateredAt === "number" &&
+                isFinite(pl.wateredAt))));
+         }))) return false;
+  }
+  if (nest.hung !== undefined && nest.hung !== null) {
+    var h = nest.hung;
+    if (typeof h !== "object" || Array.isArray(h) ||
+        (h.kind !== undefined &&
+          (typeof h.kind !== "string" || h.kind.length > 16)) ||
+        (h.place !== undefined &&
+          (typeof h.place !== "string" || h.place.length > 80)) ||
+        (h.zone !== undefined &&
+          (typeof h.zone !== "string" || h.zone.length > 24)) ||
+        (h.chicks !== undefined &&
+          (!Array.isArray(h.chicks) || h.chicks.length > 12)))
+      return false;
   }
   return true;
 }
@@ -582,9 +644,13 @@ function basicNetMessageOk(msg) {
         typeof msg.x !== "number" || !isFinite(msg.x) ||
         typeof msg.y !== "number" || !isFinite(msg.y)) return false;
     if (msg.t === "presence") {
+      /* Un nido que no encaja (demasiado grande o raro) no debe
+         hacer invisible a su pollito: se acepta la presencia y
+         se descarta solo el nido, que se verá clásico. Lo mismo
+         con las mascotas de casa. */
       if (msg.nest !== undefined && msg.nest !== null &&
-          !validNestPayload(msg.nest)) return false;
-      if (!validHomePetsPayload(msg.homePets)) return false;
+          !validNestPayload(msg.nest)) msg.nest = null;
+      if (!validHomePetsPayload(msg.homePets)) msg.homePets = [];
       if (msg.nestPrivate !== undefined &&
           typeof msg.nestPrivate !== "boolean") return false;
     }
@@ -1002,7 +1068,12 @@ function connectNet() {
   });
   client.on("message", function (topic, payload) {
     if (gen !== netGen || (topic !== TOPIC && topic !== LEGACY_TOPIC)) return;
-    if (!payload || payload.length > 12000) return;
+    /* Techo de bytes: una presencia legítima con el nido al
+       máximo (MAX_NEST_PLACED muebles, jardín, mascotas, perfil,
+       clave y firma) ronda 9 KB en claro, unos 12 KB cifrada en
+       base64. 24 KB deja margen sin abrir la puerta a inundar:
+       el ritmo por pollito sigue acotado en processNetMessage. */
+    if (!payload || payload.length > 24000) return;
     decryptPayload(payload.toString(), topic).then(handleNetMessage).catch(function () {});
   });
   client.on("error", function () {
@@ -1053,9 +1124,14 @@ function disconnectNet() {
 }
 
 /* Latido de presencia + expiración de remotos */
+var presenceBeat = 0;
 setInterval(function () {
   if (!entered) return;
-  if (netOnline) netSendPresence();
+  /* Latido alterno: una presencia completa y una ligera en el
+     canal nuevo (el heredado siempre completa). Lo que cambia
+     de verdad llama a netSendPresence() sin ligero y viaja
+     completo al momento; el latido solo mantiene la presencia. */
+  if (netOnline) netSendPresence(++presenceBeat % 2 === 0);
   var now = Date.now();
   Object.keys(actors).forEach(function (id) {
     var a = actors[id];

@@ -9,7 +9,7 @@
   .world-chip{
     position:absolute;z-index:61;border:3px solid var(--blue-d);
     background:linear-gradient(#ffffff,#dcefff);color:var(--blue-d);border-radius:999px;
-    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px;padding:6px 14px;min-height:42px;
+    font-family:"Fredoka",sans-serif;font-weight:800;font-size:14.5px;padding:6px 14px;min-height:44px;
     box-shadow:0 3px 0 var(--blue-d),inset 0 2px 0 #fff;white-space:nowrap;
   }
   .world-chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--blue-d)}

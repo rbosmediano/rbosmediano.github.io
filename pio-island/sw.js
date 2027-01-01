@@ -1,4 +1,4 @@
-/* Pio Island — service worker (v3.2.7)
+/* Pio Island — service worker (v3.2.8)
    Archivo real que debe subirse a GitHub Pages JUNTO a index.html
    (en la misma carpeta pio-island/), porque un service worker solo
    puede controlar su propia carpeta y las de debajo: si estuviera
@@ -20,12 +20,10 @@
    - Todo lo demás (fuentes, MQTT, Phaser…): directo a la red. */
 "use strict";
 
-var CACHE = "pio-island-v3.2.7";
+var CACHE = "pio-island-v3.2.8";
 var PRECACHE = [
   "./assets/manifest.webmanifest",
-  "./assets/icon-192.png",
-  "./assets/icon-512.png",
-  "./assets/icon-maskable-512.png"
+  "./assets/icon.svg"
 ];
 
 self.addEventListener("install", function (event) {

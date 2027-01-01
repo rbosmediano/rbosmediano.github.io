@@ -861,41 +861,110 @@ $("#chatbar").addEventListener("submit", function (e) {
   input.blur();
 });
 
+/* Teclado para caminar: WASD y flechas. Se lee e.code (la tecla
+   física) antes que e.key, así que mayúsculas, acentos o la
+   distribución del teclado no cambian qué tecla mueve. */
 var KEYMAP = {
   ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down",
-  a: "left", d: "right", w: "up", s: "down", A: "left", D: "right", W: "up", S: "down"
+  KeyA: "left", KeyD: "right", KeyW: "up", KeyS: "down",
+  a: "left", d: "right", w: "up", s: "down"
 };
+function keyDir(e) {
+  if (!e) return null;
+  if (e.code && KEYMAP[e.code]) return KEYMAP[e.code];
+  var k = typeof e.key === "string" ? e.key.toLowerCase() : "";
+  return KEYMAP[e.key] || KEYMAP[k] || null;
+}
+function clearWalkKeys() {
+  keys.left = keys.right = keys.up = keys.down = false;
+}
+/* Al perder el foco o esconder la pestaña no llega el keyup:
+   sin este reset el pollito se quedaba andando solo. Tambien
+   suelta las teclas de los minijuegos. */
+function resetAllKeys() {
+  clearWalkKeys();
+  if (typeof catchGame !== "undefined" && catchGame.keys)
+    catchGame.keys.left = catchGame.keys.right = false;
+  if (typeof sled !== "undefined" && sled.keys)
+    sled.keys.left = sled.keys.right = false;
+  if (typeof skyGame !== "undefined" && skyGame.keys)
+    skyGame.keys.left = skyGame.keys.right = false;
+  if (typeof carGame !== "undefined" && carGame.keys)
+    carGame.keys.gas = carGame.keys.brake = carGame.keys.jump = false;
+  ["#carJumpBtn", "#carGasBtn", "#carBrakeBtn",
+   "#skyLeftBtn", "#skyRightBtn"].forEach(function (sel) {
+    var b = $(sel);
+    if (b) b.classList.remove("pressed");
+  });
+}
+window.addEventListener("blur", resetAllKeys);
+window.addEventListener("pagehide", resetAllKeys);
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) resetAllKeys();
+});
+/* Ventanas que, abiertas de verdad, se quedan el teclado. La
+   lista es de ids y se comprueba que la ventana se ve: un .show
+   olvidado dentro del teléfono cerrado o en un contenedor
+   oculto no debe bloquear el caminar para siempre. */
+var KEYBOARD_PANELS = ["#games", "#shop", "#profile", "#help", "#stamps",
+  "#petShop", "#petAccShop", "#nestShop", "#friends", "#postcardsApp",
+  "#nestsApp", "#missionsApp", "#bestiaryApp", "#eventsApp",
+  "#settingsApp", "#topMenu", "#career", "#postcard", "#petCare",
+  "#news", "#cafeMenu", "#libraryBook", "#islandMap", "#playerCard",
+  "#agency", "#garden", "#gardenInventory", "#nestInventory",
+  "#memories", "#boatOffers", "#careerHelp", "#levelUp"];
+function keyboardPanelOpen() {
+  for (var i = 0; i < KEYBOARD_PANELS.length; i++) {
+    var el = $(KEYBOARD_PANELS[i]);
+    if (el && el.classList.contains("show") &&
+        el.getClientRects && el.getClientRects().length > 0)
+      return true;
+  }
+  return false;
+}
+/* Escribiendo en un campo visible, el teclado es para el campo.
+   Si el foco quedó en un campo ya oculto (el nombre tras entrar,
+   el chat tras enviar), se suelta el foco y se camina: ese foco
+   fantasma bloqueaba WASD sin que se viera por qué. */
+function typingInVisibleField() {
+  var el = document.activeElement;
+  if (!el) return false;
+  var tag = el.tagName;
+  var editable = tag === "INPUT" || tag === "TEXTAREA" ||
+    tag === "SELECT" || el.isContentEditable === true;
+  if (!editable) return false;
+  if (el.getClientRects && el.getClientRects().length > 0) return true;
+  if (el.blur) el.blur();
+  return false;
+}
 document.addEventListener("keydown", function (e) {
   if (!entered) return;
-  var tag = (document.activeElement || {}).tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (typingInVisibleField()) return;
+  /* Atajos del navegador (Ctrl/Cmd/Alt + tecla) no caminan */
+  if (e.ctrlKey || e.metaKey || e.altKey) { clearWalkKeys(); return; }
+  var dir = keyDir(e);
   /* Editando, flechas y WASD no mueven a tu pollito */
-  if (typeof sceneEditorOpen !== "undefined" && sceneEditorOpen &&
-      KEYMAP[e.key]) {
-    keys.left = keys.right = keys.up = keys.down = false;
+  if (typeof sceneEditorOpen !== "undefined" && sceneEditorOpen && dir) {
+    clearWalkKeys();
     e.preventDefault();
     return;
   }
   /* Con un minijuego abierto, el teclado es para el minijuego */
   if (mgOpen) {
+    clearWalkKeys();
     if ((mgOpen === "catch" || mgOpen === "sled") &&
-        (e.key === "ArrowLeft" || e.key === "ArrowRight" ||
-         e.key === "a" || e.key === "A" || e.key === "d" || e.key === "D")) {
+        (dir === "left" || dir === "right")) {
       var mgKeys = mgOpen === "sled" ? sled.keys : catchGame.keys;
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A")
-        mgKeys.left = true;
-      else mgKeys.right = true;
+      mgKeys[dir] = true;
       e.preventDefault();
       return;
     }
-    if (mgOpen === "car" &&
-        ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown",
-         "a", "A", "d", "D", "w", "W", "s", "S"].indexOf(e.key) >= 0) {
-      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+    if (mgOpen === "car" && dir) {
+      if (dir === "up") {
         carGame.keys.jump = true;
         $("#carJumpBtn").classList.add("pressed");
         if (!e.repeat) carJump();
-      } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+      } else if (dir === "right") {
         carGame.keys.gas = true;
         $("#carGasBtn").classList.add("pressed");
       } else {
@@ -905,27 +974,18 @@ document.addEventListener("keydown", function (e) {
       e.preventDefault();
       return;
     }
-    if (mgOpen === "sky" &&
-        ["ArrowLeft", "ArrowRight", "a", "A", "d", "D"].indexOf(e.key) >= 0) {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
-        skyGame.keys.left = true;
-        $("#skyLeftBtn").classList.add("pressed");
-      } else {
-        skyGame.keys.right = true;
-        $("#skyRightBtn").classList.add("pressed");
-      }
+    if (mgOpen === "sky" && (dir === "left" || dir === "right")) {
+      skyGame.keys[dir] = true;
+      $(dir === "left" ? "#skyLeftBtn" : "#skyRightBtn")
+        .classList.add("pressed");
       e.preventDefault();
       return;
     }
-    if (mgOpen === "dance") {
-      var danceDir = { ArrowLeft: 0, ArrowUp: 1, ArrowDown: 2,
-        ArrowRight: 3, a: 0, w: 1, s: 2, d: 3,
-        A: 0, W: 1, S: 2, D: 3 }[e.key];
-      if (danceDir !== undefined) {
-        e.preventDefault();
-        if (!e.repeat) dancePress(danceDir);
-        return;
-      }
+    if (mgOpen === "dance" && dir) {
+      var danceDir = { left: 0, up: 1, down: 2, right: 3 }[dir];
+      e.preventDefault();
+      if (!e.repeat) dancePress(danceDir);
+      return;
     }
     if (mgOpen === "muffin" && ["1", "2", "3", "4"].indexOf(e.key) >= 0) {
       e.preventDefault();
@@ -942,48 +1002,32 @@ document.addEventListener("keydown", function (e) {
     }
     return;
   }
-  if ($("#games").classList.contains("show") || $("#shop").classList.contains("show") ||
-      $("#profile").classList.contains("show") || $("#help").classList.contains("show") ||
-      $("#stamps").classList.contains("show") || $("#petShop").classList.contains("show") ||
-      $("#petAccShop").classList.contains("show") ||
-      $("#nestShop").classList.contains("show") || $("#friends").classList.contains("show") ||
-      $("#postcardsApp").classList.contains("show") || $("#nestsApp").classList.contains("show") ||
-      $("#missionsApp").classList.contains("show") || $("#bestiaryApp").classList.contains("show") ||
-      $("#eventsApp").classList.contains("show") || $("#settingsApp").classList.contains("show") ||
-      $("#topMenu").classList.contains("show") ||
-      $("#career").classList.contains("show") ||
-      $("#postcard").classList.contains("show") || $("#petCare").classList.contains("show") ||
-      $("#news").classList.contains("show") ||
-      $("#cafeMenu").classList.contains("show") ||
-      $("#libraryBook").classList.contains("show") ||
-      $("#islandMap").classList.contains("show") ||
-      $("#playerCard").classList.contains("show")) return;
-  var dir = KEYMAP[e.key];
+  if (keyboardPanelOpen()) { clearWalkKeys(); return; }
   if (dir) {
     if (!snowballMode) keys[dir] = true;
     e.preventDefault();
   }
 });
 document.addEventListener("keyup", function (e) {
-  var dir = KEYMAP[e.key];
+  var dir = keyDir(e);
   if (dir) keys[dir] = false;
-  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+  if (dir === "left") {
     catchGame.keys.left = false; sled.keys.left = false;
-  }
-  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
-    catchGame.keys.right = false; sled.keys.right = false;
-  }
-  if (["ArrowLeft", "ArrowDown", "a", "A", "s", "S"].indexOf(e.key) >= 0) {
     carGame.keys.brake = false;
     $("#carBrakeBtn").classList.remove("pressed");
     skyGame.keys.left = false;
     $("#skyLeftBtn").classList.remove("pressed");
   }
-  if (["ArrowUp", "w", "W"].indexOf(e.key) >= 0) {
+  if (dir === "down") {
+    carGame.keys.brake = false;
+    $("#carBrakeBtn").classList.remove("pressed");
+  }
+  if (dir === "up") {
     carGame.keys.jump = false;
     $("#carJumpBtn").classList.remove("pressed");
   }
-  if (["ArrowRight", "d", "D"].indexOf(e.key) >= 0) {
+  if (dir === "right") {
+    catchGame.keys.right = false; sled.keys.right = false;
     carGame.keys.gas = false;
     $("#carGasBtn").classList.remove("pressed");
     skyGame.keys.right = false;

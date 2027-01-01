@@ -961,10 +961,10 @@ function updateNestPostBtn() {
   }
   if (nestHostId) {
     btn.style.display = "";
-    btn.textContent = "💌 Dejar una postal en este nido";
+    btn.textContent = "Dejar una postal en este nido";
   } else if (unreadPostcards() > 0) {
     btn.style.display = "";
-    btn.textContent = "💌 Tienes " + unreadPostcards() +
+    btn.textContent = "Tienes " + unreadPostcards() +
       (unreadPostcards() === 1 ? " postal nueva" : " postales nuevas");
   } else btn.style.display = "none";
   updateNestRateBox();
@@ -1041,7 +1041,7 @@ function renderFriends() {
         (online.nest || online.nestPrivate)) {
       var visit = document.createElement("button");
       visit.type = "button"; visit.className = "wardrobe-btn";
-      visit.textContent = "🏠 Visitar su nido";
+      visit.textContent = "Visitar su nido";
       visit.addEventListener("click", function () {
         closeFriends();
         visitRemoteNest(online);
@@ -1051,7 +1051,7 @@ function renderFriends() {
     if (online) {
       var post = document.createElement("button");
       post.type = "button"; post.className = "wardrobe-btn";
-      post.textContent = "💌 Postal";
+      post.textContent = "Postal";
       post.addEventListener("click", function () {
         closeFriends(true);
         openPostcardComposer(online, false);
