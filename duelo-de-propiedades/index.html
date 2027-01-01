@@ -109,7 +109,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .home-btn:disabled b{color:rgba(255,255,255,.6)}
 .home-btn:disabled small{color:rgba(255,255,255,.55)}
 .home .howto{margin-top:8px;background:none;border:0;color:#fff;font-weight:800;font-size:15.5px;
-  text-decoration:underline;text-underline-offset:4px;padding:10px 14px}
+  text-decoration:underline;text-underline-offset:4px;padding:10px 14px;min-height:44px}
 /* Cabecera del menú: perfil a la izquierda y, a la derecha, los
    interruptores de sonidos y animaciones y la versión, siempre en
    UNA sola fila, también en móvil (allí los interruptores van solo
@@ -153,10 +153,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{
    ancho el nombre aún conserva unos 74px antes de truncarse. */
 @media(max-width:720px){
   .homehead{gap:6px;padding:6px;border-radius:20px}
-  .profilebtn{padding:4px 10px 4px 4px;font-size:14.5px;min-height:42px;gap:7px}
+  .profilebtn{padding:4px 10px 4px 4px;font-size:14.5px;min-height:44px;gap:7px}
   .profilebtn .pavatar{width:28px;height:28px;font-size:14px}
   .profilebtn .pname{max-width:120px}
-  .homehead .animtoggle{width:60px;min-height:42px;justify-content:center;
+  .homehead .animtoggle{width:60px;min-height:44px;justify-content:center;
     padding:4px;gap:4px}
   .homehead .animtoggle .full,.homehead .animtoggle .short,
   .homehead .animtoggle .state{display:none}
@@ -168,7 +168,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   .homehead .animtoggle[aria-checked="true"] .track::after{left:12px}
   .homehead .animtoggle[aria-checked="false"]{color:rgba(255,255,255,.72)}
   .homehead .animtoggle[aria-checked="false"] .ticon{opacity:.6}
-  .homehead .versionbtn{padding:6px 9px;font-size:12.5px;min-height:42px}
+  .homehead .versionbtn{padding:6px 9px;font-size:12.5px;min-height:44px}
   .homehead .versionbtn .novel{display:none}
 }
 /* Panel «Mi perfil»: avatar, nombre, color y estadísticas locales. */
@@ -307,7 +307,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .topbar .spacer{flex:1}
 .ghostbtn{background:rgba(3,32,24,.52);color:#fff;border:1.5px solid rgba(255,255,255,.42);
   border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;white-space:nowrap;flex:none;
-  min-height:42px;transition:background .15s ease}
+  min-height:44px;transition:background .15s ease}
 .ghostbtn:active{background:rgba(255,255,255,.3)}
 @media(max-width:900px){ .brand h1{display:none} }
 @media(max-width:560px){ .ghostbtn{padding:7px 10px;font-size:12.5px} }
@@ -332,6 +332,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .pips i{width:26px;height:8px;border-radius:99px;background:rgba(92,61,0,.22);display:block;transition:background .25s ease}
 .pips i.on{background:var(--accent)}
 .pips span{font-size:11.5px;font-weight:900;margin-left:3px;white-space:nowrap}
+.pips .timerlabel{margin-left:auto;color:#7a2408;font-size:12px}
+.pips .timerlabel:empty{display:none}
+.pips .timerlabel.urgent{color:#8f1408}
+.deadline{margin:0 0 12px;padding:9px 12px;border-radius:12px;background:#fdf0d3;
+  color:#6b4700;font-weight:800;font-size:13.5px;line-height:1.4;text-align:left}
+@media (prefers-color-scheme: dark){ .deadline{background:#3a2c14;color:#f3d9a8} }
+/* Tirar para actualizar: solo menú y sala de espera (ver JS). */
+.pullrefresh{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);
+  z-index:85;transform:translate(-50%,-70px);opacity:0;pointer-events:none;
+  background:#10231c;color:#fff;border:1px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:9px 16px;font-weight:850;font-size:13.5px;
+  box-shadow:var(--shadow);white-space:nowrap}
+.pullrefresh.show{opacity:1}
 .endbtn{flex:none;background:#c2411c;color:#fff;border:0;
   border-radius:15px;padding:11px 14px;font-family:var(--display);font-size:16px;font-weight:800;
   line-height:1.12;box-shadow:0 6px 15px rgba(120,40,10,.4);
@@ -500,7 +513,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .minicard.justplayed{outline:3px solid var(--accent);outline-offset:-1px;z-index:6;
   transform:translateY(-2px);box-shadow:0 8px 16px rgba(2,32,24,.45),0 0 0 4px rgba(228,87,46,.35)}
 .detailcardwrap{display:flex;flex-direction:column;align-items:stretch;gap:6px}
-.movewildbtn{border:0;border-radius:12px;padding:9px 10px;min-height:42px;
+.movewildbtn{border:0;border-radius:12px;padding:9px 10px;min-height:44px;
   background:#c2411c;color:#fff;
   font-family:var(--display);font-size:14.5px;font-weight:800;
   box-shadow:0 5px 13px rgba(140,50,15,.35)}
@@ -537,6 +550,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   .you .bankcards{display:none}
 }
 @media(max-width:430px){
+  .guide.has-timer{height:auto;min-height:72px}
+  .guide.has-timer .msg #guideSub{display:-webkit-box;font-size:11.5px}
   .actionbar .why{font-size:13px;padding:8px 11px}
   .actionbar .abtn{font-size:15px;padding:11px 8px;min-height:48px}
   .home-btn{gap:11px;padding:10px 13px}
@@ -697,7 +712,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 }
 
 /* Hand */
-.handlabel{flex:none;display:flex;align-items:center;gap:8px;margin:1px 2px 0;color:#fff;min-height:36px}
+.handlabel{flex:none;display:flex;align-items:center;gap:8px;margin:1px 2px 0;color:#fff;min-height:44px}
 .handlabel>b{font-family:var(--display);font-size:17.5px;text-shadow:0 2px 5px rgba(0,0,0,.35);flex:none}
 .handlabel #handHint{font-size:12.5px;font-weight:700;opacity:.92;min-width:0;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -708,7 +723,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 .pilechip{display:inline-flex;align-items:center;gap:5px;background:rgba(3,32,24,.52);
   border:1.5px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;
   padding:6px 11px;font-size:12.5px;font-weight:800;line-height:1;white-space:nowrap;
-  min-height:34px}
+  min-height:44px}
 .pilechip b{font-family:var(--display);font-size:15px}
 .pilechip .chipicon{display:inline-flex}
 .pilechip .chipicon svg{width:15px;height:15px}
@@ -812,6 +827,7 @@ button.pilechip:active{background:rgba(255,255,255,.3)}
 .pcard.longdesc .cname{font-size:1em}
 .pcard.longdesc .cdesc{font-size:.72em;line-height:1.18;margin-top:.2em}
 .pcard.longname .scene{height:1.45em;margin-bottom:.4em}
+.pcard.wild .scene svg{background:rgba(16,22,19,.55);border-radius:50%;padding:.18em}
 /* Alquileres en rejilla fija de 2 columnas: como mucho 2 filas y ninguna
    depende de cómo envuelva el texto, así la última fila nunca se recorta. */
 .pcard .rents{margin-top:auto;padding-top:.32em;font-size:.74em;font-weight:850;color:#33413a;
@@ -906,7 +922,7 @@ button.pcard{cursor:pointer}
    es corto, la hoja vuelve a su sitio. En decisiones obligatorias
    (pagar, bloquear, descartar, recolocar un comodín huérfano) la
    hoja lleva .no-drag: sin rayita y sin cierre por arrastre. */
-.sheet-handle{display:block;width:140px;height:28px;margin:-9px auto 5px;flex:none;
+.sheet-handle{display:block;width:160px;height:36px;margin:-13px auto 1px;flex:none;
   position:relative;touch-action:none;cursor:grab}
 .sheet-handle::before{content:"";position:absolute;left:50%;top:50%;width:46px;height:5px;
   border-radius:99px;background:var(--line);transform:translate(-50%,-50%)}
@@ -1002,6 +1018,12 @@ button.pcard{cursor:pointer}
   border-radius:12px;padding:8px 0;width:74px;font-family:var(--display);font-size:14.5px;
   font-weight:800;min-height:46px}
 .speedseg button.on{border-color:var(--gold);background:var(--gold);color:var(--goldink)}
+@media(max-width:560px){
+  .speedrow{flex-wrap:wrap}
+  .speedrow .lab{flex:1 1 100%}
+  .speedseg{flex:1}
+  .speedseg button{flex:1;width:auto;min-height:46px}
+}
 /* Lista de salas públicas (tablón) */
 .pubstatus{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;font-size:13.5px;
   color:var(--muted);margin:0 0 10px;min-height:22px}
@@ -1009,7 +1031,7 @@ button.pcard{cursor:pointer}
 .pubstatus .dot.on{background:#1d9e62;box-shadow:0 0 0 3px rgba(29,158,98,.22)}
 .pubstatus .dot.off{background:#c93a2e}
 .pubretry{background:var(--chip);color:var(--ink);border:2px solid var(--line);border-radius:999px;
-  padding:5px 14px;font-weight:900;font-size:13px;min-height:36px}
+  padding:5px 14px;font-weight:900;font-size:13px;min-height:44px}
 .publist{display:flex;flex-direction:column;gap:8px;max-height:44dvh;overflow-y:auto;text-align:left}
 .pubrow{display:flex;align-items:center;gap:11px;background:var(--chip);border-radius:15px;padding:10px 12px}
 .pubrow .avatar{color:#fff;font-weight:900;font-size:15px}
@@ -1028,7 +1050,7 @@ button.pcard{cursor:pointer}
   transition:transform .12s ease,opacity .2s ease}
 .bigbtn:active{transform:translateY(1px) scale(.99)}
 .bigbtn:disabled{background:var(--chip);color:var(--muted);box-shadow:none}
-.linkbtn{display:block;width:100%;background:none;border:0;color:var(--muted);font-weight:800;font-size:15px;padding:12px}
+.linkbtn{display:block;width:100%;background:none;border:0;color:var(--muted);font-weight:800;font-size:15px;padding:12px;min-height:44px}
 .helpbody{font-size:15.5px;line-height:1.45;font-weight:600}
 .helpbody h3{font-family:var(--display);font-size:19px;margin:18px 0 6px}
 .helpbody h3:first-child{margin-top:2px}
@@ -1085,6 +1107,8 @@ button.pcard{cursor:pointer}
   .guide{height:52px;padding:6px 10px 6px 13px;border-radius:14px}
   .guidecard .pcard{--cw:32px}
   .guide .msg b{font-size:15.5px}.guide .msg #guideSub{display:none}
+  .guide.has-timer{height:auto;min-height:52px}
+  .guide.has-timer .msg #guideSub{display:-webkit-box;font-size:11px}
   .pips{margin-top:3px}.endbtn{min-height:42px;padding:7px 13px;font-size:15px}
   .opps{height:78px}
   #gameView:has(#opps[data-n="3"]) .opps{height:88px}
@@ -1152,9 +1176,9 @@ button.pcard{cursor:pointer}
 }
 @media(max-width:640px) and (min-height:521px){
   #gameView{gap:5px}
-  .topbar{min-height:34px}
-  .ghostbtn{min-height:34px;padding:5px 9px}
-  .topbar .animtoggle{min-height:34px;padding:4px 7px}
+  .topbar{min-height:44px}
+  .ghostbtn{min-height:44px;padding:5px 9px}
+  .topbar .animtoggle{min-height:44px;padding:4px 7px}
   .guide{height:60px;padding:6px 10px 6px 13px;border-radius:15px}
   .guide .msg b{font-size:15.5px}
   .pips{margin-top:3px}
@@ -1284,7 +1308,7 @@ button.pcard{cursor:pointer}
 @keyframes guidePop{0%{transform:scale(.6) rotate(-6deg)}100%{transform:scale(1) rotate(0)}}
 .minicard.justplayed{animation:justPlayedPop .5s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes justPlayedPop{0%{transform:translateY(-7px) scale(1.1)}100%{transform:translateY(-2px) scale(1)}}
-.topbar .animtoggle{padding:5px 10px 5px 12px;font-size:12.5px;min-height:42px}
+.topbar .animtoggle{padding:5px 10px 5px 12px;font-size:12.5px;min-height:44px}
 .topbar .animtoggle .track{width:36px;height:21px}
 .topbar .animtoggle .track::after{width:15px;height:15px}
 .topbar .animtoggle[aria-checked="true"] .track::after{left:18px}
@@ -1346,6 +1370,7 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
 <body>
 <div class="app">
   <div id="connBanner" role="status" hidden></div>
+  <div class="pullrefresh" id="pullRefresh" aria-hidden="true">Tira para actualizar</div>
 
   <!-- ============ HOME ============ -->
   <section class="home" id="homeView">
@@ -1399,6 +1424,10 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
         <span class="ic" data-icon="key"></span>
         <span><b id="resumeTitle">Volver a tu partida</b><small id="resumeSub">Recupera tu sitio con el mismo código de sala</small></span>
       </button>
+      <button type="button" class="home-btn" id="btnResumeAlt" hidden>
+        <span class="ic" data-icon="cards"></span>
+        <span><b id="resumeAltTitle">Volver a tu partida</b><small id="resumeAltSub"></small></span>
+      </button>
       <button type="button" class="home-btn primary" id="btnBots">
         <span class="ic" data-icon="cards"></span>
         <span><b>Jugar contra bots</b><small>Partida rápida de 2 a 5 jugadores, sin conexión</small></span>
@@ -1449,7 +1478,7 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
           <span class="state">Encendidos</span>
         </button>
       </div>
-      <p class="note">Si quedan huecos libres al empezar, los ocupan bots. Si se te cierra la página sin querer, vuelve a abrir el juego y pulsa «Volver a tu partida»: recuperarás tu sitio con el mismo código. El anfitrión debe mantener el juego abierto: si se va del todo, la partida termina.</p>
+      <p class="note">Si quedan huecos libres al empezar, los ocupan bots. Si se te cierra la página sin querer, vuelve a abrir el juego y pulsa «Volver a tu partida»: recuperarás tu sitio con el mismo código. El anfitrión debe mantener el juego abierto: si se va del todo, la partida termina. En partida nadie congela el juego: 60 segundos sin jugar y pasa el turno; 30 segundos para responder y, si no, se elige la opción segura.</p>
     </div>
   </section>
 
@@ -1479,11 +1508,13 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
       <button class="ghostbtn" id="newBtn" type="button">Salir</button>
     </div>
 
-    <div class="guide" role="status">
+    <div class="guide" id="guideBar">
       <div class="guidecard" id="guideCard" hidden aria-hidden="true"></div>
       <div class="msg">
-        <b id="guideTitle">Preparando partida…</b>
-        <span id="guideSub"></span>
+        <div role="status">
+          <b id="guideTitle">Preparando partida…</b>
+          <span id="guideSub"></span>
+        </div>
         <div class="pips" id="pips"></div>
       </div>
       <button class="endbtn" id="endBtn" type="button" disabled>Terminar<br>turno</button>
@@ -1527,8 +1558,15 @@ html.no-anim .confetti,html.no-anim .fly-clone{display:none !important}
    alimenta la cabecera del menú y el panel «Novedades». Al publicar
    una versión nueva, añade su entrada al principio de CHANGELOG con
    su fecha y 2-5 frases breves pensadas para jugadores. */
-const GAME_VERSION = "0.11.0";
+const GAME_VERSION = "0.12.0";
 const CHANGELOG = [
+  {version:"0.12.0", date:"1 ene 2027", items:[
+    "Nadie congela la partida: si en tu turno pasan 60 segundos sin jugar, el turno pasa; para pagar, bloquear o descartar tienes 30 segundos y, si no respondes, se elige la opción segura. La guía enseña a quién se espera, cuánto queda y qué pasará. La cadena de ¡Ni hablar! dura como mucho 45 segundos en total.",
+    "Nueva velocidad Rápida para los bots. Con 5 jugadores el ritmo por defecto es Normal si no eliges otro, para no esperar tanto entre turno y turno.",
+    "Quién empieza ya no es siempre el mismo asiento: la primera partida empieza al azar y en la revancha empieza el siguiente jugador.",
+    "Contra bots, tu partida se guarda en este dispositivo: si recargas o se te cierra la página, puedes volver a ella desde el menú.",
+    "Cada bot tiene su carácter (prudente, agresivo, coleccionista o banquero) y bloquea según lo que esté en juego, no solo por el importe. Las bandas claras de las cartas se leen mejor y en el menú y la sala de espera puedes tirar hacia abajo para actualizar sin perder tu partida."
+  ]},
   {version:"0.11.0", date:"26 dic 2026", items:[
     "El menú ya no son tarjetas blancas sobre el tapete: jugar contra bots manda en grande y el resto de opciones van en filas sobre el tapete, con la cabecera sin cristal.",
     "Tu mesa y las de tus rivales ahora son zonas del tapete, con su línea discontinua, en vez de paneles blancos de panel de control.",
@@ -1644,6 +1682,20 @@ const ICONS = {
   check:'<path d="M4.5 12.5 9.5 17.5 19.5 6.5"/>'
 
 };
+/* Texto sobre color: blanco solo si llega a 4,5:1; sobre bandas
+   claras (Sol, Mercado, Rosa, Brisa, Servicios, Fiesta…) va tinta
+   casi negra, que sí llega. Se calcula, no se adivina por nombre. */
+function contrastTextOn(hex){
+  const m = /^#([0-9a-f]{6})$/i.exec(safeText(hex));
+  if(!m) return "#ffffff";
+  const n = parseInt(m[1], 16);
+  const lin = v=>{ v/=255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); };
+  const lum = 0.2126*lin(n>>16&255) + 0.7152*lin(n>>8&255) + 0.0722*lin(n&255);
+  const withWhite = 1.05/(lum+0.05);
+  const darkLum = 0.006; // #101613 aprox.
+  const withDark = (lum+0.05)/(darkLum+0.05);
+  return withWhite>=4.5 && withWhite>=withDark ? "#ffffff" : "#101613";
+}
 function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.star)+'</svg>';}
 /* Avatares prediseñados: 12 dibujos propios en silueta blanca (SVG
    relleno, con los detalles recortados por fill-rule) que se combinan
@@ -1681,12 +1733,25 @@ function avatarFaceHTML(avatarId, initial){
   const glyph = avatarGlyphSVG(avatarId);
   return glyph || esc(initial || "?");
 }
+/* Cada bot tiene un carácter ligero y visible: cambia umbrales y
+   preferencias, no las reglas ni la información que ve. */
 const BOT_DEFS = [
-  {name:"Luna",  color:"#7b4fd0", avatar:"luna"},
-  {name:"Marco", color:"#e07b24", avatar:"estrella"},
-  {name:"Vera",  color:"#00838f", avatar:"arbol"},
-  {name:"Hugo",  color:"#c93a2e", avatar:"rayo"}
+  {name:"Luna",  color:"#7b4fd0", avatar:"luna",     trait:"prudente"},
+  {name:"Marco", color:"#e07b24", avatar:"estrella", trait:"agresivo"},
+  {name:"Vera",  color:"#00838f", avatar:"arbol",    trait:"coleccionista"},
+  {name:"Hugo",  color:"#c93a2e", avatar:"rayo",     trait:"banquero"}
 ];
+const BOT_TRAITS = ["prudente","agresivo","coleccionista","banquero"];
+function sanitizeTrait(value){
+  return BOT_TRAITS.indexOf(value)>=0 ? value : "";
+}
+function traitOf(p){
+  if(!p || !p.isBot) return "";
+  const own = sanitizeTrait(p.trait);
+  if(own) return own;
+  const def = BOT_DEFS.find(b=>b.name===pname(p));
+  return def ? def.trait : BOT_TRAITS[(Number(p.id)||0) % BOT_TRAITS.length];
+}
 const HUMAN_COLORS = ["#e4572e","#274b8f","#1d7a4f","#c2185b","#7b4fd0"];
 
 /* ================= Estado ================= */
@@ -1708,6 +1773,20 @@ let guestBusy = false;       // invitado: el anfitrión está resolviendo algo
 let turnNotice = {id:0, text:""};  // aviso de fin de turno automático (viaja a invitados)
 let lastNoticeId = 0;
 let lastPlay = null;  // última carta jugada por un bot {playerId,uid,label,card}: guía + resaltado
+/* Plazos para que nadie congele la partida. El anfitrión (o el modo
+   contra bots) manda: turno humano sin jugar 60 s y pasa el turno;
+   respuesta (pagar/bloquear/descartar/comodín huérfano) 30 s y se
+   aplica la opción segura; la cadena de ¡Ni hablar! suma como mucho
+   45 s entre todos sus eslabones. waitState es lo que la guía cuenta
+   atrás; viaja a los invitados como milisegundos restantes. */
+const TURN_LIMIT_MS = 60000;
+const RESPONSE_LIMIT_MS = 30000;
+const BLOCK_CHAIN_LIMIT_MS = 45000;
+let waitState = null; // {playerId,kind,endsAt,totalEndsAt,consequence}
+let waitTimer = null;
+let turnExpiredPending = false;
+let starterSeat = 0;      // quién empezó esta partida
+let lastStarterSeat = -1; // para rotar en la siguiente/revancha
 
 const $ = id => document.getElementById(id);
 /* Animaciones: DESACTIVADAS por defecto. Solo se activan si Robert lo
@@ -1892,24 +1971,47 @@ const sleep = ms => new Promise(r =>
   setTimeout(r, animationsOn ? ms : Math.min(ms, 20)));
 /* Ritmo de los bots: pausa REAL entre jugada y jugada para poder ver
    qué carta tiran, también con las animaciones desactivadas (no usa
-   sleep(), que sin animaciones se acorta a un instante). Lenta por
-   defecto; el ajuste se recuerda en este dispositivo y, en
-   multijugador, manda el del anfitrión, que es quien mueve los bots. */
+   sleep(), que sin animaciones se acorta a un instante). Tres ritmos:
+   Lenta, Normal y Rápida. Si nunca has elegido, el defecto es Lenta
+   hasta 4 jugadores y Normal con 5 (con 4 bots, Lenta dejaba unos
+   24 s de espera antes de volver a ti); en cuanto eliges una, esa
+   manda siempre y se recuerda en este dispositivo. En multijugador
+   manda el ajuste del anfitrión, que es quien mueve los bots. */
 const BOT_SPEED_KEY = "duelo-propiedades-velocidad-bots";
 let botSpeed = "lenta";
-try{ if(localStorage.getItem(BOT_SPEED_KEY)==="normal") botSpeed = "normal"; }catch(e){}
-function setBotSpeed(speed){
-  botSpeed = speed==="normal" ? "normal" : "lenta";
-  try{ localStorage.setItem(BOT_SPEED_KEY, botSpeed); }catch(e){}
-  document.querySelectorAll("[data-botspeed]").forEach(b=>
-    b.classList.toggle("on", b.dataset.botspeed===botSpeed));
+let botSpeedChosen = false;
+try{
+  const storedSpeed = localStorage.getItem(BOT_SPEED_KEY);
+  if(storedSpeed==="lenta" || storedSpeed==="normal" || storedSpeed==="rapida"){
+    botSpeed = storedSpeed; botSpeedChosen = true;
+  }
+}catch(e){}
+function effectiveBotSpeed(total){
+  if(botSpeedChosen) return botSpeed;
+  const n = Number(total) || totalPlayers || 4;
+  return n>=5 ? "normal" : "lenta";
 }
-function botSpeedSegHTML(note){
+function paintBotSpeedSeg(total){
+  const speed = effectiveBotSpeed(total);
+  document.querySelectorAll("[data-botspeed]").forEach(b=>{
+    b.classList.toggle("on", b.dataset.botspeed===speed);
+    b.setAttribute("aria-pressed", b.dataset.botspeed===speed ? "true" : "false");
+  });
+}
+function setBotSpeed(speed){
+  botSpeed = (speed==="normal" || speed==="rapida") ? speed : "lenta";
+  botSpeedChosen = true;
+  try{ localStorage.setItem(BOT_SPEED_KEY, botSpeed); }catch(e){}
+  paintBotSpeedSeg();
+}
+function botSpeedSegHTML(note, total){
+  const speed = effectiveBotSpeed(total);
+  const btn = (id,label)=>'<button type="button" data-botspeed="'+id+'" class="'
+    +(speed===id?"on":"")+'" aria-pressed="'+(speed===id?"true":"false")+'">'+label+"</button>";
   return '<div class="speedrow"><span class="lab">Velocidad de los bots'
     + "<small>"+esc(note)+"</small></span>"
     + '<span class="speedseg" role="group" aria-label="Velocidad de los bots">'
-    + '<button type="button" data-botspeed="lenta" class="'+(botSpeed==="lenta"?"on":"")+'">Lenta</button>'
-    + '<button type="button" data-botspeed="normal" class="'+(botSpeed==="normal"?"on":"")+'">Normal</button>'
+    + btn("lenta","Lenta") + btn("normal","Normal") + btn("rapida","Rápida")
     + "</span></div>";
 }
 function wireBotSpeedSeg(){
@@ -1918,8 +2020,11 @@ function wireBotSpeedSeg(){
 }
 const paceSleep = ms => new Promise(r => setTimeout(r, ms));
 function botPaceMs(kind){
-  if(botSpeed==="normal")
-    return kind==="start" ? 550 : kind==="play" ? 850 : 260;
+  const speed = effectiveBotSpeed(totalPlayers);
+  if(speed==="rapida")
+    return kind==="start" ? 250 : kind==="play" ? 450 : 140;
+  if(speed==="normal")
+    return kind==="start" ? 500 : kind==="play" ? 800 : 240;
   return kind==="start" ? 1050 : kind==="play" ? 1650 : 520;
 }
 /* Nunca conviertas un objeto en texto visible: los nombres y mensajes que
@@ -1993,8 +2098,7 @@ function wireNameField(id){
 function roomNameFieldHTML(id, placeholder){
   if(savedName)
     return '<p class="playas"><span class="avatar" aria-hidden="true"'
-      + ' style="background:linear-gradient(160deg,'+profile.color+","
-      + profile.color+'cc)">'
+      + ' style="background:'+profile.color+';color:'+contrastTextOn(profile.color)+'">'
       + avatarFaceHTML(profile.avatar, savedName[0].toUpperCase())+"</span>"
       + "<span>Jugarás como <b>"+esc(savedName)+"</b></span></p>";
   return '<div class="field"><label for="'+id+'">Tu nombre</label>'
@@ -2096,7 +2200,8 @@ function refreshProfileButton(){
   const btn = $("btnProfile"), avatar = $("profileAvatar");
   if(!btn || !avatar) return;
   avatar.innerHTML = avatarFaceHTML(profile.avatar, profileInitial());
-  avatar.style.background = "linear-gradient(160deg,"+profile.color+","+profile.color+"cc)";
+  avatar.style.background = profile.color;
+  avatar.style.color = contrastTextOn(profile.color);
   /* En la cabecera se ve tu nombre; sin nombre guardado, «Mi perfil». */
   const label = $("profileNameLabel");
   if(label) label.textContent = savedName || nameFieldValue() || "Mi perfil";
@@ -2173,8 +2278,8 @@ async function showProfile(){
     '<div class="statbox"><b>'+value+'</b><span>'+label+"</span></div>";
   const promise = openModal(
     '<div class="profilehead">'
-    + '<span class="profileavatar" id="profileBigAvatar" style="background:linear-gradient(160deg,'
-    + profile.color+","+profile.color+'cc)">'
+    + '<span class="profileavatar" id="profileBigAvatar" style="background:'
+    + profile.color+';color:'+contrastTextOn(profile.color)+'">'
     + avatarFaceHTML(profile.avatar, profileInitial())+"</span>"
     + "<div><h2>Mi perfil</h2>"
     + '<p class="lead" id="profileLead">'+(name ? esc(name) : "Pon tu nombre y elige tu avatar")
@@ -2188,8 +2293,8 @@ async function showProfile(){
     + '<div class="avatarpicks" role="group" aria-label="Dibujo de tu avatar">'
     + AVATARS.map(a=>
         '<button type="button" class="avatarpick'+(a.id===profile.avatar?" on":"")
-        + '" data-profile-avatar="'+a.id+'" style="background:linear-gradient(160deg,'
-        + profile.color+","+profile.color+'cc)" aria-label="Avatar '+a.name
+        + '" data-profile-avatar="'+a.id+'" style="background:'
+        + profile.color+';color:'+contrastTextOn(profile.color)+'" aria-label="Avatar '+a.name
         + '" title="'+a.name+'" aria-pressed="'
         + (a.id===profile.avatar ? "true" : "false")+'">'
         + avatarGlyphSVG(a.id)
@@ -2198,8 +2303,8 @@ async function showProfile(){
     + "</div>"
     + '<button type="button" class="initialpick'+(!profile.avatar?" on":"")
     + '" data-profile-avatar="" aria-pressed="'+(!profile.avatar ? "true" : "false")+'">'
-    + '<span class="mini" id="profileInitialMini" style="background:linear-gradient(160deg,'
-    + profile.color+","+profile.color+'cc)">'+esc(profileInitial())+"</span>"
+    + '<span class="mini" id="profileInitialMini" style="background:'
+    + profile.color+';color:'+contrastTextOn(profile.color)+'">'+esc(profileInitial())+"</span>"
     + '<span class="grow">Solo mi inicial'
     + "<small>Sin dibujo: tu avatar lleva la inicial de tu nombre</small></span>"
     + icon("check")+"</button>"
@@ -2207,8 +2312,8 @@ async function showProfile(){
     + '<div class="swatches" role="group" aria-label="Color de tu avatar">'
     + PROFILE_COLORS.map(c=>
         '<button type="button" class="swatch'+(c.color===profile.color?" on":"")
-        + '" data-profile-color="'+c.color+'" style="background:linear-gradient(160deg,'
-        + c.color+","+c.color+'cc)" aria-label="Color '+c.name+'" aria-pressed="'
+        + '" data-profile-color="'+c.color+'" style="background:'
+        + c.color+';color:'+contrastTextOn(c.color)+'" aria-label="Color '+c.name+'" aria-pressed="'
         + (c.color===profile.color ? "true" : "false")+'">'+icon("check")+"</button>"
       ).join("")
     + "</div>"
@@ -2264,15 +2369,15 @@ async function showProfile(){
         x.classList.toggle("on", on);
         x.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      const bg = "linear-gradient(160deg,"+profile.color+","+profile.color+"cc)";
+      const bg = profile.color, ink = contrastTextOn(profile.color);
       const big = $("profileBigAvatar");
-      if(big) big.style.background = bg;
+      if(big){ big.style.background = bg; big.style.color = ink; }
       /* La parrilla se repinta con el color nuevo: así se ve cada
          dibujo tal como quedaría combinado con él. */
       document.querySelectorAll("[data-profile-avatar].avatarpick")
-        .forEach(x=>{ x.style.background = bg; });
+        .forEach(x=>{ x.style.background = bg; x.style.color = ink; });
       const mini = $("profileInitialMini");
-      if(mini) mini.style.background = bg;
+      if(mini){ mini.style.background = bg; mini.style.color = ink; }
       refreshProfileButton();
     }));
   document.querySelectorAll("[data-profile-avatar]").forEach(b=>
@@ -2418,11 +2523,166 @@ function clearWaitingFor(player){
      || (waiting.label && waiting.label===pname(player))) waitingFor = null;
   else waitingFor = waiting;
 }
-async function awaitResponse(player, task){
-  setWaitingFor(player, "response");
+/* ---- Plazos: nadie congela la partida ----
+   waitState manda en la guía (a quién se espera y cuánto queda) y su
+   consecuencia se redacta desde cada pantalla. Solo el anfitrión o el
+   modo contra bots hacen cumplir el plazo; el invitado solo lo cuenta
+   atrás y cierra su hoja al vencer (el anfitrión aplica el defecto). */
+let waitSeq = 0;
+function waitConsequenceText(wait){
+  if(!wait) return "";
+  const mine = wait.playerId===myId;
+  const chain = wait.kind==="response" && wait.consequence==="block"
+    && wait.totalEndsAt && wait.totalEndsAt>wait.endsAt+1000
+    ? " La cadena de ¡Ni hablar! tiene un límite total: mira la cuenta atrás." : "";
+  const waitPlayer = players[wait.playerId];
+  if(waitPlayer && waitPlayer.isBot)
+    return "Está decidiendo su respuesta." + chain;
+  switch(wait.consequence){
+    case "turn": return mine
+      ? "Si llegas a cero sin jugar, tu turno pasa."
+      : "Si llega a cero sin jugar, pasa su turno.";
+    case "pay": return mine
+      ? "Si llegas a cero, pagas como lo haría un bot."
+      : "Si llega a cero, paga como lo haría un bot.";
+    case "block": return (mine
+      ? "Si llegas a cero, no bloqueas y la acción sigue."
+      : "Si llega a cero, no bloquea y la acción sigue.") + chain;
+    case "discard": return mine
+      ? "Si llegas a cero, descartas como lo haría un bot."
+      : "Si llega a cero, descarta como lo haría un bot.";
+    case "orphan": return mine
+      ? "Si llegas a cero, tu comodín se recoloca solo."
+      : "Si llega a cero, su comodín se recoloca solo.";
+    default: return mine
+      ? "Si llegas a cero, se elige la opción segura."
+      : "Si llega a cero, se elige la opción segura.";
+  }
+}
+function clearWait(){
+  waitState = null;
+  if(waitTimer){ clearTimeout(waitTimer); waitTimer = null; }
+  const bar = $("guideBar");
+  if(bar) bar.classList.remove("has-timer");
+}
+function setWait(player, kind, ms, consequence, totalEndsAt){
+  if(!player || !(ms>0)){ clearWait(); return null; }
+  const now = Date.now();
+  waitState = {id:++waitSeq, playerId:player.id, kind:kind,
+    endsAt:now+ms, totalEndsAt:totalEndsAt||0, consequence:consequence||kind};
+  setWaitingFor(player, kind);
+  scheduleWaitExpiry();
+  return waitState;
+}
+function startTurnWait(player){
+  if(!player || player.isBot || phase!=="playing" || mode==="guest"){
+    if(mode!=="guest") clearWait();
+    return;
+  }
+  setWait(player, "turn", TURN_LIMIT_MS, "turn");
+}
+function scheduleWaitExpiry(){
+  if(waitTimer){ clearTimeout(waitTimer); waitTimer = null; }
+  if(!waitState || mode==="guest") return;
+  const wait = waitState;
+  waitTimer = setTimeout(()=>onWaitExpired(wait),
+    Math.max(0, wait.endsAt-Date.now()));
+}
+function onWaitExpired(wait){
+  if(!waitState || waitState.id!==wait.id || mode==="guest") return;
+  if(phase!=="playing"){ clearWait(); return; }
+  const player = players[wait.playerId];
+  if(wait.kind==="response"){
+    /* La carrera de awaitResponse / el temporizador de askRemote
+       aplican el defecto; aquí solo se cierra la hoja local si sigue
+       abierta, para que nadie se quede mirando una decisión vencida. */
+    if(wait.playerId===myId && !$("overlay").hidden
+       && $("sheet").dataset.prompt==="1") closeModal(null);
+    return;
+  }
+  if(!player || player.isBot || current!==player.id){ clearWait(); render(); return; }
+  if(busy){
+    if(!$("overlay").hidden && $("sheet").dataset.turnChoice==="1"){
+      /* Ausente eligiendo objetivo: se cancela la elección (sin gastar
+         jugada) y al volver el control pasa el turno. */
+      turnExpiredPending = true;
+      closeModal(null);
+      return;
+    }
+    /* Resolviendo una jugada recién hecha: el plazo se rearma al
+       terminar la resolución; mientras tanto se reintenta en 1 s. */
+    waitState.endsAt = Date.now()+1000;
+    scheduleWaitExpiry();
+    return;
+  }
+  clearWait();
+  selectedUid = null;
+  addLog("<b>"+esc(pname(player))+"</b> "+verb(player,"llevas","lleva")
+    +" 60 segundos sin jugar: "+verb(player,"tu turno pasa","pasa su turno")+".","sys");
+  toast(player.id===myId ? "Se acabó tu tiempo: pasa tu turno"
+    : pname(player)+" no ha jugado a tiempo: pasa su turno");
   render();
-  try{ return await task(); }
-  finally{ clearWaitingFor(player); render(); }
+  endTurnFor(player, gameSeq, false);
+}
+/* Cuenta atrás visible sin re-renderizar la mesa cada segundo: solo
+   se toca la etiqueta del temporizador y la nota de la hoja abierta. */
+setInterval(()=>{
+  const label = $("timerLabel");
+  const bar = $("guideBar");
+  if(!waitState || phase!=="playing"){
+    if(label && label.textContent) label.textContent = "";
+    if(bar) bar.classList.remove("has-timer");
+    return;
+  }
+  if(bar) bar.classList.add("has-timer");
+  const now = Date.now();
+  const left = Math.max(0, Math.ceil((waitState.endsAt-now)/1000));
+  let text = "Quedan "+left+" s";
+  if(waitState.totalEndsAt && waitState.totalEndsAt>waitState.endsAt+1000)
+    text += " · cadena "+Math.max(0, Math.ceil((waitState.totalEndsAt-now)/1000))+" s en total";
+  if(label){
+    if(label.textContent!==text) label.textContent = text;
+    label.classList.toggle("urgent", left<=10);
+  }
+  const note = $("choiceDeadline");
+  if(note && waitState.playerId===myId && waitState.kind==="response")
+    note.textContent = "Quedan "+left+" s. "+waitConsequenceText(waitState);
+  if(mode!=="guest" && now>=waitState.endsAt) onWaitExpired(waitState);
+  if(mode==="guest" && now>=waitState.endsAt
+     && !$("overlay").hidden && $("sheet").dataset.prompt==="1")
+    closeModal(null);
+}, 250);
+function deadlineNoteHTML(){
+  if(!waitState || waitState.playerId!==myId || waitState.kind!=="response")
+    return "";
+  const left = Math.max(0, Math.ceil((waitState.endsAt-Date.now())/1000));
+  return '<p class="deadline" id="choiceDeadline">Quedan '+left+" s. "
+    + esc(waitConsequenceText(waitState)) + "</p>";
+}
+async function awaitResponse(player, task, opts){
+  opts = opts || {};
+  const timed = !player.isBot && opts.ms>0 && mode!=="guest";
+  let wait = null;
+  if(opts.ms>0 && mode!=="guest") wait = setWait(player, "response", opts.ms,
+    opts.consequence || "response", opts.totalEndsAt);
+  else { clearWait(); setWaitingFor(player, "response"); }
+  render();
+  try{
+    if(!timed) return await task();
+    let timer = null;
+    const timeout = new Promise(resolve=>{
+      timer = setTimeout(()=>{
+        if(opts.onTimeout) opts.onTimeout();
+        resolve(opts.timeoutValue);
+      }, opts.ms);
+    });
+    try{ return await Promise.race([task(), timeout]); }
+    finally{ clearTimeout(timer); }
+  } finally {
+    if(wait && waitState && waitState.id===wait.id) clearWait();
+    clearWaitingFor(player);
+    render();
+  }
 }
 
 /* Única ruta que produce el mensaje guía, en solo, anfitrión e invitado:
@@ -2591,6 +2851,30 @@ function cardLabel(c){
   if(c.type==="money") return (Number(c.value)||0)+" M";
   return safeText(c.name,"Carta");
 }
+/* Lo que oye un lector de pantalla al tocar una carta: nombre, barrio,
+   valor y alquileres, no solo el nombre. */
+function cardAriaLabel(c){
+  if(!c || typeof c!=="object") return "Carta";
+  if(c.type==="prop" && SETS[c.color]){
+    const st = SETS[c.color];
+    return safeText(c.name,"Propiedad")+", barrio "+st.name+", valor "+st.value+" M. "
+      +"Alquileres: "+st.rents.map((r,i)=>(i+1)+(i===0?" carta ":" cartas ")+r+" M").join(", ")
+      +". Necesitas "+st.need+" para completar el barrio.";
+  }
+  if(c.type==="wild")
+    return "Comodín de barrio, valor 0 M"
+      +(SETS[c.assigned] ? ", puesto como "+SETS[c.assigned].name : "")
+      +". Se añade a un barrio que ya tengas en tu mesa, sin completar.";
+  if(c.type==="money") return "Dinero, "+(Number(c.value)||0)+" M, para guardar en el banco.";
+  const a = ACTIONS[c.action];
+  if(a){
+    const title = c.action==="rentColor" && Array.isArray(c.colors)
+      ? "Alquiler de "+c.colors.map(k=>SETS[k] ? SETS[k].name : k).join(" o ")
+      : a.name;
+    return title+", acción, valor "+a.value+" M. "+a.desc;
+  }
+  return safeText(c.name,"Carta")+", valor "+(Number(c.value)||0)+" M.";
+}
 function drawCards(p, n, excludeUid){
   let drawn = 0;
   for(let i=0;i<n;i++){
@@ -2673,8 +2957,9 @@ function miniCardHTML(c, setKey, movable, justPlayed){
   const s = SETS[setKey];
   const wild = c.type === "wild";
   const band = wild
-    ? "linear-gradient(90deg,#c93a2e,#e07b24,#d9a400,#1d7a4f,#3d8bfd,#7b4fd0)"
-    : "linear-gradient(180deg,"+s.color+"e6,"+s.color+")";
+    ? "linear-gradient(90deg,#c93a2e,#e07b24,#d9a400,#1d7a4f,#3d8bfd,#7b4fd0) bottom/100% 3px no-repeat,#263238"
+    : s.color;
+  const bandInk = wild ? "#ffffff" : contrastTextOn(s.color);
   const name = wild ? "Comodín" : safeText(c.name, s.name);
   /* Cada palabra va en su propio bloque y el tamaño se adapta a la palabra
      más larga: el nombre salta de línea entre palabras, nunca por dentro. */
@@ -2686,7 +2971,7 @@ function miniCardHTML(c, setKey, movable, justPlayed){
     + (movable ? ' data-move-wild="'+(Number(c.uid)||0)+'" title="Comodín de '+esc(s.name)
         +' · toca para moverlo a otro barrio (no gasta jugada)"'
       : ' title="'+esc(cardLabel(c))+'"') + '>'
-    + '<span class="mband" style="background:'+band+'">'+icon(wild?"star":SET_ICONS[setKey])+'</span>'
+    + '<span class="mband" style="background:'+band+';color:'+bandInk+'">'+icon(wild?"star":SET_ICONS[setKey])+'</span>'
     + '<span class="mname" style="font-size:calc(var(--mw)*'+factor+')">'+nameHTML+'</span>'
     + '<span class="minitial" style="color:'+s.color+'">'+esc((s.name[0]||"?").toUpperCase())+'</span>'
     + '<span class="mval">'+(Number(c.value)||0)+'M</span></span>';
@@ -2909,7 +3194,7 @@ let oppLayoutCache = {sig:"", mw:0, stack:false};
 function dotsHTML(p){
   const done = completeSets(p);
   return [0,1,2].map(i => done[i]
-    ? '<i class="on" style="background:'+SETS[done[i]].color+'" title="'+esc(SETS[done[i]].name)+'">★</i>'
+    ? '<i class="on" style="background:'+SETS[done[i]].color+';color:'+contrastTextOn(SETS[done[i]].color)+'" title="'+esc(SETS[done[i]].name)+'">★</i>'
     : "<i></i>").join("");
 }
 const SET_ICONS = {
@@ -2933,7 +3218,7 @@ function avatarHTML(p, size){
     || (isMine(p) ? sanitizeAvatar(profile.avatar) : "");
   const badge = p.isBot ? "cpu" : "people";
   const col = sanitizeColor(p.color, "#274b8f");
-  return '<span class="avatar" style="background:linear-gradient(160deg,'+col+','+col+'cc)" aria-hidden="true">'
+  return '<span class="avatar" style="background:'+col+';color:'+contrastTextOn(col)+'" aria-hidden="true">'
     + avatarFaceHTML(avatarId, initial)
     + '<span class="badge">'+icon(badge)+'</span></span>';
 }
@@ -2946,10 +3231,10 @@ function cardHTML(c, opts){
   if(c.type==="prop"){
     const s = SETS[c.color];
     cls += " prop rents"+s.need+(safeText(c.name).length>=13 ? " longname" : "");
-    band = '<div class="band" style="background:linear-gradient(180deg,'+s.color+'e6,'+s.color+')">'
+    band = '<div class="band" style="background:'+s.color+';color:'+contrastTextOn(s.color)+'">'
       + '<span class="bname">'+icon(SET_ICONS[c.color])+'<span>'+esc(c.color==="estacion"?"Estac.":c.color==="servicios"?"Servic.":s.name)+'</span></span>'
       + '<span class="val">'+c.value+' M</span></div>';
-    body = '<div class="scene" style="background:linear-gradient(160deg,'+s.color+'b3,'+s.color+')">'
+    body = '<div class="scene" style="background:'+s.color+';color:'+contrastTextOn(s.color)+'">'
       + icon(SET_ICONS[c.color]) + skylineSVG() + '</div>'
       + '<div class="cname">'+esc(c.name)+'</div>'
       + '<div class="needdots" style="color:'+s.color+'">'
@@ -2957,7 +3242,7 @@ function cardHTML(c, opts){
       + '<div class="rents">'+s.rents.map((r,i)=>"<span>"+(i+1)+" → "+r+" M</span>").join("")+"</div>";
   } else if(c.type==="wild"){
     cls += " wild longdesc";
-    band = '<div class="band" style="background:linear-gradient(90deg,#c93a2e,#e07b24,#d9a400,#1d7a4f,#3d8bfd,#7b4fd0)">'
+    band = '<div class="band" style="background:linear-gradient(90deg,#c93a2e,#e07b24,#d9a400,#1d7a4f,#3d8bfd,#7b4fd0) bottom/100% .32em no-repeat,#263238;color:#fff">'
       + '<span class="bname">'+icon("star")+'<span>Comodín</span></span><span class="val">0 M</span></div>';
     body = '<div class="scene" style="background:linear-gradient(135deg,#c93a2e,#e07b24 25%,#d9a400 45%,#1d7a4f 65%,#3d8bfd 85%,#7b4fd0)">'
       + icon("star") + skylineSVG() + '</div>'
@@ -2968,7 +3253,7 @@ function cardHTML(c, opts){
     /* La pastilla lleva el valor, como en el resto de cartas: la
        de «BANCO» era tan ancha que tapaba la cabecera «DINERO»
        en la mano; que va al banco ya lo dice el cuerpo. */
-    band = '<div class="band" style="background:linear-gradient(180deg,#23895c,#17603e)">'
+    band = '<div class="band" style="background:#17603e;color:#fff">'
       + '<span class="bname">'+icon("banknote")+'<span>Dinero</span></span><span class="val">'+c.value+' M</span></div>';
     body = '<span class="corner tl">'+c.value+'</span><span class="corner br">'+c.value+'</span>'
       + '<div class="amount">'+c.value+'<small> M</small></div><div class="cdesc">Al banco</div>';
@@ -2980,16 +3265,16 @@ function cardHTML(c, opts){
       desc = "Todos te pagan el alquiler de uno de esos barrios.";
     }
     if(desc.length >= 52 || title.length >= 16) cls += " longdesc";
-    band = '<div class="band" style="background:linear-gradient(180deg,'+a.color+'e6,'+a.color+')">'
+    band = '<div class="band" style="background:'+a.color+';color:'+contrastTextOn(a.color)+'">'
       + '<span class="bname">'+icon(a.icon)+'<span>Acción</span></span>'
       + '<span class="val">'+c.value+' M</span></div>';
-    body = '<div class="scene" style="background:linear-gradient(160deg,'+a.color+'b3,'+a.color+')">'
+    body = '<div class="scene" style="background:'+a.color+';color:'+contrastTextOn(a.color)+'">'
       + icon(a.icon) + skylineSVG() + '</div>'
       + '<div class="cname" style="text-align:center">'+esc(title)+'</div>'
       + '<div class="cdesc" style="text-align:center">'+esc(desc)+'</div>';
   }
   if(opts.sel) cls += " sel";
-  return "<"+tag+' class="'+cls+'"'+attrs+' aria-label="'+esc(cardLabel(c))+'">'+band+'<div class="body">'+body+"</div></"+tag+">";
+  return "<"+tag+' class="'+cls+'"'+attrs+' aria-label="'+esc(cardAriaLabel(c))+'">'+band+'<div class="body">'+body+"</div></"+tag+">";
 }
 function myTurnNow(){
   return phase==="playing" && current===myId && !busy && !guestBusy;
@@ -3371,11 +3656,15 @@ function renderOpps(rivals){
       el.addEventListener("click", ()=>{ if(players[id]) showPlayerDetail(players[id]); });
       oppNodes.set(p.id, el);
     }
-    el.setAttribute("aria-label", "Ver detalle de " + pname(p));
+    el.setAttribute("aria-label", "Ver detalle de " + pname(p)
+      + (p.isBot ? ", bot " + traitOf(p) : "")
+      + ": " + completeSets(p).length + " de 3 barrios, banco "
+      + bankTotal(p) + " M, " + p.hand.length + " cartas en mano");
+    el.title = "Ver detalle de " + pname(p);
     setHTML(el,
       '<span class="row1">' + avatarHTML(p)
       + '<span style="min-width:0;flex:1"><span class="nm">'+esc(pname(p))+'</span>'
-      + '<span class="kind">'+(p.isBot?"Bot":"Persona")+'</span></span>'
+      + '<span class="kind">'+(p.isBot ? "Bot · "+traitOf(p) : "Persona")+'</span></span>'
       + '<span class="handcount" title="'+p.hand.length+' cartas en mano">'
       + icon("cards")+"<b>"+p.hand.length+"</b></span></span>"
       + '<span class="meta"><span class="bankmini">'+bankTotal(p)+' M</span>'
@@ -3445,8 +3734,14 @@ function render(){
     guideCard.hidden = true;
     setHTML(guideCard, "");
     setText($("guideTitle"), guide.title);
-    setText($("guideSub"), guide.sub);
+    setText($("guideSub"), waitState && phase==="playing"
+      ? waitConsequenceText(waitState) : guide.sub);
   }
+  if(waitState && phase==="playing" && showLast)
+    setText($("guideSub"), (players[waitState.playerId]
+      ? "Esperando a "+pname(players[waitState.playerId])+". " : "")
+      + waitConsequenceText(waitState));
+  $("guideBar").classList.toggle("has-timer", !!waitState && phase==="playing");
   /* Segmentos encendidos = jugadas que quedan, y el texto lo dice igual
      que el banner: «Te quedan 2 jugadas» → «Te queda 1 jugada». */
   const playsLabel = playsLeft<=0 ? "Sin jugadas"
@@ -3455,6 +3750,7 @@ function render(){
   setHTML($("pips"), phase==="playing"
     ? [0,1,2].map(i=>'<i class="'+(i<playsLeft?"on":"")+'"></i>').join("")
       +"<span>"+playsLabel+"</span>"
+      +'<span class="timerlabel" id="timerLabel"></span>'
     : "");
   const endDisabled = !myTurnNow();
   if($("endBtn").disabled !== endDisabled) $("endBtn").disabled = endDisabled;
@@ -3485,6 +3781,7 @@ function render(){
   layoutMesas();
   renderActionBar();
   if(mode==="host") saveHostSession();
+  if(mode==="solo") saveSoloGame(false);
 }
 
 /* ================= Barra de acciones de la carta elegida ================= */
@@ -3633,7 +3930,7 @@ function renderActionBar(){
         + " ★ completo<br>No puedes añadir otra propiedad a un conjunto completo."
         + (wildInSet
           ? " Mueve antes el comodín a otro barrio y luego baja esta carta."
-          : "") + "</div>"
+          : " Guárdala: si te rompen el conjunto podrás bajarla, y al descartar saldrá de las primeras.") + "</div>"
         + (wildInSet
           ? '<button type="button" class="abtn primary" data-act="movewild">Mover el comodín fuera</button>'
           : "");
@@ -3694,7 +3991,10 @@ async function onActionBar(card, act){
   } finally {
     if(seq===gameSeq){
       busy = false;
-      if(phase==="playing" && current===myId) setWaitingFor(me(), "turn");
+      if(phase==="playing" && current===myId && !turnExpiredPending){
+        setWaitingFor(me(), "turn");
+        if(mode!=="guest") startTurnWait(me());
+      }
       if(selectedUid!=null && me() && !me().hand.some(c=>c.uid===selectedUid)) selectedUid = null;
       render();
     }
@@ -3703,6 +4003,17 @@ async function onActionBar(card, act){
      el turno pasa solo, sin pulsar «Terminar turno». En multijugador
      como invitado lo decide el anfitrión al recibir la jugada. */
   if(mode!=="guest" && seq===gameSeq) await maybeAutoEndTurn(me(), seq);
+  if(turnExpiredPending && seq===gameSeq){
+    turnExpiredPending = false;
+    if(phase==="playing" && current===myId && !busy){
+      clearWait(); selectedUid = null;
+      addLog("<b>"+esc(pname(me()))+"</b> "+verb(me(),"llevas","lleva")
+        +" 60 segundos sin jugar: "+verb(me(),"tu turno pasa","pasa su turno")+".","sys");
+      toast("Se acabó tu tiempo: pasa tu turno");
+      render();
+      await endTurnFor(me(), seq, false);
+    }
+  }
 }
 function onHandCard(card){
   if(phase!=="playing") return;
@@ -3738,6 +4049,10 @@ function openModal(html, sheetClass, modalOpts){
   const noDrag = !!(modalOpts && modalOpts.noDrag);
   sh.className = "sheet" + (sheetClass ? " " + sheetClass : "")
     + (noDrag ? " no-drag" : "");
+  sh.dataset.prompt = noDrag && waitState && waitState.kind==="response"
+    && waitState.playerId===myId ? "1" : "";
+  sh.dataset.turnChoice = !noDrag && phase==="playing" && current===myId
+    ? "1" : "";
   sh.style.transform = ""; sh.style.opacity = ""; ov.style.background = "";
   /* La rayita solo aparece si la hoja se puede cerrar arrastrando. */
   sh.innerHTML = (noDrag ? "" : '<div class="sheet-handle" aria-hidden="true"></div>') + html;
@@ -3756,6 +4071,7 @@ function closeModal(val){
   $("overlay").style.background = "";
   const sh = $("sheet");
   sh.innerHTML = ""; sh.className = "sheet";
+  sh.dataset.prompt = ""; sh.dataset.turnChoice = "";
   sh.style.transform = ""; sh.style.opacity = "";
   if(modalResolve){ const r = modalResolve; modalResolve = null; r(val); }
   if(wasOpen && modalReturnFocus && document.contains(modalReturnFocus)){
@@ -3891,6 +4207,8 @@ function checkWin(p, seq){
   if(phase!=="playing" || !p || players.indexOf(p)<0
      || completeSets(p).length < 3) return false;
   phase = "over"; winnerId = p.id; busy = false; waitingFor = null; selectedUid = null;
+  clearWait(); turnExpiredPending = false;
+  if(mode==="solo") clearSoloSave();
   addLog("<b>"+esc(pname(p))+" "+verb(p,"completas","completa")+" 3 barrios y "+verb(p,"ganas","gana")+" la partida de Duelo de propiedades.</b>");
   render();
   if(mode!=="guest") showVictory(p);
@@ -3977,13 +4295,23 @@ function payableAssets(p, attacker){
   return allowed;
 }
 function paymentCardCost(p, attacker, c){
-  if(p.bank.indexOf(c)>=0) return 2 + c.value;         // dinero: lo primero
+  const trait = traitOf(p);
+  if(p.bank.indexOf(c)>=0)                              // dinero: lo primero
+    return 2 + c.value + (trait==="banquero" ? 4 : 0);
   let cost = 30 + c.value*4;
   const n = countOf(p,c.assigned), need = SETS[c.assigned].need;
   if(n>=need) cost += 260;                              // romper un completo
   else if(n===need-1) cost += 130;                      // a una de completar
   else cost += n*22;
-  if(c.type==="wild") cost += 110;                      // comodín: casi nunca
+  if(c.type==="wild") cost += 110
+    + (trait==="prudente" || trait==="coleccionista" ? 40 : 0);
+  if(n===need-1 && trait==="coleccionista") cost += 40;
+  /* Propiedad duplicada en la mano de un barrio completo: entregar
+     la de la mesa no rompe nada a la larga, porque la duplicada la
+     repone en su turno. Así no se queda muerta en la mano. */
+  if(c.type==="prop" && n>=need
+     && p.hand.some(h=>h.type==="prop" && h.color===c.assigned))
+    cost = Math.min(cost, 70 + c.value*2);
   /* Entregar la última propiedad normal que acompaña a un comodín lo
      deja huérfano: se recoloca o vuelve a la mano, pero se pierde el
      avance de ese barrio. */
@@ -4037,7 +4365,7 @@ async function localPayChoice(assets, due, toName, reason, forbiddenUids){
     + (mustAll ? "Con lo que puedes entregar no llega: entregas todo eso ("+total+" M)."
                : "No hay cambio: si te pasas, el exceso se pierde.")
     + (forbidden.size ? " Las cartas marcadas no se pueden entregar: son de un barrio que ya tiene completo." : "")
-    + "</p>"
+    + "</p>" + deadlineNoteHTML()
     + '<div class="paytotal"><span>Seleccionado:</span><span class="amt" id="payAmt">0 M</span>'
     + '<span id="payState"></span></div>'
     + '<div class="paygrid" id="payGrid"></div>'
@@ -4074,7 +4402,7 @@ async function localBlockChoice(description, counter){
     + (counter ? " Ojo: si lo usas, el otro puede responder con otro ¡Ni hablar!." : ""),
     [{id:"block", label:"Usar ¡Ni hablar!", sub:"Cancela la acción. No gasta jugada.", primary:true},
      {id:"pass", label:"Dejarlo pasar", sub:"Guardas la carta para otro momento."}],
-    "", "", {noDrag:true});
+    deadlineNoteHTML(), "", {noDrag:true});
   return v==="block";
 }
 async function localDiscardChoice(hand, excess){
@@ -4082,6 +4410,7 @@ async function localDiscardChoice(hand, excess){
   const promise = openModal(
     "<h2>Descarta "+excess+" carta"+(excess===1?"":"s")+"</h2>"
     + '<p class="lead">Al terminar el turno solo puedes quedarte con 7 cartas en la mano. Toca las que quieras descartar.</p>'
+    + deadlineNoteHTML()
     + '<div class="paygrid" id="discGrid"></div>'
     + '<button type="button" class="bigbtn" id="discConfirm">Descartar</button>',
     "", {noDrag:true});
@@ -4121,10 +4450,12 @@ async function pay(attacker, target, amount, reason, seq){
       const choice = botPaymentChoice(target, amount, attacker);
       await sleep(550);
       return choice;
-    });
+    }, {ms:RESPONSE_LIMIT_MS, consequence:"pay"});
   } else if(target.id===myId){
     const uids = await awaitResponse(target, ()=>
-      localPayChoice(target.bank.concat(target.props), amount, pname(attacker), reason, forbiddenUids));
+      localPayChoice(target.bank.concat(target.props), amount, pname(attacker), reason, forbiddenUids),
+      {ms:RESPONSE_LIMIT_MS, consequence:"pay", timeoutValue:null,
+       onTimeout:()=>{ if(!$("overlay").hidden) closeModal(null); }});
     chosen = Array.isArray(uids)
       ? allowed.filter(c=>uids.indexOf(c.uid)>=0) : [];
     if(chosen.reduce((s,c)=>s+c.value,0) < due)
@@ -4133,7 +4464,10 @@ async function pay(attacker, target, amount, reason, seq){
     const uids = await awaitResponse(target, ()=>askRemote(target, "pay",
       {assets:target.bank.concat(target.props), due:amount, toName:pname(attacker),
        reason:reason, forbiddenUids:forbiddenUids},
-      botPaymentChoice(target, amount, attacker).map(c=>c.uid)));
+      botPaymentChoice(target, amount, attacker).map(c=>c.uid),
+      RESPONSE_LIMIT_MS, "pay"),
+      {ms:RESPONSE_LIMIT_MS, consequence:"pay",
+       timeoutValue:botPaymentChoice(target, amount, attacker).map(c=>c.uid)});
     chosen = Array.isArray(uids)
       ? allowed.filter(c=>uids.indexOf(c.uid)>=0) : [];
     if(chosen.reduce((s,c)=>s+c.value,0) < due)
@@ -4166,33 +4500,88 @@ async function pay(attacker, target, amount, reason, seq){
 }
 
 /* ================= Bloqueo ¡Ni hablar! ================= */
-function botWantsBlock(p, stake, isCounter){
-  if(stake>=8) return true;
-  if(stake>=5) return Math.random()<0.85;
-  if(stake>=3) return Math.random()<(isCounter?0.7:0.55);
-  if(stake>=2) return Math.random()<0.35;
-  return Math.random()<0.15;
+/* Bloquear según lo que está en juego, no solo el importe: si la
+   acción completa el tercer barrio rival o te obliga a pagar con
+   propiedades, el ¡Ni hablar! vale mucho más; una fiesta de 2 M que
+   pagas de sobra con el banco, mucho menos. El carácter mueve el
+   umbral un poco en cada dirección. */
+function botWantsBlock(p, stake, isCounter, context){
+  context = context || {};
+  const trait = traitOf(p);
+  const attacker = context.attacker, target = context.target || p;
+  let prob = stake>=5 ? 0.85 : stake>=3 ? 0.55 : stake>=2 ? 0.35 : 0.15;
+  if(trait==="prudente") prob += 0.18;
+  else if(trait==="agresivo") prob -= 0.12;
+  else if(trait==="coleccionista")
+    prob += (context.kind==="robo" || context.kind==="golpe"
+      || context.kind==="intercambio") ? 0.08 : -0.05;
+  else if(trait==="banquero")
+    prob += (context.kind==="rent" || context.kind==="cobrador"
+      || context.kind==="fiesta") ? 0.10 : -0.05;
+  let critical = false;
+  if(context.kind==="golpe" && attacker && completeSets(attacker).length>=2)
+    critical = true;
+  if((context.kind==="robo" || context.kind==="intercambio") && context.uid!=null){
+    const stolen = target.props.find(c=>c.uid===context.uid);
+    if(stolen){
+      if(attacker && countOf(attacker, stolen.assigned)===SETS[stolen.assigned].need-1){
+        prob += 0.35;
+        if(completeSets(attacker).length>=2) critical = true;
+      }
+      if(countOf(target, stolen.assigned)===SETS[stolen.assigned].need-1)
+        prob += 0.25;
+      if(stolen.type==="wild") prob += 0.20;
+    }
+  }
+  if(context.kind==="rent" || context.kind==="cobrador" || context.kind==="fiesta"){
+    if(bankTotal(p) < stake) prob += 0.30;       // pagaría con propiedades
+    else if(bankTotal(p) >= stake*2 && stake<=3) prob -= 0.20; // guarda el bloqueo
+  }
+  if(isCounter && !critical) prob -= 0.15;       // contra-bloquear, con cabeza
+  if(critical || stake>=8) return true;
+  prob = Math.max(0.03, Math.min(0.97, prob));
+  return Math.random() < prob;
 }
-async function maybeBlock(attacker, target, description, stake, counterDescription, seq){
+async function maybeBlock(attacker, target, description, stake, counterDescription, seq, context){
   seq = seq==null ? gameSeq : seq;
+  context = context || {};
   let defender = target, challenger = attacker, counter = false;
+  /* La cadena entera (bloqueo y contra-bloqueos) tiene un límite
+     total visible: ningún eslabón espera más de 30 s y entre todos
+     no pasan de 45 s. Al vencer, ese jugador no bloquea. */
+  const chainEndsAt = Date.now() + BLOCK_CHAIN_LIMIT_MS;
   while(true){
     if(seq!==gameSeq || phase!=="playing") return counter;
     const idx = defender.hand.findIndex(c=>c.type==="action" && c.action==="bloqueo");
     if(idx<0) return counter;
     const text = counter && counterDescription ? counterDescription : description;
+    const msLeft = chainEndsAt - Date.now();
+    if(msLeft<=0){
+      addLog("Se acabó el tiempo de la cadena de <b>¡Ni hablar!</b>: "
+        + esc(pname(defender))+" ya no puede bloquear.","sys");
+      render();
+      return counter;
+    }
+    const promptMs = Math.min(RESPONSE_LIMIT_MS, Math.max(1, msLeft));
     let use;
     if(defender.isBot){
       use = await awaitResponse(defender, async()=>{
-        const choice = botWantsBlock(defender, stake, counter);
-        if(choice) await sleep(650);
+        const choice = botWantsBlock(defender, stake, counter,
+          Object.assign({}, context, {attacker:attacker, target:target}));
+        if(choice) await sleep(Math.min(650, Math.max(0, chainEndsAt-Date.now())));
         return choice;
-      });
+      }, {ms:promptMs, consequence:"block", totalEndsAt:chainEndsAt});
     } else if(defender.id===myId){
-      use = await awaitResponse(defender, ()=>localBlockChoice(text, counter));
+      use = await awaitResponse(defender, ()=>localBlockChoice(text, counter),
+        {ms:promptMs, consequence:"block", totalEndsAt:chainEndsAt,
+         timeoutValue:false,
+         onTimeout:()=>{ if(!$("overlay").hidden) closeModal(null); }});
     } else {
       use = await awaitResponse(defender, ()=>
-        askRemote(defender, "block", {description:text, counter:counter}, false));
+        askRemote(defender, "block", {description:text, counter:counter},
+          false, promptMs, "block", chainEndsAt),
+        {ms:promptMs, consequence:"block", totalEndsAt:chainEndsAt,
+         timeoutValue:false});
     }
     if(seq!==gameSeq || phase!=="playing") return counter;
     if(!use) return counter;
@@ -4303,7 +4692,7 @@ async function localWildOrphanChoice(fromColor, targets, counts){
       +"</b> junto a tu comodín, y no tienes otro barrio incompleto "
       +"donde ponerlo. Vuelve a tu mano.",
       [{id:"hand", cls:"compact", label:"Devolverlo a mi mano", primary:true}],
-      sheetCard, "", {noDrag:true});
+      sheetCard + deadlineNoteHTML(), "", {noDrag:true});
     return "hand";
   }
   /* Solo barrios válidos: incompletos y ya en tu mesa. */
@@ -4316,7 +4705,7 @@ async function localWildOrphanChoice(fromColor, targets, counts){
   const v = await askChoice("Tu comodín se ha quedado solo",
     "Ya no queda ninguna propiedad normal de <b>"+esc(fromName)
     +"</b> junto a tu comodín. Elige a qué barrio tuyo incompleto lo mueves.",
-    opts, sheetCard, targets.length>4 ? "grid2" : "", {noDrag:true});
+    opts, sheetCard + deadlineNoteHTML(), targets.length>4 ? "grid2" : "", {noDrag:true});
   return targets.indexOf(v)>=0 ? v : null;
 }
 async function resolveOrphanWilds(p, seq){
@@ -4335,13 +4724,17 @@ async function resolveOrphanWilds(p, seq){
       choice = await awaitResponse(p, async()=>{
         await sleep(550);
         return fallback;
-      });
+      }, {ms:RESPONSE_LIMIT_MS, consequence:"orphan"});
     } else if(p.id===myId){
       choice = await awaitResponse(p, ()=>
-        localWildOrphanChoice(card.assigned, targets, counts));
+        localWildOrphanChoice(card.assigned, targets, counts),
+        {ms:RESPONSE_LIMIT_MS, consequence:"orphan", timeoutValue:null,
+         onTimeout:()=>{ if(!$("overlay").hidden) closeModal(null); }});
     } else {
       choice = await awaitResponse(p, ()=>askRemote(p, "wildOrphan",
-        {from:card.assigned, targets:targets, counts:counts}, fallback));
+        {from:card.assigned, targets:targets, counts:counts}, fallback,
+        RESPONSE_LIMIT_MS, "orphan"),
+        {ms:RESPONSE_LIMIT_MS, consequence:"orphan", timeoutValue:fallback});
     }
     if(seq!==gameSeq || phase!=="playing" || players.indexOf(p)<0) return;
     if(p.props.indexOf(card)<0) continue;
@@ -4419,7 +4812,8 @@ async function applyPlay(p, card, choice, seq){
     for(const t of others){
       if(!alive()) return;
       if(await maybeBlock(p,t,pname(p)+" organiza una Fiesta sorpresa: pagas 2 M.",2,
-          pname(t)+" ha bloqueado tu Fiesta sorpresa. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq)){
+          pname(t)+" ha bloqueado tu Fiesta sorpresa. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq,
+          {kind:"fiesta"})){
         if(!alive()) return;
         addLog(esc(pname(t))+" "+verb(t,"te libras","se libra")+" de la fiesta."); render(); continue;
       }
@@ -4433,7 +4827,8 @@ async function applyPlay(p, card, choice, seq){
     render(); await sleep(600);
     if(!alive()) return;
     if(await maybeBlock(p,t,pname(p)+" te manda El cobrador: pagas 5 M.",5,
-        pname(t)+" ha bloqueado El cobrador. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq)){
+        pname(t)+" ha bloqueado El cobrador. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq,
+        {kind:"cobrador"})){
       if(!alive()) return;
       addLog(esc(pname(t))+" "+verb(t,"te libras","se libra")+" del cobrador."); render(); return;
     }
@@ -4449,7 +4844,8 @@ async function applyPlay(p, card, choice, seq){
     for(const t of targets){
       if(!alive()) return;
       if(await maybeBlock(p,t,pname(p)+" te cobra "+amount+" M de alquiler de "+SETS[color].name+".",amount,
-          pname(t)+" ha bloqueado tu alquiler de "+SETS[color].name+". ¿Contra-bloqueas con tu ¡Ni hablar!?", seq)){
+          pname(t)+" ha bloqueado tu alquiler de "+SETS[color].name+". ¿Contra-bloqueas con tu ¡Ni hablar!?", seq,
+          {kind:"rent", color:color})){
         if(!alive()) return;
         addLog(esc(pname(t))+" "+verb(t,"no pagas","no paga")+" el alquiler."); render(); continue;
       }
@@ -4464,7 +4860,8 @@ async function applyPlay(p, card, choice, seq){
     render(); await sleep(650);
     if(!alive()) return;
     if(await maybeBlock(p,t,pname(p)+" te roba "+cardLabel(stolen)+".", 4+stolen.value,
-        pname(t)+" ha bloqueado tu robo. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq)){
+        pname(t)+" ha bloqueado tu robo. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq,
+        {kind:"robo", uid:stolen.uid})){
       if(!alive()) return;
       addLog("El robo queda cancelado."); render(); return;
     }
@@ -4487,7 +4884,8 @@ async function applyPlay(p, card, choice, seq){
     render(); await sleep(650);
     if(!alive()) return;
     if(await maybeBlock(p,t,pname(p)+" te cambia "+cardLabel(mineCard)+" por tu "+cardLabel(theirs)+".", 4+theirs.value,
-        pname(t)+" ha bloqueado tu intercambio. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq)){
+        pname(t)+" ha bloqueado tu intercambio. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq,
+        {kind:"intercambio", uid:theirs.uid})){
       if(!alive()) return;
       addLog("El intercambio queda cancelado."); render(); return;
     }
@@ -4509,7 +4907,8 @@ async function applyPlay(p, card, choice, seq){
     render(); await sleep(700);
     if(!alive()) return;
     if(await maybeBlock(p,t,pname(p)+" te roba el conjunto completo de "+SETS[color].name+".", 10,
-        pname(t)+" ha bloqueado tu Golpe de barrio. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq)){
+        pname(t)+" ha bloqueado tu Golpe de barrio. ¿Contra-bloqueas con tu ¡Ni hablar!?", seq,
+        {kind:"golpe", color:color})){
       if(!alive()) return;
       addLog("El golpe queda cancelado."); render(); return;
     }
@@ -4774,22 +5173,35 @@ async function chooseWildMove(uid){
   } finally {
     if(seq===gameSeq){
       busy = false;
-      if(phase==="playing" && current===myId) setWaitingFor(me(), "turn");
+      if(phase==="playing" && current===myId && !turnExpiredPending){
+        setWaitingFor(me(), "turn");
+        if(mode!=="guest") startTurnWait(me());
+      }
       render();
     }
   }
   /* Sin jugadas y ya sin comodín de sobra: el turno pasa solo. */
   if(moved && mode!=="guest" && playsLeft<=0 && seq===gameSeq)
     await maybeAutoEndTurn(me(), seq);
+  if(turnExpiredPending && seq===gameSeq){
+    turnExpiredPending = false;
+    if(phase==="playing" && current===myId && !busy){
+      clearWait(); selectedUid = null;
+      toast("Se acabó tu tiempo: pasa tu turno");
+      render();
+      await endTurnFor(me(), seq, false);
+    }
+  }
 }
 
 /* ================= Inteligencia de los bots ================= */
 /* Mejor barrio válido para un comodín: solo barrios ya en su mesa con
    propiedad normal y sin completar. Sin ninguno, null: el comodín no
    se puede bajar (ni empezar un barrio) y se queda en la mano. */
-function bestWildColor(p){
+function bestWildColor(p, excludeColor){
   let best = null, bestScore = -1;
   for(const k of wildTargets(p)){
+    if(k===excludeColor) continue;
     const missing = SETS[k].need - countOf(p,k);
     const score = (missing===1?100:0) + countOf(p,k)*18 + SETS[k].rents[SETS[k].need-1];
     if(score>bestScore){ bestScore=score; best=k; }
@@ -4807,6 +5219,18 @@ function botRearrangeWilds(p){
   while(phase==="playing" && guard++ < 8){
     const wilds = p.props.filter(c=>c.type==="wild");
     if(!wilds.length) return;
+    /* Duplicada de un barrio completo cerrado por un comodín: el
+       comodín se mueve gratis a otro barrio y la duplicada baja en
+       su lugar, completando el conjunto otra vez. Sin esto la
+       duplicada se quedaba muerta en la mano. */
+    const duplicate = p.hand.find(c=>c.type==="prop" && isComplete(p,c.color)
+      && wilds.some(w=>w.assigned===c.color));
+    if(duplicate){
+      const wild = wilds.find(w=>w.assigned===duplicate.color);
+      const dest = bestWildColor(p, duplicate.color);
+      if(dest && canMoveWild(p, wild, dest) && applyWildMove(p, wild, dest))
+        continue;
+    }
     const orphan = orphanWilds(p)[0];
     if(orphan){
       const dest = bestWildColor(p);
@@ -4839,7 +5263,15 @@ function botRearrangeWilds(p){
 function botChooseMove(p){
   const others = players.filter(q=>q!==p);
   const hand = p.hand;
+  const trait = traitOf(p);
   const find = pred => hand.find(pred);
+  /* A quién atacar: el agresivo va a por quien va ganando; el resto,
+     a por quien más puede pagar. */
+  const targetOrder = list=>list.slice().sort((a,b)=>
+    trait==="agresivo"
+      ? (completeSets(b).length-completeSets(a).length
+         || assetsTotal(b)-assetsTotal(a))
+      : assetsTotal(b)-assetsTotal(a));
   for(const c of hand){
     if(c.type==="prop" && !isComplete(p,c.color) && countOf(p,c.color)===SETS[c.color].need-1)
       return {card:c, choice:{}};
@@ -4853,13 +5285,21 @@ function botChooseMove(p){
     let best=null;
     for(const t of others) for(const k of completeSets(t)){
       if(countOf(p,k)>0) continue;
-      const score = 100 + rentFor(t,k)*4 + completeSets(t).length*25;
+      const score = 100 + rentFor(t,k)*4 + completeSets(t).length*25
+        + (trait==="agresivo" ? 30 : trait==="coleccionista" ? 20 : 0);
       if(!best||score>best.score) best={score,targetId:t.id,color:k};
     }
     if(best && completeSets(p).length<3) return {card:golpe, choice:best};
   }
   const roba2 = find(c=>c.type==="action"&&c.action==="roba2");
-  if(roba2 && hand.length<=5 && drawableCount()>0) return {card:roba2, choice:{}};
+  if(roba2 && hand.length<=5 && drawableCount()>0)
+    return {card:roba2, choice:{}};
+  /* El banquero asegura caja antes de seguir bajando barrios. */
+  if(trait==="banquero" && bankTotal(p)<3){
+    const bigMoney = hand.filter(c=>c.type==="money" && c.value>=4)
+      .sort((a,b)=>b.value-a.value)[0];
+    if(bigMoney) return {card:bigMoney, choice:{mode:"bank"}};
+  }
   const robo = find(c=>c.type==="action"&&c.action==="robo");
   if(robo){
     let best=null;
@@ -4868,9 +5308,13 @@ function botChooseMove(p){
       let score = countOf(p,c.assigned)*22 + c.value*2;
       if(countOf(p,c.assigned)===SETS[c.assigned].need-1) score+=90;
       if(countOf(t,c.assigned)===SETS[c.assigned].need-1) score+=35;
+      if(trait==="agresivo") score+=10;
+      if(trait==="coleccionista" && countOf(p,c.assigned)>0) score+=12;
       if(!best||score>best.score) best={score,targetId:t.id,uid:c.uid};
     }
-    if(best && best.score>=24) return {card:robo, choice:best};
+    const roboMin = trait==="agresivo" ? 16 : trait==="coleccionista" ? 18
+      : trait==="prudente" ? 27 : 24;
+    if(best && best.score>=roboMin) return {card:robo, choice:best};
   }
   const swap = find(c=>c.type==="action"&&c.action==="intercambio");
   if(swap && p.props.length){
@@ -4896,7 +5340,9 @@ function botChooseMove(p){
           best = {net:net, targetId:t.id, uid:c.uid, ownUid:give.uid};
       }
     }
-    if(best && best.net>18) return {card:swap, choice:best};
+    const swapMin = trait==="agresivo" ? 10 : trait==="coleccionista" ? 12
+      : trait==="prudente" ? 26 : 18;
+    if(best && best.net>swapMin) return {card:swap, choice:best};
   }
   const mejora = find(c=>c.type==="action"&&c.action==="mejora");
   if(mejora){
@@ -4914,22 +5360,28 @@ function botChooseMove(p){
     }
     if(c.action==="rentLibre"){
       for(const k of SET_KEYS) if(countOf(p,k)>0){
-        const t = others.slice().sort((a,b)=>assetsTotal(b)-assetsTotal(a))[0];
+        const t = targetOrder(others)[0];
         if(t && assetsTotal(t)>0 && (!bestRent||rentFor(p,k)>bestRent.total))
           bestRent={card:c,choice:{color:k,targetId:t.id},total:rentFor(p,k)};
       }
     }
   }
-  if(bestRent && bestRent.total>=4) return bestRent;
+  const rentMin = trait==="agresivo" ? 3 : 4;
+  if(bestRent && bestRent.total>=rentMin) return bestRent;
   const cobrador = find(c=>c.type==="action"&&c.action==="cobrador");
   if(cobrador){
-    const t = others.filter(q=>assetsTotal(q)>0).sort((a,b)=>assetsTotal(b)-assetsTotal(a))[0];
+    const t = targetOrder(others.filter(q=>assetsTotal(q)>0))[0];
     if(t) return {card:cobrador, choice:{targetId:t.id}};
   }
   const fiesta = find(c=>c.type==="action"&&c.action==="fiesta");
-  if(fiesta && others.some(t=>assetsTotal(t)>0)) return {card:fiesta, choice:{}};
+  if(fiesta && others.some(t=>assetsTotal(t)>0)
+     && (trait!=="prudente"
+         || others.filter(t=>assetsTotal(t)>0).length>=2))
+    return {card:fiesta, choice:{}};
   const propsInHand = hand.filter(c=>c.type==="prop" && !isComplete(p,c.color)).sort((a,b)=>
-    (countOf(p,b.color)-countOf(p,a.color)) || (b.value-a.value));
+    trait==="banquero"
+      ? (b.value-a.value) || (countOf(p,b.color)-countOf(p,a.color))
+      : (countOf(p,b.color)-countOf(p,a.color)) || (b.value-a.value));
   if(propsInHand.length) return {card:propsInHand[0], choice:{}};
   const wild = find(c=>c.type==="wild");
   const wildDest = wild ? bestWildColor(p) : null;
@@ -4951,16 +5403,33 @@ function botChooseMove(p){
   if(spare) return {card:spare, choice:{mode:"bank"}};
   const uselessRent = hand.find(c=>c.type==="action"&&c.action==="rentColor"&&!c.colors.some(k=>countOf(p,k)>0));
   if(uselessRent && playsLeft===1) return {card:uselessRent, choice:{mode:"bank"}};
+  /* El banquero convierte en dinero la acción que menos va a usar
+     antes de cerrar el turno con la mano llena. */
+  if(trait==="banquero" && playsLeft===1 && hand.length>=7){
+    const spareAction = hand.filter(c=>c.type==="action"
+      && c.action!=="bloqueo" && c.action!=="golpe")
+      .sort((a,b)=>b.value-a.value)[0];
+    if(spareAction) return {card:spareAction, choice:{mode:"bank"}};
+  }
   return null;
 }
 function botDiscardUids(p){
+  const trait = traitOf(p);
   const score = c => {
-    if(c.type==="action" && c.action==="bloqueo") return 100;
-    if(c.type==="wild") return 90;
-    if(c.type==="prop") return 50 + countOf(p,c.color)*12;
-    if(c.type==="action" && (c.action==="golpe"||c.action==="robo")) return 70;
+    if(c.type==="action" && c.action==="bloqueo")
+      return trait==="prudente" ? 115 : 100;
+    if(c.type==="wild") return trait==="coleccionista" ? 105 : 90;
+    if(c.type==="prop"){
+      /* Duplicada de un barrio completo: sale la primera al descartar,
+         no se queda muerta ocupando mano. */
+      if(isComplete(p,c.color)) return 4;
+      return 50 + countOf(p,c.color)*12
+        + (trait==="coleccionista" ? 15 : 0);
+    }
+    if(c.type==="action" && (c.action==="golpe"||c.action==="robo"))
+      return 70 + (trait==="agresivo" ? 15 : 0);
     if(c.type==="action") return 40 + c.value*2;
-    return 10 + c.value;
+    return 10 + c.value + (trait==="banquero" ? 15 : 0);
   };
   return p.hand.slice().sort((a,b)=>score(a)-score(b)).slice(0, p.hand.length-7).map(c=>c.uid);
 }
@@ -4976,13 +5445,18 @@ async function discardDownTo7(p, seq){
       const choice = botDiscardUids(p);
       await sleep(400);
       return choice;
-    });
+    }, {ms:RESPONSE_LIMIT_MS, consequence:"discard"});
   }
   else if(p.id===myId){
-    uids = await awaitResponse(p, ()=>localDiscardChoice(p.hand, excess));
+    uids = await awaitResponse(p, ()=>localDiscardChoice(p.hand, excess),
+      {ms:RESPONSE_LIMIT_MS, consequence:"discard", timeoutValue:null,
+       onTimeout:()=>{ if(!$("overlay").hidden) closeModal(null); }});
   }
   else uids = await awaitResponse(p, ()=>
-    askRemote(p, "discard", {hand:p.hand, excess:excess}, botDiscardUids(p)));
+    askRemote(p, "discard", {hand:p.hand, excess:excess}, botDiscardUids(p),
+      RESPONSE_LIMIT_MS, "discard"),
+    {ms:RESPONSE_LIMIT_MS, consequence:"discard",
+     timeoutValue:botDiscardUids(p)});
   /* La respuesta debe ser exactamente `excess` cartas distintas de su
      mano; cualquier otra cosa (incluido no responder) descarta como
      un bot, para que nadie se quede con más de 7 cartas. */
@@ -5047,7 +5521,7 @@ function showBotPlay(p, card, choice){
   render(); // la guía enseña la carta y, en multijugador, viaja a los invitados
 }
 async function playBotTurn(p, seq){
-  busy = true; setWaitingFor(p, "turn"); render();
+  busy = true; clearWait(); setWaitingFor(p, "turn"); render();
   /* Espera al empezar su turno y pausa perceptible entre carta y
      carta (paceSleep: real también sin animaciones), enseñando la
      carta jugada en la guía y resaltada en su mesa. Las respuestas
@@ -5088,12 +5562,14 @@ async function playBotTurn(p, seq){
 }
 async function runTurn(seq){
   if(seq!==gameSeq || phase!=="playing") return;
+  if(mode==="solo") saveSoloGame(true);
   const setsNow = totalCompleteSets();
   if(setsNow!==lastProgressSets){ lastProgressSets = setsNow; lastProgressTurn = turnCount; }
   if(turnCount-lastProgressTurn>=240 || turnCount>=720){
     /* Estancamiento teórico: salida digna en empate con clasificación. */
     phase = "over"; winnerId = null; drawGame = true; busy = false;
-    waitingFor = null; selectedUid = null;
+    waitingFor = null; selectedUid = null; clearWait(); turnExpiredPending = false;
+    if(mode==="solo") clearSoloSave();
     addLog("<b>Empate:</b> la partida se ha estancado sin que nadie complete 3 barrios.","sys");
     render();
     if(mode!=="guest") showVictory(null);
@@ -5114,6 +5590,7 @@ async function runTurn(seq){
       : "no quedan cartas que robar."));
   setWaitingFor(p, "turn");
   busy = false;
+  if(p.isBot) clearWait(); else startTurnWait(p);
   render();
   if(p.isBot) playBotTurn(p, seq);
 }
@@ -5122,7 +5599,7 @@ function nextTurn(seq){
   runTurn(seq);
 }
 async function endTurnFor(p, seq, auto){
-  busy = true; waitingFor = null; render();
+  busy = true; waitingFor = null; clearWait(); render();
   if(auto && phase==="playing"){
     const next = players[(current+1) % players.length];
     const text = turnNoticeText(p, next, myId);
@@ -5159,6 +5636,7 @@ async function maybeAutoEndTurn(p, seq){
       if(p.id===myId) toast("Te sobra un comodín: muévelo o termina tu turno");
     }
     setWaitingFor(p, "turn");
+    if(!p.isBot) startTurnWait(p);
     render();
     return false;
   }
@@ -5173,6 +5651,7 @@ $("endBtn").addEventListener("click", async ()=>{
     sendToHost({t:"endTurn"});
     return;
   }
+  clearWait();
   endTurnFor(me(), gameSeq);
 });
 
@@ -5187,14 +5666,14 @@ async function showHelp(){
       ()=>'<span class="dot" style="background:'+st.color+'"></span>').join("");
     const rents = st.rents.map((r,i)=>(i+1)+"→"+r+"M").join(" · ");
     return '<div class="settile"><span class="seticon" style="background:'
-      + 'linear-gradient(160deg,'+st.color+'cc,'+st.color+')">'
+      + st.color+';color:'+contrastTextOn(st.color)+'">'
       + icon(SET_ICONS[k]) + '</span><span><b>'+esc(st.name)+'</b>'
       + '<span class="setmeta">'+dots+st.need
       + (st.need===1 ? " carta" : " cartas")+'<br>'+rents
       + '</span></span></div>';
   }).join("");
   const actions = [
-    ["star","linear-gradient(135deg,#c93a2e,#e07b24,#d9a400,#1d7a4f,#3d8bfd)",
+    ["star","linear-gradient(90deg,#c93a2e,#e07b24,#d9a400,#1d7a4f,#3d8bfd) bottom/100% 4px no-repeat,#263238",
       "Comodín","Solo puede añadirse a un barrio que ya tengas en tu mesa, con al menos una propiedad normal y sin completar: no puede empezar un barrio. En tu turno puedes moverlo a otro barrio tuyo sin gastar jugada. Si se queda solo porque te quitan la propiedad que lo acompañaba, lo mueves a otro barrio tuyo incompleto o vuelve a tu mano si no tienes ninguno."],
     ["tag","#3d8bfd","Alquiler de barrio","Todos los demás te pagan el alquiler de uno de los dos barrios de la carta."],
     ["tag","#7b4fd0","Alquiler a dedo","Eliges a un solo jugador: te paga el alquiler de un barrio tuyo."],
@@ -5207,12 +5686,15 @@ async function showHelp(){
     ["cards","#1d7a4f","Café y a seguir","Roba 2 cartas."],
     ["house","#8a5a33","Mejora de barrio","+3 M de alquiler a un barrio completo (una por barrio; no vale en Estaciones ni Servicios)."]
   ].map(a=>'<div class="actionrow"><span class="seticon" style="background:'
-    + a[1]+'">'+icon(a[0])+'</span><span><b>'+a[2]+'.</b> '+a[3]+'</span></div>'
+    + a[1]+';color:'+(a[0]==="star" ? "#ffffff" : contrastTextOn(a[1]))+'">'
+    + icon(a[0])+'</span><span><b>'+a[2]+'.</b> '+a[3]+'</span></div>'
   ).join("");
   await openModal("<h2>Cómo se juega</h2>"
     + '<div class="helpbody">'
     + "<h3>Objetivo</h3><p>Completa <b>3 barrios</b> antes que nadie. "
-    + "Un barrio son todas las cartas de un mismo color.</p>"
+    + "Un barrio son todas las cartas de un mismo color. Quién empieza "
+    + "rota: la primera partida al azar y en la revancha empieza el "
+    + "siguiente jugador.</p>"
     + "<h3>Tu turno, en 3 pasos</h3><ol class=\"helpsteps\">"
     + "<li><span><b>Roba 2 cartas.</b> Si no tienes ninguna, roba 5 (si quedan cartas).</span></li>"
     + "<li><span><b>Juega hasta 3 cartas:</b> baja propiedades a tu mesa, "
@@ -5234,10 +5716,28 @@ async function showHelp(){
     + "<p>Un barrio completo está cerrado: no se le pueden añadir cartas. "
     + "Si lleva una mejora y el conjunto se rompe, la mejora se pierde; "
     + "si te lo roban con un Golpe de barrio, la mejora se va con él.</p>"
+    + "<h3>Plazos para que nadie congele la partida</h3>"
+    + "<p>En tu turno tienes <b>60 segundos</b> sin jugar: al llegar a "
+    + "cero, tu turno pasa. Para pagar, bloquear, descartar o recolocar "
+    + "un comodín tienes <b>30 segundos</b>; si no respondes, se elige la "
+    + "opción segura (pagar o descartar como un bot, o no bloquear). La "
+    + "cadena de ¡Ni hablar! dura como mucho <b>45 segundos</b> en total. "
+    + "La guía enseña a quién se espera, cuánto queda y qué pasará.</p>"
+    + "<h3>Los bots</h3>"
+    + "<p>Cada bot tiene su carácter: Luna es prudente, Marco agresivo, "
+    + "Vera coleccionista y Hugo banquero. Bloquean según lo que esté en "
+    + "juego, no solo por el importe. Puedes elegir su velocidad (Lenta, "
+    + "Normal o Rápida) al crear la partida; con 5 jugadores el defecto "
+    + "es Normal si no eliges otra.</p>"
     + "<h3>Para terminar</h3>"
-    + "<p>Toca tu mesa o la de un rival para verla en grande. "
-    + "Si se te cierra la página, vuelve a abrir el juego y pulsa "
-    + "«Volver a tu partida».</p>"
+    + "<p>Toca tu mesa o la de un rival para verla en grande. Contra "
+    + "bots, tu partida se guarda en este dispositivo: si recargas o se "
+    + "te cierra la página, vuelve desde el menú con «Volver a tu "
+    + "partida contra bots» (si recargas durante el turno de un bot, "
+    + "vuelves al principio de ese turno). En una sala, vuelve con "
+    + "«Volver a tu partida» y recuperarás tu sitio con el mismo código. "
+    + "En el menú y en la sala de espera puedes tirar hacia abajo para "
+    + "actualizar sin perder tu partida guardada.</p>"
     + "</div>"
     + '<div style="height:12px"></div>'
     + '<button type="button" class="bigbtn" data-choice="close">Entendido</button>');
@@ -5276,7 +5776,7 @@ async function showPlayerDetail(p){
   const detailChoice = await openModal('<div class="detail-head"><h2>'
     + (mineDetail
         ? "Tu mesa"+(myProfileName() ? " · "+esc(myProfileName()) : "")
-        : esc(pname(p))+(p.isBot?" (bot)":"")) +"</h2>"
+        : esc(pname(p))+(p.isBot ? " (bot "+traitOf(p)+")" : "")) +"</h2>"
     + '<p class="lead">'+p.hand.length+" cartas en mano · "
     + completeSets(p).length+"/3 barrios completos</p></div>"
     + '<div class="detail-scroll">' + wildNote
@@ -5348,7 +5848,7 @@ async function showChangelog(){
   ).join("");
   await openModal("<h2>Novedades</h2>"
     + '<p class="lead">Estás jugando a la versión '+esc(GAME_VERSION)
-    + ", una beta estable: aún no es la 1.0. Esto es lo que ha ido cambiando:</p>"
+    + ". Esto es lo que ha ido cambiando:</p>"
     + '<div class="changelog">' + entries + "</div>"
     + '<button type="button" class="bigbtn" data-choice="close">Cerrar</button>');
 }
@@ -5380,11 +5880,12 @@ function cancelPendingResolutions(){
     entry.resolve(entry.defaultValue);
   pendingPrompts.clear();
 }
-function dealGame(seatDefs){
-  // seatDefs: [{name, isBot, color, avatar}] en orden de asiento
+function dealGame(seatDefs, opts){
+  // seatDefs: [{name, isBot, color, avatar, trait}] en orden de asiento
   gameSeq++;
   const seq = gameSeq;
   cancelPendingResolutions();
+  clearWait(); turnExpiredPending = false;
   uidSeq = 1;
   deck = buildDeck(); discardPile = []; logLines = [];
   winnerId = null; drawGame = false; turnCount = 0;
@@ -5395,15 +5896,30 @@ function dealGame(seatDefs){
     name:safePlayerName(s && s.name, "Jugador "+(i+1)),
     isBot:!!(s && s.isBot), color:(s && s.color) || HUMAN_COLORS[i % HUMAN_COLORS.length],
     avatar:sanitizeAvatar(s && s.avatar),
+    trait:s && s.isBot ? (sanitizeTrait(s.trait)
+      || (BOT_DEFS.find(b=>b.name===safePlayerName(s.name,"")) || {}).trait
+      || BOT_TRAITS[i % BOT_TRAITS.length]) : "",
     hand:[], bank:[], props:[], improvements:{}}));
   /* Identificador único de esta partida para el perfil: viaja a los
      invitados en el estado y se guarda en la sesión del anfitrión. */
   currentMatch = {id:mode+"-"+randomHex(8), kind:matchKindNow(), counted:false};
   totalPlayers = players.length;
   for(const p of players) drawCards(p,5);
-  current = 0; phase = "playing"; busy = false; guestBusy = false;
+  /* Quién empieza rota: la primera partida de la sesión al azar y
+     cada siguiente (revancha incluida) el asiento siguiente al que
+     empezó la anterior. El asiento 0 ya no sale siempre primero. */
+  const wantedStarter = opts && Number.isInteger(opts.starterSeat)
+    ? opts.starterSeat : null;
+  starterSeat = wantedStarter!=null && players[wantedStarter]
+    ? wantedStarter
+    : lastStarterSeat>=0
+      ? (lastStarterSeat+1) % players.length
+      : Math.floor(Math.random()*players.length);
+  lastStarterSeat = starterSeat;
+  current = starterSeat; playsLeft = 3;
+  phase = "playing"; busy = false; guestBusy = false;
   showView("game");
-  addLog("Partida de Duelo de propiedades con "+players.length+" jugadores. Empieza "+esc(pname(players[0]))+".","sys");
+  addLog("Partida de Duelo de propiedades con "+players.length+" jugadores. Empieza "+esc(pname(players[starterSeat]))+".","sys");
   render();
   runTurn(seq);
 }
@@ -5411,12 +5927,15 @@ function startSolo(n){
   mode = "solo"; myId = 0; myName = "Tú";
   const seats = [{name:"Tú", isBot:false, color:profile.color, avatar:profile.avatar}];
   for(let i=1;i<n;i++) seats.push({name:BOT_DEFS[i-1].name, isBot:true,
-    color:BOT_DEFS[i-1].color, avatar:BOT_DEFS[i-1].avatar});
+    color:BOT_DEFS[i-1].color, avatar:BOT_DEFS[i-1].avatar,
+    trait:BOT_DEFS[i-1].trait});
   dealGame(seats);
 }
 function leaveToHome(keepSession){
+  if(mode==="solo") clearSoloSave();
   gameSeq++;
   cancelPendingResolutions();
+  clearWait(); turnExpiredPending = false;
   teardownRelay();
   currentMatch = null;
   mode = "solo"; phase = "home"; busy = false; guestBusy = false;
@@ -5441,16 +5960,22 @@ function wireSeg(id, onPick){
 }
 async function formBots(){
   let chosen = totalPlayers;
+  const hasSaved = !!loadSoloSave();
   const promise = openModal(
     "<h2>Jugar contra bots</h2>"
-    + '<p class="lead">Tú contra los bots, sin conexión. Completa 3 barrios antes que ellos.</p>'
+    + '<p class="lead">Tú contra los bots, sin conexión. Completa 3 barrios antes que ellos.'
+    + (hasSaved ? " Empezar una nueva sustituye la partida guardada." : "")
+    + " La partida se guarda en este dispositivo para volver si recargas.</p>"
     + '<div class="seglabel">Jugadores en total (tú + bots)</div>'
     + segHTML("segBots",[2,3,4,5],chosen,n=>(n-1)+" bot"+(n-1===1?"":"s"))
-    + botSpeedSegHTML("Lenta: se ve bien cada carta que tiran. Se recuerda en este dispositivo.")
+    + botSpeedSegHTML(botSpeedChosen
+        ? "Se recuerda en este dispositivo."
+        : "Sin elegir: Lenta hasta 4 jugadores y Normal con 5. Rápida acorta las pausas.",
+        chosen)
     + '<div style="height:14px"></div>'
     + '<button type="button" class="bigbtn" id="botsStart">Empezar partida</button>'
     + '<button type="button" class="linkbtn" data-choice="cancel">Cancelar</button>');
-  wireSeg("segBots", n=>{ chosen=n; });
+  wireSeg("segBots", n=>{ chosen=n; paintBotSpeedSeg(n); });
   wireBotSpeedSeg();
   $("botsStart").addEventListener("click",()=>closeModal(chosen));
   const v = await promise;
@@ -6139,6 +6664,13 @@ document.addEventListener("visibilitychange", ()=>{
     /* Estuvimos congelados: los relojes de presencia no cuentan ese
        rato, o al volver echaríamos a todo el mundo / nos rendiríamos. */
     if(mode==="host") lobbySeats.forEach(s=>{ if(s) s.lastSeen = Date.now(); });
+    if(waitState && mode!=="guest"){
+      const frozen = Date.now()-hiddenAt;
+      waitState.endsAt += frozen;
+      if(waitState.totalEndsAt) waitState.totalEndsAt += frozen;
+      scheduleWaitExpiry();
+      render();
+    }
     if(joinState){
       joinState.lastHostAt = Date.now();
       joinState.lastPresenceAt = Date.now();
@@ -6763,19 +7295,171 @@ function clearSavedSession(){
   try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
   refreshResumeButton();
 }
+/* ---------- Partida contra bots guardada en este dispositivo ----------
+   Mínimo y local, como el perfil: se guarda al empezar cada turno
+   (punto de vuelta) y en tu turno cuando no se está resolviendo nada.
+   Si recargas durante el turno de un bot o una respuesta, vuelves al
+   principio de ese turno; si recargas en tu turno, sigues donde
+   estabas. Al ganar, empatar o salir a propósito se borra. */
+const SOLO_KEY = "duelo-propiedades-partida-bots";
+const SOLO_MAX_AGE = 30*24*60*60*1000;
+let lastSavedSoloJSON = "";
+function saveSoloGame(checkpoint){
+  if(mode!=="solo" || phase!=="playing" || !players.length) return;
+  if(!checkpoint && (busy || current!==myId || turnCount<=0)) return;
+  try{
+    const data = {v:1, ts:Date.now(), checkpoint:!!checkpoint,
+      current:current, playsLeft:checkpoint ? 3 : playsLeft,
+      starterSeat:starterSeat, uidSeq:uidSeq,
+      turnCount:turnCount, lastProgressTurn:lastProgressTurn,
+      matchId:currentMatch ? currentMatch.id : "",
+      deck:deck, discardPile:discardPile, log:logLines.slice(0,15),
+      players:players.map(pl=>({name:pname(pl), isBot:!!pl.isBot,
+        color:pl.color, avatar:sanitizeAvatar(pl.avatar),
+        trait:pl.isBot ? traitOf(pl) : "",
+        hand:pl.hand, bank:pl.bank, props:pl.props,
+        improvements:pl.improvements}))};
+    const json = JSON.stringify(data);
+    /* ts cambia siempre: comparar sin ts para no escribir en cada render */
+    const comparable = json.replace(/"ts":\d+/, '"ts":0');
+    if(comparable===lastSavedSoloJSON) return;
+    lastSavedSoloJSON = comparable;
+    localStorage.setItem(SOLO_KEY, json);
+  }catch(e){}
+}
+function loadSoloSave(){
+  try{
+    const raw = localStorage.getItem(SOLO_KEY);
+    if(!raw) return null;
+    const data = JSON.parse(raw);
+    if(!data || data.v!==1 || !Array.isArray(data.players)
+       || data.players.length<2 || data.players.length>5
+       || !Array.isArray(data.deck) || !Array.isArray(data.discardPile)){
+      clearSoloSave(); return null;
+    }
+    if(Date.now() - (Number(data.ts)||0) > SOLO_MAX_AGE){
+      clearSoloSave(); return null;
+    }
+    return data;
+  }catch(e){ return null; }
+}
+function clearSoloSave(){
+  lastSavedSoloJSON = "";
+  try{ localStorage.removeItem(SOLO_KEY); }catch(e){}
+  refreshResumeButton();
+}
+async function restoreSoloGame(){
+  const saved = loadSoloSave();
+  if(!saved){ refreshResumeButton(); return; }
+  gameSeq++;
+  const seq = gameSeq;
+  cancelPendingResolutions();
+  clearWait(); turnExpiredPending = false;
+  mode = "solo"; myId = 0; myName = "Tú";
+  players = saved.players.map((raw,i)=>{
+    const pl = raw && typeof raw==="object" ? raw : {};
+    const player = {id:i,
+      name:i===0 ? "Tú" : safePlayerName(pl.name,"Jugador "+(i+1)).slice(0,16),
+      isBot:i===0 ? false : !!pl.isBot,
+      color:i===0 ? profile.color
+        : sanitizeColor(pl.color, HUMAN_COLORS[i % HUMAN_COLORS.length]),
+      avatar:i===0 ? sanitizeAvatar(profile.avatar) : sanitizeAvatar(pl.avatar),
+      trait:i===0 ? "" : sanitizeTrait(pl.trait),
+      hand:sanitizeCards(pl.hand), bank:sanitizeCards(pl.bank),
+      props:sanitizeCards(pl.props, true), improvements:{}};
+    player.improvements = sanitizeImprovements(pl.improvements, player);
+    return player;
+  });
+  totalPlayers = players.length;
+  deck = sanitizeCards(saved.deck);
+  discardPile = sanitizeCards(saved.discardPile);
+  logLines = Array.isArray(saved.log)
+    ? saved.log.slice(0,15).map(line=>safeText(line)).filter(Boolean) : [];
+  current = Math.max(0, Math.min(players.length-1, Number(saved.current)||0));
+  starterSeat = Math.max(0, Math.min(players.length-1,
+    Number.isInteger(saved.starterSeat) ? saved.starterSeat : current));
+  lastStarterSeat = starterSeat;
+  turnCount = Math.max(0, Number(saved.turnCount)||0);
+  lastProgressTurn = Math.max(0, Number(saved.lastProgressTurn)||0);
+  lastProgressSets = totalCompleteSets();
+  let maxUid = 0;
+  const scan = list=>list.forEach(c=>{ if(c.uid>maxUid) maxUid = c.uid; });
+  scan(deck); scan(discardPile);
+  players.forEach(pl=>{ scan(pl.hand); scan(pl.bank); scan(pl.props); });
+  uidSeq = Math.max(maxUid+1, Number(saved.uidSeq)||1);
+  currentMatch = {
+    id:/^[a-z0-9-]{8,64}$/i.test(safeText(saved.matchId))
+      ? safeText(saved.matchId) : "solo-"+randomHex(8),
+    kind:"bots", counted:false};
+  winnerId = null; drawGame = false; selectedUid = null; lastPlay = null;
+  busy = false; guestBusy = false; victoryShownFor = -1;
+  phase = "playing";
+  showView("game");
+  renderLog();
+  addLog("Has vuelto a tu partida contra bots.","sys");
+  if(players.some(pl=>orphanWilds(pl).length)){
+    busy = true; render();
+    for(const pl of players){
+      await resolveOrphanWilds(pl, seq);
+      if(seq!==gameSeq || phase!=="playing") return;
+      checkWin(pl, seq);
+      if(phase!=="playing") return;
+    }
+    busy = false;
+  }
+  if(saved.checkpoint){
+    playsLeft = 3;
+    render();
+    runTurn(seq);
+  } else {
+    playsLeft = Math.max(0, Math.min(3, Number(saved.playsLeft)||0));
+    setWaitingFor(players[current], "turn");
+    if(players[current].isBot){ render(); playBotTurn(players[current], seq); }
+    else { startTurnWait(players[current]); render(); }
+  }
+  toast("Has vuelto a tu partida contra bots");
+}
+/* Un solo botón primario en el menú: si hay partida guardada (sala o
+   contra bots) manda «Volver» y «Jugar contra bots» baja a fila
+   normal. Si hay las dos, la más reciente va primero y la otra queda
+   como fila secundaria, sin perder ninguna. */
 function refreshResumeButton(){
-  const btn = $("btnResume"), forget = $("btnForgetSession");
+  const btn = $("btnResume"), alt = $("btnResumeAlt"),
+        forget = $("btnForgetSession"), bots = $("btnBots");
   if(!btn) return;
+  const entries = [];
   const saved = loadSavedSession();
-  btn.hidden = !saved;
-  if(forget) forget.hidden = !saved;
-  if(!saved) return;
-  const inGame = !!(saved.game || saved.phase==="playing");
-  $("resumeTitle").textContent = (inGame ? "Volver a tu partida (sala " : "Volver a tu sala (")
-    + formatCode(saved.code) + ")";
-  $("resumeSub").textContent = saved.role==="host"
-    ? "Eras el anfitrión: la sala se reactiva con el mismo código"
-    : "Recupera tu sitio en la sala de " + safePlayerName(saved.name, "tu amigo");
+  if(saved){
+    const inGame = !!(saved.game || saved.phase==="playing");
+    entries.push({kind:"session", ts:Number(saved.ts)||0,
+      title:(inGame ? "Volver a tu partida (sala " : "Volver a tu sala (")
+        + formatCode(saved.code) + ")",
+      sub:saved.role==="host"
+        ? "Eras el anfitrión: la sala se reactiva con el mismo código"
+        : "Recupera tu sitio en la sala de " + safePlayerName(saved.name, "tu amigo")});
+  }
+  const solo = loadSoloSave();
+  if(solo) entries.push({kind:"solo", ts:Number(solo.ts)||0,
+    title:"Volver a tu partida contra bots",
+    sub:solo.players.length+" jugadores · guardada en este dispositivo"});
+  entries.sort((a,b)=>b.ts-a.ts);
+  const paint = (el, titleEl, subEl, entry)=>{
+    el.hidden = !entry;
+    if(!entry) return;
+    el.dataset.kind = entry.kind;
+    $(titleEl).textContent = entry.title;
+    $(subEl).textContent = entry.sub;
+  };
+  paint(btn, "resumeTitle", "resumeSub", entries[0]);
+  if(alt) paint(alt, "resumeAltTitle", "resumeAltSub", entries[1]);
+  if(bots) bots.classList.toggle("primary", entries.length===0);
+  if(forget){
+    forget.hidden = entries.length===0;
+    forget.textContent = entries.length>1
+      ? "Olvidar las partidas guardadas"
+      : entries[0] && entries[0].kind==="solo"
+        ? "Olvidar la partida guardada" : "Olvidar la sesión guardada";
+  }
   updateHomeScroll();
 }
 function saveGuestSession(){
@@ -6819,8 +7503,9 @@ function saveHostSession(){
         fromId:turnNotice.fromId, nextId:turnNotice.nextId},
       turnCount:turnCount, lastProgressTurn:lastProgressTurn,
       deck:deck, discardPile:discardPile, log:logLines.slice(0,15),
+      starterSeat:starterSeat,
       players:players.map(pl=>({name:pname(pl), isBot:!!pl.isBot, color:pl.color,
-        avatar:sanitizeAvatar(pl.avatar),
+        avatar:sanitizeAvatar(pl.avatar), trait:pl.isBot ? traitOf(pl) : "",
         hand:pl.hand, bank:pl.bank, props:pl.props, improvements:pl.improvements}))
     };
   }
@@ -6891,7 +7576,7 @@ async function restoreHostSession(saved){
       const player = {id:i, name:safePlayerName(pl.name,"Jugador "+(i+1)).slice(0,16),
         isBot:!!pl.isBot,
         color:sanitizeColor(pl.color, HUMAN_COLORS[i % HUMAN_COLORS.length]),
-        avatar:sanitizeAvatar(pl.avatar),
+        avatar:sanitizeAvatar(pl.avatar), trait:sanitizeTrait(pl.trait),
         hand:sanitizeCards(pl.hand), bank:sanitizeCards(pl.bank),
         props:sanitizeCards(pl.props, true), improvements:{}};
       player.improvements = sanitizeImprovements(pl.improvements, player);
@@ -6905,6 +7590,9 @@ async function restoreHostSession(saved){
     logLines = Array.isArray(game.log)
       ? game.log.slice(0,15).map(line=>safeText(line)).filter(Boolean) : [];
     current = Math.max(0, Math.min(players.length-1, Number(game.current)||0));
+    starterSeat = Math.max(0, Math.min(players.length-1,
+      Number.isInteger(game.starterSeat) ? game.starterSeat : current));
+    lastStarterSeat = starterSeat;
     playsLeft = Math.max(0, Math.min(3, Number(game.playsLeft)||0));
     uidSeq = Math.max(1, Number(game.uidSeq)||1);
     turnCount = Math.max(0, Number(game.turnCount)||0);
@@ -6960,6 +7648,7 @@ async function restoreHostSession(saved){
       setTimeout(()=>{ if(phase==="playing" && !busy
         && players[current] && players[current].isBot)
         playBotTurn(players[current], gameSeq); }, 900);
+    else if(players[current]){ startTurnWait(players[current]); render(); }
   } else {
     phase = "lobby";
     showView("lobby");
@@ -6974,10 +7663,18 @@ async function restoreHostSession(saved){
   saveHostSession();
   refreshConnStatus();
 }
-$("btnResume").addEventListener("click", resumeSavedSession);
+$("btnResume").addEventListener("click", e=>{
+  if(e.currentTarget.dataset.kind==="solo") restoreSoloGame();
+  else resumeSavedSession();
+});
+$("btnResumeAlt").addEventListener("click", e=>{
+  if(e.currentTarget.dataset.kind==="solo") restoreSoloGame();
+  else resumeSavedSession();
+});
 $("btnForgetSession").addEventListener("click", ()=>{
   clearSavedSession();
-  toast("Sesión guardada olvidada");
+  clearSoloSave();
+  toast("Partida guardada olvidada");
 });
 $("roomCodeChip").addEventListener("click", copyRoomCode);
 async function copyRoomCode(){
@@ -7012,12 +7709,15 @@ async function formCreate(){
     + '<option value="20">A los 20 segundos de crear la sala</option>'
     + '<option value="45" selected>A los 45 segundos de crear la sala</option>'
     + '<option value="90">A los 90 segundos de crear la sala</option></select></div>'
-    + botSpeedSegHTML("Ritmo de los bots que rellenen la sala. Lenta: se ve bien cada carta.")
+    + botSpeedSegHTML(botSpeedChosen
+        ? "Ritmo de los bots que rellenen la sala. Se recuerda en este dispositivo."
+        : "Ritmo de los bots que rellenen la sala. Sin elegir: Lenta hasta 4 y Normal con 5.",
+        chosen)
     + '<div style="height:14px"></div>'
     + '<button type="button" class="bigbtn" id="createGo">Crear sala</button>'
     + '<button type="button" class="linkbtn" data-choice="cancel">Cancelar</button>');
   wireNameField("createName");
-  wireSeg("segCreate", n=>{ chosen=n; });
+  wireSeg("segCreate", n=>{ chosen=n; paintBotSpeedSeg(n); });
   const visNote = $("visNote");
   const paintVis = ()=>{
     $("visSeg").querySelectorAll("[data-vis]").forEach(b=>
@@ -7163,7 +7863,7 @@ function renderLobby(seats, total, isHost, colors, avatars){
   $("lobbyLeaveBtn").textContent = searching ? "Cancelar búsqueda" : "Salir de la sala";
   const rows = [];
   if(searching){
-    rows.push('<div class="lobbyrow waiting"><span class="avatar" style="background:#8a9a91">…</span>'
+    rows.push('<div class="lobbyrow waiting"><span class="avatar" style="background:#8a9a91;color:#101613">…</span>'
       + "Conectando con la sala "+esc(formatCode(roomCode)) + '<span class="tag">Reintentando</span></div>');
   } else for(let i=0;i<total;i++){
     const seatName = safePlayerName(seats && seats[i], "");
@@ -7177,8 +7877,8 @@ function renderLobby(seats, total, isHost, colors, avatars){
       HUMAN_COLORS[i % HUMAN_COLORS.length]);
     const seatAvatar = sanitizeAvatar(avatars && avatars[i])
       || (isMe ? sanitizeAvatar(profile.avatar) : "");
-    if(seatName) rows.push('<div class="lobbyrow"><span class="avatar" aria-hidden="true" style="background:linear-gradient(160deg,'
-      + seatColor+","+seatColor+'cc)">'
+    if(seatName) rows.push('<div class="lobbyrow"><span class="avatar" aria-hidden="true" style="background:'
+      + seatColor+';color:'+contrastTextOn(seatColor)+'">'
       + avatarFaceHTML(seatAvatar, (shownName[0]||"?").toUpperCase())+'</span>'
       + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(shownName)+'">'+esc(shownName)+'</span>'
       + '<span class="tag">'+(i===0?"Anfitrión":"En la sala")+"</span>"
@@ -7186,7 +7886,7 @@ function renderLobby(seats, total, isHost, colors, avatars){
           ? '<button type="button" class="pubretry" data-kick="'+i+'" aria-label="Retirar a '+esc(seatName)+' de la sala">Echar</button>'
           : "")
       + "</div>");
-    else rows.push('<div class="lobbyrow waiting"><span class="avatar" style="background:#8a9a91">?</span>'
+    else rows.push('<div class="lobbyrow waiting"><span class="avatar" style="background:#8a9a91;color:#101613">?</span>'
       + "Hueco libre" + '<span class="tag">Será un bot</span></div>');
   }
   $("lobbyList").innerHTML = rows.join("");
@@ -7570,6 +8270,7 @@ function guestGone(slot){
         pendingPrompts.delete(id); clearWaitingFor(p); pr.resolve(pr.defaultValue);
       }
     }
+    if(waitState && waitState.playerId===slot) clearWait();
     render();
   }
 }
@@ -7593,6 +8294,7 @@ function maybeUnbot(slot, resyncNonce){
   if(!p || !p.isBot || !seat || !seat.keys) return false;
   p.isBot = false;
   upgradeMatchKind();
+  if(phase==="playing" && current===slot && !busy) startTurnWait(p);
   addLog("<b>"+esc(pname(p))+"</b> ha vuelto a la partida.","sys");
   toast(pname(p)+" ha vuelto a la sala");
   seat._stateJson = null;
@@ -7622,9 +8324,9 @@ function startHostGame(){
       return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:false,
         color:seatColor, avatar:seatAvatar};
     if(s) return {name:safePlayerName(s.name,"Jugador "+(i+1)), isBot:true,
-      color:seatColor, avatar:seatAvatar};
+      color:seatColor, avatar:seatAvatar, trait:BOT_TRAITS[i % BOT_TRAITS.length]};
     const b = botPool[bi++] || BOT_DEFS[bi % BOT_DEFS.length];
-    return {name:b.name, isBot:true, color:b.color, avatar:b.avatar};
+    return {name:b.name, isBot:true, color:b.color, avatar:b.avatar, trait:b.trait};
   });
   dealGame(seats);
 }
@@ -7636,7 +8338,8 @@ function restartHostGame(){
   boardAnnounceNow();
   const seats = players.map((p,i)=>({name:pname(p), isBot:p.isBot,
     color:i===0 ? profile.color : p.color,
-    avatar:i===0 ? sanitizeAvatar(profile.avatar) : sanitizeAvatar(p.avatar)}));
+    avatar:i===0 ? sanitizeAvatar(profile.avatar) : sanitizeAvatar(p.avatar),
+    trait:p.isBot ? traitOf(p) : ""}));
   dealGame(seats);
 }
 function snapshotFor(slot){
@@ -7645,12 +8348,18 @@ function snapshotFor(slot){
     myId:slot, phase:phase, current:current,
     playsLeft:playsLeft, winnerId:winnerId, draw:drawGame,
     waitingFor:normalizeWaitingFor(waitingFor, players), busy:busy,
+    wait:waitState && phase==="playing" ? {
+      playerId:waitState.playerId, kind:waitState.kind,
+      msLeft:Math.ceil(Math.max(0, waitState.endsAt-Date.now())/1000)*1000,
+      totalMsLeft:waitState.totalEndsAt
+        ? Math.ceil(Math.max(0, waitState.totalEndsAt-Date.now())/1000)*1000 : 0,
+      consequence:waitState.consequence} : null,
     deckCount:deck.length, notice:turnNotice, lastPlay:lastPlay,
     soundEvent:lastSoundEvent, discardPile:discardPile,
     log:logLines.slice(0,30),
     players:players.map(p=>({
       id:p.id, name:pname(p), isBot:p.isBot, color:p.color,
-      avatar:sanitizeAvatar(p.avatar),
+      avatar:sanitizeAvatar(p.avatar), trait:p.isBot ? traitOf(p) : "",
       bank:p.bank, props:p.props, improvements:p.improvements,
       handCount:p.hand.length,
       hand:p.id===slot ? p.hand : null
@@ -7667,7 +8376,7 @@ function broadcastState(){
     sendToGuest(slot, snap);
   });
 }
-function askRemote(player, kind, payload, defaultValue){
+function askRemote(player, kind, payload, defaultValue, limitMs, consequence, totalEndsAt){
   const seat = lobbySeats[player.id];
   if(!seat || !seat.keys) return Promise.resolve(defaultValue);
   const promptId = randomHex(6);
@@ -7681,16 +8390,18 @@ function askRemote(player, kind, payload, defaultValue){
       clearTimeout(timer); clearInterval(resend);
       resolve(value);
     };
+    const limit = Math.max(1000, Math.min(90000, Number(limitMs)||RESPONSE_LIMIT_MS));
     const timer = setTimeout(()=>{
       if(pendingPrompts.delete(promptId)){
-        clearWaitingFor(player);
-        addLog(esc(pname(player))+" no ha respondido a tiempo: se aplica la opción automática.","sys");
-        render();
+        addLog(esc(pname(player))+" no ha respondido a tiempo: se aplica la opción segura.","sys");
         finish(defaultValue);
       }
-    }, 90000);
+    }, limit);
+    const fullPayload = Object.assign({}, payload, {
+      deadlineMs:limit, consequence:consequence || kind,
+      totalMsLeft:totalEndsAt ? Math.max(0, totalEndsAt-Date.now()) : 0});
     const sendPrompt = ()=>sendToGuest(player.id,
-      {t:"prompt", promptId:promptId, kind:kind, payload:payload});
+      {t:"prompt", promptId:promptId, kind:kind, payload:fullPayload});
     const resend = setInterval(sendPrompt, 6000);
     pendingPrompts.set(promptId, {
       resolve:finish, playerId:player.id, defaultValue:defaultValue});
@@ -7754,7 +8465,7 @@ async function handleGuestMove(slot, msg){
   if(Number.isInteger(rawChoice.ownUid)) choice.ownUid = rawChoice.ownUid;
   if(!card || !validGuestChoice(p, card, choice)){ broadcastState(); return; }
   const seq = gameSeq;
-  busy = true; waitingFor = null; render();
+  busy = true; waitingFor = null; clearWait(); render();
   try{ await applyPlay(p, card, choice, seq); }
   catch(e){ /* jugada inválida a mitad: se resincroniza abajo */ }
   if(seq!==gameSeq) return;
@@ -7763,6 +8474,7 @@ async function handleGuestMove(slot, msg){
   if(phase==="playing"){
     const cur = players[current];
     setWaitingFor(cur, "turn");
+    if(cur && !cur.isBot) startTurnWait(cur);
   }
   render();
 }
@@ -7784,7 +8496,7 @@ async function handleGuestMoveWild(slot, msg){
       : (SET_KEYS.indexOf(msg.color)<0 || !canMoveWild(p, card, msg.color)))){
     broadcastState(); return;
   }
-  busy = true; waitingFor = null; render();
+  busy = true; waitingFor = null; clearWait(); render();
   try{
     if(toHand) applyOrphanWildChoice(p, card, null);
     else{
@@ -7800,11 +8512,13 @@ async function handleGuestMoveWild(slot, msg){
   if(phase!=="playing"){ render(); return; }
   if(playsLeft<=0 && await maybeAutoEndTurn(p, gameSeq)) return;
   setWaitingFor(p, "turn");
+  if(!p.isBot) startTurnWait(p);
   render();
 }
 function handleGuestEndTurn(slot){
   const p = players[slot];
   if(phase!=="playing" || !p || p.isBot || current!==slot || busy){ broadcastState(); return; }
+  clearWait();
   endTurnFor(p, gameSeq);
 }
 /* Presencia de invitados: cada uno manda un ping cada 5 s. Si uno se
@@ -8274,7 +8988,7 @@ function applySnapshot(snap){
       id:i, name:safePlayerName(p.name, "Jugador "+(i+1)).slice(0,16),
       isBot:!!p.isBot,
       color:sanitizeColor(p.color, HUMAN_COLORS[i % HUMAN_COLORS.length]),
-      avatar:sanitizeAvatar(p.avatar),
+      avatar:sanitizeAvatar(p.avatar), trait:sanitizeTrait(p.trait),
       bank:sanitizeCards(p.bank).slice(0,40),
       props:sanitizeCards(p.props, true).slice(0,40), improvements:{},
       hand:Array.isArray(p.hand) ? sanitizeCards(p.hand).slice(0,30)
@@ -8339,6 +9053,27 @@ function applySnapshot(snap){
   applySnapshot._botCardPrimed = true;
   guestBusy = !!snap.busy;
   waitingFor = sanitizeWaitingFor(snap.waitingFor, players, current, guestBusy);
+  /* Plazo del anfitrión como cuenta atrás local. Si la hoja abierta
+     ya no es lo que se espera (venció o pasó el turno), se cierra. */
+  const rawWait = snap.wait && typeof snap.wait==="object" ? snap.wait : null;
+  const waitSeat = rawWait ? seatIndex(rawWait.playerId, players) : null;
+  if(rawWait && waitSeat!=null && players[waitSeat] && phase==="playing"){
+    const msLeft = Math.max(0, Math.min(120000, Number(rawWait.msLeft)||0));
+    const totalMsLeft = Math.max(0, Math.min(120000, Number(rawWait.totalMsLeft)||0));
+    waitState = {id:++waitSeq, playerId:waitSeat,
+      kind:rawWait.kind==="turn" ? "turn" : "response",
+      endsAt:Date.now()+msLeft,
+      totalEndsAt:totalMsLeft ? Date.now()+totalMsLeft : 0,
+      consequence:["turn","pay","block","discard","orphan"].indexOf(rawWait.consequence)>=0
+        ? rawWait.consequence : "response"};
+  } else clearWait();
+  if(!$("overlay").hidden){
+    const sh = $("sheet");
+    const stillPrompt = waitState && waitState.kind==="response"
+      && waitState.playerId===myId;
+    if(sh.dataset.prompt==="1" && !stillPrompt) closeModal(null);
+    else if(sh.dataset.turnChoice==="1" && current!==myId) closeModal(null);
+  }
   guestDeckCount = Math.max(0, Math.min(200, Number(snap.deckCount)||0));
   guestDiscardPile = sanitizeCards(
     Array.isArray(snap.discardPile) ? snap.discardPile.slice(-120)
@@ -8373,6 +9108,13 @@ function applySnapshot(snap){
 async function handleHostPrompt(msg){
   const payload = msg && msg.payload && typeof msg.payload==="object" ? msg.payload : {};
   let value = null;
+  const deadlineMs = Math.max(1000, Math.min(90000, Number(payload.deadlineMs)||RESPONSE_LIMIT_MS));
+  const totalMsLeft = Math.max(0, Math.min(120000, Number(payload.totalMsLeft)||0));
+  waitState = {id:++waitSeq, playerId:myId, kind:"response",
+    endsAt:Date.now()+deadlineMs,
+    totalEndsAt:totalMsLeft ? Date.now()+totalMsLeft : 0,
+    consequence:["pay","block","discard","orphan"].indexOf(payload.consequence)>=0
+      ? payload.consequence : "response"};
   setWaitingFor(me(), "response");
   render();
   try{
@@ -8398,12 +9140,74 @@ async function handleHostPrompt(msg){
         SETS[payload.from] ? payload.from : null, targets, counts);
     }
   }catch(e){ value = null; }
+  if(waitState && waitState.playerId===myId && waitState.kind==="response")
+    clearWait();
   clearWaitingFor(me());
   render();
   const promptId = safeText(msg.promptId).slice(0,32);
   if(joinState) joinState.promptReplies.set(promptId, value);
   sendToHost({t:"promptReply", promptId:promptId, value:value});
 }
+
+/* Tirar para actualizar, solo en el menú y en la sala de espera:
+   nunca en partida, nunca con una hoja abierta y nunca desde mitad
+   de la lista. La partida guardada (bots o sala) sobrevive a la
+   recarga: antes de recargar se refuerza el guardado de la sala. */
+(function(){
+  const indicator = $("pullRefresh");
+  let pull = null;
+  function hide(){
+    indicator.classList.remove("show");
+    indicator.style.transform = "translate(-50%,-70px)";
+  }
+  function eligible(view){
+    return $("overlay").hidden && view.scrollTop<=0
+      && ((view.id==="homeView" && phase==="home")
+          || (view.id==="lobbyView" && phase==="lobby"));
+  }
+  for(const view of [$("homeView"), $("lobbyView")]){
+    view.addEventListener("pointerdown", e=>{
+      if(pull || (e.pointerType==="mouse" && e.button!==0)) return;
+      if(e.target.closest("input,select,textarea")) return;
+      if(!eligible(view)) return;
+      pull = {id:e.pointerId, view:view, startY:e.clientY, dy:0, active:false};
+    });
+    view.addEventListener("pointermove", e=>{
+      if(!pull || e.pointerId!==pull.id || pull.view!==view) return;
+      const dy = e.clientY - pull.startY;
+      if(dy<=0 || view.scrollTop>0){ pull.dy = 0; pull.active = false; hide(); return; }
+      pull.dy = dy;
+      if(dy<14) return;
+      pull.active = true;
+      e.preventDefault();
+      indicator.textContent = dy>=80
+        ? "Suelta para actualizar" : "Tira para actualizar";
+      indicator.classList.add("show");
+      indicator.style.transform = "translate(-50%,"
+        + (Math.min(dy*0.55, 72)-70) + "px)";
+    });
+    const finish = e=>{
+      if(!pull || e.pointerId!==pull.id || pull.view!==view) return;
+      const done = pull; pull = null;
+      if(done.active && done.dy>24){
+        const swallow = ev=>{ ev.stopPropagation(); ev.preventDefault(); };
+        document.addEventListener("click", swallow, {capture:true, once:true});
+        setTimeout(()=>document.removeEventListener("click", swallow,
+          {capture:true}), 350);
+      }
+      if(done.active && done.dy>=80 && eligible(view)){
+        indicator.textContent = "Actualizando…";
+        indicator.classList.add("show");
+        indicator.style.transform = "translate(-50%,0)";
+        if(mode==="host") saveHostSession();
+        else if(mode==="guest") saveGuestSession();
+        setTimeout(()=>location.reload(), 140);
+      } else hide();
+    };
+    view.addEventListener("pointerup", finish);
+    view.addEventListener("pointercancel", finish);
+  }
+})();
 
 /* ================= Inicio ================= */
 document.querySelectorAll("[data-icon]").forEach(el=>{ el.innerHTML = icon(el.dataset.icon); });
