@@ -16,6 +16,23 @@
   /* Cámara suave v0.12.0: persigue al Errante con adelanto en la
      dirección de movimiento, sin tirones ni mareo. */
   var camSmoothX = null, camSmoothY = null, lastDrawTime = 0;
+  /* Calidad adaptativa v0.17.0: main observa cada frame de partida;
+     si la fluidez cae de forma sostenida se recorta resolución y
+     partículas (ver utils.createAdaptiveQuality). Lo visible en CSS
+     no cambia: enemigos, daño y avisos se quedan igual. */
+  var quality = AV.utils.createAdaptiveQuality(CFG.qualityTiers);
+  function getQuality() {
+    var q = quality.current();
+    q.dpr = dpr;
+    q.canvasWidth = canvas ? canvas.width : 0;
+    q.canvasHeight = canvas ? canvas.height : 0;
+    return q;
+  }
+  function observeFrame(intervalMs, workMs) {
+    if (!quality.observe(intervalMs, workMs)) return false;
+    resize();
+    return true;
+  }
   function setPalette(world) { menuWorld = world || null; }
   /* Errante del fondo del menú con su aspecto de rama (si la tiene).
      El menú Errantes usa SVG default y nunca pasa por aquí. */
@@ -81,7 +98,7 @@
 
   function resize() {
     if (!canvas) return;
-    dpr = Math.min(root.devicePixelRatio || 1, 1.9);
+    dpr = Math.min(root.devicePixelRatio || 1, quality.current().dprCap);
     /* Tamaño CSS real del canvas (ocupa toda la app): así el dibujo, el
        HUD y lo visible coinciden en cualquier dispositivo, también con
        la barra del navegador de Safari mostrando/ocultándose, donde
@@ -538,7 +555,8 @@
     }[world.id];
     if (!conf) return;
     ctx.save();
-    for (var i = 0; i < 34; i++) {
+    var ambientCount = Math.round(34 * quality.current().particleScale);
+    for (var i = 0; i < ambientCount; i++) {
       var seedX = i * 197.3, seedY = i * 311.7;
       var x = ((seedX - camX * 0.55 + time * conf.speed) % (viewW + 60) + viewW + 60) % (viewW + 60) - 30;
       var y = ((seedY - camY * 0.55 + time * conf.rise) % (viewH + 60) + viewH + 60) % (viewH + 60) - 30;
@@ -733,8 +751,11 @@
       ctx.restore();
     }
 
-    /* Decoración del suelo */
-    decor.forEach(function (d) {
+    /* Decoración del suelo. En calidad baja se pinta la mitad:
+       es decoración, nunca información de juego. */
+    var decorStep = quality.current().tier >= 2 ? 2 : 1;
+    decor.forEach(function (d, di) {
+      if (di % decorStep !== 0) return;
       var sx = d.x - camX, sy = d.y - camY;
       if (sx < -80 || sy < -80 || sx > viewW + 80 || sy > viewH + 80) return;
       drawDecorItem(d, sx, sy, time, world);
@@ -3586,7 +3607,8 @@
 
   /* Líneas de velocidad tras el Errante durante la esquiva. */
   function drawDashSpeedLines(run, camX, camY, time) {
-    if (reducedMotion() || !(run.dashFxTimer > 0)) return;
+    if (reducedMotion() || !(run.dashFxTimer > 0) ||
+        quality.current().tier >= 2) return;
     var duration = run.dashFxDuration || 0.39;
     var progress = 1 - Math.max(0, Math.min(1, run.dashFxTimer / duration));
     var strength = Math.sin(Math.PI * Math.min(1, progress * 1.12));
@@ -4742,5 +4764,5 @@
     }
   }
 
-  AV.renderer = { init: init, resize: resize, draw: draw, setPalette: setPalette, setMenuCharacter: setMenuCharacter, getViewport: getViewport };
+  AV.renderer = { init: init, resize: resize, draw: draw, setPalette: setPalette, setMenuCharacter: setMenuCharacter, getViewport: getViewport, getQuality: getQuality, observeFrame: observeFrame };
 })(typeof window !== 'undefined' ? window : globalThis);

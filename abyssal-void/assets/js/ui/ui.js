@@ -13,6 +13,60 @@
     'stroke-linecap="round" stroke-linejoin="round">' +
     '<rect x="5" y="11" width="14" height="9" rx="2"/>' +
     '<path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  /* Iconos dibujados de cartas y árbol de Mejoras (v0.18.0): los datos
+     guardan un glifo; aquí cada glifo se dibuja con el mismo trazo en
+     vez de mezclar emoji del sistema (🔥🌊🩸…) con símbolos de texto.
+     Mismos símbolos de siempre, una sola mano. Si un glifo no está en
+     el mapa, se pinta el glifo tal cual. */
+  var GLYPH_ICONS = {
+    '♥': '<path fill="currentColor" stroke="none" d="M12 20.5S4.7 15.9 2.7 11A5.2 5.2 0 0 1 12 6.2 5.2 5.2 0 0 1 21.3 11c-2 4.9-9.3 9.5-9.3 9.5z"/>',
+    '⚔': '<path d="M4.5 3.5l12 12M19.5 3.5l-12 12M3.5 16.5l4 4M20.5 16.5l-4 4M14 5l5 5M10 5L5 10"/>',
+    '➤': '<path d="M4 12h13M13 5l7 7-7 7"/>',
+    '◎': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>',
+    '✦': '<path fill="currentColor" stroke="none" d="M12 2.5l2 7.5 7.5 2-7.5 2-2 7.5-2-7.5L2.5 12 10 10z"/>',
+    '↻': '<path d="M20 12a8 8 0 1 1-2.4-5.7M20.2 3v5h-5"/>',
+    '☀': '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.8M12 18.7v2.8M2.5 12h2.8M18.7 12h2.8M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    '♛': '<path d="M4 17.5L3 8l5.2 4L12 5l3.8 7L21 8l-1 9.5zM4.5 20.5h15"/>',
+    '◉': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
+    '🛡': '<path d="M12 3l7 2.8V12c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V5.8z"/>',
+    '✧': '<path d="M12 3l1.6 7.4L21 12l-7.4 1.6L12 21l-1.6-7.4L3 12l7.4-1.6z"/>',
+    'ϟ': '<path fill="currentColor" stroke="none" d="M13.2 2L4.8 13.2h5L8.6 22l8.6-11.2h-5.2z"/>',
+    '⚡': '<path fill="currentColor" stroke="none" d="M13.2 2L4.8 13.2h5L8.6 22l8.6-11.2h-5.2z"/>',
+    '≋': '<path d="M3 7.5c3-2.8 6-2.8 9 0s6 2.8 9 0M3 12.5c3-2.8 6-2.8 9 0s6 2.8 9 0M3 17.5c3-2.8 6-2.8 9 0s6 2.8 9 0"/>',
+    '♜': '<path d="M6 21V9.5M18 21V9.5M6 9.5h12M6 9.5V4h3.8v2.8h4.4V4H18v5.5M9.2 21v-4.6a2.8 2.8 0 0 1 5.6 0V21"/>',
+    '✚': '<path fill="currentColor" stroke="none" d="M9.8 4h4.4v5.8H20v4.4h-5.8V20H9.8v-5.8H4V9.8h5.8z"/>',
+    '✿': '<circle cx="12" cy="6.8" r="3.4"/><circle cx="17" cy="10.6" r="3.4"/><circle cx="15.4" cy="16.2" r="3.4"/><circle cx="8.6" cy="16.2" r="3.4"/><circle cx="7" cy="10.6" r="3.4"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+    '❀': '<circle cx="12" cy="6.4" r="3.2"/><circle cx="16.8" cy="10" r="3.2"/><circle cx="7.2" cy="10" r="3.2"/><path d="M12 12.5V21M12 16.5c-2.4.2-4-1-4.6-3M12 18c2.4.2 4-1 4.6-3"/>',
+    '🔥': '<path d="M12 2.8c.9 3.8-4.2 5.8-4.2 10a4.4 4.4 0 0 0 8.8 0c0-1.9-.9-3.4-2-4.9-.1 1.8-.9 2.9-2.1 3.2C13.3 8.4 13 5.2 12 2.8z"/>',
+    '☾': '<path d="M20 14.6A8.6 8.6 0 1 1 9.4 4a7.1 7.1 0 0 0 10.6 10.6z"/>',
+    '≫': '<path d="M4.5 5l7 7-7 7M11.5 5l7 7-7 7"/>',
+    '⚗': '<path d="M9.8 3h4.4M11 3v5.8L5.6 18a2.4 2.4 0 0 0 2.1 3.6h8.6a2.4 2.4 0 0 0 2.1-3.6L13 8.8V3M8.2 15h7.6"/>',
+    '✺': '<path d="M12 3v4.6M12 16.4V21M3 12h4.6M16.4 12H21M5.6 5.6l3.3 3.3M15.1 15.1l3.3 3.3M18.4 5.6l-3.3 3.3M8.9 15.1l-3.3 3.3"/>',
+    '✸': '<circle cx="12" cy="12" r="2.2"/><path d="M12 2.8v4M12 17.2v4M2.8 12h4M17.2 12h4M5.4 5.4l2.9 2.9M15.7 15.7l2.9 2.9M18.6 5.4l-2.9 2.9M8.3 15.7l-2.9 2.9"/>',
+    '💥': '<path d="M12 2.2l1.9 5.7 5.9-2.9-2.9 5.9 5.9 1.9-5.9 1.9 2.9 5.9-5.9-2.9L12 23.4l-1.9-5.7-5.9 2.9 2.9-5.9L1.2 12.8l5.9-1.9L4.2 5l5.9 2.9z"/>',
+    '❄': '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 3l-2.4 2.6M12 3l2.4 2.6M12 21l-2.4-2.6M12 21l2.4-2.6"/>',
+    '☠': '<path d="M12 3a8 8 0 0 0-8 8c0 2.9 1.6 5 4 6.2V20a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.8c2.4-1.2 4-3.3 4-6.2a8 8 0 0 0-8-8z"/><circle cx="9" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+    '☣': '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="6.2" r="3.1"/><circle cx="7" cy="15" r="3.1"/><circle cx="17" cy="15" r="3.1"/>',
+    '◐': '<circle cx="12" cy="12" r="8.5"/><path fill="currentColor" stroke="none" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/>',
+    '◆': '<path fill="currentColor" stroke="none" d="M12 2.8l6.2 9.2L12 21.2 5.8 12z"/>',
+    '◇': '<path d="M12 3.5l5.2 8.5L12 20.5 6.8 12z"/>',
+    '⚖': '<path d="M12 4v13.5M6.5 20.5h11M12 7H5.2M12 7h6.8M5.2 7L2.8 13a3.4 3.4 0 0 0 4.8 0zM18.8 7L16.4 13a3.4 3.4 0 0 0 4.8 0z"/><circle cx="12" cy="4" r="1.4" fill="currentColor" stroke="none"/>',
+    '∿': '<path d="M3 12c3-6.2 6-6.2 9 0s6 6.2 9 0"/>',
+    '🌀': '<path d="M12 12.2a2 2 0 0 1 2 2 4.2 4.2 0 0 1-4.2 4.2A6.6 6.6 0 0 1 3.2 12 8.9 8.9 0 0 1 12 3.1a8.9 8.9 0 0 1 8.8 8.9"/>',
+    '🌊': '<path d="M3 16.5c3-2.8 6-2.8 9 0s6 2.8 9 0M4.6 11.6c2.2-4.4 6.4-5.8 10-4-2.2.1-3.6 1.2-4.2 3"/>',
+    '🩸': '<path d="M12 2.8c3.1 4.6 6.2 8.2 6.2 11.3a6.2 6.2 0 0 1-12.4 0C5.8 11 8.9 7.4 12 2.8z"/>',
+    '👻': '<path d="M6 21v-8.8a6 6 0 0 1 12 0V21l-3-2.6L12 21l-3-2.6z"/><circle cx="9.4" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="14.6" cy="11" r="1.3" fill="currentColor" stroke="none"/>',
+    '💢': '<circle cx="12" cy="12" r="1.8"/><path d="M12 3.2c1.1 2.6 1.1 4.6 0 6.8-1.1-2.2-1.1-4.2 0-6.8zM12 20.8c-1.1-2.6-1.1-4.6 0-6.8 1.1 2.2 1.1 4.2 0 6.8zM3.2 12c2.6-1.1 4.6-1.1 6.8 0-2.2 1.1-4.2 1.1-6.8 0zM20.8 12c-2.6 1.1-4.6 1.1-6.8 0 2.2-1.1 4.2-1.1 6.8 0z"/>',
+    '★': '<path fill="currentColor" stroke="none" d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/>',
+    '✓': '<path d="M4.5 12.8l5 5L19.5 6.8"/>'
+  };
+  function iconSvg(glyph) {
+    var inner = GLYPH_ICONS[glyph];
+    if (!inner) return glyph;
+    return '<svg class="glyph-ico" viewBox="0 0 24 24" aria-hidden="true" ' +
+      'focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+  }
   var screens = ['menuScreen', 'howScreen', 'bestiaryScreen', 'worldsScreen',
     'weeklyScreen', 'charactersScreen', 'skillsScreen', 'diaryScreen',
     'shopScreen', 'changelogScreen', 'levelScreen', 'pauseScreen',
@@ -214,7 +268,7 @@
     var u = AV.upgrades.byId(id);
     var level = pauseRun.build[id] || 0;
     var fusion = AV.upgrades.fusionById(id);
-    $('pauseDetailIcon').textContent = u.icon;
+    $('pauseDetailIcon').innerHTML = iconSvg(u.icon);
     $('pauseDetailTitle').textContent = u.name;
     var detailGrade = pauseRun.buildGrades && pauseRun.buildGrades[id];
     $('pauseDetailLevel').textContent = (fusion ? '★ FUSIÓN ★'
@@ -277,7 +331,7 @@
         btn.dataset.buildId = id;
         if (grade && grade.mult > 1) btn.dataset.grade = grade.grade;
         if (fusion && fusion.visual) btn.dataset.fusionVisual = fusion.visual;
-        btn.innerHTML = '<span class="pause-square-icon">' + u.icon + '</span>' +
+        btn.innerHTML = '<span class="pause-square-icon">' + iconSvg(u.icon) + '</span>' +
           '<span class="pause-square-level">' +
           (fusion ? 'FUSIÓN' : id === 'botin' ? '×' + level
             : level + '/' + AV.upgrades.maxFor(id)) + '</span>' +
@@ -1567,7 +1621,7 @@
         div.className = 'skill-card' + (recommended ? ' is-recommended' : '');
         div.dataset.skillId = sk.id;
         div.innerHTML =
-          '<span class="skill-icon">' + sk.icon + '</span>' +
+          '<span class="skill-icon">' + iconSvg(sk.icon) + '</span>' +
           '<span class="skill-info"><strong>' + sk.name +
           ' <em class="skill-max">máx. ' + sk.max + '</em></strong>' +
           (recommended
@@ -1597,7 +1651,7 @@
         div.dataset.fusionId = f.id;
         div.dataset.fusionVisual = f.visual || '';
         div.innerHTML =
-          '<span class="skill-icon">' + f.icon + '</span>' +
+          '<span class="skill-icon">' + iconSvg(f.icon) + '</span>' +
           '<span class="skill-info"><strong>' + f.name + '</strong>' +
           (synergy
             ? '<span class="synergy-tag">◆ Sinergia de ' + curChar.name + '</span>'
@@ -1643,7 +1697,7 @@
         (grade && grade.mult > 1 ? ' grade-' + grade.grade : '') +
         '" title="' + u.name +
         (grade && grade.mult > 1 ? ' · ' + grade.name : '') + '">' +
-        '<span class="build-square-icon">' + u.icon + '</span>' +
+        '<span class="build-square-icon">' + iconSvg(u.icon) + '</span>' +
         '<span class="build-square-level">' +
         (fusion ? 'FUSIÓN' : id === 'botin' ? '×' + build[id]
           : build[id] + '/' + AV.upgrades.maxFor(id)) + '</span>' +
@@ -1944,7 +1998,7 @@
         (step ? '<span class="tree-node-step" aria-hidden="true">' +
           step + '</span>' : '') +
         '<span class="tree-node-icon">' +
-        (st.state === 'owned' ? '✓' : node.icon) + '</span>' +
+        iconSvg(st.state === 'owned' ? '✓' : node.icon) + '</span>' +
         '<span class="tree-node-cost">' +
         (st.state === 'owned' ? 'Tuyo' : '✧ ' + node.cost) + '</span>';
       btn.setAttribute('aria-label',
@@ -2001,7 +2055,7 @@
       col.style.setProperty('--accent', branch.color);
       var title = document.createElement('div');
       title.className = 'tree-branch-title';
-      title.textContent = branch.icon + ' ' + branch.name +
+      title.innerHTML = iconSvg(branch.icon) + ' ' + branch.name +
         (chosen && chosen !== branch.id ? ' · sellada' : '');
       col.appendChild(title);
       branch.nodes.forEach(function (node) {
@@ -2031,7 +2085,7 @@
         (sel.cost - save.shards) + '</span>';
     }
     detail.innerHTML =
-      '<span class="tree-detail-icon">' + sel.icon + '</span>' +
+      '<span class="tree-detail-icon">' + iconSvg(sel.icon) + '</span>' +
       '<span class="tree-detail-info"><strong>' + sel.name +
       ' <em>' + where + '</em></strong>' +
       '<span class="tree-detail-desc">' + sel.desc +
@@ -2120,7 +2174,7 @@
         }
       }
       btn.innerHTML =
-        '<span class="card-icon">' + card.icon + '</span>' +
+        '<span class="card-icon">' + iconSvg(card.icon) + '</span>' +
         '<span class="card-main">' + badge + '<strong>' + card.name + '</strong>' +
         '<span class="card-desc">' + desc + '</span>' +
         '<span class="card-level">' + levelLine + '</span>' +

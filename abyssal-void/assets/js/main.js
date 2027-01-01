@@ -498,7 +498,9 @@
   function openLevelUp() {
     state = 'levelup';
     /* Al abrir las cartas el joystick se suelta y el personaje se
-       para: ningún toque fantasma lo deja andando solo. */
+       para: ningún toque fantasma lo deja andando solo. La esquiva
+       en buffer también caduca aquí. */
+    if (run) run.dashBuffer = 0;
     AV.input.setEnabled(false);
     var cards = AV.upgrades.chooseThree(run.build, run.rng);
     ui.renderCards(run, cards, pickCard);
@@ -541,6 +543,7 @@
   function pauseGame() {
     if (state !== 'playing' || !run) return;
     state = 'paused';
+    run.dashBuffer = 0;
     AV.input.setEnabled(false);
     var branch = run.branchId && AV.meta
       ? AV.meta.branchDef(run.character.id, run.branchId) : null;
@@ -687,9 +690,19 @@
 
   function frame(ts) {
     requestAnimationFrame(frame);
-    var dt = Math.min(0.033, lastTs ? (ts - lastTs) / 1000 : 0.016);
+    var intervalMs = lastTs ? ts - lastTs : 0;
+    var dt = Math.min(0.033, lastTs ? intervalMs / 1000 : 0.016);
     lastTs = ts;
     var time = ts / 1000;
+    /* Calidad adaptativa: solo se observa en partida (en menús el
+       dibujo es barato y recuperaría un nivel que luego no sostiene).
+       El trabajo incluye motor, HUD y dibujo de este frame. */
+    var wasPlaying = (state === 'playing' || state === 'dying') && !!run;
+    var workStart = wasPlaying && root.performance
+      ? root.performance.now() : 0;
+    if (wasPlaying && AV.renderer.getQuality) {
+      run.particleScale = AV.renderer.getQuality().particleScale;
+    }
 
     if (state === 'playing' && run) {
       syncViewport();
@@ -748,6 +761,10 @@
 
     var inGame = ['playing', 'levelup', 'paused', 'victory', 'dying', 'end'].indexOf(state) >= 0;
     AV.renderer.draw(inGame ? run : null, time);
+    if (wasPlaying && AV.renderer.observeFrame) {
+      AV.renderer.observeFrame(intervalMs,
+        root.performance ? root.performance.now() - workStart : 0);
+    }
   }
 
   ui.bind({
@@ -883,6 +900,9 @@
   AV.debug = {
     getState: function () { return state; },
     getRun: function () { return run; },
+    getQuality: function () {
+      return AV.renderer.getQuality ? AV.renderer.getQuality() : null;
+    },
     getSave: function () { return save; },
     startFullRun: startFullRun,
     startWeekly: startWeekly,

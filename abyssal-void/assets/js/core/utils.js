@@ -76,12 +76,68 @@
     return Math.round(def.baseCost * Math.pow(def.growth, currentLevel));
   }
 
+  /* Calidad adaptativa (v0.17.0): observa el intervalo entre frames y
+     el trabajo de CPU por frame (motor + dibujo). Baja un nivel solo
+     si la lentitud se sostiene ~0,9 s (un pico suelto no basta) y
+     sube solo tras 7 s fluidos, con enfriamiento entre cambios para
+     no oscilar. Los niveles recortan resolución y partículas; nunca
+     enemigos, daño ni avisos. Puro y testeable en Node. */
+  function createAdaptiveQuality(tiers) {
+    var levels = (tiers && tiers.length) ? tiers : [
+      { id: 'alta', dprCap: 1.9, particleScale: 1 }
+    ];
+    var tier = 0;
+    var intervalEma = null, workEma = null;
+    var slowFor = 0, fastFor = 0, cooldown = 0;
+
+    function current() {
+      var def = levels[tier];
+      return {
+        tier: tier, id: def.id, dprCap: def.dprCap,
+        particleScale: def.particleScale,
+        intervalEma: intervalEma, workEma: workEma
+      };
+    }
+
+    /* Devuelve true si el nivel ha cambiado con esta muestra. */
+    function observe(intervalMs, workMs) {
+      /* Pausas, pestaña oculta o primer frame: no cuentan. */
+      if (!(intervalMs > 0) || intervalMs > 100) return false;
+      var work = Math.max(0, Math.min(100, workMs || 0));
+      var alpha = 1 - Math.exp(-intervalMs / 350);
+      intervalEma = intervalEma == null ? intervalMs
+        : intervalEma + (intervalMs - intervalEma) * alpha;
+      workEma = workEma == null ? work
+        : workEma + (work - workEma) * alpha;
+      cooldown = Math.max(0, cooldown - intervalMs / 1000);
+      /* Lento: por debajo de ~51 fps sostenidos o CPU que amenaza el
+         presupuesto de 16,7 ms. Fluido: 60 fps estables con margen. */
+      var slow = intervalEma > 19 || workEma > 13;
+      var fast = intervalEma < 17.8 && workEma < 8.5;
+      if (slow) { slowFor += intervalMs / 1000; fastFor = 0; }
+      else if (fast) { fastFor += intervalMs / 1000; slowFor = 0; }
+      else { slowFor = 0; fastFor = 0; }
+      if (tier < levels.length - 1 && slowFor >= 0.9 && cooldown <= 0) {
+        tier += 1; slowFor = 0; fastFor = 0; cooldown = 2;
+        return true;
+      }
+      if (tier > 0 && fastFor >= 7 && cooldown <= 0) {
+        tier -= 1; slowFor = 0; fastFor = 0; cooldown = 4;
+        return true;
+      }
+      return false;
+    }
+
+    return { current: current, observe: observe };
+  }
+
   AV.utils = {
     clamp: clamp, dist2: dist2, makeRng: makeRng, esc: esc,
     formatTime: formatTime,
     xpForLevel: xpForLevel, enemyHpScale: enemyHpScale,
     enemyDamageScale: enemyDamageScale, spawnInterval: spawnInterval,
-    shardsForRun: shardsForRun, fragmentsForRun: shardsForRun, permanentCost: permanentCost
+    shardsForRun: shardsForRun, fragmentsForRun: shardsForRun, permanentCost: permanentCost,
+    createAdaptiveQuality: createAdaptiveQuality
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = AV;
 })(typeof window !== 'undefined' ? window : globalThis);

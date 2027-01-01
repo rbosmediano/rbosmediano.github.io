@@ -2254,7 +2254,7 @@ test('v0.9.0 checkpoint antiguo, visuales de fusión y HUD limpio', () => {
     'Corona sustituye cuchillas por núcleos');
   assert.ok(renderer.includes('INMUNE') && !renderer.includes('SIN DAÑO') &&
     renderer.includes('summonedByBoss'), 'INMUNE e invocados se ven en pantalla');
-  assert.strictEqual(AV.CONFIG.version, '0.16.0');
+  assert.strictEqual(AV.CONFIG.version, '0.18.0');
   assert.ok(AV.CHANGELOG[0].items.length <= 3, 'Novedades breves');
 });
 
@@ -2372,7 +2372,7 @@ test('v0.9.0 interfaz: run completa, botones de capturas y pausa Build/Estadíst
   assert.ok(AV.CONFIG.maxParticles <= 150 && AV.CONFIG.maxDamageNumbers <= 30,
     'menos partículas y números de daño');
   /* Novedades: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.16.0');
+  assert.strictEqual(AV.CONFIG.version, '0.18.0');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2671,7 +2671,7 @@ test('v0.10.0 Mejoras reorganizado, menú y pastillas breves', () => {
   assert.ok(html.includes('id="endBuild"') && html.includes('id="copyBuildCodeBtn"'));
   assert.ok(html.includes('assets/js/core/meta.js'), 'meta.js cargado');
   /* Novedades v0.12.0: máximo 3 líneas. */
-  assert.strictEqual(AV.CONFIG.version, '0.16.0');
+  assert.strictEqual(AV.CONFIG.version, '0.18.0');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -2996,7 +2996,7 @@ test('v0.11.0 interfaz: 7 Errantes, aura, Segunda Luz y textos', () => {
     'sin frase de aspecto en Errantes');
   assert.ok(renderer.includes('drawSprout') && renderer.includes('drawAuraDetail'));
   assert.ok(renderer.includes("p.kind === 'arrow'") && renderer.includes("p.kind === 'thorn'"));
-  assert.strictEqual(AV.CHANGELOG[0].version, '0.16.0');
+  assert.strictEqual(AV.CHANGELOG[0].version, '0.18.0');
   assert.ok(AV.CHANGELOG[0].items.length <= 3);
 });
 
@@ -3040,7 +3040,7 @@ test('v0.11.0 barra superior: línea de tiempo, roles e INMUNE', () => {
   /* v0.16.0: fondo opaco propio, sin cristal con blur. */
   assert.ok(!layout.includes('backdrop-filter'));
   assert.ok(responsive.includes('100% - var(--safe-left) - var(--safe-right) - 20px'));
-  assert.strictEqual(AV.CONFIG.version, '0.16.0');
+  assert.strictEqual(AV.CONFIG.version, '0.18.0');
 });
 
 
@@ -3471,9 +3471,9 @@ test('v0.12.3 aspecto de antes con scroll solo dentro de las ventanas', () => {
   const responsive = read('css/responsive.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.16.0');
-  assert.strictEqual(AV.CHANGELOG[1].items.length, 3, 'Novedades v0.15.0: tres líneas');
-  assert.deepStrictEqual(AV.CHANGELOG[0].items, ['Mejoras de interfaz.'],
+  assert.strictEqual(AV.CONFIG.version, '0.18.0');
+  assert.strictEqual(AV.CHANGELOG.find((e) => e.version === '0.15.0').items.length, 3, 'Novedades v0.15.0: tres líneas');
+  assert.deepStrictEqual(AV.CHANGELOG.find((e) => e.version === '0.16.0').items, ['Mejoras de interfaz.'],
     'Novedades v0.16.0: genérico, sin detalles menores');
   /* App fija al viewport visible: sin scroll de página ni recarga. */
   assert.ok(main.includes('visualViewport') && main.includes('--app-h'),
@@ -3507,9 +3507,9 @@ test('v0.12.4 Mejoras: retratos en una fila y árbol visible al entrar', () => {
   const components = read('css/components.css');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.16.0');
-  assert.strictEqual(AV.CHANGELOG[1].items.length, 3, 'Novedades v0.15.0: tres líneas');
-  assert.deepStrictEqual(AV.CHANGELOG[0].items, ['Mejoras de interfaz.'],
+  assert.strictEqual(AV.CONFIG.version, '0.18.0');
+  assert.strictEqual(AV.CHANGELOG.find((e) => e.version === '0.15.0').items.length, 3, 'Novedades v0.15.0: tres líneas');
+  assert.deepStrictEqual(AV.CHANGELOG.find((e) => e.version === '0.16.0').items, ['Mejoras de interfaz.'],
     'Novedades v0.16.0: genérico, sin detalles menores');
   /* Cabecera compacta: monedas en fila y subtítulo corto de una línea. */
   assert.ok(html.includes('class="head-pills shop-coins"'));
@@ -3541,9 +3541,9 @@ test('v0.12.5 Mejoras: tronco en serpiente y Reiniciar solo en Árbol', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const components = read('css/components.css');
   const ui = read('js/ui/ui.js');
-  assert.strictEqual(AV.CONFIG.version, '0.16.0');
-  assert.strictEqual(AV.CHANGELOG[1].items.length, 3, 'Novedades v0.15.0: tres líneas');
-  assert.deepStrictEqual(AV.CHANGELOG[0].items, ['Mejoras de interfaz.'],
+  assert.strictEqual(AV.CONFIG.version, '0.18.0');
+  assert.strictEqual(AV.CHANGELOG.find((e) => e.version === '0.15.0').items.length, 3, 'Novedades v0.15.0: tres líneas');
+  assert.deepStrictEqual(AV.CHANGELOG.find((e) => e.version === '0.16.0').items, ['Mejoras de interfaz.'],
     'Novedades v0.16.0: genérico, sin detalles menores');
   /* Serpiente visual 1-2-3 / 6-5-4 sin tocar datos, costes ni orden
      de compra: se pinta por índices y cada nodo lleva su paso. */
@@ -3587,7 +3587,7 @@ test('v0.12.6 Aura del mismo tamaño y Novedades solo con lo relevante', () => {
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   const components = read('css/components.css');
   const responsive = read('css/responsive.css');
-  assert.strictEqual(AV.CONFIG.version, '0.16.0');
+  assert.strictEqual(AV.CONFIG.version, '0.18.0');
   /* Mejoras ocupa todo el alto en las tres pestañas: Aura no se
      encoge y cada sección desplaza dentro si hace falta. */
   assert.ok(components.includes('v0.12.6: Mejoras siempre del mismo tamaño'));
@@ -3634,7 +3634,7 @@ test('v0.12.7 Desafío semanal independiente de la run guardada', () => {
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
   const main = read('js/main.js');
   const ui = read('js/ui/ui.js');
-  assert.strictEqual(AV.CONFIG.version, '0.16.0');
+  assert.strictEqual(AV.CONFIG.version, '0.18.0');
   assert.deepStrictEqual(
     AV.CHANGELOG.find((entry) => entry.version === '0.12.7').items, [
     'El Desafío semanal ya no sustituye tu run guardada.',
@@ -3942,7 +3942,7 @@ test('v0.14.0 16 Ecos Hundidos, ventana de reliquia y «Todos los mundos» debaj
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   const ui = read('js/ui/ui.js');
   const main = read('js/main.js');
-  assert.strictEqual(AV.CONFIG.version, '0.16.0');
+  assert.strictEqual(AV.CONFIG.version, '0.18.0');
   assert.deepStrictEqual(
     AV.CHANGELOG.find((entry) => entry.version === '0.14.0').items, [
     '16 Ecos Hundidos, uno por cada Guardián.',
@@ -4149,8 +4149,8 @@ test('v0.15.0 La Forja Muerta, Logros, joystick, doble toque y cartas', () => {
   const input = read('js/ui/input.js');
   const renderer = read('js/render/renderer.js');
   const responsive = read('css/responsive.css');
-  assert.strictEqual(AV.CONFIG.version, '0.16.0');
-  assert.deepStrictEqual(AV.CHANGELOG[1].items, [
+  assert.strictEqual(AV.CONFIG.version, '0.18.0');
+  assert.deepStrictEqual(AV.CHANGELOG.find((e) => e.version === '0.15.0').items, [
     'Nuevo mundo: La Forja Muerta, antes del Corazón del Vacío.',
     'Nueva sección: Logros.',
     'Mejoras de jugabilidad.'
@@ -4297,6 +4297,454 @@ test('v0.15.0 La Forja Muerta, Logros, joystick, doble toque y cartas', () => {
   assert.ok(ui.includes('function renderSkills') &&
     ui.includes('synergy-tag') && ui.includes('build-square-mark'),
     'Habilidades y pausa conservan las marcas');
+});
+
+/* ---------------- v0.17.0: buffer de esquiva y calidad adaptativa ---------------- */
+
+test('v0.17.0 buffer de esquiva: pulsar antes de recargar no se pierde', () => {
+  assert.ok(AV.CONFIG.dashBufferTime >= 0.12 && AV.CONFIG.dashBufferTime <= 0.18,
+    'buffer de unos 150 ms');
+  const { run } = freshRun(17001);
+  /* Esquiva inicial: consume la única carga. */
+  AV.engine.update(run, 1 / 60, { x: 1, y: 0, dash: true });
+  assert.ok(run.dashTimer > 0 && run.dashStock === 0, 'primera esquiva sale');
+  run.events.length = 0;
+  /* Pulsar 100 ms antes de que vuelva la carga: sale sola al volver,
+     en la dirección de ese momento (arriba), sin segunda pulsación. */
+  run.dashTimer = 0;
+  run.dashRecharge = 0.10;
+  AV.engine.update(run, 1 / 60, { x: 1, y: 0, dash: true });
+  assert.strictEqual(run.dashTimer, 0, 'aún recargando: no sale todavía');
+  let dashed = false;
+  for (let i = 0; i < 12 && !dashed; i++) {
+    AV.engine.update(run, 1 / 60, { x: 0, y: -1, dash: false });
+    dashed = run.events.includes('dash');
+    run.events.length = 0;
+  }
+  assert.ok(dashed, 'la esquiva guardada sale al volver la carga');
+  assert.ok(run.dashDirY < -0.9, 'dirección de cuando sale, no de la pulsación');
+
+  /* Pulsar demasiado pronto (300 ms antes) caduca: no sale sola. */
+  const early = freshRun(17002).run;
+  AV.engine.update(early, 1 / 60, { x: 1, y: 0, dash: true });
+  early.events.length = 0;
+  early.dashTimer = 0;
+  early.dashRecharge = 0.30;
+  AV.engine.update(early, 1 / 60, { x: 1, y: 0, dash: true });
+  let earlyDashed = false;
+  for (let i = 0; i < 30; i++) {
+    AV.engine.update(early, 1 / 60, { x: 1, y: 0, dash: false });
+    if (early.events.includes('dash')) earlyDashed = true;
+    early.events.length = 0;
+  }
+  assert.ok(!earlyDashed, 'buffer caducado: ninguna esquiva fantasma');
+  assert.strictEqual(early.dashStock, 1, 'la carga volvió y espera pulsación');
+
+  /* Con dos cargas, pulsar al final de la esquiva encadena la segunda. */
+  const chain = freshRun(17003).run;
+  chain.stats.dashCharges = 2;
+  chain.dashStock = 2;
+  AV.engine.update(chain, 1 / 60, { x: 1, y: 0, dash: true });
+  chain.events.length = 0;
+  chain.dashTimer = 0.05;
+  chain.dashElapsed = chain.dashDuration - 0.05;
+  AV.engine.update(chain, 1 / 60, { x: 1, y: 0, dash: true });
+  let chained = false;
+  for (let i = 0; i < 12 && !chained; i++) {
+    AV.engine.update(chain, 1 / 60, { x: 1, y: 0, dash: false });
+    chained = chain.events.includes('dash');
+    chain.events.length = 0;
+  }
+  assert.ok(chained, 'segunda carga encadenada desde el buffer');
+});
+
+test('v0.17.0 calidad adaptativa: baja resolución y partículas, nunca el juego', () => {
+  const tiers = AV.CONFIG.qualityTiers;
+  assert.strictEqual(tiers.length, 3);
+  assert.ok(tiers[0].dprCap > tiers[1].dprCap && tiers[1].dprCap > tiers[2].dprCap,
+    'resolución decreciente por nivel');
+  assert.ok(tiers[0].particleScale > tiers[1].particleScale &&
+    tiers[1].particleScale > tiers[2].particleScale,
+    'partículas decrecientes por nivel');
+  assert.strictEqual(AV.CONFIG.maxEnemies, 104, 'enemigos intactos');
+  assert.deepStrictEqual(AV.CHANGELOG.find((e) => e.version === '0.17.0').items, [
+    'La esquiva ya no se pierde si la pulsas justo antes de recargar.',
+    'El juego se adapta a tu móvil para ir más fluido.'
+  ]);
+
+  const q = U.createAdaptiveQuality(tiers);
+  const feed = (seconds, interval, work) => {
+    let changed = false;
+    const frames = Math.round(seconds * 1000 / interval);
+    for (let i = 0; i < frames; i++) {
+      if (q.observe(interval, work)) changed = true;
+    }
+    return changed;
+  };
+  /* Fluido y un pico suelto: se queda en alta. */
+  feed(3, 16.7, 5);
+  q.observe(50, 30);
+  feed(2, 16.7, 5);
+  assert.strictEqual(q.current().tier, 0, 'un pico no baja la calidad');
+  /* Pausa larga: no cuenta como lentitud. */
+  q.observe(5000, 5);
+  assert.strictEqual(q.current().tier, 0);
+  /* Lentitud sostenida (~30 fps): baja a media y luego a baja. */
+  feed(2, 33, 14);
+  assert.ok(q.current().tier >= 1, 'baja a media: ' + q.current().id);
+  feed(4, 33, 14);
+  assert.strictEqual(q.current().tier, 2, 'baja a baja si sigue lento');
+  /* Recuperación con histéresis: 6 s fluidos no bastan, 16 sí. */
+  feed(6, 16.7, 5);
+  assert.strictEqual(q.current().tier, 2, 'no oscila al primer respiro');
+  feed(10, 16.7, 5);
+  assert.strictEqual(q.current().tier, 0, 'vuelve a alta con fluidez sostenida');
+
+  /* Recortar partículas no cambia la partida: mismo seed, misma
+     simulación con escala 1 y 0,35 (RNG visual separado). */
+  const simulate = (particleScale) => {
+    const run = AV.engine.createRun(AV.save.defaultSave(), 17010,
+      { worldId: 'ceniza', bossId: 'vigia-sal' });
+    run.particleScale = particleScale;
+    for (let t = 0; t < 15; t += 1 / 30) {
+      AV.engine.update(run, 1 / 30, {
+        x: Math.cos(run.time * 0.7), y: Math.sin(run.time * 0.7),
+        dash: false
+      });
+      run.pendingLevels = 0;
+      run.events.length = 0;
+    }
+    return run;
+  };
+  const full = simulate(1);
+  const cut = simulate(0.35);
+  assert.strictEqual(cut.kills, full.kills, 'mismas bajas');
+  assert.ok(Math.abs(cut.hp - full.hp) < 1e-9, 'misma vida');
+  assert.ok(Math.abs(cut.x - full.x) < 1e-9 && Math.abs(cut.y - full.y) < 1e-9,
+    'misma posición');
+  assert.strictEqual(cut.enemies.length, full.enemies.length, 'mismos enemigos');
+  cut.enemies.forEach((e, i) => {
+    assert.ok(Math.abs(e.x - full.enemies[i].x) < 1e-9 &&
+      Math.abs(e.y - full.enemies[i].y) < 1e-9, 'enemigo ' + i + ' en su sitio');
+  });
+  assert.ok(cut.particles.length <= full.particles.length,
+    'menos partículas en calidad baja');
+
+  /* Cableado: renderer aplica el nivel, main solo observa en partida. */
+  const fs = require('fs');
+  const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const renderer = read('js/render/renderer.js');
+  const main = read('js/main.js');
+  assert.ok(renderer.includes('createAdaptiveQuality') &&
+    renderer.includes('quality.current().dprCap') &&
+    renderer.includes('observeFrame') && renderer.includes('getQuality'),
+    'renderer con calidad adaptativa');
+  assert.ok(renderer.includes('canvas.clientWidth'),
+    'lo visible en CSS no cambia entre niveles');
+  assert.ok(main.includes('wasPlaying') && main.includes('observeFrame') &&
+    main.includes('run.particleScale'), 'main observa solo en partida');
+  assert.ok(main.includes('run.dashBuffer = 0'),
+    'pausa y cartas caducan el buffer');
+});
+
+test('v0.17.0 primer descenso: quieto se muere, activo sobrevive', () => {
+  /* Bot activo razonable: orbita sin arrinconarse, se aparta de
+     enemigos, disparos y peligros, recoge gemas cercanas, elige
+     cartas con criterio y esquiva con el peligro pegado. Sin
+     tocar vida ni daño: es el Kael inicial, sin Mejoras. */
+  const PRIO = ['proyectil', 'filo', 'cadencia', 'cuchillas', 'corazon',
+    'rayo', 'explosion', 'botas', 'impulso', 'iman', 'escudo'];
+  const pick = (run) => {
+    while (run.pendingLevels > 0) {
+      const cards = AV.upgrades.chooseThree(run.build, run.rng);
+      cards.sort((a, b) => {
+        const score = (c) => {
+          if (AV.upgrades.fusionById(c.id)) return 100;
+          let s = 50 - PRIO.indexOf(c.id);
+          if (c.id === 'corazon' && run.hp < run.stats.maxHp * 0.6) s += 40;
+          return s;
+        };
+        return score(b) - score(a);
+      });
+      AV.upgrades.apply(run, cards[0]);
+      run.pendingLevels -= 1;
+    }
+  };
+  const activeStep = (run, dt) => {
+    let mx = 0, my = 0;
+    const dc = Math.hypot(run.x, run.y) || 1;
+    mx += (-run.y / dc) * 0.55;
+    my += (run.x / dc) * 0.55;
+    const radial = (dc - 520) / 520;
+    mx += (-run.x / dc) * radial * 0.8;
+    my += (-run.y / dc) * radial * 0.8;
+    let nearest = null, bd = Infinity;
+    run.enemies.forEach((e) => {
+      const dx = run.x - e.x, dy = run.y - e.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d * d < bd) { bd = d * d; nearest = e; }
+      const range = e.isBoss ? 340 : e.isMiniBoss ? 300 : 230;
+      if (d < range) {
+        const w = Math.pow((range - d) / range, 1.5) * (e.isBoss ? 3 : 2.2);
+        mx += dx / d * w; my += dy / d * w;
+        if (e.isBoss || e.isMiniBoss) { mx += -dy / d * 0.9; my += dx / d * 0.9; }
+      }
+      if ((e.isBoss || e.isMiniBoss) && d > 430) {
+        mx -= dx / d * 0.7; my -= dy / d * 0.7;
+      }
+    });
+    run.enemyShots.forEach((s) => {
+      const dx = run.x - s.x, dy = run.y - s.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d < 170) {
+        const w = (170 - d) / 170 * 2.4;
+        mx += dx / d * w - dy / d * 0.8;
+        my += dy / d * w + dx / d * 0.8;
+      }
+    });
+    run.hazards.forEach((h) => {
+      if (h.kind === 'beam' && h.source) {
+        const relX = run.x - h.x, relY = run.y - h.y;
+        const along = relX * Math.cos(h.angle) + relY * Math.sin(h.angle);
+        const side = -relX * Math.sin(h.angle) + relY * Math.cos(h.angle);
+        if (along > 0 && along < h.length && Math.abs(side) < 150) {
+          const sgn = side >= 0 ? 1 : -1;
+          mx += -Math.sin(h.angle) * sgn * 3;
+          my += Math.cos(h.angle) * sgn * 3;
+        }
+      } else {
+        const dx = run.x - h.x, dy = run.y - h.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const range = (h.radius || 80) + 70;
+        if (d < range) {
+          const w = (range - d) / range * 3;
+          mx += dx / d * w; my += dy / d * w;
+        }
+      }
+    });
+    if (!nearest || bd > 150 * 150) {
+      let gem = null, gd = Infinity;
+      run.gems.forEach((g) => {
+        const d = (g.x - run.x) ** 2 + (g.y - run.y) ** 2;
+        if (d < gd) { gd = d; gem = g; }
+      });
+      if (gem && gd < 340 * 340) {
+        const d = Math.sqrt(gd) || 1;
+        mx += (gem.x - run.x) / d * 0.85;
+        my += (gem.y - run.y) / d * 0.85;
+      }
+    }
+    const mag = Math.hypot(mx, my) || 1;
+    AV.engine.update(run, dt, {
+      x: mx / mag, y: my / mag,
+      dash: !!(nearest && bd < 95 * 95 && run.dashStock > 0 && run.dashTimer <= 0)
+    });
+    pick(run);
+    run.events.length = 0;
+  };
+
+  [7, 42].forEach((seed) => {
+    const still = AV.engine.createRun(AV.save.defaultSave(), seed,
+      { worldId: 'ceniza', bossId: 'vigia-sal' });
+    for (let t = 0; t < 60 && !still.over; t += 1 / 30) {
+      AV.engine.update(still, 1 / 30, { x: 0, y: 0, dash: false });
+      pick(still);
+      still.events.length = 0;
+    }
+    assert.ok(still.over, 'quieto cae en el primer descenso (seed ' + seed + ')');
+    assert.ok(still.time < 30,
+      'quieto cae pronto: ' + still.time.toFixed(0) + ' s (seed ' + seed + ')');
+    assert.ok(!still.bossSpawned, 'quieto ni llega al Guardián');
+
+    const active = AV.engine.createRun(AV.save.defaultSave(), seed,
+      { worldId: 'ceniza', bossId: 'vigia-sal' });
+    for (let t = 0; t < 300 && !active.over && !active.awaitingVictoryChoice;
+         t += 1 / 30) {
+      activeStep(active, 1 / 30);
+    }
+    assert.ok(active.awaitingVictoryChoice,
+      'activo supera el primer descenso (seed ' + seed + ', ' +
+      active.time.toFixed(0) + ' s, vida ' + Math.ceil(active.hp) + ')');
+    assert.ok(active.hp > 0, 'activo sobrevive con vida');
+  });
+});
+
+/* ---------------- v0.18.0: techo del primer descenso y unslop ligero ---------------- */
+
+test('v0.18.0 primer descenso Normal: techo de 60, resto intacto', () => {
+  assert.strictEqual(AV.CONFIG.firstDescentEnemyCap, 60);
+  assert.strictEqual(AV.CONFIG.maxEnemies, 104, 'techo general intacto');
+  const cap = (sel) => AV.engine.waveEnemyCap(
+    AV.engine.createRun(AV.save.defaultSave(), 18001, sel));
+  assert.strictEqual(cap({ worldId: 'ceniza', bossId: 'vigia-sal' }), 60,
+    'primer descenso Normal: 60');
+  assert.strictEqual(cap({ worldId: 'ceniza', bossId: 'vigia-sal',
+    difficulty: 'hard' }), 104, 'Difícil no se suaviza');
+  assert.strictEqual(cap({ worldId: 'ceniza', bossId: 'vigia-sal',
+    difficulty: 'nightmare' }), 104, 'Pesadilla no se suaviza');
+  assert.strictEqual(cap({ worldId: 'ceniza',
+    bossId: 'capitan-ahogado' }), 104, 'segundo descenso intacto');
+  assert.strictEqual(cap({ worldId: 'ceniza', bossId: 'vigia-sal',
+    mode: 'weekly' }), 104, 'semanal intacto');
+  assert.strictEqual(cap({ worldId: 'ceniza', bossId: 'vigia-sal',
+    mode: 'endless' }), 104, 'infinito intacto');
+  assert.deepStrictEqual(AV.CHANGELOG[0].items, [
+    'El primer descenso aprieta sin desbordar: menos criaturas a la vez.',
+    'Mejoras de interfaz.'
+  ], 'novedades solo jugables');
+});
+
+test('v0.18.0 simulación: bot kiteando, cartas al azar, 5 semillas', () => {
+  /* Misma simulación de la auditoría: Kael sin Mejoras, Normal,
+     primer descenso, cartas al azar. Antes (v0.17.0): máximo
+     100/104/104/104/44, media 45-65 s de 80-89 y 24-27 s por
+     encima de 60 en 4 de 5 semillas. */
+  const pickRandom = (run, cardRng) => {
+    while (run.pendingLevels > 0) {
+      const cards = AV.upgrades.chooseThree(run.build, run.rng);
+      if (!cards.length) { run.pendingLevels = 0; break; }
+      AV.upgrades.apply(run, cards[Math.floor(cardRng() * cards.length)]);
+      run.pendingLevels -= 1;
+    }
+  };
+  const kiteStep = (run, dt, cardRng) => {
+    let mx = 0, my = 0;
+    const dc = Math.hypot(run.x, run.y) || 1;
+    mx += (-run.y / dc) * 0.55; my += (run.x / dc) * 0.55;
+    const radial = (dc - 520) / 520;
+    mx += (-run.x / dc) * radial * 0.8; my += (-run.y / dc) * radial * 0.8;
+    let nearest = null, bd = Infinity;
+    run.enemies.forEach((e) => {
+      const dx = run.x - e.x, dy = run.y - e.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d * d < bd) { bd = d * d; nearest = e; }
+      const range = e.isBoss ? 340 : e.isMiniBoss ? 300 : 230;
+      if (d < range) {
+        const w = Math.pow((range - d) / range, 1.5) * (e.isBoss ? 3 : 2.2);
+        mx += dx / d * w; my += dy / d * w;
+        if (e.isBoss || e.isMiniBoss) { mx += -dy / d * 0.9; my += dx / d * 0.9; }
+      }
+    });
+    run.enemyShots.forEach((sh) => {
+      const dx = run.x - sh.x, dy = run.y - sh.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d < 170) {
+        const w = (170 - d) / 170 * 2.4;
+        mx += dx / d * w - dy / d * 0.8; my += dy / d * w + dx / d * 0.8;
+      }
+    });
+    run.hazards.forEach((h) => {
+      if (h.kind === 'beam' && h.source) {
+        const relX = run.x - h.x, relY = run.y - h.y;
+        const along = relX * Math.cos(h.angle) + relY * Math.sin(h.angle);
+        const side = -relX * Math.sin(h.angle) + relY * Math.cos(h.angle);
+        if (along > 0 && along < h.length && Math.abs(side) < 150) {
+          const sgn = side >= 0 ? 1 : -1;
+          mx += -Math.sin(h.angle) * sgn * 3; my += Math.cos(h.angle) * sgn * 3;
+        }
+      } else {
+        const dx = run.x - h.x, dy = run.y - h.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const range = (h.radius || 80) + 70;
+        if (d < range) {
+          const w = (range - d) / range * 3;
+          mx += dx / d * w; my += dy / d * w;
+        }
+      }
+    });
+    if (!nearest || bd > 150 * 150) {
+      let gem = null, gd = Infinity;
+      run.gems.forEach((g) => {
+        const d = (g.x - run.x) ** 2 + (g.y - run.y) ** 2;
+        if (d < gd) { gd = d; gem = g; }
+      });
+      if (gem && gd < 340 * 340) {
+        const d = Math.sqrt(gd) || 1;
+        mx += (gem.x - run.x) / d * 0.85; my += (gem.y - run.y) / d * 0.85;
+      }
+    }
+    const mag = Math.hypot(mx, my) || 1;
+    AV.engine.update(run, dt, {
+      x: mx / mag, y: my / mag,
+      dash: !!(nearest && bd < 95 * 95 && run.dashStock > 0 && run.dashTimer <= 0)
+    });
+    pickRandom(run, cardRng);
+    run.events.length = 0;
+  };
+
+  let reached = 0;
+  [7, 42, 101, 2027, 5555].forEach((seed) => {
+    const run = AV.engine.createRun(AV.save.defaultSave(), seed,
+      { worldId: 'ceniza', bossId: 'vigia-sal', difficulty: 'normal' });
+    const cardRng = AV.utils.makeRng((seed ^ 0x51ab) >>> 0);
+    let maxAlive = 0, lateSum = 0, lateSamples = 0;
+    for (let t = 0; t < 120 && !run.over && !run.bossSpawned; t += 1 / 30) {
+      kiteStep(run, 1 / 30, cardRng);
+      if (!run.bossSpawned) {
+        const alive = run.enemies.filter((e) => !e.dead).length;
+        maxAlive = Math.max(maxAlive, alive);
+        if (run.segmentTime >= 45) { lateSum += alive; lateSamples += 1; }
+      }
+    }
+    /* El Eco puede sumar 1 sobre el techo al aparecer: «unos 60». */
+    assert.ok(maxAlive <= 61,
+      'seed ' + seed + ': máximo ' + maxAlive + ' enemigos');
+    assert.ok(!lateSamples || lateSum / lateSamples <= 60,
+      'seed ' + seed + ': media final sostenida bajo el techo');
+    if (run.bossSpawned) reached += 1;
+
+    /* Quieto sigue muriendo pronto: presión anti-quieto intacta. */
+    const still = AV.engine.createRun(AV.save.defaultSave(), seed,
+      { worldId: 'ceniza', bossId: 'vigia-sal', difficulty: 'normal' });
+    const stillRng = AV.utils.makeRng((seed ^ 0x51ab) >>> 0);
+    for (let t = 0; t < 60 && !still.over; t += 1 / 30) {
+      AV.engine.update(still, 1 / 30, { x: 0, y: 0, dash: false });
+      pickRandom(still, stillRng);
+      still.events.length = 0;
+    }
+    assert.ok(still.over && still.time < 20 && !still.bossSpawned,
+      'seed ' + seed + ': quieto cae en ' + still.time.toFixed(1) + ' s');
+  });
+  assert.ok(reached >= 4,
+    'llegar al Vigía es alcanzable: ' + reached + '/5 con cartas al azar');
+});
+
+test('v0.18.0 unslop: iconos dibujados, esquiva cian, Cómo jugar por grupos', () => {
+  const fs = require('fs');
+  const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const ui = read('js/ui/ui.js');
+  const css = read('css/components.css');
+  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  /* Todo glifo de cartas, fusiones y árbol tiene dibujo en el set. */
+  const mapBlock = ui.slice(ui.indexOf('var GLYPH_ICONS'),
+    ui.indexOf('function iconSvg'));
+  const drawn = new Set([...mapBlock.matchAll(/^    '(.+?)':/gm)]
+    .map((m) => m[1]));
+  const need = new Set();
+  AV.UPGRADE_TREE.trunk.forEach((n) => need.add(n.icon));
+  Object.values(AV.UPGRADE_TREE.branches).flat().forEach((b) => {
+    need.add(b.icon);
+    b.nodes.forEach((n) => need.add(n.icon));
+  });
+  AV.RUN_UPGRADES.forEach((u) => need.add(u.icon));
+  AV.FUSIONS.forEach((u) => need.add(u.icon));
+  need.forEach((g) => assert.ok(drawn.has(g), 'icono dibujado para ' + g));
+  ['iconSvg(card.icon)', 'iconSvg(sel.icon)', 'iconSvg(sk.icon)',
+   'iconSvg(branch.icon)'].forEach((call) =>
+    assert.ok(ui.includes(call), 'usa el set dibujado: ' + call));
+  /* Esquiva en cian del jugador, ya no magenta de peligro. */
+  assert.ok(css.includes('#dashBtn{background:#155e75'),
+    'botón de esquiva cian');
+  /* Cómo jugar agrupado con lo esencial primero. */
+  const how = html.slice(html.indexOf('id="howScreen"'),
+    html.indexOf('id="bestiaryScreen"'));
+  assert.ok(how.includes('how-group-title">En partida') &&
+    how.includes('how-group-title">Cartas y Mejoras') &&
+    how.includes('how-group-title">Run, monedas y extras'),
+    'Cómo jugar por grupos');
+  assert.ok(how.indexOf('<strong>Esquiva</strong>') <
+    how.indexOf('<strong>Cartas por grado</strong>'),
+    'esquiva entre lo esencial, no al final');
 });
 
 console.log(`\n${passed} pruebas superadas`);

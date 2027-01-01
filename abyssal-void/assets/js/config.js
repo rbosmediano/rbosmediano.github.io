@@ -9,7 +9,7 @@
      (la primera entrada debe coincidir con CONFIG.version; lo comprueba
      un test). */
   AV.CONFIG = {
-    version: '0.16.0',
+    version: '0.18.0',
     saveKey: 'abyssal-void-save-v1',
     /* Clave heredada anterior al renombrado: solo para migrar el progreso
        guardado a la clave nueva sin perder nada (ver save.js). */
@@ -19,10 +19,28 @@
     /* v0.12.0: techo +37% (76 → 104) para oleadas más pobladas sin
        disparar el coste en móvil; la XP por criatura baja en engine.js. */
     maxEnemies: 104,
+    /* v0.18.0, única palanca de entrada: techo de oleada solo en el
+       primer descenso en Normal. Antes la pantalla se llenaba hasta
+       100-104 criaturas sostenidas; con 60 sigue habiendo presión
+       (los huecos se rellenan al matar) sin desbordar a quien llega
+       sin Mejoras. El resto de descensos y dificultades no cambia. */
+    firstDescentEnemyCap: 60,
     maxParticles: 130,
     maxDamageNumbers: 24,
     maxGems: 320,
     dashCooldown: 2.2,
+    /* Buffer de esquiva: pulsar hasta 150 ms antes de que la carga
+       vuelva (o de que acabe la esquiva anterior) ya no pierde la
+       pulsación; sale en cuanto está disponible. */
+    dashBufferTime: 0.15,
+    /* Calidad adaptativa: si la fluidez cae de forma sostenida se
+       recorta primero resolución y partículas, nunca enemigos, daño
+       ni avisos. El tamaño CSS (lo visible) no cambia entre niveles. */
+    qualityTiers: [
+      { id: 'alta', dprCap: 1.9, particleScale: 1 },
+      { id: 'media', dprCap: 1.35, particleScale: 0.62 },
+      { id: 'baja', dprCap: 1, particleScale: 0.35 }
+    ],
     /* Esquiva larga y con aceleración: arranca a dashBaseSpeed, toca
        dashSpeed a mitad de recorrido y sale con impulso (ver engine.js).
        Recorre unos 220 px frente a los ~115 de antes. */
@@ -39,6 +57,14 @@
      «Correcciones y pulido»). Cada versión, 1–3 líneas cortas y
      sin spoilers de lo que aún no se ha descubierto. */
   AV.CHANGELOG = [
+    { version: '0.18.0', date: '1 ene 2027', items: [
+      'El primer descenso aprieta sin desbordar: menos criaturas a la vez.',
+      'Mejoras de interfaz.'
+    ] },
+    { version: '0.17.0', date: '30 dic 2026', items: [
+      'La esquiva ya no se pierde si la pulsas justo antes de recargar.',
+      'El juego se adapta a tu móvil para ir más fluido.'
+    ] },
     { version: '0.16.0', date: '26 dic 2026', items: [
       'Mejoras de interfaz.'
     ] },

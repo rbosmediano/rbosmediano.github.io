@@ -1270,3 +1270,28 @@ button.reward-line.void{width:100%;font-family:inherit}
 .lock-ico{width:15px;height:15px;vertical-align:-2px}
 .shop-char-lock .lock-ico{width:11px;height:11px}
 .relic-icon .lock-ico{width:24px;height:24px;color:var(--muted)}
+
+/* ---------- v0.18.0: unslop ligero ---------- */
+/* Iconos dibujados de cartas y árbol: un solo trazo, tamaño por el
+   cuerpo de letra de su hueco (carta grande, nodo, cuadrado). */
+.glyph-ico{width:1.12em;height:1.12em;flex:0 0 auto;display:block}
+.tree-branch-title .glyph-ico{display:inline-block;vertical-align:-3px;
+  width:1.05em;height:1.05em}
+/* Esquiva en el color del jugador (cian), no en el magenta del
+   peligro: el botón no compite con las púas enemigas. El relleno de
+   recarga sube en cian pálido sobre el fondo oscuro. */
+#dashBtn{background:#155e75;border-color:rgba(103,232,249,.85)}
+#dashCooldown{background:rgba(224,242,254,.38);box-shadow:none}
+#dashBtn .dash-label{letter-spacing:.1em}
+/* HUD un punto más legible sin crecer la caja: vida, Nvl, cuenta
+   atrás y bajas se leen de un vistazo en movimiento. */
+.bar span{font-size:12.5px}
+.xp-bar span{font-size:12px}
+.boss-progress-head{font-size:13px}
+#bossProgressTime{font-size:12px}
+.encounter-role{font-size:11px}
+#killCount{font-size:17px}
+/* Cómo jugar por grupos: el título ocupa la fila entera de la rejilla. */
+.how-group-title{grid-column:1/-1;margin:8px 2px 0;font-family:var(--font-display);
+  font-size:14px;font-weight:800;letter-spacing:.08em;color:var(--amber)}
+.how-group-title:first-child{margin-top:0}

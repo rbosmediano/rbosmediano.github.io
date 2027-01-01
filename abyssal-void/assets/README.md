@@ -71,6 +71,36 @@ peligro ambiental.
   espacial, hitstop ligero en críticos y al caer mini-jefe/jefe (la
   esquiva pulsada ahí no se pierde), números de daño que se suman y
   topes de partículas/números para no tapar la acción en iPhone.
+- **v0.17.0, pasada gamedev (preview)**: buffer de esquiva de 150 ms
+  (pulsar justo antes de que vuelva la carga, o al final de la
+  esquiva anterior con dos cargas, ya no pierde la pulsación; sale
+  en la dirección de ese momento y caduca en pausa/cartas) y
+  calidad adaptativa en tres niveles (alta/media/baja): si la
+  fluidez cae de forma sostenida se recorta resolución del canvas
+  (DPR 1,9 → 1,35 → 1) y partículas (×1 → ×0,62 → ×0,35, con la
+  decoración del suelo a la mitad en baja), nunca enemigos, daño ni
+  avisos; lo visible en CSS no cambia y el RNG visual va separado
+  para que recortar partículas no altere la partida. Sube de nivel
+  solo tras fluidez sostenida, sin oscilar. Tests: quieto cae en el
+  primer descenso y un bot activo lo supera con el Kael inicial.
+- **v0.18.0, entrada del primer descenso (preview)**: una sola
+  palanca, techo de oleada de **60 criaturas vivas** solo en el
+  primer descenso en Normal (`firstDescentEnemyCap`); ritmo, daño,
+  presión anti-quieto, telegrafías y el resto de descensos y
+  dificultades no cambian, y al matar el hueco se rellena enseguida.
+  Simulación (bot kiteando, cartas al azar, Kael sin Mejoras, 5
+  semillas): antes máximo 100/104/104/104/44 enemigos, media de
+  80–89 en el tramo 45–65 s y 24–27 s por encima de 60 en 4 de 5;
+  después máximo 60/60/60/60/44, media final 59,5–59,9 (presión
+  sostenida en el techo), 0 s por encima de 60, llegada al Vigía
+  5/5 en ambos casos con más vida al llegar, y quieto muere en los
+  mismos 13,0–15,1 s. **Pendiente de decisión con datos, sin tocar
+  en esta fase**: la vida del Vigía (3.195–5.824 HP según build en
+  la simulación; el duelo dura ~95–125 s) y el exponente elástico
+  0,78 de `bossHpPowerScale`. Unslop ligero: iconos de cartas y
+  árbol dibujados con un solo trazo (sin emoji del sistema), botón
+  de esquiva cian del jugador en vez de magenta de peligro, Cómo
+  jugar agrupado con lo esencial primero y HUD un punto más legible.
 
 ## Economía y personajes
 

@@ -72,8 +72,14 @@
     if (mode === 'weekly') {
       bossDef = weeklyEcoDef(weekly, AV.data.worldIndex(world.id), bossIndex);
     }
+    var seedValue = seed == null ? (Date.now() % 2147483647) : seed;
     var run = {
-      rng: U.makeRng(seed == null ? (Date.now() % 2147483647) : seed),
+      rng: U.makeRng(seedValue),
+      /* RNG solo visual (partículas y números de daño): recortar
+         partículas por calidad adaptativa no debe cambiar la
+         secuencia de juego (apariciones, críticos, botín). */
+      fxRng: U.makeRng((seedValue ^ 0x9e3779b9) >>> 0),
+      particleScale: 1,
       mode: mode, endless: mode === 'endless',
       weekly: weekly,
       weeklyMods: weekly && AV.meta ? AV.meta.weeklyMods(weekly) : null,
@@ -132,7 +138,7 @@
       stillTime: 0, pressure: 0, voidHazardTimer: 4, stillAnnounced: false,
       spawnAngle: 0,
       dashTimer: 0, dashCd: 0, dashDirX: 0, dashDirY: -1, hurtTimer: 0,
-      dashStock: stats.dashCharges, dashRecharge: 0,
+      dashStock: stats.dashCharges, dashRecharge: 0, dashBuffer: 0,
       /* Sensación de esquiva v0.12.0: progreso, gracia de invulnerabilidad,
          estelas (afterimages) y pulso de cámara para el renderer. */
       dashElapsed: 0, dashDuration: CFG.dashTime, dashGraceTimer: 0,
@@ -250,6 +256,19 @@
      su vida baja respecto a llegar con una build continua. */
   function guardianScale(run) {
     return AV.progress.guardianScale(run.worldIndex, run.bossIndex);
+  }
+  /* Techo de criaturas de oleada vivas a la vez. Solo el primer
+     descenso en Normal baja a firstDescentEnemyCap (60): es la
+     entrada del juego, sin Mejoras ni build, y antes se sostenía
+     en 95-104. No toca ritmo de aparición, daño, presión anti-quieto
+     ni telegrafías: al matar, el hueco se rellena enseguida. El Eco,
+     el Guardián y sus invocados quedan fuera (duelo limpio). */
+  function waveEnemyCap(run) {
+    if (run.mode === 'run' && run.difficulty === 'normal' &&
+        guardianScale(run).index === 1) {
+      return CFG.firstDescentEnemyCap || 60;
+    }
+    return CFG.maxEnemies;
   }
   /* Primera élite del tramo: antes en Difícil/Pesadilla y con las
      oleadas más cortas, sin salir nunca pegada a la llegada del jefe. */
@@ -665,7 +684,7 @@
     if (plan.type === 'circle') {
       count = Math.min(11, 8 + run.worldIndex +
         (run.hardDifficulty ? 1 : 0));
-      for (i = 0; i < count && run.enemies.length < CFG.maxEnemies; i++) {
+      for (i = 0; i < count && run.enemies.length < waveEnemyCap(run); i++) {
         var a = (i / count) * Math.PI * 2 + run.rng() * 0.25;
         e = spawnEnemy(run, i % 3 === 2 ? 'fast' : 'chaser', false, {
           x: plan.x + Math.cos(a) * plan.radius,
@@ -680,7 +699,7 @@
       var dirX = Math.cos(plan.angle), dirY = Math.sin(plan.angle);
       var sideX = -dirY, sideY = dirX;
       var leader = null;
-      for (i = 0; i < count && run.enemies.length < CFG.maxEnemies; i++) {
+      for (i = 0; i < count && run.enemies.length < waveEnemyCap(run); i++) {
         var row = Math.floor((i + 1) / 2);
         var side = i === 0 ? 0 : (i % 2 ? 1 : -1) * row;
         e = spawnEnemy(run, i % 2 ? 'fast' : 'chaser', false, {
@@ -703,7 +722,7 @@
       });
       core.escortCount = 0;
       count = 6 + (run.hardDifficulty ? 1 : 0);
-      for (i = 0; i < count && run.enemies.length < CFG.maxEnemies; i++) {
+      for (i = 0; i < count && run.enemies.length < waveEnemyCap(run); i++) {
         var ea = (i / count) * Math.PI * 2;
         e = spawnEnemy(run, i % 3 === 2 ? 'fast' : 'chaser', false, {
           x: plan.x + Math.cos(ea) * 82,
@@ -718,7 +737,7 @@
       core.escortCount = count;
     } else { /* merge */
       count = 6 + Math.min(2, run.worldIndex);
-      for (i = 0; i < count && run.enemies.length < CFG.maxEnemies; i++) {
+      for (i = 0; i < count && run.enemies.length < waveEnemyCap(run); i++) {
         var ma = (i / count) * Math.PI * 2;
         e = spawnEnemy(run, i % 2 ? 'fast' : 'chaser', false, {
           x: plan.x + Math.cos(ma) * 58,
@@ -811,7 +830,7 @@
     var miniAlive = run.miniBoss && !run.miniBoss.dead;
     if (run.formationTimer <= 0 && !miniAlive &&
         run.segmentTime > 11 && run.segmentTime < run.bossAt - 7 &&
-        run.enemies.length < CFG.maxEnemies - 12) {
+        run.enemies.length < waveEnemyCap(run) - 12) {
       planFormation(run);
       run.formationTimer = formationInterval(run);
     } else if (run.formationTimer <= 0) {
@@ -881,14 +900,14 @@
       run.openingWavePending = false;
       /* v0.12.0: primera oleada 8 → 11, ya visible por los bordes. */
       var opening = 11 + Math.floor(g.index / 5) + (run.hardDifficulty ? 2 : 0);
-      for (var oi = 0; oi < opening && run.enemies.length < CFG.maxEnemies; oi++) {
+      for (var oi = 0; oi < opening && run.enemies.length < waveEnemyCap(run); oi++) {
         var openingType = g.index >= 5 && oi % 3 === 2 ? 'fast' : 'chaser';
         spawnEnemy(run, openingType, false, { insideEdge: true });
       }
       run.spawnTimer = Math.min(run.spawnTimer, 0.55);
     }
     run.spawnTimer -= dt;
-    if (run.spawnTimer <= 0 && run.enemies.length < CFG.maxEnemies) {
+    if (run.spawnTimer <= 0 && run.enemies.length < waveEnemyCap(run)) {
       var batch = run.rng() < 0.45 ? 2 : 1;
       if (run.segmentTime > 50) batch = run.rng() < 0.6 ? 3 : 2;
       else if (run.segmentTime > 34) batch = 2;
@@ -898,7 +917,7 @@
       if (run.difficulty === 'nightmare' && run.segmentTime > 20) batch += 1;
       if (run.difficulty === 'nightmare' && run.segmentTime > 42) batch += 1;
       if (run.pressure > 0.55) batch += 1;
-      for (var i = 0; i < batch && run.enemies.length < CFG.maxEnemies; i++) {
+      for (var i = 0; i < batch && run.enemies.length < waveEnemyCap(run); i++) {
         spawnEnemy(run, pickType(run), false);
       }
       var diffSpawn = run.difficultyScale ? run.difficultyScale.spawn : 1;
@@ -910,7 +929,7 @@
     run.eliteTimer -= dt;
     if (run.eliteTimer <= 0) {
       run.eliteTimer = eliteEveryDelay(run);
-      if (run.enemies.length < CFG.maxEnemies) {
+      if (run.enemies.length < waveEnemyCap(run)) {
         var eliteType = run.segmentTime > 44 && run.rng() < 0.45 ? 'tank'
           : run.rng() < 0.35 ? 'shooter' : run.rng() < 0.5 ? 'fast' : 'chaser';
         spawnEnemy(run, eliteType, true);
@@ -931,15 +950,21 @@
   }
 
   /* Partículas contenidas: menos, más lentas, más pequeñas y más breves
-     para que los ataques del jugador no tapen enemigos ni telegrafías. */
+     para que los ataques del jugador no tapen enemigos ni telegrafías.
+     Con calidad adaptativa baja se generan menos y el techo baja en
+     la misma proporción; los anillos y avisos no pasan por aquí. */
   function addParticles(run, x, y, color, count, speed) {
-    var n = Math.max(1, Math.round(count * 0.55));
-    for (var i = 0; i < n && run.particles.length < CFG.maxParticles; i++) {
-      var a = run.rng() * Math.PI * 2, sp = speed * 0.82 * (0.3 + run.rng() * 0.8);
+    var fx = run.fxRng || run.rng;
+    var scale = Math.max(0.2, Math.min(1,
+      run.particleScale == null ? 1 : run.particleScale));
+    var n = Math.max(1, Math.round(count * 0.55 * scale));
+    var cap = Math.max(12, Math.floor(CFG.maxParticles * scale));
+    for (var i = 0; i < n && run.particles.length < cap; i++) {
+      var a = fx() * Math.PI * 2, sp = speed * 0.82 * (0.3 + fx() * 0.8);
       run.particles.push({
         x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        life: 0.26 + run.rng() * 0.3, maxLife: 0.56, color: color,
-        size: 1.6 + run.rng() * 2.2
+        life: 0.26 + fx() * 0.3, maxLife: 0.56, color: color,
+        size: 1.6 + fx() * 2.2
       });
     }
   }
@@ -965,7 +990,7 @@
     }
     if (run.damageNumbers.length >= CFG.maxDamageNumbers) run.damageNumbers.shift();
     run.damageNumbers.push({
-      x: x + (run.rng() - 0.5) * 18, y: y - 14, vy: opts.heavy ? -58 : -46,
+      x: x + ((run.fxRng || run.rng)() - 0.5) * 18, y: y - 14, vy: opts.heavy ? -58 : -46,
       text: opts.label || String(Math.round(amount)), amount: amount,
       crit: !!crit, hurt: !!hurt, heavy: !!opts.heavy,
       life: opts.heavy ? 0.85 : 0.55
@@ -3217,7 +3242,9 @@
 
   function spawnDashGhost(run) {
     if (!run.dashGhosts) run.dashGhosts = [];
-    if (run.dashGhosts.length >= 12) run.dashGhosts.shift();
+    var maxGhosts = Math.max(5, Math.round(12 *
+      Math.max(0.2, Math.min(1, run.particleScale == null ? 1 : run.particleScale))));
+    if (run.dashGhosts.length >= maxGhosts) run.dashGhosts.shift();
     var aspect = run.aspect || null;
     run.dashGhosts.push({
       x: run.x, y: run.y, facing: Math.atan2(run.dashDirY, run.dashDirX),
@@ -3263,7 +3290,7 @@
     if ((run.hitstopTimer || 0) > 0) {
       run.hitstopTimer -= dt;
       run.hitstopCd = Math.max(0, (run.hitstopCd || 0) - dt);
-      if (input && input.dash) run.dashBuffer = 0.14;
+      if (input && input.dash) run.dashBuffer = CFG.dashBufferTime;
       updateFx(run, dt * 0.22);
       if (run.hitstopTimer > 0) return;
       /* Si el hitstop acaba dentro de este frame, se juega el resto:
@@ -3273,10 +3300,13 @@
       if (dt <= 0) return;
     }
     run.hitstopCd = Math.max(0, (run.hitstopCd || 0) - dt);
-    if ((run.dashBuffer || 0) > 0) {
-      run.dashBuffer = Math.max(0, run.dashBuffer - dt);
-      input = Object.assign({}, input, { dash: true });
-      run.dashBuffer = 0;
+    /* Buffer de esquiva (v0.17.0): la pulsación se guarda 150 ms y
+       sale en cuanto haya carga y no estés ya esquivando. Pulsar un
+       instante antes de que vuelva la carga ya no se pierde, algo
+       que en pantalla táctil se notaba mucho. La dirección es la del
+       momento en que sale, no la de la pulsación. */
+    if (input && input.dash) {
+      run.dashBuffer = Math.max(run.dashBuffer || 0, CFG.dashBufferTime);
     }
     run.time += dt;
     if (run.breatherTimer > 0) run.breatherTimer = Math.max(0, run.breatherTimer - dt);
@@ -3330,7 +3360,8 @@
         run.dashRecharge = run.dashStock < s.dashCharges ? CFG.dashCooldown * s.dashCdMult : 0;
       }
     }
-    if (input.dash && run.dashStock > 0 && run.dashTimer <= 0) {
+    if ((run.dashBuffer || 0) > 0 && run.dashStock > 0 && run.dashTimer <= 0) {
+      run.dashBuffer = 0;
       run.dashDuration = CFG.dashTime;
       run.dashElapsed = 0;
       run.dashTimer = CFG.dashTime;
@@ -3367,6 +3398,9 @@
         run.events.push('danza');
       }
       run.events.push('dash');
+    } else if ((run.dashBuffer || 0) > 0) {
+      /* Aún sin carga o esquivando: el buffer envejece y caduca. */
+      run.dashBuffer = Math.max(0, run.dashBuffer - dt);
     }
     run.dashCd = run.dashStock > 0 ? 0 : Math.max(0, run.dashRecharge);
 
@@ -3630,6 +3664,7 @@
     run.hazardTimer = 7;
     run.slowTimer = 0;
     run.hurtTimer = 0;
+    run.dashBuffer = 0;
     run.sprouts = [];
     run.sproutTimer = 0.45;
     run.segmentStart = { kills: run.kills, eliteKills: run.eliteKills, bonusShards: run.bonusShards };
@@ -3739,6 +3774,7 @@
     run.enemies = []; run.enemyShots = []; run.hazards = [];
     run.x = 0; run.y = 0; run.vx = 0; run.vy = 0;
     run.stillTime = 0; run.pressure = 0; run.slowTimer = 0; run.hurtTimer = 0;
+    run.dashBuffer = 0;
     run.dashStock = Math.min(run.stats.dashCharges, Math.max(1, run.dashStock));
     run.events.length = 0;
     run.eliteTimer = eliteFirstDelay(run);
@@ -4139,6 +4175,7 @@
     restoreCheckpoint: restoreCheckpoint, fusionCount: fusionCount,
     offensivePower: offensivePower, powerRatio: powerRatio,
     guardianScale: guardianScale, bossHpPowerScale: bossHpPowerScale,
+    waveEnemyCap: waveEnemyCap,
     BOSS_DEATH_TIME: BOSS_DEATH_TIME, BOSS_DEATH_TIME_ENDLESS: BOSS_DEATH_TIME_ENDLESS,
     spawnEnemy: spawnEnemy, spawnBoss: spawnBoss,
     hurtPlayer: hurtPlayer, gainXp: gainXp, furyMult: furyMult,
