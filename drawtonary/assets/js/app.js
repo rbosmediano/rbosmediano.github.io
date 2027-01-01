@@ -267,12 +267,15 @@
     return Math.min(Math.max(round || 1, 1), 2);
   }
 
-  /* ---------- Modos, equipos y categorías ---------- */
+  /* ---------- Modos, equipos y categorías ----------
+     «60 segundos» está oculto desde v4.10.2 (su botón y su ayuda
+     llevan hidden en index.html), pero su código se queda entero
+     por si Robert lo pide de vuelta. */
   var MODES = {
     classic: { label: "Clásico", duration: 70 },
     teams: { label: "Por equipos", duration: 60 },
     sixty: { label: "60 segundos", duration: 60 },
-    telefono: { label: "Teléfono roto", duration: 70 }
+    telefono: { label: "Teléfono roto", duration: 100 }
   };
   /* Rojo, Azul, Verde y Amarillo son los cuatro equipos; Morado y
      Naranja solo entran en «60 segundos», donde las parejas pueden
@@ -493,6 +496,12 @@
   var chainRevealDrawKey = "";
   var pendingChainTask = null; /* paso que llegó antes que su estado */
   var pendingChainRevealDraw = null;
+  /* Pasos de la revelación ya vistos en este dispositivo, por
+     álbum: con ellos se guarda el álbum como imagen sin pedir
+     nada a nadie. Nunca guarda un paso que aún no se haya
+     presentado. */
+  var chainSeenAlbums = {};
+  var chainSavePendingAlbum = -1; /* álbum pedido al anfitrión */
   function resetChainLocal() {
     chainDoneStep = -1;
     chainAutoSentStep = -1;
@@ -501,6 +510,8 @@
     chainRevealDrawKey = "";
     pendingChainTask = null;
     pendingChainRevealDraw = null;
+    chainSeenAlbums = {};
+    chainSavePendingAlbum = -1;
     var input = $("chain-input");
     if (input) input.value = "";
   }
@@ -1607,7 +1618,7 @@
       chainOrder: state.chainOrder || [],
       chainReveal: state.chainReveal || null,
       chainFinished: !!state.chainFinished,
-      chainRevealPaused: !!(host.chain && host.chain.paused),
+      chainCompleted: state.chainCompleted || [],
       diceBoost: !!state.diceBoost,
       turnInRound: state.turnInRound || 0,
       turnsInRound: state.turnsInRound || 0,
@@ -1621,10 +1632,7 @@
       timeLeft: host.pending
         ? Math.max(0, PENDING_SECONDS -
             (Date.now() - host.pending.since) / 1000)
-        : host.chain && host.chain.paused &&
-            state.phase === "chainReveal"
-          ? Math.max(0, (host.chain.remainingMs || 0) / 1000)
-          : Math.max(0, (host.phaseEndsAt - Date.now()) / 1000),
+        : Math.max(0, (host.phaseEndsAt - Date.now()) / 1000),
       phaseDuration: state.phaseDuration
     };
   }
@@ -1643,7 +1651,6 @@
     state.pendingBase = host.pending ? host.pending.base : 0;
     state.pendingTimeBonus = host.pending ? host.pending.timeBonus : 0;
     state.pendingRemainingMs = host.pending ? host.pending.remainingMs : 0;
-    state.chainRevealPaused = !!(host.chain && host.chain.paused);
     state.passLockMs = host.settings.mode === "teams" &&
         state.phase === "drawing"
       ? Math.max(0, TEAM_PASS_LOCK_MS - (Date.now() - host.lastWordAt)) : 0;
@@ -1653,10 +1660,7 @@
     passUnlockAt = Date.now() + state.passLockMs;
     deadline = host.pending
       ? host.pending.since + PENDING_SECONDS * 1000
-      : host.chain && host.chain.paused &&
-          state.phase === "chainReveal"
-        ? Date.now() + (host.chain.remainingMs || 0)
-        : host.phaseEndsAt;
+      : host.phaseEndsAt;
     render();
     if (transport) {
       host.lastStateSent = Date.now();
@@ -1703,7 +1707,8 @@
              revealWord: "", revealBase: 0, revealTimeBonus: 0,
              chainStep: 0, chainSteps: 0, chainOrder: [],
              chainReveal: null, chainFinished: false,
-             chainRevealPaused: false, diceBoost: false,
+             chainCompleted: [],
+             diceBoost: false,
              turnInRound: 0, turnsInRound: 0, nextDrawerId: null,
              passLockMs: 0, pendingPickLeftMs: 0,
              phaseDuration: 0, turnId: 0 };
@@ -2511,12 +2516,15 @@
      trabaja en el de otra. Paso par: escribir (el primero, una
      frase inventada; los demás, qué creen que es el dibujo que
      les ha tocado). Paso impar: dibujar la frase que les ha
-     tocado. Cada quien solo recibe su paso, cifrado a su
-     dispositivo; la cadena entera solo la conoce el anfitrión
-     hasta la revelación, donde cada álbum pasa paso a paso con
-     quién hizo cada uno. Sin puntos ni ganador. Quien no
-     entrega a tiempo deja un paso automático gracioso y la
-     cadena sigue; los bots escriben y dibujan a su manera.
+     tocado. Tantos pasos como gente, con tope de 9 por álbum
+     para que no se alargue aunque la sala sea grande.
+     Cada quien solo recibe su paso, cifrado a su dispositivo;
+     la cadena entera solo la conoce el anfitrión hasta la
+     revelación, donde presenta cada álbum paso a paso, a su
+     ritmo y sin reloj, con quién hizo cada uno. Sin puntos ni
+     ganador. Quien no entrega a tiempo deja lo que tenga entre
+     manos (o un paso automático gracioso) y la cadena sigue;
+     los bots escriben, dibujan y reaccionan a su manera.
      ============================================================ */
   var CHAIN_PHRASES = [
     "Un pingüino con sombrero de copa en la playa",
@@ -2587,8 +2595,11 @@
     "en una fiesta", "muy dormido"
   ];
   function chainKindForStep(step) { return step % 2 ? "draw" : "write"; }
+  /* Tiempo generoso por paso: de salida 100 s para dibujar y
+     60 para escribir. El paso avanza en cuanto todo el mundo
+     entrega, así que el reloj solo corta a quien se atasca. */
   function chainWriteSeconds() {
-    return Math.max(20, Math.min(60,
+    return Math.max(30, Math.min(60,
       Math.round(effectiveDuration() * 0.6)));
   }
   function chainAlbumFor(playerId, step) {
@@ -2763,7 +2774,7 @@
       .map(function (p) { return p.id; }));
     host.chain = {
       order: order,
-      steps: Math.min(order.length, 9),
+      steps: Math.min(9, order.length), /* tope: 9 pasos por álbum */
       step: 0,
       albums: order.map(function (id) {
         return { ownerId: id, steps: [] };
@@ -2773,6 +2784,8 @@
       botTimers: [],
       revealAlbum: 0,
       revealStep: 0,
+      completedAlbums: {},
+      presentedSteps: {},
       finished: false,
       stepStartedAt: 0
     };
@@ -2780,6 +2793,7 @@
     state.chainSteps = host.chain.steps;
     state.chainReveal = null;
     state.chainFinished = false;
+    state.chainCompleted = [];
     resetChainLocal();
     setupChainStep();
   }
@@ -2787,6 +2801,8 @@
     if (!host || !host.chain) return;
     host.chain.botTimers.forEach(clearTimeout);
     host.chain.botTimers = [];
+    (host.chain.reactionTimers || []).forEach(clearTimeout);
+    host.chain.reactionTimers = [];
   }
   function chainTaskFor(playerId) {
     var chain = host.chain, step = chain.step;
@@ -2825,6 +2841,7 @@
     state.chainOrder = chain.order.slice();
     state.chainReveal = null;
     state.chainFinished = false;
+    state.chainCompleted = [];
     state.phase = chainKindForStep(step) === "write"
       ? "chainWrite" : "chainDraw";
     state.phaseDuration = chainKindForStep(step) === "write"
@@ -2957,8 +2974,6 @@
     chain.revealAlbum = 0;
     chain.revealStep = 0;
     chain.finished = false;
-    chain.paused = false;
-    chain.remainingMs = 0;
     state.phase = "chainReveal";
     showChainRevealItem();
   }
@@ -2985,16 +3000,20 @@
       auto: !!entry.auto
     };
     state.chainFinished = !!chain.finished;
-    /* Ritmo según el total: con 13 álbumes la revelación no
-       puede durar seis minutos. El anfitrión puede pausar,
-       adelantar o saltar al final cuando quiera. */
-    var totalItems = chain.albums.length * chain.steps;
-    var baseSecs = entry.kind === "text" ? 3.2 : 4;
-    state.phaseDuration = chain.finished ? 0
-      : Math.max(1.15, Math.min(baseSecs, 150 / Math.max(1, totalItems) *
-          (entry.kind === "text" ? 0.9 : 1.1)));
-    host.phaseEndsAt = chain.finished ? 0
-      : Date.now() + state.phaseDuration * 1000;
+    /* Un álbum solo se puede guardar cuando se han presentado
+       todos sus pasos: saltarlo o ir al final no lo destripa. */
+    var presented = chain.presentedSteps[chain.revealAlbum] ||
+      (chain.presentedSteps[chain.revealAlbum] = {});
+    presented[chain.revealStep] = true;
+    if (Object.keys(presented).length >= chain.steps)
+      chain.completedAlbums[chain.revealAlbum] = true;
+    state.chainCompleted = Object.keys(chain.completedAlbums)
+      .map(Number).sort(function (a, b) { return a - b; });
+    /* Presentación manual, sin reloj: el anfitrión avanza paso
+       a paso cuando la sala ha reído lo suyo, vuelve atrás si
+       alguien se lo perdió, salta un álbum o va al final. */
+    state.phaseDuration = 0;
+    host.phaseEndsAt = 0;
     host.turnId++;
     myPrivate = {};
     broadcastState();
@@ -3012,24 +3031,52 @@
       chainRevealDrawKey = "";
     }
     render();
+    scheduleChainBotReactions();
   }
-  function toggleChainRevealPause() {
+  /* Los bots también se ríen en la presentación: de vez en
+     cuando uno reacciona, sin inundar la pantalla. Solo el
+     anfitrión los programa y los reparte como cualquier
+     reacción. */
+  function scheduleChainBotReactions() {
     var chain = host && host.chain;
-    if (!chain || state.phase !== "chainReveal" || chain.finished) return;
-    if (chain.paused) {
-      chain.paused = false;
-      host.phaseEndsAt = Date.now() + Math.max(400, chain.remainingMs || 0);
-      chain.remainingMs = 0;
-    } else {
-      chain.remainingMs = Math.max(0, host.phaseEndsAt - Date.now());
-      chain.paused = true;
-    }
-    broadcastState();
+    if (!chain) return;
+    (chain.reactionTimers || []).forEach(clearTimeout);
+    chain.reactionTimers = [];
+    if (chain.finished) return;
+    var bots = state.players.filter(function (pl) { return pl.isBot; });
+    if (!bots.length || Math.random() > 0.55) return;
+    var album = chain.revealAlbum, step = chain.revealStep;
+    var timer = setTimeout(function () {
+      if (!host || host.chain !== chain || chain.finished) return;
+      if (state.phase !== "chainReveal" ||
+          chain.revealAlbum !== album || chain.revealStep !== step)
+        return;
+      var bot = bots[Math.floor(Math.random() * bots.length)];
+      var kinds = ["risa", "sorpresa", "corazon", "aplauso", "genial"];
+      var kind = kinds[Math.floor(Math.random() * kinds.length)];
+      showReaction(bot, kind);
+      if (transport) transport.publishPublic(
+        { t: "reaction", from: bot.id, kind: kind });
+    }, rand(700, 2600));
+    chain.reactionTimers.push(timer);
+  }
+  function prevChainReveal() {
+    var chain = host && host.chain;
+    if (!chain || state.phase !== "chainReveal") return;
+    if (chain.finished) {
+      /* Desde el final se vuelve a presentar el último paso. */
+      chain.finished = false;
+    } else if (chain.revealStep > 0) {
+      chain.revealStep--;
+    } else if (chain.revealAlbum > 0) {
+      chain.revealAlbum--;
+      chain.revealStep = chain.steps - 1;
+    } else return;
+    showChainRevealItem();
   }
   function finishChainReveal() {
     var chain = host && host.chain;
     if (!chain || state.phase !== "chainReveal" || chain.finished) return;
-    chain.paused = false;
     chain.finished = true;
     chain.revealAlbum = chain.albums.length - 1;
     chain.revealStep = chain.steps - 1;
@@ -3039,8 +3086,6 @@
     var chain = host && host.chain;
     if (!chain || state.phase !== "chainReveal" || chain.finished)
       return;
-    chain.paused = false;
-    chain.remainingMs = 0;
     if (skipAlbum || chain.revealStep >= chain.steps - 1) {
       chain.revealAlbum++;
       chain.revealStep = 0;
@@ -3063,6 +3108,236 @@
       step: chain.revealStep,
       actions: entry.actions || []
     });
+  }
+  /* Guardar un álbum ya presentado entero, como imagen en tu
+     dispositivo: sin cuentas ni nube. Si este dispositivo vio
+     todos los pasos, se monta con lo que ya tiene; si le falta
+     alguno (entró tarde, recargó), se lo pide al anfitrión, que
+     solo lo manda si ese álbum ya se presentó entero. */
+  function chainAlbumPayload(albumIdx) {
+    var chain = host && host.chain;
+    if (!chain || !chain.completedAlbums[albumIdx]) return null;
+    var album = chain.albums[albumIdx];
+    if (!album) return null;
+    var owner = playerById(album.ownerId);
+    var limits = [60000, 35000, 20000, 12000];
+    for (var li = 0; li < limits.length; li++) {
+      var payload = {
+        album: albumIdx,
+        ownerName: owner ? owner.name : "—",
+        steps: album.steps.map(function (entry) {
+          var author = playerById(entry.authorId);
+          return {
+            kind: entry.kind,
+            text: entry.kind === "text" ? entry.text : "",
+            authorName: author ? author.name : "—",
+            auto: !!entry.auto,
+            actions: entry.kind === "draw"
+              ? compactFit(entry.actions || [], limits[li]) : []
+          };
+        })
+      };
+      if (JSON.stringify(payload).length <= 190000 ||
+          li === limits.length - 1)
+        return payload;
+    }
+    return null;
+  }
+  function sendChainAlbumTo(playerId, albumIdx) {
+    if (!host || !host.chain || state.phase !== "chainReveal" ||
+        !transport) return;
+    var payload = chainAlbumPayload(albumIdx | 0);
+    if (payload)
+      transport.sendTo(playerId, { t: "chainAlbum", album: payload });
+  }
+  function rememberChainRevealStep() {
+    if (!state || state.phase !== "chainReveal" || !state.chainReveal)
+      return;
+    var r = state.chainReveal;
+    var seen = chainSeenAlbums[r.album] ||
+      (chainSeenAlbums[r.album] = { ownerName: r.ownerName, steps: {} });
+    seen.ownerName = r.ownerName;
+    if (seen.steps[r.step]) return;
+    if (r.kind === "text") {
+      seen.steps[r.step] = { kind: "text", text: r.text,
+        authorName: r.authorName, auto: !!r.auto, actions: [] };
+    } else if (chainRevealDrawKey === r.album + ":" + r.step) {
+      seen.steps[r.step] = { kind: "draw", text: "",
+        authorName: r.authorName, auto: !!r.auto,
+        actions: JSON.parse(JSON.stringify(board.getActions())) };
+    }
+  }
+  function seenChainAlbumPayload(albumIdx) {
+    var seen = chainSeenAlbums[albumIdx];
+    var total = state.chainReveal ? state.chainReveal.totalSteps
+      : state.chainSteps;
+    if (!seen || !total) return null;
+    var steps = [];
+    for (var i = 0; i < total; i++) {
+      if (!seen.steps[i]) return null;
+      steps.push(seen.steps[i]);
+    }
+    return { album: albumIdx, ownerName: seen.ownerName, steps: steps };
+  }
+  function pressChainSave() {
+    if (!state || state.mode !== "telefono" ||
+        state.phase !== "chainReveal" || !state.chainReveal) return;
+    var albumIdx = state.chainFinished
+      ? Number($("chain-save-album").value)
+      : state.chainReveal.album;
+    if (!isFinite(albumIdx) ||
+        (state.chainCompleted || []).indexOf(albumIdx) < 0) return;
+    playSound("pop");
+    if (role === "host") {
+      var own = chainAlbumPayload(albumIdx);
+      if (own) exportChainAlbum(own);
+      return;
+    }
+    var seen = seenChainAlbumPayload(albumIdx);
+    if (seen) { exportChainAlbum(seen); return; }
+    chainSavePendingAlbum = albumIdx;
+    if (transport) transport.sendToHost(
+      { t: "chainNeedAlbum", album: albumIdx });
+    toast("Pidiendo el álbum al anfitrión…");
+  }
+  function wrapCanvasText(ctx, text, maxWidth) {
+    var wordsIn = String(text || "").split(/\s+/).filter(Boolean);
+    var lines = [], line = "";
+    wordsIn.forEach(function (word) {
+      var trial = line ? line + " " + word : word;
+      if (ctx.measureText(trial).width > maxWidth && line) {
+        lines.push(line);
+        line = word;
+      } else line = trial;
+    });
+    if (line) lines.push(line);
+    return lines.length ? lines : [""];
+  }
+  function roundedRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  /* El álbum como una sola imagen vertical: frase, dibujo,
+     frase, dibujo, con quién hizo cada paso. Se monta aquí y
+     se comparte o descarga; nada sale a ningún servidor. */
+  function exportChainAlbum(payload) {
+    try {
+      var steps = (payload.steps || []).slice(0, 13).map(function (st) {
+        var clean = st.kind === "draw"
+          ? sanitizeGallery([{ actions: st.actions }]) : null;
+        return {
+          kind: st.kind === "draw" ? "draw" : "text",
+          text: String(st.text || "").slice(0, 120),
+          authorName: String(st.authorName || "—").slice(0, 24),
+          auto: !!st.auto,
+          actions: clean && clean.length ? clean[0].actions : []
+        };
+      });
+      if (!steps.length) throw new Error("album vacio");
+      var W = 880, pad = 44, contentW = W - pad * 2;
+      var measure = document.createElement("canvas").getContext("2d");
+      measure.font = "800 37px 'Baloo 2', sans-serif";
+      var blocks = steps.map(function (st) {
+        var lines = st.kind === "text"
+          ? wrapCanvasText(measure, st.text, contentW - 56) : [];
+        return { step: st, lines: lines,
+                 height: 46 + (st.kind === "text"
+                   ? lines.length * 46 + 44 : contentW) + 26 };
+      });
+      var H = 168 + blocks.reduce(function (sum, b) {
+        return sum + b.height;
+      }, 0) + 30;
+      var canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0b3fa8";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#ffd23f";
+      ctx.font = "400 54px 'Luckiest Guy', 'Baloo 2', sans-serif";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText("Álbum de " + String(payload.ownerName || "—")
+        .slice(0, 24), pad, 78, contentW);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.font = "700 27px 'Baloo 2', sans-serif";
+      ctx.fillText("Drawtonary! · Teléfono roto", pad, 122);
+      var y = 168;
+      blocks.forEach(function (block, i) {
+        var st = block.step;
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 28px 'Baloo 2', sans-serif";
+        ctx.fillText((i + 1) + " · " + st.authorName +
+          (st.kind === "text" ? " escribió" : " dibujó") +
+          (st.auto ? " (paso automático)" : ""), pad, y + 30, contentW);
+        var cardY = y + 46;
+        if (st.kind === "text") {
+          var cardH = block.lines.length * 46 + 44;
+          ctx.fillStyle = "#ffffff";
+          roundedRectPath(ctx, pad, cardY, contentW, cardH, 22);
+          ctx.fill();
+          ctx.fillStyle = "#22223a";
+          ctx.font = "800 37px 'Baloo 2', sans-serif";
+          block.lines.forEach(function (line, li) {
+            ctx.fillText(line, pad + 28, cardY + 58 + li * 46);
+          });
+        } else {
+          var off = document.createElement("canvas");
+          var mini = window.Drawtonary.drawing.create(off, {
+            canDraw: function () { return false; },
+            onAction: function () {}
+          });
+          mini.setActions(st.actions);
+          ctx.save();
+          roundedRectPath(ctx, pad, cardY, contentW, contentW, 22);
+          ctx.clip();
+          ctx.drawImage(off, pad, cardY, contentW, contentW);
+          ctx.restore();
+        }
+        y += block.height;
+      });
+      var dataUrl = canvas.toDataURL("image/png");
+      var base = "album-" + words.normalize(
+        String(payload.ownerName || "telefono-roto"))
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      var filename = (base || "album-telefono-roto") + ".png";
+      var download = function () {
+        var a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast("Álbum guardado como imagen");
+      };
+      var bin = atob(dataUrl.split(",")[1] || "");
+      var bytes = new Uint8Array(bin.length);
+      for (var bi = 0; bi < bin.length; bi++) bytes[bi] = bin.charCodeAt(bi);
+      var file = null;
+      try {
+        file = new File([bytes], filename, { type: "image/png" });
+      } catch (e) { file = null; }
+      var canShareFile = false;
+      try {
+        canShareFile = !!(file && navigator.share &&
+          navigator.canShare && navigator.canShare({ files: [file] }));
+      } catch (e) { canShareFile = false; }
+      if (canShareFile) {
+        navigator.share({ files: [file],
+          title: "Álbum de " + String(payload.ownerName || "") })
+          .then(function () { toast("Álbum compartido"); })
+          .catch(function (err) {
+            if (!err || err.name !== "AbortError") download();
+          });
+      } else download();
+    } catch (e) {
+      playSound("error");
+      toast("No se ha podido guardar el álbum en este dispositivo");
+    }
   }
   /* Tu paso, en tu dispositivo: la frase que dibujas o el
      dibujo que describes. Nada más de la cadena. */
@@ -3283,6 +3558,7 @@
     state.chainOrder = [];
     state.chainReveal = null;
     state.chainFinished = false;
+    state.chainCompleted = [];
     resetChainLocal();
     myPrivate = {};
     board.reset();
@@ -3536,11 +3812,6 @@
     if (state.mode === "telefono" &&
         (state.phase === "chainWrite" || state.phase === "chainDraw")) {
       maybeAdvanceChain(now);
-    } else if (state.mode === "telefono" &&
-               state.phase === "chainReveal") {
-      if (host.chain && !host.chain.finished && !host.chain.paused &&
-          now >= host.phaseEndsAt)
-        nextChainReveal(false);
     } else if (state.phase === "ready") {
       /* Si actúa un bot, arranca solo tras la presentación. */
       var rd = drawer();
@@ -3709,6 +3980,8 @@
                             actions: msg.actions });
     else if (msg.t === "chainNeedTask") sendChainTaskTo(fromId);
     else if (msg.t === "chainNeedReveal") resendChainRevealTo(fromId);
+    else if (msg.t === "chainNeedAlbum")
+      sendChainAlbumTo(fromId, msg.album);
     else if (msg.t === "reaction") {
       /* Solo quien espera, y con freno: una cada poco, sin inundar. */
       var nowR = Date.now();
@@ -4001,6 +4274,14 @@
     }
     if (msg.t === "yourWord") { myPrivate = { word: msg.word }; render(); return; }
     if (msg.t === "chainTask") { applyChainTask(msg.task); return; }
+    if (msg.t === "chainAlbum") {
+      /* Solo se exporta el álbum que este dispositivo pidió. */
+      if (msg.album && msg.album.album === chainSavePendingAlbum) {
+        chainSavePendingAlbum = -1;
+        exportChainAlbum(msg.album);
+      }
+      return;
+    }
     if (msg.t === "chainRevealDraw") {
       var clean = sanitizeGallery([{ actions: msg.actions }]);
       var draw = { album: msg.album, step: msg.step,
@@ -4853,7 +5134,7 @@
       $("btn-balance").hidden = !teamMode;
       $("settings-hint").textContent =
         mode === "telefono"
-          ? "Todos a la vez: cada uno escribe una frase, el siguiente la dibuja y el siguiente escribe qué cree que es, hasta completar la cadena. Al final se ven los álbumes. Sin puntos. Añade bots si sois pocos: la cadena se deforma mejor con más gente. Mantén esta página abierta: tu dispositivo hace de anfitrión."
+          ? "Todos a la vez: cada uno escribe una frase, el siguiente la dibuja y el siguiente escribe qué cree que es, en cadenas de 9 pasos como máximo por álbum. Al final presentas los álbumes paso a paso. Sin puntos. Añade bots si sois pocos: la cadena se deforma mejor con más gente. Mantén esta página abierta: tu dispositivo hace de anfitrión."
           : mode === "teams"
           ? "Cada equipo necesita al menos 2 personas. Mueve a la gente tocando los colores junto a su nombre, añade bots o equilibra de golpe. Tu dispositivo anuncia los turnos por voz: déjalo con volumen."
           : mode === "sixty"
@@ -4869,9 +5150,10 @@
     var rounds = state.rounds || 2, duration = state.duration || 70;
     $("lobby-settings-summary").textContent =
       mode === "telefono"
-        ? "Modo Teléfono roto · frase, dibujo, frase, dibujo… · " +
+        ? "Modo Teléfono roto · frase, dibujo, frase, dibujo… " +
+          "9 pasos como máximo por álbum · " +
           duration + " segundos por dibujo y menos para escribir · " +
-          "sin puntos: al final, los álbumes."
+          "sin puntos: al final, los álbumes paso a paso."
         : mode === "teams"
         ? "Modo por equipos · " + state.teamCount + " equipos · " +
           rounds + (rounds === 1 ? " ronda" : " rondas") + " · " +
@@ -5285,11 +5567,13 @@
     wait.textContent = waitText;
     revealBar.hidden = phase !== "chainReveal";
     if (!revealBar.hidden && state.chainReveal) {
+      rememberChainRevealStep();
       var r = state.chainReveal;
+      var completed = state.chainCompleted || [];
       var sig = r.album + ":" + r.step + ":" + r.authorId + ":" +
         r.ownerId + ":" + r.kind + ":" +
         (state.chainFinished ? 1 : 0) + ":" +
-        (state.chainRevealPaused ? 1 : 0) + ":" + role;
+        completed.join(",") + ":" + role;
       if (renderChain.captionSig !== sig) {
         renderChain.captionSig = sig;
         var author = playerById(r.authorId) ||
@@ -5302,20 +5586,56 @@
         $("chain-reveal-caption").innerHTML = avatarHtml(author) +
           '<span class="chain-caption-main">' + escapeHtml(main) +
           '<span class="chain-caption-sub">Álbum de ' +
-          escapeHtml(r.ownerName) + " · paso " + (r.step + 1) +
+          escapeHtml(r.ownerName) + " (" + (r.album + 1) + " de " +
+          r.totalAlbums + ") · paso " + (r.step + 1) +
           " de " + r.totalSteps +
           (r.auto ? " · paso automático" : "") + "</span></span>";
       }
       var isHost = role === "host";
+      var lastStep = r.step >= r.totalSteps - 1;
+      var lastAlbum = r.album >= r.totalAlbums - 1;
+      $("btn-chain-prev").hidden = !isHost ||
+        (r.album === 0 && r.step === 0 && !state.chainFinished);
       $("btn-chain-next").hidden = !isHost || state.chainFinished;
-      $("btn-chain-skip").hidden = !isHost || state.chainFinished;
-      $("btn-chain-pause").hidden = !isHost || state.chainFinished;
-      $("btn-chain-pause").textContent = state.chainRevealPaused
-        ? "Seguir" : "Pausar";
-      $("btn-chain-finish").hidden = !isHost || state.chainFinished;
+      $("btn-chain-next").textContent = !lastStep
+        ? "Siguiente paso"
+        : lastAlbum ? "Terminar" : "Siguiente álbum";
+      $("btn-chain-skip").hidden = !isHost || state.chainFinished ||
+        lastAlbum;
+      $("btn-chain-finish").hidden = !isHost || state.chainFinished ||
+        lastAlbum;
+      /* Guardar solo lo ya presentado entero: este álbum al
+         llegar a su último paso, y al final cualquiera de los
+         álbumes completados, eligiéndolo en la lista. */
+      var canSaveCurrent = completed.indexOf(r.album) >= 0;
+      var saveSelect = $("chain-save-album");
+      saveSelect.hidden = !state.chainFinished || !completed.length;
+      if (!saveSelect.hidden) {
+        var wantSig = completed.map(function (idx) {
+          var owner = playerById((state.chainOrder || [])[idx]);
+          return idx + ":" + (owner ? owner.name : "");
+        }).join("|");
+        if (saveSelect.getAttribute("data-sig") !== wantSig) {
+          var previous = saveSelect.value;
+          saveSelect.setAttribute("data-sig", wantSig);
+          saveSelect.innerHTML = completed.map(function (idx) {
+            var owner = playerById((state.chainOrder || [])[idx]);
+            return '<option value="' + idx + '">Álbum de ' +
+              escapeHtml(owner ? owner.name : "—") + "</option>";
+          }).join("");
+          if (completed.indexOf(Number(previous)) >= 0)
+            saveSelect.value = previous;
+        }
+      }
+      $("btn-chain-save").hidden = state.chainFinished
+        ? !completed.length : !canSaveCurrent;
       $("btn-chain-again").hidden = !isHost || !state.chainFinished;
       $("btn-chain-lobby").hidden = !isHost || !state.chainFinished;
-      $("chain-reveal-wait").hidden = isHost || !state.chainFinished;
+      var revealWait = $("chain-reveal-wait");
+      revealWait.hidden = isHost;
+      revealWait.textContent = state.chainFinished
+        ? "El anfitrión decide si se juega otra."
+        : "El anfitrión presenta los álbumes.";
     }
   }
 
@@ -5947,6 +6267,7 @@
       : state.phase === "drawing" && iDraw &&
         (mode !== "sixty" || state.category === "dibujo");
     $("toolbar").hidden = !canDrawNow;
+    if (!canDrawNow) closeToolPanels();
     $("canvas").classList.toggle("can-draw", canDrawNow && !state.awaitingWinner);
     var drawing = state.phase === "drawing";
     if (mode === "telefono") {
@@ -6017,7 +6338,8 @@
     var left = Math.max(0, (deadline - Date.now()) / 1000);
     var timerEl = $("timer");
     var secs = Math.ceil(left);
-    var text = state.phase === "podium" || state.chainFinished ? "–"
+    var text = state.phase === "podium" ||
+        state.phase === "chainReveal" ? "–"
       : Math.floor(secs / 60) + ":" + ("0" + (secs % 60)).slice(-2);
     if (text !== lastTimerText) {
       lastTimerText = text;
@@ -6027,7 +6349,8 @@
       (state.phase === "drawing" || state.phase === "choosing" ||
        state.phase === "chainWrite" || state.phase === "chainDraw");
     var total = state.phaseDuration || state.duration || 1;
-    var frac = state.phase === "podium" || state.chainFinished ? 1
+    var frac = state.phase === "podium" ||
+        state.phase === "chainReveal" ? 1
       : Math.max(0, Math.min(1, left / total));
     timerEl.style.setProperty("--frac", frac.toFixed(4));
     if (urgent !== lastUrgent) {
@@ -6314,7 +6637,10 @@
      defecto del modo si el anfitrión no ha puesto uno a su gusto. */
   $("opt-mode").addEventListener("click", function (ev) {
     var btn = ev.target.closest("button");
-    if (!btn || role !== "host" || state.phase !== "lobby") return;
+    /* Un modo oculto en el selector (hoy «60 segundos») no se
+       puede elegir: quitar su hidden en index.html lo reactiva. */
+    if (!btn || btn.hidden || role !== "host" ||
+        state.phase !== "lobby") return;
     var mode = btn.getAttribute("data-value");
     if (!MODES[mode] || mode === host.settings.mode) return;
     host.settings.mode = mode;
@@ -6443,9 +6769,10 @@
   $("btn-chain-skip").addEventListener("click", function () {
     if (role === "host") nextChainReveal(true);
   });
-  $("btn-chain-pause").addEventListener("click", function () {
-    if (role === "host") toggleChainRevealPause();
+  $("btn-chain-prev").addEventListener("click", function () {
+    if (role === "host") prevChainReveal();
   });
+  $("btn-chain-save").addEventListener("click", pressChainSave);
   $("btn-chain-finish").addEventListener("click", function () {
     if (role === "host") finishChainReveal();
   });
@@ -6472,7 +6799,36 @@
     }
   });
 
-  /* Herramientas de dibujo */
+  /* Herramientas de dibujo. La barra es una sola fila para que
+     el lienzo gane el alto: colores y grosores se abren en un
+     panel sobre el lienzo y se cierran al elegir, al tocar
+     fuera o con Escape. */
+  function closeToolPanels() {
+    $("palette").hidden = true;
+    $("sizes").hidden = true;
+    $("tool-color").setAttribute("aria-expanded", "false");
+    $("tool-size").setAttribute("aria-expanded", "false");
+  }
+  function toggleToolPanel(panelId, btnId) {
+    var panel = $(panelId), wasHidden = panel.hidden;
+    closeToolPanels();
+    if (wasHidden) {
+      panel.hidden = false;
+      $(btnId).setAttribute("aria-expanded", "true");
+    }
+  }
+  $("tool-color").addEventListener("click", function () {
+    toggleToolPanel("palette", "tool-color");
+  });
+  $("tool-size").addEventListener("click", function () {
+    toggleToolPanel("sizes", "tool-size");
+  });
+  document.addEventListener("pointerdown", function (ev) {
+    if (!$("toolbar").contains(ev.target)) closeToolPanels();
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") closeToolPanels();
+  });
   var palette = $("palette");
   PALETTE.forEach(function (color, i) {
     var btn = document.createElement("button");
@@ -6483,13 +6839,16 @@
     btn.setAttribute("aria-label", "Color " + color);
     btn.addEventListener("click", function () {
       board.setColor(color);
+      $("color-swatch").style.background = color;
       Array.prototype.forEach.call(palette.children, function (b) {
         b.setAttribute("aria-checked", String(b === btn));
       });
       syncToolButtons();
+      closeToolPanels();
     });
     palette.appendChild(btn);
   });
+  $("color-swatch").style.background = PALETTE[0];
   document.querySelectorAll(".sizes button").forEach(function (btn) {
     btn.setAttribute("role", "radio");
     btn.setAttribute("aria-checked",
@@ -6499,6 +6858,9 @@
       document.querySelectorAll(".sizes button").forEach(function (b) {
         b.setAttribute("aria-checked", String(b === btn));
       });
+      $("size-dot").className =
+        "dot " + btn.querySelector(".dot").className.replace("dot ", "");
+      closeToolPanels();
     });
   });
   function syncToolButtons() {

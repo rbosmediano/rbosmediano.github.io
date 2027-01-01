@@ -47,7 +47,12 @@ Sin módulos ES: scripts clásicos cargados en orden bajo el espacio de nombres
   tras darle unos segundos, para que pescar fáciles no compense.
   Al acabarse el tiempo se ven los puntos y las palabras del turno
   y pasa el siguiente equipo; al final, resultados por equipo.
-- **60 segundos**: parejas (hasta 6, con Morado y Naranja) que
+- **60 segundos** (oculto desde v4.10.2, a petición de Robert: no
+  sale en el selector ni en la ayuda y no se puede entrar desde la
+  interfaz, pero el modo sigue entero en el código; para
+  reactivarlo basta quitar el `hidden` de su botón en el selector
+  y de su bloque de ayuda en `index.html`): parejas (hasta 6, con
+  Morado y Naranja) que
   avanzan tirando un dado por un tablero 3D en serpiente, más
   largo cuantas más parejas jueguen: 6 columnas y una fila más
   por pareja, 29 casillas hasta la meta con 2 parejas y 6 más
@@ -67,23 +72,29 @@ Sin módulos ES: scripts clásicos cargados en orden bajo el espacio de nombres
   pareja va muy por detrás (9+ casillas), suma +1 de remontada
   al dado. Modulación se marca «Mo» para no confundirla con la
   Mímica («M» con estrella).
-- **Teléfono roto** (v4.9.0): todos a la vez. Cada persona
-  escribe una frase inicial (o le toca una del banco), el
-  siguiente la dibuja, el siguiente escribe qué cree que es el
-  dibujo, alternando escribir y dibujar hasta completar la
-  cadena (tantos pasos como gente, hasta 9). Cada quien solo
-  recibe su paso, cifrado a su dispositivo; el dibujo no sale
-  de su pantalla hasta que lo entrega con «¡Listo!». El paso
-  avanza cuando todo el mundo ha entregado o se acaba el
-  tiempo (menos para escribir que para dibujar; el ajuste de
-  tiempo de la sala manda en el dibujo), y quien no llega deja
-  un paso automático gracioso. Los bots escriben frases del
-  banco, dibujan lo que saben trazar de la frase que les toca
-  y describen los dibujos deformándolos. Al final se revela
-  cada álbum paso a paso —frase, dibujo, frase, dibujo— con
-  quién hizo cada paso y reacciones, a ritmo según el total de
-  pasos; el anfitrión puede pausar, adelantar, saltar un álbum
-  o ir al final. Sin puntos ni ganador.
+- **Teléfono roto** (v4.9.0, acercado al modo normal de
+  referencia en v4.11.0): todos a la vez. Cada persona escribe
+  una frase inicial (o le toca una del banco), el siguiente la
+  dibuja, el siguiente escribe qué cree que es el dibujo,
+  alternando escribir y dibujar en cadenas de tantos pasos
+  como gente, con tope de 9 por álbum (v4.11.1) para que no
+  se alargue aunque la sala sea grande. Cada quien solo recibe su paso, cifrado a
+  su dispositivo; el dibujo no sale de su pantalla hasta que
+  lo entrega con «¡Listo!». Tiempo generoso por paso (de
+  salida 100 s para dibujar y 60 para escribir; el ajuste de
+  la sala manda en el dibujo) y el paso avanza en cuanto todo
+  el mundo ha entregado; quien no llega entrega lo que tenga
+  entre manos o deja un paso automático gracioso. Los bots
+  escriben frases del banco, dibujan lo que saben trazar de la
+  frase que les toca, describen los dibujos deformándolos y
+  reaccionan en la presentación. Al final el anfitrión
+  presenta cada álbum paso a paso —frase, dibujo, frase,
+  dibujo— sin reloj, a su ritmo, con quién hizo cada paso y
+  reacciones; puede volver atrás, saltar un álbum o ir al
+  final. Un álbum presentado entero se puede guardar como
+  imagen PNG en el propio dispositivo (compartir o descargar,
+  sin cuentas ni nube); saltarlo o ir al final no lo destripa.
+  Sin puntos ni ganador.
 - Sin scroll en ninguna parte: cada pantalla cabe entera en el
   alto del dispositivo y el contenido se aprieta según el alto.
   Solo desplazan por dentro las zonas que lo necesitan: la

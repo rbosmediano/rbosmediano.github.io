@@ -95,7 +95,7 @@
             </div>
             <button id="btn-help-home" class="link-btn" type="button">Cómo se juega</button>
           </div>
-          <p class="version">v4.10.0</p>
+          <p class="version">v4.11.1</p>
         </div>
       </div>
     </main>
@@ -135,13 +135,17 @@
                 <span class="mode-name">Por equipos</span>
                 <span class="mode-desc">Rojo, Azul, Verde y Amarillo. Tantas palabras como podáis antes de que acabe el tiempo.</span>
               </button>
-              <button type="button" data-value="sixty">
+              <!-- «60 segundos» queda oculto a petición de Robert
+                   (v4.10.2): no se ofrece en el selector, pero el
+                   modo sigue entero en el código. Para reactivarlo,
+                   quitar este hidden y el de su ayuda. -->
+              <button type="button" data-value="sixty" hidden>
                 <span class="mode-name">60 segundos</span>
                 <span class="mode-desc">Parejas y un tablero: imitación, dibujo, mímica, modulación y sonido/rima. Si acertáis, seguís tirando.</span>
               </button>
               <button type="button" data-value="telefono">
                 <span class="mode-name">Teléfono roto</span>
-                <span class="mode-desc">Escribes una frase, el siguiente la dibuja, el siguiente escribe qué cree que es… Al final se ven los álbumes. Sin puntos: a reírse.</span>
+                <span class="mode-desc">Escribes una frase, el siguiente la dibuja, el siguiente escribe qué cree que es… en 9 pasos como máximo. Sin puntos: a reírse.</span>
               </button>
             </div>
           </div>
@@ -347,19 +351,23 @@
             </div>
           </div>
 
-          <!-- Teléfono roto, revelación: quién hizo este paso y,
-               solo para el anfitrión, el ritmo de los álbumes. -->
+          <!-- Teléfono roto, revelación: quién hizo este paso. El
+               anfitrión presenta cada álbum paso a paso, sin
+               prisa; guardar el álbum sale cuando ya se ha visto
+               entero, para no destripar lo que queda. -->
           <div id="chain-reveal-bar" class="chain-reveal-bar" hidden>
             <div id="chain-reveal-caption" class="chain-reveal-caption" aria-live="polite"></div>
             <div class="chain-reveal-actions">
-              <button id="btn-chain-pause" class="btn btn-ghost btn-small" type="button" hidden>Pausar</button>
+              <button id="btn-chain-prev" class="btn btn-ghost btn-small" type="button" hidden>Anterior</button>
+              <button id="btn-chain-next" class="btn btn-accent btn-small" type="button" hidden>Siguiente paso</button>
               <button id="btn-chain-skip" class="btn btn-ghost btn-small" type="button" hidden>Saltar álbum</button>
               <button id="btn-chain-finish" class="btn btn-ghost btn-small" type="button" hidden>Al final</button>
-              <button id="btn-chain-next" class="btn btn-accent btn-small" type="button" hidden>Siguiente</button>
+              <select id="chain-save-album" class="chain-save-album" aria-label="Álbum que quieres guardar" hidden></select>
+              <button id="btn-chain-save" class="btn btn-ghost btn-small" type="button" hidden>Guardar álbum</button>
               <button id="btn-chain-again" class="btn btn-accent btn-small" type="button" hidden>Otra partida</button>
               <button id="btn-chain-lobby" class="btn btn-ghost btn-small" type="button" hidden>Volver a la sala</button>
             </div>
-            <p id="chain-reveal-wait" class="chain-reveal-wait" hidden>El anfitrión decide si se juega otra.</p>
+            <p id="chain-reveal-wait" class="chain-reveal-wait" hidden></p>
           </div>
 
           <div id="reactions-bar" class="reactions-bar" hidden>
@@ -375,30 +383,44 @@
             <button id="btn-chain-done" class="btn btn-correct" type="button" hidden>✓ ¡Listo!</button>
           </div>
 
+          <!-- Una sola fila: el lienzo manda. Los colores y los
+               grosores se abren al tocar su botón y se cierran al
+               elegir, en todos los modos. -->
           <div id="toolbar" class="toolbar" hidden>
-            <div id="palette" class="palette" role="radiogroup" aria-label="Color del pincel"></div>
-            <div class="tools">
-              <div class="sizes" role="radiogroup" aria-label="Grosor del pincel">
-                <button type="button" data-size="5" aria-label="Pincel fino"><span class="dot dot-1"></span></button>
-                <button type="button" data-size="12" aria-label="Pincel normal"><span class="dot dot-2"></span></button>
-                <button type="button" data-size="22" aria-label="Pincel grueso"><span class="dot dot-3"></span></button>
-                <button type="button" data-size="38" aria-label="Pincel muy grueso"><span class="dot dot-4"></span></button>
-              </div>
-              <button id="tool-brush" class="tool-btn" type="button" aria-label="Pincel" aria-pressed="true">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5l5 5L10 19H5v-5l9.5-9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12.5 6.5l5 5" stroke="currentColor" stroke-width="2"/></svg>
-              </button>
-              <button id="tool-fill" class="tool-btn" type="button" aria-label="Rellenar" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7-7 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 18c1.8 2 2.6 3.2 2.6 4.4a2.6 2.6 0 1 1-5.2 0C9.4 21.2 10.2 20 12 18z" fill="currentColor" transform="translate(4.5,-3.5) scale(.85)"/></svg>
-              </button>
-              <button id="tool-eraser" class="tool-btn" type="button" aria-label="Goma" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20l-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L13 20H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 20h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              </button>
-              <button id="tool-undo" class="tool-btn" type="button" aria-label="Deshacer">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h9a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              </button>
-              <button id="tool-clear" class="tool-btn" type="button" aria-label="Borrar todo">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
+            <button id="tool-color" class="tool-btn tool-picker" type="button"
+                    aria-haspopup="true" aria-expanded="false" aria-controls="palette"
+                    aria-label="Elegir color">
+              <span id="color-swatch" class="color-swatch" aria-hidden="true"></span>
+              <svg class="picker-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="tool-size" class="tool-btn tool-picker" type="button"
+                    aria-haspopup="true" aria-expanded="false" aria-controls="sizes"
+                    aria-label="Elegir grosor del pincel">
+              <span id="size-dot" class="dot dot-2" aria-hidden="true"></span>
+              <svg class="picker-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="tool-divider" aria-hidden="true"></span>
+            <button id="tool-brush" class="tool-btn" type="button" aria-label="Pincel" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5l5 5L10 19H5v-5l9.5-9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12.5 6.5l5 5" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+            <button id="tool-fill" class="tool-btn" type="button" aria-label="Rellenar" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7-7 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 18c1.8 2 2.6 3.2 2.6 4.4a2.6 2.6 0 1 1-5.2 0C9.4 21.2 10.2 20 12 18z" fill="currentColor" transform="translate(4.5,-3.5) scale(.85)"/></svg>
+            </button>
+            <button id="tool-eraser" class="tool-btn" type="button" aria-label="Goma" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20l-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L13 20H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 20h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <button id="tool-undo" class="tool-btn" type="button" aria-label="Deshacer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h9a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <button id="tool-clear" class="tool-btn" type="button" aria-label="Borrar todo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div id="palette" class="palette tool-panel" role="radiogroup" aria-label="Color del pincel" hidden></div>
+            <div id="sizes" class="sizes tool-panel" role="radiogroup" aria-label="Grosor del pincel" hidden>
+              <button type="button" data-size="5" aria-label="Pincel fino"><span class="dot dot-1"></span><span class="size-name">Fino</span></button>
+              <button type="button" data-size="12" aria-label="Pincel normal"><span class="dot dot-2"></span><span class="size-name">Normal</span></button>
+              <button type="button" data-size="22" aria-label="Pincel grueso"><span class="dot dot-3"></span><span class="size-name">Grueso</span></button>
+              <button type="button" data-size="38" aria-label="Pincel muy grueso"><span class="dot dot-4"></span><span class="size-name">Muy grueso</span></button>
             </div>
           </div>
         </section>
@@ -418,7 +440,7 @@
           <li>Quien acierta gana <strong>los puntos de la palabra más un bonus de tiempo de 1 a 9</strong>: cuanto antes lo diga, más bonus. Quien dibuja gana solo los puntos de la palabra, así que quien adivina siempre suma más en ese turno y casi nunca hay empate. Si aun así igualan, manda quien más palabras haya adivinado y más rápido.</li>
           <li>Con bots: se les ve intentarlo, porque de vez en cuando sale una <strong>burbuja pequeña por el borde</strong> con su nombre y la palabra que han dicho, como las reacciones. Si un bot lo adivina cuando dibuja una persona, quien dibuja recibe un aviso y lo marca con «¡Acertó!». Y <strong>si dibuja un bot, las personas que adivinan tienen el botón «¡Lo he adivinado!»</strong>: compiten en la misma carrera que los bots y se lleva el turno quien lo diga primero, con los mismos puntos y bonus de tiempo.</li>
           <li>Sala de hasta 13 personas con un código. Quien la crea deja la página abierta.</li>
-          <li>El banco tiene <strong>casi mil palabras</strong> y en una partida <strong>no se repite ninguna</strong>: se reparten como un mazo barajado, también en por equipos y en las categorías de 60 segundos.</li>
+          <li>El banco tiene <strong>casi mil palabras</strong> y en una partida <strong>no se repite ninguna</strong>: se reparten como un mazo barajado, también en por equipos.</li>
           <li>Quien no está en su turno puede enviar <strong>reacciones</strong> desde la fila pequeña de abajo: aparecen un momento en la pantalla de los demás, en pequeño y por el borde, sin tapar el dibujo.</li>
           <li>Al acabar la partida pasan <strong>todos los dibujos</strong> con su marco dorado. Puedes adelantar, retroceder o saltar a la clasificación.</li>
           <li>Hay <strong>música mientras juegas</strong> y sonidos para cada acción. La nota musical y el altavoz los silencian por separado.</li>
@@ -431,7 +453,8 @@
           <li><strong>Todo el mundo ve el dibujo en directo</strong>, también los equipos que esperan, y pueden mandar reacciones mientras tanto. La palabra sigue siendo privada: solo la ve quien dibuja.</li>
           <li>Al acabarse el tiempo se ven los puntos del turno y pasa el siguiente equipo. Al final, resultados de cada equipo y equipo ganador. El <strong>presentador grabado anuncia</strong> los turnos y el fin del tiempo desde el dispositivo del anfitrión, con su propio botón «Voz».</li>
         </ol></details>
-        <details class="help-details"><summary>Modo 60 segundos</summary>
+        <!-- Ayuda de «60 segundos», oculta con su modo (v4.10.2). -->
+        <details class="help-details" hidden><summary>Modo 60 segundos</summary>
         <ol class="help-list">
           <li>Se juega <strong>por parejas</strong> avanzando por un <strong>tablero en 3D</strong> de casillas de colores, con su ficha de peón para cada pareja. En vuestro turno tiráis el <strong>dado</strong> y vuestra <strong>ficha salta casilla a casilla</strong> hasta caer en una: hacéis su prueba en <strong>60 segundos</strong>, ni uno más ni uno menos.</li>
           <li>Las cinco categorías de las tarjetas, cada una con su color: <strong>Imitación</strong> (morada: imitar a la persona, personaje o animal con voz y gestos, sin decir su nombre), <strong>Dibujo</strong> (roja: a dibujar en el lienzo), <strong>Mímica</strong> (amarilla: actuar sin hablar ni hacer sonidos), <strong>Modulación</strong> (azul: pronunciar la palabra modulando la voz —grave, aguda, cantando, como un robot— para que tu pareja la reconozca) y <strong>Sonido/Rima</strong> (verde: hacer el sonido con la boca o decir una palabra que rima). Solo quien actúa ve la palabra.</li>
@@ -442,9 +465,9 @@
         <details class="help-details"><summary>Modo Teléfono roto</summary>
         <ol class="help-list">
           <li><strong>Todos a la vez.</strong> Cada persona escribe una frase inicial. Si no se te ocurre ninguna, toca «Frase al azar» y te toca una del banco.</li>
-          <li>Tu frase pasa a otra persona, que la <strong>dibuja sin que nadie más la vea</strong>. Luego el dibujo pasa a la siguiente, que <strong>escribe qué cree que es</strong>, y así se alterna escribir y dibujar hasta completar la cadena. Cada quien solo ve el paso que le toca.</li>
-          <li>Cada paso tiene su tiempo: menos para escribir, más para dibujar. Cuando termines, toca <strong>«¡Listo!»</strong>; el paso avanza cuando todo el mundo ha terminado o se acaba el tiempo. Si no llegas, tu paso se rellena solo con algo gracioso y la cadena sigue.</li>
-          <li>Al final se revela <strong>cada álbum paso a paso</strong>: frase, dibujo, frase, dibujo, con quién hizo cada paso. El anfitrión puede pausar, adelantar, saltar un álbum o ir al final. Podéis reaccionar mientras pasa. <strong>Sin puntos ni ganador.</strong></li>
+          <li>Tu frase pasa a otra persona, que la <strong>dibuja sin que nadie más la vea</strong>. Luego el dibujo pasa a la siguiente, que <strong>escribe qué cree que es</strong>, y así se alterna escribir y dibujar <strong>en cadenas de 9 pasos como máximo por álbum</strong>, aunque seáis más de 9, para que no se alargue. Cada quien solo ve el paso que le toca.</li>
+          <li>Cada paso tiene tiempo de sobra: menos para escribir, más para dibujar (de salida, 60 y 100 segundos; el anfitrión puede cambiarlo en la sala). Cuando termines, toca <strong>«¡Listo!»</strong>; el paso avanza en cuanto todo el mundo ha terminado, sin esperar al reloj. Si no llegas, se entrega lo que tengas entre manos y la cadena sigue.</li>
+          <li>Al final, el anfitrión presenta <strong>cada álbum paso a paso</strong>: frase, dibujo, frase, dibujo, con quién hizo cada paso, avanzando cuando la sala ha reído lo suyo. Puede volver atrás, saltar un álbum o ir al final, y podéis reaccionar en cada paso. Cuando un álbum se ha visto entero, cualquiera puede <strong>guardarlo como imagen</strong> en su dispositivo. <strong>Sin puntos ni ganador.</strong></li>
           <li>Con bots también funciona: escriben y dibujan a su manera, y la cadena se deforma igual de bien.</li>
         </ol></details>
         <button id="btn-help-close" class="btn btn-accent btn-big" type="button">Entendido</button>

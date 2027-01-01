@@ -806,24 +806,46 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
+/* Una sola fila de herramientas: el alto que antes ocupaban la
+   paleta y los grosores lo gana el lienzo en todos los modos.
+   Colores y grosores viven en paneles que se abren sobre el
+   lienzo solo mientras se elige y se cierran al tocar uno. */
 .toolbar {
+  position: relative;
   flex: none;
   background: #082a75;
   border: 1px solid var(--line);
-  border-radius: var(--radius); padding: 8px 12px;
+  border-radius: var(--radius); padding: 6px 8px;
   box-shadow: 0 8px 24px rgba(2, 14, 52, 0.3);
-  display: flex; flex-wrap: wrap; align-items: center;
-  justify-content: center; gap: 8px 12px;
-  width: min(100%, 1160px); align-self: center;
+  display: flex; flex-wrap: nowrap; align-items: center;
+  justify-content: center; gap: 6px;
+  width: fit-content; max-width: 100%; align-self: center;
   animation: toolbar-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes toolbar-in {
   from { transform: translateY(8px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
-.palette { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.tool-panel {
+  /* Flota sobre el lienzo, por encima del botón de acierto:
+     ese botón nunca queda tapado mientras se elige color. */
+  position: absolute; left: 50%; bottom: calc(100% + 72px); z-index: 6;
+  transform: translateX(-50%);
+  background: #082a75;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: 10px;
+  box-shadow: 0 16px 40px rgba(2, 14, 52, 0.45);
+  animation: tool-panel-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes tool-panel-in {
+  from { transform: translate(-50%, 6px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+.palette {
+  display: grid; grid-template-columns: repeat(8, 40px); gap: 6px;
+}
 .palette button {
-  width: 36px; height: 36px; min-height: 36px; padding: 0;
+  width: 40px; height: 40px; min-height: 40px; padding: 0;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.4);
   box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.2);
@@ -837,10 +859,18 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
   box-shadow: inset 0 -3px 5px rgba(0,0,0,0.2),
               0 0 0 2px rgba(4, 24, 74, 0.6);
 }
-.tools { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.sizes { display: flex; gap: 4px; margin-right: 4px; }
+.sizes { display: flex; gap: 6px; }
+.sizes.tool-panel button {
+  width: 72px; height: 56px; min-height: 56px; padding: 6px 4px;
+  flex-direction: column; gap: 4px;
+}
+.sizes.tool-panel .dot { flex: none; }
+.size-name {
+  font-size: 0.72rem; font-weight: 800; line-height: 1;
+  white-space: nowrap;
+}
 .sizes button, .tool-btn {
-  width: 44px; height: 44px; min-height: 44px; padding: 0;
+  width: 46px; height: 46px; min-height: 46px; padding: 0;
   border: 1px solid var(--line); border-radius: var(--r-sm);
   background: rgba(255,255,255,0.08);
   display: inline-flex; align-items: center; justify-content: center; color: #fff;
@@ -854,6 +884,28 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
   color: var(--ink); border-color: var(--yellow);
 }
 .tool-btn svg { width: 22px; height: 22px; }
+.tool-divider {
+  flex: none; width: 1px; height: 28px;
+  background: var(--line); margin: 0 2px;
+}
+/* Botones que abren panel: enseñan el color y el grosor actuales
+   con una flecha pequeña que dice «toca para cambiar». */
+.tool-picker { gap: 3px; }
+.tool-picker .picker-chevron {
+  width: 12px; height: 12px; flex: none; opacity: 0.85;
+  transition: transform 0.18s ease;
+}
+.tool-picker[aria-expanded="true"] {
+  background: var(--accent); color: var(--ink); border-color: var(--yellow);
+}
+.tool-picker[aria-expanded="true"] .picker-chevron { transform: rotate(180deg); }
+.tool-picker[aria-expanded="true"] .dot { background: var(--ink); }
+.color-swatch {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  background: #22223a;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.2);
+}
 .dot { background: #fff; border-radius: 50%; display: block; }
 .sizes button[aria-checked="true"] .dot { background: var(--ink); }
 .dot-1 { width: 5px; height: 5px; } .dot-2 { width: 10px; height: 10px; }
@@ -996,13 +1048,25 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
   .game.gallery-mode .stage { padding: 14px 14px 12px; border-radius: 22px; }
   .game.gallery-mode #canvas { border-width: 8px; border-radius: 13px; }
   .gallery-caption { padding-top: 13px; }
-  .toolbar { padding: 8px; gap: 8px; border-radius: var(--r-lg); }
-  .palette { gap: 4px; }
-  .palette button { width: 32px; height: 32px; min-height: 32px; }
-  .tools { gap: 4px; flex-wrap: nowrap; }
-  .sizes { gap: 4px; margin-right: 4px; }
-  .sizes button, .tool-btn { width: 36px; height: 40px; min-height: 40px; border-radius: var(--r-sm); }
-  .tool-btn svg { width: 20px; height: 20px; }
+  /* Fila única a todo el ancho: siete botones para el dedo y
+     los paneles flotando sobre el lienzo solo al elegir. */
+  .toolbar { padding: 6px; gap: 4px; border-radius: var(--r-lg); }
+  .toolbar .tool-btn {
+    flex: 1 1 0; width: auto; min-width: 0;
+    height: 48px; min-height: 48px; border-radius: var(--r-sm);
+  }
+  .tool-btn svg { width: 21px; height: 21px; }
+  .tool-picker .picker-chevron { width: 11px; height: 11px; }
+  .color-swatch { width: 24px; height: 24px; }
+  .palette {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    width: min(368px, calc(100vw - 16px)); gap: 6px;
+  }
+  .palette button {
+    width: 100%; height: auto; aspect-ratio: 1; min-height: 38px;
+  }
+  .sizes { width: min(344px, calc(100vw - 16px)); }
+  .sizes.tool-panel button { flex: 1 1 0; width: auto; min-width: 0; }
   .btn-correct { padding: 8px 16px; font-size: 1.25rem; }
   .lobby-card { padding: 20px 16px; border-radius: var(--r-lg); }
   .seats { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
@@ -1087,10 +1151,6 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
   .screen { padding-left: 12px; padding-right: 12px; }
   .game { padding-left: 0; padding-right: 0; }
   .home-card { padding: 20px 16px 12px; }
-  .tools { gap: 4px; }
-  .sizes { gap: 4px; margin-right: 4px; }
-  .sizes button, .tool-btn { width: 32px; height: 40px; min-height: 40px; }
-  .palette button { width: 32px; height: 32px; min-height: 32px; }
   .join-row .btn { padding-left: 12px; padding-right: 12px; }
   .face-picker { gap: 8px; }
   .modal { padding: 24px 16px; }
@@ -1911,24 +1971,29 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
    La frase que dibujas va en una placa blanca sobre el lienzo;
    escribir va en una barra tranquila bajo el cuadro, con el
    botón de listo grande. En la revelación, una barra con quién
-   hizo el paso y, solo para el anfitrión, el ritmo. */
+   hizo el paso, el ritmo del anfitrión y guardar el álbum. */
+/* Frase en una línea compacta: etiqueta y texto en la misma
+   fila, para que el alto lo gane el lienzo. Si la frase es
+   larga, envuelve a dos líneas sin crecer más de lo justo. */
 .chain-prompt {
   flex: none; align-self: center;
   width: min(100%, 760px);
+  display: flex; align-items: baseline; justify-content: center;
+  gap: 8px;
   background: #ffffff; color: var(--ink);
-  border-radius: var(--r-md);
-  padding: 8px 16px 10px; text-align: center;
+  border-radius: 14px;
+  padding: 7px 14px;
   box-shadow: 0 8px 24px rgba(2, 14, 52, 0.32);
   animation: toolbar-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .chain-prompt-label {
-  display: block; font-size: 0.75rem; font-weight: 800;
+  flex: none; font-size: 0.72rem; font-weight: 800;
   text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--ink-3);
+  color: var(--ink-3); white-space: nowrap;
 }
 .chain-prompt-text {
-  display: block; font-weight: 800; line-height: 1.25;
-  font-size: clamp(1.05rem, 3.4vw, 1.35rem);
+  font-weight: 800; line-height: 1.2;
+  font-size: clamp(0.98rem, 3.2vw, 1.15rem);
   overflow-wrap: anywhere;
 }
 .chain-write-bar {
@@ -1997,7 +2062,19 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
   display: block; font-size: 0.8125rem; font-weight: 700;
   color: var(--muted);
 }
-.chain-reveal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.chain-reveal-actions {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  min-width: 0;
+}
+.chain-reveal-actions .btn { min-height: 44px; }
+.chain-save-album {
+  min-height: 44px; max-width: 100%; min-width: 0;
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.13); color: #fff;
+  padding: 8px 10px; font: inherit; font-weight: 800;
+  font-size: 16px; /* que iOS no haga zoom al tocarla */
+}
+.chain-save-album option { color: var(--ink); }
 .chain-reveal-wait {
   margin: 0; font-weight: 700; color: var(--muted);
   font-size: 0.875rem;
@@ -2062,8 +2139,6 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
 }
 .help-details .help-list { padding-top: 8px; }
 @media (max-width: 1023px) {
-  .palette button { width: 36px; height: 36px; min-height: 36px; }
-  .sizes button, .tool-btn { width: 40px; height: 44px; min-height: 44px; }
   .game-bar .icon-btn { width: 44px; height: 44px; min-height: 44px; }
   #btn-leave-game { min-height: 44px; }
   .reaction-btn { width: 44px; height: 44px; min-height: 44px; }
@@ -2071,8 +2146,6 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
   .gallery-controls .btn { padding-left: 12px; padding-right: 12px; }
 }
 @media (max-width: 400px) {
-  .sizes button, .tool-btn { width: 36px; height: 44px; min-height: 44px; }
-  .palette button { width: 34px; height: 34px; min-height: 34px; }
   .gallery-count { min-width: 3.8em; }
 }
 .btn-pass:disabled { opacity: 0.55; }
