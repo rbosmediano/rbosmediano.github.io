@@ -95,7 +95,7 @@
             </div>
             <button id="btn-help-home" class="link-btn" type="button">Cómo se juega</button>
           </div>
-          <p class="version">v4.11.1</p>
+          <p class="version">v4.12.0</p>
         </div>
       </div>
     </main>
@@ -385,7 +385,8 @@
 
           <!-- Una sola fila: el lienzo manda. Los colores y los
                grosores se abren al tocar su botón y se cierran al
-               elegir, en todos los modos. -->
+               elegir, en todos los modos. Las figuras ya hechas
+               solo salen en Teléfono roto, en la misma fila. -->
           <div id="toolbar" class="toolbar" hidden>
             <button id="tool-color" class="tool-btn tool-picker" type="button"
                     aria-haspopup="true" aria-expanded="false" aria-controls="palette"
@@ -409,6 +410,12 @@
             <button id="tool-eraser" class="tool-btn" type="button" aria-label="Goma" aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20l-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L13 20H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 20h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             </button>
+            <button id="tool-shapes" class="tool-btn tool-picker" type="button" hidden
+                    aria-haspopup="true" aria-expanded="false" aria-controls="shapes"
+                    aria-label="Figuras ya hechas" aria-pressed="false">
+              <span id="shape-icon" class="shape-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="12" y="12" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+              <svg class="picker-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
             <button id="tool-undo" class="tool-btn" type="button" aria-label="Deshacer">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h9a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             </button>
@@ -421,6 +428,23 @@
               <button type="button" data-size="12" aria-label="Pincel normal"><span class="dot dot-2"></span><span class="size-name">Normal</span></button>
               <button type="button" data-size="22" aria-label="Pincel grueso"><span class="dot dot-3"></span><span class="size-name">Grueso</span></button>
               <button type="button" data-size="38" aria-label="Pincel muy grueso"><span class="dot dot-4"></span><span class="size-name">Muy grueso</span></button>
+            </div>
+            <div id="shapes" class="shapes tool-panel" hidden>
+              <div class="shapes-grid" role="radiogroup" aria-label="Figura ya hecha">
+                <button type="button" data-shape="circle" role="radio" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Círculo</span></button>
+                <button type="button" data-shape="rect" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Cuadrado</span></button>
+                <button type="button" data-shape="tri" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5L20 19H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Triángulo</span></button>
+                <button type="button" data-shape="line" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19L20 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Línea</span></button>
+                <button type="button" data-shape="arrow" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19L19 6M11 5.5h8.5V14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Flecha</span></button>
+                <button type="button" data-shape="star" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Estrella</span></button>
+                <button type="button" data-shape="heart" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C6 15.5 3.8 12.3 3.8 9.2 3.8 6.4 5.9 4.5 8.3 4.5c1.6 0 3 .9 3.7 2.2.7-1.3 2.1-2.2 3.7-2.2 2.4 0 4.5 1.9 4.5 4.7 0 3.1-2.2 6.3-8.2 11.3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Corazón</span></button>
+                <button type="button" data-shape="diamond" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L20 12l-8 8.5L4 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Rombo</span></button>
+              </div>
+              <div class="shape-fill-row" role="radiogroup" aria-label="Figura rellena o solo contorno">
+                <button type="button" data-shape-fill="0" role="radio" aria-checked="true">Contorno</button>
+                <button type="button" data-shape-fill="1" role="radio" aria-checked="false">Rellena</button>
+              </div>
+              <p class="shapes-hint">Arrastra en el lienzo para darle tamaño, o toca para dejarla donde tocas. Sale con tu color y tu grosor.</p>
             </div>
           </div>
         </section>
@@ -466,6 +490,7 @@
         <ol class="help-list">
           <li><strong>Todos a la vez.</strong> Cada persona escribe una frase inicial. Si no se te ocurre ninguna, toca «Frase al azar» y te toca una del banco.</li>
           <li>Tu frase pasa a otra persona, que la <strong>dibuja sin que nadie más la vea</strong>. Luego el dibujo pasa a la siguiente, que <strong>escribe qué cree que es</strong>, y así se alterna escribir y dibujar <strong>en cadenas de 9 pasos como máximo por álbum</strong>, aunque seáis más de 9, para que no se alargue. Cada quien solo ve el paso que le toca.</li>
+          <li>Al dibujar tienes <strong>figuras ya hechas</strong> —círculo, cuadrado, triángulo, línea, flecha, estrella, corazón y rombo— en la barra de herramientas: elige una, <strong>arrastra en el lienzo para darle tamaño</strong> o toca para dejarla donde tocas, en contorno o rellena y con tu color y grosor. Se deshacen como cualquier trazo.</li>
           <li>Cada paso tiene tiempo de sobra: menos para escribir, más para dibujar (de salida, 60 y 100 segundos; el anfitrión puede cambiarlo en la sala). Cuando termines, toca <strong>«¡Listo!»</strong>; el paso avanza en cuanto todo el mundo ha terminado, sin esperar al reloj. Si no llegas, se entrega lo que tengas entre manos y la cadena sigue.</li>
           <li>Al final, el anfitrión presenta <strong>cada álbum paso a paso</strong>: frase, dibujo, frase, dibujo, con quién hizo cada paso, avanzando cuando la sala ha reído lo suyo. Puede volver atrás, saltar un álbum o ir al final, y podéis reaccionar en cada paso. Cuando un álbum se ha visto entero, cualquiera puede <strong>guardarlo como imagen</strong> en su dispositivo. <strong>Sin puntos ni ganador.</strong></li>
           <li>Con bots también funciona: escriben y dibujan a su manera, y la cadena se deforma igual de bien.</li>
@@ -514,8 +539,8 @@
     <script src="assets/js/words.js"></script>
     <script src="assets/js/drawing.js"></script>
     <script src="assets/audio/presenter-data-1.js"></script>
-    <script src="assets/audio/presenter-data-2.js"></script>
-    <script src="assets/js/voice.js"></script>
+  <script src="assets/audio/presenter-data-2.js"></script>
+  <script src="assets/js/voice.js"></script>
     <script src="assets/js/app.js"></script>
   </body>
 </html>

@@ -1683,6 +1683,10 @@
       host.inkPoints += 90; host.inkStrokes++;
       host.lastInkAt = Date.now(); return;
     }
+    if (action.k === "g") {
+      host.inkPoints += 60; host.inkStrokes++;
+      host.lastInkAt = Date.now(); return;
+    }
     if (action.k !== "s") return;
     host.inkPoints += (action.pts || []).length;
     if (action.id && !host.inkStrokeIds[action.id]) {
@@ -3382,6 +3386,7 @@
       }
       payload.text = text;
     } else {
+      board.finishShape();
       payload.actions = compactFit(board.getActions(), 120000);
       if (!payload.actions.length && !auto) {
         playSound("error");
@@ -4395,6 +4400,7 @@
   /* ---------- Acciones del jugador local ---------- */
   function sendDrawAction(action) {
     if (action.k === "f") playSound("fill");
+    else if (action.k === "g") playSound("pop");
     else if (action.k === "s" && action.id !== lastStrokeSoundId) {
       lastStrokeSoundId = action.id;
       playSound("pencil");
@@ -4784,6 +4790,10 @@
           return { k: "s", id: a.id, c: a.c, w: a.w, sm: a.sm ? 1 : 0,
                    pts: a.pts.map(function (p) { return p.slice(); }) };
         if (a.k === "f") return { k: "f", c: a.c, x: a.x, y: a.y };
+        if (a.k === "g")
+          return { k: "g", shape: a.shape, c: a.c, w: a.w,
+                   x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1,
+                   fill: a.fill ? 1 : 0 };
         return { k: "clear" };
       })
     });
@@ -4813,6 +4823,12 @@
     actions.forEach(function (a) {
       if (a.k === "clear") { out = []; return; }
       if (a.k === "f") { out.push({ k: "f", c: a.c, x: a.x, y: a.y }); return; }
+      if (a.k === "g") {
+        out.push({ k: "g", shape: a.shape, c: a.c, w: a.w,
+                   x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1,
+                   fill: a.fill ? 1 : 0 });
+        return;
+      }
       if (a.k !== "s" || !a.pts.length) return;
       var pts = [];
       a.pts.forEach(function (p, i) {
@@ -4862,6 +4878,17 @@
             if (a.k === "f")
               return { k: "f", c: hex.test(a.c) ? a.c : "#22223a",
                        x: num(a.x, 0, 1000), y: num(a.y, 0, 1000) };
+            if (a.k === "g") {
+              var shapes = ["circle", "rect", "tri", "line", "arrow",
+                            "star", "heart", "diamond"];
+              if (shapes.indexOf(a.shape) < 0) return null;
+              return { k: "g", shape: a.shape,
+                       c: hex.test(a.c) ? a.c : "#22223a",
+                       w: num(a.w, 1, 60),
+                       x0: num(a.x0, 0, 1000), y0: num(a.y0, 0, 1000),
+                       x1: num(a.x1, 0, 1000), y1: num(a.y1, 0, 1000),
+                       fill: a.fill ? 1 : 0 };
+            }
             if (a.k !== "s" || !Array.isArray(a.pts)) return null;
             return { k: "s", c: hex.test(a.c) ? a.c : "#22223a",
                      w: num(a.w, 1, 80), sm: a.sm ? 1 : 0,
@@ -6268,6 +6295,14 @@
         (mode !== "sixty" || state.category === "dibujo");
     $("toolbar").hidden = !canDrawNow;
     if (!canDrawNow) closeToolPanels();
+    /* Figuras ya hechas: solo en Teléfono roto. Fuera de ese
+       modo el botón no sale y la herramienta vuelve al pincel,
+       para no dibujar con una herramienta invisible. */
+    $("tool-shapes").hidden = mode !== "telefono";
+    if (mode !== "telefono" && board.getTool() === "shape") {
+      board.setTool("brush");
+      syncToolButtons();
+    }
     $("canvas").classList.toggle("can-draw", canDrawNow && !state.awaitingWinner);
     var drawing = state.phase === "drawing";
     if (mode === "telefono") {
@@ -6513,12 +6548,14 @@
       playSound("color", {
         step: Array.prototype.indexOf.call(btn.parentNode.children, btn)
       });
-    else if (btn.closest(".sizes") || btn.closest(".segmented"))
+    else if (btn.closest(".sizes") || btn.closest(".segmented") ||
+             btn.closest("#shapes"))
       playSound("select", {
         step: Array.prototype.indexOf.call(btn.parentNode.children, btn)
       });
     else if (id === "tool-brush" || id === "tool-fill" ||
-             id === "tool-eraser" || id === "avatar-btn")
+             id === "tool-eraser" || id === "tool-shapes" ||
+             id === "avatar-btn")
       playSound("pop");
     else playSound("tap");
   });
@@ -6800,14 +6837,16 @@
   });
 
   /* Herramientas de dibujo. La barra es una sola fila para que
-     el lienzo gane el alto: colores y grosores se abren en un
-     panel sobre el lienzo y se cierran al elegir, al tocar
-     fuera o con Escape. */
+     el lienzo gane el alto: colores, grosores y figuras (solo
+     Teléfono roto) se abren en un panel sobre el lienzo y se
+     cierran al elegir, al tocar fuera o con Escape. */
   function closeToolPanels() {
     $("palette").hidden = true;
     $("sizes").hidden = true;
+    $("shapes").hidden = true;
     $("tool-color").setAttribute("aria-expanded", "false");
     $("tool-size").setAttribute("aria-expanded", "false");
+    $("tool-shapes").setAttribute("aria-expanded", "false");
   }
   function toggleToolPanel(panelId, btnId) {
     var panel = $(panelId), wasHidden = panel.hidden;
@@ -6822,6 +6861,33 @@
   });
   $("tool-size").addEventListener("click", function () {
     toggleToolPanel("sizes", "tool-size");
+  });
+  $("tool-shapes").addEventListener("click", function () {
+    toggleToolPanel("shapes", "tool-shapes");
+  });
+  /* Elegir figura la deja como herramienta y cierra el panel; el
+     botón de la fila pasa a enseñar esa figura. Contorno o
+     rellena se puede cambiar sin cerrar, antes o después. */
+  document.querySelectorAll(".shapes-grid button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      board.setShape(btn.getAttribute("data-shape"));
+      document.querySelectorAll(".shapes-grid button").forEach(function (b) {
+        b.setAttribute("aria-checked", String(b === btn));
+      });
+      var icon = btn.querySelector("svg");
+      if (icon) $("shape-icon").innerHTML = icon.outerHTML;
+      syncToolButtons();
+      closeToolPanels();
+    });
+  });
+  document.querySelectorAll(".shape-fill-row button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      board.setShapeFill(btn.getAttribute("data-shape-fill") === "1");
+      document.querySelectorAll(".shape-fill-row button")
+        .forEach(function (b) {
+          b.setAttribute("aria-checked", String(b === btn));
+        });
+    });
   });
   document.addEventListener("pointerdown", function (ev) {
     if (!$("toolbar").contains(ev.target)) closeToolPanels();
@@ -6867,6 +6933,7 @@
     $("tool-brush").setAttribute("aria-pressed", String(board.getTool() === "brush"));
     $("tool-fill").setAttribute("aria-pressed", String(board.getTool() === "fill"));
     $("tool-eraser").setAttribute("aria-pressed", String(board.getTool() === "eraser"));
+    $("tool-shapes").setAttribute("aria-pressed", String(board.getTool() === "shape"));
   }
   $("tool-brush").addEventListener("click", function () { board.setTool("brush"); syncToolButtons(); });
   $("tool-fill").addEventListener("click", function () { board.setTool("fill"); syncToolButtons(); });

@@ -910,6 +910,46 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
 .sizes button[aria-checked="true"] .dot { background: var(--ink); }
 .dot-1 { width: 5px; height: 5px; } .dot-2 { width: 10px; height: 10px; }
 .dot-3 { width: 17px; height: 17px; } .dot-4 { width: 26px; height: 26px; }
+/* Figuras ya hechas (Teléfono roto): panel sobre el lienzo como
+   el de colores, sin robarle alto. El botón de la fila enseña la
+   figura elegida. */
+.shape-icon { display: inline-flex; flex: none; }
+.shape-icon svg { width: 22px; height: 22px; }
+.shapes { width: min(368px, calc(100vw - 16px)); }
+.shapes-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.shapes-grid button, .shape-fill-row button {
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: rgba(255,255,255,0.08); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.5, 1),
+              background 0.15s ease, color 0.15s ease;
+}
+.shapes-grid button {
+  flex-direction: column; gap: 3px;
+  height: 60px; min-height: 60px; padding: 6px 2px;
+  font-size: 0.72rem; font-weight: 800; line-height: 1;
+}
+.shapes-grid button svg { width: 24px; height: 24px; flex: none; }
+.shapes-grid button:active, .shape-fill-row button:active {
+  transform: scale(0.94);
+}
+.shapes-grid button[aria-checked="true"],
+.shape-fill-row button[aria-checked="true"] {
+  background: var(--accent); color: var(--ink);
+  border-color: var(--yellow);
+}
+.shape-fill-row { display: flex; gap: 6px; margin-top: 6px; }
+.shape-fill-row button {
+  flex: 1 1 0; min-width: 0; height: 40px; min-height: 40px;
+  padding: 0 8px; font-size: 0.85rem; font-weight: 800;
+}
+.shapes-hint {
+  margin: 8px 2px 0; font-size: 0.78rem; line-height: 1.35;
+  color: rgba(255,255,255,0.78); text-align: center;
+}
 
 /* Botón de acierto: solo quien dibuja lo tiene. Los que adivinan
    no tienen barra inferior: ese alto lo gana el cuadro. */
@@ -1150,6 +1190,13 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
 @media (max-width: 400px) {
   .screen { padding-left: 12px; padding-right: 12px; }
   .game { padding-left: 0; padding-right: 0; }
+  /* Con figuras la fila lleva ocho botones: encogen los iconos
+     para que ninguno se salga en pantallas estrechas. */
+  .toolbar { padding: 5px; gap: 3px; }
+  .color-swatch { width: 20px; height: 20px; }
+  .shape-icon svg { width: 19px; height: 19px; }
+  .tool-picker .picker-chevron { width: 9px; height: 9px; }
+  .tool-btn svg { width: 19px; height: 19px; }
   .home-card { padding: 20px 16px 12px; }
   .join-row .btn { padding-left: 12px; padding-right: 12px; }
   .face-picker { gap: 8px; }

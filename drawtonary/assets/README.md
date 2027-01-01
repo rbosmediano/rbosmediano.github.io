@@ -9,8 +9,10 @@
   (ECDH), así la palabra solo llega a quien dibuja.
 - `assets/js/words.js` — palabras en español con su dificultad (fácil,
   media, difícil) y recetas de trazos que los bots saben dibujar.
-- `assets/js/drawing.js` — lienzo cuadrado 1000×1000: pincel, relleno, goma y repetición
-  de acciones para sincronizar el dibujo entre dispositivos.
+- `assets/js/drawing.js` — lienzo cuadrado 1000×1000: pincel, relleno, goma, figuras
+  ya hechas y repetición de acciones para sincronizar el dibujo entre dispositivos.
+  El bote cierra huecos pequeños del contorno antes de inundar y crece hasta el
+  borde del trazo, sin halo claro ni escaparse por rendijas (v4.12.0, todos los modos).
 - `assets/js/app.js` — motor de partida (el anfitrión manda): se adivina
   en voz alta y solo quien dibuja marca «¡Acertó!» y elige el nombre;
   sin panel de mensajes: los bots muestran intentos en burbujas pequeñas y aciertan según la tinta y la edad de la palabra, no solo por reloj.
@@ -94,7 +96,12 @@ Sin módulos ES: scripts clásicos cargados en orden bajo el espacio de nombres
   final. Un álbum presentado entero se puede guardar como
   imagen PNG en el propio dispositivo (compartir o descargar,
   sin cuentas ni nube); saltarlo o ir al final no lo destripa.
-  Sin puntos ni ganador.
+  Sin puntos ni ganador. Al dibujar hay figuras ya hechas
+  (v4.12.0, solo en este modo): círculo, cuadrado, triángulo,
+  línea, flecha, estrella, corazón y rombo, arrastrando para darles
+  tamaño o con un toque a tamaño medio, en contorno o rellenas
+  con el color y grosor elegidos; viajan como una acción más
+  del dibujo y se deshacen como cualquier trazo.
 - Sin scroll en ninguna parte: cada pantalla cabe entera en el
   alto del dispositivo y el contenido se aprieta según el alto.
   Solo desplazan por dentro las zonas que lo necesitan: la
