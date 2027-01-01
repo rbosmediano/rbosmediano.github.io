@@ -1,6 +1,6 @@
 /* Drawtonary — lienzo cuadrado 1000×1000, para que el cuadro
    aproveche el alto en el móvil y el ancho en escritorio: pincel,
-   relleno, goma, figuras ya hechas (Teléfono roto) y repetición
+   relleno, goma, figuras ya hechas y repetición
    de acciones. Cada acción (trazo, relleno, figura, borrado) se
    puede enviar a la sala y reproducir en los demás dispositivos
    tal cual.
@@ -114,13 +114,13 @@
       }
     }
 
-    /* Figuras ya hechas (Teléfono roto): se colocan arrastrando
-       para darles tamaño, o con un toque para dejarlas a tamaño
-       medio donde se toca. Viajan como una acción más ({k:"g"})
-       con su caja, color, grosor y si van rellenas, así se ven
-       igual al entregar, en la revelación, en el álbum guardado
-       y al deshacer. Línea y flecha guardan su dirección; las
-       cerradas se normalizan a su caja. */
+    /* Figuras ya hechas: se colocan arrastrando para darles
+       tamaño, o con un toque para dejarlas a tamaño medio donde
+       se toca. Viajan como una acción más ({k:"g"}) con su caja,
+       color, grosor y si van rellenas, así se ven igual en
+       directo, en el pase final, en la revelación de Teléfono
+       roto, en el álbum guardado y al deshacer. Línea y flecha
+       guardan su dirección; las cerradas se normalizan a su caja. */
     var SHAPES = { circle: 1, rect: 1, tri: 1, line: 1, arrow: 1,
                    star: 1, heart: 1, diamond: 1 };
     function cleanShape(action) {

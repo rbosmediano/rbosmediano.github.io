@@ -910,7 +910,7 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
 .sizes button[aria-checked="true"] .dot { background: var(--ink); }
 .dot-1 { width: 5px; height: 5px; } .dot-2 { width: 10px; height: 10px; }
 .dot-3 { width: 17px; height: 17px; } .dot-4 { width: 26px; height: 26px; }
-/* Figuras ya hechas (Teléfono roto): panel sobre el lienzo como
+/* Figuras ya hechas: panel sobre el lienzo como
    el de colores, sin robarle alto. El botón de la fila enseña la
    figura elegida. */
 .shape-icon { display: inline-flex; flex: none; }
@@ -1088,7 +1088,7 @@ input[type="text"]:focus, textarea:focus { border-color: var(--yellow); }
   .game.gallery-mode .stage { padding: 14px 14px 12px; border-radius: 22px; }
   .game.gallery-mode #canvas { border-width: 8px; border-radius: 13px; }
   .gallery-caption { padding-top: 13px; }
-  /* Fila única a todo el ancho: siete botones para el dedo y
+  /* Fila única a todo el ancho: ocho botones para el dedo y
      los paneles flotando sobre el lienzo solo al elegir. */
   .toolbar { padding: 6px; gap: 4px; border-radius: var(--r-lg); }
   .toolbar .tool-btn {

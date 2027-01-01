@@ -6317,11 +6317,14 @@
         (mode !== "sixty" || state.category === "dibujo");
     $("toolbar").hidden = !canDrawNow;
     if (!canDrawNow) closeToolPanels();
-    /* Figuras ya hechas: solo en Teléfono roto. Fuera de ese
-       modo el botón no sale y la herramienta vuelve al pincel,
-       para no dibujar con una herramienta invisible. */
-    $("tool-shapes").hidden = mode !== "telefono";
-    if (mode !== "telefono" && board.getTool() === "shape") {
+    /* Figuras ya hechas: en Clásico, Por equipos y Teléfono
+       roto, para quien dibuja. En 60 segundos (oculto) el botón
+       no sale y la herramienta vuelve al pincel, para no dibujar
+       con una herramienta invisible. */
+    var shapesHere = mode === "classic" || mode === "teams" ||
+      mode === "telefono";
+    $("tool-shapes").hidden = !shapesHere;
+    if (!shapesHere && board.getTool() === "shape") {
       board.setTool("brush");
       syncToolButtons();
     }
