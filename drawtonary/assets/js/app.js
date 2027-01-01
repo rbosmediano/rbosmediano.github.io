@@ -440,6 +440,16 @@
   var passUnlockAt = 0; /* equipos: cuándo se puede pasar la palabra */
   var passSoundAt = 0; /* yo pulsé pasar: su sonido ya sonó al tocar */
   var correctListSig = "";
+  /* Selector de quién acertó en este dispositivo: pedido al
+     pulsar «¡Acertó!» (aunque el anfitrión aún no haya
+     confirmado la pausa), descartado en este turno al elegir o
+     cancelar, y nombre en cola si se elige antes de que llegue
+     la confirmación. Sin esto, a quien dibuja como invitado el
+     selector se le cerraba al instante y el botón quedaba
+     deshabilitado esperando una elección imposible. */
+  var correctPickerRequested = false;
+  var correctPickerDismissedTurn = -1;
+  var correctPickQueued = null;
   var sfxOn = true;    /* efectos de sonido */
   var musicOn = true;  /* música de fondo, independiente */
   var voiceOn = true;  /* presentador por voz, independiente */
@@ -2805,8 +2815,6 @@
     if (!host || !host.chain) return;
     host.chain.botTimers.forEach(clearTimeout);
     host.chain.botTimers = [];
-    (host.chain.reactionTimers || []).forEach(clearTimeout);
-    host.chain.reactionTimers = [];
   }
   function chainTaskFor(playerId) {
     var chain = host.chain, step = chain.step;
@@ -3035,34 +3043,6 @@
       chainRevealDrawKey = "";
     }
     render();
-    scheduleChainBotReactions();
-  }
-  /* Los bots también se ríen en la presentación: de vez en
-     cuando uno reacciona, sin inundar la pantalla. Solo el
-     anfitrión los programa y los reparte como cualquier
-     reacción. */
-  function scheduleChainBotReactions() {
-    var chain = host && host.chain;
-    if (!chain) return;
-    (chain.reactionTimers || []).forEach(clearTimeout);
-    chain.reactionTimers = [];
-    if (chain.finished) return;
-    var bots = state.players.filter(function (pl) { return pl.isBot; });
-    if (!bots.length || Math.random() > 0.55) return;
-    var album = chain.revealAlbum, step = chain.revealStep;
-    var timer = setTimeout(function () {
-      if (!host || host.chain !== chain || chain.finished) return;
-      if (state.phase !== "chainReveal" ||
-          chain.revealAlbum !== album || chain.revealStep !== step)
-        return;
-      var bot = bots[Math.floor(Math.random() * bots.length)];
-      var kinds = ["risa", "sorpresa", "corazon", "aplauso", "genial"];
-      var kind = kinds[Math.floor(Math.random() * kinds.length)];
-      showReaction(bot, kind);
-      if (transport) transport.publishPublic(
-        { t: "reaction", from: bot.id, kind: kind });
-    }, rand(700, 2600));
-    chain.reactionTimers.push(timer);
   }
   function prevChainReveal() {
     var chain = host && host.chain;
@@ -3957,7 +3937,15 @@
       if (!pressCorrect(fromId) && transport)
         transport.sendTo(fromId, { t: "correctRejected" });
     }
-    else if (msg.t === "awardCorrect") confirmCorrect(fromId, msg.playerId);
+    else if (msg.t === "awardCorrect") {
+      /* Sin pausa en curso la elección no vale: se avisa para
+         que el selector no se quede esperando en balde. Si la
+         pausa sigue y solo falló el nombre, confirmCorrect ya
+         ha avisado de que elija otra persona. */
+      if (!confirmCorrect(fromId, msg.playerId) && !host.pending &&
+          transport)
+        transport.sendTo(fromId, { t: "correctRejected" });
+    }
     else if (msg.t === "iGuessed") claimGuess(fromId);
     else if (msg.t === "cancelCorrect") cancelCorrect(fromId);
     else if (msg.t === "choose") chooseWord(fromId, msg.index | 0);
@@ -4263,6 +4251,9 @@
       return;
     }
     if (msg.t === "correctTimeout") {
+      correctPickerRequested = false;
+      correctPickQueued = null;
+      correctPickerDismissedTurn = state ? state.turnId : -1;
       $("correct-modal").hidden = true;
       toast("Se acabó el tiempo para elegir: el reloj sigue");
       return;
@@ -4270,8 +4261,14 @@
     if (msg.t === "correctRejected") {
       if (state && state.phase === "drawing" && state.awaitingWinner) {
         toast("Esa persona ya no está: elige otra");
+        correctPickerRequested = true;
+        correctPickerDismissedTurn = -1;
+        correctPickQueued = null;
         openCorrectPicker();
       } else {
+        correctPickerRequested = false;
+        correctPickQueued = null;
+        correctPickerDismissedTurn = state ? state.turnId : -1;
         $("correct-modal").hidden = true;
         toast("El turno ya ha terminado");
       }
@@ -4475,9 +4472,16 @@
   function pressCorrectButton() {
     if (!state || state.phase !== "drawing" || state.drawerId !== me.id) return;
     correctAttention = false;
+    /* El selector queda pedido desde ya: si dibujo como
+       invitado, la pausa del anfitrión tarda un viaje en
+       confirmarse y el render no debe cerrarlo mientras tanto. */
+    correctPickerRequested = true;
+    correctPickerDismissedTurn = -1;
+    correctPickQueued = null;
     openCorrectPicker();
-    if (role === "host") pressCorrect(me.id);
-    else if (transport) transport.sendToHost({ t: "correctPressed" });
+    if (role === "host") {
+      if (!pressCorrect(me.id)) correctPickerRequested = false;
+    } else if (transport) transport.sendToHost({ t: "correctPressed" });
     render();
   }
   /* «¡Lo he adivinado!»: solo sale en el clásico cuando dibuja
@@ -4538,15 +4542,30 @@
   }
   function pickWinner(playerId) {
     if (role === "host") {
-      if (confirmCorrect(me.id, playerId)) $("correct-modal").hidden = true;
-      else toast("Esa persona ya no está: elige otra");
+      if (confirmCorrect(me.id, playerId)) {
+        correctPickerRequested = false;
+        correctPickerDismissedTurn = state ? state.turnId : -1;
+        $("correct-modal").hidden = true;
+      } else toast("Esa persona ya no está: elige otra");
     } else if (transport) {
-      $("correct-modal").hidden = true;
-      transport.sendToHost({ t: "awardCorrect", playerId: playerId });
+      if (state && state.awaitingWinner) {
+        correctPickerRequested = false;
+        correctPickerDismissedTurn = state.turnId;
+        $("correct-modal").hidden = true;
+        transport.sendToHost({ t: "awardCorrect", playerId: playerId });
+      } else {
+        /* Elegido antes de que el anfitrión confirme la pausa:
+           el nombre espera en cola y sale en cuanto llegue,
+           para que no se pierda por llegar demasiado pronto. */
+        correctPickQueued = playerId;
+      }
     }
   }
   function cancelCorrectPicker() {
     if ($("correct-modal").hidden) return;
+    correctPickerRequested = false;
+    correctPickQueued = null;
+    correctPickerDismissedTurn = state ? state.turnId : -1;
     $("correct-modal").hidden = true;
     if (role === "host") cancelCorrect(me.id);
     else if (role === "guest" && transport)
@@ -4610,10 +4629,9 @@
   function playerCanReact(p) {
     if (!state || !p || p.isBot) return false;
     if (state.phase === "lobby") return false;
-    /* Teléfono roto: quien ya entregó su paso puede reaccionar
-       mientras espera, y en la revelación todo el mundo. */
-    if (state.mode === "telefono")
-      return state.phase === "chainReveal" || !!p.done;
+    /* Teléfono roto: sin reacciones en ningún paso ni en la
+       revelación; el lienzo manda y nada flota sobre él. */
+    if (state.mode === "telefono") return false;
     if (state.phase === "reveal" || state.phase === "podium") return true;
     if ((state.mode || "classic") === "classic")
       return p.id !== state.drawerId;
@@ -4648,6 +4666,7 @@
   function showReaction(player, kind) {
     var reaction = reactionByKind(kind);
     if (!reaction || !player || galleryOpen) return;
+    if (state && state.mode === "telefono") return;
     var layer = $("reaction-layer");
     if (!layer || $("screen-game").hidden) return;
     while (layer.children.length >= 5)
@@ -4736,6 +4755,9 @@
     lastWordText = "";
     $("screen-game").classList.remove("gallery-mode");
     prevPhase = null;
+    correctPickerRequested = false;
+    correctPickerDismissedTurn = -1;
+    correctPickQueued = null;
     $("correct-modal").hidden = true;
     lastTurnId = -1;
     showScreen("home");
@@ -6353,11 +6375,38 @@
     /* Fila de reacciones: solo para quien espera (y para todo el
        mundo al revelar y en el podio, menos durante el pase de
        dibujos, que se mira sin nada encima). */
-    $("reactions-bar").hidden = galleryOpen || !iCanReact();
-    if (!$("correct-modal").hidden) {
-      if (!drawing || !iDraw || teamMode || !state.awaitingWinner)
-        $("correct-modal").hidden = true;
+    $("reactions-bar").hidden = galleryOpen ||
+      mode === "telefono" || !iCanReact();
+    if (mode === "telefono" && $("reaction-layer").children.length)
+      $("reaction-layer").innerHTML = "";
+    /* Selector de quién acertó: abierto mientras la pausa esté
+       pedida en este dispositivo o confirmada por el anfitrión.
+       Si la confirmación llega con el selector cerrado, se
+       reabre solo; antes quedaba cerrado con el botón
+       deshabilitado y el turno en bucle hasta que la pausa
+       caducaba. Al elegir o cancelar queda descartado en este
+       turno para que un estado en vuelo no lo reabra. */
+    if (!drawing || !iDraw || teamMode) {
+      correctPickerRequested = false;
+      correctPickQueued = null;
+    }
+    var pickerWanted = drawing && iDraw && !teamMode &&
+      (correctPickerRequested ||
+       (state.awaitingWinner &&
+        correctPickerDismissedTurn !== state.turnId));
+    if (pickerWanted && state.awaitingWinner && correctPickQueued &&
+        role === "guest" && transport) {
+      var queuedWinner = correctPickQueued;
+      correctPickQueued = null;
+      correctPickerRequested = false;
+      correctPickerDismissedTurn = state.turnId;
+      $("correct-modal").hidden = true;
+      transport.sendToHost({ t: "awardCorrect", playerId: queuedWinner });
+    } else if (pickerWanted) {
+      if ($("correct-modal").hidden) openCorrectPicker();
       else renderCorrectPicker();
+    } else if (!$("correct-modal").hidden) {
+      $("correct-modal").hidden = true;
     }
     updateTimer();
     requestAnimationFrame(fitCanvas);

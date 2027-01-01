@@ -14,7 +14,11 @@
   El bote cierra huecos pequeños del contorno antes de inundar y crece hasta el
   borde del trazo, sin halo claro ni escaparse por rendijas (v4.12.0, todos los modos).
 - `assets/js/app.js` — motor de partida (el anfitrión manda): se adivina
-  en voz alta y solo quien dibuja marca «¡Acertó!» y elige el nombre;
+  en voz alta y solo quien dibuja marca «¡Acertó!» y elige el nombre
+  (v4.13.1: si dibuja un invitado, el selector de nombres se mantiene
+  abierto hasta que el anfitrión confirma la pausa y se reabre solo si
+  la confirmación llega con él cerrado; antes se cerraba al instante,
+  el botón quedaba deshabilitado y el turno entraba en bucle);
   sin panel de mensajes: los bots muestran intentos en burbujas pequeñas y aciertan según la tinta y la edad de la palabra, no solo por reloj.
   Al acabar la partida pasan todos los dibujos con marco
   dorado, la palabra en azul y el nombre de quien los dibujó en
@@ -88,11 +92,15 @@ Sin módulos ES: scripts clásicos cargados en orden bajo el espacio de nombres
   el mundo ha entregado; quien no llega entrega lo que tenga
   entre manos o deja un paso automático gracioso. Los bots
   escriben frases del banco, dibujan lo que saben trazar de la
-  frase que les toca, describen los dibujos deformándolos y
-  reaccionan en la presentación. Al final el anfitrión
+  frase que les toca y describen los dibujos deformándolos.
+  Sin reacciones en este modo, ni en los pasos ni en la
+  presentación (v4.13.0): el lienzo ocupa casi toda la
+  pantalla, la frase va en una línea compacta, la barra y el
+  botón de listo son pequeños y durante los pasos no se ven
+  los nombres, solo cuántos van listos. Al final el anfitrión
   presenta cada álbum paso a paso —frase, dibujo, frase,
-  dibujo— sin reloj, a su ritmo, con quién hizo cada paso y
-  reacciones; puede volver atrás, saltar un álbum o ir al
+  dibujo— sin reloj, a su ritmo y con quién hizo cada paso;
+  puede volver atrás, saltar un álbum o ir al
   final. Un álbum presentado entero se puede guardar como
   imagen PNG en el propio dispositivo (compartir o descargar,
   sin cuentas ni nube); saltarlo o ir al final no lo destripa.
