@@ -496,3 +496,18 @@
 }
 .lobby-badges { gap: 2px 10px; }
 .setting-select { border-radius: 10px; }
+
+/* Sala de anfitrión guardada en este dispositivo: reanudar tras
+   una recarga accidental, sin tapar el resto de la portada. */
+.home-resume {
+  margin: 0 0 14px; padding: 12px 14px;
+  border: 1.5px solid var(--accent); border-radius: 16px;
+  background: rgba(238, 194, 94, 0.12);
+  text-align: left;
+}
+.home-resume p { margin: 0 0 10px; line-height: 1.4; }
+.home-resume .btn-row {
+  display: flex; gap: 8px; flex-wrap: wrap; margin: 0;
+}
+.home-resume .btn-action { flex: 1 1 auto; }
+.banner .btn-small { margin-left: 6px; vertical-align: middle; }

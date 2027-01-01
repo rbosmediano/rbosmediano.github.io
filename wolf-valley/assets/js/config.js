@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "v0.18.2";
+  var VERSION = "v0.19.0";
   var MIN_PLAYERS = 4;
   var PROTECTOR_MAX_USES = 3;
   /* Jugadores con rol. El narrador que solo narra va aparte:
@@ -96,7 +96,17 @@
 
   /* Reparto exacto según número de jugadores con rol (4 a 13).
      Cupido entra en mesas de 8 o más, sustituyendo a un Aldeano;
-     en mesas menores no aparece. */
+     en mesas menores no aparece.
+     DECISIÓN PENDIENTE DE ROBERT (equilibrio, v0.19.0): la
+     simulación solo-bots da diente de sierra —el pueblo gana
+     mucho a 6 (1 lobo) y poco a 10-13 (3 lobos)—. No se toca
+     esta tabla sin su decisión. Opciones sobre la mesa:
+     a) dejarla como está (los humanos no juegan como bots);
+     b) 2 lobos hasta 10 y 3 desde 11;
+     c) 3 lobos desde 10 pero un Aldeano más se vuelve
+        Protector o Cazador extra en mesas grandes;
+     d) tocar otra palanca (tareas, caza, pociones) en vez
+        del reparto. Ver assets/README.md. */
   var COMPOSITIONS = {
     4:  { lobo: 1, vidente: 1, aldeano: 2 },
     5:  { lobo: 1, vidente: 1, bruja: 1, aldeano: 2 },
@@ -374,19 +384,23 @@
      siempre usa la frase sin pistas aunque el ajuste conservado
      para el mapa siga activado. */
   function introLines(cluesEnabled, valleVivo) {
-    var dawn = valleVivo === false || cluesEnabled === false
+    var dawn = cluesEnabled === false
       ? "Al amanecer, debatid con lo que habéis visto... y acusad."
       : "Al amanecer habrá pistas. Mostradlas por turnos, " +
         "debatid... y acusad.";
     if (valleVivo === false) {
+      /* Clásico de verdad: no hay acusación, ni defensa, ni
+         últimas palabras. Del debate se pasa directo a votar.
+         Las frases son clips ya grabados (debate-inicio y
+         votacion-inicio), palabra por palabra. */
       return [
         "Bienvenidos a Wolf Valley. Jugáis al modo clásico: entre " +
           "vosotros se esconden los lobos, y nadie debe saber tu rol.",
         "Cada noche, en silencio, los lobos elegirán a su presa y " +
           "los roles especiales usarán su poder.",
-        dawn,
-        "El acusado se defenderá y el pueblo votará. Quien caiga " +
-          "tendrá últimas palabras.",
+        "Pueblo, abrid los ojos. Debatid... y buscad al lobo " +
+          "entre vosotros.",
+        "Es hora de votar. Señalad a quien creáis que es un lobo.",
         "Los fantasmas seguirán susurrando a los vivos. Si caen " +
           "todos los lobos, gana el pueblo. Si los lobos igualan " +
           "al pueblo... ganan ellos."
@@ -412,11 +426,11 @@
      una frase por clip. narration.js traduce el anuncio del
      motor a esta misma secuencia y app.js la precarga. */
   function introClipIds(cluesEnabled, valleVivo) {
-    var dawn = valleVivo === false || cluesEnabled === false
+    var dawn = cluesEnabled === false
       ? "intro-sin-pistas" : "intro-pistas";
     if (valleVivo === false)
-      return ["intro-clasico-1", "intro-clasico-2", dawn,
-              "intro-4", "intro-clasico-3"];
+      return ["intro-clasico-1", "intro-clasico-2", "debate-inicio",
+              "votacion-inicio", "intro-clasico-3"];
     return ["intro-1", "intro-2", "intro-3", dawn,
             "intro-4", "intro-5"];
   }

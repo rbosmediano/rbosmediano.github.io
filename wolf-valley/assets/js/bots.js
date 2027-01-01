@@ -46,10 +46,9 @@
     if (!me.alive) return score;
     (state.evidence[me.id] || []).forEach(function (card) {
       var effect = card.effect || {};
-      if (effect.kind === "zonePlus" && p.home === effect.zone) score += 3.2;
-      if (effect.kind === "zonesPlus" &&
-          (effect.zones || []).indexOf(p.home) >= 0) score += 1.2;
-      if (effect.kind === "zoneMinus" && p.home === effect.zone) score -= 1.5;
+      /* Las pistas de zona no señalan a nadie para un bot: la
+         casa de cada uno es secreta y solo conoce la suya, como
+         un jugador humano. Solo cuentan las que nombran. */
       if (effect.kind === "playerPlus" && effect.targetId === p.id) score += 2.5;
       if (effect.kind === "pairPlus" &&
           (effect.targetIds || []).indexOf(p.id) >= 0) score += 2;
@@ -79,6 +78,32 @@
       if (score < bestScore) { bestScore = score; best = p; }
     });
     return best;
+  }
+  /* Elegir entre los más sospechosos sin ir siempre al mismo:
+     ordena por sospecha y sortea con peso entre los tres
+     primeros. Lo usa la Vidente para no mirar a ciegas. */
+  function suspectedPick(state, me, options, rng) {
+    if (!options.length) return null;
+    var scored = options.map(function (p) {
+      return { p: p, score: suspectScore(state, me, p, rng) };
+    }).sort(function (a, b) { return b.score - a.score; });
+    var top = scored.slice(0, Math.min(3, scored.length));
+    return weighted(rng, top.map(function (entry, i) {
+      return [entry.p, [5, 3, 2][i] || 1];
+    }));
+  }
+  /* A quién protegería un Protector con criterio: a quien los
+     lobos querrían cazar, alguien de quien nadie sospecha.
+     Sorteo con peso entre los tres menos sospechosos. */
+  function guardPick(state, me, options, rng) {
+    if (!options.length) return null;
+    var scored = options.map(function (p) {
+      return { p: p, score: suspectScore(state, me, p, rng) };
+    }).sort(function (a, b) { return a.score - b.score; });
+    var top = scored.slice(0, Math.min(3, scored.length));
+    return weighted(rng, top.map(function (entry, i) {
+      return [entry.p, [5, 3, 2][i] || 1];
+    }));
   }
 
   /* Cupido bot elige dos enamorados al azar entre los vivos
@@ -127,10 +152,25 @@
     /* El fantasma elige un lugar público para su tarea difícil. */
     if (!me.alive) return publicPlace(rng);
     if (me.role === "lobo") {
-      if (rng() < 0.65) {
-        var places = config.PUBLIC_PLACES;
-        return places[(state.nightNumber * 2 + 1) % places.length].id;
-      }
+      /* Sin lugar determinista: nada de converger siempre al
+         sitio que toca por número de noche (se aprendía en dos
+         partidas). La manada se ve los destinos en directo, así
+         que un lobo puede seguir a un compañero que ya eligió
+         —coordinación visible entre lobos, como en la mesa— o
+         salir a un lugar al azar. Nunca mira destinos ajenos a
+         la manada: no los conoce. */
+      var night = state.night;
+      var mates = engine.alivePlayers(state).filter(function (p) {
+        return p.role === "lobo" && p.id !== me.id;
+      });
+      var matePlaces = mates.map(function (p) {
+        return night && night.destinations
+          ? night.destinations[p.id] : null;
+      }).filter(function (place) {
+        return place && place !== "casa";
+      });
+      if (matePlaces.length && rng() < 0.55)
+        return pick(rng, matePlaces);
       return publicPlace(rng);
     }
     return rng() < 0.72 ? publicPlace(rng) : "casa";
@@ -245,43 +285,54 @@
                    sabotage: sabotageBot };
         }
         if (me.role === "vidente") {
+          /* Con criterio: mira a quien más sospecha levanta y
+             aún no conoce. La identidad manda; el rastro solo
+             dice dónde estuvo alguien y casi nunca compensa. */
           var checked = {};
           me.seerHistory.forEach(function (h) {
             if (h.type === "identidad") checked[h.targetId] = true;
           });
           var unknown = others.filter(function (p) { return !checked[p.id]; });
-          var seen = pick(rng, unknown.length ? unknown : others);
-          var vision = engine.cluesOn(state) && rng() >= 0.9
-            ? "rastro" : "identidad";
+          var seen = suspectedPick(state, me,
+            unknown.length ? unknown : others, rng);
           return { kind: "nightMove", destination: destination,
-                   option: vision, target: seen ? seen.id : null };
+                   option: "identidad", target: seen ? seen.id : null };
         }
         if (me.role === "protector") {
           /* Solo personas, él incluido, máximo 3 en la partida.
-             A veces se guarda la protección para otra noche. */
+             Guarda a quien los lobos querrían cazar (de quien
+             nadie sospecha) y solo se reserva la protección la
+             primera noche alguna vez, para cuando queden pocos. */
           if (me.protectorUses >= config.PROTECTOR_MAX_USES ||
-              rng() < 0.2) {
+              (state.nightNumber === 1 && rng() < 0.25)) {
             return { kind: "nightMove", destination: destination,
                      option: "persona", target: null };
           }
           var guardOptions = alive.filter(function (p) {
             return p.id !== me.protectorLastPerson;
           });
-          var guard = pick(rng, guardOptions);
+          var guard = guardPick(state, me, guardOptions, rng);
           return { kind: "nightMove", destination: destination,
                    option: "persona", target: guard ? guard.id : null };
         }
         if (me.role === "bruja") {
+          /* Veneno con criterio: solo si alguien levanta mucha
+             sospecha de verdad (marcas del pueblo y sus pistas),
+             no por azar la segunda noche. */
           var poison = null;
-          if (me.potions.death && state.nightNumber >= 2 && rng() < 0.25) {
+          if (me.potions.death && state.nightNumber >= 2) {
             var cand = mostSuspected(state, me,
               avoidPartner(state, me, others), rng);
-            poison = cand ? cand.id : null;
+            if (cand && suspectScore(state, me, cand, rng) >= 4.5 &&
+                rng() < 0.8)
+              poison = cand.id;
           }
-          /* Decide antes de la caza si salvaría si atacan a alguien. */
+          /* Decide antes de la caza si salvaría si atacan a
+             alguien: casi siempre sí, la presa de los lobos es
+             del pueblo. Solo duda si le queda media partida. */
           return { kind: "nightMove", destination: destination,
                    option: poison ? "veneno" : "guardar", target: poison,
-                   saveIfAttacked: !!(me.potions.life && rng() < 0.7) };
+                   saveIfAttacked: !!(me.potions.life && rng() < 0.85) };
         }
         if (me.role === "cupido" && state.nightNumber === 1 &&
             !state.lovers) {
@@ -306,11 +357,11 @@
           ? { kind: "cupid", targets: loversClassic } : null;
       }
       if (role === "protector") {
-        if (me.protectorUses >= config.PROTECTOR_MAX_USES)
+        if (me.protectorUses >= config.PROTECTOR_MAX_USES ||
+            (state.nightNumber === 1 && rng() < 0.25))
           return { kind: "protect", target: null };
         var options = alive.filter(function (p) { return p.id !== me.protectorLast; });
-        var t = rng() < 0.3 && me.id !== me.protectorLast
-          ? me : pick(rng, options);
+        var t = guardPick(state, me, options, rng);
         return { kind: "protect", target: t ? t.id : null };
       }
       if (role === "lobo") {
@@ -320,8 +371,22 @@
         var preyClassic = avoidPartner(state, me,
           alive.filter(function (p) { return p.role !== "lobo"; }));
         if (!preyClassic.length) return null;
-        var idxClassic = (state.nightNumber * 7 + alive.length * 3) % preyClassic.length;
-        return { kind: "wolfVote", target: preyClassic[idxClassic].id };
+        /* Sin presa determinista por número de noche: sigue el
+           voto de un compañero si ya votó (la manada se ve) o
+           caza a quien menos sospecha levanta, como un lobo de
+           verdad. */
+        var mateVote = null;
+        alive.forEach(function (p) {
+          if (p.role === "lobo" && p.id !== botId &&
+              state.night.wolfVotes[p.id])
+            mateVote = state.night.wolfVotes[p.id];
+        });
+        var matePrey = preyClassic.filter(function (p) {
+          return p.id === mateVote;
+        })[0];
+        var chosenClassic = matePrey && rng() < 0.8
+          ? matePrey : guardPick(state, me, preyClassic, rng);
+        return { kind: "wolfVote", target: chosenClassic.id };
       }
       if (role === "vidente") {
         if (state.night.seerTarget) return { kind: "seerDone" };
@@ -330,20 +395,30 @@
         var unknownClassic = others.filter(function (p) {
           return !checkedClassic[p.id];
         });
-        var seenClassic = pick(rng,
-          unknownClassic.length ? unknownClassic : others);
+        var seenClassic = suspectedPick(state, me,
+          unknownClassic.length ? unknownClassic : others, rng);
         return seenClassic ? { kind: "seer", target: seenClassic.id }
           : { kind: "seerDone" };
       }
       if (role === "bruja") {
-        var save = !!(state.night.wolfVictim && me.potions.life && rng() < 0.75);
+        /* Salva a la presa salvo que sea de quien más sospecha
+           todo el pueblo: entonces quizá los lobos le hacen un
+           favor. Veneno solo con sospecha fuerte, como en el mapa. */
+        var victimPlayer = state.night.wolfVictim
+          ? engine.playerById(state, state.night.wolfVictim) : null;
+        var save = !!(victimPlayer && me.potions.life &&
+          (suspectScore(state, me, victimPlayer, rng) < 4.5 ||
+           rng() < 0.35));
         var poisonClassic = null;
-        if (me.potions.death && state.nightNumber >= 2 && rng() < 0.25) {
-          var candClassic = avoidPartner(state, me, others.filter(function (p) {
-            return p.id !== state.night.wolfVictim;
-          }));
-          var victimClassic = pick(rng, candClassic);
-          poisonClassic = victimClassic ? victimClassic.id : null;
+        if (me.potions.death && state.nightNumber >= 2) {
+          var candClassic = mostSuspected(state, me,
+            avoidPartner(state, me, others.filter(function (p) {
+              return p.id !== state.night.wolfVictim;
+            })), rng);
+          if (candClassic &&
+              suspectScore(state, me, candClassic, rng) >= 4.5 &&
+              rng() < 0.8)
+            poisonClassic = candClassic.id;
         }
         return { kind: "witch", save: save, poison: poisonClassic };
       }
@@ -360,12 +435,15 @@
       });
       var choice = "pista";
       if (sealed.length && me.role !== "lobo") {
-        /* En la mesa el pueblo se coordina hablando: dos voluntarios
-           hacen la autopsia y el resto recoge su pista. */
-        var townAlive = alive.filter(function (p) { return p.role !== "lobo"; });
-        var myTownIndex = townAlive.map(function (p) { return p.id; })
+        /* En la mesa el pueblo se coordina hablando: dos
+           voluntarios hacen la autopsia y el resto recoge su
+           pista. El voluntariado se decide por el orden público
+           de la mesa, sin saber quién es del pueblo: si un lobo
+           ocupa uno de los dos primeros sitios, esa autopsia
+           puede no hacerse, como pasaría de verdad. */
+        var mySeatIndex = alive.map(function (p) { return p.id; })
           .indexOf(botId);
-        if (myTownIndex >= 0 && myTownIndex < 2 && rng() < 0.85)
+        if (mySeatIndex >= 0 && mySeatIndex < 2 && rng() < 0.85)
           choice = "autopsia";
       }
       return { kind: "investigate", choice: choice,
@@ -383,11 +461,13 @@
       var useful = hand.filter(function (card) {
         var effect = card.effect || {};
         if (me.role === "lobo") {
-          /* El lobo muestra pruebas que no señalan a la manada. */
+          /* El lobo muestra pruebas que no señalan a la manada.
+             De las de zona solo conoce su propia casa, como un
+             humano: si la zona es la suya, se la guarda. */
           if (effect.kind === "zonePlus")
-            return !alive.some(function (p) {
-              return p.role === "lobo" && p.home === effect.zone;
-            });
+            return effect.zone !== me.home;
+          if (effect.kind === "zonesPlus")
+            return (effect.zones || []).indexOf(me.home) < 0;
           if (effect.kind === "playerPlus") {
             var t = engine.playerById(state, effect.targetId);
             return t && t.role !== "lobo";

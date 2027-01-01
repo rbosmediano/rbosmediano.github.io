@@ -1,4 +1,4 @@
-# Wolf Valley — El juego del lobo · v0.18.2
+# Wolf Valley — El juego del lobo · v0.19.0
 
 Jugar: https://rbosmediano.github.io/wolf-valley/
 
@@ -492,8 +492,20 @@ real igualmente. Reglas y constantes viven en un solo sitio
   de jugadores, los ajustes, la portada y los modales, conservando
   su posición al re-renderizar.
 - ID de jugador persistente en el dispositivo: si un invitado recarga,
-  recupera su asiento y su rol. El anfitrión debe mantener la página
-  abierta; si se desconecta, los demás ven la partida en pausa.
+  recupera su asiento y su rol. Si el anfitrión recarga sin querer,
+  al volver se le ofrece reanudar su sala en este dispositivo (mismo
+  código y misma clave, partida en pausa, caduca a las 6 horas, sin
+  cuentas ni nube); los invitados recuperan su asiento solos. Si el
+  anfitrión se desconecta y no vuelve, los demás ven la partida en
+  pausa, como siempre.
+- Etiquetas con acuse (v0.19.0): la acción de un invitado pone
+  «Enviando…» hasta que el anfitrión la acusa; solo entonces dice
+  confirmado. Si no llega en 8 segundos, se ofrece reintentarla sin
+  aplicarla dos veces.
+- Amanecer sin filtración (v0.19.0): en el primer momento (tareas y
+  sabotaje) la vista de cada jugador no lleva muertes, ni alive de
+  quien cayó, ni la identidad sellada que se abre ese día. Todo llega
+  en el momento de despertar.
 - Bots en el lobby y «Prueba rápida con bots» para jugar en solitario.
   Debate de 60 s a 4 minutos (las opciones largas son para Discord).
 - Equilibrio en simulación con bots: el pueblo gana más en mesas
@@ -502,3 +514,12 @@ real igualmente. Reglas y constantes viven en un solo sitio
   partidas completadas de 4 a 12 jugadores (11.614 intentos):
   acierto global 80,6 %; presa sola 85,4 %, con testigos 71,2 %,
   sigilosa 87,2 %, engañosa 83,3 % y brutal 66,2 %.
+- **Decisión pendiente de Robert (equilibrio):** simulación
+  solo-bots v0.19.0, 600 partidas por tamaño, mapa con pistas,
+  pueblo gana: 6 jugadores 76 % (antes 79 %), 10 jugadores 21 %
+  (antes 25 %), 13 jugadores 34 % (antes 40 %). Clásico: 62 %,
+  14 % y 19 %. El diente de sierra sigue porque el reparto no se
+  ha tocado. Opciones: a) dejarlo como está; b) 2 lobos hasta 10
+  y 3 desde 11; c) 3 lobos desde 10 con un rol fuerte extra del
+  pueblo en mesas grandes; d) tocar otra palanca (tareas, caza,
+  pociones). Sin su decisión no se cambia la composición.

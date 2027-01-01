@@ -64,12 +64,32 @@
       }).catch(function () { return null; });
   }
 
-  function makeIdentity() {
+  /* Identidad ECDH del dispositivo. El anfitrión guarda la suya
+     en su propio dispositivo (app.js) para reanudar la sala tras
+     una recarga con la misma clave pública: los invitados la
+     tienen fijada y así reconocen al mismo narrador, no a un
+     impostor con el código. Sin identidad guardada se genera
+     una nueva, como siempre. */
+  function makeIdentity(saved) {
     if (!subtle) return Promise.resolve(null);
+    if (saved && saved.privateJwk && saved.pubJwk) {
+      return subtle.importKey("jwk", saved.privateJwk,
+        { name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"])
+        .then(function (privateKey) {
+          return { privateKey: privateKey, pubJwk: saved.pubJwk,
+                   privateJwk: saved.privateJwk };
+        }).catch(function () { return makeIdentity(null); });
+    }
     return subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true,
       ["deriveKey"]).then(function (pair) {
-        return subtle.exportKey("jwk", pair.publicKey).then(function (jwk) {
-          return { privateKey: pair.privateKey, pubJwk: { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y } };
+        return Promise.all([
+          subtle.exportKey("jwk", pair.publicKey),
+          subtle.exportKey("jwk", pair.privateKey)
+        ]).then(function (jwks) {
+          return { privateKey: pair.privateKey,
+            pubJwk: { kty: jwks[0].kty, crv: jwks[0].crv,
+                      x: jwks[0].x, y: jwks[0].y },
+            privateJwk: jwks[1] };
         });
       }).catch(function () { return null; });
   }
@@ -357,12 +377,16 @@ function mqttClient(url, opts){
     var identity = null;
     var status = "connecting";
 
-    var ready = Promise.all([roomKeyFor(code), makeIdentity(),
+    var ready = Promise.all([roomKeyFor(code),
+      makeIdentity(opts.identity || null),
       subtle ? subtle.digest("SHA-256",
         textEnc.encode("wolf-valley/tema/" + code)) : null])
       .then(function (parts) {
         roomKey = parts[0];
         identity = parts[1];
+        if (identity && opts.onIdentity)
+          opts.onIdentity({ privateJwk: identity.privateJwk,
+                            pubJwk: identity.pubJwk });
         if (parts[2]) {
           var hex = "";
           new Uint8Array(parts[2]).slice(0, 16).forEach(function (b) {

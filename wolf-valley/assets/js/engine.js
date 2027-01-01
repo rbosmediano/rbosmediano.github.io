@@ -1302,7 +1302,11 @@
       wakeText: wakeText,
       wakeExtra: wakeExtra,
       wakeNote: wakeNote,
-      almostAttack: almostAttack
+      almostAttack: almostAttack,
+      /* Solo para el anfitrión: qué identidades selladas se
+         abren en el momento de despertar. La vista no lo envía
+         en el momento de tareas (viewFor lo retiene). */
+      unsealedIds: unsealed.map(function (p) { return p.id; })
     };
     announce(state, events,
       tasksAnnounce,
@@ -3143,8 +3147,10 @@
       case "interrogation": return 0; /* sin tiempo: manda su Listo */
       case "resultado": return 0; /* leer la pista y tocar Listo */
       case "pruebas": return 0; /* por turnos, sin temporizador */
-      case "vote": return T.vote;   /* 20 s y avanza solo */
-      case "runoff": return T.runoff;
+      case "vote": return scaled(T.vote, 10);
+      case "runoff": return scaled(T.runoff, 10);
+      /* Votar también sigue el ritmo: 28 s tranquilo, 20 normal,
+         13 rápido. Al acabarse se sigue solo. */
       case "lastwords":
         /* Leyendo su texto en alto: tiempo según lo largo que sea
            (el reloj además espera a que la voz termine). */
@@ -3183,8 +3189,37 @@
     }).length;
     var totals = hideSuspicions ? {} : suspicionCounts(state);
 
+    /* Amanecer sin filtración: en el primer momento (tareas y
+       sabotaje) la vista de cada jugador sigue como al caer la
+       noche. Quien ha muerto esta noche figura vivo, su muerte
+       no viaja en deathsLast y la identidad sellada que se abre
+       hoy sigue sellada. Todo eso llega en el segundo momento,
+       al despertar, ni un segundo antes. El narrador que solo
+       narra ya ve todos los roles por diseño y queda fuera de
+       esta retención; el anfitrión que juega, no. */
+    var dawnHeld = !narrator && state.phase === "dawn" &&
+      state.dawnStage === "tasks";
+    var heldDeathIds = {}, heldUnsealedIds = {};
+    if (dawnHeld) {
+      state.deathsLast.forEach(function (d) { heldDeathIds[d.id] = true; });
+      ((state.dawnInfo && state.dawnInfo.unsealedIds) || [])
+        .forEach(function (id) { heldUnsealedIds[id] = true; });
+    }
+    function shownAlive(p) {
+      return dawnHeld && heldDeathIds[p.id] ? true : p.alive;
+    }
+    function shownSealed(p) {
+      if (dawnHeld && heldUnsealedIds[p.id]) return true;
+      if (dawnHeld && heldDeathIds[p.id]) return false;
+      return !!p.sealed;
+    }
+    var meAlive = me ? shownAlive(me) : false;
+
     function roleVisibleFor(p) {
       if (narrator || state.phase === "over") return true;
+      if (dawnHeld && (heldDeathIds[p.id] || heldUnsealedIds[p.id]) &&
+          p.id !== viewerId)
+        return false;
       if (p.id === viewerId) return true;
       /* La manada solo se reconoce entre lobos vivos: un fantasma
          no sabe quién es quién, aunque en vida fuera lobo. */
@@ -3198,7 +3233,7 @@
 
     var players = state.players.map(function (p) {
       return {
-        id: p.id, name: p.name, isBot: p.isBot, alive: p.alive,
+        id: p.id, name: p.name, isBot: p.isBot, alive: shownAlive(p),
         connected: p.connected,
         role: roleVisibleFor(p) ? p.role : null,
         /* La casa de cada uno es secreta: solo viaja la tuya, en
@@ -3207,8 +3242,8 @@
            narrador que solo narra tampoco la recibe. */
         zone: !valle(state) && p.id === viewerId ? p.zone : null,
         home: valle(state) && p.id === viewerId ? p.home : null,
-        sealed: !!p.sealed,
-        silenced: !!p.silenced,
+        sealed: shownSealed(p),
+        silenced: dawnHeld && heldDeathIds[p.id] ? false : !!p.silenced,
         /* Cuántas personas sospechan de esta tarjeta, en claro. */
         suspicion: totals[p.id] || 0,
         cursed: cursedToday(state, p.id),
@@ -3217,7 +3252,8 @@
           state.finalAccusation.day === state.nightNumber &&
           state.finalAccusation.targetId === p.id
           ? state.finalAccusation.byName : null,
-        autopsyCount: p.sealed ? (state.autopsyCounts[p.id] || 0) : 0,
+        autopsyCount: shownSealed(p)
+          ? (state.autopsyCounts[p.id] || 0) : 0,
         ready: state.phase === "reveal" ? !!state.ready[p.id] : false,
         debateReady: state.phase === "debate"
           ? !!state.debateReady[p.id] : false,
@@ -3235,11 +3271,11 @@
       var night = state.night;
       priv = {
         role: me.role,
-        wolfMates: me.alive && me.role === "lobo"
+        wolfMates: meAlive && me.role === "lobo"
           ? state.players.filter(function (p) {
               return p.role === "lobo" && p.id !== me.id;
             }).map(function (p) {
-              return { id: p.id, name: p.name, alive: p.alive };
+              return { id: p.id, name: p.name, alive: shownAlive(p) };
             })
           : [],
         potions: me.role === "bruja"
@@ -3256,7 +3292,7 @@
         /* Fantasma: su tarea difícil de noche y su susurro de día.
            Nada de roles ajenos, pistas ni identidad sellada en su
            vista: no sabe quién es quién. */
-        ghost: !me.alive,
+        ghost: !meAlive,
         /* Mi pareja, si soy enamorado: solo su nombre, nunca su
            rol. Nadie más recibe esto, ni los fantasmas. */
         lover: (function () {
@@ -3271,9 +3307,9 @@
               return { id: id, name: p ? p.name : "" };
             })
           : null,
-        seerHistory: me.alive && me.role === "vidente"
+        seerHistory: meAlive && me.role === "vidente"
           ? me.seerHistory.slice() : [],
-        seerResult: (me.alive && me.role === "vidente" && night &&
+        seerResult: (meAlive && me.role === "vidente" && night &&
             night.seerTarget)
           ? { targetId: night.seerTarget, type: night.seerType,
               isWolf: night.seerType === "identidad" ? night.seerResult : null,
@@ -3382,7 +3418,7 @@
         /* Pruebas privadas en mi mano y mi investigación. Un
            fantasma nunca recibe pista, aunque quedara una en su
            mano de cuando vivía. */
-        evidence: (me.alive ? (state.evidence[me.id] || []) : [])
+        evidence: (meAlive ? (state.evidence[me.id] || []) : [])
           .map(function (card) {
           return { id: card.id, type: card.type, icon: card.icon,
             title: card.title, text: card.text,
@@ -3390,7 +3426,7 @@
             presentable: card.presentable !== false && !card.presented };
         }),
         presentedToday: state.presentedByDay[me.id] === state.nightNumber,
-        myInvestigation: me.alive && state.investigation
+        myInvestigation: meAlive && state.investigation
           ? (state.investigation.choices[me.id] || null) : null,
         investigationConfirmed: state.investigation
           ? !!state.investigation.confirmed[me.id] : false,
@@ -3469,7 +3505,7 @@
       announcementId: state.announcementId,
       players: players,
       meId: viewerId || null,
-      me: me ? { id: me.id, name: me.name, alive: me.alive, role: me.role } : null,
+      me: me ? { id: me.id, name: me.name, alive: meAlive, role: me.role } : null,
       private: priv,
       wolfVotes: wolfVotes,
       wolfConfirmed: wolfConfirmed,
@@ -3486,7 +3522,7 @@
       voteConfirmedCount: voting ? voteConfirmedCount : 0,
       voteTotal: voting ? alivePlayers(state).length : 0,
       runoffCandidates: state.runoffCandidates,
-      deathsLast: state.deathsLast.map(function (d) {
+      deathsLast: dawnHeld ? [] : state.deathsLast.map(function (d) {
         var p = playerById(state, d.id);
         return { id: d.id, name: d.name, cause: d.cause,
           sealed: !!p.sealed,
@@ -3583,8 +3619,9 @@
             decisions: Object.assign({}, state.evidenceRound.decisions)
           }
         : null,
-      /* Puerta Listo: solo cuántos faltan y si yo ya estoy; nunca
-         las elecciones de nadie. */
+      /* Puerta Listo: cuántos faltan, quiénes faltan (es de la
+         mesa, como los rasguños del reparto) y si yo ya estoy;
+         nunca las elecciones de nadie. */
       gate: state.gate ? {
         id: state.gate.id,
         phase: state.gate.phase,
@@ -3592,6 +3629,12 @@
           return state.gate.ready[id];
         }).length,
         requiredCount: state.gate.required.length,
+        missingNames: state.gate.required.filter(function (id) {
+          return !state.gate.ready[id];
+        }).map(function (id) {
+          var p = playerById(state, id);
+          return p ? p.name : "";
+        }).filter(Boolean),
         myReady: viewerId ? !!state.gate.ready[viewerId] : false,
         iMustReady: viewerId
           ? state.gate.required.indexOf(viewerId) >= 0 : false

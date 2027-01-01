@@ -19,6 +19,13 @@
   var LS_INTRO = "wolf-valley-explicacion";
   var LS_PACE = "wolf-valley-pace";
   var LS_DEBATE = "wolf-valley-debate-seconds";
+  var LS_HOST = "wolf-valley-host-resume";
+  /* La sala guardada del anfitrión caduca: pasado este tiempo
+     ya no se ofrece reanudar y se borra del dispositivo. */
+  var HOST_RESUME_MAX_MS = 6 * 60 * 60 * 1000;
+  /* Sin acuse del anfitrión en este tiempo, la acción del
+     invitado se marca como no llegada y se puede reintentar. */
+  var ACK_TIMEOUT_MS = 8000;
 
   function store(key, value) {
     try {
@@ -49,7 +56,16 @@
     narrationHold: false,      /* el reloj espera a que acabe el clip */
     pendingPhaseMs: 0,
     phaseTotalMs: 0,
-    actionNote: null,          /* confirmación visual inmediata */
+    actionNote: null,          /* Enviando… / confirmado / no llegó */
+    pendingAction: null,       /* última acción de invitado sin acuse */
+    pendingActions: {},        /* seq -> acción esperando acuse */
+    ackSeq: 0,
+    guestBootId: net.randomId(8).toLowerCase(),
+    hostBootSeen: null,        /* arranque del anfitrión conocido */
+    hostResume: null,          /* sala guardada en este dispositivo */
+    hostIdentity: null,        /* clave ECDH del anfitrión (local) */
+    hostBootId: net.randomId(8).toLowerCase(),
+    lastAckBySeat: {},         /* anfitrión: último acuse por asiento */
     paused: false,
     pausedRemainingMs: 0,
     toast: null,
@@ -75,12 +91,23 @@
     var saved = JSON.parse(read(LS_SESSION) || "null");
     if (saved && saved.code && saved.role === "guest") A.resumeSession = saved;
   } catch (e) {}
+  /* Sala del anfitrión guardada en este dispositivo: si la
+     página se recargó sin querer, al volver se ofrece reanudar
+     como anfitrión con el mismo código. Solo vive aquí, sin
+     cuentas ni nube, y caduca a las 6 horas. */
+  try {
+    var savedHost = JSON.parse(read(LS_HOST) || "null");
+    if (savedHost && savedHost.code && savedHost.seats &&
+        Date.now() - (savedHost.savedAt || 0) < HOST_RESUME_MAX_MS)
+      A.hostResume = savedHost;
+    else if (savedHost) store(LS_HOST, null);
+  } catch (e) { store(LS_HOST, null); }
 
   var timers = {
     phase: null, debateWarning: null, heartbeat: null, sync: null,
     presence: null, hello: null, ping: null, hostWatch: null,
     bots: {}, toast: null, gate: null, deferred: null, syncHold: null,
-    overReveal: null
+    overReveal: null, hostSave: null
   };
   /* Revelación retenida hasta que su clip empieza a sonar: la
      imagen espera al audio, nunca al revés. Mientras tanto no se
@@ -158,6 +185,76 @@
     return base;
   }
 
+  /* ---------- Reanudar como anfitrión tras una recarga ----------
+     Estado local mínimo en este dispositivo: código, ajustes,
+     asientos (con el token de cada invitado, para que recupere
+     su sitio), la partida tal cual, la identidad ECDH (para
+     que los invitados reconozcan al mismo narrador) y las
+     acciones diferidas por la narración. Sin cuentas ni nube:
+     si este dispositivo se pierde, la sala se pierde, como
+     hasta ahora. Al reanudar, la partida vuelve en pausa y el
+     reloj de la fase se rehace: la narración no se repite sola
+     (el anfitrión puede tocar «Repetir anuncio» tras reanudar
+     solo si el clip quedó en cola; si no, el texto sigue en
+     pantalla). */
+  function clearHostSave() {
+    A.hostResume = null;
+    store(LS_HOST, null);
+  }
+  function saveHostState(immediate) {
+    if (A.role !== "host" || !A.code) return;
+    if (!immediate) {
+      if (timers.hostSave) return;
+      timers.hostSave = setTimeout(function () {
+        timers.hostSave = null;
+        saveHostState(true);
+      }, 750);
+      return;
+    }
+    if (timers.hostSave) {
+      clearTimeout(timers.hostSave);
+      timers.hostSave = null;
+    }
+    var remaining = A.paused ? A.pausedRemainingMs
+      : A.deadline ? Math.max(0, A.deadline - Date.now())
+      : A.pendingPhaseMs;
+    var payload = {
+      v: 1, savedAt: Date.now(), code: A.code, name: A.name,
+      settings: {
+        hostPlays: A.settings.hostPlays, voice: A.settings.voice,
+        ambient: A.settings.ambient,
+        debateSeconds: A.settings.debateSeconds,
+        valleVivo: A.settings.valleVivo,
+        cluesEnabled: A.settings.cluesEnabled,
+        introEnabled: A.settings.introEnabled,
+        pace: A.settings.pace
+      },
+      seats: A.seats.map(function (s) {
+        return { id: s.id, name: s.name, kind: s.kind,
+                 token: s.token || null };
+      }),
+      game: A.game, matchId: A.matchId,
+      displayAnnouncement: A.displayAnnouncement,
+      overStage: A.overStage,
+      pausedRemainingMs: remaining,
+      deferredActions: deferredActions,
+      lastAckBySeat: A.lastAckBySeat,
+      identity: A.hostIdentity
+    };
+    try {
+      store(LS_HOST, JSON.stringify(payload));
+      A.hostResume = payload;
+    } catch (e) {}
+  }
+  if (typeof global.addEventListener === "function") {
+    global.addEventListener("beforeunload", function () {
+      saveHostState(true);
+    });
+    global.addEventListener("pagehide", function () {
+      saveHostState(true);
+    });
+  }
+
   /* ---------- Lobby (anfitrión) ---------- */
 
   function playingSeats() {
@@ -196,6 +293,7 @@
   }
 
   function broadcastLobby() {
+    saveHostState();
     A.lobby = lobbyView();
     if (A.transport) {
       A.seats.forEach(function (s) {
@@ -237,6 +335,7 @@
 
   function broadcastGame() {
     if (!A.game || heldSync) return;
+    saveHostState();
     syncConnected();
     A.view = hostView();
     if (A.transport) {
@@ -424,7 +523,7 @@
     if (phaseChanged && A.settings.voice && A.game && events &&
         syncCues[A.game.phase] &&
         (A.game.phase !== "dawn" ||
-          (A.game.dawnStage === "wake" && A.game.deathsLast.length))) {
+          (A.game.dawnStage !== "tasks" && A.game.deathsLast.length))) {
       if (voice.preloadClips) voice.preloadClips(DEATH_CLIPS);
       events.forEach(function (e, i) {
         if (syncIndex < 0 && syncCues[A.game.phase].indexOf(e.cue) >= 0 &&
@@ -521,6 +620,7 @@
       };
       timers.syncHold = setTimeout(safety,
         voice.estimatedRemainingMs() + 10000);
+      saveHostState();
       return;
     }
     broadcastGame();
@@ -696,6 +796,14 @@
   }
 
   function leaveRoom() {
+    if (A.role === "host") clearHostSave();
+    Object.keys(A.pendingActions).forEach(function (seq) {
+      if (A.pendingActions[seq].timer)
+        clearTimeout(A.pendingActions[seq].timer);
+    });
+    A.pendingActions = {};
+    A.pendingAction = null;
+    A.hostIdentity = null;
     clearHeldSync();
     A.overStage = null;
     if (timers.overReveal) { clearTimeout(timers.overReveal); timers.overReveal = null; }
@@ -727,35 +835,30 @@
 
   /* ---------- Anfitrión ---------- */
 
-  function createRoom(name, quick) {
-    A.name = cleanName(name, "Narrador");
-    store(LS_NAME, A.name);
-    A.role = "host";
-    A.code = net.makeCode();
-    A.settings.hostPlays = true;
-    A.settings.voice = voice.isEnabled();
-    A.settings.ambient = ambient.isEnabled();
-    A.seats = [{ id: A.playerId, name: A.name, kind: "host", connected: true }];
-    A.game = null;
-    A.view = null;
-    A.welcomed = true;
-    A.screen = "lobby";
-    lastSeen = {};
-    voice.prime();
-    if (A.settings.voice && A.settings.ambient) ambient.unlock();
-
+  /* Transporte y latidos del anfitrión, comunes a crear sala y
+     a reanudarla. El latido lleva un identificador de arranque:
+     si el anfitrión recargó y reanudó, los invitados lo notan
+     y vuelven a presentarse para recuperar su asiento (la clave
+     pública es la misma, así que saben que es el mismo). */
+  function startHostTransport() {
+    A.hostBootId = net.randomId(8).toLowerCase();
     A.transport = net.createTransport({
       code: A.code, isHost: true, playerId: A.playerId,
       onStatus: onStatus,
-      onMessage: hostOnMessage
+      onMessage: hostOnMessage,
+      identity: A.hostIdentity,
+      onIdentity: function (identity) {
+        A.hostIdentity = identity;
+        saveHostState(true);
+      }
     });
-
     function heartbeat() {
       if (!A.transport) return;
       A.transport.publicKey().then(function (pub) {
         if (A.transport)
           A.transport.publishPublic({
-            t: "hostHello", pub: pub, hostName: A.name, ts: Date.now()
+            t: "hostHello", pub: pub, hostName: A.name,
+            boot: A.hostBootId, ts: Date.now()
           });
       });
     }
@@ -774,6 +877,30 @@
       });
       if (changed) { if (A.game) broadcastGame(); else broadcastLobby(); }
     }, 4000);
+  }
+
+  function createRoom(name, quick) {
+    clearHostSave();
+    A.hostIdentity = null;
+    A.lastAckBySeat = {};
+    A.name = cleanName(name, "Narrador");
+    store(LS_NAME, A.name);
+    A.role = "host";
+    A.code = net.makeCode();
+    A.settings.hostPlays = true;
+    A.settings.voice = voice.isEnabled();
+    A.settings.ambient = ambient.isEnabled();
+    A.seats = [{ id: A.playerId, name: A.name, kind: "host", connected: true }];
+    A.game = null;
+    A.view = null;
+    A.welcomed = true;
+    A.screen = "lobby";
+    A.paused = false;
+    A.pausedRemainingMs = 0;
+    lastSeen = {};
+    voice.prime();
+    if (A.settings.voice && A.settings.ambient) ambient.unlock();
+    startHostTransport();
 
     if (quick) {
       for (var i = 0; i < 6; i++) addBot(true);
@@ -782,6 +909,73 @@
     } else {
       broadcastLobby();
     }
+    render();
+  }
+
+  /* Reanudar la sala guardada en este dispositivo. La partida
+     vuelve en pausa, con el reloj de la fase rehecho, y los
+     invitados recuperan su asiento al presentarse de nuevo
+     (su token sigue valiendo). Los bots esperan a Reanudar. */
+  function resumeHost() {
+    var data = A.hostResume;
+    if (!data || !data.code || !data.seats) return;
+    A.name = cleanName(data.name, "Narrador");
+    store(LS_NAME, A.name);
+    A.role = "host";
+    A.code = data.code;
+    if (data.settings) {
+      Object.keys(A.settings).forEach(function (key) {
+        if (data.settings[key] !== undefined)
+          A.settings[key] = data.settings[key];
+      });
+    }
+    voice.setEnabled(A.settings.voice);
+    ambient.setEnabled(A.settings.ambient);
+    A.seats = data.seats.map(function (s) {
+      return { id: s.id, name: s.name, kind: s.kind,
+               token: s.token || null,
+               connected: s.kind !== "guest" };
+    });
+    /* El asiento del anfitrión es este dispositivo, siempre. */
+    var hostSeat = A.seats.filter(function (s) {
+      return s.kind === "host";
+    })[0];
+    if (hostSeat) hostSeat.id = A.playerId;
+    A.game = data.game || null;
+    A.view = null;
+    A.matchId = data.matchId || 0;
+    A.displayAnnouncement = data.displayAnnouncement || "";
+    A.overStage = data.overStage || null;
+    A.hostIdentity = data.identity || null;
+    A.lastAckBySeat = data.lastAckBySeat || {};
+    deferredActions = data.deferredActions || [];
+    A.welcomed = true;
+    A.screen = A.game ? "game" : "lobby";
+    lastSeen = {};
+    clearHeldSync();
+    phaseKey = currentPhaseKey();
+    A.narrationHold = false;
+    A.pendingPhaseMs = 0;
+    A.deadline = 0;
+    if (A.game && A.game.phase !== "over") {
+      var durationMs = engine.phaseDuration(A.game) * 1000;
+      A.paused = true;
+      A.pausedRemainingMs = (A.game.gate || !durationMs) ? 0
+        : Math.min(data.pausedRemainingMs || durationMs, durationMs);
+      A.phaseTotalMs = durationMs;
+    } else {
+      A.paused = false;
+      A.pausedRemainingMs = 0;
+      A.phaseTotalMs = 0;
+    }
+    voice.prime();
+    if (A.settings.voice && A.settings.ambient) ambient.unlock();
+    startHostTransport();
+    if (A.game) broadcastGame(); else broadcastLobby();
+    toast(A.game
+      ? "Sala reanudada. La partida está en pausa: toca Reanudar " +
+        "cuando estéis todos."
+      : "Sala reanudada. Los invitados volverán a entrar solos.");
     render();
   }
 
@@ -826,7 +1020,8 @@
       A.transport.publicKey().then(function (pub) {
         if (A.transport)
           A.transport.publishPublic({
-            t: "hostHello", pub: pub, hostName: A.name, ts: Date.now()
+            t: "hostHello", pub: pub, hostName: A.name,
+            boot: A.hostBootId, ts: Date.now()
           });
       });
       if (A.game) broadcastGame(); else broadcastLobby();
@@ -845,14 +1040,29 @@
     if (msg.t === "ping") return;
     if (!A.game) return;
     if (msg.t === "action") {
-      if (A.paused) {
-        A.transport.sendTo(fromId,
-          { t: "toast", text: "La partida está en pausa." });
+      /* Acuse siempre: el invitado solo ve «confirmado» cuando
+         esto llega. Si reintenta la misma acción (mismo seq)
+         porque el acuse se perdió, se reenvía el acuse sin
+         aplicar la acción dos veces. */
+      var seq = msg.seq || null;
+      var lastAck = A.lastAckBySeat[fromId];
+      if (seq && lastAck && lastAck.seq === seq) {
+        A.transport.sendTo(fromId, { t: "ack", seq: seq,
+          ok: lastAck.ok, error: lastAck.error });
         return;
       }
-      var res = applyHostAction(fromId, msg.action);
-      if (!res.ok)
-        A.transport.sendTo(fromId, { t: "toast", text: res.error });
+      var ack;
+      if (A.paused) {
+        ack = { ok: false, error: "La partida está en pausa." };
+      } else {
+        var res = applyHostAction(fromId, msg.action);
+        ack = { ok: !!res.ok, error: res.ok ? null : res.error };
+      }
+      if (seq) A.lastAckBySeat[fromId] =
+        { seq: seq, ok: ack.ok, error: ack.error };
+      A.transport.sendTo(fromId,
+        { t: "ack", seq: seq, ok: ack.ok, error: ack.error });
+      saveHostState();
     }
   }
 
@@ -901,9 +1111,11 @@
       toast("El código de sala no es válido. Son 8 caracteres, tipo ABCD-EFGH.");
       return;
     }
+    clearHostSave();
     A.name = cleanName(name, "Jugador");
     store(LS_NAME, A.name);
     A.role = "guest";
+    A.hostBootSeen = null;
     A.code = code;
     A.welcomed = false;
     A.hostLastSeen = 0;
@@ -969,7 +1181,40 @@
     if (msg.t === "hostHello") {
       if (!A.firstHostSeen) A.firstHostSeen = Date.now();
       A.hostLastSeen = Date.now();
+      /* El anfitrión recargó y reanudó la sala: misma clave
+         pública (si no, ya habría saltado hostConflict) pero
+         arranque nuevo. Hay que presentarse otra vez para
+         recuperar el asiento; el token guardado lo prueba. */
+      if (msg.boot && A.hostBootSeen && msg.boot !== A.hostBootSeen &&
+          A.welcomed) {
+        A.welcomed = false;
+        toast("El anfitrión ha vuelto. Reconectando con tu asiento…");
+      }
+      if (msg.boot) A.hostBootSeen = msg.boot;
       render();
+    } else if (msg.t === "ack") {
+      var pending = msg.seq ? A.pendingActions[msg.seq] : null;
+      if (pending) {
+        if (pending.timer) clearTimeout(pending.timer);
+        if (msg.ok) {
+          delete A.pendingActions[msg.seq];
+          if (A.pendingAction && A.pendingAction.seq === msg.seq)
+            A.pendingAction = null;
+          A.actionNote = {
+            text: ACTION_NOTES[pending.action.kind] || "Confirmado.",
+            kind: "confirmed", at: Date.now()
+          };
+        } else {
+          pending.status = "failed";
+          pending.reason = "rejected";
+          pending.error = msg.error || "El anfitrión no lo aceptó.";
+          A.pendingAction = pending;
+          A.actionNote = { text: pending.error, kind: "failed",
+                           at: Date.now() };
+          toast(pending.error);
+        }
+        render();
+      }
     } else if (msg.t === "lobby") {
       A.welcomed = true;
       A.hostLastSeen = Date.now();
@@ -1039,21 +1284,59 @@
     evidenceContinue: "Siguiente turno de pruebas.",
     hunterPass: "Guardas tu bala."
   };
+  /* Enviar una acción de invitado y esperar el acuse del
+     anfitrión. Hasta que llega, la etiqueta dice «Enviando…»,
+     nunca «confirmado». Si no llega en unos segundos, se marca
+     como no llegada y la interfaz ofrece reintentarla (misma
+     acción, mismo seq: el anfitrión no la aplica dos veces). */
+  function sendGuestAction(pending) {
+    pending.status = "sending";
+    pending.reason = null;
+    pending.error = null;
+    A.pendingActions[pending.seq] = pending;
+    A.pendingAction = pending;
+    A.actionNote = { text: "Enviando…", kind: "sending",
+                     at: Date.now() };
+    if (pending.timer) clearTimeout(pending.timer);
+    pending.timer = setTimeout(function () {
+      if (A.pendingActions[pending.seq] !== pending ||
+          pending.status !== "sending") return;
+      pending.status = "failed";
+      pending.reason = "timeout";
+      pending.error = "No ha llegado al anfitrión.";
+      A.pendingAction = pending;
+      A.actionNote = { text: pending.error, kind: "failed",
+                       at: Date.now() };
+      render();
+    }, ACK_TIMEOUT_MS);
+    A.transport.sendToHost({ t: "action", seq: pending.seq,
+                             action: pending.action });
+    render();
+  }
+
   function act(action) {
     if (A.paused && A.role === "host") {
       toast("La partida está en pausa.");
       return;
     }
-    if (ACTION_NOTES[action.kind])
-      A.actionNote = { text: ACTION_NOTES[action.kind], at: Date.now() };
     if (A.role === "host") {
       if (!A.game || !A.settings.hostPlays) return;
       var res = applyHostAction(A.playerId, action);
       if (!res.ok) { A.actionNote = null; toast(res.error); }
-      else render();
+      else {
+        /* En el dispositivo del anfitrión la aplicación es el
+           acuse: solo ahora se dice confirmado. */
+        if (ACTION_NOTES[action.kind])
+          A.actionNote = { text: ACTION_NOTES[action.kind],
+                           kind: "confirmed", at: Date.now() };
+        render();
+      }
     } else if (A.role === "guest" && A.transport) {
-      A.transport.sendToHost({ t: "action", action: action });
-      render();
+      A.ackSeq += 1;
+      sendGuestAction({
+        seq: A.guestBootId + "-" + A.ackSeq,
+        action: action, status: "sending", timer: null
+      });
     }
   }
 
@@ -1067,6 +1350,27 @@
     joinRoom: joinRoom,
     resume: function () {
       if (A.resumeSession) joinRoom(A.name, A.resumeSession.code);
+    },
+    resumeHost: resumeHost,
+    discardHostResume: function () {
+      clearHostSave();
+      render();
+    },
+    retryAction: function () {
+      var pending = A.pendingAction;
+      if (pending && pending.status === "failed" &&
+          A.role === "guest" && A.transport)
+        sendGuestAction(pending);
+    },
+    dismissPending: function () {
+      var pending = A.pendingAction;
+      if (pending) {
+        if (pending.timer) clearTimeout(pending.timer);
+        delete A.pendingActions[pending.seq];
+        A.pendingAction = null;
+        A.actionNote = null;
+        render();
+      }
     },
     leaveRoom: leaveRoom,
     addBot: function () { addBot(false); },
@@ -1259,6 +1563,8 @@
       }
       broadcastGame();
       scheduleBots();
+      /* Acciones diferidas que sobrevivieron a una recarga. */
+      if (deferredActions.length) watchDeferredActions();
     },
     addTime: function () {
       if (A.role !== "host" || !A.game || A.game.phase === "over") return;

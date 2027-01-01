@@ -55,6 +55,8 @@
                               si la acción no se aplicó, se puede
                               volver a tocar y nunca queda muerto. */
     clawSeen: {},           /* rasguños ya animados en el reparto */
+    modalWasOpen: false,    /* para mover y devolver el foco */
+    returnFocusSel: null,   /* botón que abrió la ventana */
     pointerDown: false      /* dedo en pantalla (rol mantenido) */
   };
 
@@ -1655,9 +1657,11 @@
               ? '<button type="button" class="btn" data-action="force">' +
                 "Saltar este turno</button>" : ""));
     } else if (myTurn && sentRecently("pruebas|" + view.matchId + "|" +
-        view.nightNumber + "|" + round.index + ":decide")) {
+        view.nightNumber + "|" + round.index + ":decide") &&
+        !(A().pendingAction && A().pendingAction.status === "failed")) {
       body = '<div class="waiting-moon">' +
-        waitingMoonHtml("Hecho", "Pasando al siguiente turno…") +
+        waitingMoonHtml("Enviando…",
+          "Esperando a que el anfitrión lo reciba.") +
         "</div>";
     } else if (myTurn) {
       var hand = (priv.evidence || []).filter(function (card) {
@@ -1832,11 +1836,12 @@
               esc(dc.name) + "</h2>" +
               '<p class="cinematic-note">Escuchad al narrador…</p>');
       } else if (isMe && sentRecently("lastwords|" + view.matchId +
-          "|" + view.nightNumber + "|" + dc.id, 6000)) {
+          "|" + view.nightNumber + "|" + dc.id, 6000) &&
+          !(A().pendingAction && A().pendingAction.status === "failed")) {
         body = '<p class="cinematic-cause">Tus últimas palabras</p>' +
           '<h2 class="cinematic-name cinematic-name-small">' +
           esc(dc.name) + "</h2>" +
-          '<p class="cinematic-note">Dichas. Escuchad en silencio…</p>';
+          '<p class="cinematic-note">Enviando… Escuchad en silencio…</p>';
       } else if (isMe) {
         overlayClass = " death-overlay-choice death-overlay-lastwords";
         var power = ui.lastWordsPower;
@@ -2023,7 +2028,8 @@
       text = "¿" + parts.join(" y ") + "? Las pociones no vuelven.";
       verb = "Usar pociones";
     }
-    return '<div class="confirm-box" role="alertdialog" aria-label="Confirmación">' +
+    return '<div class="confirm-box" role="alertdialog" aria-modal="true" ' +
+      'tabindex="-1" aria-label="Confirmación">' +
       "<p>" + esc(text) + "</p>" +
       '<div class="btn-row">' +
         '<button type="button" class="btn" data-action="confirm-cancel">Cancelar</button>' +
@@ -2122,6 +2128,11 @@
   function gateHtml(view) {
     var gate = view.gate;
     var missing = gate.requiredCount - gate.readyCount;
+    var missingNames = gate.missingNames || [];
+    /* Sin reloj: se dice a quién se espera, por su nombre. */
+    var waitingText = missingNames.length
+      ? "Se espera a " + esc(missingNames.join(", ")) + "."
+      : missing > 0 ? "Faltan " + missing + "." : "Ya están todos.";
     var me = view.me;
     /* Amanecer sin muertes: la puerta Listo es la pantalla, así que
        el sabotaje frenado (en grande) y el resultado viven aquí. */
@@ -2131,8 +2142,8 @@
     if (!me) {
       return '<div class="action-waiting gate-panel">' + dawnExtra +
         icon("espera", "icon-big") +
-        "<p><strong>Esperando el «Listo» de los vivos.</strong> " +
-        (missing > 0 ? "Faltan " + missing + "." : "Ya están todos.") +
+        "<p><strong>Sin temporizador.</strong> Se sigue cuando " +
+        "todos los vivos toquen «Listo». " + waitingText +
         "</p>" + narratorRolesBtnHtml(view) +
         (missing > 0
           ? '<button type="button" class="btn" data-action="force">' +
@@ -2144,8 +2155,8 @@
       if (!me.alive) return whisperPanelHtml(view);
       return '<div class="action-waiting gate-panel">' + dawnExtra +
         icon("espera", "icon-big") +
-        "<p>Esperando a que el resto toque «Listo». Faltan " +
-        missing + ".</p></div>";
+        "<p>Sin temporizador: se sigue cuando todos toquen " +
+        "«Listo». " + waitingText + "</p></div>";
     }
     var intro = view.phase === "resultado"
       ? "Cuando hayas leído tu pista, toca Listo."
@@ -2153,7 +2164,8 @@
         ? "Cuando lo hayáis leído, toca Listo."
         : "Tiempo acabado: ya no puedes hacer nada más.";
     return '<div class="action-main gate-panel">' + dawnExtra +
-      "<p>" + intro + "</p>" +
+      "<p>" + intro + (gate.myReady && missing > 0
+        ? " Sin temporizador: " + waitingText : "") + "</p>" +
       '<button type="button" class="btn btn-primary btn-action btn-listo" ' +
       'data-action="gate-ready"' + (gate.myReady ? " disabled" : "") + ">" +
       icon("check") + " " +
@@ -2524,7 +2536,12 @@
           html =
             '<div class="action-waiting">' + icon("interrogatorio", "icon-big") +
             "<p>Escuchad a <strong>" +
-            esc(playerName(view, view.interrogationId)) + "</strong>.</p></div>";
+            esc(playerName(view, view.interrogationId)) +
+            "</strong>. Sin temporizador: se sigue cuando toque " +
+            "«Listo»." +
+            (A().role === "host"
+              ? " Puedes forzar el avance desde tu consola."
+              : "") + "</p></div>";
         }
         break;
       }
@@ -2557,8 +2574,12 @@
             esc(playerName(view, priv.myVote)) + "</strong>." +
             farolesVoteText;
         } else {
-          voteText = "Toca una tarjeta. Tienes 20 segundos." +
-            farolesVoteText;
+          var paceFactor = view.settings &&
+            config.PACES[view.settings.pace]
+            ? config.PACES[view.settings.pace].factor : 1;
+          voteText = "Toca una tarjeta. Tienes " +
+            Math.max(10, Math.round(config.TIMERS.vote * paceFactor)) +
+            " segundos." + farolesVoteText;
         }
         html = '<div class="action-main"><p>' + voteText +
           '</p><button type="button" class="btn btn-primary btn-action" ' +
@@ -2732,6 +2753,7 @@
     }
     return '<div class="modal-backdrop" data-action="close-modal">' +
       '<div class="modal modal-small host-sheet" role="dialog" ' +
+      'aria-modal="true" tabindex="-1" ' +
       'aria-label="Consola del anfitrión">' +
       "<h2>Consola del anfitrión</h2>" +
       '<p class="settings-note">Solo en tu dispositivo. Pausar congela el ' +
@@ -2745,7 +2767,9 @@
       btn("voice-toggle", "speaker",
         "Voz " + (a.settings.voice ? "sí" : "no"), false) +
       btn("force", "skip",
-        view && (view.gate ||
+        /* En fases sin reloj (puerta Listo, pruebas, defensa,
+           reparto) el botón se llama como lo que hace. */
+        view && (noClock ||
           (view.phase === "night" && view.nightRound === 2))
           ? "Forzar avance" : "Saltar fase", over) +
       btn("end", "stop", "Terminar partida", false, true) +
@@ -2859,6 +2883,13 @@
         "La partida está en pausa hasta que vuelva.</div>";
     if (a.connStatus === "failed" && a.role === "guest")
       banners += '<div class="banner banner-bad">Sin conexión. Reintentando…</div>';
+    if (a.pendingAction && a.pendingAction.status === "failed")
+      banners += '<div class="banner banner-bad" role="alert">' +
+        esc(a.pendingAction.error || "Tu acción no ha llegado.") +
+        ' <button type="button" class="btn btn-small" ' +
+        'data-action="retry-action">Reintentarlo</button>' +
+        ' <button type="button" class="btn btn-small btn-ghost" ' +
+        'data-action="dismiss-action">Descartar</button></div>';
 
     return '<div class="screen screen-game' +
       (isAwake(view) ? " screen-awake" : "") + '">' +
@@ -2884,8 +2915,12 @@
       '<section class="action-zone"><div class="action-body">' +
         (view.phase === "over" ? "" : actionHtml(view)) + "</div>" +
         '<div class="action-note-line" aria-live="polite">' +
-        (a.actionNote ? icon("check", "icon-tiny") + " " +
-          esc(a.actionNote.text) : "&nbsp;") + "</div></section>" +
+        (a.actionNote
+          ? icon(a.actionNote.kind === "sending" ? "espera"
+              : a.actionNote.kind === "failed" ? "silencio"
+              : "check", "icon-tiny") + " " +
+            esc(a.actionNote.text)
+          : "&nbsp;") + "</div></section>" +
       roleDetailHtml(view) +
       nightOverlayHtml(view) +
       dawnOverlayHtml(view) +
@@ -2900,12 +2935,42 @@
   function homeScreen() {
     var a = A();
     var codeValue = a.code ? net.formatCode(a.code) : "";
+    /* Sala de anfitrión guardada en este dispositivo (recarga
+       accidental): se ofrece reanudarla con el mismo código.
+       No se enseña ningún rol, solo código y estado. */
+    var hostResumeHtml = "";
+    if (a.hostResume && a.hostResume.code) {
+      var saved = a.hostResume;
+      var seatCount = (saved.seats || []).length;
+      var stateText = saved.game
+        ? saved.game.phase === "over"
+          ? "partida terminada"
+          : "partida en curso · noche " +
+            (saved.game.nightNumber || 1)
+        : "sala en espera";
+      var mins = Math.max(0, Math.round(
+        (Date.now() - (saved.savedAt || Date.now())) / 60000));
+      hostResumeHtml =
+        '<div class="home-resume" role="status">' +
+        "<p><strong>Tu sala sigue aquí.</strong> Código " +
+        esc(net.formatCode(saved.code)) + " · " + seatCount +
+        (seatCount === 1 ? " asiento" : " asientos") + " · " +
+        stateText + (mins ? " · guardada hace " + mins +
+          (mins === 1 ? " minuto" : " minutos") : "") + ".</p>" +
+        '<div class="btn-row">' +
+        '<button type="button" class="btn btn-primary btn-action" ' +
+          'data-action="resume-host">Reanudar como anfitrión</button>' +
+        '<button type="button" class="btn btn-ghost" ' +
+          'data-action="discard-host">Descartar</button>' +
+        "</div></div>";
+    }
     return '<div class="screen screen-home"><div class="scroll-area" data-scroll="home">' +
       '<div class="home-card">' +
         '<p class="home-moon" aria-hidden="true">' + icon("moon", "icon-huge") + "</p>" +
         "<h1>Wolf Valley</h1>" +
         '<p class="home-subtitle">El juego del lobo</p>' +
         '<p class="home-sub">En la mesa, cada uno con su dispositivo.</p>' +
+        hostResumeHtml +
         '<label class="field home-name"><span>Tu nombre</span>' +
           '<input id="nameInput" type="text" maxlength="16" autocomplete="off" ' +
           'placeholder="¿Cómo te llamas?" value="' + esc(a.name) + '"></label>' +
@@ -2946,9 +3011,10 @@
       (disabled ? " disabled" : "") + ">" +
       '<span class="switch-ui" aria-hidden="true"></span></label>';
   }
-  function selectRow(id, label, optionsHtml) {
+  function selectRow(id, label, optionsHtml, desc) {
     return '<label class="switch-row setting-select-row">' +
-      '<span class="switch-copy"><strong>' + esc(label) + "</strong></span>" +
+      '<span class="switch-copy"><strong>' + esc(label) + "</strong>" +
+      (desc ? "<small>" + esc(desc) + "</small>" : "") + "</span>" +
       '<select class="setting-select" id="' + id +
       '" aria-label="' + esc(label) + '">' + optionsHtml +
       "</select></label>";
@@ -3068,8 +3134,11 @@
           settingRow("hostPlaysToggle", "Jugar también",
             "Recibes un rol. Apagado: solo narras.",
             a.settings.hostPlays) +
-          selectRow("paceSelect", "Ritmo", paceOptions) +
-          selectRow("debateSelect", "Sospechar y acusar",
+          selectRow("paceSelect", "Ritmo", paceOptions,
+            "Tiempos de acción, debate y votación. " +
+            "La narración no se recorta.") +
+          selectRow("debateSelect",
+            a.settings.valleVivo ? "Sospechar y acusar" : "Debate",
             [[60, "60 segundos"], [90, "90 segundos"], [120, "2 minutos"],
              [180, "3 minutos"], [240, "4 minutos"]]
               .map(function (pair) {
@@ -3089,7 +3158,15 @@
           deviceControls +
           '<button type="button" class="btn btn-action settings-test" ' +
             'data-action="test-voice">' + icon("speaker") +
-            " Probar la voz</button>" +
+            (narratorMode === "recorded"
+              ? " Probar la voz y preparar la narración"
+              : " Probar la voz") + "</button>" +
+          (narratorMode === "recorded"
+            ? '<p class="settings-note">Al probarla se descarga ' +
+              "la narración grabada en este dispositivo: unos " +
+              "8,5 MB de clips. Mejor con wifi. Los invitados " +
+              "no descargan nada.</p>"
+            : "") +
           '<button type="button" class="btn btn-action settings-test" ' +
             'data-action="test-last-words">' + icon("speaker") +
             " Probar últimas palabras</button>" +
@@ -3127,7 +3204,8 @@
           lobby.settings.introEnabled === false
             ? "Desactivada" : "Activada") +
         infoRow("Ritmo", config.PACES[lobby.settings.pace].label) +
-        infoRow("Sospechar y acusar",
+        infoRow(lobby.settings.valleVivo
+            ? "Sospechar y acusar" : "Debate",
           lobby.settings.debateSeconds + " segundos") +
         animationsToggle + "</div>";
       footer = '<p class="action-wait">Esperando a que el anfitrión empiece…</p>';
@@ -3254,7 +3332,7 @@
           (clues ? ". " : ", salvo si el sabotaje de hoy es Cerrar mercado: entonces no hay defensa y se vota directo. ") +
           "Al acabar el tiempo se sigue solo.") +
         step("vote", "¿A quién votas?",
-          "Toca una tarjeta y confirma tu voto. Solo hay 20 segundos y después se sigue solo. Si hay empate, se vota otra vez. Con Apagar faroles, nadie ve los votos de los demás hasta el resultado final.") +
+          "Toca una tarjeta y confirma tu voto. El tiempo depende del Ritmo de la sala: 28 segundos en Tranquilo, 20 en Normal y 13 en Rápido; al acabarse se sigue solo. Si hay empate, se vota otra vez, y si vuelve a empatar, nadie cae. Con Apagar faroles, nadie ve los votos de los demás hasta el resultado final.") +
         '<div class="howto-note">' + icon("protector") +
           "<p><strong>El Protector</strong> protege personas, él incluido. " +
           "Máximo 3 protecciones en toda la partida. No protege lugares.</p></div>" +
@@ -3270,32 +3348,34 @@
     } else {
       body =
         step("moon", "Explicación al empezar",
-          "Si está activada en la sala, antes del reparto la voz misteriosa resume cómo se juega en el modo clásico y qué pasará en cada momento. El anfitrión puede saltarla.") +
+          "Si está activada en la sala, antes del reparto la voz misteriosa resume cómo se juega en el modo clásico. El anfitrión puede saltarla.") +
         step("moon", "De noche: ojos cerrados",
-          "Todos cerráis los ojos y el pueblo duerme. La voz despierta por turnos al Protector, los lobos, la Vidente y la Bruja: cada uno usa su poder en silencio y vuelve a dormir. Nadie debe saber tu rol.") +
+          "Todos cerráis los ojos y el pueblo duerme. La voz despierta por turnos a cada rol que haya en la mesa: el Protector (solo en mesas de 8 o más), los lobos, la Vidente y la Bruja (desde 5). Cada uno usa su poder en silencio y vuelve a dormir. Nadie debe saber tu rol.") +
+        step("cupido", "Cupido, solo la primera noche",
+          "Cupido solo entra en mesas de 8 o más. La primera noche despierta antes que nadie y une en secreto a dos enamorados: puede ser uno de ellos. Después juega como un aldeano y ya no despierta más.") +
         step("lobo", "La presa",
-          "Los lobos eligen a su presa entre los vivos. El Protector puede guardarla y la Bruja puede salvarla con su poción de vida, o envenenar a otra persona con la de muerte. Cada poción, una sola vez.") +
+          "Los lobos se ven entre ellos y eligen a su presa entre los vivos. El Protector puede guardarla y la Bruja, al despertar, ve quién es la presa y decide si la salva con su poción de vida o envenena a otra persona con la de muerte. Cada poción, una sola vez.") +
         step("dawn", "Amanecer",
-          "Se dice quién no ha despertado y qué rol tenía. Si nadie ha caído, el pueblo respira.") +
-        step("sospecha", "Debatir y acusar",
-          "Hablad en persona y señalad a quien creáis lobo. El acusado se defenderá antes de que el pueblo vote.") +
+          "Se dice en grande quién no ha despertado y qué rol tenía. Si nadie ha caído, el pueblo respira y todos tocáis «Listo» para seguir. Si el Cazador cae, dispara a un jugador vivo antes del debate.") +
+        step("sospecha", "Debatir",
+          "Hablad en persona el tiempo elegido en la sala. En clásico no hay fase de acusación ni defensa: del debate se pasa directo a votar cuando todos tocáis «Listo».") +
         step("vote", "¿A quién votas?",
-          "Toca una tarjeta y confirma tu voto. Solo hay 20 segundos y después se sigue solo. Si hay empate, se vota otra vez.") +
-        step("ultimas", "Últimas palabras",
-          "Quien caiga tendrá últimas palabras antes de convertirse en fantasma.") +
+          "Toca una tarjeta y confirma tu voto. El tiempo depende del Ritmo de la sala: 28 segundos en Tranquilo, 20 en Normal y 13 en Rápido; al acabarse se sigue solo. Si hay empate, se vota otra vez solo entre los empatados, y si vuelve a empatar, nadie cae. Se dice quién queda eliminado y qué rol tenía; si era el Cazador, dispara antes de que caiga la noche.") +
         step("fantasma", "Si mueres: fantasma",
-          "Sigues en la partida susurrando a los vivos: de día, mientras el pueblo debate, puedes susurrar a una persona viva por ronda, con frases cerradas. No votas y nunca das el listo.") +
+          "En clásico no hay últimas palabras ni poderes al caer. Sigues en la partida susurrando: de día, mientras el pueblo debate, puedes susurrar a una persona viva por ronda, con frases cerradas. De noche esperas en silencio. No votas y nunca das el listo.") +
         '<div class="howto-note">' + icon("protector") +
-          "<p><strong>El Protector</strong> protege personas, él incluido. " +
-          "Máximo 3 protecciones en toda la partida, y nunca a la misma " +
-          "persona dos noches seguidas.</p></div>" +
+          "<p><strong>El Protector</strong> solo entra en mesas de 8 o " +
+          "más. Protege personas, él incluido. Máximo 3 protecciones " +
+          "en toda la partida, y nunca a la misma persona dos noches " +
+          "seguidas.</p></div>" +
         '<div class="howto-note">' + icon("bruja") +
-          "<p><strong>La Bruja</strong> decide al despertar si salva a la " +
-          "presa de los lobos y si usa su veneno. Cada poción, una sola " +
-          "vez.</p></div>";
+          "<p><strong>La Bruja</strong> entra desde 5 jugadores y el " +
+          "<strong>Cazador</strong> desde 6. Mira el reparto según " +
+          "jugadores, abajo: no todos los roles entran siempre.</p></div>";
     }
     return '<div class="modal-backdrop" data-action="close-modal">' +
-      '<div class="modal" role="dialog" aria-label="Cómo jugar">' +
+      '<div class="modal" role="dialog" aria-modal="true" ' +
+      'tabindex="-1" aria-label="Cómo jugar">' +
         "<h2>Cómo jugar</h2>" +
         '<p class="howto-intro">' +
         (valle ? "Modo mapa («No todos duermen»). " : "Modo clásico. ") +
@@ -3333,238 +3413,48 @@
         items.map(function (item) { return "<li>" + item + "</li>"; }).join("") +
         "</ul>";
     }
+    /* Solo las últimas versiones: el histórico largo contaba
+       sistemas que ya no existen y confundía más que ayudaba. */
     return '<div class="modal-backdrop" data-action="close-modal">' +
-      '<div class="modal" role="dialog" aria-label="Novedades">' +
+      '<div class="modal" role="dialog" aria-modal="true" ' +
+      'tabindex="-1" aria-label="Novedades">' +
         "<h2>Novedades</h2>" +
-        version(config.VERSION + " — El valle se ve", [
+        version(config.VERSION + " — Verdad y amanecer", [
+          "Al amanecer, primero las tareas y el sabotaje, y nadie sabe quién ha caído hasta que llega el momento de despertar. Ni en pantalla ni por detrás.",
+          "Tu acción ya no dice «confirmado» hasta que el anfitrión la recibe. Mientras tanto pone «Enviando…», y si no llega, podrás reintentarla.",
+          "Si el anfitrión recarga la página sin querer, al volver podrá reanudar su sala y la partida en pausa, con el mismo código. Los invitados recuperan su asiento solos.",
+          "El Ritmo de la sala también manda al votar: 28 segundos en Tranquilo, 20 en Normal y 13 en Rápido.",
+          "«Cómo jugar» en clásico cuenta lo que pasa de verdad: sin acusación ni defensa, del debate directo a votar, y Cupido en mesas de 8 o más.",
+          "«Probar la voz» avisa de que prepara la narración y de cuánto descarga: unos 8,5 MB, solo en el dispositivo del anfitrión.",
+          "Los bots ya no se juntan siempre en el mismo lugar ni eligen a ciegas: el Protector, la Vidente y la Bruja eligen con más criterio.",
+          "Ya puedes ampliar la pantalla con los dedos en la portada, la sala y las ventanas. Las fases sin reloj dicen a quién se espera, por su nombre."
+        ]) +
+        version("v0.18.2 — El valle se ve", [
           "La portada ya no es una tarjeta tapando el pueblo: el título y los controles viven sobre el valle, con su luna.",
           "En partida han desaparecido los paneles opacos. El tablero, la noche y las acciones se apoyan en la escena, y los estados se leen en texto claro en vez de en píldoras.",
           "En el mapa, cada lugar es ahora un edificio con su silueta: la iglesia con su torre, el molino, la plaza, el pozo y el mercado con su toldo. El elegido se ilumina el tejado."
         ]) +
         version("v0.17.0 — Cada sitio, su juego", [
           "Los 20 minijuegos de lugar ya son únicos: ninguna mecánica se repite en otro sitio con otra apariencia. Cada juego nace de su lugar y se reconoce sin leer el título.",
-          "Plaza: atrapar la luz, ordenar banderines, barrer y colgar farolillos. Pozo: equilibrar el cubo, tapar las fugas, bajar el cubo esquivando piedras y seguir la cuerda.",
-          "Mercado: memoria de monedas, emparejar pesas, la manzana distinta y servir el pedido en la cesta. Iglesia: limpiar la vidriera, tocar la campana, afinar el órgano y proteger la llama del viento.",
-          "Molino: girar la muela, tamizar la harina, cargar el carro con los sacos que caen y llenar el saco justo con paladas.",
           "La dificultad sigue pareja: unos 15-25 segundos jugando normal, fallos que cuestan tiempo sin bloquear y la tarea de fantasma con un objetivo mayor. Dormir y la caza, como siempre.",
           "Confirmar tu movimiento nocturno ya no es mantener la luna: es un botón «Listo» normal, de un toque, como los demás."
         ]) +
-        version("v0.16.0 — Minijuegos nuevos y Cupido", [
-          "Los 20 minijuegos de lugar se rediseñaron con diez formas distintas de jugar.",
-          "Todos cuestan parecido: unos 15-25 segundos jugando normal. Ninguno regalado ni imposible comparado con los demás. Fallar cuesta tiempo, pero no bloquea.",
-          "La tarea de fantasma es la misma mecánica con un objetivo mayor, igual de pareja entre lugares.",
-          "Dormir sigue tranquilo y la caza sigue tensa. Sin puntos: al terminar, «Tarea terminada» y a esperar a los demás, como siempre.",
+        version("v0.16.0 — Cupido", [
           "Nuevo rol: Cupido. En mesas de 8 o más sustituye a un Aldeano y la primera noche une en secreto a dos enamorados. Puedes ser uno de ellos.",
           "Cada enamorado ve en su carta quién es su pareja, sin su rol. Si uno muere, el otro muere de pena.",
           "Si los enamorados son de bandos contrarios, solo ganan si quedan ellos dos solos. Si son del mismo bando, ganan con su bando."
-        ]) +
-        version("v0.15.0 — Faroles apagados, votos ocultos", [
-          "Las últimas palabras escritas suenan por el altavoz del narrador, con voz clara. Puedes probarlas en Opciones antes de empezar.",
-          "Minijuegos más claros: se ve al momento si aciertas o fallas, y los objetivos duran unos 15-25 segundos. La tarea de fantasma sigue siendo difícil, sin hacerse eterna.",
-          "Quien esté maldito no puede acusar ni votar.",
-          "La Vidente ya no puede mirarse a sí misma.",
-          "Apagar faroles también oculta los votos en vivo. Solo se ve el resultado final.",
-          "Si un lobo muerto completa su tarea de fantasma, resta 1 tarea. Los fantasmas del pueblo siguen sumando 1.",
-          "Las tareas ya no pasan del objetivo: nada de 6 de 3. El objetivo tiene en cuenta a los fantasmas."
-        ]) +
-        version("v0.14.0 — Ahora caben 13", [
-          "Ya podéis jugar 13 personas con rol. Si el narrador solo narra, caben 13 jugadores además de él.",
-          "Con 13 hay 3 Lobos, 1 Vidente, 1 Bruja, 1 Cazador, 1 Protector y 6 Aldeanos.",
-          "Los bots también rellenan la sala hasta 13.",
-          "En el mapa, con 13 el pueblo necesita 9 tareas para frenar el sabotaje.",
-          "Las 13 tarjetas caben enteras en cada fase, sin scroll, también en pantallas bajas."
-        ]) +
-        version("v0.13.2 — En clásico, sin pistas", [
-          "En modo clásico, la explicación al empezar ya no promete pistas aunque la opción siga activada para el mapa: al amanecer, a debatir con lo visto y acusar.",
-          "«Pistas e investigación» queda bloqueada en clásico y conserva su valor al volver al modo mapa.",
-          "«Cómo jugar» en clásico tampoco menciona pistas."
-        ]) +
-        version("v0.13.1 — La explicación sigue al modo", [
-          "La explicación al empezar se adapta al modo elegido en la sala: en clásico ya no habla de mapa, lugares, tareas ni sabotajes, solo de lobos escondidos, poderes en silencio y susurros.",
-          "«Cómo jugar» también distingue modo mapa y modo clásico, sin mezclar reglas.",
-          "El texto en pantalla coincide frase a frase con la voz."
-        ]) +
-        version("v0.13.0 — Fantasmas que ayudan", [
-          "Los fantasmas hacen de noche una tarea mucho más difícil que las de los vivos. Si la completan, suma 1 a las tareas del pueblo de esa noche.",
-          "No saben quién es quién: sin roles, sin pistas y sin identidad sellada. Nunca dan el listo ni bloquean la noche.",
-          "De día, cada fantasma puede susurrar a una persona viva por ronda.",
-          "Nueva opción de sala: «Explicación al empezar». La voz misteriosa resume cómo se juega antes del reparto y el anfitrión puede saltarla.",
-          "Sin pistas, el efecto de cada sabotaje también se dice con la voz misteriosa al amanecer."
-        ]) +
-        version("v0.12.0 — Pistas, sí o no", [
-          "Nueva opción de sala: «Pistas e investigación». Activada, todo como hasta ahora.",
-          "Desactivada, no hay pistas, ni investigación, ni autopsia, ni pruebas. Del amanecer se pasa a sospechar y acusar.",
-          "Sin pistas, la identidad sellada se abre sola al amanecer siguiente y la Vidente solo aprende si alguien es lobo o pueblo.",
-          "Sin pistas, Apagar faroles oculta las sospechas de los demás y Cerrar mercado quita la defensa: directo a votar. Campana falsa sigue dejando 10 segundos."
-        ]) +
-        version("v0.11.7 — La campana se carga", [
-          "Los puntos de fantasma ya sirven: cada acierto carga entre todos la campana del más allá. Llena, si la mayoría la toca de día, el pueblo ve una pista verdadera; al sonar se vacía y puede volver a cargarse.",
-          "Al morir de noche ya no sale «Identidad sellada» bajo el nombre: se dice una sola vez, en su tarjeta al revelar."
-        ]) +
-        version("v0.11.6 — Sabotaje y tareas, claros", [
-          "El sabotaje de hoy ya no es una pastilla suelta: es una franja del tablero con su icono, su nombre y lo que hace hoy. Tócala para ver la explicación.",
-          "Al amanecer, las tareas se ven como lunas: las hechas, marcadas; las que faltaron, vacías. Sin barra rara."
-        ]) +
-        version("v0.11.5 — El sabotaje se explica", [
-          "Al amanecer, si el sabotaje se aplica, la voz dice también qué hace hoy: pistas más débiles, sin pistas o muy poco tiempo para acusar. En pantalla, la misma frase.",
-          "«El pueblo no completó sus tareas», dicho tal cual."
-        ]) +
-        version("v0.11.4 — Solo la primera noche", [
-          "«Elegid dónde iréis… ¿o os quedaréis en casa, a salvo?» solo suena la primera noche. Las demás terminan en «…pero no todos»."
-        ]) +
-        version("v0.11.3 — Últimas palabras enteras", [
-          "La pantalla de últimas palabras cabe entera sin scroll: poderes, personas, texto y botones se ven a la vez en ordenador y en móvil.",
-          "Lo mismo en las pantallas hermanas de elegir y confirmar, como el disparo del Cazador.",
-          "Si el sabotaje es Cerrar mercado, ese día no hay pistas ni Ver pistas: directo a sospechar y acusar. La campana del más allá sí puede sonar.",
-          "El susurro del fantasma ya deja elegir a quién: se marca en la rejilla, se puede cambiar y se envía con su botón.",
-          "Al final de la partida se ven todos los jugadores y sus roles sin scroll; las predicciones quedan en una línea, con el detalle plegado."
-        ]) +
-        version("v0.11.2 — En ordenador, todo a la vista", [
-          "En navegador de escritorio, aunque la ventana sea baja, el mapa se encoge y Dormir en casa y Listo se ven enteros.",
-          "Al amanecer, las tareas y el sabotaje ya los dice la voz misteriosa."
-        ]) +
-        version("v0.11.1 — Todo en su sitio", [
-          "Mostrar o guardar una prueba ya no se queda atascado.",
-          "Al amanecer, primero las tareas y el sabotaje. Después, quién no ha despertado.",
-          "Minijuegos más limpios: menos texto y todo centrado.",
-          "Consejo de fantasmas nuevo: una pregunta y tarjetas claras.",
-          "Los lobos ven qué sabotaje elige cada compañero, y cuál sale al final.",
-          "Quien cae puede escribir sus últimas palabras. El narrador las lee en alto."
-        ]) +
-        version("v0.11.0 — Consejo de fantasmas", [
-          "Los muertos ya no juegan a dormir: predicen quién morirá de noche y quién será votado de día.",
-          "Acertar suma puntos con rachas. Al final se ve el fantasma que más sabía.",
-          "Una vez por partida, los muertos pueden tocar entre todos la campana del más allá: el pueblo verá una pista verdadera.",
-          "Ya no eliges tipo de investigación: recibes una pista según dónde estuviste anoche.",
-          "Las pistas señalan una zona o dos nombres, nunca a un lobo seguro. La caza engañosa puede plantar una falsa.",
-          "La autopsia sigue clara: si ayudas, sabrás si era lobo o pueblo.",
-          "Si dos lobos cazan bien a personas distintas, la manada elige quién cae. Las demás presas sobreviven en silencio."
-        ]) +
-        version("v0.10.1 — Sala clara", [
-          "La sala tiene pestañas: Jugadores y Opciones. Empezar siempre se ve.",
-          "Todo dice «dispositivo».",
-          "El sabotaje de hoy se abre en una ventana encima, sin mover la rejilla.",
-          "Los nombres se ven igual de grandes en todas las rejillas.",
-          "El tiempo es un número arriba, sin barra.",
-          "Las tareas de anoche salen una sola vez al amanecer.",
-          "Solo narrador: Ver roles solo sale con la rejilla en pantalla."
-        ]) +
-        version("v0.10.0 — Sin esperas raras", [
-          "Los muertos nunca dan el listo: predicen en secreto quién es lobo y susurran.",
-          "Sospechar y acusar van juntos. El botón Acusar está abajo, junto a No acuso a nadie.",
-          "Al acabar el tiempo de acusar se sigue solo. Votar dura 20 segundos.",
-          "El Protector solo protege personas, él incluido: máximo 3 en la partida.",
-          "Si eres lobo, ves a tus compañeros. Si uno caza bien, muere una presa aunque otro falle.",
-          "Toca el sabotaje de hoy para ver qué hace. La campana falsa deja 10 segundos para acusar.",
-          "Investigar dice qué vas a obtener. Sin prueba se ve «Sin prueba», también si te la guardas.",
-          "Fuera la barra de la muerte y fuera mantener el dedo sobre nada que no hace nada.",
-          "Solo narrador: roles ocultos, con botón para verlos debajo de los nombres."
-        ]) +
-        version("v0.9.0 — Todo más sencillo", [
-          "Sala de espera y opciones, limpias y alineadas.",
-          "Fuera la guía y fuera el último movimiento.",
-          "El día, en tres preguntas: ¿de quién sospechas?, ¿a quién acusas?, ¿a quién votas?",
-          "Las pruebas solo se ven en su ronda.",
-          "Pistas cortas: qué se ve y qué significa.",
-          "Los muertos no eligen dónde ir de noche.",
-          "4 minijuegos en cada lugar. No se repite el de anoche.",
-          "La muerte y la revelación ya no parpadean, y la carta se gira cuando suena su clip.",
-          "Al ganar, anuncio en grande y después Revancha o Volver al lobby."
-        ]) +
-        version("v0.8.5 — El sabotaje se frena esa noche", [
-          "Si casi todo el pueblo completa su tarea esa noche, el sabotaje fracasa.",
-          "Cada noche empieza de cero. El objetivo se ve en el mapa antes de salir.",
-          "Sin puntos en los minijuegos: solo completar la tarea. Dormir o dejarla a medias suma 0.",
-          "Los lobos pueden intentar sabotear cada noche."
-        ]) +
-        version("v0.8.3 — Que dependa de la situación", [
-          "La caza depende de la situación: presa sola, fácil; con testigos o brutal, difícil."
-        ]) +
-        version("v0.8.2 — Elegid dónde iréis", [
-          "Al caer la noche, el narrador pregunta: «Elegid dónde iréis... ¿O... os quedaréis en casa... a salvo?»"
-        ]) +
-        version("v0.8.1 — Tarea terminada", [
-          "Los minijuegos ya no duran toda la noche: al completarlos aparece «Tarea terminada» y, cuando todos estén listos, el juego sigue."
-        ]) +
-        version("v0.8.0 — Sin tiempo muerto", [
-          "Minijuegos nuevos. Sospechar, pruebas y amanecer, más claros.",
-          "Sospechar es claro: marcas a una persona en el debate y se ve cuántos sospechan de cada tarjeta.",
-          "Las pruebas se muestran por turnos, antes del debate y sin tiempo.",
-          "Los lobos no duermen en casa.",
-          "Amanecer sin reloj: solo «Listo». Si alguien no despierta, su nombre sale en grande.",
-          "Si cae el último lobo, no hay últimas palabras: gana el pueblo.",
-          "La tarjeta de muerte ya no parpadea ni se repite.",
-          "Entrada solo con código, como siempre."
-        ]) +
-        version("v0.7.3 — La rejilla encaja", [
-          "La rejilla de jugadores ya encaja entera en pantalla.",
-          "Arrastrar hacia abajo ya no recarga la partida."
-        ]) +
-        version("v0.7.2 — Tu rol, tapado", [
-          "En el reparto tu carta está boca abajo.",
-          "Mantén el dedo sobre ella para ver tu rol.",
-          "Al soltar se tapa otra vez.",
-          "Después, mantén «Tu rol» arriba para verlo."
-        ]) +
-        version("v0.7.1 — Tu rol, una sola vez", [
-          "Tu rol ya no se repite: una sola vez en cada pantalla.",
-          "La banda de arriba queda tapada como «Tu rol»."
-        ]) +
-        version("v0.7.0 — Listo cuando tú digas", [
-          "De día ya no se pasa solo: al acabarse el tiempo, todos tocáis «Listo».",
-          "El acusado habla sin tiempo. Él toca Listo cuando termina.",
-          "Tu rol está tapado: mantenlo pulsado para verlo.",
-          "En el reparto, «listo» son rasguños de lobo sobre tu foto.",
-          "Menú nuevo, simple y bonito.",
-          "Ya no se repite la frase de la noche.",
-          "Fuera vigilar. Cada lugar tiene minijuegos.",
-          "Nadie sabe dónde está quién. Solo el lobo ve quién está en su lugar.",
-          "Sospechar y acusar son pasos distintos y claros.",
-          "Últimas palabras a pantalla completa, con barra de tiempo.",
-          "La Bruja decide antes si salvaría."
-        ]) +
-        version("v0.6.1 — Voz completa", [
-          "Todas las frases suenan con la voz misteriosa."
-        ]) +
-        version("v0.6.0 — No todos duermen", [
-          "De noche eliges: dormir en casa o hacer una tarea en un lugar.",
-          "El lobo solo caza a quien esté en su lugar.",
-          "Si el lobo falla, quedan pistas y el narrador lo dice.",
-          "Consola del anfitrión arreglada: pausa, reanudar y saltar funcionan."
-        ]) +
-        version("v0.5.0 — Secretos en el mapa", [
-          "Mapa secreto, tareas y sabotaje.",
-          "Investigar y presentar pruebas.",
-          "La identidad de quien muere de noche queda sellada.",
-          "Últimas palabras con poder."
-        ]) +
-        version("v0.4.0 — El valle vivo", [
-          "Noche a la vez para todos, con los ojos abiertos.",
-          "El reloj espera a que el narrador termine."
-        ]) +
-        version("v0.3.0 — Para la mesa", [
-          "Sin chat: se habla en persona.",
-          "Narración grabada con voz misteriosa."
-        ]) +
-        version("v0.2.0 — Narración grabada", [
-          "Bienvenida, noches, amaneceres y finales grabados."
-        ]) +
-        version("v0.1.0 — Primer prototipo", [
-          "Salas con código para 4 a 12 jugadores y bots para probar."
         ]) +
         '<button type="button" class="btn btn-primary btn-action" data-action="close-modal">Cerrar</button>' +
       "</div></div>";
   }
 
-  /* Sabotaje de hoy: ventana sobrepuesta. Se cierra tocando
-     fuera o con el botón; la rejilla de debajo no se mueve. */
   function sabotageModal(view) {
     var sab = sabotageMeta(view, view.sabotageToday);
     if (!sab) return "";
     return '<div class="modal-backdrop sabotage-backdrop" ' +
       'data-action="close-sabotage">' +
       '<div class="modal modal-small sabotage-modal" role="dialog" ' +
-      'aria-modal="true" aria-label="Sabotaje de hoy: ' +
+      'aria-modal="true" tabindex="-1" aria-label="Sabotaje de hoy: ' +
       esc(sab.name) + '">' +
       '<p class="sabotage-modal-icon">' + icon(sab.icon, "icon-huge") +
       "</p>" +
@@ -3578,7 +3468,8 @@
 
   function endModal() {
     return '<div class="modal-backdrop" data-action="close-modal">' +
-      '<div class="modal modal-small" role="alertdialog" aria-label="Terminar partida">' +
+      '<div class="modal modal-small" role="alertdialog" aria-modal="true" ' +
+      'tabindex="-1" aria-label="Terminar partida">' +
         "<h2>¿Terminar la partida?</h2>" +
         "<p>Volveréis todos al lobby de esta sala. La partida actual se pierde.</p>" +
         '<div class="btn-row">' +
@@ -3908,6 +3799,20 @@
       var refocus = root.querySelector(focusSel);
       if (refocus) refocus.focus({ preventScroll: true });
     }
+    /* Ventanas modales: el foco entra al abrir y vuelve al
+       botón que la abrió al cerrar. */
+    var openModal = root.querySelector(".modal, .confirm-box");
+    if (openModal && !ui.modalWasOpen) {
+      ui.returnFocusSel = focusSel;
+      openModal.focus({ preventScroll: true });
+    } else if (!openModal && ui.modalWasOpen) {
+      if (ui.returnFocusSel) {
+        var back = root.querySelector(ui.returnFocusSel);
+        if (back) back.focus({ preventScroll: true });
+        ui.returnFocusSel = null;
+      }
+    }
+    ui.modalWasOpen = !!openModal;
     updateTimer();
   }
 
@@ -4039,6 +3944,10 @@
       case "quick-bots": app().quickBots(inputValue("nameInput")); break;
       case "join": app().joinRoom(inputValue("nameInput"), inputValue("codeInput")); break;
       case "resume-room": app().resume(); break;
+      case "resume-host": app().resumeHost(); break;
+      case "discard-host": app().discardHostResume(); break;
+      case "retry-action": app().retryAction(); break;
+      case "dismiss-action": app().dismissPending(); break;
       case "leave": app().leaveRoom(); break;
       case "howto": ui.modal = "howto"; render(); break;
       case "news": ui.modal = "news"; render(); break;
@@ -4452,10 +4361,33 @@
   }
 
   function onKeydown(event) {
-    if (event.key === "Escape" && ui.sabotageInfo) {
-      ui.sabotageInfo = false;
-      render();
-      return;
+    if (event.key === "Escape") {
+      if (ui.sabotageInfo) { ui.sabotageInfo = false; render(); return; }
+      if (ui.modal) { ui.modal = null; render(); return; }
+      if (ui.confirm) { ui.confirm = null; render(); return; }
+    }
+    if (event.key === "Tab" && root) {
+      var modalEl = root.querySelector(".modal, .confirm-box");
+      if (modalEl) {
+        var focusable = Array.prototype.slice.call(
+          modalEl.querySelectorAll(
+            "button:not([disabled]), input, select, textarea, [tabindex]"))
+          .filter(function (el) { return el.tabIndex >= 0; });
+        if (focusable.length) {
+          var first = focusable[0];
+          var last = focusable[focusable.length - 1];
+          if (event.shiftKey &&
+              (document.activeElement === first ||
+               document.activeElement === modalEl)) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey &&
+                     document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      }
     }
     if (event.key === "Enter" && event.target.id === "codeInput") {
       app().joinRoom(inputValue("nameInput"), inputValue("codeInput"));
@@ -4565,7 +4497,12 @@
   }
   function onTouchMove(event) {
     if (event.touches.length !== 1) {
-      event.preventDefault(); /* sin zoom con dos dedos */
+      /* Zoom con dos dedos: permitido en portada, sala y
+         ventanas (accesibilidad). En partida se frena para no
+         descuadrar el tablero ni el minijuego en curso. */
+      var a = A();
+      if (a.screen === "game" && !ui.modal && !ui.sabotageInfo)
+        event.preventDefault();
       return;
     }
     if (touchStartY == null) return;
@@ -4582,7 +4519,11 @@
       event.preventDefault();
   }
   function onTouchEnd() { touchStartY = null; }
-  function onGestureStart(event) { event.preventDefault(); }
+  function onGestureStart(event) {
+    var a = A();
+    if (a.screen === "game" && !ui.modal && !ui.sabotageInfo)
+      event.preventDefault();
+  }
 
   global.Lobo = global.Lobo || {};
   global.Lobo.ui = {

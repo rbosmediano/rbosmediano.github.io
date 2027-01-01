@@ -4255,3 +4255,18 @@ body[data-screen="game"] .death-overlay .death-targets .night-seat-selected {
   body[data-screen="game"] .death-overlay .power-card strong { font-size: 1rem; }
   body[data-screen="game"] .death-overlay .power-card small { font-size: 0.78rem; }
 }
+
+/* v0.19.0: texto secundario legible con el tablero lleno.
+   Suelos de tamaño en las densidades pequeñas: si no cabe, la
+   rejilla baja de densidad o hace su scroll señalado, pero la
+   letra no se vuelve ilegible. */
+.board-grid[data-fit="compact"] .card-meta { font-size: 0.74rem; }
+.board-grid[data-fit="compact"] .card-suspect-line { font-size: 0.72rem; }
+.board-grid[data-fit="compact"] .card-mark-line { font-size: 0.7rem; }
+.board-grid[data-fit="tight"] .card-meta { font-size: 0.72rem; }
+.board-grid[data-fit="tight"] .card-suspect-line { font-size: 0.7rem; }
+.board-grid[data-fit="tight"] .card-mark-line { font-size: 0.68rem; }
+.board-grid[data-fit="mini"] .card-meta { font-size: 0.72rem; }
+.board-grid[data-fit="mini"] .card-suspect-line { font-size: 0.7rem; }
+.board-grid[data-fit="mini"] .card-mark-line { font-size: 0.68rem; }
+.board-grid[data-fit="mini"] .card-badge { font-size: 0.7rem; }
