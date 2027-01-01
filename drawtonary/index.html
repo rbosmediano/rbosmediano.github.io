@@ -95,7 +95,7 @@
             </div>
             <button id="btn-help-home" class="link-btn" type="button">Cómo se juega</button>
           </div>
-          <p class="version">v4.9.0</p>
+          <p class="version">v4.10.0</p>
         </div>
       </div>
     </main>
@@ -262,7 +262,7 @@
                 <li><span class="legend-dot" style="background:#9333ea">I</span>Imitación</li>
                 <li><span class="legend-dot" style="background:#e83e1f">D</span>Dibujo</li>
                 <li><span class="legend-dot legend-star" style="background:#f2b705">M</span>Mímica</li>
-                <li><span class="legend-dot" style="background:#2470d8">M</span>Modulación</li>
+                <li><span class="legend-dot legend-wide" style="background:#2470d8">Mo</span>Modulación</li>
                 <li><span class="legend-dot legend-wide" style="background:#1fa855">S/R</span>Sonido/Rima</li>
               </ul>
               <div class="dice-row">
@@ -322,12 +322,17 @@
 
           </div>
 
-          <!-- Pase final: pasa solo, sin botones para adelantar ni
-               retroceder. Dibujo centrado con marco dorado, palabra
-               en azul y nombre de quien lo dibujó en negro. -->
+          <!-- Pase final: pasa solo a ritmo según cuántos dibujos
+               haya, con controles en cada dispositivo. -->
           <div id="gallery-caption" class="gallery-caption" hidden aria-live="polite">
             <span id="gallery-word" class="gallery-word"></span>
             <span id="gallery-drawer" class="gallery-drawer"></span>
+            <div class="gallery-controls">
+              <button id="btn-gallery-prev" class="btn btn-ghost-dark btn-small" type="button">Anterior</button>
+              <span id="gallery-count" class="gallery-count"></span>
+              <button id="btn-gallery-next" class="btn btn-accent btn-small" type="button">Siguiente</button>
+              <button id="btn-gallery-skip" class="btn btn-ghost-dark btn-small" type="button">Saltar</button>
+            </div>
           </div>
 
           <!-- Teléfono roto: escribir tu frase o qué crees que es
@@ -347,7 +352,9 @@
           <div id="chain-reveal-bar" class="chain-reveal-bar" hidden>
             <div id="chain-reveal-caption" class="chain-reveal-caption" aria-live="polite"></div>
             <div class="chain-reveal-actions">
+              <button id="btn-chain-pause" class="btn btn-ghost btn-small" type="button" hidden>Pausar</button>
               <button id="btn-chain-skip" class="btn btn-ghost btn-small" type="button" hidden>Saltar álbum</button>
+              <button id="btn-chain-finish" class="btn btn-ghost btn-small" type="button" hidden>Al final</button>
               <button id="btn-chain-next" class="btn btn-accent btn-small" type="button" hidden>Siguiente</button>
               <button id="btn-chain-again" class="btn btn-accent btn-small" type="button" hidden>Otra partida</button>
               <button id="btn-chain-lobby" class="btn btn-ghost btn-small" type="button" hidden>Volver a la sala</button>
@@ -403,42 +410,43 @@
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
         <p class="overlay-script" aria-hidden="true">Drawtonary!</p>
         <h2 id="help-title">Cómo se juega</h2>
+        <details class="help-details" open><summary>Modo clásico</summary>
         <ol class="help-list">
           <li><strong>Una persona dibuja.</strong> Elige la palabra: fácil 10 puntos, media 20 o difícil 30. Desde la segunda ronda valen el doble: 20, 40 y 60.</li>
           <li><strong>Los demás lo dicen en voz alta.</strong> No hay chat ni pistas de letras: solo el dibujo.</li>
-          <li>Si alguien acierta, quien dibuja toca <strong>«¡Acertó!»</strong> y elige su nombre. Entre personas, los que adivinan no tienen botón: lo dicen en voz alta. La única excepción es cuando dibuja un bot, como se explica abajo.</li>
+          <li>Si alguien acierta, quien dibuja toca <strong>«¡Acertó!»</strong> y elige su nombre. Tiene 15 segundos para elegir; si no, el reloj sigue. Entre personas, los que adivinan no tienen botón: lo dicen en voz alta. La única excepción es cuando dibuja un bot, como se explica abajo.</li>
           <li>Quien acierta gana <strong>los puntos de la palabra más un bonus de tiempo de 1 a 9</strong>: cuanto antes lo diga, más bonus. Quien dibuja gana solo los puntos de la palabra, así que quien adivina siempre suma más en ese turno y casi nunca hay empate. Si aun así igualan, manda quien más palabras haya adivinado y más rápido.</li>
           <li>Con bots: se les ve intentarlo, porque de vez en cuando sale una <strong>burbuja pequeña por el borde</strong> con su nombre y la palabra que han dicho, como las reacciones. Si un bot lo adivina cuando dibuja una persona, quien dibuja recibe un aviso y lo marca con «¡Acertó!». Y <strong>si dibuja un bot, las personas que adivinan tienen el botón «¡Lo he adivinado!»</strong>: compiten en la misma carrera que los bots y se lleva el turno quien lo diga primero, con los mismos puntos y bonus de tiempo.</li>
           <li>Sala de hasta 13 personas con un código. Quien la crea deja la página abierta.</li>
           <li>El banco tiene <strong>casi mil palabras</strong> y en una partida <strong>no se repite ninguna</strong>: se reparten como un mazo barajado, también en por equipos y en las categorías de 60 segundos.</li>
           <li>Quien no está en su turno puede enviar <strong>reacciones</strong> desde la fila pequeña de abajo: aparecen un momento en la pantalla de los demás, en pequeño y por el borde, sin tapar el dibujo.</li>
-          <li>Al acabar la partida pasan solos <strong>todos los dibujos</strong>, uno a uno con su marco dorado, la palabra y quién los dibujó. Después sale la clasificación.</li>
+          <li>Al acabar la partida pasan <strong>todos los dibujos</strong> con su marco dorado. Puedes adelantar, retroceder o saltar a la clasificación.</li>
           <li>Hay <strong>música mientras juegas</strong> y sonidos para cada acción. La nota musical y el altavoz los silencian por separado.</li>
-        </ol>
-        <h3 class="help-subtitle">Modo por equipos</h3>
+        </ol></details>
+        <details class="help-details"><summary>Modo por equipos</summary>
         <ol class="help-list">
           <li>Hasta <strong>4 equipos</strong>: Rojo, Azul, Verde y Amarillo, con tanta gente como quepa. Quien crea la sala puede <strong>mover a cada persona de equipo</strong> tocando los colores junto a su nombre, o equilibrarlos de golpe.</li>
-          <li>En el turno de un equipo, <strong>una persona dibuja</strong> y su equipo adivina en voz alta. Al acertar, quien dibuja toca <strong>«¡ACERTAMOS!»</strong> y sale otra palabra al instante: la idea es adivinar <strong>tantas como podáis</strong> antes de que acabe el tiempo. Si una palabra no sale, quien dibuja puede tocar <strong>«Pasar palabra»</strong> y saltarla sin penalización, las veces que haga falta mientras quede tiempo. Ambos botones solo le salen a quien dibuja, no a sus compañeros; si dibuja un bot, los toca un compañero.</li>
-          <li>Puntuación como en el modo clásico: <strong>10, 20 o 30 puntos</strong> según la dificultad (el doble desde la segunda ronda) <strong>más un bonus de 1 a 9</strong> por el tiempo que quedaba. Pasar no resta puntos: en el resumen del turno se ven las palabras acertadas, las pasadas y la que quedó sin adivinar.</li>
+          <li>En el turno de un equipo, <strong>una persona dibuja</strong> y su equipo adivina en voz alta. Al acertar, quien dibuja toca <strong>«¡ACERTAMOS!»</strong> y sale otra palabra al instante: la idea es adivinar <strong>tantas como podáis</strong> antes de que acabe el tiempo. Si una palabra no sale, quien dibuja puede tocar <strong>«Pasar palabra»</strong> tras darle unos segundos, sin penalización y las veces que haga falta mientras quede tiempo. Ambos botones solo le salen a quien dibuja, no a sus compañeros; si dibuja un bot, los toca un compañero.</li>
+          <li>Puntuación como en el modo clásico: <strong>10, 20 o 30 puntos</strong> según la dificultad (el doble desde la segunda ronda) <strong>más un bonus de 1 a 9</strong> por lo rápido que salga esa palabra. Pasar no resta puntos: en el resumen del turno se ven las palabras acertadas, las pasadas y la que quedó sin adivinar.</li>
           <li><strong>Todo el mundo ve el dibujo en directo</strong>, también los equipos que esperan, y pueden mandar reacciones mientras tanto. La palabra sigue siendo privada: solo la ve quien dibuja.</li>
           <li>Al acabarse el tiempo se ven los puntos del turno y pasa el siguiente equipo. Al final, resultados de cada equipo y equipo ganador. El <strong>presentador grabado anuncia</strong> los turnos y el fin del tiempo desde el dispositivo del anfitrión, con su propio botón «Voz».</li>
-        </ol>
-        <h3 class="help-subtitle">Modo 60 segundos</h3>
+        </ol></details>
+        <details class="help-details"><summary>Modo 60 segundos</summary>
         <ol class="help-list">
           <li>Se juega <strong>por parejas</strong> avanzando por un <strong>tablero en 3D</strong> de casillas de colores, con su ficha de peón para cada pareja. En vuestro turno tiráis el <strong>dado</strong> y vuestra <strong>ficha salta casilla a casilla</strong> hasta caer en una: hacéis su prueba en <strong>60 segundos</strong>, ni uno más ni uno menos.</li>
           <li>Las cinco categorías de las tarjetas, cada una con su color: <strong>Imitación</strong> (morada: imitar a la persona, personaje o animal con voz y gestos, sin decir su nombre), <strong>Dibujo</strong> (roja: a dibujar en el lienzo), <strong>Mímica</strong> (amarilla: actuar sin hablar ni hacer sonidos), <strong>Modulación</strong> (azul: pronunciar la palabra modulando la voz —grave, aguda, cantando, como un robot— para que tu pareja la reconozca) y <strong>Sonido/Rima</strong> (verde: hacer el sonido con la boca o decir una palabra que rima). Solo quien actúa ve la palabra.</li>
           <li>En las categorías sin dibujo no hay lienzo: la <strong>palabra sale en grande solo en la pantalla de quien actúa</strong>. Su pareja y las demás parejas ven la categoría, el turno y el tiempo, sin la palabra; y cuando toca dibujar, todas las parejas ven el dibujo en directo; la palabra solo la ve quien dibuja.</li>
-          <li>Si tu pareja lo adivina, quien actúa toca <strong>«¡ACERTAMOS!»</strong> —solo le salen los botones a quien actúa, no a su pareja; si actúa un bot, los toca su compañero— y <strong>seguís tirando</strong> y avanzando. Si se acaba el tiempo o quien actúa pasa, el turno pasa a la siguiente pareja. Gana quien llegue a la <strong>meta</strong> y acierte su prueba final. El tablero es <strong>más largo cuantas más parejas</strong> jueguen: 29 casillas con 2 parejas y 6 más por cada pareja extra, hasta 53 con 6.</li>
+          <li>Si tu pareja lo adivina, quien actúa toca <strong>«¡ACERTAMOS!»</strong> —solo le salen los botones a quien actúa, no a su pareja; si actúa un bot, los toca su compañero— y <strong>seguís tirando</strong> y avanzando. Si se acaba el tiempo o quien actúa pasa, el turno pasa a la siguiente pareja. Gana quien llegue a la <strong>meta</strong> y acierte su prueba final. Si una pareja va muy por detrás, suma <strong>+1 de remontada</strong> al dado. El tablero es <strong>más largo cuantas más parejas</strong> jueguen: 29 casillas con 2 parejas y 6 más por cada pareja extra, hasta 53 con 6.</li>
           <li>En este modo el tiempo <strong>no se puede cambiar</strong>: por algo se llama 60 segundos. El tiempo a tu gusto sigue existiendo en el modo clásico y por equipos. El <strong>presentador grabado</strong> anuncia el dado, las casillas y el ganador desde el dispositivo del anfitrión.</li>
-        </ol>
-        <h3 class="help-subtitle">Modo Teléfono roto</h3>
+        </ol></details>
+        <details class="help-details"><summary>Modo Teléfono roto</summary>
         <ol class="help-list">
           <li><strong>Todos a la vez.</strong> Cada persona escribe una frase inicial. Si no se te ocurre ninguna, toca «Frase al azar» y te toca una del banco.</li>
           <li>Tu frase pasa a otra persona, que la <strong>dibuja sin que nadie más la vea</strong>. Luego el dibujo pasa a la siguiente, que <strong>escribe qué cree que es</strong>, y así se alterna escribir y dibujar hasta completar la cadena. Cada quien solo ve el paso que le toca.</li>
           <li>Cada paso tiene su tiempo: menos para escribir, más para dibujar. Cuando termines, toca <strong>«¡Listo!»</strong>; el paso avanza cuando todo el mundo ha terminado o se acaba el tiempo. Si no llegas, tu paso se rellena solo con algo gracioso y la cadena sigue.</li>
-          <li>Al final se revela <strong>cada álbum paso a paso</strong>: frase, dibujo, frase, dibujo, con quién hizo cada paso, para ver cómo se fue deformando. Podéis reaccionar mientras pasa. <strong>Sin puntos ni ganador.</strong></li>
+          <li>Al final se revela <strong>cada álbum paso a paso</strong>: frase, dibujo, frase, dibujo, con quién hizo cada paso. El anfitrión puede pausar, adelantar, saltar un álbum o ir al final. Podéis reaccionar mientras pasa. <strong>Sin puntos ni ganador.</strong></li>
           <li>Con bots también funciona: escriben y dibujan a su manera, y la cadena se deforma igual de bien.</li>
-        </ol>
+        </ol></details>
         <button id="btn-help-close" class="btn btn-accent btn-big" type="button">Entendido</button>
       </div>
     </div>
@@ -460,6 +468,19 @@
         <p id="correct-points" class="muted-dark"></p>
         <div id="correct-list" class="correct-list"></div>
         <button id="btn-correct-cancel" class="btn btn-ghost-dark btn-big" type="button">Todavía no</button>
+      </div>
+    </div>
+
+    <!-- ===== Salir / cerrar la sala ===== -->
+    <div id="leave-modal" class="modal-backdrop" hidden>
+      <div class="modal leave-modal" role="alertdialog" aria-modal="true"
+           aria-labelledby="leave-title" aria-describedby="leave-text">
+        <h2 id="leave-title">¿Salir de la sala?</h2>
+        <p id="leave-text" class="muted-dark"></p>
+        <div class="leave-actions">
+          <button id="btn-leave-cancel" class="btn btn-ghost-dark btn-big" type="button">Quedarme</button>
+          <button id="btn-leave-confirm" class="btn btn-accent btn-big" type="button">Salir</button>
+        </div>
       </div>
     </div>
 

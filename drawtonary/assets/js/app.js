@@ -22,9 +22,9 @@
    compiten en la misma carrera que los bots, con la misma
    puntuación: así en solitario también se juegan los turnos que
    dibujan los bots. Entre personas nada de esto aparece. Al
-   acabar la partida pasan solos todos los
-   dibujos con marco dorado, la palabra en azul y el nombre de
-   quien los dibujó en negro, antes de la clasificación. Cada
+   acabar la partida pasan todos los dibujos con marco dorado,
+   la palabra en azul y el nombre de quien los dibujó en negro,
+   con controles para adelantar o saltar a la clasificación. Cada
    acción suena: empezar la ronda, acertar, sumar puntos, botones,
    herramientas y el pase final, con sonidos sintetizados, y hay
    música de fondo: un tema original de 64 compases (unos dos
@@ -38,9 +38,9 @@
    Verde y Amarillo, de 2 a 4 equipos con tanta gente como quepa):
    uno dibuja, su equipo adivina en voz alta y al tocar
    «¡ACERTAMOS!» sale otra palabra al instante, con la misma
-   puntuación y bonus por tiempo restante que el clásico; quien
-   dibuja también puede tocar «Pasar palabra» cuantas veces
-   quiera mientras quede tiempo, sin penalización, y entonces
+   puntuación y bonus por lo rápido que salga cada palabra; quien
+   dibuja también puede tocar «Pasar palabra» tras darle unos
+   segundos, cuantas veces quiera y sin penalización, y entonces
    se ven los puntos del turno antes de pasar al siguiente
    equipo. Y «60 segundos»: parejas que avanzan por un tablero
    tirando un dado; la casilla manda la prueba (imitación,
@@ -77,6 +77,11 @@
   var MAX_PLAYERS = 13;
   var CHOOSE_SECONDS = 15;
   var REVEAL_SECONDS = 5;
+  var READY_SECONDS = 25;   /* nadie bloquea el arranque del turno */
+  var ROLL_SECONDS = 20;    /* ni la tirada del dado */
+  var PENDING_SECONDS = 15; /* ni la elección de quién acertó */
+  var BOT_SHOUT_GRACE_MS = 10000;
+  var TEAM_PASS_LOCK_MS = 2500;
   var GALLERY_SECONDS = 3.5; /* cada dibujo del pase final */
 
   /* Avatares: se elige avatar, no color. Cada una lleva
@@ -322,7 +327,7 @@
       voice: "categoria-mimica", icon: catIcon("M", "#f2b705", true) },
     modulacion: { label: "Modulación", color: "#2470d8",
       text: "Pronuncia la palabra modulando la voz: grave, aguda, cantando, como un robot o susurrando. Tu pareja tiene que reconocerla.",
-      voice: "categoria-modulacion", icon: catIcon("M", "#2470d8") },
+      voice: "categoria-modulacion", icon: catIcon("Mo", "#2470d8") },
     "sonido-rima": { label: "Sonido/Rima", color: "#1fa855",
       text: "Haz el sonido de la palabra con la boca o di una palabra que rima con ella. Sin decir la palabra.",
       voice: "categoria-sonido-rima", icon: catIcon("S/R", "#1fa855") }
@@ -429,6 +434,7 @@
   var myPrivate = {};     /* palabra / opciones si dibujo yo */
   var deadline = 0;       /* fin de fase en reloj local */
   var correctAttention = false; /* un bot lo ha dicho: toca pulsar ¡Acertó! */
+  var passUnlockAt = 0; /* equipos: cuándo se puede pasar la palabra */
   var passSoundAt = 0; /* yo pulsé pasar: su sonido ya sonó al tocar */
   var correctListSig = "";
   var sfxOn = true;    /* efectos de sonido */
@@ -515,6 +521,7 @@
       botGuess: {}, botDrawTimer: null, botSeq: 0,
       lastBotAttemptAt: 0, /* ritmo de las burbujas de intento */
       wordSeq: 0, lastWordAt: 0, turnWords: [], teamOrder: [],
+      inkPoints: 0, inkStrokes: 0, lastInkAt: 0, inkStrokeIds: {},
       diceValue: 0, challengeSuccess: null, botResolveAt: 0,
       readyAt: 0, reactionAt: {},
       heartbeatTimer: null, tickTimer: null, lastStateSent: 0,
@@ -1055,14 +1062,39 @@
       audioMusicGain.gain.setTargetAtTime(0.0001, now, 0.08);
     }
   }
-  /* La música se agacha un momento bajo las fanfarrias. */
-  function duckMusic() {
+  /* La música se agacha bajo fanfarrias y, sobre todo, durante
+     todo el anuncio del presentador: antes volvía a subir al
+     segundo y tapaba la mayor parte de cada frase. */
+  function duckMusic(holdSeconds) {
     if (!audioCtx || !musicMode || !audioMusicGain) return;
     var now = audioCtx.currentTime;
     var gain = audioMusicGain.gain;
     gain.cancelScheduledValues(now);
-    gain.setTargetAtTime(MUSIC[musicMode].gain * 0.32, now, 0.05);
-    gain.setTargetAtTime(MUSIC[musicMode].gain, now + 0.95, 0.45);
+    gain.setTargetAtTime(MUSIC[musicMode].gain * 0.24, now, 0.05);
+    gain.setTargetAtTime(MUSIC[musicMode].gain,
+      now + Math.max(0.95, holdSeconds || 0), 0.45);
+  }
+  function preloadVoiceForMode() {
+    if (!voiceOn || !voice || role !== "host") return;
+    var mode = host ? host.settings.mode : "classic";
+    var ids = ["voz-activada"];
+    if (mode === "teams") {
+      ["rojo", "azul", "verde", "amarillo"].forEach(function (slug) {
+        ids.push("turno-equipo-" + slug);
+      });
+      ids.push("tiempo-equipos", "tiempo-equipos-grande");
+    } else if (mode === "sixty") {
+      ["rojo", "azul", "verde", "amarillo", "morado", "naranja"]
+        .forEach(function (slug) {
+          ids.push("dado-turno-" + slug, "correcto-" + slug,
+            "otra-vez-" + slug, "meta-" + slug, "ganador-" + slug);
+        });
+      ids.push("casilla-meta", "fallo-pasar", "fallo-tiempo",
+        "dado-1", "dado-2", "dado-3", "dado-4", "dado-5", "dado-6",
+        "categoria-imitacion", "categoria-dibujo", "categoria-mimica",
+        "categoria-modulacion", "categoria-sonido-rima");
+    }
+    voice.preload(ids);
   }
   /* Qué música toca según la pantalla y la fase. */
   function desiredMusicMode() {
@@ -1575,8 +1607,24 @@
       chainOrder: state.chainOrder || [],
       chainReveal: state.chainReveal || null,
       chainFinished: !!state.chainFinished,
-      timeLeft: host.pending ? host.pending.remainingMs / 1000
-        : Math.max(0, (host.phaseEndsAt - Date.now()) / 1000),
+      chainRevealPaused: !!(host.chain && host.chain.paused),
+      diceBoost: !!state.diceBoost,
+      turnInRound: state.turnInRound || 0,
+      turnsInRound: state.turnsInRound || 0,
+      nextDrawerId: state.nextDrawerId || null,
+      passLockMs: host.settings.mode === "teams" &&
+          state.phase === "drawing"
+        ? Math.max(0, TEAM_PASS_LOCK_MS - (Date.now() - host.lastWordAt)) : 0,
+      pendingPickLeftMs: host.pending
+        ? Math.max(0, PENDING_SECONDS * 1000 -
+            (Date.now() - host.pending.since)) : 0,
+      timeLeft: host.pending
+        ? Math.max(0, PENDING_SECONDS -
+            (Date.now() - host.pending.since) / 1000)
+        : host.chain && host.chain.paused &&
+            state.phase === "chainReveal"
+          ? Math.max(0, (host.chain.remainingMs || 0) / 1000)
+          : Math.max(0, (host.phaseEndsAt - Date.now()) / 1000),
       phaseDuration: state.phaseDuration
     };
   }
@@ -1595,8 +1643,20 @@
     state.pendingBase = host.pending ? host.pending.base : 0;
     state.pendingTimeBonus = host.pending ? host.pending.timeBonus : 0;
     state.pendingRemainingMs = host.pending ? host.pending.remainingMs : 0;
-    deadline = host.pending ? Date.now() + host.pending.remainingMs
-      : host.phaseEndsAt;
+    state.chainRevealPaused = !!(host.chain && host.chain.paused);
+    state.passLockMs = host.settings.mode === "teams" &&
+        state.phase === "drawing"
+      ? Math.max(0, TEAM_PASS_LOCK_MS - (Date.now() - host.lastWordAt)) : 0;
+    state.pendingPickLeftMs = host.pending
+      ? Math.max(0, PENDING_SECONDS * 1000 -
+          (Date.now() - host.pending.since)) : 0;
+    passUnlockAt = Date.now() + state.passLockMs;
+    deadline = host.pending
+      ? host.pending.since + PENDING_SECONDS * 1000
+      : host.chain && host.chain.paused &&
+          state.phase === "chainReveal"
+        ? Date.now() + (host.chain.remainingMs || 0)
+        : host.phaseEndsAt;
     render();
     if (transport) {
       host.lastStateSent = Date.now();
@@ -1607,6 +1667,26 @@
     return state.players.filter(function (p) { return p.id === id; })[0] || null;
   }
   function drawer() { return playerById(state.drawerId); }
+  function resetInk() {
+    if (!host) return;
+    host.inkPoints = 0; host.inkStrokes = 0;
+    host.lastInkAt = 0; host.inkStrokeIds = {};
+  }
+  function noteInk(action) {
+    if (role !== "host" || !host || !action) return;
+    if (action.k === "clear") { resetInk(); return; }
+    if (action.k === "f") {
+      host.inkPoints += 90; host.inkStrokes++;
+      host.lastInkAt = Date.now(); return;
+    }
+    if (action.k !== "s") return;
+    host.inkPoints += (action.pts || []).length;
+    if (action.id && !host.inkStrokeIds[action.id]) {
+      host.inkStrokeIds[action.id] = true;
+      host.inkStrokes++;
+    }
+    host.lastInkAt = Date.now();
+  }
 
   function blankState() {
     return { phase: "lobby", mode: "classic", teamCount: 4,
@@ -1623,6 +1703,9 @@
              revealWord: "", revealBase: 0, revealTimeBonus: 0,
              chainStep: 0, chainSteps: 0, chainOrder: [],
              chainReveal: null, chainFinished: false,
+             chainRevealPaused: false, diceBoost: false,
+             turnInRound: 0, turnsInRound: 0, nextDrawerId: null,
+             passLockMs: 0, pendingPickLeftMs: 0,
              phaseDuration: 0, turnId: 0 };
   }
 
@@ -1694,8 +1777,8 @@
      ============================================================ */
   function createRoom(withBots) {
     role = "host";
-    if (voiceOn && voice) voice.preload();
     host = freshHost();
+    preloadVoiceForMode();
     roomCode = net.makeCode();
     state = blankState();
     state.players = [{ id: me.id, name: me.name,
@@ -1946,7 +2029,9 @@
       if (!p.isBot || p.id === state.drawerId) return;
       if (isTeamMode() && p.team !== state.activeTeam) return;
       host.botGuess[p.id] = {
-        nextAt: Date.now() + rand(5000, 11000) - (p.skill || 0.5) * 2500
+        nextAt: Date.now() + (host.settings.mode === "teams"
+          ? rand(4200, 9000)
+          : rand(6000, 12000)) - (p.skill || 0.5) * 2200
       };
     });
   }
@@ -1987,6 +2072,14 @@
       return;
     }
     var d = playerById(host.order[host.turnIdx]);
+    state.turnInRound = host.turnIdx + 1;
+    state.turnsInRound = host.order.length;
+    state.nextDrawerId = null;
+    for (var ni = host.turnIdx + 1; ni < host.order.length; ni++) {
+      var np = playerById(host.order[ni]);
+      if (np && (np.connected || np.isBot)) { state.nextDrawerId = np.id; break; }
+    }
+    resetInk();
     host.turnId++;
     state.drawerId = d.id;
     state.phase = "choosing";
@@ -2037,6 +2130,8 @@
     state.phase = "drawing";
     state.phaseDuration = effectiveDuration();
     host.phaseEndsAt = Date.now() + effectiveDuration() * 1000;
+    host.lastWordAt = Date.now();
+    resetInk();
     /* Sin pistas de letras: ni huecos ni letras que se revelen.
        Quien adivina solo ve el dibujo. */
     state.wordLength = 0;
@@ -2065,10 +2160,10 @@
   /* ============================================================
      MODO POR EQUIPOS
      Un equipo dibuja contra el reloj: palabra tras palabra con
-     «¡ACERTAMOS!» o «Pasar palabra» (sin límite ni penalización
-     mientras quede tiempo). Misma puntuación
+     «¡ACERTAMOS!» o «Pasar palabra» (sin penalización tras darle
+     unos segundos a cada palabra). Misma puntuación
      que el clásico (10/20/30, el doble desde la segunda ronda,
-     más bonus de 1 a 9 por el tiempo que quedaba del turno). Al
+     más bonus de 1 a 9 por lo rápido que salga esa palabra). Al
      acabarse el tiempo, resumen del turno y siguiente equipo.
      ============================================================ */
   function nextTeamTurn() {
@@ -2100,8 +2195,8 @@
     host.turnId++;
     state.drawerId = d.id;
     state.phase = "ready";
-    state.phaseDuration = 0;
-    host.phaseEndsAt = 0;
+    state.phaseDuration = READY_SECONDS;
+    host.phaseEndsAt = Date.now() + READY_SECONDS * 1000;
     host.readyAt = Date.now();
     host.word = "";
     host.pending = null;
@@ -2140,6 +2235,7 @@
     host.lastWordAt = Date.now();
     host.correctShout = null;
     correctAttention = false;
+    resetInk();
     board.reset();
     sendWordToDrawer();
     setupBotGuessers();
@@ -2156,13 +2252,17 @@
     if (status !== "hit" && status !== "pass") return false;
     if (playerId && !canPressTeamButtons(playerId)) return false;
     if (typeof seq === "number" && seq !== host.wordSeq) return false;
-    /* Candado anti doble toque: la palabra recién salida no se
-       puede acertar ni pasar en el primer instante. */
+    /* Candado anti doble toque y anti-pesca: acertar vale casi
+       al instante, pero pasar exige darle unos segundos a la
+       palabra. Sin esto, saltar las difíciles hasta que salga
+       una fácil salía rentable. Pasar sigue sin restar puntos. */
     if (Date.now() - host.lastWordAt < 450) return false;
+    if (status === "pass" &&
+        Date.now() - host.lastWordAt < TEAM_PASS_LOCK_MS) return false;
     var team = state.teams[state.activeTeam];
     var points = 0;
     if (status === "hit") {
-      var score = scoreNow();
+      var score = scoreTeamNow();
       points = score.guesserPoints;
       team.score += points;
       team.hits++;
@@ -2242,8 +2342,9 @@
     host.turnId++;
     state.drawerId = performer.id;
     state.phase = "roll";
-    state.phaseDuration = 0;
-    host.phaseEndsAt = 0;
+    state.phaseDuration = ROLL_SECONDS;
+    host.phaseEndsAt = Date.now() + ROLL_SECONDS * 1000;
+    state.diceBoost = false;
     host.readyAt = Date.now();
     state.dice = 0;
     state.category = null;
@@ -2285,7 +2386,16 @@
   function rollDice(playerId) {
     if (state.phase !== "roll" || host.settings.mode !== "sixty") return;
     if (playerId && !canActForTeam(playerId)) return;
-    state.dice = 1 + Math.floor(Math.random() * 6);
+    var rolled = 1 + Math.floor(Math.random() * 6);
+    var leader = Math.max.apply(null, state.teams.map(function (t) {
+      return t.position || 0;
+    }));
+    /* Remontada: quien va muy por detrás suma 1 al dado. Solo
+       cuando la distancia ya supera una tirada buena, para que
+       la partida no se decida en la primera cadena de aciertos. */
+    state.diceBoost = leader - state.teams[state.activeTeam].position >= 9 &&
+      rolled < 6;
+    state.dice = rolled + (state.diceBoost ? 1 : 0);
     state.phase = "rolling";
     state.phaseDuration = 0.95;
     host.phaseEndsAt = Date.now() + 950;
@@ -2316,8 +2426,8 @@
   }
   function finishMove() {
     state.phase = "ready";
-    state.phaseDuration = 0;
-    host.phaseEndsAt = 0;
+    state.phaseDuration = READY_SECONDS;
+    host.phaseEndsAt = Date.now() + READY_SECONDS * 1000;
     host.readyAt = Date.now();
     broadcastState();
   }
@@ -2334,6 +2444,7 @@
     host.lastWordAt = Date.now();
     host.correctShout = null;
     correctAttention = false;
+    resetInk();
     state.phase = "drawing";
     state.phaseDuration = effectiveDuration();
     host.phaseEndsAt = Date.now() + effectiveDuration() * 1000;
@@ -2345,9 +2456,11 @@
       if (state.category === "dibujo") startBotDrawing(picked.word);
       else {
         /* Un bot actuando: se resuelve solo según su maña. */
-        var span = Math.max(8, effectiveDuration() - 8);
+        var catSpan = { imitacion: [12, 42], mimica: [10, 38],
+          modulacion: [8, 30], "sonido-rima": [9, 34] }[state.category] ||
+          [9, 34];
         host.botResolveAt = Date.now() +
-          rand(9000, Math.min(34000, span * 1000));
+          rand(catSpan[0] * 1000, catSpan[1] * 1000);
       }
     }
     broadcastState();
@@ -2844,6 +2957,8 @@
     chain.revealAlbum = 0;
     chain.revealStep = 0;
     chain.finished = false;
+    chain.paused = false;
+    chain.remainingMs = 0;
     state.phase = "chainReveal";
     showChainRevealItem();
   }
@@ -2870,10 +2985,14 @@
       auto: !!entry.auto
     };
     state.chainFinished = !!chain.finished;
+    /* Ritmo según el total: con 13 álbumes la revelación no
+       puede durar seis minutos. El anfitrión puede pausar,
+       adelantar o saltar al final cuando quiera. */
+    var totalItems = chain.albums.length * chain.steps;
+    var baseSecs = entry.kind === "text" ? 3.2 : 4;
     state.phaseDuration = chain.finished ? 0
-      : chain.albums.length > 8
-      ? entry.kind === "text" ? 2.6 : 3.2
-      : entry.kind === "text" ? 3.2 : 4;
+      : Math.max(1.15, Math.min(baseSecs, 150 / Math.max(1, totalItems) *
+          (entry.kind === "text" ? 0.9 : 1.1)));
     host.phaseEndsAt = chain.finished ? 0
       : Date.now() + state.phaseDuration * 1000;
     host.turnId++;
@@ -2894,10 +3013,34 @@
     }
     render();
   }
+  function toggleChainRevealPause() {
+    var chain = host && host.chain;
+    if (!chain || state.phase !== "chainReveal" || chain.finished) return;
+    if (chain.paused) {
+      chain.paused = false;
+      host.phaseEndsAt = Date.now() + Math.max(400, chain.remainingMs || 0);
+      chain.remainingMs = 0;
+    } else {
+      chain.remainingMs = Math.max(0, host.phaseEndsAt - Date.now());
+      chain.paused = true;
+    }
+    broadcastState();
+  }
+  function finishChainReveal() {
+    var chain = host && host.chain;
+    if (!chain || state.phase !== "chainReveal" || chain.finished) return;
+    chain.paused = false;
+    chain.finished = true;
+    chain.revealAlbum = chain.albums.length - 1;
+    chain.revealStep = chain.steps - 1;
+    showChainRevealItem();
+  }
   function nextChainReveal(skipAlbum) {
     var chain = host && host.chain;
     if (!chain || state.phase !== "chainReveal" || chain.finished)
       return;
+    chain.paused = false;
+    chain.remainingMs = 0;
     if (skipAlbum || chain.revealStep >= chain.steps - 1) {
       chain.revealAlbum++;
       chain.revealStep = 0;
@@ -3007,6 +3150,18 @@
   function scoreNow() {
     return scoreForTimeLeft(Math.max(0, (host.phaseEndsAt - Date.now()) / 1000));
   }
+  /* En equipos el bonus mide esta palabra, no el turno entero:
+     antes la primera palabra llevaba +9 casi siempre y la última
+     +1 aunque se adivinara al instante. */
+  function scoreTeamNow() {
+    var base = state.basePoints || DIFFICULTIES[0].points;
+    var windowSecs = Math.max(14, Math.min(30, effectiveDuration() * 0.45));
+    var elapsed = Math.max(0, (Date.now() - host.lastWordAt) / 1000);
+    var frac = Math.max(0, Math.min(1, 1 - elapsed / windowSecs));
+    var timeBonus = timeBonusForFrac(frac);
+    return { base: base, timeBonus: timeBonus, speed: frac,
+             guesserPoints: base + timeBonus, drawerPoints: base };
+  }
 
   function awardCorrect(guesserId, score) {
     if (host.settings.mode !== "classic") return false;
@@ -3045,7 +3200,7 @@
     host.pending = { points: score.guesserPoints,
                      drawerPoints: score.drawerPoints, base: score.base,
                      timeBonus: score.timeBonus, speed: score.speed,
-                     remainingMs: remainingMs };
+                     remainingMs: remainingMs, since: Date.now() };
     broadcastState();
     return true;
   }
@@ -3158,6 +3313,17 @@
      y lo marca con «¡Acertó!»; si dibuja un bot, el acierto vale
      al momento, igual que el «¡Lo he adivinado!» de una persona:
      gana quien lo diga primero. */
+  function confirmBotShout() {
+    var shout = host.correctShout;
+    if (!shout) return;
+    var bot = playerById(shout.botId);
+    host.correctShout = null;
+    correctAttention = false;
+    if (!bot || state.phase !== "drawing") { broadcastState(); return; }
+    if (host.settings.mode === "teams") teamWordDone("hit", null, null);
+    else if (host.settings.mode === "sixty") sixtyDone(true, null, null);
+    else awardCorrect(bot.id, scoreNow());
+  }
   function botGuessed(bot) {
     var d = drawer();
     if (d && d.isBot) {
@@ -3166,7 +3332,10 @@
       else awardCorrect(bot.id, scoreNow());
       return;
     }
-    host.correctShout = { botId: bot.id, nextRepeatAt: Date.now() + 9000 };
+    var since = host.correctShout && host.correctShout.botId === bot.id
+      ? host.correctShout.since : Date.now();
+    host.correctShout = { botId: bot.id, since: since,
+                          nextRepeatAt: Date.now() + 4500 };
     var button = host.settings.mode === "classic"
       ? "«¡Acertó!»" : "«¡ACERTAMOS!»";
     /* El aviso llega solo a quien puede pulsar el botón: quien
@@ -3214,7 +3383,7 @@
   }
   function maybeBotAttempt(bot, now, elapsed) {
     if (host.settings.mode !== "classic") return;
-    if (elapsed < 5) return; /* el dibujo apenas ha empezado */
+    if (elapsed < 4) return; /* el dibujo apenas ha empezado */
     if (now - host.lastBotAttemptAt < BOT_ATTEMPT_GAP_MS) return;
     var word = pickBotAttemptWord();
     if (!word) return;
@@ -3226,24 +3395,40 @@
 
   function botGuessTick(now) {
     if (state.phase !== "drawing" || host.pending || host.correctShout) return;
-    if (host.settings.mode === "sixty" && state.category !== "dibujo" &&
-        drawer() && !drawer().isBot) {
-      /* En las pruebas sin dibujo los bots de la pareja también
-         pueden pillarlo, un poco más despacio. */
-    }
-    var elapsed = effectiveDuration() - Math.max(0, (host.phaseEndsAt - now) / 1000);
-    var frac = elapsed / effectiveDuration();
+    /* El bot mira lo que hay: edad de ESTA palabra y tinta en el
+       lienzo. Con el lienzo vacío no adivina por reloj, y en
+       equipos una palabra recién salida no hereda el tiempo del
+       turno. En categorías sin dibujo manda el tiempo de prueba. */
+    var wordElapsed = Math.max(0, (now - host.lastWordAt) / 1000);
+    var turnElapsed = effectiveDuration() -
+      Math.max(0, (host.phaseEndsAt - now) / 1000);
+    var elapsed = host.settings.mode === "teams" ? wordElapsed : turnElapsed;
+    var reference = host.settings.mode === "teams"
+      ? Math.max(16, Math.min(32, effectiveDuration() * 0.5))
+      : effectiveDuration();
+    var frac = Math.max(0, Math.min(1, elapsed / reference));
+    var draws = host.settings.mode !== "sixty" ||
+      state.category === "dibujo";
+    var inkFrac = Math.min(1,
+      host.inkPoints / 240 + host.inkStrokes / 20);
+    var inkFactor = !draws ? 1
+      : host.inkPoints < 10 ? 0.04
+      : 0.28 + 0.72 * inkFrac;
     var tierFactor = [1.3, 1, 0.65][state.difficulty || 0];
     state.players.forEach(function (bot) {
       if (!bot.isBot || bot.id === state.drawerId || bot.guessed) return;
       if (state.phase !== "drawing" || host.correctShout) return;
       var bg = host.botGuess[bot.id];
       if (!bg || now < bg.nextAt) return;
-      bg.nextAt = now + rand(6000, 12000) - (bot.skill || 0.5) * 2500;
-      var p = (bot.skill || 0.5) * (0.06 + 0.62 * frac * frac) * tierFactor;
-      if (elapsed < 12) p *= 0.2;
+      bg.nextAt = now + (host.settings.mode === "teams"
+        ? rand(4200, 9000) : rand(6000, 12000)) -
+        (bot.skill || 0.5) * 2200;
+      var p = (bot.skill || 0.5) *
+        (0.05 + 0.62 * frac * frac) * tierFactor * inkFactor;
+      if (elapsed < (host.settings.mode === "teams" ? 4 : 10)) p *= 0.18;
       if (Math.random() < p) botGuessed(bot);
-      else maybeBotAttempt(bot, now, elapsed);
+      else if (!draws || host.inkPoints >= 28)
+        maybeBotAttempt(bot, now, elapsed);
     });
   }
 
@@ -3311,6 +3496,7 @@
   }
   function emitBotChunk(stroke, id, pts) {
     var action = { k: "s", id: id, c: stroke.c, w: stroke.w, pts: pts };
+    noteInk(action);
     board.addAction(action);
     if (transport)
       transport.publishPublic({ t: "draw", from: state.drawerId,
@@ -3333,7 +3519,7 @@
     state.players.forEach(function (p) {
       if (p.isBot || p.id === me.id) return;
       var seen = host.lastSeen[p.id] || 0;
-      if (p.connected && seen && now - seen > 18000) {
+      if (p.connected && seen && now - seen > 12000) {
         p.connected = false;
         changed = true;
         if (state.phase === "lobby") {
@@ -3352,7 +3538,8 @@
       maybeAdvanceChain(now);
     } else if (state.mode === "telefono" &&
                state.phase === "chainReveal") {
-      if (host.chain && !host.chain.finished && now >= host.phaseEndsAt)
+      if (host.chain && !host.chain.finished && !host.chain.paused &&
+          now >= host.phaseEndsAt)
         nextChainReveal(false);
     } else if (state.phase === "ready") {
       /* Si actúa un bot, arranca solo tras la presentación. */
@@ -3362,16 +3549,24 @@
         else if (host.settings.mode === "sixty") startSixtyChallenge(null);
       } else if (rd && !rd.isBot && rd.id !== me.id && !rd.connected) {
         if (!host.drawerGoneSince) host.drawerGoneSince = now;
-        if (now - host.drawerGoneSince > 8000) {
+        if (now - host.drawerGoneSince > 4000) {
           host.drawerGoneSince = 0;
           if (host.settings.mode === "teams") nextTeamTurn();
           else nextSixtyTurn();
         }
-      } else host.drawerGoneSince = 0;
+      } else {
+        host.drawerGoneSince = 0;
+        /* Conectado pero sin pulsar: el turno arranca solo. */
+        if (now >= host.phaseEndsAt) {
+          if (host.settings.mode === "teams") startTeamDrawing(null);
+          else if (host.settings.mode === "sixty") startSixtyChallenge(null);
+        }
+      }
     } else if (state.phase === "roll") {
       var roller = drawer();
       if (roller && roller.isBot && now - host.readyAt > 1500)
         rollDice(null);
+      else if (now >= host.phaseEndsAt) rollDice(null);
     } else if (state.phase === "rolling") {
       if (now >= host.phaseEndsAt) landDice();
     } else if (state.phase === "moving") {
@@ -3387,14 +3582,14 @@
       }
       if (d && !d.isBot && d.id !== me.id && !d.connected) {
         if (!host.drawerGoneSince) host.drawerGoneSince = now;
-        if (now - host.drawerGoneSince > 6000) { nextTurn(); return; }
+        if (now - host.drawerGoneSince > 4000) { nextTurn(); return; }
       } else host.drawerGoneSince = 0;
       if (now >= host.phaseEndsAt) chooseWord(state.drawerId, 0);
     } else if (state.phase === "drawing") {
       var dr = drawer();
       if (dr && !dr.isBot && dr.id !== me.id && !dr.connected) {
         if (!host.drawerGoneSince) host.drawerGoneSince = now;
-        if (now - host.drawerGoneSince > 8000) {
+        if (now - host.drawerGoneSince > 4000) {
           host.drawerGoneSince = 0;
           if (host.settings.mode === "teams") endTeamTurn();
           else if (host.settings.mode === "sixty") sixtyDone(false, null, null);
@@ -3402,7 +3597,25 @@
           return;
         }
       } else host.drawerGoneSince = 0;
-      if (host.pending) return; /* reloj en pausa eligiendo el nombre */
+      if (host.pending) {
+        /* Pausa con límite: si no eliges nombre, el reloj sigue
+           desde donde estaba y el turno no queda congelado. */
+        if (now - host.pending.since >= PENDING_SECONDS * 1000) {
+          var pendingDrawerId = state.drawerId;
+          cancelCorrect(pendingDrawerId);
+          if (pendingDrawerId === me.id)
+            toast("Se acabó el tiempo para elegir: el reloj sigue");
+          else if (transport)
+            transport.sendTo(pendingDrawerId, { t: "correctTimeout" });
+        }
+        return;
+      }
+      if (host.correctShout &&
+          now - host.correctShout.since >= BOT_SHOUT_GRACE_MS) {
+        /* El bot lo dijo y nadie lo marcó: vale igual. */
+        confirmBotShout();
+        return;
+      }
       if (host.correctShout && now >= host.correctShout.nextRepeatAt) {
         var shouter = playerById(host.correctShout.botId);
         if (shouter && shouter.isBot) botGuessed(shouter);
@@ -3413,7 +3626,28 @@
           now >= host.botResolveAt) {
         host.botResolveAt = 0;
         var skill = dr && dr.skill ? dr.skill : 0.55;
-        sixtyDone(Math.random() < 0.25 + skill * 0.55, null, null, "bot");
+        var catFactor = { imitacion: 0.82, mimica: 0.9,
+          modulacion: 1.05, "sonido-rima": 0.96 }[state.category] || 1;
+        sixtyDone(Math.random() <
+          Math.min(0.88, (0.22 + skill * 0.55) * catFactor),
+          null, null, "bot");
+        return;
+      }
+      /* Lienzo en blanco demasiado tiempo: quien dibuja está
+         ausente o bloqueado y el turno no debe quemar el reloj
+         entero de todo el mundo. */
+      var blankLimit = host.settings.mode === "teams" ? 18000
+        : host.settings.mode === "sixty" ? 25000
+        : Math.min(30000, effectiveDuration() * 400);
+      var drawingCategory = host.settings.mode !== "sixty" ||
+        state.category === "dibujo";
+      if (drawingCategory && dr && !dr.isBot && host.inkPoints < 10 &&
+          now - host.lastWordAt > blankLimit) {
+        if (host.settings.mode === "teams")
+          teamWordDone("pass", null, null);
+        else if (host.settings.mode === "sixty")
+          sixtyDone(false, null, null, "pass");
+        else endTurn();
         return;
       }
       botGuessTick(now);
@@ -3489,6 +3723,7 @@
     else if (msg.t === "draw") {
       if (state.phase === "drawing" && state.drawerId === fromId && !host.pending && msg.action &&
           (host.settings.mode !== "sixty" || state.category === "dibujo")) {
+        noteInk(msg.action);
         board.addAction(msg.action);
         if (transport)
           transport.publishPublic({ t: "draw", from: fromId,
@@ -3496,6 +3731,7 @@
       }
     } else if (msg.t === "undo") {
       if (state.phase === "drawing" && state.drawerId === fromId && !host.pending) {
+        host.inkStrokes = Math.max(0, host.inkStrokes - 1);
         board.popLast();
         if (transport) transport.publishPublic({ t: "undo", from: fromId,
           seq: host.wordSeq });
@@ -3503,6 +3739,7 @@
     } else if (msg.t === "clear") {
       if (state.phase === "drawing" && state.drawerId === fromId && !host.pending) {
         var action = { k: "clear" };
+        noteInk(action);
         board.addAction(action);
         if (transport)
           transport.publishPublic({ t: "draw", from: fromId,
@@ -3524,13 +3761,14 @@
     var color = FACES[face].bg;
     var existingId = msg.token ? host.tokens[msg.token] : null;
     var player = existingId ? playerById(existingId) : null;
-
     if (player && player.id !== fromId) {
       /* Mismo jugador, dispositivo o pestaña nueva: hereda su sitio. */
       var oldId = player.id;
       player.id = fromId;
       host.order = host.order.map(function (id) { return id === oldId ? fromId : id; });
       if (state.drawerId === oldId) state.drawerId = fromId;
+      if (state.nextDrawerId === oldId) state.nextDrawerId = fromId;
+      if (state.winnerId === oldId) state.winnerId = fromId;
       if (host.chain) {
         host.chain.order = host.chain.order.map(function (id) {
           return id === oldId ? fromId : id;
@@ -3746,6 +3984,11 @@
         gallery.push(item[0]);
       return;
     }
+    if (msg.t === "correctTimeout") {
+      $("correct-modal").hidden = true;
+      toast("Se acabó el tiempo para elegir: el reloj sigue");
+      return;
+    }
     if (msg.t === "correctRejected") {
       if (state && state.phase === "drawing" && state.awaitingWinner) {
         toast("Esa persona ya no está: elige otra");
@@ -3808,6 +4051,7 @@
     var prevWordSeq = state ? state.wordSeq : null;
     state = next;
     deadline = Date.now() + (next.timeLeft || 0) * 1000;
+    passUnlockAt = Date.now() + (next.passLockMs || 0);
     if (next.turnId !== undefined && next.turnId !== lastTurnId) {
       if (lastTurnId !== -1 &&
           (next.phase === "choosing" || next.phase === "ready" ||
@@ -3878,6 +4122,7 @@
        no sale de tu dispositivo hasta que entregas el paso. */
     if (state && state.mode === "telefono") return;
     if (role === "host") {
+      noteInk(action);
       if (transport)
         transport.publishPublic({ t: "draw", from: me.id, action: action,
           seq: host.wordSeq });
@@ -4046,6 +4291,11 @@
     if (!state || state.phase !== "drawing" ||
         (state.mode !== "teams" && state.mode !== "sixty"))
       return;
+    if (state.mode === "teams" && Date.now() < passUnlockAt) {
+      playSound("error");
+      toast("Dale unos segundos a la palabra antes de pasarla");
+      return;
+    }
     correctAttention = false;
     pressFeedback($("btn-pass"));
     passSoundAt = Date.now();
@@ -4155,7 +4405,21 @@
     else if (transport) transport.sendToHost({ t: "rollDice" });
   }
 
+  function openLeaveConfirm() {
+    if (!role) return;
+    $("leave-title").textContent = role === "host"
+      ? "¿Cerrar la sala?" : "¿Salir de la sala?";
+    $("leave-text").textContent = role === "host"
+      ? "Eres el anfitrión: si sales, la sala se cierra para todo el mundo."
+      : "Saldrás de la partida y tu sitio quedará libre.";
+    $("btn-leave-confirm").textContent = role === "host"
+      ? "Cerrar la sala" : "Salir";
+    $("leave-modal").hidden = false;
+    $("btn-leave-cancel").focus();
+  }
+  function closeLeaveConfirm() { $("leave-modal").hidden = true; }
   function leaveToHome(message) {
+    closeLeaveConfirm();
     if (role === "host" && transport)
       transport.publishPublic({ t: "hostBye" });
     if (role === "guest" && transport)
@@ -4340,8 +4604,10 @@
     }).filter(Boolean);
   }
 
-  /* El pase final pasa solo, dibujo a dibujo: no hay botones ni
-     gestos para adelantar o retroceder. Al terminar, clasificación. */
+  /* El pase final pasa solo, pero a ritmo según cuántos dibujos
+     haya y con controles en cada dispositivo: anterior,
+     siguiente o saltar a la clasificación. Con sala llena ya no
+     son tres minutos sin poder hacer nada. */
   function openGallery() {
     if (!gallery.length || !state || state.phase !== "podium") return;
     galleryOpen = true;
@@ -4366,6 +4632,11 @@
     board.setActions(item.actions);
     $("gallery-word").textContent = item.word;
     $("gallery-drawer").textContent = item.drawerName;
+    $("gallery-count").textContent =
+      (galleryIndex + 1) + " de " + gallery.length;
+    $("btn-gallery-prev").disabled = galleryIndex === 0;
+    $("btn-gallery-next").textContent =
+      galleryIndex >= gallery.length - 1 ? "Clasificación" : "Siguiente";
     $("gallery-caption").hidden = false;
     /* Cada dibujo entra con su saltito y su sonido. */
     [$("canvas-wrap"), $("gallery-caption")].forEach(function (el) {
@@ -4385,7 +4656,20 @@
       if (!galleryOpen) return;
       if (galleryIndex >= gallery.length - 1) closeGallery();
       else { galleryIndex++; showGalleryItem(); }
-    }, GALLERY_SECONDS * 1000);
+    }, gallerySeconds() * 1000);
+  }
+  function gallerySeconds() {
+    if (gallery.length <= 12) return GALLERY_SECONDS;
+    if (gallery.length <= 24) return 2.6;
+    if (gallery.length <= 36) return 2.1;
+    return 1.7;
+  }
+  function stepGallery(delta) {
+    if (!galleryOpen) return;
+    var next = galleryIndex + delta;
+    if (next >= gallery.length) { closeGallery(); return; }
+    galleryIndex = Math.max(0, next);
+    showGalleryItem();
   }
 
   /* ============================================================
@@ -4458,8 +4742,11 @@
             avatarHtml(p) +
             '<span class="seat-name">' + escapeHtml(p.name) + "</span>" + tag + "</li>";
         }).join("");
-        for (var i = players.length; i < MAX_PLAYERS; i++)
-          html += '<li class="seat empty">Sitio libre</li>';
+        if (players.length < MAX_PLAYERS) {
+          var free = MAX_PLAYERS - players.length;
+          html += '<li class="seat empty">Quedan ' + free +
+            (free === 1 ? " sitio libre" : " sitios libres") + "</li>";
+        }
         $("seats").innerHTML = html;
         knownSeatIds = {};
         players.forEach(function (p) { knownSeatIds[p.id] = true; });
@@ -5001,7 +5288,8 @@
       var r = state.chainReveal;
       var sig = r.album + ":" + r.step + ":" + r.authorId + ":" +
         r.ownerId + ":" + r.kind + ":" +
-        (state.chainFinished ? 1 : 0) + ":" + role;
+        (state.chainFinished ? 1 : 0) + ":" +
+        (state.chainRevealPaused ? 1 : 0) + ":" + role;
       if (renderChain.captionSig !== sig) {
         renderChain.captionSig = sig;
         var author = playerById(r.authorId) ||
@@ -5021,6 +5309,10 @@
       var isHost = role === "host";
       $("btn-chain-next").hidden = !isHost || state.chainFinished;
       $("btn-chain-skip").hidden = !isHost || state.chainFinished;
+      $("btn-chain-pause").hidden = !isHost || state.chainFinished;
+      $("btn-chain-pause").textContent = state.chainRevealPaused
+        ? "Seguir" : "Pausar";
+      $("btn-chain-finish").hidden = !isHost || state.chainFinished;
       $("btn-chain-again").hidden = !isHost || !state.chainFinished;
       $("btn-chain-lobby").hidden = !isHost || !state.chainFinished;
       $("chain-reveal-wait").hidden = isHost || !state.chainFinished;
@@ -5264,6 +5556,17 @@
       wordEl.className = "word-display";
       hintEl.textContent = gallery.length ? "Los dibujos de la partida" : "";
     }
+    if (mode === "classic" &&
+        (state.phase === "drawing" || state.phase === "choosing") &&
+        state.turnsInRound) {
+      var nextDrawer = playerById(state.nextDrawerId);
+      var progress = "Turno " + state.turnInRound + " de " +
+        state.turnsInRound +
+        (nextDrawer ? " · después dibuja " + nextDrawer.name : "");
+      hintEl.textContent = hintEl.textContent &&
+          hintEl.textContent.indexOf("Turno de ") !== 0
+        ? hintEl.textContent + " · " + progress : progress;
+    }
     /* La ronda, siempre visible bajo la palabra o el turno, en
        todos los modos y también en móvil: «Ronda 2 de 3» en
        clásico y por equipos, y la vuelta de parejas en 60
@@ -5394,7 +5697,8 @@
               "¡Un " + state.dice + "! Avanzando…";
         } else {
           $("dice-text").textContent = state.dice
-            ? "Casilla " + myPos + " de " + boardLength()
+            ? "Casilla " + myPos + " de " + boardLength() +
+              (state.diceBoost ? " · +1 de remontada" : "")
             : "Casilla " + myPos + " de " + boardLength() +
               " · si acertáis, seguís tirando";
         }
@@ -5548,9 +5852,9 @@
     } else revealSig = "";
 
     var showPodium = state.phase === "podium";
-    /* Al acabar, primero pasan solos todos los dibujos; la
-       clasificación espera detrás y se puede volver a ver el pase
-       desde ella, también sin poder adelantarlo. */
+    /* Al acabar, primero pasan los dibujos; la clasificación
+       espera detrás y se puede volver a ver el pase desde ella,
+       con controles en cada dispositivo. */
     if (showPodium && gallery.length && !galleryShownAtPodium && !galleryOpen) {
       galleryAutoIntro = true;
       openGallery();
@@ -5695,7 +5999,8 @@
        dibujos, que se mira sin nada encima). */
     $("reactions-bar").hidden = galleryOpen || !iCanReact();
     if (!$("correct-modal").hidden) {
-      if (!drawing || !iDraw || teamMode) $("correct-modal").hidden = true;
+      if (!drawing || !iDraw || teamMode || !state.awaitingWinner)
+        $("correct-modal").hidden = true;
       else renderCorrectPicker();
     }
     updateTimer();
@@ -5709,12 +6014,7 @@
   var lastTimerText = "", lastUrgent = null;
   function updateTimer() {
     if (!state || $("screen-game").hidden) return;
-    var waitingPhase = state.phase === "ready" || state.phase === "roll" ||
-      state.phase === "rolling" || state.phase === "moving";
-    var left = state.awaitingWinner
-      ? (state.pendingRemainingMs || 0) / 1000
-      : waitingPhase ? (state.duration || 60)
-      : Math.max(0, (deadline - Date.now()) / 1000);
+    var left = Math.max(0, (deadline - Date.now()) / 1000);
     var timerEl = $("timer");
     var secs = Math.ceil(left);
     var text = state.phase === "podium" || state.chainFinished ? "–"
@@ -5727,14 +6027,22 @@
       (state.phase === "drawing" || state.phase === "choosing" ||
        state.phase === "chainWrite" || state.phase === "chainDraw");
     var total = state.phaseDuration || state.duration || 1;
-    var frac = state.phase === "podium" || state.chainFinished ||
-        waitingPhase ? 1
+    var frac = state.phase === "podium" || state.chainFinished ? 1
       : Math.max(0, Math.min(1, left / total));
     timerEl.style.setProperty("--frac", frac.toFixed(4));
     if (urgent !== lastUrgent) {
       lastUrgent = urgent;
       timerEl.classList.toggle("urgent", urgent);
       refreshMusic(); /* entra o sale la música de tensión */
+    }
+    if (state.mode === "teams" && state.phase === "drawing") {
+      var passBtn = $("btn-pass");
+      var lockLeft = Math.ceil((passUnlockAt - Date.now()) / 1000);
+      var passText = lockLeft > 0
+        ? "Pasar en " + lockLeft + "…" : "Pasar palabra";
+      if (passBtn.textContent !== passText)
+        passBtn.textContent = passText;
+      passBtn.disabled = lockLeft > 0;
     }
     /* Cuenta atrás sonora en los últimos cinco segundos. */
     if (!state.awaitingWinner && secs >= 1 && secs <= 5 &&
@@ -5776,20 +6084,28 @@
       }
     }
   }
-  (function timerLoop() {
-    updateTimer();
-    chainAutoCheck();
+  var lastTimerFrame = 0;
+  (function timerLoop(now) {
+    /* 30 fps bastan para el anillo y la cuenta atrás; el resto
+       del fotograma queda para dibujar. */
+    if (!lastTimerFrame || now - lastTimerFrame >= 33) {
+      lastTimerFrame = now;
+      updateTimer();
+      chainAutoCheck();
+    }
     requestAnimationFrame(timerLoop);
-  })();
+  })(0);
 
   /* ---------- Tamaño del lienzo ---------- */
   /* Cuadro cuadrado: crece hasta tocar el ancho o el alto que le
      deja el escenario, en móvil y en escritorio. */
+  var fittedSide = 0;
   function fitCanvas() {
     var wrap = $("canvas-wrap"), canvas = $("canvas");
     if (!wrap || $("screen-game").hidden) return;
     var side = Math.floor(Math.min(wrap.clientWidth, wrap.clientHeight));
-    if (!side) return;
+    if (!side || side === fittedSide) return;
+    fittedSide = side;
     canvas.style.width = side + "px";
     canvas.style.height = side + "px";
   }
@@ -6013,6 +6329,7 @@
     if (!host.settings.durationTouched && mode !== "sixty")
       host.settings.duration = MODES[mode].duration;
     seatsSig = "";
+    preloadVoiceForMode();
     broadcastState();
   });
   /* Tiempo personalizado, además de 45/70/100. */
@@ -6061,14 +6378,24 @@
     startGame(null);
   });
   $("btn-gallery-open").addEventListener("click", openGallery);
+  $("btn-gallery-prev").addEventListener("click", function () { stepGallery(-1); });
+  $("btn-gallery-next").addEventListener("click", function () { stepGallery(1); });
+  $("btn-gallery-skip").addEventListener("click", closeGallery);
   $("btn-again").addEventListener("click", function () {
     if (role === "host") startGame(null);
   });
   $("btn-to-lobby").addEventListener("click", function () {
     if (role === "host") backToLobby();
   });
-  $("btn-leave-lobby").addEventListener("click", function () { leaveToHome(null); });
-  $("btn-leave-game").addEventListener("click", function () { leaveToHome(null); });
+  $("btn-leave-lobby").addEventListener("click", openLeaveConfirm);
+  $("btn-leave-game").addEventListener("click", openLeaveConfirm);
+  $("btn-leave-cancel").addEventListener("click", closeLeaveConfirm);
+  $("btn-leave-confirm").addEventListener("click", function () {
+    leaveToHome(null);
+  });
+  $("leave-modal").addEventListener("click", function (ev) {
+    if (ev.target === $("leave-modal")) closeLeaveConfirm();
+  });
 
   /* Elegir palabra */
   $("word-choices").addEventListener("click", function (ev) {
@@ -6115,6 +6442,12 @@
   });
   $("btn-chain-skip").addEventListener("click", function () {
     if (role === "host") nextChainReveal(true);
+  });
+  $("btn-chain-pause").addEventListener("click", function () {
+    if (role === "host") toggleChainRevealPause();
+  });
+  $("btn-chain-finish").addEventListener("click", function () {
+    if (role === "host") finishChainReveal();
   });
   $("btn-chain-again").addEventListener("click", function () {
     if (role === "host") startGame(null);
@@ -6252,6 +6585,7 @@
     if (ev.key !== "Escape") return;
     closeFacePicker();
     closeHelp();
+    closeLeaveConfirm();
     cancelCorrectPicker();
   });
 

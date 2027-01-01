@@ -13,11 +13,11 @@
   de acciones para sincronizar el dibujo entre dispositivos.
 - `assets/js/app.js` — motor de partida (el anfitrión manda): se adivina
   en voz alta y solo quien dibuja marca «¡Acertó!» y elige el nombre;
-  sin panel de mensajes: los bots aciertan sin mostrar intentos.
-  Al acabar la partida pasan solos todos los dibujos con marco
+  sin panel de mensajes: los bots muestran intentos en burbujas pequeñas y aciertan según la tinta y la edad de la palabra, no solo por reloj.
+  Al acabar la partida pasan todos los dibujos con marco
   dorado, la palabra en azul y el nombre de quien los dibujó en
-  negro, sin poder adelantarlos ni retrocederlos, antes de la
-  clasificación. En el acierto se ve el desglose de puntos (palabra
+  negro, a ritmo según cuántos haya y con controles para
+  adelantar, retroceder o saltar a la clasificación. En el acierto se ve el desglose de puntos (palabra
   + tiempo) y arriba no se enseña la dificultad ni los puntos.
   Avatar elegible en SVG («Elige tu avatar»). Interfaz y sonidos sintetizados
   para cada acción: empezar ronda, acertar, sumar puntos, botones,
@@ -35,15 +35,16 @@
 Sin módulos ES: scripts clásicos cargados en orden bajo el espacio de nombres
 `window.Drawtonary`, porque el alojamiento no sirve módulos locales.
 
-## Modos (v4.3.0)
+## Modos (v4.10.0)
 
 - **Clásico**: el de siempre, cada uno dibuja por turnos.
 - **Por equipos**: de 2 a 4 equipos (Rojo, Azul, Verde y Amarillo)
   con tanta gente como quepa en la sala (13). Uno dibuja y su equipo
   adivina en voz alta contra el reloj: «¡ACERTAMOS!» suma como en el
   clásico (10/20/30 según dificultad, el doble desde la segunda
-  ronda, más bonus de 1 a 9 por el tiempo que quedaba del turno) y
-  sale otra palabra al instante; «Pasar palabra» sin penalización.
+  ronda, más bonus de 1 a 9 por lo rápido que salga esa palabra) y
+  sale otra palabra al instante; «Pasar palabra» sin penalización
+  tras darle unos segundos, para que pescar fáciles no compense.
   Al acabarse el tiempo se ven los puntos y las palabras del turno
   y pasa el siguiente equipo; al final, resultados por equipo.
 - **60 segundos**: parejas (hasta 6, con Morado y Naranja) que
@@ -62,7 +63,10 @@ Sin módulos ES: scripts clásicos cargados en orden bajo el espacio de nombres
   con su lista de palabras en words.js. La prueba dura 60
   segundos fijos, sin ajuste de tiempo posible en este modo; si
   aciertan siguen tirando y si no, pasa la siguiente pareja.
-  Gana quien llega a la meta y acierta su prueba final.
+  Gana quien llega a la meta y acierta su prueba final. Si una
+  pareja va muy por detrás (9+ casillas), suma +1 de remontada
+  al dado. Modulación se marca «Mo» para no confundirla con la
+  Mímica («M» con estrella).
 - **Teléfono roto** (v4.9.0): todos a la vez. Cada persona
   escribe una frase inicial (o le toca una del banco), el
   siguiente la dibuja, el siguiente escribe qué cree que es el
@@ -77,8 +81,9 @@ Sin módulos ES: scripts clásicos cargados en orden bajo el espacio de nombres
   banco, dibujan lo que saben trazar de la frase que les toca
   y describen los dibujos deformándolos. Al final se revela
   cada álbum paso a paso —frase, dibujo, frase, dibujo— con
-  quién hizo cada paso y reacciones; el anfitrión puede
-  adelantar o saltar álbumes. Sin puntos ni ganador.
+  quién hizo cada paso y reacciones, a ritmo según el total de
+  pasos; el anfitrión puede pausar, adelantar, saltar un álbum
+  o ir al final. Sin puntos ni ganador.
 - Sin scroll en ninguna parte: cada pantalla cabe entera en el
   alto del dispositivo y el contenido se aprieta según el alto.
   Solo desplazan por dentro las zonas que lo necesitan: la
@@ -99,9 +104,23 @@ Sin módulos ES: scripts clásicos cargados en orden bajo el espacio de nombres
   equipos, dado, categorías, fin de tiempo, aciertos, meta y
   ganador), sin nombres ni puntos, que se leen en pantalla. Las
   categorías se anuncian solo con su nombre («¡Mímica!»), sin
-  explicar lo que toca hacer. Nada
-  de voz del dispositivo: si un clip fallara, ese anuncio se salta
-  en silencio. Solo habla el dispositivo del anfitrión, que
-  precarga los clips al crear la sala; los invitados no bajan
-  audio. Tiene su propio botón «Voz», que al activarla reproduce
-  una muestra grabada.
+  explicar lo que toca hacer. Nada de voz del dispositivo: si un
+  clip fallara, ese anuncio se salta en silencio. Solo habla el
+  dispositivo del anfitrión, que precarga solo los clips del modo
+  elegido; la música se agacha durante todo el anuncio. Los
+  invitados no bajan audio. Tiene su propio botón «Voz», que al
+  activarla reproduce una muestra grabada.
+
+## Robustez y ritmo (v4.10.0)
+
+- Nadie bloquea la partida por no pulsar: elegir quién acertó
+  tiene 15 s, empezar un turno por equipos o una prueba 25 s y
+  tirar el dado 20 s; después el juego sigue solo. Si un bot
+  acierta y nadie lo marca en 10 s, el acierto vale igual.
+- Salir pide confirmación; si sale el anfitrión, avisa de que se
+  cierra la sala para todos.
+- La reconexión automática dentro de la misma pestaña conserva
+  el sitio con su token secreto. Nombre y avatar son públicos y
+  nunca se usan como autenticación para reclamar un sitio.
+- Los bots dibujan 133 palabras con receta y adivinan mirando la
+  tinta del lienzo y la edad de cada palabra.

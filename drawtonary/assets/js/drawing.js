@@ -122,28 +122,34 @@
           Math.abs(tb - fill[2]) < 8) return;
       var tol = 48;
       var seen = new Uint8Array(W * H);
-      var stack = [x, y];
-      function matches(px, py) {
-        var idx = (py * W + px) * 4;
-        return Math.abs(data[idx] - tr) <= tol &&
-               Math.abs(data[idx + 1] - tg) <= tol &&
-               Math.abs(data[idx + 2] - tb) <= tol;
+      var stack = [y * W + x];
+      function matchesAt(idx) {
+        var o = idx * 4;
+        return Math.abs(data[o] - tr) <= tol &&
+               Math.abs(data[o + 1] - tg) <= tol &&
+               Math.abs(data[o + 2] - tb) <= tol;
       }
       while (stack.length) {
-        var cy = stack.pop(), cx = stack.pop();
+        var seed = stack.pop();
+        if (seen[seed] || !matchesAt(seed)) continue;
+        var cy = Math.floor(seed / W), cx = seed - cy * W;
+        var row = cy * W;
         var left = cx;
-        while (left > 0 && !seen[cy * W + left - 1] && matches(left - 1, cy)) left--;
+        while (left > 0 && !seen[row + left - 1] &&
+               matchesAt(row + left - 1)) left--;
         var right = cx;
-        while (right < W - 1 && !seen[cy * W + right + 1] && matches(right + 1, cy)) right++;
+        while (right < W - 1 && !seen[row + right + 1] &&
+               matchesAt(row + right + 1)) right++;
         for (var px = left; px <= right; px++) {
-          seen[cy * W + px] = 1;
-          var idx = (cy * W + px) * 4;
+          seen[row + px] = 1;
+          var idx = (row + px) * 4;
           data[idx] = fill[0]; data[idx + 1] = fill[1];
           data[idx + 2] = fill[2]; data[idx + 3] = 255;
-          if (cy > 0 && !seen[(cy - 1) * W + px] && matches(px, cy - 1))
-            stack.push(px, cy - 1);
-          if (cy < H - 1 && !seen[(cy + 1) * W + px] && matches(px, cy + 1))
-            stack.push(px, cy + 1);
+          if (cy > 0 && !seen[row - W + px] && matchesAt(row - W + px))
+            stack.push(row - W + px);
+          if (cy < H - 1 && !seen[row + W + px] &&
+              matchesAt(row + W + px))
+            stack.push(row + W + px);
         }
       }
       ctx.putImageData(img, 0, 0);
@@ -241,7 +247,7 @@
       if (!drawing || drawing.timer) return;
       drawing.timer = setTimeout(function () {
         if (drawing) { drawing.timer = null; flushChunk(false); }
-      }, 40);
+      }, 60);
     }
 
     function acceptPoint(p, time, force) {
@@ -266,8 +272,8 @@
       drawing.prevMid = smoothStep(drawing.c, drawing.baseW,
                                    drawing.prevRaw, drawing.prevMid, point);
       drawing.prevRaw = point;
-      if (drawing.pending.length >= 16 ||
-          Date.now() - drawing.lastFlush > 40)
+      if (drawing.pending.length >= 20 ||
+          Date.now() - drawing.lastFlush > 60)
         flushChunk(false);
       else
         scheduleFlush();

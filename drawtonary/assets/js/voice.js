@@ -89,7 +89,6 @@
   var watchdog = null;
   var gapTimer = null;
   var primeToken = 0;
-  var preloaded = false;
   var preloadCache = {};
   var duckCallback = null;
 
@@ -116,13 +115,13 @@
     return player;
   }
 
-  /* Precarga de los 51 clips para que suenen al instante durante
-     la partida. Solo la pide el anfitrión (desde announce, que ya
-     solo corre en su dispositivo): los invitados no bajan audio. */
-  function preload() {
-    if (preloaded || !supported()) return;
-    preloaded = true;
-    Object.keys(CLIPS).forEach(function (id) {
+  /* Precarga solo de los clips que este modo puede anunciar,
+     para que suenen al instante sin bajar los 51 siempre. Solo
+     la pide el anfitrión: los invitados no bajan audio. */
+  function preload(ids) {
+    if (!supported()) return;
+    (ids && ids.length ? ids : Object.keys(CLIPS)).forEach(function (id) {
+      if (!CLIPS[id] || preloadCache[id]) return;
       try {
         var audio = new global.Audio();
         audio.preload = "auto";
@@ -160,7 +159,7 @@
     primeToken += 1;
     requestPlaybackSession();
     if (duckCallback) {
-      try { duckCallback(); } catch (e) {}
+      try { duckCallback(clip.duration + 0.25); } catch (e) {}
     }
     var settled = false;
     function done() {
@@ -194,7 +193,7 @@
     if (typeof ids === "string") ids = [ids];
     ids = ids.filter(function (id) { return !!CLIPS[id]; });
     if (!ids.length) return;
-    preload();
+    preload(ids);
     if (opts.urgent) cancelCurrent();
     ids.forEach(function (id) {
       /* Sin repetir el mismo anuncio dos veces seguidas. */
