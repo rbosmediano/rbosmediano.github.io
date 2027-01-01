@@ -55,6 +55,109 @@
     "puerta", "ventana", "tejado", "chimenea", "jardín", "huerto"
   ];
 
+  /* Banco ampliado: cientos de palabras más, ya clasificadas por
+     dificultad (fácil 10, media 20, difícil 30), para que el mazo
+     de una partida no llegue a repetirse. Dibujables, de fiesta
+     familiar y sin duplicados ni casi-duplicados con las de arriba. */
+  var MORE_EASY = [
+    "pájaro", "gallo", "burro", "cabra", "pavo", "cisne", "foca", "delfín", "ardilla", "erizo", "topo",
+    "nutria", "castor", "mapache", "cebra", "camello", "toro", "gorila", "medusa", "estrella de mar",
+    "ostra", "almeja", "gusano", "mosca", "mosquito", "mariquita", "escarabajo", "lagarto", "iguana",
+    "pera", "melón", "cereza", "coco", "patata", "cebolla", "ajo", "pimiento", "pepino", "lechuga",
+    "maíz", "champiñón", "yogur", "miel", "zumo", "sopa", "tortilla", "empanada", "burrito", "nachos",
+    "donut", "plato", "vaso", "jarra", "sartén", "olla", "escoba", "cubo", "pala", "martillo",
+    "sierra", "clavo", "cuerda", "linterna", "cable", "altavoz", "micrófono", "radio", "dado", "naipe",
+    "yoyó", "peonza", "canica", "patines", "monopatín", "maleta", "bufanda", "guante", "calcetín",
+    "camiseta", "pantalón", "vestido", "falda", "chaqueta", "abrigo", "pijama", "bañador", "gorra",
+    "collar", "anillo", "pulsera", "ojo", "nariz", "boca", "oreja", "mano", "pie", "dedo", "brazo",
+    "pierna", "pelo", "diente", "lengua", "hueso", "piedra", "ola", "gota", "charco", "hielo", "fuego",
+    "humo", "lluvia", "hierba", "rama", "tronco", "rosa", "margarita", "amapola", "trébol", "palmera",
+    "pino", "bambú", "granja", "parque", "piscina", "puerto", "mercado", "zoo", "cabaña", "iglú",
+    "torre", "túnel", "ambulancia", "taxi", "tranvía", "metro", "canoa", "balsa", "balón", "raqueta",
+    "bate", "portería", "canasta", "medalla", "trofeo", "diana", "flecha", "arco", "hacha", "lanza",
+    "flauta", "arpa", "maracas", "pandereta", "cuaderno", "bolígrafo", "regla", "pizarra", "clip",
+    "sobre", "sello", "paquete", "papel", "sofá", "alfombra", "cortina", "armario", "nevera", "horno",
+    "plancha", "peine", "jabón", "bañera", "ducha", "grifo", "rey", "reina", "bebé", "abuela",
+    "abuelo", "mimo", "hada", "duende", "gigante", "momia", "esqueleto", "calavera", "policía",
+    "médico", "enfermera", "profesor", "granjero", "pescador", "panadero", "cartero", "peluquero",
+    "pintor", "cantante", "caldero", "disfraz", "máscara", "picnic", "acampada", "boda"
+  ];
+  var MORE_MEDIUM = [
+    "rinoceronte", "avestruz", "pelícano", "tucán", "loro", "cuervo", "paloma", "gaviota", "halcón",
+    "armadillo", "perezoso", "lémur", "suricato", "hiena", "leopardo", "guepardo", "alce", "reno",
+    "búfalo", "llama", "jabalí", "tejón", "hurón", "cobaya", "hámster", "pavo real", "cigüeña",
+    "golondrina", "canario", "salamandra", "camaleón", "salmón", "trucha", "atún", "sardina",
+    "pez globo", "pez espada", "mantarraya", "anguila", "piraña", "caballito de mar", "erizo de mar",
+    "coral", "grillo", "cigarra", "mantis", "escorpión", "ciempiés", "libélula", "saltamontes",
+    "chimpancé", "orangután", "aguacate", "berenjena", "calabacín", "coliflor", "brócoli", "espárrago",
+    "ensalada", "gazpacho", "croqueta", "albóndiga", "filete", "chuleta", "salchicha", "jamón",
+    "chorizo", "flan", "buñuelo", "mango", "papaya", "kiwi", "granada", "albaricoque", "frambuesa",
+    "mora", "arándano", "nuez", "almendra", "avellana", "cacahuete", "castaña", "pistacho", "limonada",
+    "batido", "granizado", "horchata", "calamar", "langosta", "gamba", "mejillón", "destornillador",
+    "alicates", "taladro", "carretilla", "regadera", "manguera", "maceta", "semilla", "batidora",
+    "tostadora", "cafetera", "hervidor", "microondas", "exprimidor", "rallador", "colador", "embudo",
+    "delantal", "corbata", "pajarita", "cinturón", "tirantes", "chaleco", "jersey", "camisa", "traje",
+    "kimono", "casco", "botas", "sandalias", "zapatillas", "tacones", "chanclas", "triciclo",
+    "auriculares", "webcam", "impresora", "escáner", "pendrive", "cargador", "dron", "satélite",
+    "antena", "grúa", "excavadora", "caravana", "remolque", "trineo", "carroza", "dirigible",
+    "planeador", "hidroavión", "paracaídas", "ala delta", "platillo volante", "aeropuerto", "estación",
+    "acuario", "invernadero", "molino", "presa", "palacio", "catedral", "mezquita", "templo", "pagoda",
+    "rascacielos", "supermercado", "librería", "papelería", "joyería", "floristería", "peluquería",
+    "lavandería", "taller", "gasolinera", "cárcel", "comisaría", "detective", "ladrón", "juez",
+    "camarero", "pastelero", "carnicero", "bibliotecario", "científico", "explorador", "veterinario",
+    "dentista", "marinero", "piloto", "taxista", "repartidor", "jardinero", "fontanero",
+    "electricista", "carpintero", "albañil", "basurero", "socorrista", "árbitro", "entrenador",
+    "centauro", "cíclope", "fénix", "trol", "elfo", "pegaso", "tritón", "hombre lobo", "golf", "rugby",
+    "béisbol", "voleibol", "balonmano", "hockey", "patinaje", "gimnasia", "escalada", "remo", "buceo",
+    "pesca", "esgrima", "judo", "kárate", "maratón", "saxofón", "acordeón", "xilófono", "tocadiscos",
+    "vinilo", "estantería", "cajón", "lavadora", "aspiradora", "secador", "champú", "inodoro",
+    "lavabo", "radiador", "ventilador", "cepillo del pelo", "papel higiénico", "glaciar", "iceberg",
+    "géiser", "oasis", "duna", "acantilado", "arrecife", "eclipse", "meteorito", "planeta", "tormenta",
+    "granizo", "huracán", "tornado", "incendio", "inundación", "terremoto", "tsunami", "avalancha",
+    "barbacoa", "fogata", "concierto", "festival", "desfile", "examen", "mudanza", "atasco", "siesta",
+    "desayuno", "merienda", "colada", "dinosaurio", "mamut", "orca", "morsa", "narval", "luciérnaga",
+    "polilla", "cavernícola", "gladiador", "faraón", "vikingo", "samurái", "ninja", "vaquero",
+    "mosquetero", "bufón", "hucha", "calendario", "cronómetro", "despertador", "tarjeta de crédito",
+    "panel solar", "globo terráqueo", "reloj de arena", "caña de pescar", "guante de boxeo",
+    "paso de cebra", "coche de policía", "camión de bomberos", "mando de consola", "goma de borrar",
+    "cinta adhesiva", "cinta métrica", "máquina de coser"
+  ];
+  var MORE_HARD = [
+    "ornitorrinco", "ajolote", "pangolín", "capibara", "oso hormiguero", "tapir", "manatí",
+    "león marino", "frailecillo", "albatros", "cóndor", "martín pescador", "abubilla", "tiranosaurio",
+    "triceratops", "pterodáctilo", "fósil", "alcachofa", "remolacha", "rábano", "apio", "puerro",
+    "boniato", "jengibre", "canela", "vainilla", "trufa", "amistad", "amor", "suerte", "miedo",
+    "alegría", "tristeza", "enfado", "sorpresa", "vergüenza", "orgullo", "nostalgia", "aburrimiento",
+    "cansancio", "hambre", "sed", "resfriado", "alergia", "insomnio", "secreto", "mentira", "verdad",
+    "justicia", "libertad", "paz", "guerra", "victoria", "derrota", "empate", "récord", "campeonato",
+    "olimpiadas", "naufragio", "isla desierta", "casa del árbol", "castillo de arena",
+    "batalla de bolas de nieve", "guerra de almohadas", "fiesta sorpresa", "caza del tesoro",
+    "escondite", "rayuela", "tres en raya", "hundir la flota", "ajedrez", "parchís", "bingo",
+    "laberinto", "montaña rusa", "casa encantada", "parque de atracciones", "refugio de montaña",
+    "estación espacial", "ciudad perdida", "pueblo fantasma", "observatorio", "planetario",
+    "ayuntamiento", "oficina de correos", "cajero automático", "aparcamiento", "puente colgante",
+    "máquina de escribir", "cabina telefónica", "contenedor de reciclaje", "aerogenerador",
+    "mariposas en el estómago", "cabeza en las nubes", "llover a cántaros", "romper el hielo",
+    "tener memoria de pez", "dormir como un tronco", "estar en la luna", "ponerse rojo como un tomate",
+    "más lento que una tortuga", "dar en el clavo", "costar un ojo de la cara", "abogado", "cirujano",
+    "farmacéutico", "arqueólogo", "paleontólogo", "inventor", "apicultor", "herrero", "minero",
+    "leñador", "pastor de ovejas", "escultor", "periodista", "átomo", "molécula", "célula", "bacteria",
+    "virus", "gravedad", "electricidad", "energía solar", "reciclaje", "contaminación",
+    "calentamiento global", "aurora boreal", "galaxia", "constelación", "vía láctea", "amanecer",
+    "atardecer", "medianoche", "sequía", "ola de calor", "niebla", "rocío", "escarcha",
+    "erupción volcánica", "orquesta", "coro", "karaoke", "discoteca", "tango", "ballet", "contraseña",
+    "correo electrónico", "mensaje de texto", "red social", "videojuego", "realidad virtual",
+    "oficina", "reunión", "entrevista de trabajo", "currículum", "factura", "contrato", "cheque",
+    "diccionario", "deberes", "recreo", "cerebro", "pulmón", "estómago", "músculo", "barba", "bigote",
+    "ceja", "pestaña", "uña", "colmillo", "cuerno", "ala", "pico", "garra", "pezuña", "trompa",
+    "melena", "caparazón", "tentáculo", "aguijón", "esfinge", "minotauro", "hidra", "kraken", "druida",
+    "bola de cristal", "alfombra voladora", "lámpara mágica", "escoba voladora", "cofre del tesoro",
+    "árbol de navidad", "huevo de pascua", "fuegos artificiales", "confeti", "serpentinas",
+    "graduación", "luna de miel", "primer día de colegio", "perdido en el desierto",
+    "rescate en la montaña", "silencio", "eco", "sombra", "reflejo", "espejismo", "ilusión óptica"
+  ];
+  WORDS = WORDS.concat(MORE_EASY, MORE_MEDIUM, MORE_HARD);
+
   /* ---------- Ayudas para trazar ---------- */
   function pts(list) { return list; }
   function line(x1, y1, x2, y2) { return [[x1, y1], [x2, y2]]; }
@@ -769,6 +872,449 @@
         S(K, line(260, 640, 260, 675), 11), S(K, line(420, 640, 420, 675), 11),
         S(K, line(580, 640, 580, 675), 11), S(K, line(740, 640, 740, 675), 11)
       ];
+    },
+    "ojo": function () {
+      return [
+        S(K, pts([[190, 380], [330, 235], [500, 205], [670, 235], [810, 380],
+                  [670, 525], [500, 555], [330, 525], [190, 380]]), 16),
+        S("#3a86c8", circle(500, 380, 118)),
+        S(K, circle(500, 380, 52)),
+        S("#ffffff", circle(472, 348, 20)),
+        S(K, line(330, 255, 300, 195), 12), S(K, line(500, 222, 500, 155), 12),
+        S(K, line(670, 255, 700, 195), 12)
+      ];
+    },
+    "diente": function () {
+      return [
+        S("#9aa3b2", pts([[330, 190], [430, 150], [500, 185], [570, 150],
+                          [670, 190], [665, 330], [625, 560], [565, 640],
+                          [520, 470], [480, 470], [435, 640], [375, 560],
+                          [335, 330], [330, 190]]), 16),
+        S("#7fc4e8", arc(420, 320, 70, 2.5, 4.2), 13),
+        S(K, circle(455, 300, 13)), S(K, circle(548, 300, 13)),
+        S(K, arc(500, 330, 42, 0.3, Math.PI - 0.3), 11)
+      ];
+    },
+    "hueso": function () {
+      return [
+        S("#d8dde6", pts([[330, 520], [620, 300]]), 74),
+        S("#9aa3b2", circle(285, 480, 72)), S("#9aa3b2", circle(360, 565, 72)),
+        S("#9aa3b2", circle(650, 215, 72)), S("#9aa3b2", circle(720, 300, 72)),
+        S("#ffffff", line(390, 500, 590, 330), 16)
+      ];
+    },
+    "pájaro": function () {
+      return [
+        S("#3a86c8", circle(480, 410, 185, 155)),
+        S("#3a86c8", circle(625, 285, 105)),
+        S("#f4a259", pts([[715, 285], [825, 320], [715, 360], [715, 285]])),
+        S(K, circle(650, 265, 17)),
+        S("#2c6aa8", pts([[380, 360], [540, 330], [560, 470], [420, 520], [380, 360]])),
+        S("#2c6aa8", pts([[320, 470], [185, 560], [330, 585]])),
+        S("#f4a259", line(450, 560, 450, 645), 12),
+        S("#f4a259", line(540, 560, 540, 645), 12),
+        S(K, line(300, 650, 700, 650), 11)
+      ];
+    },
+    "delfín": function () {
+      return [
+        S("#3a86c8", pts([[210, 430], [360, 300], [590, 275], [760, 350],
+                          [845, 410], [760, 445], [600, 500], [390, 515],
+                          [265, 490], [210, 430]]), 17),
+        S("#2c6aa8", pts([[500, 285], [565, 185], [625, 290]])),
+        S("#2c6aa8", pts([[235, 445], [130, 370], [150, 470], [120, 555], [250, 500]])),
+        S("#7fc4e8", pts([[330, 480], [520, 455], [700, 430]]), 13),
+        S(K, circle(720, 375, 15)),
+        S("#7fc4e8", wave(170, 620, 660, 24, 4), 13)
+      ];
+    },
+    "medusa": function () {
+      return [
+        S("#e56b9f", arc(500, 400, 215, Math.PI, Math.PI * 2), 18),
+        S("#e56b9f", pts([[285, 400], [360, 450], [435, 400], [510, 450],
+                          [585, 400], [660, 450], [715, 400]])),
+        S("#f2a7b3", circle(420, 300, 34)), S("#f2a7b3", circle(560, 265, 26)),
+        S(K, circle(450, 365, 14)), S(K, circle(550, 365, 14)),
+        S(K, arc(500, 385, 38, 0.3, Math.PI - 0.3), 11),
+        S("#8e7cc3", pts([[350, 445], [320, 540], [365, 620], [335, 700]]), 14),
+        S("#8e7cc3", pts([[460, 450], [440, 550], [485, 635], [460, 705]]), 14),
+        S("#8e7cc3", pts([[570, 450], [590, 550], [545, 635], [575, 705]]), 14),
+        S("#8e7cc3", pts([[670, 440], [700, 535], [655, 615], [685, 690]]), 14)
+      ];
+    },
+    "donut": function () {
+      return [
+        S("#d9a05b", circle(500, 390, 245)),
+        S("#e56b9f", pts([[275, 350], [330, 225], [500, 160], [675, 230],
+                          [725, 355], [650, 330], [590, 405], [510, 345],
+                          [430, 415], [355, 345], [275, 350]]), 15),
+        S("#d9a05b", circle(500, 390, 78)),
+        S("#3a86c8", line(390, 260, 430, 285), 13),
+        S("#f7d154", line(560, 240, 595, 270), 13),
+        S("#2e8b57", line(640, 330, 675, 310), 13),
+        S("#ffffff", line(345, 360, 380, 340), 13),
+        S("#d63a4e", line(470, 205, 505, 230), 13)
+      ];
+    },
+    "cereza": function () {
+      return [
+        S("#2e8b57", pts([[400, 430], [470, 260], [620, 180]]), 13),
+        S("#2e8b57", pts([[625, 470], [620, 300], [620, 180]]), 13),
+        S("#2e8b57", pts([[620, 180], [745, 120], [770, 220], [665, 250], [620, 180]])),
+        S("#d63a4e", circle(390, 545, 125)),
+        S("#d63a4e", circle(635, 575, 125)),
+        S("#f2a7b3", arc(350, 510, 55, 2.5, 4.2), 13),
+        S("#f2a7b3", arc(595, 540, 55, 2.5, 4.2), 13)
+      ];
+    },
+    "dado": function () {
+      return [
+        S(K, rect(300, 190, 400, 400)),
+        S("#d63a4e", circle(410, 300, 42)), S(K, circle(590, 300, 42)),
+        S(K, circle(500, 390, 42)),
+        S(K, circle(410, 480, 42)), S("#d63a4e", circle(590, 480, 42))
+      ];
+    },
+    "gorra": function () {
+      return [
+        S("#c0392b", arc(470, 430, 235, Math.PI, Math.PI * 2), 18),
+        S("#c0392b", pts([[235, 430], [705, 430], [860, 490], [845, 535],
+                          [235, 500], [235, 430]])),
+        S("#ffffff", pts([[470, 200], [470, 430]]), 12),
+        S("#ffffff", pts([[350, 255], [390, 430]]), 12),
+        S("#ffffff", pts([[590, 255], [550, 430]]), 12),
+        S("#f7d154", circle(470, 192, 26))
+      ];
+    },
+    "maleta": function () {
+      return [
+        S("#3a86c8", rect(260, 260, 480, 360)),
+        S(K, pts([[410, 260], [410, 185], [590, 185], [590, 260]]), 18),
+        S("#f7d154", rect(360, 260, 52, 360)), S("#f7d154", rect(590, 260, 52, 360)),
+        S(K, rect(455, 395, 90, 70)),
+        S(K, circle(350, 655, 30)), S(K, circle(650, 655, 30)),
+        S("#e56b9f", circle(300, 330, 30)), S("#2e8b57", rect(655, 505, 60, 42))
+      ];
+    },
+    "trofeo": function () {
+      return [
+        S("#c9a227", pts([[340, 170], [660, 170], [640, 360], [555, 455],
+                          [445, 455], [360, 360], [340, 170]]), 17),
+        S("#c9a227", arc(320, 280, 82, Math.PI * 0.55, Math.PI * 1.55), 16),
+        S("#c9a227", arc(680, 280, 82, Math.PI * -0.55, Math.PI * 0.45), 16),
+        S("#c9a227", rect(465, 455, 70, 95)),
+        S("#8a5a33", rect(375, 550, 250, 62)),
+        S("#ffffff", pts([[500, 235], [522, 292], [582, 295], [535, 332],
+                          [550, 390], [500, 355], [450, 390], [465, 332],
+                          [418, 295], [478, 292], [500, 235]]), 11)
+      ];
+    },
+    "granja": function () {
+      return [
+        S("#c0392b", rect(320, 350, 360, 300)),
+        S("#8a5a33", pts([[285, 360], [500, 205], [715, 360]]), 20),
+        S("#ffffff", rect(440, 470, 120, 180)),
+        S("#c0392b", line(440, 470, 560, 650), 12),
+        S("#c0392b", line(560, 470, 440, 650), 12),
+        S("#ffffff", rect(455, 330, 90, 80)),
+        S("#9aa3b2", rect(720, 300, 95, 350)),
+        S("#9aa3b2", arc(767, 300, 48, Math.PI, Math.PI * 2), 15),
+        S("#f4a259", circle(180, 185, 58)),
+        S("#2e8b57", line(140, 655, 880, 655), 13)
+      ];
+    },
+    "ambulancia": function () {
+      return [
+        S(K, pts([[170, 540], [170, 300], [560, 300], [560, 540]]), 16),
+        S(K, pts([[560, 540], [560, 380], [680, 380], [790, 470], [800, 540]]), 16),
+        S("#7fc4e8", pts([[600, 410], [665, 410], [735, 465], [600, 465]])),
+        S("#d63a4e", rect(320, 350, 52, 140)), S("#d63a4e", rect(276, 394, 140, 52)),
+        S("#3a86c8", line(170, 500, 800, 500), 18),
+        S("#d63a4e", circle(365, 272, 30)),
+        S(K, circle(300, 555, 58)), S(K, circle(670, 555, 58)),
+        S("#9aa3b2", circle(300, 555, 24)), S("#9aa3b2", circle(670, 555, 24))
+      ];
+    },
+    "momia": function () {
+      return [
+        S("#d8dde6", circle(500, 255, 115, 130)),
+        S("#d8dde6", pts([[405, 370], [595, 370], [625, 665], [375, 665], [405, 370]]), 16),
+        S("#9aa3b2", line(400, 300, 605, 245), 13),
+        S("#9aa3b2", line(395, 220, 600, 300), 13),
+        S("#9aa3b2", line(395, 450, 615, 400), 13),
+        S("#9aa3b2", line(385, 545, 620, 495), 13),
+        S("#9aa3b2", line(380, 635, 625, 590), 13),
+        S(K, circle(462, 262, 17)), S(K, circle(540, 262, 17)),
+        S("#d8dde6", pts([[405, 430], [285, 540]]), 34),
+        S("#d8dde6", pts([[595, 430], [715, 350]]), 34)
+      ];
+    },
+    "esqueleto": function () {
+      return [
+        S(K, circle(500, 235, 118, 132)),
+        S(K, circle(455, 235, 34, 42)), S(K, circle(545, 235, 34, 42)),
+        S(K, pts([[500, 285], [478, 330], [522, 330], [500, 285]])),
+        S(K, line(445, 365, 555, 365), 12),
+        S(K, line(470, 365, 470, 395), 9), S(K, line(500, 365, 500, 395), 9),
+        S(K, line(530, 365, 530, 395), 9),
+        S(K, line(500, 405, 500, 585), 15),
+        S(K, arc(500, 455, 105, 0.25, Math.PI - 0.25), 13),
+        S(K, arc(500, 505, 92, 0.25, Math.PI - 0.25), 13),
+        S(K, arc(500, 550, 78, 0.25, Math.PI - 0.25), 13),
+        S(K, pts([[430, 440], [300, 545]]), 17), S(K, pts([[570, 440], [700, 545]]), 17),
+        S(K, pts([[500, 585], [410, 700]]), 18), S(K, pts([[500, 585], [590, 700]]), 18)
+      ];
+    },
+    "raqueta": function () {
+      var out = [S("#c0392b", circle(500, 320, 205, 245), 18),
+                 S("#8a5a33", pts([[465, 545], [535, 545], [520, 705], [480, 705], [465, 545]]), 15)];
+      var i;
+      for (i = -2; i <= 2; i++) {
+        out.push(S("#9aa3b2", line(500 + i * 72, 105, 500 + i * 72, 535), 7));
+        out.push(S("#9aa3b2", line(320, 320 + i * 82, 680, 320 + i * 82), 7));
+      }
+      out.push(S("#c8e64a", circle(790, 585, 52)),
+               S("#ffffff", arc(790, 585, 52, 2.4, 4.0), 9));
+      return out;
+    },
+    "dinosaurio": function () {
+      return [
+        S("#2e8b57", pts([[235, 545], [330, 400], [560, 355], [700, 300],
+                          [790, 320], [760, 405], [640, 430], [620, 545],
+                          [545, 545], [530, 470], [445, 475], [430, 545],
+                          [350, 545], [335, 480], [235, 545]]), 17),
+        S("#57b87e", pts([[360, 385], [405, 300], [455, 375]])),
+        S("#57b87e", pts([[480, 365], [525, 280], [575, 360]])),
+        S("#57b87e", pts([[600, 355], [650, 275], [690, 350]])),
+        S(K, circle(725, 350, 15)),
+        S(K, pts([[735, 395], [790, 385]]), 10),
+        S("#2e8b57", pts([[610, 440], [680, 500]]), 22),
+        S(K, line(220, 610, 800, 610), 11)
+      ];
+    },
+    "excavadora": function () {
+      return [
+        S("#f4a259", rect(300, 430, 330, 130)),
+        S("#f4a259", rect(345, 300, 170, 135)),
+        S("#7fc4e8", rect(375, 325, 110, 85)),
+        S("#e07b2a", pts([[610, 450], [760, 300]]), 42),
+        S("#e07b2a", pts([[760, 300], [845, 455]]), 36),
+        S(K, pts([[845, 455], [905, 545], [800, 575], [790, 490]]), 15),
+        S(K, rect(255, 560, 430, 78)),
+        S("#9aa3b2", circle(340, 600, 30)), S("#9aa3b2", circle(470, 600, 30)),
+        S("#9aa3b2", circle(600, 600, 30)),
+        S("#8a5a33", pts([[770, 640], [900, 640], [845, 575]]), 14)
+      ];
+    },
+    "platillo volante": function () {
+      return [
+        S("#9aa3b2", circle(500, 430, 330, 105)),
+        S("#7fc4e8", arc(500, 400, 165, Math.PI, Math.PI * 2), 16),
+        S("#2e8b57", circle(500, 320, 52)),
+        S(K, circle(482, 308, 11)), S(K, circle(520, 308, 11)),
+        S("#f7d154", circle(300, 455, 30)), S("#d63a4e", circle(430, 490, 30)),
+        S("#3a86c8", circle(565, 490, 30)), S("#f7d154", circle(700, 455, 30)),
+        S("#f4a259", pts([[430, 530], [500, 650], [570, 530]]), 13),
+        S(K, circle(205, 205, 13)), S(K, circle(805, 175, 15)),
+        S(K, circle(735, 275, 11))
+      ];
+    },
+    "molino": function () {
+      return [
+        S("#d8dde6", pts([[420, 665], [455, 320], [545, 320], [580, 665], [420, 665]]), 16),
+        S("#c0392b", pts([[440, 325], [500, 240], [560, 325]])),
+        S("#8a5a33", rect(465, 530, 70, 135)),
+        S("#7fc4e8", rect(470, 400, 60, 70)),
+        S(K, line(500, 275, 500, 95), 15), S(K, line(500, 275, 500, 455), 15),
+        S(K, line(500, 275, 320, 275), 15), S(K, line(500, 275, 680, 275), 15),
+        S("#f7d154", rect(462, 95, 76, 120)), S("#f7d154", rect(462, 335, 76, 120)),
+        S("#f7d154", rect(320, 237, 120, 76)), S("#f7d154", rect(560, 237, 120, 76)),
+        S(K, circle(500, 275, 24)),
+        S("#2e8b57", line(230, 670, 770, 670), 13)
+      ];
+    },
+    "detective": function () {
+      return [
+        S("#f2c9a0", circle(470, 320, 125)),
+        S("#5b6b82", pts([[330, 300], [360, 175], [580, 175], [610, 300]]), 16),
+        S("#5b6b82", line(285, 305, 655, 305), 24),
+        S(K, circle(425, 330, 15)), S(K, circle(520, 330, 15)),
+        S(K, arc(472, 375, 42, 0.35, Math.PI - 0.7), 11),
+        S("#3a3a5e", pts([[350, 665], [375, 460], [565, 460], [590, 665]]), 16),
+        S("#ffffff", pts([[435, 460], [470, 545], [505, 460]]), 12),
+        S("#c0392b", pts([[470, 490], [450, 590], [470, 625], [490, 590], [470, 490]])),
+        S(K, circle(705, 520, 105)),
+        S("#7fc4e8", circle(705, 520, 82)),
+        S("#8a5a33", line(780, 600, 875, 695), 30)
+      ];
+    },
+    "saxofón": function () {
+      return [
+        S("#c9a227", pts([[430, 165], [520, 300], [520, 545], [610, 620],
+                          [720, 585], [745, 460], [640, 420], [590, 500]]), 30),
+        S("#c9a227", circle(700, 445, 88, 68)),
+        S(K, pts([[430, 165], [360, 120]]), 24),
+        S("#ffffff", circle(520, 340, 22)), S("#ffffff", circle(520, 415, 22)),
+        S("#ffffff", circle(520, 490, 22)),
+        S("#8a5a33", pts([[360, 120], [310, 145]]), 18),
+        S("#f7d154", arc(700, 445, 58, 0, Math.PI * 2), 12)
+      ];
+    },
+    "iceberg": function () {
+      return [
+        S("#7fc4e8", pts([[300, 430], [400, 235], [500, 330], [575, 190],
+                          [700, 430]]), 17),
+        S("#ffffff", pts([[400, 235], [455, 330], [500, 330]]), 12),
+        S("#ffffff", pts([[575, 190], [620, 330], [660, 430]]), 12),
+        S("#3a86c8", pts([[300, 430], [390, 620], [500, 690], [625, 600],
+                          [700, 430]]), 15),
+        S("#2c6aa8", line(455, 455, 500, 625), 11),
+        S("#2c6aa8", line(590, 455, 545, 610), 11),
+        S("#3a86c8", wave(150, 445, 700, 20, 5), 12)
+      ];
+    },
+    "tornado": function () {
+      return [
+        S("#5b6b82", pts([[235, 185], [765, 185], [640, 330], [565, 480],
+                          [520, 665], [480, 665], [450, 480], [375, 330],
+                          [235, 185]]), 16),
+        S("#9aa3b2", arc(500, 255, 205, 0.15, Math.PI - 0.15, 55), 14),
+        S("#9aa3b2", arc(505, 360, 140, 0.15, Math.PI - 0.15, 48), 14),
+        S("#9aa3b2", arc(500, 470, 82, 0.15, Math.PI - 0.15, 40), 13),
+        S("#8a5a33", pts([[250, 600], [330, 565]]), 13),
+        S("#8a5a33", pts([[690, 585], [775, 545]]), 13),
+        S("#2e8b57", pts([[300, 690], [345, 640], [390, 690]]), 12),
+        S(K, line(190, 700, 820, 700), 11)
+      ];
+    },
+    "mamut": function () {
+      return [
+        S("#8a5a33", circle(500, 400, 225, 180)),
+        S("#8a5a33", circle(705, 360, 125, 140)),
+        S("#8a5a33", pts([[790, 420], [815, 575], [760, 640]]), 42),
+        S("#ffffff", arc(735, 480, 105, 0.4, 2.2), 20),
+        S(K, circle(720, 330, 16)),
+        S("#6e4525", pts([[300, 330], [250, 520], [330, 545]]), 15),
+        S("#8a5a33", rect(350, 540, 72, 140)), S("#8a5a33", rect(555, 540, 72, 140)),
+        S("#6e4525", line(330, 300, 300, 560), 11),
+        S("#6e4525", line(450, 260, 435, 555), 11),
+        S("#6e4525", line(575, 275, 575, 545), 11)
+      ];
+    },
+    "ninja": function () {
+      return [
+        S("#22223a", circle(500, 285, 135)),
+        S("#f2c9a0", rect(390, 255, 220, 62)),
+        S(K, circle(455, 286, 15)), S(K, circle(545, 286, 15)),
+        S(K, line(415, 262, 495, 278), 11), S(K, line(585, 262, 505, 278), 11),
+        S("#22223a", pts([[390, 410], [610, 410], [645, 665], [355, 665], [390, 410]]), 16),
+        S("#d63a4e", line(385, 520, 620, 520), 26),
+        S("#22223a", pts([[400, 460], [275, 560]]), 36),
+        S("#22223a", pts([[600, 460], [725, 375]]), 36),
+        S("#9aa3b2", pts([[725, 375], [845, 275]]), 15),
+        S("#8a5a33", line(700, 405, 750, 350), 20),
+        S("#d63a4e", pts([[610, 250], [715, 215]]), 16),
+        S("#d63a4e", pts([[615, 285], [720, 300]]), 16)
+      ];
+    },
+    "reloj de arena": function () {
+      return [
+        S("#8a5a33", rect(330, 140, 340, 42)), S("#8a5a33", rect(330, 598, 340, 42)),
+        S("#7fc4e8", pts([[365, 182], [635, 182], [525, 390], [635, 598],
+                          [365, 598], [475, 390], [365, 182]]), 15),
+        S("#f4a259", pts([[410, 225], [590, 225], [520, 365], [480, 365], [410, 225]])),
+        S("#f4a259", line(500, 390, 500, 545), 9),
+        S("#f4a259", pts([[420, 598], [500, 505], [580, 598], [420, 598]])),
+        S("#8a5a33", line(355, 182, 355, 598), 15),
+        S("#8a5a33", line(645, 182, 645, 598), 15)
+      ];
+    },
+    "laberinto": function () {
+      return [
+        S(K, rect(235, 155, 530, 470)),
+        S(K, pts([[235, 245], [675, 245], [675, 535], [330, 535], [330, 335],
+                  [580, 335], [580, 450], [425, 450]]), 17),
+        S("#d63a4e", circle(500, 390, 30)),
+        S("#2e8b57", pts([[500, 105], [500, 155]]), 15),
+        S("#2e8b57", pts([[500, 625], [500, 680]]), 15),
+        S("#f7d154", circle(500, 92, 24))
+      ];
+    },
+    "montaña rusa": function () {
+      return [
+        S("#c0392b", pts([[130, 560], [260, 300], [390, 560], [500, 380],
+                          [610, 560], [730, 260], [870, 560]]), 17),
+        S(K, line(260, 330, 260, 625), 12), S(K, line(390, 560, 390, 625), 12),
+        S(K, line(610, 560, 610, 625), 12), S(K, line(730, 300, 730, 625), 12),
+        S(K, line(130, 625, 880, 625), 12),
+        S("#3a86c8", rect(205, 245, 115, 58)),
+        S(K, circle(240, 320, 24)), S(K, circle(295, 320, 24)),
+        S("#f2c9a0", circle(240, 218, 27)), S("#f2c9a0", circle(295, 218, 27)),
+        S(K, pts([[240, 245], [205, 185]]), 12), S(K, pts([[295, 245], [335, 190]]), 12),
+        S("#f4a259", circle(855, 165, 52))
+      ];
+    },
+    "castillo de arena": function () {
+      return [
+        S("#d9a05b", rect(360, 360, 280, 290)),
+        S("#d9a05b", rect(250, 440, 110, 210)), S("#d9a05b", rect(640, 440, 110, 210)),
+        S("#b57e3e", pts([[360, 360], [360, 300], [420, 300], [420, 360], [470, 360],
+                          [470, 300], [530, 300], [530, 360], [580, 360], [580, 300],
+                          [640, 300], [640, 360]]), 14),
+        S("#b57e3e", pts([[250, 440], [250, 390], [305, 390], [305, 440]]), 13),
+        S("#b57e3e", pts([[640, 440], [640, 390], [695, 390], [695, 440]]), 13),
+        S("#8a5a33", pts([[450, 650], [450, 525], [500, 480], [550, 525], [550, 650]])),
+        S("#7fc4e8", rect(470, 395, 60, 65)),
+        S(K, line(500, 300, 500, 200), 10),
+        S("#d63a4e", pts([[500, 200], [585, 225], [500, 255]])),
+        S("#3a86c8", pts([[770, 560], [855, 560], [840, 650], [785, 650], [770, 560]])),
+        S("#e56b9f", pts([[180, 650], [250, 560]]), 18)
+      ];
+    },
+    "aerogenerador": function () {
+      return [
+        S("#9aa3b2", pts([[485, 675], [500, 360], [515, 675]]), 16),
+        S("#d8dde6", pts([[500, 350], [470, 130], [530, 130], [500, 350]]), 14),
+        S("#d8dde6", pts([[500, 350], [305, 465], [335, 520], [500, 350]]), 14),
+        S("#d8dde6", pts([[500, 350], [695, 465], [665, 520], [500, 350]]), 14),
+        S(K, circle(500, 350, 34)),
+        S("#2e8b57", pts([[180, 680], [360, 600], [560, 665], [720, 595], [860, 680]]), 15),
+        S("#f4a259", circle(820, 175, 55)),
+        S("#7fc4e8", pts([[150, 230], [260, 230]]), 12),
+        S("#7fc4e8", pts([[185, 285], [300, 285]]), 12)
+      ];
+    },
+    "estación espacial": function () {
+      return [
+        S("#d8dde6", rect(390, 330, 220, 130)),
+        S("#9aa3b2", rect(455, 285, 90, 45)), S("#9aa3b2", rect(455, 460, 90, 45)),
+        S("#3a86c8", rect(150, 300, 190, 85)), S("#3a86c8", rect(150, 405, 190, 85)),
+        S("#3a86c8", rect(660, 300, 190, 85)), S("#3a86c8", rect(660, 405, 190, 85)),
+        S(K, line(340, 395, 390, 395), 16), S(K, line(610, 395, 660, 395), 16),
+        S("#7fc4e8", line(215, 300, 215, 490), 9), S("#7fc4e8", line(280, 300, 280, 490), 9),
+        S("#7fc4e8", line(725, 300, 725, 490), 9), S("#7fc4e8", line(790, 300, 790, 490), 9),
+        S("#f7d154", circle(500, 395, 38)),
+        S(K, line(500, 285, 500, 195), 11), S("#d63a4e", circle(500, 178, 19)),
+        S("#3a86c8", arc(500, 760, 430, Math.PI * 1.15, Math.PI * 1.85), 22),
+        S("#2e8b57", arc(420, 720, 150, Math.PI * 1.2, Math.PI * 1.7), 18),
+        S(K, circle(180, 160, 12)), S(K, circle(830, 140, 14)), S(K, circle(740, 220, 10))
+      ];
+    },
+    "máquina de escribir": function () {
+      var out = [
+        S("#ffffff", rect(375, 105, 250, 235)),
+        S("#9aa3b2", line(420, 175, 580, 175), 10),
+        S("#9aa3b2", line(420, 225, 580, 225), 10),
+        S("#9aa3b2", line(420, 275, 530, 275), 10),
+        S(K, rect(285, 320, 430, 52)),
+        S("#3a3a5e", pts([[250, 560], [300, 372], [700, 372], [750, 560], [250, 560]]), 16),
+        S("#d8dde6", rect(390, 520, 220, 34))
+      ];
+      var r, c;
+      for (r = 0; r < 3; r++)
+        for (c = 0; c < 7; c++)
+          out.push(S("#ffffff", circle(345 + c * 52 + (r % 2) * 18, 415 + r * 42, 17)));
+      return out;
     }
   };
 
@@ -781,7 +1327,7 @@
    "helado tarta coche barco tren avion globo llave taza silla mesa cama " +
    "libro lapiz zapato sombrero gafas reloj corona regalo corazon pan " +
    "queso uva fresa limon vaca cerdo oveja conejo oso leon tigre mono pato " +
-   "rana abeja arana buho isla playa rio lago cueva puerta ventana caja " +
+   "rana abeja araña buho isla playa rio lago cueva puerta ventana caja " +
    "pelota cometa vela espejo toalla cuchara tenedor cuchillo botella faro " +
    "puente iglesia escuela moto ojo pie mano").split(" ").forEach(function (w) {
     EASY[w] = true;
@@ -789,12 +1335,12 @@
   var HARD = {};
   ["hipopotamo","murcielago","cocodrilo","hamburguesa","espaguetis",
    "croissant","bocadillo","palomitas","raton de ordenador",
-   "cepillo de dientes","tienda de campana","globo aerostatico",
-   "helicoptero","submarino","muneco de nieve","copos de nieve",
-   "superheroe","alienigena","astronauta","cumpleanos","halloween",
-   "baloncesto","natacion","senal de stop","escuela de magia",
+   "cepillo de dientes","tienda de campaña","globo aerostatico",
+   "helicoptero","submarino","muñeco de nieve","copos de nieve",
+   "superheroe","alienigena","astronauta","cumpleaños","halloween",
+   "baloncesto","natacion","señal de stop","escuela de magia",
    "laboratorio","experimento","telescopio","microscopio","bateria",
-   "ascensor","sueno","pesadilla","abrazo","beso","sonrisa","lagrima",
+   "ascensor","sueño","pesadilla","abrazo","beso","sonrisa","lagrima",
    "musica","baile","fiesta","viaje","vacaciones","trabajo",
    "varita magica","pocion","chimenea","tobogan","biblioteca","unicornio",
    "bicicleta","castillo","guitarra","mariposa","pinguino","serpiente",
@@ -802,12 +1348,20 @@
     HARD[w] = true;
   });
 
+  var MEDIUM = {};
+  MORE_EASY.forEach(function (w) { EASY[normalize(w)] = true; });
+  MORE_MEDIUM.forEach(function (w) { MEDIUM[normalize(w)] = true; });
+  MORE_HARD.forEach(function (w) { HARD[normalize(w)] = true; });
+
   function difficulty(word) {
     var w = normalize(word);
     if (EASY[w]) return 0;
+    if (MEDIUM[w]) return 1;
     if (HARD[w]) return 2;
+    /* Palabras propias del anfitrión: por longitud. Una frase
+       corta no es difícil solo por llevar espacios. */
     var letters = w.replace(/ /g, "").length;
-    if (w.indexOf(" ") >= 0 || letters >= 11) return 2;
+    if (letters >= 12) return 2;
     if (letters <= 4) return 0;
     return 1;
   }
@@ -815,7 +1369,9 @@
   function normalize(text) {
     return String(text || "")
       .toLowerCase()
-      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/ñ/g, "\uE000")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/\uE000/g, "ñ")
       .replace(/[^a-zñ0-9 ]/g, " ")
       .replace(/\s+/g, " ").trim();
   }
@@ -827,58 +1383,275 @@
      mímica va de acciones que se actúan sin hablar; sonido/rima,
      de cosas cuyo ruido se imita con la boca y palabras que
      riman fácil. */
-  var IMITACION = [
-    "un presentador de televisión", "un comentarista de fútbol",
-    "un locutor de radio", "una abuela contando un cuento",
-    "un bebé llorando", "un niño haciendo un berrinche",
-    "un profesor enfadado", "un anciano con bastón",
-    "una modelo en la pasarela", "un cantante de ópera",
-    "un rapero", "un payaso", "un pirata", "un vampiro",
-    "una bruja", "un robot", "un zombi", "un superhéroe",
-    "un villano de película", "un torero", "un árbitro",
-    "un entrenador dando órdenes", "un vendedor ambulante",
-    "un camarero apurado", "un dentista", "un policía",
-    "un bombero", "un cocinero famoso", "un peluquero",
-    "un fotógrafo de bodas", "un director de orquesta",
-    "un gallo", "un gato", "un perro", "una vaca", "un mono",
-    "un león", "una rana", "un búho", "una serpiente",
-    "un elefante", "un pato", "un burro", "un lobo aullando",
-    "un mosquito", "una abeja", "una gallina", "un caballo"
+  /* Cada categoría va también por dificultad, para que sus
+     pruebas valgan 10, 20 o 30 como las de dibujo. */
+  var IMITACION_EASY = [
+    "un payaso", "un pirata", "una bruja", "un robot", "un zombi", "un superhéroe", "un torero",
+    "un policía", "un bombero", "un gallo", "un gato", "un perro", "una vaca", "un mono", "un león",
+    "una rana", "un búho", "una serpiente", "un elefante", "un pato", "un burro", "un lobo aullando",
+    "un mosquito", "una abeja", "una gallina", "un caballo", "una oveja", "un cerdo", "una cabra",
+    "un pavo", "una paloma", "un cuervo", "un grillo", "una cigarra", "un delfín", "una foca",
+    "un pingüino", "un canguro", "un gorila", "un tigre", "un oso", "un cocodrilo", "un loro",
+    "un médico", "un panadero", "un cartero", "un un cantante de rock", "un cantante de flamenco",
+    "un DJ", "un vaquero", "un vikingo", "un caballero", "una princesa", "un rey dando órdenes",
+    "una reina", "un bufón", "un fantasma", "un alienígena", "un astronauta", "un marinero",
+    "un pescador", "un granjero", "un jardinero", "un boxeador", "un mimo", "un malabarista",
+    "un bebé riendo", "una madre llamando a cenar", "un padre roncando en el sofá", "un niño con hipo",
+    "una persona estornudando", "una persona con la boca llena", "un flamenco a una pata",
+    "un koala dormido", "un panda comiendo bambú", "una ardilla guardando nueces", "un erizo asustado"
   ];
-  var MIMICA = [
-    "cepillarse los dientes", "comer espaguetis", "pescar", "nadar",
-    "esquiar", "montar en bicicleta", "tocar la guitarra",
-    "tocar el piano", "jugar al fútbol", "jugar al tenis",
-    "levantar pesas", "bailar flamenco", "hacer yoga", "dormir",
-    "roncar", "estornudar", "bostezar", "reírse a carcajadas",
-    "llorar", "tener frío", "tener mucho calor", "estar mareado",
+  var IMITACION_MEDIUM = [
+    "un presentador de televisión", "un comentarista de fútbol", "un locutor de radio",
+    "una abuela contando un cuento", "un bebé llorando", "un niño haciendo un berrinche",
+    "un profesor enfadado", "un anciano con bastón", "una modelo en la pasarela",
+    "un cantante de ópera", "un rapero", "un vampiro", "un villano de película", "un árbitro",
+    "un entrenador dando órdenes", "un vendedor ambulante", "un camarero apurado", "un dentista",
+    "un cocinero famoso", "un peluquero", "un fotógrafo de bodas", "un director de orquesta",
+    "un chimpancé", "un hipopótamo bostezando", "una jirafa comiendo hojas", "una tortuga corriendo",
+    "un caracol llegando tarde", "una hormiga cargando una miga", "un cangrejo andando de lado",
+    "un pez fuera del agua", "un tiburón acechando", "una ballena cantando",
+    "un murciélago durmiendo boca abajo", "un avestruz escondiendo la cabeza", "un pelícano pescando",
+    "un perezoso despertándose", "un suricato vigilando", "un castor construyendo",
+    "un mapache lavando comida", "un pulpo tocando la batería", "una araña tejiendo",
+    "un zorro sigiloso", "un ninja sigiloso", "un samurái", "un mago haciendo trucos",
+    "un detective interrogando", "un ladrón sigiloso", "un espía", "un piloto anunciando turbulencias",
+    "una azafata dando instrucciones", "un conductor de autobús", "un taxista", "un capitán de barco",
+    "un pastor llamando a las ovejas", "un fontanero", "un electricista", "un carpintero",
+    "un albañil", "un basurero", "un socorrista", "un veterinario", "un científico loco",
+    "un inventor", "un explorador perdido", "un juez dictando sentencia", "un abogado defendiendo",
+    "un guía turístico", "un recepcionista de hotel", "un mayordomo", "una niñera",
+    "una abuela regañando", "un niño pidiendo un juguete", "un adolescente con el móvil",
+    "un influencer grabando un vídeo", "un gamer enfadado", "un estudiante en un examen",
+    "un profesor de yoga", "un entrenador personal", "un profesor de baile", "un violinista",
+    "un pianista", "un guitarrista", "un batería tocando", "un trompetista",
+    "un cantante de karaoke desafinando", "un trapecista", "un domador de leones", "un equilibrista",
+    "un vendedor de helados", "un músico callejero", "un narrador de cuentos",
+    "un luchador de lucha libre", "una persona probando comida picante",
+    "una persona entrando en agua fría", "una persona con agujetas",
+    "una persona que se queda dormida de pie", "una persona buscando las llaves",
+    "una persona que llega tarde", "una persona hablando por teléfono en el tren",
+    "una persona perdida con un mapa", "una persona dando el parte del tiempo",
+    "una persona anunciando ofertas en un mercado", "una persona subastando un cuadro",
+    "una persona leyendo las noticias", "una persona narrando un documental de naturaleza",
+    "un abuelo contando batallas", "un niño con mucho sueño", "una persona con la barriga rugiendo"
+  ];
+  var IMITACION_HARD = [
+    "un político dando un discurso", "un alcalde inaugurando algo",
+    "una persona en una entrevista de trabajo", "una persona vendiendo algo por teléfono",
+    "una persona narrando un partido de tenis", "una persona comentando una carrera de caballos",
+    "una persona haciendo un anuncio de colonia", "una persona doblando una película de acción",
+    "un adivino", "una pitonisa", "un hipnotizador", "un arqueólogo descubriendo una tumba",
+    "un guardián de zoo alimentando leones", "un apicultor entre abejas",
+    "un director de cine gritando acción", "un comentarista de ajedrez",
+    "un vendedor de coches de segunda mano", "una persona explicando las reglas de un juego de mesa",
+    "una persona dando una clase de cocina por televisión",
+    "un presentador de un concurso de preguntas", "un locutor de un partido de golf",
+    "una persona imitando a un GPS recalculando la ruta",
+    "un despertador humano un lunes por la mañana",
+    "una persona que intenta no reírse en un sitio serio",
+    "un profesor explicando algo que ni él entiende",
+    "una persona negociando el precio en un mercadillo", "un guía de museo contando un secreto",
+    "una persona presentando a su mascota en un concurso",
+    "un entrenador motivando al equipo en el descanso", "una persona haciendo de estatua en una plaza",
+    "una persona contando un chiste que nadie entiende", "un narrador de audiolibro de terror",
+    "un presentador del tiempo en plena tormenta",
+    "una persona enseñando a bailar a un grupo de abuelos",
+    "una persona haciendo malabares con palabras en una subasta benéfica"
+  ];
+  var IMITACION = IMITACION_EASY.concat(IMITACION_MEDIUM, IMITACION_HARD);
+  var MIMICA_EASY = [
+    "cepillarse los dientes", "comer espaguetis", "pescar", "nadar", "esquiar", "montar en bicicleta",
+    "tocar la guitarra", "tocar el piano", "jugar al fútbol", "jugar al tenis", "levantar pesas",
+    "bailar flamenco", "hacer yoga", "dormir", "roncar", "estornudar", "bostezar",
+    "reírse a carcajadas", "llorar", "tener frío", "tener mucho calor", "estar mareado",
     "caminar sobre hielo", "pisar un charco", "cargar una maleta pesada",
-    "abrir un paraguas con viento", "comer un limón", "oler algo asqueroso",
-    "bombero", "cocinero", "médico", "peluquero", "fotógrafo",
-    "director de orquesta", "payaso", "pirata", "robot", "zombi",
-    "fantasma", "mono", "canguro", "pingüino", "gallina", "serpiente",
-    "elefante", "cangrejo", "rana", "caballo", "mariposa", "araña",
-    "superhéroe", "astronauta en la luna", "bebé gateando",
-    "abuelo con bastón", "modelo en una pasarela", "ladrón sigiloso",
-    "hacer una tarta", "pintar una pared", "regar las plantas",
-    "pasear un perro", "volar una cometa", "jugar a los bolos",
-    "saltar a la comba", "hacer malabares", "tirar una caña de pescar"
+    "abrir un paraguas con viento", "comer un limón", "oler algo asqueroso", "bombero", "cocinero",
+    "médico", "peluquero", "fotógrafo", "payaso", "pirata", "robot", "zombi", "fantasma", "mono",
+    "canguro", "pingüino", "gallina", "serpiente", "elefante", "cangrejo", "rana", "caballo",
+    "mariposa", "araña", "superhéroe", "astronauta en la luna", "bebé gateando", "abuelo con bastón",
+    "modelo en una pasarela", "ladrón sigiloso", "hacer una tarta", "pintar una pared",
+    "regar las plantas", "pasear un perro", "volar una cometa", "jugar a los bolos",
+    "saltar a la comba", "hacer malabares", "tirar una caña de pescar", "lavarse las manos",
+    "lavarse la cara", "peinarse", "afeitarse", "maquillarse", "pintarse las uñas",
+    "ponerse los zapatos", "atarse los cordones", "ponerse una chaqueta", "ponerse un sombrero",
+    "ponerse las gafas", "mirar por unos prismáticos", "hablar por teléfono", "escribir un mensaje",
+    "jugar a un videojuego", "leer un libro", "dibujar", "pintar un cuadro", "tocar la batería",
+    "tocar la flauta", "tocar el violín", "tocar la trompeta", "bailar ballet", "bailar tango",
+    "hacer una voltereta", "hacer el pino", "jugar a la rayuela", "jugar a las canicas",
+    "jugar a los dardos", "jugar al ping-pong", "jugar al golf", "lanzar una pelota",
+    "atrapar una pelota", "chutar un balón", "meter un gol", "encestar", "bucear", "remar",
+    "montar a caballo", "montar en moto", "conducir un coche", "pilotar un avión", "patinar",
+    "surfear", "escalar una montaña", "hacer flexiones", "hacer abdominales", "boxear", "hacer kárate",
+    "meditar", "despertarse", "toser", "tener hipo", "enfadarse", "sorprenderse", "tener miedo",
+    "tener hambre", "tener sed", "comer una hamburguesa", "comer pizza", "comer helado",
+    "beber con pajita", "soplar una vela", "cortar una tarta", "cocinar", "freír un huevo",
+    "remover una olla", "lavar los platos", "barrer el suelo", "fregar el suelo",
+    "pasar la aspiradora", "planchar ropa", "tender la ropa", "hacer la cama", "cortar el césped",
+    "plantar una semilla", "cavar un hoyo", "martillar un clavo", "serrar madera",
+    "taladrar una pared", "inflar un globo", "caminar por la cuerda floja", "resbalarse", "tropezarse",
+    "subir escaleras", "bajar escaleras", "cruzar la calle", "esperar el autobús", "hacer la maleta",
+    "buscar las llaves", "encender una hoguera", "pato", "cisne", "flamenco", "loro", "cuervo",
+    "paloma", "gaviota", "ardilla", "erizo", "castor", "nutria", "mapache", "zorro", "lobo", "oso",
+    "tigre", "león", "cebra", "jirafa", "rinoceronte", "camello", "burro", "cabra", "oveja", "cerdo",
+    "vaca", "toro", "gallo", "pavo real", "foca", "delfín", "ballena", "tiburón", "pulpo", "medusa",
+    "caracol", "tortuga", "lagarto", "camaleón", "cocodrilo", "hipopótamo", "koala", "panda",
+    "perezoso", "suricato", "murciélago", "abeja", "hormiga", "mosca", "mosquito", "libélula",
+    "saltamontes", "mariquita", "escarabajo", "gusano", "oruga", "ninja", "samurái", "vaquero",
+    "vikingo", "gladiador", "faraón", "momia", "esqueleto", "vampiro", "bruja", "mago", "hada",
+    "duende", "gigante", "sirena", "dragón", "unicornio", "alienígena", "buzo", "árbitro",
+    "entrenador", "cantante", "camarero", "panadero", "cartero", "jardinero", "fontanero",
+    "electricista", "carpintero", "albañil", "detective", "policía", "dentista", "profesor", "mimo",
+    "malabarista", "trapecista"
   ];
-  var SONIDO_RIMA = [
-    "gato", "perro", "vaca", "cerdo", "gallina", "pato", "león",
-    "elefante", "mono", "rana", "búho", "abeja", "caballo", "oveja",
-    "serpiente", "pájaro carpintero", "despertador", "timbre",
-    "teléfono", "ambulancia", "coche de policía", "tren", "avión",
-    "moto", "campana", "tambor", "trompeta", "guitarra", "piano",
-    "taladro", "aspiradora", "secador de pelo", "microondas",
-    "palomitas explotando", "lluvia", "trueno", "fuegos artificiales",
-    "bebé llorando", "ronquido", "estornudo", "bostezo", "silbato",
-    "bocina", "grifo goteando", "puerta que chirría", "hervidor de agua",
-    "corazón", "canción", "ratón", "balón", "camión", "estrella",
-    "botella", "silla", "tortilla", "zapato", "plato", "queso",
-    "beso", "casa", "taza", "mesa", "fresa", "sol", "flor",
-    "mar", "luna", "cuna", "zapato de tacón", "melón", "limón"
+  var MIMICA_MEDIUM = [
+    "director de orquesta", "tocar el saxofón", "tocar el arpa", "tocar las maracas",
+    "dirigir una orquesta", "bailar salsa", "bailar breakdance", "jugar al billar",
+    "jugar al bádminton", "jugar al béisbol", "parar un penalti", "driblar un balón",
+    "cazar mariposas", "conducir un autobús", "hacer snowboard", "subir una cuerda",
+    "bajar en tirolina", "saltar en paracaídas", "correr una maratón", "saltar vallas",
+    "lanzar una jabalina", "tirar con arco", "hacer esgrima", "hacer judo", "estar enamorado",
+    "tener vergüenza", "estar aburrido", "amasar pan", "hornear un pastel", "limpiar las ventanas",
+    "doblar ropa", "podar un árbol", "enroscar una bombilla", "cambiar una rueda", "inflar una rueda",
+    "hacer equilibrio", "caerse y levantarse", "esperar el ascensor", "perder el tren",
+    "abrir una puerta atascada", "empujar un coche averiado", "tirar de una cuerda",
+    "caminar contra el viento", "protegerse de la lluvia", "sacudirse la nieve", "abanicarse",
+    "buscar sombra", "apagar un fuego", "grabar un vídeo", "teclear en un ordenador",
+    "escribir en una pizarra", "borrar la pizarra", "abrocharse la camisa", "ponerse los guantes",
+    "ponerse la bufanda", "mirarse en un espejo", "cepillar a un perro", "dar de comer a las palomas",
+    "montar una tienda de campaña", "hacer una fogata", "asar malvaviscos",
+    "construir un castillo de arena", "hacer un muñeco de nieve", "tirar bolas de nieve",
+    "patinar sobre hielo", "bajar en trineo", "saltar en un charco", "chapotear en la bañera",
+    "ducharse cantando", "cortarse el pelo", "hacerse una trenza", "ponerse lentillas",
+    "limpiarse los oídos", "sonarse la nariz", "aguantarse la risa", "contener un estornudo",
+    "quedarse dormido en clase", "llegar tarde al trabajo", "correr para coger el autobús",
+    "esperar en una cola enorme", "buscar aparcamiento", "aparcar en un hueco imposible",
+    "cargar la compra del supermercado", "empujar un carrito con una rueda mala",
+    "abrir un bote atascado", "desenredar unos auriculares", "buscar el móvil en el bolso",
+    "quedarse sin batería", "hacer una videollamada", "posar para una foto de grupo",
+    "soplar burbujas de jabón", "atrapar una mosca", "espantar una abeja", "rascarse la espalda",
+    "estirarse al despertar", "hacer sentadillas", "saltar a la pata coja", "caminar de puntillas",
+    "andar hacia atrás", "gatear como un bebé", "rodar por una colina", "columpiarse",
+    "bajar por un tobogán", "subirse a una noria", "montar en montaña rusa", "marearse en un barco",
+    "marearse en un coche", "tener agujetas", "caminar con zapatos nuevos que aprietan",
+    "caminar descalzo sobre piedras", "pisar una pieza de construcción", "sentarse en una silla rota",
+    "escultor", "domador de leones", "portero de fútbol", "alumno en un examen", "abuela tejiendo",
+    "abuelo pescando", "niño jugando a esconderse", "estrella de mar", "topo cavando", "avestruz",
+    "pelícano"
   ];
+  var MIMICA_HARD = [
+    "hacer de estatua sin moverse", "caminar contra una tormenta de arena",
+    "subir una escalera mecánica averiada", "bajar una cuesta con una maleta con ruedas",
+    "llevar una bandeja llena sin derramar", "equilibrar libros en la cabeza",
+    "caminar con tacones por primera vez", "intentar no dormirse en una reunión",
+    "fingir que entiendes otro idioma", "buscar una aguja en un pajar",
+    "desenredar las luces de navidad", "montar un mueble sin instrucciones",
+    "inflar un colchón a pulmón", "abrir un paraguas dentro de casa",
+    "perseguir un papel que se lleva el viento", "atrapar un pollo escapado", "bañar a un gato",
+    "pasear a cinco perros a la vez", "enseñar a un niño a montar en bicicleta",
+    "cambiar un pañal a un bebé que se mueve", "hacer la compra con un carrito que se va de lado",
+    "intentar meter una maleta enorme en un maletero pequeño",
+    "dormir en un tren sin caerse del asiento", "comer sopa en un barco con oleaje",
+    "escribir con la mano no dominante", "dibujar con los ojos cerrados",
+    "tocar el piano con guantes de boxeo", "jugar al tenis con una sartén",
+    "hacer yoga en un ascensor lleno", "bailar con una escoba", "cantar en la ducha como una estrella",
+    "dar un discurso sin notas", "explicar un chiste sin poder hablar",
+    "pedir comida en un país extranjero", "negociar con un gato para que salga de una caja",
+    "intentar ponerse unos vaqueros recién lavados",
+    "salir de un coche aparcado en un hueco estrechísimo", "caminar llevando una tarta de tres pisos",
+    "equilibrar una pila de platos en un restaurante lleno", "perseguir el último autobús de la noche",
+    "hacer una mudanza bajando un sofá por la escalera",
+    "intentar dormir con un mosquito en la habitación", "buscar las gafas teniéndolas en la cabeza",
+    "abrir una puerta con las manos llenas de bolsas",
+    "intentar no mancharse comiendo espaguetis con camisa blanca",
+    "llevar una pecera llena sin derramar el agua", "intentar meter un elefante en un ascensor"
+  ];
+  var MIMICA = MIMICA_EASY.concat(MIMICA_MEDIUM, MIMICA_HARD);
+  var SONIDO_RIMA_EASY = [
+    "gato", "perro", "vaca", "cerdo", "gallina", "pato", "león", "elefante", "mono", "rana", "búho",
+    "abeja", "caballo", "oveja", "serpiente", "pájaro carpintero", "despertador", "timbre", "teléfono",
+    "ambulancia", "coche de policía", "tren", "avión", "moto", "campana", "tambor", "trompeta",
+    "guitarra", "piano", "taladro", "aspiradora", "secador de pelo", "microondas",
+    "palomitas explotando", "lluvia", "trueno", "fuegos artificiales", "bebé llorando", "ronquido",
+    "estornudo", "bostezo", "silbato", "bocina", "grifo goteando", "puerta que chirría",
+    "hervidor de agua", "corazón", "canción", "ratón", "balón", "camión", "estrella", "botella",
+    "silla", "tortilla", "zapato", "plato", "queso", "beso", "casa", "taza", "mesa", "fresa", "sol",
+    "flor", "mar", "luna", "cuna", "zapato de tacón", "melón", "limón", "gallo", "burro", "cabra",
+    "ganso", "paloma", "cuervo", "gaviota", "loro", "grillo", "cigarra", "mosca", "mosquito", "lobo",
+    "oso", "tigre", "delfín", "foca", "gorila", "canario", "pavo", "reloj de cuco", "campanilla",
+    "móvil vibrando", "teclado", "impresora", "lavadora", "tostadora", "cafetera", "batidora",
+    "cortacésped", "motosierra", "coche arrancando", "autobús", "helicóptero", "barco", "tractor",
+    "ascensor", "ducha", "cremallera", "velcro", "tijeras", "globo explotando", "burbujas",
+    "patatas fritas crujiendo", "galleta crujiendo", "hielo crujiendo", "hojas secas", "granizo",
+    "viento", "olas del mar", "cascada", "fuego crepitando", "petardo", "cohete despegando", "violín",
+    "flauta", "saxofón", "acordeón", "arpa", "maracas", "pandereta", "xilófono", "megáfono", "radio",
+    "máquina de escribir", "monedas cayendo", "cerradura", "candado", "cadena", "platos chocando",
+    "lata abriéndose", "corcho de champán", "pajita sorbiendo", "risa", "llanto", "hipo", "tos",
+    "silbido", "aplausos", "pasos", "tacones", "barriga rugiendo", "dientes castañeteando", "jamón",
+    "turrón", "colchón", "sillón", "balcón", "rincón", "pantalón", "cinturón", "botón", "cordón",
+    "jabón", "cartón", "pastel", "mantel", "pincel", "carrusel", "hotel", "túnel", "árbol", "cárcel",
+    "ángel", "fútbol", "baúl", "azul", "luz", "cruz", "pez", "nuez", "amor", "color", "ventilador",
+    "ordenador", "espejo", "conejo", "cangrejo", "sombrero", "cartero", "bombero", "cocinero",
+    "granjero", "marinero", "peluquero", "zapatero", "relojero", "joyero", "princesa", "hamburguesa",
+    "mayonesa", "sorpresa", "cereza", "cabeza", "pieza", "plaza", "terraza", "calabaza", "mostaza",
+    "retrato", "garabato", "hueso", "peso", "travieso", "paella", "huella", "camello", "cabello",
+    "destello", "castillo", "cuchillo", "bolsillo", "ladrillo", "cepillo", "tornillo", "anillo",
+    "amarillo", "ventana", "manzana", "banana", "semana", "mañana", "lana", "araña", "cabaña",
+    "montaña", "castaña", "pestaña", "uña", "aceituna", "vacuna", "laguna", "duna", "ojo", "rojo",
+    "viejo", "oreja", "bandeja", "lenteja", "teja", "reja", "pareja"
+  ];
+  var SONIDO_RIMA_MEDIUM = [
+    "secadora", "lavavajillas", "horno", "exprimidor", "sierra", "excavadora", "grúa", "monopatín",
+    "cisterna", "maquinilla de afeitar", "papel arrugándose", "bolsa de plástico",
+    "zanahoria al morder", "nieve crujiendo bajo los pies", "rama rompiéndose", "río", "fogata",
+    "consola de videojuegos", "caja registradora", "hucha", "llave girando", "cubiertos",
+    "vaso rompiéndose", "botella abriéndose", "sopa sorbiendo", "sirena de barco", "cabina telefónica",
+    "máquina de coser", "gramófono", "tocadiscos", "carrito de supermercado", "maleta con ruedas",
+    "escalera mecánica", "paso a nivel", "barrera de aparcamiento", "máquina expendedora",
+    "cajero automático", "dron volando", "soplador de hojas", "hidrolimpiadora", "compresor de aire",
+    "lijadora", "radial", "pistola de clavos", "cocina de gas encendiéndose", "olla a presión",
+    "picadora de carne", "amasadora", "sandwichera", "gofrera", "heladera", "nevera haciendo hielo",
+    "aire acondicionado", "calefacción crujiendo", "tubería goteando", "radiador silbando",
+    "persiana subiendo", "toldo con viento", "sombrilla en la playa", "cometa en el viento",
+    "bandera ondeando", "remos en el agua", "ancla cayendo", "red de pescar",
+    "caña de pescar lanzando", "carrete de pesca", "esquís en la nieve", "tabla de snowboard",
+    "patines sobre hielo", "raqueta golpeando", "bate de béisbol", "palo de golf",
+    "canasta de baloncesto", "portería metálica", "trofeo cayendo", "medallas chocando",
+    "confeti cayendo", "serpentinas", "globos rozándose", "tarta con velas", "cumpleaños cantando",
+    "villancico", "campanadas de fin de año", "uvas de la suerte"
+  ];
+  var SONIDO_RIMA_HARD = [
+    "murciélago", "ballena", "ciervo", "jabalí", "erizo", "castor", "águila", "halcón", "cocodrilo",
+    "hipopótamo", "rinoceronte", "llama", "alpaca", "canguro", "koala", "panda", "perezoso",
+    "suricato", "mapache", "nutria", "topo", "hormiga", "escarabajo", "libélula", "saltamontes",
+    "mariposa", "oruga", "caracol", "tortuga", "pulpo", "medusa", "langosta", "gamba", "mejillón",
+    "ostra", "almeja", "calamar", "tiburón", "pingüino", "zorro", "lince", "tejón", "hurón", "cobaya",
+    "hámster", "ardilla", "flamenco", "avestruz", "pelícano", "tucán", "cisne", "cigüeña",
+    "golondrina", "petirrojo", "ruiseñor", "abubilla", "martín pescador", "frailecillo", "albatros",
+    "cóndor", "ornitorrinco", "ajolote", "pangolín", "capibara", "tapir", "manatí", "narval", "orca",
+    "morsa", "beluga", "jaguar", "leopardo", "guepardo", "pantera", "hiena", "chacal", "coyote",
+    "alce", "reno", "búfalo", "yak", "cebra", "jirafa", "chimpancé", "orangután", "lémur", "mandril",
+    "babuino"
+  ];
+  var SONIDO_RIMA = SONIDO_RIMA_EASY.concat(SONIDO_RIMA_MEDIUM,
+                                            SONIDO_RIMA_HARD);
+
+  /* Primero se fija la dificultad de todo el banco general; la de
+     las categorías se registra después sin pisarla cuando la
+     palabra está en los dos sitios. */
+  WORDS.forEach(function (w) {
+    var n = normalize(w);
+    if (!EASY[n] && !MEDIUM[n] && !HARD[n])
+      [EASY, MEDIUM, HARD][difficulty(w)][n] = true;
+  });
+  [[IMITACION_EASY, EASY], [IMITACION_MEDIUM, MEDIUM], [IMITACION_HARD, HARD],
+   [MIMICA_EASY, EASY], [MIMICA_MEDIUM, MEDIUM], [MIMICA_HARD, HARD],
+   [SONIDO_RIMA_EASY, EASY], [SONIDO_RIMA_MEDIUM, MEDIUM],
+   [SONIDO_RIMA_HARD, HARD]].forEach(function (pair) {
+    pair[0].forEach(function (w) {
+      var n = normalize(w);
+      if (!EASY[n] && !MEDIUM[n] && !HARD[n]) pair[1][n] = true;
+    });
+  });
 
   global.Drawtonary = global.Drawtonary || {};
   global.Drawtonary.words = {

@@ -476,12 +476,12 @@
       tokens: {}, lastSeen: {},
       order: [], turnIdx: -1, turnId: 0,
       word: "", choices: [], choiceTiers: [], usedWords: {},
+      decks: {}, lastWordKey: "", choiceDeckKey: null,
       phaseEndsAt: 0, chooseAt: 0, drawerGoneSince: 0,
       pending: null,      /* acierto pulsado: puntos y tiempo en pausa */
       correctShout: null, /* un bot lo ha dicho y espera que lo marquen */
       botGuess: {}, botDrawTimer: null, botSeq: 0,
       lastBotAttemptAt: 0, /* ritmo de las burbujas de intento */
-      attemptedWords: {},  /* palabras ya dichas por bots este turno */
       wordSeq: 0, lastWordAt: 0, turnWords: [], teamOrder: [],
       diceValue: 0, challengeSuccess: null, botResolveAt: 0,
       readyAt: 0, reactionAt: {},
@@ -1692,30 +1692,83 @@
     return state.players.filter(function (p) { return p.isBot; }).length;
   }
 
+  /* Mazo barajado sin reposición: cada bolsa de palabras (general,
+     de bots y cada categoría de 60 segundos) se baraja al empezar
+     la partida y se va gastando carta a carta. Una palabra usada
+     no vuelve a salir en ningún modo ni categoría hasta que su
+     mazo se agota entero; solo entonces se rebaraja, evitando que
+     la primera del nuevo mazo sea la última del anterior. La clave
+     ignora el artículo, para que «un gato» y «gato» cuenten como
+     la misma carta. */
+  function wordKey(word) {
+    return words.normalize(word).replace(/^(un|una|el|la|los|las) /, "");
+  }
+  function markUsed(word) { host.usedWords[wordKey(word)] = true; }
+  function deckFor(key, pool) {
+    if (!host.decks[key]) {
+      var seen = {}, uniq = [];
+      pool.forEach(function (w) {
+        var k = wordKey(w);
+        if (k && !seen[k]) { seen[k] = true; uniq.push(w); }
+      });
+      host.decks[key] = shuffle(uniq);
+    }
+    return host.decks[key];
+  }
+  function drawFromDeck(key, pool, tier, exclude) {
+    var deck = deckFor(key, pool);
+    function take(matchTier) {
+      for (var i = 0; i < deck.length; i++) {
+        var word = deck[i], k = wordKey(word);
+        if (host.usedWords[k] || (exclude && exclude[k])) continue;
+        if (matchTier && words.difficulty(word) !== tier) continue;
+        deck.splice(i, 1);
+        markUsed(word);
+        host.lastWordKey = k;
+        return word;
+      }
+      return null;
+    }
+    var wantTier = tier !== null && tier !== undefined;
+    var word = take(wantTier) || (wantTier ? take(false) : null);
+    if (word) return word;
+    /* Mazo agotado: nuevo ciclo barajado, sin repetir la última. */
+    delete host.decks[key];
+    pool.forEach(function (w) { delete host.usedWords[wordKey(w)]; });
+    if (host.lastWordKey) host.usedWords[host.lastWordKey] = true;
+    deck = deckFor(key, pool);
+    word = take(wantTier) || take(false);
+    if (!word && deck.length) {
+      word = deck.splice(0, 1)[0];
+      markUsed(word);
+      host.lastWordKey = wordKey(word);
+    }
+    return word;
+  }
+  /* Las opciones de un bot que no elige vuelven al fondo del mazo:
+     nadie las ha visto. Las de una persona se gastan las tres,
+     porque quien dibuja sí las ha visto. */
+  function returnToDeck(key, word) {
+    if (!key || !host.decks[key]) return;
+    delete host.usedWords[wordKey(word)];
+    host.decks[key].push(word);
+  }
+
   /* Una palabra de cada dificultad, ordenadas de menos a más puntos. */
   function pickChoices(forBot) {
-    var pool = forBot ? words.drawable.slice()
+    var pool = forBot ? words.drawable
       : words.list.concat(host.settings.customWords);
-    var fresh = pool.filter(function (w) {
-      return !host.usedWords[words.normalize(w)];
-    });
-    var chosen = [], tiers = [];
+    var key = forBot ? "general:bot" : "general:human";
+    host.choiceDeckKey = key;
+    var chosen = [], exclude = {};
     [0, 1, 2].forEach(function (tier) {
-      var candidates = fresh.filter(function (w) {
-        return words.difficulty(w) === tier && chosen.indexOf(w) < 0;
-      });
-      if (!candidates.length) candidates = pool.filter(function (w) {
-        return words.difficulty(w) === tier && chosen.indexOf(w) < 0;
-      });
-      if (!candidates.length) candidates = fresh.concat(pool).filter(function (w) {
-        return chosen.indexOf(w) < 0;
-      });
-      var word = candidates[Math.floor(Math.random() * candidates.length)];
+      var word = drawFromDeck(key, pool, tier, exclude);
       chosen.push(word);
-      tiers.push(words.difficulty(word));
+      exclude[wordKey(word)] = true;
     });
-    var pairs = chosen.map(function (w, i) { return { word: w, tier: tiers[i] }; })
-      .sort(function (a, b) { return a.tier - b.tier; });
+    var pairs = chosen.map(function (w) {
+      return { word: w, tier: words.difficulty(w) };
+    }).sort(function (a, b) { return a.tier - b.tier; });
     return {
       words: pairs.map(function (x) { return x.word; }),
       tiers: pairs.map(function (x) { return x.tier; })
@@ -1736,6 +1789,9 @@
     });
     resetGallery();
     host.usedWords = {};
+    host.decks = {};
+    host.lastWordKey = "";
+    host.choiceDeckKey = null;
     host.turnWords = [];
     host.pending = null;
     host.correctShout = null;
@@ -1769,28 +1825,23 @@
   /* Una palabra suelta para los modos nuevos: dificultad al azar
      (más fáciles que difíciles) y sin repetir en la partida. */
   function pickSingleWord(forBot, category) {
-    var pool;
-    if (category && words.categories && words.categories[category])
+    var pool, key;
+    if (category && words.categories && words.categories[category]) {
       pool = (forBot && category === "dibujo")
-        ? words.drawable.slice()
+        ? words.drawable
         : words.categories[category].concat(
             category === "dibujo" || category === "modulacion" ||
               category === "sonido-rima"
               ? host.settings.customWords : []);
-    else
-      pool = forBot ? words.drawable.slice()
+      key = category + (forBot && category === "dibujo" ? ":bot" : ":human");
+    } else {
+      pool = forBot ? words.drawable
         : words.list.concat(host.settings.customWords);
-    var fresh = pool.filter(function (w) {
-      return !host.usedWords[words.normalize(w)];
-    });
-    if (!fresh.length) fresh = pool.slice();
+      key = forBot ? "general:bot" : "general:human";
+    }
     var r = Math.random();
     var tier = r < 0.45 ? 0 : r < 0.8 ? 1 : 2;
-    var candidates = fresh.filter(function (w) {
-      return words.difficulty(w) === tier;
-    });
-    if (!candidates.length) candidates = fresh;
-    var word = candidates[Math.floor(Math.random() * candidates.length)];
+    var word = drawFromDeck(key, pool, tier);
     return { word: word, tier: words.difficulty(word) };
   }
   function sendWordToDrawer() {
@@ -1893,7 +1944,7 @@
     state.winnerId = null;
     host.pending = null;
     host.correctShout = null;
-    host.usedWords[words.normalize(word)] = true;
+    markUsed(word);
     state.phase = "drawing";
     state.phaseDuration = effectiveDuration();
     host.phaseEndsAt = Date.now() + effectiveDuration() * 1000;
@@ -1902,12 +1953,15 @@
     state.wordLength = 0;
     state.pattern = [];
     var d = drawer();
+    if (d && d.isBot)
+      host.choices.forEach(function (w) {
+        if (w !== word) returnToDeck(host.choiceDeckKey, w);
+      });
     myPrivate = d.id === me.id ? { word: word } : {};
     if (!d.isBot && d.id !== me.id && transport)
       transport.sendTo(d.id, { t: "yourWord", word: word, turnId: host.turnId });
     /* Los bots se preparan para adivinar. */
     host.botGuess = {};
-    host.attemptedWords = {};
     state.players.forEach(function (p) {
       if (p.isBot && p.id !== state.drawerId) {
         host.botGuess[p.id] = {
@@ -1992,7 +2046,7 @@
     state.difficulty = picked.tier;
     state.basePoints = DIFFICULTIES[picked.tier].points *
       roundMultiplier(state.round);
-    host.usedWords[words.normalize(picked.word)] = true;
+    markUsed(picked.word);
     host.wordSeq++;
     host.lastWordAt = Date.now();
     host.correctShout = null;
@@ -2186,7 +2240,7 @@
     host.word = picked.word;
     state.difficulty = picked.tier;
     state.basePoints = DIFFICULTIES[picked.tier].points;
-    host.usedWords[words.normalize(picked.word)] = true;
+    markUsed(picked.word);
     host.wordSeq++;
     host.lastWordAt = Date.now();
     host.correctShout = null;
@@ -2454,17 +2508,19 @@
   function pickBotAttemptWord() {
     var d = drawer();
     var pool = d && d.isBot ? words.drawable : words.list;
-    var actual = words.normalize(host.word);
+    var actual = wordKey(host.word);
     var tier = state.difficulty || 0;
     var candidates = pool.filter(function (w) {
-      var n = words.normalize(w);
-      return n !== actual && !host.attemptedWords[n] &&
+      var n = wordKey(w);
+      return n !== actual && !host.usedWords[n] &&
         words.difficulty(w) === tier &&
         (actual.length < 3 || n.indexOf(actual) < 0);
     });
     if (!candidates.length) return null;
     var word = candidates[Math.floor(Math.random() * candidates.length)];
-    host.attemptedWords[words.normalize(word)] = true;
+    /* Lo que un bot dice en voz alta también queda gastado: no
+       será la palabra de un turno posterior. */
+    markUsed(word);
     return word;
   }
   function maybeBotAttempt(bot, now, elapsed) {
@@ -2803,7 +2859,7 @@
       /* Dibujo muy detallado: se manda una versión simplificada. */
       actions = actions.map(function (a) {
         if (a.k !== "s" || a.pts.length < 8) return a;
-        return { k: "s", id: a.id, c: a.c, w: a.w,
+        return { k: "s", id: a.id, c: a.c, w: a.w, sm: a.sm ? 1 : 0,
                  pts: a.pts.filter(function (_, i) { return i % 2 === 0 || i === a.pts.length - 1; }) };
       });
     }
@@ -3378,8 +3434,8 @@
       round: state ? state.round : 1,
       actions: actions.map(function (a) {
         if (a.k === "s")
-          return { k: "s", id: a.id, c: a.c, w: a.w,
-                   pts: a.pts.map(function (p) { return [p[0], p[1]]; }) };
+          return { k: "s", id: a.id, c: a.c, w: a.w, sm: a.sm ? 1 : 0,
+                   pts: a.pts.map(function (p) { return p.slice(); }) };
         if (a.k === "f") return { k: "f", c: a.c, x: a.x, y: a.y };
         return { k: "clear" };
       })
@@ -3418,7 +3474,7 @@
         var dx = p[0] - last[0], dy = p[1] - last[1];
         if (dx * dx + dy * dy >= step * step) pts.push(p);
       });
-      out.push({ k: "s", c: a.c, w: a.w, pts: pts });
+      out.push({ k: "s", c: a.c, w: a.w, sm: a.sm ? 1 : 0, pts: pts });
     });
     return out;
   }
@@ -3461,10 +3517,12 @@
                        x: num(a.x, 0, 1000), y: num(a.y, 0, 1000) };
             if (a.k !== "s" || !Array.isArray(a.pts)) return null;
             return { k: "s", c: hex.test(a.c) ? a.c : "#22223a",
-                     w: num(a.w, 1, 80),
+                     w: num(a.w, 1, 80), sm: a.sm ? 1 : 0,
                      pts: a.pts.slice(0, 5000).map(function (p) {
-                       return [num(p && p[0], 0, 1000),
-                               num(p && p[1], 0, 1000)];
+                       var clean = [num(p && p[0], 0, 1000),
+                                    num(p && p[1], 0, 1000)];
+                       if (p && isFinite(p[2])) clean.push(num(p[2], 1, 90));
+                       return clean;
                      }) };
           }).filter(Boolean)
         : [];
